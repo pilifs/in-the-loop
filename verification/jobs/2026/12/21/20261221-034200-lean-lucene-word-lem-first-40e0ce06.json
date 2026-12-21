@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261221-034200-lean-lucene-word-lem-first-40e0ce06",
+  "title": "Lucene 8.11.0 → 9.0.0 · WireRecords 5/5 mathematical declarations checked via frozen WordLemmas (Java correspondence open)",
+  "description": "Check all five mathematical WireRecords exports (fourCompositions, compatible, palindromeBijection, wrongIdentity, finiteRecords) under foundational-v1 via frozen WordLemmas, verify Lucene 8.11.0 and 9.0.0 store class bindings against matching wire-calculus-v2.json evidence, and keep single-record suffix and arbitrary-sequence Java correspondence open. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/lean-lucene-word-lemmas"
+    ]
+  },
+  "case": "lean-lucene-word-lemmas",
+  "batch": {
+    "id": "lean-lucene-word-lemmas",
+    "row": "first",
+    "work": "40e0ce06584166e54e1ff4afda5918b95f4f53225a7e59c44de4101a7ef812be"
+  },
+  "submitted": {
+    "at": "2026-12-21T03:42:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/lean-lucene-word-lemmas/plan.json b543f35902ea080f89da8a9888dcaf31cf61183ca0cc95fd87fd4521ceabe9f9 first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/lean-lucene-word-lemmas/runs"
+  ]
+}

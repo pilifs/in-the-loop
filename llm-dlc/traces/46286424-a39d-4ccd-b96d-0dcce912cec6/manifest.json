@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T03:50:54Z",
-  "duration_seconds": 518825,
+  "ended": "2026-12-21T04:20:38Z",
+  "duration_seconds": 520609,
   "stats": {
     "turns": 4,
-    "api_calls": 555,
-    "tool_calls": 901,
-    "tool_errors": 29,
+    "api_calls": 692,
+    "tool_calls": 1065,
+    "tool_errors": 33,
     "compactions": 6,
     "peak_context_tokens": 512075,
     "usage": {
-      "input_tokens": 4740371,
-      "output_tokens": 583664,
-      "cache_read_input_tokens": 154936279,
+      "input_tokens": 5163514,
+      "output_tokens": 661576,
+      "cache_read_input_tokens": 194351824,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 488,
-    "Bash": 206,
-    "manage_task": 123,
-    "Edit": 63,
-    "Write": 21
+    "Read": 537,
+    "Bash": 272,
+    "manage_task": 167,
+    "Edit": 64,
+    "Write": 25
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -76,12 +76,16 @@
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/schedule-cover.json",
     "~/.cache/in-the-loop/lean-probe/WordLemmas.lean",
     "~/.cache/in-the-loop/lean-probe/probe_both.py",
+    "~/.cache/in-the-loop/lean-probe/stage/check_links.py",
     "~/.cache/in-the-loop/lean-probe/stage/codec_word_lemmas_source.py",
+    "~/.cache/in-the-loop/lean-probe/stage/extract_all_metrics.py",
     "~/.cache/in-the-loop/lean-probe/stage/inspect_collected.py",
     "~/.cache/in-the-loop/lean-probe/stage/prepare_d07_wave2.py",
+    "~/.cache/in-the-loop/lean-probe/stage/prepare_h5_wave2.py",
     "~/.cache/in-the-loop/lean-probe/stage/prepare_lucene_wave2.py",
     "~/.cache/in-the-loop/lean-probe/stage/prepare_murmur_v2.py",
-    "~/.cache/in-the-loop/lean-probe/stage/prepare_wave1.py"
+    "~/.cache/in-the-loop/lean-probe/stage/prepare_wave1.py",
+    "~/.cache/in-the-loop/lean-probe/stage/write_results_page.py"
   ],
   "context_windows": [
     {
@@ -171,24 +175,24 @@
     {
       "index": 6,
       "started": "2026-12-21T03:41:57Z",
-      "ended": "2026-12-21T03:50:54Z",
+      "ended": "2026-12-21T04:20:38Z",
       "turns": 0,
-      "api_calls": 42,
+      "api_calls": 179,
       "usage": {
-        "input_tokens": 224129,
-        "output_tokens": 12893,
-        "cache_read_input_tokens": 4980680,
+        "input_tokens": 647272,
+        "output_tokens": 90805,
+        "cache_read_input_tokens": 44396225,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 176376
+      "peak_context_tokens": 416177
     }
   ],
   "log": {
-    "sha256": "a0ea9d9e4542df5e1d51de7591786dc70572a9eac369cd568a5317f57e0d978d",
-    "bytes": 9367985,
-    "lines": 1514,
+    "sha256": "63d55f4a3f95083ccc6fe652529473f47c7da3ae516d779ff27f5a3ca815c6b7",
+    "bytes": 9974449,
+    "lines": 1833,
     "gzip_bytes": null,
-    "cutId": "86e13d771c3f0c8c34128232244195f7865158bb090715f07d8422b803ec962d",
+    "cutId": "0edd66971438204b26cb2b7015e62126e2e45930af4070724f3bb7983f3bd219",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -257,6 +261,14 @@
       "summary": "Add shared Lean WordLemmas and Murmur v2 recipe for Commons Codec (verification pending)",
       "body": "Add lib/lean/WordLemmas.lean with kernel-checked foundational proofs of sign-extended byte masking, 1-4 byte little-endian packing, 32-bit and 16-bit byte splitting/rejoining, rotations by 13 and 15, and XOR units under foundational-v1. Build murmur-stream-v2.lean-recipe.json (murmur3-x86-32-chunks/v2) keeping StreamHash.lean byte-identical in modules[0] and replacing bv_decide in codec_word_lemmas_source.py across rot13, rot15, pack1-pack4, and end0. Extend lean_application.wire_records_binding to locate WireRecords by module name in multi-module recipes and verify fresh calculusPath archives. Update lib/README.md, ARCHITECTURE.md, and llm-dlc/project-proof.md, verify test_project_lean.py (21/21), test_costs.py lint, and changed tests, and queue Commons Codec 1.14->1.15 Lean verification job 20261221-032200-lean-codec-word-lemm-first-ab54c89c.",
       "log_sha256": "a0ea9d9e4542df5e1d51de7591786dc70572a9eac369cd568a5317f57e0d978d"
+    },
+    {
+      "change_id": "lrxmosvtnxyzrzmvuzppmwmnmuyupzzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register Wave 2 frozen-code D07 and Lucene WireRecordsV2 assessments and controls (verification pending)",
+      "body": "Without modifying frozen Priority 1 shared code (44762cfff699) or frozen lib/lean/WordLemmas.lean (13db574e131a, committed at 1c90d9db7116), register second-consumer Spring Data Elasticsearch #3206 (D07 StoredAction.named) assessments boolean-predicates-v1 (claims) and boolean-predicates-selectors-v1 (selectors) without StoredAction.main and with preregistered ScriptControl.java (ffed9f8d2ed5). Add WireRecordsV2.lean (262a610fdd48) and wire-records-v2.lean-recipe.json (lucene-wire-records/v2, 5d32c5e93748) discharging compatible and palindromeBijection (5/5 mathematical declarations) via frozen WordLemmas, matching wire-calculus-v2.json archive evidence, Lucene 8.11.0->9.0.0 assessment lean-lucene-word-lemmas, and offline negative-controls runner lucene_word_lemmas_controls.py covering reversed byte order, high-bit sign error, stale archive, broken import vs false theorem, and H5 Murmur-on-XXH32 refusal. Verified changed tests (be690e66781a4e21bce5febb85cb8813: 75/75 targets, 1,131 executed, 0 failed) and test_costs.py lint; queued jobs 20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb, 20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7, 20261221-034200-lean-lucene-word-lem-first-40e0ce06, and 20261221-034200-lean-word-lemmas-con-controls-fe360d52.",
+      "log_sha256": "63d55f4a3f95083ccc6fe652529473f47c7da3ae516d779ff27f5a3ca815c6b7"
     }
   ],
   "logs": {
@@ -329,6 +341,15 @@
       "lines": 1514,
       "gzip_bytes": null,
       "cutId": "86e13d771c3f0c8c34128232244195f7865158bb090715f07d8422b803ec962d",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "63d55f4a3f95083ccc6fe652529473f47c7da3ae516d779ff27f5a3ca815c6b7": {
+      "url": null,
+      "bytes": 9974449,
+      "lines": 1833,
+      "gzip_bytes": null,
+      "cutId": "0edd66971438204b26cb2b7015e62126e2e45930af4070724f3bb7983f3bd219",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

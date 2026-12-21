@@ -1,0 +1,49 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "lean-word-lemmas-controls",
+  "created": "2026-12-21T03:42:00Z",
+  "title": "Priority 2 Wave 2 · Verify WireRecordsV2 calculus archive and all five negative controls offline",
+  "template": {},
+  "rows": [
+    {
+      "row": "controls",
+      "override": {
+        "title": "Verify WireRecordsV2 calculus archive and all five Lean negative controls offline",
+        "description": "Verify WireRecordsV2.lean against wire-calculus-v2.json on pinned Lean 4.36.0 and verify rejection of reversed byte order, high-bit sign error, stale wire-calculus.json archive, broken import (distinguished from false theorem rejection), and H5 Murmur-on-XXH32.",
+        "purpose": "verify",
+        "workload": "generic",
+        "case": "lean-word-lemmas-controls",
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64"
+          }
+        ],
+        "labels": {
+          "capability": [
+            "source:provenance"
+          ]
+        },
+        "resources": {
+          "cpus": 1,
+          "memory": "2G",
+          "memoryLimit": "4G",
+          "duration": "2m",
+          "timeout": "10m"
+        },
+        "steps": [
+          {
+            "name": "Run offline Lean word-lemmas negative controls",
+            "phase": "proof",
+            "run": "python3 verification/experiments/boolean-predicates-and-word-lemmas/lucene_word_lemmas_controls.py"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/boolean-predicates-and-word-lemmas/lean-negative-controls.json"
+        ]
+      }
+    }
+  ]
+}
