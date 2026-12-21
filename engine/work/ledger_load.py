@@ -100,26 +100,32 @@ def load(ledger, work):
             work.apply(*batch, id=f"load-{number}")
             batch, size, number = [], 0, number + 1
 
+    def add(*changes):
+        nonlocal size
+        weight = len(encoded(changes))
+        if len(batch) + len(changes) > BATCH or size + weight > BYTES:
+            send()
+        batch.extend(changes)
+        size += weight
+        return f"load-{number}"
+
     for id, key, changes, deliveries in plan(ledger):
         names[id] = key
-        weight = len(encoded(changes)) + sum(len(row["detail"] or "") for row in deliveries)
-        if len(batch) >= BATCH or size + weight > BYTES:
-            send()
-        size += weight
-        batch += changes
+        add(*changes)
         for row in deliveries:
             detail = json.loads(row["detail"]) if row["detail"] else None
-            claimed = f"load-{number}"
             for attempt in range(row["tries"]):
-                batch.append(claim(row["consumer"], 86400, event=key))
+                # A long retry history can span requests. Settle under the ID
+                # of the request that actually took this claim.
+                claimed = add(claim(row["consumer"], 86400, event=key))
                 last = attempt + 1 == row["tries"]
                 if last and row["state"] in ("leased", "pending"):
                     if row["state"] == "pending":
-                        batch.append(retry(row["consumer"], key, leased=True, detail=detail))
+                        add(retry(row["consumer"], key, leased=True, detail=detail))
                     break
-                batch.append(settle(row["consumer"], key, claimed, row["state"] if last else "retry", detail))
+                add(settle(row["consumer"], key, claimed, row["state"] if last else "retry", detail))
             if row["state"] == "done" and not row["tries"]:
-                batch.append(cover(row["consumer"], key, detail))
+                add(cover(row["consumer"], key, detail))
     send()
     return names
 

@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from unittest.mock import patch
 
 from itl_work import (ACTIVATE, PAUSE, Conflict, Invalid, Refused, Unavailable, Unrecorded, Work,
                       answer, claim, cover, issue, put, record, release, renew, retry, settle)
@@ -60,10 +61,14 @@ def check(program, base):
         for name, selected in (("preview", False), ("first", True), ("second", True)):
             ledger.issue("repo", name, "Run", "item", {}, [], select=selected)
         event = ledger.fact("repo", "Note", "item", "cause", {"run": "r"}, ["worker"])
-        lease = ledger.claim("worker", seconds=10, now=1)
-        assert ledger.settle(lease, "blocked", {"reason": "fixture"}, now=2)
-        assert ledger.retry(event["id"], "worker")
-        names = ledger_load.load(ledger, destination)
+        for now in (1, 3):
+            lease = ledger.claim("worker", seconds=10, now=now)
+            assert ledger.settle(lease, "blocked", {"reason": "fixture"}, now=now + 1)
+            assert ledger.retry(event["id"], "worker")
+        # Split the first claim from its settlement and the second from its retry.
+        with patch.object(ledger_load, "BATCH", 1):
+            names = ledger_load.load(ledger, destination)
+        assert destination.status()["requests"] == 8
         compared = ledger_load.compare(ledger, destination, names)
         assert compared["lookup by run"]["checked"] == 1
         assert not any(row["different"] for row in compared.values()), compared
