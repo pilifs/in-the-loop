@@ -1,0 +1,111 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "98159796-01e5-41dc-a107-1230d879f5ec",
+  "status": "open",
+  "title": "Python orchestration scripts cleanup plan",
+  "first_prompt": "<command-name>/model</command-name>\n            <command-message>model</command-message>\n            <command-args></command-args>",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.354"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-21T20:39:43.448Z",
+  "ended": "2026-12-21T21:17:41.857Z",
+  "duration_seconds": 2278,
+  "stats": {
+    "turns": 8,
+    "api_calls": 46,
+    "tool_calls": 135,
+    "tool_errors": 3,
+    "compactions": 1,
+    "peak_context_tokens": 565225,
+    "usage": {
+      "input_tokens": 94,
+      "output_tokens": 131743,
+      "cache_read_input_tokens": 14970754,
+      "cache_creation_input_tokens": 914396
+    }
+  },
+  "tools": {
+    "Bash": 126,
+    "Read": 8,
+    "Write": 1
+  },
+  "files_touched": [
+    "~/.cache/in-the-loop/reports/python-orchestration-itl-plan-2026-12-21.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-21T20:39:43.448Z",
+      "ended": "2026-12-21T21:09:07.843Z",
+      "turns": 8,
+      "api_calls": 37,
+      "usage": {
+        "input_tokens": 76,
+        "output_tokens": 90430,
+        "cache_read_input_tokens": 12072660,
+        "cache_creation_input_tokens": 546204
+      },
+      "peak_context_tokens": 565225
+    },
+    {
+      "index": 1,
+      "started": "2026-12-21T21:09:08.718Z",
+      "ended": "2026-12-21T21:17:41.857Z",
+      "turns": 0,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 18,
+        "output_tokens": 41313,
+        "cache_read_input_tokens": 2898094,
+        "cache_creation_input_tokens": 368192
+      },
+      "peak_context_tokens": 389743
+    }
+  ],
+  "log": {
+    "sha256": "d541ae5778a8e3eaf62b1b32d3f33569d3db7267bda1520a668fd6e89f77762a",
+    "bytes": 1728556,
+    "lines": 894,
+    "gzip_bytes": null,
+    "cutId": "c82cf07b076112b417ac3932962699ee13c9618ced6aabdbbf9bd4ea6ffcb0bd",
+    "generation": 1,
+    "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "owmpnmzttyqtupzuyrnruttuzmpmrtul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for itl-documentation-no...",
+      "body": "Record the watcher’s progress on the single-agent run itl-documentation-north-star-r6aadea8ad17b before landing its work.",
+      "log_sha256": "d541ae5778a8e3eaf62b1b32d3f33569d3db7267bda1520a668fd6e89f77762a"
+    },
+    {
+      "change_id": "vqwpukxuvqsstqwpynymzrqqvzqyzwsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "d541ae5778a8e3eaf62b1b32d3f33569d3db7267bda1520a668fd6e89f77762a"
+    }
+  ],
+  "logs": {
+    "d541ae5778a8e3eaf62b1b32d3f33569d3db7267bda1520a668fd6e89f77762a": {
+      "url": null,
+      "bytes": 1728556,
+      "lines": 894,
+      "gzip_bytes": null,
+      "cutId": "c82cf07b076112b417ac3932962699ee13c9618ced6aabdbbf9bd4ea6ffcb0bd",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

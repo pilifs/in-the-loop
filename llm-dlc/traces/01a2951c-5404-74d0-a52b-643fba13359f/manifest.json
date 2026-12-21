@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T18:11:46.960Z",
-  "duration_seconds": 78705,
+  "ended": "2026-12-21T20:19:20.495Z",
+  "duration_seconds": 86358,
   "stats": {
-    "turns": 53,
-    "api_calls": 2828,
-    "tool_calls": 5049,
-    "tool_errors": 73,
-    "compactions": 9,
+    "turns": 57,
+    "api_calls": 2868,
+    "tool_calls": 5130,
+    "tool_errors": 74,
+    "compactions": 10,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 5590239,
-      "output_tokens": 1153395,
-      "cache_read_input_tokens": 824882772,
+      "input_tokens": 5805948,
+      "output_tokens": 1172715,
+      "cache_read_input_tokens": 830952718,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2442,
-    "exec": 2434,
+    "Bash": 2484,
+    "exec": 2473,
     "followup_task": 65,
     "send_message": 42,
     "spawn_agent": 41,
@@ -178,24 +178,38 @@
     {
       "index": 9,
       "started": "2026-12-21T15:23:52.627Z",
-      "ended": "2026-12-21T18:11:46.960Z",
-      "turns": 4,
-      "api_calls": 218,
+      "ended": "2026-12-21T20:09:15.116Z",
+      "turns": 6,
+      "api_calls": 224,
       "usage": {
-        "input_tokens": 523248,
-        "output_tokens": 82987,
-        "cache_read_input_tokens": 63089864,
+        "input_tokens": 545462,
+        "output_tokens": 88652,
+        "cache_read_input_tokens": 66286506,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 524401
+      "peak_context_tokens": 547542
+    },
+    {
+      "index": 10,
+      "started": "2026-12-21T20:09:15.123Z",
+      "ended": "2026-12-21T20:19:20.495Z",
+      "turns": 2,
+      "api_calls": 34,
+      "usage": {
+        "input_tokens": 193495,
+        "output_tokens": 13655,
+        "cache_read_input_tokens": 2873304,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 122513
     }
   ],
   "log": {
-    "sha256": "39c609787a75fc362c6521a568b4009394aeb22d76345b6ae82915d762950515",
-    "bytes": 42795987,
-    "lines": 22654,
+    "sha256": "8eb4fecf12a81f89ad746f7651363db394b51e9a2e3fbd631fe65c3628a225df",
+    "bytes": 43880946,
+    "lines": 22972,
     "gzip_bytes": null,
-    "cutId": "32b197de47b0121ab9a0400baa18cebb045e0374130480fdf17c9fd2d6ec0c99",
+    "cutId": "def428d7ee34edd6461a1eff44865d5ba6eeee34ab6455087c37893855df014f",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1160,6 +1174,22 @@
       "summary": "Record the reviewed brief itl-documentation-north-star",
       "body": "Admit revision 4 of itl-documentation-north-star with its frozen plan and queue decision.",
       "log_sha256": "39c609787a75fc362c6521a568b4009394aeb22d76345b6ae82915d762950515"
+    },
+    {
+      "change_id": "tqluvoslnkxpmxrvxuuozunynzmtwppp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "39c609787a75fc362c6521a568b4009394aeb22d76345b6ae82915d762950515"
+    },
+    {
+      "change_id": "qlkkssqzmmpuozsourxprlvrouymrrml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Judge open-ended briefs by progress toward their declared direction",
+      "body": "An early completion claim could end a north star after one milestone. Pin ending=open per brief and carry it through intake, domain launch and round returns. Give the watcher the admitted direction and flag results-page stopping points. Preserve bounded verdicts and verbatim messages. Document the progress template, plateau rule and human holds.\n\nPassed 40 focused tests and test-cost lint. Compared 96 bounded cycle assessments, prompt pairs, guidance and round returns with the parent revision. Rechecked eight targeted tests and parity after final wording edits. A private simulated intake of the documentation brief revision 5 produced no warnings and preserved the prompts and attachment pins.",
+      "log_sha256": "8eb4fecf12a81f89ad746f7651363db394b51e9a2e3fbd631fe65c3628a225df"
     }
   ],
   "logs": {
@@ -2240,6 +2270,15 @@
       "lines": 22654,
       "gzip_bytes": null,
       "cutId": "32b197de47b0121ab9a0400baa18cebb045e0374130480fdf17c9fd2d6ec0c99",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "8eb4fecf12a81f89ad746f7651363db394b51e9a2e3fbd631fe65c3628a225df": {
+      "url": null,
+      "bytes": 43880946,
+      "lines": 22972,
+      "gzip_bytes": null,
+      "cutId": "def428d7ee34edd6461a1eff44865d5ba6eeee34ab6455087c37893855df014f",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

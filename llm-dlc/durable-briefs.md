@@ -32,6 +32,12 @@ Each `durable-brief/v1` file has four parts in order:
 
 To reproduce `definitionSha256`, hash the concatenation of `durable-brief/v1\n`, the normalized body, `\n\0`, the definition as compact sorted-key JSON, and a final `\n`. Text uses UTF-8, with non-ASCII characters preserved. [The normalizer](tools/durable_brief.py) converts line endings to LF, strips surrounding newlines and trailing spaces or tabs on each line, and ends a nonempty body with one LF. The frontmatter and the entire delivery block are outside this digest. Recording a launch or result leaves it unchanged.
 
+## Domain ending
+
+Declare [`queue.ending: open`](../briefs/README.md#open-ended-briefs-north-stars) in a submission or use `--set ending=open` at intake. A replacement body omits queue settings. The definition pins `settings.execution.ending`. An absent field means `bounded`, even after defaults adoption. Only an open domain carries `ending=open` in its launch record. Generation, setup and review retain their limits.
+
+An open domain reports `cycle.direction` from the brief and leaves `cycle.stoppingPoint` null. A results heading that claims a stopping point adds `agent-declared-stop` to `cycle.flags`. The watcher judges progress independently. Verbatim texts remain the author's own, so include the request for progress and a next direction in the brief.
+
 ## Verbatim product texts
 
 For an ordinary product brief, add `--set prompt=verbatim` to an intake preview

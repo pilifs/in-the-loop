@@ -348,6 +348,42 @@ class Intake(unittest.TestCase):
             self.approve(self.args("--set", "cycles=4", "--reason", "later", operation="update"))
         self.assertEqual(q.read(self.root)["entries"][0]["approvedBrief"], updated)
 
+    def test_open_ending_is_reviewed_pinned_and_only_changes_the_domain(self):
+        self.file.write_text("# A brief\n")
+        self.assertIn("queue.ending: open", " ".join(self.preview(self.args())["warnings"]))
+        with self.assertRaisesRegex(q.Problem, "ending"):
+            self.preview(self.args("--set", "ending=maybe"))
+        front = "---\nqueue.ending: open\n---\n"
+        self.file.write_text(front + "## Stopping point\nFINISH when it works.\n")
+        warnings = " ".join(self.preview(self.args())["warnings"])
+        for phrase in ("Stopping point", "finish when", "Direction and progress"):
+            self.assertIn(phrase, warnings)
+        direction = "## Direction and progress\nTry a more difficult case.\n"
+        self.assertTrue(intake.ending_warnings(direction + "Done when it works.", "open"))
+        self.file.write_text(front + direction)
+        view = self.preview(self.args())
+        self.assertEqual((view["endingLabel"], view["warnings"]), ("Ending: open (runs until held)", []))
+        self.assertEqual(view["phases"]["domain"]["ending"], "open")
+        self.approve(self.args())
+        data = q.read(self.root)
+        entry, = data["entries"]
+        self.assertEqual(entry["durableBrief"]["pinnedSettings"]["ending"], "open")
+        decision, = (r for r in state.journal_rows(self.root) if r.get("action") == "add")
+        self.assertEqual(decision["settings"]["ending"], "open")
+        plan, origins = q.resolved(data, entry)
+        record = q.ran_with(entry, plan, plan, origins, "domain")
+        self.assertEqual((record["settings"]["ending"], record["from"]["ending"]), ("open", "front matter"))
+        self.assertNotIn("ending", q.ran_with(entry, plan, plan, origins, "review")["settings"])
+        with patch.object(Path, "home", return_value=self.root):
+            for path in q.prompt_files(self.root, entry, plan):
+                self.assertNotIn("stopping point", path.read_text().lower())
+        self.approve(self.args("--set", "ending=bounded", "--reason", "Finite check", operation="update"))
+        data = q.read(self.root)
+        entry, = data["entries"]
+        plan, origins = q.resolved(data, entry)
+        self.assertEqual(plan["ending"], "bounded")
+        self.assertNotIn("ending", q.ran_with(entry, plan, plan, origins, "domain")["settings"])
+
     def test_verbatim_is_an_explicit_product_choice_with_two_inline_texts(self):
         first, cont = "  Work on {brief}.\n\n", "Continue {brief}.  "
         args = ("--set", "prompt=verbatim", "--set", "first="+first, "--set", "continue="+cont)

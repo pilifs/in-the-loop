@@ -78,9 +78,10 @@ prints it as `runs`). The prompt and the continue message reach either client wo
 client it started with, and a Codex cycle's cost is reported as unknown, with its tokens.
 
 What is not an option is the **starting prompt**: the user's words for the outcome, passed on as they are.
-`--continue "TEXT"` is what every later cycle is told, passed on as it is; without it the tool has a default that
+`--continue "TEXT"` is what every later cycle is told, passed on as it is; without it the bounded default
 asks the agent to take the next piece, commit it, and say plainly when the outcome is reached or the rest needs
-the user. It is set once, when the run starts, from the request alone.
+the user. For open domains the default asks for progress and the next direction. The message is set once
+when the run starts. Keep the person's supplied words intact.
 `--brief FILE` is a document the agent is pointed at in every cycle (one sentence after the text, the only thing
 ever added to it). `--name NAME` names the run; without it choose a short one from the prompt, in lower-case
 letters, digits and dashes, and tell the user. `--workspace`, `--cycles`, `--fork`, `--session`, `--model`,
@@ -145,15 +146,21 @@ again, until it returns `ended`.
   with the command the question prints:
   - `continue` while the report shows work toward the outcome that the agent can still do alone, and the
     continue message, as it reads, is the right thing to tell it next.
-  - `stop` when the outcome is reached; when what is left needs the user (a decision, credentials, a review);
+  - **Open domains** (`cycle.ending` is `open`). Judge the report against `cycle.direction` from the
+    admitted brief. Continue while the work advances. A milestone, one cycle without a commit or a waiting
+    brief alone does not end it. `agent-declared-stop` in `cycle.flags` means the agent put a stopping
+    point on its results page. Disregard the claim. Answer `stop` after two consecutive cycles without
+    new capability or evidence, on repeated failure, when the user is needed or on a person's hold.
+    Respect `holdAfter`. If the saved message needs changing, stop and tell the user.
+  - **Bounded runs**. Answer `stop` when the outcome is reached; when what is left needs the user (a decision, credentials, a review);
     when the cycle shows the agent going round the same failure; or when the next cycle would need to be told
     something the continue message does not say (a different direction, a correction, a narrower target). That
     last one is never a reason to touch the message: it is a reason to end the loop and tell the user what you
     saw. Polish and follow-ups the report itself calls optional are not a reason to continue.
-  - A cycle with no commit is yours to read: the outcome may be reached, the agent may have ended on a question,
+  - For bounded runs a cycle with no commit is yours to read: the outcome may be reached, the agent may have ended on a question,
     or it may be stuck. `continue` only when the report says why there is no commit and another cycle would end
     with one.
-  - **The stopping point.** `cycle.stoppingPoint` is what the run's brief, or its results page (the later word,
+  - **The bounded stopping point.** `cycle.stoppingPoint` is what the run's brief, or its results page (the later word,
     which the agent writes as it works), says under a `Stopping point` heading. Judge the report against that,
     not against the agent's list of what is not built, which is never empty: "the cycle is done" is not "the work
     is done", and both runs of 2026-12-02 were continued for four cycles on it while each round of reviews found

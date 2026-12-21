@@ -107,6 +107,7 @@ class CompletenessContract(unittest.TestCase):
             "setup": "gpt-6.3-astra",
             "setupEffort": "high",
             "earlySetup": "no",
+            "ending": "open",
             "client": "claude",
             "model": "claude-fable-5-2",
             "effort": "xhigh",
@@ -177,6 +178,8 @@ class CompletenessContract(unittest.TestCase):
     def test_earlier_brief_keeps_digest_and_custody_without_an_early_setup_setting(self):
         doc = _sample_doc(flat_settings={"setup": run_record.SETUP_MODEL})
         definition = doc["definition"]
+        definition["settings"]["execution"].pop("ending")
+        definition["settings"]["origins"].pop("ending")
         definition["settings"]["execution"].pop("earlySetup")
         definition["settings"]["origins"].pop("earlySetup")
         sha = durable_brief.definition_digest(doc["body"], definition)
@@ -186,10 +189,12 @@ class CompletenessContract(unittest.TestCase):
         parsed = durable_brief.parse(before)
         self.assertEqual(durable_brief.render_definition_only(parsed), before)
         metadata = durable_brief.queue_metadata(parsed)
+        self.assertNotIn("ending", metadata["pinnedSettings"])
         self.assertNotIn("earlySetup", metadata["pinnedSettings"])
         plan = queue_settings.effective({"defaults": {"earlySetup": "yes"}},
                                         {"settingsBy": "durable", "durableBrief": metadata})
         self.assertEqual(plan["earlySetup"], "no")
+        self.assertEqual(plan["ending"], "bounded")
         updated = durable_brief.amend(parsed, expected=sha, actor="user", reason="Prepare ahead",
                                       settings_updates={"earlySetup": "yes"})
         self.assertEqual(updated["header"]["predecessor"], sha)

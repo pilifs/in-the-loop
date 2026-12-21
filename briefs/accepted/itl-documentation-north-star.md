@@ -330,6 +330,7 @@ Not yet executed.
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `1a970fa2-6ae` | unknown | `rownlrvvlsxw` |
+| domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `33cde24c-762` | unknown | `nlouwnvluupz` |
 
 ### Runtime Bindings
 
@@ -338,6 +339,7 @@ Not yet executed.
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
 | domain | running | new | phase-start | `1a970fa2-6aeb-4105-b295-c003a12d70de` | — |
+| domain | running | new | phase-start | `33cde24c-762e-49af-ab20-2ffdbff8385a` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -372,6 +374,15 @@ Not yet executed.
       "at": "2026-12-21T18:14:44Z",
       "kind": "settings-change"
     },
+    "launch-bind-00b86957404141": {
+      "at": "2026-12-21T18:15:06Z",
+      "causalOrder": [
+        "2026-12-21T18:15:06Z",
+        "0-launch",
+        "00b86957404141"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-bind-4b5db581601ca4": {
       "at": "2026-12-21T17:53:55Z",
       "causalOrder": [
@@ -380,6 +391,15 @@ Not yet executed.
         "4b5db581601ca4"
       ],
       "kind": "runtime-binding"
+    },
+    "launch-run-00b86957404141": {
+      "at": "2026-12-21T18:15:06Z",
+      "causalOrder": [
+        "2026-12-21T18:15:06Z",
+        "0-launch",
+        "00b86957404141"
+      ],
+      "kind": "run-recorded"
     },
     "launch-run-4b5db581601ca4": {
       "at": "2026-12-21T17:53:55Z",
@@ -600,6 +620,29 @@ Not yet executed.
       "startedAt": "2026-12-21T17:53:55Z",
       "status": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-21T18:15:06Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "nlouwnvluupzvwpqlrlkquoqvwnrpzrn",
+      "briefRevision": 4,
+      "causalOrder": [
+        "2026-12-21T18:15:06Z",
+        "0-launch",
+        "00b86957404141"
+      ],
+      "client": "codex",
+      "definitionSha256": "a57e3883a1ce0312e9d60f9c3c7c02b2bbce5d141835bba9c2254ed73dd93dad",
+      "effort": "ultra",
+      "eventId": "launch-run-00b86957404141",
+      "model": "gpt-6.3-astra",
+      "phase": "domain",
+      "runId": "itl-documentation-north-star-r6aadea8ad17b",
+      "session": "33cde24c-762e-49af-ab20-2ffdbff8385a",
+      "startedAt": "2026-12-21T18:15:06Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "runtimeBindings": [
@@ -650,6 +693,44 @@ Not yet executed.
       },
       "revision": 3,
       "run": "itl-documentation-north-star",
+      "selectionRule": "new",
+      "state": "running",
+      "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-21T18:15:06Z",
+      "attempt": 1,
+      "baseRevision": "nlouwnvluupzvwpqlrlkquoqvwnrpzrn",
+      "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-21T18:15:06Z",
+        "0-launch",
+        "00b86957404141"
+      ],
+      "client": "codex",
+      "definitionSha256": "a57e3883a1ce0312e9d60f9c3c7c02b2bbce5d141835bba9c2254ed73dd93dad",
+      "effort": "ultra",
+      "eventId": "launch-bind-00b86957404141",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "30G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "30G"
+        }
+      },
+      "model": "gpt-6.3-astra",
+      "phase": "domain",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "codex",
+        "session": "33cde24c-762e-49af-ab20-2ffdbff8385a"
+      },
+      "revision": 4,
+      "run": "itl-documentation-north-star-r6aadea8ad17b",
       "selectionRule": "new",
       "state": "running",
       "workspace": "foundation-domain-streams"

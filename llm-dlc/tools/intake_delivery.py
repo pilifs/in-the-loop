@@ -71,7 +71,8 @@ def journal(api, args, entry, view):
     if args.operation == "preview":
         return [{**decision, "action": "add", "copy": entry["copy"], "source": entry["copy"],
                  "settingsBy": "durable", "kind": entry["kind"], "workflow": api.workflow_name(entry),
-                 "settings": {"earlySetup": view["settings"]["earlySetup"]},
+                 "settings": {"earlySetup": view["settings"]["earlySetup"],
+                              **({"ending": "open"} if view["settings"]["ending"] == "open" else {})},
                  "mode": view["mode"], "received": entry["intake"]["received"], **order}]
     rows = [{**decision, "action": "set", "settings": {k: v["to"] for k, v in view["changes"].items()
                                                       if k not in api.TEXT_KEYS}}]

@@ -81,10 +81,14 @@ def summary(api, data, entry):
     review_keys = {**settings.PHASE_KEYS, "setup": (*settings.PHASE_KEYS["setup"], "earlySetup")}
     phases = {phase: {k: plan[k] for k in keys} if phase + "-start" in (*steps, *follow) else None
               for phase, keys in review_keys.items()}
+    if phases.get("domain") is not None:
+        phases["domain"]["ending"] = plan["ending"]
     if phases.get("final") is not None:
         phases["final"].update(session="original domain session", cycles="1")
     return {"name": entry["name"], "copy": entry["copy"], "steps": list(steps),
             "settings": plan, "origins": origins,
+            "ending": plan["ending"],
+            **({"endingLabel": "Ending: open (runs until held)"} if plan["ending"] == "open" else {}),
             "afterGeneration": list(follow),
             "phases": phases,
             "settingsBy": entry.get("settingsBy", "legacy"), "activeFamily": data.get("families", {}).get("active"),
@@ -414,6 +418,22 @@ def restart_domain(api, root, data, args, entry, changes, confirming):
     return dict(origin, run=successor, command=record["launchIntent"])
 
 
+def ending_warnings(body, ending):
+    body = brief_artifacts.strip_section(body)
+    if ending == "open":
+        warnings = []
+        if db.STOP_CLAIM.search(body):
+            warnings.append("Remove the Stopping point heading from this open-ended brief")
+        if re.search(r"\b(?:finish|done)\s+when\b", body, re.I):
+            warnings.append("Replace 'finish when' or 'done when' with progress signals and invariants")
+        if not db.DIRECTION.search(body):
+            warnings.append("Describe the direction and progress signals under ## Direction and progress")
+        return warnings
+    if not re.search(r"^##\s+Stopping point\s*$", body, re.I | re.M):
+        return ["No explicit stopping point. Add ## Stopping point or declare queue.ending: open"]
+    return []
+
+
 def prepare(api, root, data, args, *, confirming=False):
     """Build on a fresh in-memory queue. Never writes inputs, reserves work or creates a session."""
     updating = args.operation == "update"
@@ -539,8 +559,8 @@ def prepare(api, root, data, args, *, confirming=False):
     body = doc["body"]
     fingerprint = db.sha256_bytes(raw)
     warnings = list(entry.get("warnings", []))
-    if not re.search(r"^##\s+Stopping point\s*$", body, re.I | re.M) and not entry.get("brief"):
-        warnings.append("No explicit stopping point")
+    if not entry.get("brief") or view["ending"] == "open":
+        warnings.extend(ending_warnings(body, view["ending"]))
     if not updating and source.with_suffix(".artifacts").exists() and not view["artifacts"]["enabled"]:
         warnings.append("Files are present but excluded. Select --artifacts yes to include them")
     view.update(mode=mode, revision=doc["header"]["revision"], definitionSha256=doc["definitionSha256"],
