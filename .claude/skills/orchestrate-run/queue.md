@@ -14,21 +14,9 @@ watcher's place reads `brief_queue.py status` and carries on.
 
 - **Verification while away.** Check `python3 llm-dlc/tools/sync.py writer upcoming --attention` and `python3 llm-dlc/tools/sync.py writer verification status`. Reopen the exact batch, owner generation and leg with the watcher and pipeline before continuing a setup. The worker can settle receipts without advancing a phase. Preserve uncertain starts, failed hooks and withheld results for inspection. A mixed owner, unexplained shadow difference, stale grant or missed decision calls for the operator to return to watcher mode. Never change the grant, reopen blocked work, or infer dispatch authority from a heartbeat. [Grant and rollback](../../../llm-dlc/specification.md#maintenance-verification-grant)
 - **Intake is interactive by default.** Follow [the intake skill](../intake-brief/SKILL.md) and [preferences](../../../briefs/preferences.md). At the start of a watch and after recovery, check `brief_queue.py intake list`. During `brief_queue.py watch` look for `flags.intake`, and during `single_run.py wait` look for `kind=intake`. Surface manual submissions to the user. Never infer approval from a file's contents. Assess only explicit auto drops autonomously. Keep incomplete or ambiguous ones separate for user action. Resume a pending approved transaction with `brief_queue.py intake resume NAME`. Handle other landings first when due. Continue the watch during idle periods if commissioned to watch for new work. A new admission respects the queue hold and existing capacity rules.
-- **Earlier inputs.** Explicit `brief_queue.py inbox` imports the legacy external inbox. Only an explicitly configured `BRIEF_QUEUE_INBOX` enables its import on handover. Use `add` for legacy and portable files outside the new inbox. New reviewed admissions go to `briefs/accepted/` and pin the plan. The following defaults describe legacy entries. Read the current kinds file before recommending overrides.
-  - a brief that proves pull requests (`pull-requests`: a list of their links, the brief generated from one, a
-    campaign that names them) has an Opus 5.5 setup phase, then Codex Astra 6.3 at max effort, and the texts of
-    `llm-dlc/loops/domain-prompt-aspirational.md`;
-  - a product brief (`product`: work on this repository's tooling) has no setup phase, Claude Fable 5.2 at high
-    effort, the texts of `domain-prompt-aspirational-product.md` (the same without "The last few runs have
-    gone quite well", the user, 2026-12-02), and a pre-landing fixer review phase before `domain-land` on an
-    opposing-family persistent session (`review=auto`: Antigravity Gemini 4 Neon at `xhigh` for Claude/Codex domain
-    runs, Codex Astra 6.2 at `max` for Gemini domain runs, 1 cycle, overridable and non-blocking:
-    [`review.md`](review.md)). Until 2026-12-04 its
-    client, model, effort and session were typed by hand with every such brief, and what was not typed was Codex Astra
-    at max;
-  - both continue the last session of **the same kind and client** (`session=previous`), so a product brief
-    never continues a pull-request campaign's session; both run in the workspace the domain runs share, with no
-    limit on cycles.
+- **Earlier inputs.** Explicit `brief_queue.py inbox` imports the legacy external inbox. Only an explicitly configured `BRIEF_QUEUE_INBOX` enables its import on handover. Use `add` for legacy and portable files outside the new inbox. New reviewed admissions go to `briefs/accepted/` and pin the plan. Inspect `python3 llm-dlc/tools/brief_queue.py defaults` for future settings.
+  Check the admitted plan and actual launch for a particular run. Reuse a domain session only for the
+  same kind and client. The product [fixer review](review.md) keeps a separate session.
 
   `add` prints the kind it took the brief for, the texts that gives, and what each phase will run with and where
   each setting comes from (`runsWith`); `kind=product` or `kind=pull-requests` says so where it took it wrong.

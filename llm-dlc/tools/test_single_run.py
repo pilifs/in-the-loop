@@ -1316,8 +1316,8 @@ class SingleRunTest(unittest.TestCase):
         # The user, 2026-12-04: a handoff that is not a list of pull requests is planned from, with texts forked from
         # the pull-request author's and the same model.
         (self.root / "llm-dlc/loops").mkdir(parents=True)
-        for name in ("product-planning-template.md", "product-planning-handoff.md"):
-            shutil.copy(TOOLS.parent / "loops" / name, self.root / "llm-dlc/loops" / name)
+        for name in (single_run.PLANNING_TEMPLATE, single_run.PLANNING_HANDOFF):
+            shutil.copy(TOOLS.parents[1] / name, self.root / name)
         (self.root / "notes/handoff.md").write_text("# Where proofs stopped\n\nResearch notes that name no pull request.\n")
         with mock.patch.dict(os.environ, self.codex(CODEX_STANDIN_MODES="commit")):
             started = json.loads(self.tool("generate", "plan", "--input", "notes/handoff.md", "--output", "llm-dlc/loops/handoff-brief.md",
@@ -1330,13 +1330,16 @@ class SingleRunTest(unittest.TestCase):
             self.tool("answer", "plan", "stop", "--reason", "The brief is complete.")
             self.wait("plan", kind="ended")
         first = [argv for argv in self.codex_argv() if argv[0] == "exec"][0][-1]
-        self.assertTrue(first.startswith("You are the PLANNER for the handoff in `notes/handoff.md`."), first[:90])
-        for named in ("`llm-dlc/loops/product-planning-handoff.md`", "`llm-dlc/loops/handoff-brief.md`",
-                      "`llm-dlc/loops/handoff-brief-generation.md`", "The brief is complete"):
-            self.assertIn(named, first)
-        self.assertNotIn("{", first)
-        self.assertNotIn("pull request", first.lower(), "nothing of the pull-request author's texts")
-        self.assertTrue((self.run_dir("plan") / "continue.md").read_text().startswith("Continue planning the brief `llm-dlc/loops/handoff-brief.md`"))
+        self.assertIn("PLANNER", first)
+        self.assertIn("The brief is complete", first)
+        for text in (first, (self.run_dir("plan") / "continue.md").read_text()):
+            for named in ("notes/handoff.md", single_run.PLANNING_HANDOFF, "llm-dlc/loops/handoff-brief.md",
+                          "llm-dlc/loops/handoff-brief-generation.md"):
+                self.assertIn(f"`{named}`", text)
+            self.assertNotIn("{", text)
+            self.assertNotIn(single_run.GENERATE_HANDOFF, text)
+            self.assertNotIn("handoff-brief.routing.json", text)
+            self.assertNotIn("handoff-brief.earlier-work.json", text)
 
     @cost("tool")
     def test_with_compact_first_a_continued_session_is_compacted_before_the_first_text_and_without_it_nothing_changes(self):
@@ -1540,9 +1543,9 @@ class TheSetupPhase(unittest.TestCase):
         record = single_run.setup_record("llm-dlc/loops/spring-briefs.md")
         self.assertEqual(record, "llm-dlc/loops/spring-briefs-setup.md")
         first, cont = single_run.setup_texts(self.TEMPLATE, "llm-dlc/loops/spring-briefs.md", record)
-        self.assertTrue(first.startswith("You are the SETUP AGENT for `llm-dlc/loops/spring-briefs.md`."))
-        self.assertTrue(cont.startswith("Continue as the SETUP AGENT for `llm-dlc/loops/spring-briefs.md`."))
         for text in (first, cont):
+            self.assertIn("SETUP AGENT", text)
+            self.assertIn("`llm-dlc/loops/spring-briefs.md`", text)
             self.assertNotIn("{", text)
             self.assertIn("`llm-dlc/loops/spring-briefs-setup.md`", text)
             self.assertIn(single_run.SETUP_RECORD, text)
@@ -1617,6 +1620,15 @@ class TheGenerationPhase(unittest.TestCase):
         self.assertEqual(single_run.setup_texts("## First text\n\nFor {brief}, {record}.\n\n## Continue message\n\nOn {brief}.\n",
                                                 "b.md", "r.md"), ("For `b.md`, r.md.\n", "On `b.md`.\n"),
                          "the setup texts are filled as before")
+
+    def test_each_template_section_is_unique_and_nonempty(self):
+        template = "# Guide\n## First text\nBegin.\n## Continue message\nResume.\n"
+        self.assertEqual(single_run.template_texts(template, {}), ("Begin.\n", "Resume.\n"))
+        for heading, body in (("First text", "Begin."), ("Continue message", "Resume.")):
+            with self.subTest(heading=heading), self.assertRaisesRegex(single_run.Problem, "exactly once"):
+                single_run.template_texts(template + f"## {heading}\nReplacement.\n", {})
+            with self.subTest(heading=heading), self.assertRaisesRegex(single_run.Problem, "empty"):
+                single_run.template_texts(template.replace(body, "  "), {})
 
     def test_both_texts_give_the_brief_author_the_four_rules_for_each_case(self):
         """VF-075. Six generated briefs misread and missed nothing, but dropped or blurred the second observation

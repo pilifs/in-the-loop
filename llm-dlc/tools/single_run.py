@@ -88,21 +88,21 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
         writes from the input lock and the receipts. Run again on a setup run that has stopped (to wait on its
         jobs, say), it continues it, as `start` does.
     single_run.py generate NAME --input FILE --output FILE [--record FILE] [start's options, but the texts]
-        start a brief's generation phase as the run NAME: a brief author (Codex Astra 6.2 at ultra effort, its
-        thread compacting at 600k tokens, unless --client, --model, --effort or --compact-at say otherwise) that
-        writes one verification brief from a list of pull requests, as GENERATE_HANDOFF says, into --output (a path
+        Start generation as NAME. See run_record.py for standalone defaults and `brief_queue.py defaults`
+        for queue defaults. The author writes one verification brief from a list of pull requests
+        according to GENERATE_HANDOFF. The brief goes into --output (a path
         in the checkout, committed in the folder it works in). Its two texts are GENERATE_TEMPLATE's. With --kind
         product-planning the input is any other handoff, and a planner writes the brief a run will carry out, with
-        PLANNING_TEMPLATE's texts and PLANNING_HANDOFF's instructions. The record
+        PLANNING_TEMPLATE's texts and the handoff pinned at admission or the current PLANNING_HANDOFF.
+        The record
         (--record; by default llm-dlc/loops/OUTPUT-generation.md) says which pull requests are written and what is
         open. Run again on a generation run that has stopped, it continues it, as `start` does. The brief it
         writes then goes through a setup phase and a domain run like any other (brief_queue.py does all three).
     single_run.py review NAME --brief FILE [--workspace WS] [--base REV] [--head REV] [--domain-run RUN]
                         [start's options, but the texts]
-        start a brief's pre-landing review / fixer phase as the run NAME: an opposing-family fixer agent (Antigravity
-        Gemini 4 Neon at xhigh effort for Claude/Codex domain runs, or Codex Astra 6.2 at max effort for Gemini domain
-        runs; 1 cycle by default, unless --client, --model, --effort or --cycles override) that inspects the unlanded
-        commits (`base..head`) in the domain run's workspace before landing, applies confident fixes, notes anything
+        Start a pre-landing review as NAME. See run_record.resolve_review for opposing-family defaults
+        and overrides. The fixer inspects the unlanded commits (`base..head`) in the domain run's
+        workspace before landing, applies confident fixes, notes anything
         uncertain without blocking landing, and updates `## Review & Fixer Notes` in the brief.
         Its two texts are REVIEW_TEMPLATE's, with `{brief}`, `{base}`, `{head}`, `{commits}`, `{domain_run}` and
         `{section}` filled in (or custom texts that name `{brief}`). Run again on a stopped review run, it continues
@@ -150,7 +150,7 @@ import queue_keeping
 import managed_recording
 import run_common
 from run_record import (single_parent, unfinished_setup, record_gaps, GENERATE_CLIENT, GENERATE_COMPACT, GENERATE_EFFORT, GENERATE_HANDOFF, GENERATE_KINDS,
-                        GENERATE_MODEL, GENERATE_TEMPLATE, NAME, PLANNING_HANDOFF, PLANNING_TEMPLATE, Problem,
+                        GENERATE_MODEL, GENERATE_TEMPLATE, LEGACY_PLANNING_HANDOFF, NAME, PLANNING_HANDOFF, PLANNING_TEMPLATE, Problem,
                         REVIEW_AUTO, REVIEW_CLIENT, REVIEW_COMPACT, REVIEW_CYCLES, REVIEW_EFFORT, REVIEW_MODEL, REVIEW_SECTION,
                         REVIEW_TEMPLATE, Run, SETUP_CLIENT, SETUP_EFFORT, SETUP_MODEL, SETUP_NOTES, SETUP_RECORD,
                         SETUP_SECTIONS, SETUP_TEMPLATE, SIGN_IN_STATUS, needs_now, notes_of,
@@ -2242,10 +2242,17 @@ def with_notes(text: str, notes: str) -> str:
 
 
 def phase_template(run: Run, args: argparse.Namespace, phase: str, path: str) -> str:
-    """Use the two admitted sections with the same placeholder expansion as legacy templates."""
+    """Setup and review need only the two sections, generation also consumes a handoff."""
+    return phase_inputs(run, args, phase, path)[0]
+
+
+def phase_inputs(run: Run, args: argparse.Namespace, phase: str, path: str) -> tuple[str, str | None]:
+    """Read the template and select the same generation handoff for verification and expansion."""
+    kind = getattr(args, "kind", None) or "pull-requests"
+    handoff = GENERATE_KINDS[kind][1] if phase == "generate" else None
     queued = start_queue_record(args, {}) or {}
     if not queued.get("definitionSha256"):
-        return (run.root / path).read_text()
+        return (run.root / path).read_text(), handoff
     import durable_brief
     import queue_settings
     source = args.input if phase == "generate" else args.brief
@@ -2269,18 +2276,24 @@ def phase_template(run: Run, args: argparse.Namespace, phase: str, path: str) ->
                     or approval.get("domain") != args.domain_run):
                 raise Problem("the reviewed settings no longer select this review template")
             try:
-                return writer_runs.retained_input(authority, approval.get("templateSha256")).read_text()
+                return writer_runs.retained_input(authority, approval.get("templateSha256")).read_text(), None
             except ValueError as exc:
                 raise Problem(str(exc)) from None
         if not texts.get("first") or not texts.get("continue"):
             raise Problem(f"prompts.{phase}: the admitted brief is missing its first or continue text")
-        if phase == "generate" and texts.get("handoffSha256"):
-            handoff = run.root / GENERATE_KINDS[args.kind][1]
-            if durable_brief.sha256_bytes(handoff.read_bytes()) != texts["handoffSha256"]:
+        if phase == "generate":
+            # An admitted path can select a known instruction version, never an arbitrary file.
+            selected = texts.get("handoffPath", handoff)
+            pin = texts.get("handoffSha256")
+            if selected != handoff:
+                if kind != "product-planning" or selected != LEGACY_PLANNING_HANDOFF or not pin:
+                    raise Problem(f"prompts.generate.handoffPath: unknown or unpinned instructions for {kind}")
+                handoff = selected
+            if pin and durable_brief.sha256_bytes((run.root / handoff).read_bytes()) != pin:
                 raise Problem(f"prompts.generate.handoffSha256: {handoff} differs from the admitted handoff")
     except (OSError, queue_settings.Problem) as exc:
         raise Problem(str(exc)) from None
-    return f"## First text\n\n{texts['first']}\n\n## Continue message\n\n{texts['continue']}\n"
+    return f"## First text\n\n{texts['first']}\n\n## Continue message\n\n{texts['continue']}\n", handoff
 
 
 def cmd_setup(run: Run, a: argparse.Namespace) -> int:
@@ -2357,12 +2370,12 @@ def cmd_generate(run: Run, a: argparse.Namespace) -> int:
         raise Problem("a generation phase writes a brief from its input (a list of pull requests, or with --kind "
                       "product-planning any other handoff): --input FILE --output FILE")
     kind = getattr(a, "kind", None) or "pull-requests"
-    template_name, handoff = GENERATE_KINDS[kind]
+    template_name, _ = GENERATE_KINDS[kind]
     if texts:
         raise Problem(f"a generation run's texts are {template_name}'s: change the template, or `start` a run with "
                       f"texts of your own")
     try:
-        template = phase_template(run, a, "generate", template_name)
+        template, handoff = phase_inputs(run, a, "generate", template_name)
     except OSError:
         raise Problem(f"no {template_name} in {run.root}: this checkout is on a line from before generation phases of kind {kind}")
     if not (run.root / handoff).is_file():

@@ -295,7 +295,7 @@ class AgySafetyAndHooksTests(unittest.TestCase):
             root = Path(tmp)
             subprocess.run(["git", "init", "-q", str(root)], check=True)
             (root / ".gitignore").write_text("ignored-dir/\n")
-            for name in ("briefs", "engine", "examples", "itl", "jobs", "lib", "llm-dlc", "loops", "verification",
+            for name in ("briefs", "docs", "engine", "examples", "itl", "jobs", "lib", "llm-dlc", "loops", "verification",
                          ".hidden", "ignored-dir", "runtime-stray", "engine-output"):
                 (root / name).mkdir()
             (root / "itl" / "changes").mkdir()

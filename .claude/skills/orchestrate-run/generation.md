@@ -9,15 +9,12 @@ the next list is generated (the user, 2026-11-25: a list proved before the next 
 from the earlier ones; `generatedBrief=end` queues it at the end instead, as until then). The three phases each keep a
 session of their own, and you orchestrate all three:
 
-| Phase | Agent (default) | Session |
-|---|---|---|
-| Generation: `single_run.py generate` | Codex Astra 6.2 at ultra effort, compacting at 600k tokens | the brief author's, continued by every generation (`generateSession=previous`), never the domain runs' |
-| Setup: `single_run.py setup` | Claude Opus 5.5 at high | a new one for each brief |
-| Verification: `single_run.py start` | Codex Astra 6.2 at max | the domain runs', continued by every domain run of the same kind and client |
+Use `python3 llm-dlc/tools/brief_queue.py defaults` for future defaults. For a specific brief, compare
+`brief_queue.py intake show NAME` with the recorded launch. A kind's defaults can be overridden.
 
-These are the settings of the `pull-requests` kind, kept in `llm-dlc/loops/brief-kinds.json`
-(`brief_queue.py defaults` shows them; [queue.md](queue.md), *The settings of a kind*). A list's own settings
-stand over them.
+Keep the brief author's session (`single_run.py generate`) separate from setup (`single_run.py setup`)
+and domain work (`single_run.py start`). When reusing a session, match the role, kind and client.
+Setup starts fresh for each brief.
 
 The author's instructions and the brief's format are the user's handoff, `llm-dlc/loops/brief-generation-handoff.md`
 (theirs, unchanged), wrapped by the two texts of `llm-dlc/loops/brief-generation-template.md`:

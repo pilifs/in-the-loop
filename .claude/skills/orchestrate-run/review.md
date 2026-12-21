@@ -21,20 +21,12 @@ authorized starting revision as the base. Leave the workspace in place when the 
 If a domain agent needs another leg, continue its existing run. The writer keeps the private commits
 and checks the selected head again before launch. Finish or recover uncommitted edits before review.
 
-- **Default rollout (`product` briefs, opposing model family).** In
-  [`llm-dlc/loops/brief-kinds.json`](../../../llm-dlc/loops/brief-kinds.json), `kind=product` enables the fixer by
-  default with `review=auto`, `reviewClient=auto`, `reviewEffort=auto`, picking an opposing model family to the domain
-  session, capped at 1 cycle:
-  - For **Codex or Claude Code** domain sessions -> Antigravity **Gemini 4 Neon** at `xhigh` effort
-    (`reviewClient=agy`, `review=gemini-4-neon`, `reviewEffort=xhigh`).
-  - For **Gemini (`agy`)** domain sessions -> **Codex Astra 6.2** at `max` effort
-    (`reviewClient=codex`, `review=gpt-6.3-astra`, `reviewEffort=max`).
-  - `reviewSession=previous` (reuses the reviewer's own persistent session per client across consecutive product briefs,
-    kept apart from domain and generation sessions; compacted before a brief when at or over `reviewCompactAt=450k`
-    under `reviewHandover=compact`).
-  - `reviewCycles=1` (`0` for no limit).
-  - Other kinds (`pull-requests`, Proof Workflow phases) default to `review=none`. Proof Workflow phases never run a
-    review phase.
+- **Choosing a reviewer.** Inspect `python3 llm-dlc/tools/brief_queue.py defaults` for future settings.
+  With `review=auto`, [opposing_review](../../../llm-dlc/tools/run_record.py) selects a different model
+  family from the domain session. Compare the admitted settings with the recorded launch for a specific brief.
+  `reviewSession=previous` continues the reviewer's session for that client, separate from generation and domain.
+  Check `reviewHandover` and `reviewCompactAt` before reuse. `reviewCycles=0` removes the cycle limit.
+  Proof Workflow phases never run a review phase.
 - **Configuration and skipping.** Every review setting can be overridden per kind
   (`brief_queue.py defaults --kind product review=... reviewClient=... reviewEffort=... reviewCycles=...`), per entry
   (`brief_queue.py add BRIEF --no-review`, `brief_queue.py add BRIEF review=none`, or `brief_queue.py set NAME ...`), or

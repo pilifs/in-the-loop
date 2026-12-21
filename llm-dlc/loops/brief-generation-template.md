@@ -20,10 +20,9 @@ author should save is added to that declaration, and then to the text by its pla
 Nothing else changes. This file is not itself a brief: don't run a loop on it.
 
 **Why.** The user added this phase on 2026-11-25. Until then they wrote each brief themselves, from a list of pull
-requests, with the handoff's prompt. The three phases each keep a session of their own:
-- the brief author: Codex Astra 6.2 at ultra effort, compacting at 600k tokens;
-- the setup agent: Claude Opus 5.5 at high;
-- the domain agent: Codex Astra 6.2 at max.
+requests, with the handoff's prompt. Generation, setup and domain work use separate sessions so the author never continues
+a verification thread. Inspect `python3 llm-dlc/tools/brief_queue.py defaults` for future defaults
+and the admitted settings and actual launch for an existing brief.
 
 **The four rules for each case** were added on 2026-11-27
 ([VF-075](../../verification/findings.md), from [`brief-generation-quality-takeaway.md`](brief-generation-quality-takeaway.md)).

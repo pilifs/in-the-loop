@@ -6,7 +6,11 @@ These are the two texts of a generation phase of kind `product-planning`:
 
 A planner turns a handoff that is not a list of pull requests into one brief. The handoff can be research notes, a product question or a review of opportunities. The brief then goes through a setup phase and a domain run like any other, and is queued as product work.
 
-The texts were forked on 2026-12-04, at the user's word, from [`brief-generation-template.md`](brief-generation-template.md), whose author writes verification briefs from pull requests. The planner runs on the same model: Codex Astra 6.2 at ultra effort, compacting at 600k tokens. It works in a session of its own kind, so a planner never continues the pull-request author's thread (`brief_queue.py`, `generate_session`). Its instructions are [`product-planning-handoff.md`](product-planning-handoff.md).
+The planner has its own session so it never continues a pull-request author's thread.
+See [planning instructions](product-planning-handoff-v2.md) for new work.
+Earlier admissions retain their original handoff by path and digest. When an older assignment asks about an unresolved proposal in the root manual, consult the [temporary planning handoff](../../docs/planning-triage.md).
+Check future defaults with `python3 llm-dlc/tools/brief_queue.py defaults`.
+For one run, compare the admitted settings with the actual launch record.
 
 `generate` fills in `{input}`, `{output}`, `{record}` and `{handoff}`. Nothing else changes. This file is not itself a brief: don't run a loop on it.
 
