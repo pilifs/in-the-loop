@@ -181,7 +181,8 @@ class PlanAttempts(Checkout):
         from test_evidence_coverage import analyze
         closed = StringIO()
         closed.close()
-        with (patch.dict(os.environ, ITL_EVENT_ATTEMPT_ROSTER="/unused"),
+        # Where colour is allowed, Python 3.14's argparse asks the stream whether it is a terminal (VF-138).
+        with (patch.dict(os.environ, ITL_EVENT_ATTEMPT_ROSTER="/unused", NO_COLOR="1"),
               patch("observation_roster.plan", side_effect=PermissionError("private")),
               redirect_stdout(closed)):
             self.assertEqual(project_plan.main(["check", URL], self.root), 2)

@@ -276,6 +276,14 @@
       "summary": "Keep a proven answer when a later attempt reaches none",
       "body": "Collecting a review stopped with 'successful attempts disagree' when a claim was proved in one job and a later job on the same claim timed out or failed. The same two jobs in the other order gave the proof.\n\nAn attempt that reaches no answer contradicts nothing. The qualified answer and its receipt now stay, and the review lists the later attempt with its blocker, as it already did for a retry that repeated the verdict without qualifying it. A retry with the opposite verdict still stops the collection, qualified or not. So does one job that records two kinds of row for a claim, which has caught two real harness defects.\n\nVerified by a new test in both orders, which fails on the landed code with that message. The stored cases collect as before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b"
+    },
+    {
+      "change_id": "motwxokwwpxnumwtuyzrmwxuyvnmxouw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pass the plan-attempts test in a colour terminal",
+      "body": "The plan-attempts test closes its output stream, and Python 3.14's argparse asks that stream whether it is a terminal when colour is allowed. The test now sets NO_COLOR. It failed in this terminal before and passes now.\n\nVF-138 stays open for the stale jvmcontract in the default checkout. VF-136 notes that 49afb17a registered the missing runner scope and that a default run is what is left. VF-120 and VF-123 point at the planning handoff, where the open questions of the removed root manual now live.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b"
     }
   ],
   "logs": {
