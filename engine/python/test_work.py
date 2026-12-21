@@ -29,7 +29,7 @@ class Client(unittest.TestCase):
 
     def test_an_unknown_outcome_is_repeated_with_the_same_request(self):
         done = (0, b'{"replies":[{"changed":true}]}', "itl: warning: slow disk\n")
-        work = self.work((7, b"", "itl: busy. Repeat with --id r\n"), (-9, b"", ""), done, by="me")
+        work = self.work((7, b"", "itl: busy. Repeat with --id r\n"), (-9, b"", ""), (0, b'{"replies":', ""), done, by="me", attempts=4)
         self.assertEqual(work.one(itl_work.PAUSE), {"changed": True})
         self.assertEqual(len({text for _, text in self.calls}), 1)
         self.assertEqual(json.loads(self.calls[0][1])["by"], "me")
@@ -39,6 +39,9 @@ class Client(unittest.TestCase):
         self.assertEqual(caught.exception.request, {"id": "r", "changes": [{"pause": {}}]})
 
     def test_every_other_failure_raises_at_once(self):
+        for attempts in (0, -1, 1.5):
+            with self.assertRaises(ValueError):
+                self.work(attempts=attempts)
         for code, kind in ((2, Unavailable), (3, Invalid), (5, Conflict), (6, Refused)):
             with self.subTest(code), self.assertRaises(kind) as caught:
                 self.work((code, b"", "itl: leaseLost: claim r is gone\n")).apply(itl_work.PAUSE)
@@ -46,7 +49,13 @@ class Client(unittest.TestCase):
         self.assertEqual(caught.exception.reason, "leaseLost")
         with self.assertRaises(Unavailable):
             self.work(FileNotFoundError("itl")).status()
-        for value in ({1: 2}, float("nan"), {"a": [{None: 1}]}, object()):
+        # An explicit empty ID must reach validation, never become a fresh request.
+        with self.assertRaises(Invalid):
+            self.work((3, b"", "invalid ID")).apply(itl_work.PAUSE, id="")
+        self.assertEqual(json.loads(self.calls[0][1])["id"], "")
+        cycle = []
+        cycle.append(cycle)
+        for value in ({1: 2}, float("nan"), {"a": [{None: 1}]}, object(), cycle):
             with self.assertRaises(Invalid):
                 self.work().apply(itl_work.put("n", value, 0))
 

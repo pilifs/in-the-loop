@@ -102,6 +102,11 @@ PAUSE, ACTIVATE = {"pause": {}}, {"activate": {}}
 
 
 def _encode(value):
+    # Let the encoder reject cycles before walking the input ourselves.
+    try:
+        text = json.dumps(value, allow_nan=False, separators=(",", ":"))
+    except (TypeError, ValueError, RecursionError) as error:
+        raise Invalid(str(error)) from error
     # json.dumps turns other keys into strings, which can merge two of them.
     stack = [value]
     while stack:
@@ -112,10 +117,7 @@ def _encode(value):
             stack.extend(part.values())
         elif isinstance(part, (list, tuple)):
             stack.extend(part)
-    try:
-        return json.dumps(value, allow_nan=False, separators=(",", ":")).encode()
-    except (TypeError, ValueError) as error:
-        raise Invalid(str(error)) from error
+    return text.encode()
 
 
 def _run(args, text, directory, timeout):
@@ -133,6 +135,8 @@ class Work:
     """
 
     def __init__(self, directory=".", *, program="itl", by=None, timeout=60, attempts=3, wait=0.2, run=_run):
+        if type(attempts) is not int or attempts < 1:
+            raise ValueError("attempts must be a positive integer")
         self._directory, self._program, self._by = directory, program, by
         self._timeout, self._attempts, self._wait, self._run = timeout, attempts, wait, run
 
@@ -144,7 +148,10 @@ class Work:
         except OSError as error:
             raise Unavailable(f"cannot run {self._program}: {error}") from error
         if code == 0:
-            return json.loads(output)
+            try:
+                return json.loads(output)
+            except (ValueError, RecursionError) as error:
+                raise Unrecorded(f"itl work {args[0]} returned an unreadable reply") from error
         lines = [line.removeprefix("itl: ") for line in message.splitlines() if not line.startswith("itl: warning: ")]
         message = "\n".join(lines) or f"itl work {args[0]} exited with {code}"
         if code == 6:
@@ -155,7 +162,7 @@ class Work:
     def apply(self, *changes, id=None, expect=None):
         """Make all changes or none. Returns the request's ID, the new head, whether it was
         `repeated`, and one reply per change."""
-        request = {"id": id or uuid.uuid4().hex, "changes": list(changes)}
+        request = {"id": uuid.uuid4().hex if id is None else id, "changes": list(changes)}
         if self._by is not None:
             request["by"] = self._by
         if expect is not None:
