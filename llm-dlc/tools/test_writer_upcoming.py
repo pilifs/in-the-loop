@@ -185,6 +185,10 @@ class Projection(unittest.TestCase):
                     self.assertEqual(observe()["group"], "attention")
             del files[applied]
             self.assertEqual(observe()["group"], "attention")
+            import queue_events
+            for args in ((None, "a"), (landing, Path("a"))):
+                with self.assertRaises(ValueError):
+                    queue_events.landed_documents(root, *args)
 
     def test_project_choice_respects_controller_limit_and_budget_before_host_capacity(self):
         with tempfile.TemporaryDirectory() as directory:

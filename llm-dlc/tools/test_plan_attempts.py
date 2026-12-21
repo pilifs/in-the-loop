@@ -113,6 +113,14 @@ class PlanAttempts(Checkout):
         self.assertEqual([r["outcome"] for r in report["plans"]["operations"]], ["checked", "checked"])
         self.assertIn("1 plan denied", " ".join(evidence_coverage.summary(report)))
         self.assertEqual(report["reasons"]["denied"], 1)
+        start, end = self.operations()[:2]
+        for bad_data in (dict(end["data"], outcome="rejected", exit=2),
+                         {k: v for k, v in end["data"].items() if k != "planSha256"}):
+            gaps = []
+            forged = dict(end, data=bad_data)
+            self.assertEqual([r["outcome"] for r in evidence_projection.plan_operations([start, forged], None, gaps.append)],
+                             ["unconfirmed"])
+            self.assertEqual(gaps, [forged])
 
     def test_blocked_zero_exit_and_invalid_plan_have_distinct_results(self):
         document = plan()
@@ -170,13 +178,20 @@ class PlanAttempts(Checkout):
         self.assertIn("ITL plan outcome gap", self.err.getvalue())
 
     def test_output_failure_keeps_applied_revision_but_reports_command_failure(self):
-        with patch("sys.stdout.write", side_effect=OSError("private")):
+        from test_evidence_coverage import analyze
+        with (patch.dict(os.environ, ITL_EVENT_ATTEMPT_ROSTER="/unused"),
+              patch("observation_roster.plan", side_effect=PermissionError("private")),
+              patch("sys.stdout.write", side_effect=OSError("private"))):
             self.assertEqual(project_plan.main(ARGS + RENAME, self.root), 2)
         self.assertEqual(project_plan.in_force(self.directory)["revision"], 1)
         self.assertIn("PlanRevisionApplied", {r["kind"] for r in self.history.rows.values()})
         failure, = self.results()
-        self.assertEqual((failure["outcome"], failure["exit"]), ("failed", 2))
+        self.assertEqual((failure["outcome"], failure["exit"], failure["rosterError"]), ("failed", 2, "denied"))
         self.assertNotIn("private", json.dumps(self.operations()))
+        report = analyze({"w": list(self.history.rows.values())})
+        self.assertEqual(report["gaps"], [])
+        self.assertEqual([r["outcome"] for r in report["plans"]["operations"]], ["failed"])
+        self.assertEqual(report["reasons"]["denied"], 1)
 
     def test_unconfirmed_append_does_not_repeat_or_mask_the_operation(self):
         with patch("job_attempt_events.send", side_effect=TimeoutError("private")) as send:

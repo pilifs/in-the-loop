@@ -192,6 +192,14 @@ class Attempts(unittest.TestCase):
         self.assertEqual(denied["observations"][0]["publication"], "confirmed")
         self.assertEqual(denied["reasons"]["denied"], 1)
         self.assertNotIn("denied", analyze({self.stream: [dict(rows[0], _prior=True), *rows[1:]]})["reasons"])
+        for corrupt in (dict(rows[0], data=dict(rows[0]["data"], rosterError="bogus")),
+                        dict(rows[0], _prior=True, data=dict(rows[0]["data"], rosterError="bogus"))):
+            bad = analyze({self.stream: [corrupt, *rows[1:]]})
+            self.assertEqual([g["event"] for g in bad["gaps"]], [rows[0]["id"]])
+            self.assertNotIn("start", bad["observations"][0])
+            self.assertNotIn("rosterError", bad["observations"][0])
+        alone = analyze({self.stream: [dict(rows[0], data=dict(rows[0]["data"], rosterError="bogus"))]})
+        self.assertEqual(([g["event"] for g in alone["gaps"]], alone["observations"]), ([rows[0]["id"]], []))
         del rows[0]["data"]["rosterError"]
         rows[1]["inputs"] = []
         disputed = answer(rows)
