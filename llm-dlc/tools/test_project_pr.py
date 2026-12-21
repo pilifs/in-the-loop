@@ -405,6 +405,26 @@ class ProjectComparison(unittest.TestCase):
             self.assertEqual((result["kind"], result["conclusion"]), ("open", "open"))
             self.assertEqual((result["checkerConclusion"], result["receipt"]), (raw, qualified[side]["receipt"]))
             self.assertTrue(result["blocker"])
+            # A repeated raw answer without qualification cannot supersede
+            # the independently qualified attempt, in either arrival order.
+            attempt = {"job": "retry", "evidence": "runs/retry/execution.json"}
+            retry = {**result, "receipt": "runs/retry/result.json"}
+            choose = project_review.select_side
+            self.assertIs(choose(None, retry, {}), retry)
+            self.assertIs(choose(retry, qualified[side], {}), qualified[side])
+            self.assertIs(choose(qualified[side], retry, attempt), qualified[side])
+            [stop] = attempt["openTargets"]
+            self.assertEqual((stop["blocker"], stop["receipt"]), (result["blocker"], retry["receipt"]))
+            self.assertNotIn("blocker", attempt)  # Other claims in the job can still qualify.
+            self.assertEqual(attempt["evidence"], "runs/retry/execution.json")
+            stored = project_evidence.load(directory / "review.json")
+            stored["attempts"].append(attempt)
+            page = project_review.render(stored, directory)
+            self.assertIn(retry["receipt"], page)
+            self.assertIn(result["blocker"], page)
+            contrary = {**qualified["fix" if side == "parent" else "parent"], "side": side}
+            with self.assertRaisesRegex(project_pr.Problem, "disagree"):
+                choose(qualified[side], contrary, {})
             for text in headlines({**qualified, side: result}):
                 self.assertIn("open", text)
                 self.assertNotEqual(text, good[0])

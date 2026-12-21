@@ -394,6 +394,23 @@ def verify_supporting_providers(root, task, receipt, primary, deploy, questions,
             raise Problem(f"{cls}: the supporting provider is absent from the prepared bundle")
 
 
+def select_side(previous, answer, attempt):
+    """Select between attempts already bound to this registration and handoff."""
+    raw = answer.get("checkerConclusion")
+    if raw and answer["kind"] == "open":
+        attempt.setdefault("openTargets", []).append({
+            k: answer[k] for k in ("claim", "side", "receipt", "checkerConclusion", "blocker")
+        })
+        # The retry recorded the same verdict but failed qualification. Keep
+        # the supporting receipt and leave the failed attempt in the history.
+        if previous and previous["kind"] != "open" and previous["conclusion"] == raw:
+            return previous
+    if previous and previous["kind"] != "open" and previous["conclusion"] != answer["conclusion"]:
+        key = answer["claim"], answer["side"]
+        raise Problem(f"successful attempts disagree on {key}")
+    return answer
+
+
 def collect(root, pair, view):
     from review_preparation import private_case
     private_case(root, folder(pair))
@@ -692,9 +709,7 @@ def collect(root, pair, view):
                                   formalConclusion="open", checkerBlocker=row["blocker"])
                     answer.pop("blocker", None)
             key = answer["claim"], answer["side"]
-            if key in conclusions and conclusions[key]["kind"] != "open" and conclusions[key]["conclusion"] != answer["conclusion"]:
-                raise Problem(f"successful attempts disagree on {key}")
-            conclusions[key] = answer
+            conclusions[key] = select_side(conclusions.get(key), answer, attempt)
             if answer["kind"] != "open" and first_useful is None:
                 first_useful = receipt["finishedAt"]
     claims = []
@@ -980,6 +995,9 @@ def render(review, directory=Path(".")):
                       f"`{took['measuredBy']}`, taken by digest under the same measurement key (`{took['key'][:12]}`)."]
         if attempt.get("firstStopReceipt"):
             lines += ["", f"[First failed operation]({attempt['firstStopReceipt']})"]
+        for target in attempt.get("openTargets", []):
+            lines += ["", f"Attempt `{attempt['job']}` left `{target['claim']}` on {target['side']} open. "
+                      f"{target['blocker']} [Checker receipt]({target['receipt']})"]
         if attempt.get("openPairedClaims"):
             first = next(iter(attempt["openPairedClaims"].values()))
             lines += ["", f"The change-plan attempt `{attempt['job']}` first stopped at {first['firstOperation']}. "

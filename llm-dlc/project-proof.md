@@ -278,7 +278,9 @@ A refuted parent can be the expected reproduction. A failed control can leave th
 
 - For a numbered target the [collector](tools/project_review.py) requires a reproduced
   counterexample or a non-vacuous proof. An unqualified checker answer stays in the receipt.
-  The review side stays open and names the blocker.
+  The review side stays open and names the blocker. If the same registered side already has a
+  qualified answer and a retry repeats it without qualification, the earlier receipt still supports
+  the answer. The retry lists its own blocker and receipt. Conflicting qualified answers stop collection.
 - For [finite observations](tools/finite_review.py) check the registered histories and controls.
   For a [caller proof](tools/project_caller_qualification.py) check the class bindings and JVM readbacks too.
 - For a [bounded change](#consumer-evidence) inspect `changeOutcome` and the uniform property separately.
