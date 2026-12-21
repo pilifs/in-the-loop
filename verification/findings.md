@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-runner-clock-contract-drift: the runner's pinned clock contract no longer matches jobs/pipeline.py, so test_loop_inventory fails
+### VF-136: the runner's pinned clock contract no longer matches jobs/pipeline.py, so test_loop_inventory fails
 
 - **Status**: open. For the owner of the loop-review rules: decide whether the change is a contract change, then re-pin or restore it. The default run fails until then, and a promotion needs a passing one.
 - **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`). The `--changed` selection for `600acb41` (208 of 210 files passed) showed it, and it fails at the base commit `10fe2414` too.
