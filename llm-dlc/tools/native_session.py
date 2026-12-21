@@ -166,6 +166,8 @@ def reports(rows, *, on_gap=None):
                 or (source == "jobs/batch" and kind == "BatchSubmitted")
                 or (source == "job-attempts/direct" and kind == "JobSubmissionAttempted")
                 or (source == "job-attempts/batch" and kind == "BatchSubmissionAttempted")
+                or (source == "plan-attempts" and kind in ("PlanOperationAttempted", "PlanOperationFinished"))
+                or (source == "test-runs" and kind in ("TestRunRequested", "TestRunFinished"))
                 or (source.startswith("java/") and kind in ("PlanChecked", "PlanCheckBlocked", "PlanRevisionApplied"))):
             continue
         linked = [key for key in row["inputs"] if key in owners]

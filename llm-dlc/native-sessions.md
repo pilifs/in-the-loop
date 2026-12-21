@@ -106,7 +106,9 @@ active turn. When those checks fail, the primary command still runs once
 without the disputed reference. A command unable to write the journal may
 leave no application observations.
 
-The launcher opts cooperating job commands into [submission attempts](evidence-coverage.md#observe-submission-attempts-before-publication).
+The launcher opts cooperating commands into [submission attempts](evidence-coverage.md#observe-submission-attempts-before-publication)
+and [plan and test observations](evidence-coverage.md#count-plan-operations-and-test-runs).
+These events can cite a claimed command in the same way as a job submission.
 Use `--roster DIRECTORY` before the client name to request a separate,
 private pre-publication receipt. Use an existing dedicated 0700 directory.
 Both mechanisms use the client's existing access. Neither grants the client

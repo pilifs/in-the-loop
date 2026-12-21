@@ -1,5 +1,6 @@
 """Read each journal independently. Only validated identities may cross a stream boundary."""
 from collections import Counter, defaultdict
+import re
 
 import factory_events as factory
 import claim_events
@@ -50,6 +51,50 @@ def _match(unit, roster, observed, keys, available, *, shared=False):
                            if (r["stream"], r["event"]) not in linked])
 
 
+def plan_operations(rows, subjects, gap):
+    """Only join an outcome to its exact earlier request in this stream."""
+    starts, observed = {}, {}
+    for row in rows:
+        if row["source"] != "plan-attempts":
+            continue
+        data, refs = row["data"], row["inputs"]
+        attempt, operation = data.get("attempt"), data.get("operation")
+        if subjects is not None and not subjects.intersection(refs):
+            continue
+        if (row["version"] != 1 or not isinstance(attempt, str) or not re.fullmatch("[0-9a-f]{32}", attempt)
+                or operation not in ("check", "revise") or row["id"] != factory.identity(row["source"], row["key"])):
+            gap(row)
+            continue
+        if row["kind"] == "PlanOperationAttempted":
+            if (row["key"] != attempt or data.keys() != {"attempt", "operation"}
+                    or len(refs) > 2 or attempt in starts):
+                gap(row)
+                continue
+            starts[attempt] = row
+            if not row.get("_prior"):
+                observed[attempt] = dict(event=row["id"], operation=operation, outcome="unconfirmed")
+            continue
+        if row.get("_prior"):
+            continue
+        start = starts.get(attempt)
+        result = data.get("outcome")
+        success = ("checked", "blocked") if operation == "check" else ("applied",)
+        if (row["kind"] != "PlanOperationFinished" or row["key"] != attempt + "/result" or not start
+                or operation != start["data"]["operation"] or refs != [start["id"], *start["inputs"]]
+                or result not in (*success, "rejected", "failed") or type(data.get("exit")) is not int
+                or data["exit"] != (0 if result in success else 2)
+                or any(not isinstance(data[k], str) or not re.fullmatch("[0-9a-f]{64}", data[k])
+                       for k in ("caseSha256", "planSha256") if k in data)
+                or (result in success and "caseSha256" not in data)
+                or (result == "applied" and (type(data.get("revision")) is not int or data["revision"] < 1
+                                             or "planSha256" not in data))):
+            gap(row)
+            continue
+        observed[attempt] = dict(event=start["id"], operation=operation, outcome=result, finish=row["id"],
+                                 prior=bool(start.get("_prior")), **factory.fields(data, "caseSha256 planSha256"))
+    return list(observed.values())
+
+
 def project(streams, native, on_gap):
     """The caller supplies full per-stream context, including preceding registrations."""
     turns, actions, controllers, results, editions = [], [], [], [], []
@@ -60,7 +105,7 @@ def project(streams, native, on_gap):
     turn_keys = "stream session client number promptSha256"
     candidates = {_key(row, turn_keys) for row in native.get("turns", [])}
     scoped = "legs" in native
-    local, job_sources = {}, set()
+    local, job_sources, operations = {}, set(), []
     for stream, rows in streams.items():
         def gap(row):
             on_gap(stream, row)
@@ -95,12 +140,12 @@ def project(streams, native, on_gap):
                                     expectedEnd=expected.get("ended"), end=leg and leg["end"]))
         for turn in clients:
             ident = turn["selection"]
-            if ident in prior:
-                continue
             if scoped and ident not in assigned:
                 if (stream, *(turn.get(k) for k in turn_keys.split()[1:])) not in candidates:
                     continue
             subjects.add(ident)
+            if ident in prior:
+                continue
             job_sources.update((stream, sub) for sub in turn["submissions"])
             tools = turn["tools"]
             turns.append(dict(stream=stream, event=ident, supplied=turn.get("supplied"),
@@ -110,6 +155,8 @@ def project(streams, native, on_gap):
                               toolEvents=[t[k] for t in tools for k in ("start", "finish") if t.get(k)],
                               paired=sum(bool(t.get("start") and t.get("finish")) for t in tools),
                               **{k: turn.get(k) for k in ("client", "session", "promptSha256", "number")}))
+        operations.extend(dict(stream=stream, **item) for item in plan_operations(
+            rows, subjects if scoped else None, gap))
         for plan in claim_events.claims(rows, on_gap=gap):
             for action in plan["actions"]:
                 if action["event"] in prior:
@@ -183,6 +230,7 @@ def project(streams, native, on_gap):
                       turn_keys, streams)
     plans = _match("plan", native.get("plans", []), actions,
                    "stream case kind planSha256 selection", streams, shared=True)
+    plans.update(operations=operations, observedCalls=sum(not r.get("prior") for r in operations))
     selected = [(s, j, r) for s, j, r in results if not scoped or j in jobs]
     return local, dict(controllers=controllers, clients=attempts, plans=plans,
                        reviews=reviews(selected, editions, native))

@@ -188,6 +188,10 @@ def analyze(report, streams, native):
             reason = "interrupted" if item["interrupted"] else "unknown" if ended else "pending"
             issue("turn", item["event"], reason, [], [factory.fields(item, "stream event")], link,
                   "Check a later pinned cut. An unfinished turn may still be running.")
+    for item in projected["plans"]["operations"]:
+        if item["outcome"] == "unconfirmed":
+            issue("plan operation", item["event"], "unknown", [], [factory.fields(item, "stream event")],
+                  "operation outcome", "Check the next cut for a matching operation result.")
     for item in projected["plans"]["observations"]:
         if not item.get("selection"):
             issue("plan", item["event"], "unknown", [], [factory.fields(item, "stream event")],
@@ -247,6 +251,11 @@ def compare(first, later):
                         refs[field, stream, value["event"] if isinstance(value, dict) else value] = item["event"]
                 for event in item.get("toolEvents", []):
                     refs["tool", stream, event] = item["event"]
+        for item in report["plans"].get("operations", []):
+            if not item.get("prior"):
+                refs["plan operation", item["stream"], item["event"]] = item["event"]
+            if item.get("finish"):
+                refs["plan outcome", item["stream"], item["finish"]] = item["event"]
         for row in report["reviews"]:
             if row.get("execution"):
                 ref = row["execution"]
@@ -301,6 +310,10 @@ def summary(report):
     yield (f"{count(clients['matchedFacts'], 'matched selection')} from {count(clients['knownCalls'], 'independent attempt')}. "
            f"{count(sum(t['paired'] for t in clients['observations']), 'paired tool call')}. "
            f"{count(report['plans']['facts'], 'plan fact')}.")
+    if operations := report["plans"].get("operations"):
+        outcomes = Counter(row["outcome"] for row in operations)
+        yield (f"{count(report['plans']['observedCalls'], 'plan operation')} started in scope. "
+               + ", ".join(f"{n} {state}" for state, n in sorted(outcomes.items())) + ".")
     total = c["totalCalls"] if c["exhaustive"] else "unknown"
     yield (f"Submission total {total}. ITL observed {count(c['observedCalls'], 'call')} and "
            f"{count(c['resolutions'], 'resolution')}. {count(c['jobs'], 'job')}, {count(c['results'], 'result')}.")

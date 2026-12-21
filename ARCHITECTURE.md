@@ -639,6 +639,18 @@ Both stores are optional. A start alone says nothing about publication.
 Confirmed submissions cite their exact start. An uncertain append permits one
 exact readback of the whole group, never a repeat of the side effect.
 
+Readiness resolution uses the same request and return path for actual job writes.
+The [collector adapter](jobs/job_events.py) pins receipt bytes while collecting and
+checks retained outputs against the same bytes after releasing the collection locks.
+The [runner observer](jobs/attempt_observer.py) imports selected local attempt
+records by job ID. A reported start, outcome or capture state does not verify
+any individual step or confirm delivery to the archive.
+
+The [plan operation observer](llm-dlc/tools/plan_attempts.py) records individual
+checks and revision requests under the attempt opt-in. The projection joins
+outcomes to their exact starts within a stream. Repeated checks can share a
+recorded plan fact. The independent roster remains the source of known calls.
+
 The [offline reconciliation reader](llm-dlc/tools/evidence_match.py) counts physical
 submission attempts independently of resolutions. It uses the same direct
 specification and batch work keys as [job progress](jobs/job_events.py).
@@ -979,6 +991,11 @@ The `history` command requests just the `test-costs` and `test-costs/timing` sou
 from a local or saved journal, checks application kinds and versions, and prints its report only after the last page.
 The ordinary tier runner and the writer's separate cost renderer isolate their children
 from this option. A local estimate cannot settle a writer projection.
+With the attempt opt-in, the outer test runner records a request before waiting
+for the lock and a result after unlocking. The result pins the private run
+document and reports aggregate counts. The single-file Python command isolates
+the environment before importing tests. Its optional `--out` appends measurements
+without enabling application observers inside the suite.
 
 The [writer observer](llm-dlc/tools/writer_observe.py) reads one stable private ledger
 copy, scans every source page and uses the existing importer to preserve

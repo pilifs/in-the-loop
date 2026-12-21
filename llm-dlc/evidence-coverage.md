@@ -207,10 +207,66 @@ Callbacks run synchronously. Keep them bounded and side-effect free.
 After a failure they can see the same events again. Timing, network access and
 the privacy of external integrations are the caller's responsibility.
 
-The v2 built-in policy recognizes native session boundaries, tool categories,
-reported failures and pre-publication job attempts. Keep v1 files for earlier
-answers. Start a fresh output with v2. When the rules and versions match,
+The v3 built-in policy recognizes native session boundaries, tool categories,
+reported failures and pre-publication job attempts. It also marks writer
+scans, blocked deliveries, queue transitions, accepted review checks, runner
+outcomes, plan operations and test results. Earlier tags stay reproducible
+with the corresponding reader. Start a fresh file for v3. When the rules and versions match,
 pass a saved file as `--previous-tags` for a report on snapshots containing
 those cursors. Live identity checks cover the local directory and events file.
 The offline reader checks the copied journal history and removes those
 machine-specific identities from the new file. All tags are advisory.
+
+## Count plan operations and test runs
+
+When both `ITL_EVENT_CLI` and `ITL_EVENT_ATTEMPTS=1` are set, a plan check
+or revision gets a fresh `PlanOperationAttempted` occurrence. A matching
+`PlanOperationFinished` records the outcome. A blocked check can exit zero.
+Rejections, failures and applications are distinct. The observer pins the
+case and stable plan where available. An interrupted command or changing plan
+can leave the result unconfirmed. Reading a plan and previewing an edit
+produce no operation pair.
+
+In a report, `plans.observedCalls` counts starts within the selected interval.
+`plans.operations` can also contain the completion of an earlier start, marked
+`prior`. A result must cite the exact attempt and the same input references.
+Two calls can share one fact in `plans.observations`. Only the independent
+roster can increase `plans.knownCalls`. No complete denominator is inferred.
+
+The same opt-in records `TestRunRequested` before the outer
+`test_costs.py run` waits for the lock, and `TestRunFinished` after it releases
+the lock. The result includes the run ID, scope, outcome, counts, retry count,
+tree check when available and a digest of the private run document. To verify
+the digest, parse the JSON, serialize with Python's `json.dumps` using
+`sort_keys=True, separators=(",", ":"), allow_nan=False` and hash its UTF-8
+bytes with SHA-256. Logs, arguments, case names and host paths stay out of
+the observation. A missing result does not establish failure. A successful
+empty selection reports zero targets.
+
+`test_costs.py python FILE` isolates the file before import and never sends
+test fixture activity to the enclosing launch. Add `--out FILE.jsonl` to keep
+the per-test measurements. The regular tier runner also isolates test children.
+
+## Read runner attempts
+
+On the runner host, select an authorized state directory and exact job IDs.
+Run in the worktree whose ITL journal should receive these observations.
+Use the state directory containing `attempts/`. Keep the journal private.
+
+```bash
+python3 -IB jobs/attempt_observer.py --state "$runner_state" --itl "$itl" --job "$job"
+```
+
+The [reader](../jobs/attempt_observer.py) accepts up to 64 distinct job IDs
+and 256 attempt records in total. It reads local `attempt.json` files only.
+It never probes a PID, follows a linked directory, opens a job log, contacts
+the runner or requests work. Repeat the import to record later changes.
+A gap returns exit 1. Invalid selection or an unconfirmed import returns 2.
+
+`RunnerAttemptOpened` identifies the runner's own attempt and predecessor.
+`RunnerAttemptSpecified` adds the selected specification digest when available.
+`RunnerAttemptFinished` and `RunnerAttemptInterrupted` require an explicit
+native record. `RunnerAttemptObserved` pins the record and reports capture
+and available preparation and interpretation states. An open attempt alone
+cannot establish that a step ran. Execution evidence, result collection and
+archive verification have separate authorities.

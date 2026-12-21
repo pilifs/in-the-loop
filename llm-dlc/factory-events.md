@@ -234,6 +234,15 @@ Every actual submit call gets its own attempt. Previews do nothing.
 An interrupted observer can lose attribution after the job file is durable. A diagnostic reports recording errors.
 Do not resubmit solely to repair history. A receipt can recover the work and outcome, never an unobserved submitter.
 
+Readiness resolution observes each job it actually writes. The collector pins
+the receipt under its locks. After unlocking, it checks any retained readiness
+output against unchanged receipt bytes, using the same validation as `import-job`.
+The original verdict remains visible when that extra check is unavailable.
+
+See [plan and test observations](evidence-coverage.md#count-plan-operations-and-test-runs)
+and [selected runner attempts](evidence-coverage.md#read-runner-attempts) for
+the evidence available before or independently of collection.
+
 ### When the recorder stops responding
 
 Each optional Python observation gives the ITL command five seconds to

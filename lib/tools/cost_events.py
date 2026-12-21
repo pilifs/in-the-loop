@@ -16,6 +16,33 @@ TIMING = "test-costs/timing"
 FANOUT = 4096
 
 
+def run_request(root, *, tier, changed, only):
+    """A request precedes waiting for the run lock. It cannot establish execution."""
+    history = destination(root)
+    token = uuid.uuid4().hex
+    selection = dict(tier=tier, changed=changed, language=only)
+    observe(history, [event("test-runs", token, "TestRunRequested", selection)],
+            invocation=os.environ.get("ITL_EVENT_INVOCATION"))
+    return history, token
+
+
+def run_result(request, document):
+    """A terminal summary of the recorded test evidence, without case names, logs or arguments."""
+    history, token = request
+    suites = document["suites"]
+    result = dict(run=document["id"], outcome=document["result"], scope=document["scope"],
+                  targets=len(suites), retries=sum(row["number"] > 1 for row in document["attempts"]),
+                  treeVerified=document.get("treeVerified"),
+                  evidenceSha256=hashlib.sha256(json.dumps(document, sort_keys=True, separators=(",", ":"),
+                                                           allow_nan=False).encode()).hexdigest())
+    for field in ("executed", "skipped", "failed", "errors"):
+        counts = [s.get(field) for s in suites]
+        result[field] = sum(counts) if all(type(n) is int and n >= 0 for n in counts) else None
+    observe(history, [event("test-runs", token + "/result", "TestRunFinished", result,
+                            inputs=[identity("test-runs", token)])],
+            invocation=os.environ.get("ITL_EVENT_INVOCATION"))
+
+
 def request(history):
     """Even an identical refresh is a new request. Only a successful replacement has an inventory."""
     token = uuid.uuid4().hex

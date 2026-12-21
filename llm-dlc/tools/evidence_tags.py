@@ -131,8 +131,39 @@ def _default(row):
                 "ThreadBound": "thread-bound"}[kind]
     if source.startswith("collector/") and kind == "JobCollected":
         return "job-collected"
-    if source.startswith("writer/") and kind == "ViewPublished":
-        return "view-published"
+    if source.startswith("writer/") and kind in ("ViewPublished", "CommitLanded", "SubmissionSatisfied"):
+        return {"ViewPublished": "view-published", "CommitLanded": "commit-landed",
+                "SubmissionSatisfied": "submission-satisfied"}[kind]
+    if source.startswith("writer-state/"):
+        if kind == "WriterScanCompleted":
+            return "writer-scan"
+        if kind == "CommandStateObserved" and data.get("state") == "launch_unknown":
+            return "launch-unknown"
+        if kind == "DeliveryStateObserved" and data.get("state") in ("retry", "blocked", "waiting"):
+            return "delivery-" + data["state"]
+        if kind == "SubmissionStateObserved" and data.get("state") in ("blocked", "stale", "superseded"):
+            return "submission-" + data["state"]
+    if source.startswith("writer-review/") and kind == "AcceptedReviewChecked":
+        if data.get("projection") in ("java", "pins-only"):
+            return "review-" + data["projection"]
+    if source == "queue-lifecycle" and kind == "QueueTransitionRecorded":
+        return "queue-transition"
+    if source.startswith("runner-attempts/"):
+        if kind == "RunnerAttemptInterrupted":
+            return "runner-interrupted"
+        if kind == "RunnerAttemptFinished" and data.get("status") in (
+                "passed", "failed", "error", "cancelled", "timeout", "out-of-memory"):
+            return "runner-" + data["status"]
+        if kind == "RunnerAttemptObserved" and data.get("capture") == "failed":
+            return "runner-capture-failed"
+    if source == "plan-attempts" and kind == "PlanOperationFinished" and data.get("outcome") in (
+            "checked", "applied", "blocked", "rejected", "failed"):
+        return "plan-operation-" + data["outcome"]
+    if source == "test-runs" and kind == "TestRunFinished":
+        if data.get("outcome") == "failed/incomplete":
+            return "test-run-incomplete"
+        if data.get("outcome") in ("clean-pass", "verified-retry"):
+            return "test-run-" + data["outcome"]
     if source in CLIENTS and kind == "TurnObservationInterrupted":
         return "turn-interrupted"
     if source in STREAMS and kind == "ToolCaptureFailed":
@@ -149,7 +180,11 @@ def _metadata(row, category):
     result = {"category": category or "other"}
     if row["kind"] in ("JobSubmitted", "BatchSubmitted", "JobResolved", "JobCollected", "PlanChecked",
                        "PlanCheckBlocked", "ToolStarted", "ToolFinished", "ContextSelected", "ClientAttempt",
-                       "JobSubmissionAttempted", "BatchSubmissionAttempted", *NATIVE_TAGS):
+                       "JobSubmissionAttempted", "BatchSubmissionAttempted", "PlanOperationAttempted",
+                       "PlanOperationFinished", "TestRunRequested", "TestRunFinished", "WriterScanCompleted",
+                       "DeliveryStateObserved", "CommandStateObserved", "SubmissionStateObserved",
+                       "AcceptedReviewChecked", "QueueTransitionRecorded", "RunnerAttemptInterrupted",
+                       "RunnerAttemptFinished", "RunnerAttemptObserved", *NATIVE_TAGS):
         result["kind"] = row["kind"]
     for name, choices in (("tool", ("file_read", "command_execution", "file_change", "web_search", "mcp_tool_call")),
                           ("status", ("completed", "cancelled", "failed", "passed"))):
@@ -254,7 +289,7 @@ def update(path, histories, *, rules=None, callback=None, callback_version=None,
     for func, version in ((callback, callback_version), (agent, agent_version)):
         _require((func is None and version is None) or (callable(func) and _label(version)),
                  "each supplied tagger requires a version")
-    policy = dict(builtin="v2", rules=digest, callback=callback_version, agent=agent_version)
+    policy = dict(builtin="v3", rules=digest, callback=callback_version, agent=agent_version)
     directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         info = os.fstat(directory)

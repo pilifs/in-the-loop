@@ -56,12 +56,18 @@ class Terminal(unittest.TestCase):
         self.assertEqual(ref, tool["id"])
         call = event("jobs/direct", "test", "JobSubmitted", dict(job="count", attempt="test", work=None,
                                                                 request="t"), inputs=[ID, ref])
-        self.history.append([call])
+        operation = "b" * 32
+        plan = event("plan-attempts", operation, "PlanOperationAttempted",
+                     dict(operation="check", attempt=operation), inputs=[ID, ref])
+        tests = event("test-runs", "c" * 32, "TestRunRequested", {}, inputs=[ID, ref])
+        self.history.append([call, plan, tests])
         self.observe("PostToolUse", tool_response=dict(exit_code=0))
         self.observe("Stop")
         rows = self.history.read()
         report, = native.reports(rows)
-        self.assertEqual(report["actions"][0]["prompt"], prompt["id"])
+        self.assertEqual([r["kind"] for r in report["actions"]],
+                         ["JobSubmitted", "PlanOperationAttempted", "TestRunRequested"])
+        self.assertTrue(all(r["prompt"] == prompt["id"] for r in report["actions"]))
         for removed in (marker, rows[3]):
             unbound, = native.reports([r for r in rows if r != removed])
             self.assertEqual(unbound["actions"], [])

@@ -111,24 +111,33 @@ class Follow(unittest.TestCase):
         self.assertFalse(self.output.exists())
         self.sleep.assert_not_called()
 
-    def test_v2_tags_distinguish_independent_attempts_from_submission_and_native_endings(self):
+    def test_workflow_tags_respect_sources_and_require_a_fresh_policy(self):
         rows = [row(1, "job-attempts/direct", "JobSubmissionAttempted"),
                 row(2, "job-attempts/batch", "BatchSubmissionAttempted"),
                 row(3, "jobs/direct", "JobSubmitted"),
                 row(4, "native/agy", "ToolFinished", status="unknown"),
                 row(5, "native/claude", "TurnFailed"),
-                row(6, "native/codex", "TurnStopped")]
+                row(6, "native/codex", "TurnStopped"),
+                row(7, "writer-state/r", "DeliveryStateObserved", state="blocked"),
+                row(8, "writer-state/r", "DeliveryStateObserved", state=["private"]),
+                row(9, "runner-attempts/j", "RunnerAttemptInterrupted"),
+                row(10, "test-runs", "TestRunFinished", outcome="verified-retry"),
+                row(11, "plan-attempts", "PlanOperationFinished", outcome="blocked"),
+                row(12, "queue-lifecycle", "QueueTransitionRecorded"),
+                row(13, "writer-review/r", "AcceptedReviewChecked", projection="java"),
+                row(14, "other", "DeliveryStateObserved", state="retry")]
         with patch.object(reader.Events, "pages", return_value=[dict(head="a"*64, through="a"*64, events=rows)]):
             state, = self.follow(polls=1)
         self.assertEqual([tag["tag"] for tag in state["tags"]],
                          ["job-submission-attempted", "batch-submission-attempted",
-                          "native-tool-unknown", "native-turn-failed", "native-turn-stopped"])
-        self.assertEqual(json.loads(self.output.read_bytes())["policy"]["builtin"], "v2")
-        # A v1 checkpoint did not classify the native stream. A silent
-        # upgrade here would miss every earlier native observation.
+                          "native-tool-unknown", "native-turn-failed", "native-turn-stopped",
+                          "delivery-blocked", "runner-interrupted", "test-run-verified-retry",
+                          "plan-operation-blocked", "queue-transition", "review-java"])
+        self.assertEqual(json.loads(self.output.read_bytes())["policy"]["builtin"], "v3")
+        # Reusing a v2 cursor would miss earlier workflow observations.
         state.pop("sha256")
         state.pop("liveStores")
-        state["policy"]["builtin"] = "v1"
+        state["policy"]["builtin"] = "v2"
         state["tags"] = []
         state["sha256"] = hashlib.sha256(json.dumps(state, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         self.output.write_text(json.dumps(state))
