@@ -333,11 +333,14 @@ class SingleRunTest(unittest.TestCase):
     def wait(self, name="thing", kind=None):
         """What `wait` gives next, as data. With `kind`, the next thing of that kind."""
         until = time.time() + 90
-        while time.time() < until:
-            thing = json.loads(self.tool("wait", name, "--timeout", 60, ok=False)[1])
-            if kind is None or thing.get("kind") == kind:
-                return thing
-            self.assertNotIn(thing.get("kind"), ("ended", "not-running"), thing)
+        # Poll short stand-in cycles more often. Keep the real deadlines and other modules' clocks.
+        with mock.patch.object(single_run, "time", wraps=time) as clock:
+            clock.sleep.side_effect = lambda delay: time.sleep(min(delay, 0.05))
+            while time.time() < until:
+                thing = json.loads(self.tool("wait", name, "--timeout", 60, ok=False)[1])
+                if kind is None or thing.get("kind") == kind:
+                    return thing
+                self.assertNotIn(thing.get("kind"), ("ended", "not-running"), thing)
         self.fail(f"no {kind} came")
 
     def under_way(self, name="thing", cycle=1):

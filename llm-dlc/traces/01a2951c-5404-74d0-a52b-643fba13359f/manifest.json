@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T00:26:27.043Z",
-  "duration_seconds": 14785,
+  "ended": "2026-12-21T00:26:48.128Z",
+  "duration_seconds": 14806,
   "stats": {
     "turns": 8,
-    "api_calls": 710,
-    "tool_calls": 1198,
+    "api_calls": 712,
+    "tool_calls": 1202,
     "tool_errors": 25,
     "compactions": 2,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 1751839,
-      "output_tokens": 245676,
-      "cache_read_input_tokens": 225180262,
+      "input_tokens": 1753852,
+      "output_tokens": 246484,
+      "cache_read_input_tokens": 225295865,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 610,
-    "Bash": 543,
+    "exec": 612,
+    "Bash": 545,
     "followup_task": 36,
     "send_message": 4,
     "spawn_agent": 3,
@@ -69,24 +69,24 @@
     {
       "index": 2,
       "started": "2026-12-21T00:24:02.534Z",
-      "ended": "2026-12-21T00:26:27.043Z",
+      "ended": "2026-12-21T00:26:48.128Z",
       "turns": 0,
-      "api_calls": 25,
+      "api_calls": 27,
       "usage": {
-        "input_tokens": 54948,
-        "output_tokens": 4290,
-        "cache_read_input_tokens": 994548,
+        "input_tokens": 56961,
+        "output_tokens": 5098,
+        "cache_read_input_tokens": 1110151,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 57353
+      "peak_context_tokens": 59325
     }
   ],
   "log": {
-    "sha256": "8736c37ffb2a46cc5fbb21e1e1303a1b03cda34dd318b564e9ac104ea4e9a715",
-    "bytes": 9513891,
-    "lines": 5581,
+    "sha256": "458dff663261f0bc22f3b9b5f969724b0d6f62924cdc49dcf94846424e4c50b5",
+    "bytes": 9532765,
+    "lines": 5599,
     "gzip_bytes": null,
-    "cutId": "8e7877e720680e533a62cfe822aff9f1f1b2e3d98def5785a7ac6ba19f3525ce",
+    "cutId": "52dab1e1b48a299f3b0956630fb1a840f0f2100c030ad6516d56915f6d353e7d",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -395,6 +395,14 @@
       "summary": "Batch the session span test’s independent jj queries",
       "body": "Read one pinned operation and ask jj for on-line trailers and timestamp matches in batches of at most 300 sessions. Keep the session state coverage check and exercise nonempty results, both date boundaries, empty changes, a sibling and prefix IDs in a disposable repository.\n\nThe real-history test and the new synthetic regression passed. An independent comparison of all 303 synthetic sessions found the same 608 associations with three jj queries in place of 606. Adapted from 9ef65c25d397.",
       "log_sha256": "8736c37ffb2a46cc5fbb21e1e1303a1b03cda34dd318b564e9ac104ea4e9a715"
+    },
+    {
+      "change_id": "qvkrrzrsrmolqyqxmuovyytvmswpsqnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Poll short stand-in cycles at 50 ms in the shared test helper",
+      "body": "Reuse the review fixture’s module-local clock in single-run and brief-queue tests. Only the wait helper shortens single_run sleeps. Live polling, clock readings, deadlines and terminal assertions stay intact.\n\nAll six controller tests passed. Three callers preserved their clock and terminal checks. The failed and truncated turn case passed before and after in 4.45 and 2.10 seconds. Adapted from 7b54d49c9a8d.",
+      "log_sha256": "458dff663261f0bc22f3b9b5f969724b0d6f62924cdc49dcf94846424e4c50b5"
     }
   ],
   "logs": {
@@ -737,6 +745,15 @@
       "lines": 5581,
       "gzip_bytes": null,
       "cutId": "8e7877e720680e533a62cfe822aff9f1f1b2e3d98def5785a7ac6ba19f3525ce",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "458dff663261f0bc22f3b9b5f969724b0d6f62924cdc49dcf94846424e4c50b5": {
+      "url": null,
+      "bytes": 9532765,
+      "lines": 5599,
+      "gzip_bytes": null,
+      "cutId": "52dab1e1b48a299f3b0956630fb1a840f0f2100c030ad6516d56915f6d353e7d",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
