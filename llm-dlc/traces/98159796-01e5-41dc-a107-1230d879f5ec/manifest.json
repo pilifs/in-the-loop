@@ -130,6 +130,14 @@
       "summary": "Store shared work in one journal per repository",
       "body": "Every checkout of a repository can now use the same journal. A request costs one disk sync, for the journal entry itself. The tip, sorted tables and a log of recent rows follow from the journal, and damaged ones are made again from it. The Git folder that all checkouts share holds the journal's ID, so a moved repository keeps its history and a copied one is refused until someone chooses.\n\nA test freezes the folder after every write of 15 requests, including those that switch segments. Each frozen copy repeats its request, finishes the rest and ends with the same digest as an uninterrupted run. Others cut or damage each file, and let four workers compete. Backups are checked completely, and a restored copy starts paused.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "989e41d6ecfbc11feabc9e8b3e82e72b789418170a5092144b457e326d53239e"
+    },
+    {
+      "change_id": "nkpwllxutwpvosvupmywlrwupyvuyxrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add itl work and its Python client",
+      "body": "itl work creates the shared journal, claims and settles work, issues commands, looks things up, pauses, audits, backs up and restores. Every command prints JSON, and the exit code says whether to stop, correct the request, read again or repeat with the same ID. itl_work.py builds changes as plain data and raises for every failure. Nothing uses it yet, and the Python writer is unchanged.\n\nOne test drives the real binary through the client in two linked checkouts, a moved repository, a copy and a restored backup, in 0.2 seconds.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "989e41d6ecfbc11feabc9e8b3e82e72b789418170a5092144b457e326d53239e"
     }
   ],
   "logs": {

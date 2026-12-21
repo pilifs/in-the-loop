@@ -187,7 +187,7 @@ fn pack(store: &Store, scope: Id, rows: &mut Vec<Record>, ids: &[Id], bytes: &mu
 // Called only on valid JSON. serde_json can promote an overflowing integer
 // to f64, making two different retries equal. Check the original tokens
 // before committing. Decimal and exponent forms have floating-point semantics.
-fn check_integers(json: &[u8]) -> Result<()> {
+pub(super) fn check_integers(json: &[u8]) -> Result<()> {
     let mut i = 0;
     while i < json.len() {
         match json[i] {

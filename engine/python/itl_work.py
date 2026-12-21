@@ -1,0 +1,223 @@
+"""Shared events, work and commands of a repository, through `itl work`.
+
+Functions build changes as plain data, and Work sends them. A failure to record
+always raises. `itl work --help` describes each change and exit code.
+"""
+import json
+import subprocess
+import time
+import uuid
+
+
+class WorkError(Exception):
+    """Nothing was recorded by this request, unless the class says otherwise."""
+
+
+class Unavailable(WorkError):
+    """The journal needs setup or a repair by a person. Never carry on without it."""
+
+
+class Invalid(WorkError, ValueError):
+    """The request is malformed."""
+
+
+class Conflict(WorkError):
+    """This ID already means something else. Never retry it."""
+
+
+class Refused(WorkError):
+    """The present does not allow it. Read again before deciding. `reason` says why:
+    headMoved, generationMoved, stateMoved, leaseLost, paused or unknown."""
+
+    def __init__(self, reason, message):
+        super().__init__(f"{reason}: {message}")
+        self.reason = reason
+
+
+class Unrecorded(WorkError):
+    """It may or may not have been recorded. Send `request` again to find out."""
+
+    def __init__(self, message, request=None):
+        super().__init__(message)
+        self.request = request
+
+
+def _change(name, body, **options):
+    """Leave out what was not given, so the program's own defaults apply."""
+    return {name: {**body, **{key: value for key, value in options.items() if value is not None}}}
+
+
+def record(id, kind, item, data=None, *, keys=None, latest=None, generation=None, consumers=None):
+    """Save an event and hand it to its consumers. Name one as {"name": N, "after": SECONDS} to delay it."""
+    return _change("record", dict(id=id, kind=kind, item=item, data=data),
+                   keys=keys, latest=latest, generation=generation, consumers=consumers)
+
+
+def issue(id, kind, item, data=None, *, keys=None, consumers=None, expect=None, select=None):
+    """Save a command and select it for its item. `expect` is the generation the caller saw."""
+    return _change("issue", dict(id=id, kind=kind, item=item, data=data),
+                   keys=keys, consumers=consumers, expect=expect, select=select)
+
+
+def answer(command, state, answer=None, *, states=None):
+    """Move a command to a state. Only from `states`, if given. "completed" is final."""
+    return _change("answer", dict(command=command, state=state, answer=answer), **{"from": states})
+
+
+def claim(consumer, seconds, *, limit=None, event=None, group=None):
+    """Take due work, oldest first. The request's ID names the claim."""
+    return _change("claim", dict(consumer=consumer, seconds=seconds), limit=limit, event=event, group=group)
+
+
+def renew(consumer, events, claim, seconds):
+    return _change("renew", dict(consumer=consumer, events=list(events), claim=claim, seconds=seconds))
+
+
+def settle(consumer, event, claim, outcome, detail=None, *, after=None):
+    """Leave claimed work as done, retry, blocked or waiting."""
+    return _change("settle", dict(consumer=consumer, event=event, claim=claim, outcome=outcome, detail=detail), after=after)
+
+
+def release(consumer, event, claim):
+    """Give back work that was never tried."""
+    return _change("release", dict(consumer=consumer, event=event, claim=claim))
+
+
+def retry(consumer, event, *, detail=None, leased=None):
+    """Make unfinished work due now."""
+    return _change("retry", dict(consumer=consumer, event=event), detail=detail, leased=leased)
+
+
+def cover(consumer, event, detail=None):
+    """Finish work that nobody holds, because something else already did it."""
+    return _change("cover", dict(consumer=consumer, event=event, detail=detail))
+
+
+def put(name, value, expect):
+    """Set a named value. `expect` is the generation the caller saw, or 0."""
+    return _change("put", dict(name=name, value=value, expect=expect))
+
+
+PAUSE, ACTIVATE = {"pause": {}}, {"activate": {}}
+
+
+def _encode(value):
+    # json.dumps turns other keys into strings, which can merge two of them.
+    stack = [value]
+    while stack:
+        part = stack.pop()
+        if isinstance(part, dict):
+            if not all(isinstance(key, str) for key in part):
+                raise Invalid("object keys must be strings")
+            stack.extend(part.values())
+        elif isinstance(part, (list, tuple)):
+            stack.extend(part)
+    try:
+        return json.dumps(value, allow_nan=False, separators=(",", ":")).encode()
+    except (TypeError, ValueError) as error:
+        raise Invalid(str(error)) from error
+
+
+def _run(args, text, directory, timeout):
+    """Run one command. Returns its exit code, output and message."""
+    done = subprocess.run(args, input=text, cwd=directory, timeout=timeout, capture_output=True)
+    return done.returncode, done.stdout, done.stderr.decode(errors="replace")
+
+
+class Work:
+    """The shared journal of the repository around `directory`.
+
+    A request that may not have been recorded is sent up to `attempts` times with
+    the same ID, which is always safe, and `wait` seconds longer apart each time.
+    `run` replaces the subprocess in a test.
+    """
+
+    def __init__(self, directory=".", *, program="itl", by=None, timeout=60, attempts=3, wait=0.2, run=_run):
+        self._directory, self._program, self._by = directory, program, by
+        self._timeout, self._attempts, self._wait, self._run = timeout, attempts, wait, run
+
+    def _call(self, *args, text=b""):
+        try:
+            code, output, message = self._run([self._program, "work", *args], text, self._directory, self._timeout)
+        except subprocess.TimeoutExpired:
+            raise Unrecorded(f"itl work {args[0]} did not finish in {self._timeout} seconds") from None
+        except OSError as error:
+            raise Unavailable(f"cannot run {self._program}: {error}") from error
+        if code == 0:
+            return json.loads(output)
+        lines = [line.removeprefix("itl: ") for line in message.splitlines() if not line.startswith("itl: warning: ")]
+        message = "\n".join(lines) or f"itl work {args[0]} exited with {code}"
+        if code == 6:
+            raise Refused(*(message.split(": ", 1) if ": " in message else ("unknown", message)))
+        # A signal or an unknown code says nothing about whether it was recorded.
+        raise {2: Unavailable, 3: Invalid, 5: Conflict}.get(code, Unrecorded)(message)
+
+    def apply(self, *changes, id=None, expect=None):
+        """Make all changes or none. Returns the request's ID, the new head, whether it was
+        `repeated`, and one reply per change."""
+        request = {"id": id or uuid.uuid4().hex, "changes": list(changes)}
+        if self._by is not None:
+            request["by"] = self._by
+        if expect is not None:
+            request["expect"] = expect
+        return self.send(request)
+
+    def send(self, request):
+        """Send a whole request, such as one that raised Unrecorded."""
+        text = _encode(request)
+        for attempt in range(self._attempts):
+            if attempt:
+                time.sleep(self._wait * attempt)
+            try:
+                return self._call("apply", text=text)
+            except Unrecorded as error:
+                failure = error
+        raise Unrecorded(str(failure), request)
+
+    def one(self, change, id=None):
+        """Make one change and return its reply."""
+        return self.apply(change, id=id)["replies"][0]
+
+    def show(self, event):
+        """An event with its answer and consumers, or None."""
+        try:
+            return self._call("show", event)
+        except Refused as error:
+            if error.reason != "unknown":
+                raise
+            return None
+
+    def item(self, item):
+        """The selected command, its generation and the latest event."""
+        return self._call("show", "--item", item)
+
+    def value(self, name):
+        """A named value and its generation, which is 0 if it was never set."""
+        found = self._call("show", "--name", name)
+        return found["value"], found["generation"]
+
+    def events(self, *, consumer=None, state=None, command=None, after=0, limit=None, **keys):
+        """Events in recorded order, across all pages. Extra names are keys, and also `kind` and `item`."""
+        args = [word for name, value in (("consumer", consumer), ("state", state), ("command", command)) if value is not None
+                for word in (f"--{name}", value)]
+        args += [word for name, value in keys.items() for word in ("--key", f"{name}={value}")]
+        yield from self._pages("events", ["list", *args], after, limit)
+
+    def items(self, prefix="", *, limit=None):
+        """Items by name, with their selected commands and latest events."""
+        yield from self._pages("items", ["list", "--items", prefix], None, limit)
+
+    def _pages(self, name, args, after, limit):
+        left = limit
+        while left is None or left > 0:
+            size = 500 if left is None else min(left, 500)
+            page = self._call(*args, "--limit", str(size), *(["--after", str(after)] if after else []))
+            yield from page[name]
+            after = page["after"]
+            if after is None:
+                return
+            left = None if left is None else left - size
+
+    def status(self):
+        """The head, whether work is paused, and how far each consumer is."""
+        return self._call("status")
