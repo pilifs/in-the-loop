@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T18:15:08.729Z",
-  "ended": "2026-12-21T19:52:30.880Z",
-  "duration_seconds": 5842,
+  "ended": "2026-12-21T19:56:49.945Z",
+  "duration_seconds": 6101,
   "stats": {
     "turns": 3,
-    "api_calls": 531,
-    "tool_calls": 948,
+    "api_calls": 552,
+    "tool_calls": 983,
     "tool_errors": 14,
     "compactions": 2,
     "peak_context_tokens": 406070,
     "usage": {
-      "input_tokens": 1504985,
-      "output_tokens": 190902,
-      "cache_read_input_tokens": 124515885,
+      "input_tokens": 1525126,
+      "output_tokens": 197193,
+      "cache_read_input_tokens": 131799898,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 458,
-    "Bash": 431,
-    "spawn_agent": 28,
+    "exec": 477,
+    "Bash": 446,
+    "spawn_agent": 29,
     "apply_patch": 23,
     "followup_task": 3,
     "list_agent_models": 3,
@@ -102,24 +102,24 @@
     {
       "index": 2,
       "started": "2026-12-21T19:22:23.533Z",
-      "ended": "2026-12-21T19:52:30.880Z",
+      "ended": "2026-12-21T19:56:49.945Z",
       "turns": 1,
-      "api_calls": 166,
+      "api_calls": 187,
       "usage": {
-        "input_tokens": 340428,
-        "output_tokens": 55257,
-        "cache_read_input_tokens": 35554599,
+        "input_tokens": 360569,
+        "output_tokens": 61548,
+        "cache_read_input_tokens": 42838612,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 337487
+      "peak_context_tokens": 356544
     }
   ],
   "log": {
-    "sha256": "383fd9ca6739f847404396a31c9d2f6413413675a43855cf1bad2dda02c0c9fe",
-    "bytes": 8719348,
-    "lines": 4130,
+    "sha256": "afce89bffcded8c8ebb4ecae2d5a75610d20a2842beb67a914923371597419f8",
+    "bytes": 8888833,
+    "lines": 4296,
     "gzip_bytes": null,
-    "cutId": "ae92ef89010388a0814065974ee4883330e7a35288b12b89c097725a2b376e67",
+    "cutId": "58fa6288730b8774fd1c01f624ddb0b7beb328c8df9efc35de3b931a39012eb7",
     "generation": 1,
     "stream": "01a299d0-80c4-7242-85d3-e73c0f342578"
   },
@@ -252,6 +252,14 @@
       "summary": "Separate offline example inspection from execution and verify TLC jobs",
       "body": "Expose build help before example selection, clarify what validation writes and restore the handoff from a selected test or example to the pipeline. The TLC recipe selects the ignored cases and requires evidence of both executions. Example 146 checks the election model and a separate contract change.\n\nBoth job previews passed. The evidence reader rejected simulated zero- and one-test runs. Help for all seven specialized commands worked. A scoped patch kept unrelated work out. Guide and retirement checks and cost lint passed. All 252 selected suites passed, with 3,977 executions and six skips.",
       "log_sha256": "383fd9ca6739f847404396a31c9d2f6413413675a43855cf1bad2dda02c0c9fe"
+    },
+    {
+      "change_id": "mmmmkvllxlpttqozzxqvwswzvqmsxupy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Use the verification workload and collect measured test observations",
+      "body": "Select the adapter that recognizes the TLC JAR. The proof and measurement previews now require test evidence and declare their tools. Measurement emits per-attempt observations and the collector refreshes the inventory after applying them. The host lacks cargo-nextest, so measurement was previewed only. Both parsers and the evidence reader passed fixture checks. The 42 selected suites passed with 1,075 executions and two skips. Retirement and guidance checks passed.",
+      "log_sha256": "afce89bffcded8c8ebb4ecae2d5a75610d20a2842beb67a914923371597419f8"
     }
   ],
   "logs": {
@@ -396,6 +404,15 @@
       "lines": 4130,
       "gzip_bytes": null,
       "cutId": "ae92ef89010388a0814065974ee4883330e7a35288b12b89c097725a2b376e67",
+      "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
+      "generation": 1
+    },
+    "afce89bffcded8c8ebb4ecae2d5a75610d20a2842beb67a914923371597419f8": {
+      "url": null,
+      "bytes": 8888833,
+      "lines": 4296,
+      "gzip_bytes": null,
+      "cutId": "58fa6288730b8774fd1c01f624ddb0b7beb328c8df9efc35de3b931a39012eb7",
       "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
       "generation": 1
     }

@@ -174,11 +174,13 @@ separately before reporting both. [Commit the job with the change](#for-agents-m
 
 For builds, tests, setup and measurements use [`--purpose`](../jobs/README.md#a-job-of-the-second-format).
 Declare the outputs you need and the minimum tests that must execute.
+Use [the verification workload](../jobs/workloads/verification.py) for TLC. It recognizes the
+configured tools JAR even when there is no `tlc` executable on the runner’s path.
 Both [Rust integration tests for TLC](../lib/tests/integration.rs) are ignored by default.
 Without `--ignored`, a filter can select zero runnable tests and Cargo can still exit successfully.
 
 ```sh
-python3 jobs/pipeline.py submit --dry-run --purpose test --kind library \
+python3 jobs/pipeline.py submit --dry-run --purpose test --workload verification \
   --title "Run both TLC integration tests" \
   --description "Check the Box Office model and the TwoPhaseCommit temporal properties. The timeout mutation should violate EveryParticipantDecides." \
   --capability jvmcontract:tlc --capability tlc:liveness --requires tlc --requires java --requires cargo \

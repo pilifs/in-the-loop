@@ -1239,20 +1239,27 @@ The full default run, single-language and individual target selections keep thei
 
   It always runs inline, never as a job. A whole default run that passes records the tree it tested (the working copy's, as jj snapshots it, and only when no file changed during the run) in `~/.cache/in-the-loop/default-runs.jsonl`; the record covers a commit of the same tree, or of one that differs from it only in files no test reads (the traces, the decisions, job files and results: `UNTESTED` in `default_run.py`), from any workspace of the machine. `default_run.py last` shows which record covers `@-`. Every `run` holds a lock in cargo's target directory (`test-run.lock`), so two in one workspace take turns rather than overwrite each other's work folders under `target/tmp`.
 - **The unit tier alone** is the same run under `JVMCONTRACT_TEST_TIER=unit` and `TEST_COST=unit`, which skip every tool-tier and retier-pending test. It is the cheapest whole run, though several Python files still take a while in it: `examples/tools/targets/test_runtime.py` and `verification/test_pipeline.py` spawn processes inside the module they test, where the inventory doesn't look yet.
-- **The proof tier** is `cargo test --release -- --ignored` and the Python tests tagged `@cost("proof", ...)`. It is a pipeline job, run once a change is finished, for the proof tests whose inputs it touched. One exception, from CLAUDE.md: a single proof-tier test may run inline, once, when the change targets that test directly and its row in `tests/costs.json` records a past run of it alone under a minute (`"kind": "run alone"`); anything else proof-tier is queued. The job for the whole tier, written from past jobs' times (about 1.5 hours on four CPUs):
+- **The proof tier** is `cargo test --release -- --ignored` and the Python tests tagged `@cost("proof", ...)`. It is a pipeline job, run once a change is finished, for the proof tests whose inputs it touched. One exception, from CLAUDE.md: a single proof-tier test may run inline, once, when the change targets that test directly and its row in `tests/costs.json` records a past run of it alone under a minute (`"kind": "run alone"`); anything else proof-tier is queued. For one change [queue the affected tests](../verification/README.md#queue-a-test-command).
+  Use the whole tier only when the change warrants it. Its historical estimate is about 1.5 hours on four CPUs.
+  Inspect the preview and supply the reason for this run before [committing a job](../verification/README.md#for-agents-making-changes-submitting-a-job).
 
   ```bash
-  python3 jobs/pipeline.py submit --kind library \
+  python3 jobs/pipeline.py submit --dry-run --purpose test --workload verification \
     --title "The proof tier: every ignored Rust test in release and every Python test tagged proof" \
     --description "Runs lib/tools/test_costs.py run --tier proof: ... (the change, and why its inputs need the proof tier)" \
-    --capability tests:proof --requires cargo --requires javac --requires java --requires jbmc \
+    --capability tests:proof --requires cargo --requires javac --requires java --requires jbmc --requires tlc \
+    --phase proof --tests 1 --test-reader repository-test-runner \
     --step "proof tier" "JVMCONTRACT_JBMC_MEMORY_MB=2048 JVMCONTRACT_HEAP_TIME_LIMIT=1800 python3 lib/tools/test_costs.py run --tier proof --test-threads 4" \
     --expected "exits 0: every proof-tier test passes" \
     --cpus 4 --memory 8G --duration 1h30m --timeout 3h \
     --estimate-notes "past jobs, one test file or test each: heap's tests 3 s to 42 min (up to 61 min at a 1800 s limit), conformance's 11 and 20 min, the benchmark under a minute, each at 1.2 to 1.9 GiB peak; four at a time"
   ```
 
-  A job for one change runs only the proof tests whose inputs it touched: `--test heap` (repeatable) keeps those binaries, or the step names them directly, as in `cargo test --release --test heap -- --ignored computed_equations` from `lib/`.
+  The minimum rejects a run that executed nothing. Check the executed and skipped counts against
+  the intended selection. To narrow the Rust selection use `--test heap` (repeatable).
+  For a single test a job can run `cargo test --release --test heap -- --ignored computed_equations`
+  from `lib/`. Declare JBMC and the JDK as requirements. This test can return early if they are
+  absent. Use the [Cargo evidence route](../verification/README.md#queue-a-test-command) for a direct Cargo step.
 
 ### Writing a test
 
@@ -1270,23 +1277,38 @@ The unit tests need nothing. The integration tests compile the Java fixtures in 
 
 ### Measure a test
 
-**What a test costs** is measured by [`tools/test_costs.py`](tools/test_costs.py) `measure`. It first runs a warm plain `cargo test` for the default run's wall time. It then runs the verifier’s Rust tests under [cargo-nextest](https://nexte.st), each in its own process: the default tests in debug, the ignored ones in release, as their jobs run them. Last, it runs each Python `test_*.py` file test by test. For every test it records the time, the CPU time, the peak memory and the processes spawned (sampled from `/proc` every 20 ms), and it writes `tests/costs.json` with the tier each test measures into. The tiers are unit (no subprocess, under 1 s), tool (under 10 s and 1 GB) and proof (JBMC or TLC, or over those limits). The `measure` profile in [`.config/nextest.toml`](.config/nextest.toml) runs each test under the tool's `watch`. A plain `cargo test` and nextest's default profile don't use it. [`tools/install-nextest.sh`](tools/install-nextest.sh) installs nextest from its github.com release, pinned by sha256. A run takes about 3 hours (past jobs: heap's nine ignored tests took 3 s to 42 minutes each, and conformance's two 11 and 20 minutes, with each binary's tests run one at a time, because several share a fixture directory). So it is a job, never run inline:
+For everyday registration use [estimate, tag and lint](#writing-a-test). To collect fresh timings,
+[submit a job](../verification/README.md#for-agents-making-changes-submitting-a-job) on a runner with
+[the pinned nextest](tools/install-nextest.sh) available. The example previews a measurement.
+The [measurement profile](.config/nextest.toml) uses wrapper scripts, so check the nextest version
+and [resolve missing inputs](../jobs/README.md#setup-a-running-case-asks-for) before committing.
 
-```bash
-python3 jobs/pipeline.py submit --kind library \
-  --title "What each test costs: the whole Rust suite, ignored tests included, and every Python suite, measured" \
-  --description "Runs lib/tools/test_costs.py measure, ... (what changed since the last run)" \
-  --capability tests:cost --requires cargo --requires javac --requires java --requires jbmc --requires tlc \
-  --step "measure" "bash lib/tools/install-nextest.sh && python3 lib/tools/test_costs.py measure --out lib/target/test-costs" \
-  --output lib/tests/costs.json \
-  --expected "exits 0 and writes lib/tests/costs.json; a failing test is recorded there, not a failure of the job" \
-  --cpus 8 --memory 8G --duration 3h \
-  --estimate-notes "heap's nine ignored tests 2 to 25 min each, conformance's two about 23 min each; one test per binary at a time"
+```sh
+python3 jobs/pipeline.py submit --dry-run --purpose maintenance --workload verification \
+  --title "Measure individual Rust and Python test costs" \
+  --description "Collect fresh timings for tier estimates, including the ignored proofs. Check both nextest profiles and the Python results." \
+  --capability tests:cost --requires cargo --requires cargo-nextest --requires javac --requires java --requires jbmc --requires tlc \
+  --phase test --tests 1 --test-reports 'lib/target/test-costs/junit-*.xml' \
+  --step "measure" "python3 lib/tools/test_costs.py measure --out lib/target/test-costs" \
+  --output verification/test-costs/observations --optional-output verification/test-costs/file-errors \
+  --cpus 8 --memory 8G --duration 3h
 ```
 
-Until such a run, `tests/costs.json` is an estimate written by `python3 lib/tools/test_costs.py estimate`, which runs no test and takes about 7 s. It lists every Rust and Python test with its tier. The tier is the higher of two readings:
-- what the test calls, read from its source and the helpers of its file (in Python also a TestCase base it imports from another file of the repository). JBMC or TLC makes it proof; javac, java, the binary, a stand-in script or another process make it tool. In Python it is a call that counts (`subprocess.run(`, `Popen(`, `os.system(` and the like): a test that patches `subprocess` away, refuses `Popen`, or builds a `CompletedProcess` for a mock spawns nothing. A Python test runs JBMC or TLC only where it spawns a process and names `jbmc` as the command or TLC's `tlc2.TLC` or `tla2tools.jar`; the modules under test, such as `examples/tools/build.py`'s runners, aren't followed.
-- what past runs took. This comes from the cargo and Python test output kept in past sessions' redacted logs (read through `llm-dlc/tools/tool_time.py`) and from past jobs' logs in `verification/results/`.
+[The tool](tools/test_costs.py) measures a warm `cargo test`, runs nextest in debug for default
+tests and release for ignored tests, then measures Python tests individually.
+The wrapper measures CPU and memory and samples processes every 20 ms. Tests in a binary share a fixture
+directory and run one at a time. A test failure can fail the job.
+
+Look for `run.json`, both JUnit reports and `inventory.json` under the requested `--out` directory
+in the job workspace. The minimum test count only checks that some Rust tests ran.
+With a job attempt and source commit, the tool also writes [immutable observations](#cost-history-and-worker-inventories).
+When those observations are applied, collection runs `estimate` to refresh the public `lib/tests/costs.json`.
+Check [collection status](../jobs/README.md#the-state-of-every-job-and-its-reason) for retained outputs
+or a failed hook before relying on that inventory.
+
+The estimator uses the higher tier implied by the [calls](tools/cost_inventory.py) and
+[measured times](tools/test_costs.py). An ignored Rust test stays in the proof tier.
+A bound for a group of tests cannot tell you how long one test took alone.
 
 Each test's cost names its sources. One marked `estimated` says why no past run settles its tier. One marked `retier: pending` is proof tier but runs by default. **The tags.** A proof-tier test is ignored with a reason in the form `#[ignore = "cost:proof: WHAT IT RUNS, ~TIME; proxy: TEST"]`, where the proxy is a cheaper test of the same behaviour (`proxy: none yet` where there is none). A tool-tier test's first statement is `jvmcontract::tool_tier!();` (`crate::tool_tier!();` in `src/`), and a `retier: pending` one's is `jvmcontract::tool_tier!(pending);`. Both return at once under `JVMCONTRACT_TEST_TIER=unit`, which runs the unit tier alone; without the variable they do nothing ([`src/test_tier.rs`](src/test_tier.rs)). A Python test is tagged by a decorator from [`tools/cost_tier.py`](tools/cost_tier.py): `@cost("tool")` for the tool tier and `@cost("pending")` for `retier: pending`, both skipped under `TEST_COST=unit`, and `@cost("proof", "WHAT IT RUNS, ~TIME; proxy: Class.test")`, skipped unless `TEST_COST=proof`. A misspelt value fails the run in both languages. `python3 lib/tools/test_costs.py tag FILE ...` gives each test of those files, Rust or Python, the call or decorator its tier in `tests/costs.json` asks for, and takes it away from a unit-tier or ignored test. [`tools/cost_inventory.py`](tools/cost_inventory.py) does the reading. To regenerate the file, run `estimate` again; never edit it by hand. `python3 lib/tools/test_costs.py inventory DIR` rewrites `tests/costs.json` from a `measure` run's raw files. `python3 lib/tools/test_test_costs.py`, `python3 lib/tools/test_cost_inventory.py` and `python3 lib/tools/test_tier_lint.py` test both tools on made-up inputs in a few seconds.
 
