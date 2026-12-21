@@ -214,6 +214,15 @@ def analyze(report, streams, native):
         if "legs" in native and not item["controllerBound"]:
             issue("turn", item["event"], "unknown", [], [factory.fields(item, "stream event")],
                   "controller selection", "Verify the exact controller input to this attempt.")
+        if item.get("streamStatus") == "capture-failed":
+            issue("turn", item["event"], "capture-failed", [],
+                  [dict(stream=item["stream"], event=item["captureFailure"])],
+                  "verified stdout", "Inspect the capture failure. Provisional counts cannot verify tools.")
+            continue
+        if (item.get("progress") or {}).get("comparison") == "mismatch":
+            issue("progress", item["event"], "mismatch", [],
+                  [dict(stream=item["stream"], event=item["progress"]["event"])],
+                  "provisional totals", "Use the verified stream for tool counts.")
         if not item["binding"] or not item["supplied"] or not item["result"]:
             link = "supply" if not item["supplied"] else "binding" if not item["binding"] else "outcome"
             ended = item["result"] or not item["controllerBound"] or item["controllerEnded"]
@@ -305,6 +314,11 @@ def compare(first, later):
                     value = item.get(field)
                     if value:
                         refs[field, stream, value["event"] if isinstance(value, dict) else value] = item["event"]
+                for field in ("policy", "progress"):
+                    if event := (item.get(field) or {}).get("event"):
+                        refs[field, stream, event] = item["event"]
+                if failure := item.get("captureFailure"):
+                    refs["capture failure", stream, failure] = item["event"]
                 for event in item.get("toolEvents", []):
                     refs["tool", stream, event] = item["event"]
         for item in report["plans"].get("operations", []):
@@ -370,6 +384,11 @@ def summary(report):
                 yield (f"    {t['client']} {t.get('purpose') or 'turn'} {cycle} · "
                        f"{count(t['paired'], 'paired tool')} · {count(len(t['candidates']), 'candidate')} · "
                        f"{count(len(t['work']), 'verified receipt')}.")
+                if status := t.get("streamStatus"):
+                    yield f"      Claude stream · {status}."
+                if progress := t.get("progress"):
+                    yield (f"      Provisional · {progress['started']} started · {progress['finished']} finished · "
+                           f"{progress['results']} results · {progress['comparison']}.")
             for decision in leg["cycleDecisions"]:
                 yield f"    Cycle {decision['cycle']} · {decision['decision']} ({decision['basis']})."
             for policy in leg["compactionPolicy"]:

@@ -126,7 +126,7 @@ class Tags(unittest.TestCase):
         self.assertNotIn("private text", json.dumps([received, state]))
         self.assertEqual(state, tags.update(self.folder / "replay.json", later, **options))
 
-        # The prerelease v4 cursor classified admission refusals alone.
+        # A cursor without the loop rules marker cannot be reused.
         import hashlib
         state.pop("sha256")
         state["policy"].pop("loop")

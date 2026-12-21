@@ -641,6 +641,10 @@ With `--integration --java`, the [Java reader](llm-dlc/tools/java_readback.py)
 reconstructs judgments from a matching review at that same admitted revision.
 It verifies the job, receipt, source, handoff, plan and outputs before retaining
 a separate digest-bound exhibit. No journal entry, acceptance or delivery is implied.
+The [managed Claude launch](llm-dlc/tools/claude_events.py) records the requested
+permission mode. The [loop observer](llm-dlc/tools/loop_events.py) coalesces
+provisional counts in a single background writer. Only the foreground recorder's
+verified stdout supplies tool pairs. A progress mismatch remains visible in the report.
 Loop tags use the same decision and compaction vocabulary as the observer. Only a uniquely attributed write
 or resubmission can attach a matched receipt to a client turn. Tags have no role in evidence matching.
 

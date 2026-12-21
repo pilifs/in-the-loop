@@ -96,14 +96,21 @@ receipt references use content digests, so an unrelated landing alone cannot add
 a receipt. Receipt scratch uses the export's parent directory. Export checks the
 enriched metadata before publishing the directory and reuses the verified journal reads.
 
-Built-in policy v4 includes `admission-refused` and a loop rules marker (`loop=v1`).
+For Claude, `clients.observations[].streamStatus` distinguishes an open stream,
+a capture failure and a verified stream with zero calls. The latest `progress`
+holds provisional top-level counts and the comparison with confirmed stdout.
+A disagreement stays visible and contributes no extra tools. Permission mode
+comes from the managed command. The effective sandbox and grant remain unknown.
+
+Built-in policy v5 adds `claude-progress`, `claude-permission-auto` and
+`claude-stream-observed`. It includes `admission-refused` and a loop rules marker (`loop=v1`).
 Cycle tags preserve the decision and its basis, such as `cycle-watcher-continue`,
 `cycle-timeout-stop` and `cycle-not-asked`. Compaction tags distinguish outcomes
 such as `compaction-skipped-auto` and `compaction-failed`. A top-level result
 produces `loop-turn-completed`, `loop-turn-failed` or `loop-turn-unknown`.
 Tags carry no verdict prose and confer no evidence of a controller binding.
 
-For a v3 tag file or an early v4 file without the loop marker, rerun the
+For an earlier tag policy, rerun the
 report on the pinned copies in a new directory without `--previous-tags`.
 The new file then supports incremental updates. Earlier files stay untouched.
 
@@ -293,11 +300,11 @@ Callbacks run synchronously. Keep them bounded and side-effect free.
 After a failure they can see the same events again. Timing, network access and
 the privacy of external integrations are the caller's responsibility.
 
-The v3 built-in policy recognizes native session boundaries, tool categories,
+The built-in policy also recognizes native session boundaries, tool categories,
 reported failures and pre-publication job attempts. It also marks writer
 scans, blocked deliveries, queue transitions, accepted review checks, runner
 outcomes, plan operations and test results. Earlier tags stay reproducible
-with the corresponding reader. Start a fresh file for v3. When the rules and versions match,
+with the corresponding reader. Start a fresh file for v5. When the rules and versions match,
 pass a saved file as `--previous-tags` for a report on snapshots containing
 those cursors. Live identity checks cover the local directory and events file.
 The offline reader checks the copied journal history and removes those

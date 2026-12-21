@@ -9,7 +9,7 @@ import sys
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from client_events import Events, event, factory_launch, identity, now
+from client_events import CLAUDE, Events, event, factory_launch, identity, now
 
 SOURCE = "feature-loop"
 MODES = ("cycle", "summary", "compact")
@@ -77,6 +77,109 @@ def tokens(meta):
                 reportedInput=_count(meta.get("reported_input_tokens")))
 
 
+def _marker(path):
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)) as source:
+        info = os.fstat(source.fileno())
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1
+                or info.st_size > 160 or info.st_mode & 0o077):
+            raise ValueError("expected private turn marker")
+        ids = source.read(161).split()
+    if len(ids) != 4 or not all(map(_id, ids)):
+        raise ValueError("missing turn marker")
+    return ids
+
+
+class ClaudeProgress:
+    """One writer, one pending count snapshot. Never put provider bytes on the queue."""
+
+    def __init__(self, path, cli, manual):
+        import threading
+        self.path, self.cli, self.manual = path, cli, manual
+        self.changed = threading.Condition()
+        self.thread = None
+        self.started = self.finished = self.results = 0
+        self.flush = self.closed = self.eof = self.failed = False
+
+    def see(self, row):
+        if self.failed or not isinstance(row, dict) or row.get("parent_tool_use_id") is not None:
+            return
+        kind = row.get("type")
+        result = kind == "result"
+        boundary = result or (kind == "system" and row.get("subtype") == "compact_boundary")
+        count = 0
+        if kind in ("assistant", "user") and isinstance(row.get("message"), dict):
+            blocks = row["message"].get("content")
+            if isinstance(blocks, list):
+                name = "tool_use" if kind == "assistant" else "tool_result"
+                count = sum(isinstance(block, dict) and block.get("type") == name for block in blocks)
+        if not count and not boundary:
+            return
+        if self.thread is None:
+            import threading
+            self.thread = threading.Thread(target=self._send, daemon=True, name="claude-progress")
+            try:
+                self.thread.start()
+            except RuntimeError:
+                self.thread = None
+                self.failed = True
+                return
+        with self.changed:
+            if kind == "assistant":
+                self.started += count
+            elif kind == "user":
+                self.finished += count
+            elif result:
+                self.results += 1
+            self.flush |= boundary
+            self.changed.notify()
+
+    def _send(self):
+        import time
+        try:
+            _, invocation, binding, subject = _marker(self.path)
+            selection = identity(CLAUDE, invocation + "/selection")
+            if subject != (identity(SOURCE, invocation) if self.manual else selection):
+                raise ValueError("different Claude selection")
+            history = factory_launch.destination(".", self.cli)
+            ordinal, due, prior = 0, 0, (0, 0, 0)
+            while True:
+                with self.changed:
+                    counts = self.started, self.finished, self.results
+                    if not self.closed and not self.flush:
+                        if prior == counts:
+                            self.changed.wait()
+                            continue
+                        remaining = due - time.monotonic()
+                        if remaining > 0:
+                            self.changed.wait(remaining)
+                            continue
+                    closed, eof = self.closed, self.eof
+                    self.flush = False
+                # Cap even a hostile stream of apparent boundaries. Reserve the final totals.
+                if (ordinal < 512 and prior != counts) or eof:
+                    ordinal += 1
+                    data = dict(attempt=invocation, ordinal=ordinal, started=counts[0], finished=counts[1],
+                                results=counts[2], eof=eof)
+                    history.append([event(CLAUDE, f"{invocation}/progress/{ordinal}", "TurnProgress", data,
+                                          inputs=[selection, invocation, binding], occurred=now())])
+                    due = time.monotonic() + 15
+                prior = counts
+                if closed:
+                    return
+        except Exception:
+            # A timeout leaves the append uncertain. Stop just this optional observer.
+            self.failed = True
+
+    def close(self, eof):
+        if self.thread:
+            with self.changed:
+                self.closed, self.eof = True, eof
+                self.changed.notify()
+            self.thread.join(0.25)
+        if self.failed or self.thread and self.thread.is_alive():
+            print("ITL provisional progress unavailable", file=sys.stderr)
+
+
 class Progress:
     """One foreground stream. Each boundary has its own question and optional answer."""
 
@@ -92,11 +195,7 @@ class Progress:
             return None
         try:
             if not self.launch:
-                with self.path.open() as source:
-                    ids = source.read(160).split()
-                if len(ids) != 4 or not all(map(_id, ids)):
-                    raise ValueError("missing turn marker")
-                self.launch = ids
+                self.launch = _marker(self.path)
             _, invocation, binding, subject = self.launch
             key = invocation + "/" + suffix
             inputs = [invocation, binding, subject] + ([parent] if parent else [])

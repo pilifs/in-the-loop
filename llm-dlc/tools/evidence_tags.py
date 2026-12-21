@@ -129,6 +129,16 @@ def _default(row):
         return
     if source == "feature-loop":
         return _loop_tag(kind, data)
+    if source == "agent-client/claude" and kind in ("TurnProgress", "LaunchPolicy"):
+        import client_events
+        if kind == "TurnProgress" and client_events.valid_progress(row):
+            return "claude-progress"
+        if kind == "LaunchPolicy" and data.get("permissionMode") == "auto" and client_events.valid_claude_policy(row):
+            return "claude-permission-auto"
+    if source == "claude-stream" and kind == "TurnObserved":
+        import client_events
+        if row.get("stdout") and client_events.observed_claude(row, row["stdout"]):
+            return "claude-stream-observed"
     if source == "managed-recording" and kind == "ManagedRecordingGap":
         return "recording-gap"
     if source in ("jobs/direct", "jobs/batch") and kind == "JobResolved" and data.get("file_action") == "reuse":
@@ -209,7 +219,7 @@ def _metadata(row, category):
                        "DeliveryStateObserved", "CommandStateObserved", "SubmissionStateObserved",
                        "AcceptedReviewChecked", "QueueTransitionRecorded", "JobAdmissionRefused", "RunnerAttemptInterrupted",
                        "RunnerAttemptFinished", "RunnerAttemptObserved", "CycleDecision", "CompactionPolicy",
-                       "LoopTurnResult", *NATIVE_TAGS):
+                       "LoopTurnResult", "TurnProgress", "LaunchPolicy", "TurnObserved", *NATIVE_TAGS):
         result["kind"] = row["kind"]
     for name, choices in (("tool", ("file_read", "command_execution", "file_change", "manage_task", "web_search", "mcp_tool_call")),
                           ("status", ("completed", "cancelled", "failed", "passed"))):
@@ -314,8 +324,8 @@ def update(path, histories, *, rules=None, callback=None, callback_version=None,
     for func, version in ((callback, callback_version), (agent, agent_version)):
         _require((func is None and version is None) or (callable(func) and _label(version)),
                  "each supplied tagger requires a version")
-    # A prerelease v4 file could already have advanced past loop events.
-    policy = dict(builtin="v4", loop="v1", rules=digest, callback=callback_version, agent=agent_version)
+    # The previous policy could already have advanced past Claude stdout events.
+    policy = dict(builtin="v5", loop="v1", rules=digest, callback=callback_version, agent=agent_version)
     directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         info = os.fstat(directory)

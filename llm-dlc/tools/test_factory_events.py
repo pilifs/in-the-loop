@@ -1155,8 +1155,12 @@ class Integration(unittest.TestCase):
         import client_events
 
         step = "1" * 32
-        private = "private instruction --session-id text"
+        private = "private instruction --session-id text --permission-mode auto"
         argv = ["claude", "-p", private, "--resume", "wanted", "--model", "model", "--effort", "high"]
+        self.assertEqual(claude_events.permission_mode(argv), "unknown")
+        argv.extend(["--autocompact", "450k", "--disallowedTools", "Agent", "Task",
+                     "--permission-mode", "auto", "--output-format", "stream-json", "--verbose"])
+        self.assertEqual(claude_events.permission_mode([*argv, "--permission-mode", "other"]), "unknown")
         with tempfile.TemporaryDirectory() as tmp:
             history = History(Path(tmp))
             path = history.root / "turn"
@@ -1169,6 +1173,15 @@ class Integration(unittest.TestCase):
                 execute.assert_called_once_with("claude", argv)
                 self.assertEqual(marker.read_text(), step)
                 selection = os.environ["ITL_EVENT_INPUT"]
+            pending, = client_events.turns(history.rows.values())
+            self.assertEqual(pending["streamStatus"], "awaiting-verification")
+            self.assertEqual(pending["policy"]["permissionMode"], "auto")
+            self.assertEqual(pending["policy"]["journalAccess"], "unknown")
+            self.assertIsNone(pending["policy"]["journalGranted"])
+            import evidence_tags
+            policy = history.rows[pending["policy"]["event"]]
+            self.assertEqual(evidence_tags._default(policy), "claude-permission-auto")
+            self.assertIsNone(evidence_tags._default(dict(policy, data=dict(policy["data"], journalGranted=True))))
             submitted, = history.append([events.event("jobs/batch", "key", "BatchSubmitted", {}, inputs=[selection])])
 
             def stream(session):
@@ -1184,7 +1197,9 @@ class Integration(unittest.TestCase):
             # A matching name and basis in an application payload are insufficient.
             with self.assertRaisesRegex(ValueError, "observed stdout"):
                 claude_events.confirm(history, step, 0, path)
+            self.assertIsNone(evidence_tags._default(history.rows[root]))
             history.rows[root]["stdout"] = step
+            self.assertEqual(evidence_tags._default(history.rows[root]), "claude-stream-observed")
             path.write_bytes(stream("different"))
             with self.assertRaisesRegex(ValueError, "different bytes"):
                 claude_events.confirm(history, step, 0, path)
@@ -1204,10 +1219,12 @@ class Integration(unittest.TestCase):
                              ("wanted", [submitted], None, []))
             self.assertIsNone(before["supplied"])
             self.assertIsNone(before["result"])
+            self.assertEqual(before["streamStatus"], "awaiting-confirmation")
             supplied, binding, result = claude_events.confirm(history, step, 0, path)
             self.assertEqual(claude_events.confirm(history, step, 0, path), [])
             after, = client_events.turns(history.rows.values())
             self.assertEqual((after["client"], after["purpose"], after["number"]), ("claude", "summary", 2))
+            self.assertEqual(after["streamStatus"], "verified")
             self.assertEqual((after["supplied"], after["binding"], after["thread"]), (supplied, binding, "wanted"))
             self.assertEqual(after["result"], dict(event=result, outcome="error_during_execution", loopStatus=0))
             self.assertEqual(after["tools"], [dict(tool, start=start, finish=close, exit=None, status="completed")])
@@ -1221,7 +1238,14 @@ class Integration(unittest.TestCase):
             self.assertEqual(continued["result"].pop("providerTurns"), data["turns"])
             self.assertEqual(continued, after)
             history.rows[root]["kind"] = "TurnImported"
-            self.assertEqual(client_events.turns(history.rows.values()), [before])
+            self.assertEqual(client_events.turns(history.rows.values()),
+                             [dict(before, streamStatus="awaiting-verification")])
+            failure, = history.append([events.event(source, step + "/stdout", "ToolCaptureFailed", {}, inputs=[step])])
+            self.assertEqual(client_events.turns(history.rows.values())[0]["streamStatus"], "awaiting-verification")
+            history.rows[failure]["stdout"] = step
+            failed, = client_events.turns(history.rows.values())
+            self.assertEqual((failed["streamStatus"], failed["captureFailure"]), ("capture-failed", failure))
+            self.assertFalse(failed["tools"])
 
     def test_foreign_launch_keeps_only_the_observed_local_inputs(self):
         import os
