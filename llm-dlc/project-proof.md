@@ -154,6 +154,8 @@ A plan may also name a `formalAttempt` with its checker entry, assumptions, asse
 }
 ```
 
+Register the module and dependency providers at their exact classpath positions in `runtime.json` under `deployments.pins.providers`. The publisher checks the control JVM against those positions and checks each provider reached during replay. At least one original module must be reached. Put the control in the single registered source file. A control may call the predicate to compare its answer with an independent operation, such as a real map lookup. The worker checks for an upstream method reference and the publisher checks the observations. Review the control source to confirm that the independent operation determines whether the check passes.
+
 A follow-up numbered target can qualify that same predicate on the original caller bytecode. The comparison’s `caller-target.json` identifies the frozen plan, earlier native receipts, target sources, bounds and controls. The publisher checks the ordered upstream dependencies against the original setup, verifies the target receipt and applies the registered oracle to the independently observed JVM inputs. The review retains both the prior readbacks and the new formal result for each revision. A case may link supporting upstream tests and its remaining obligations from `evidence-notes.md`.
 
 Copy the native receipt’s complete `callerClassSha256` map into the target’s `previousReceipts[side].callerClasses`. A packaged class uses its JAR member name, such as `org/example/Reader.class`. When a public history registers `preparedClasses`, copy the same per-revision pins onto its plan claim. The job checks agreement before it runs.

@@ -66,8 +66,8 @@ def validate_registration(root: Path, plan: dict, *, source_commit: str | None =
     _require(isinstance(parameter, str) and _IDENT.match(parameter), "parameter must be a valid Java identifier")
     assume = spec.get("assume")
     _require(isinstance(assume, str) and assume.strip(), "assume must be a non-empty Java guard")
-    post = (spec.get("assert") or "result").strip()
-    _require(post == "result", "Boolean predicate formalAttempt requires assert 'result'")
+    post = spec.get("assert", "result")
+    _require(isinstance(post, str) and post.strip() == "result", "Boolean predicate formalAttempt requires assert 'result'")
 
     selectors = spec.get("selectors")
     _require(
@@ -166,9 +166,10 @@ def validate_registration(root: Path, plan: dict, *, source_commit: str | None =
         )
     field_name = control.get("field", control.get("agreeField", "property"))
     _require(
-        isinstance(field_name, str)
-        and _IDENT.match(field_name)
-        and ("agreeField" not in control or field_name not in ("selector", "predicate", "control")),
+        not ("field" in control and "agreeField" in control)
+        and isinstance(field_name, str)
+        and _IDENT.fullmatch(field_name)
+        and field_name not in ("selector", "predicate", "control"),
         "independentControl.field / agreeField must be a distinct Java/output identifier (never selector, predicate or control)",
     )
     summary = control.get("summary")
@@ -204,7 +205,7 @@ def validate_registration(root: Path, plan: dict, *, source_commit: str | None =
         "method": method_name,
         "parameter": parameter,
         "assume": assume,
-        "assert": post,
+        "assert": post.strip(),
         "envelope": [lo, hi],
         "selectors": list(selectors),
         "keys": keys,
@@ -289,7 +290,6 @@ def run_worker(plan: dict, asset: Path, jdk: Path, cache: Path, pins: dict, work
 
     control_dir = work / "independent-control"
     control_dir.mkdir(parents=True, exist_ok=True)
-    control_sources = sorted((asset / "controls").rglob("*.java"))
     subprocess.run(
         [
             str(jdk / "bin/javac"),
@@ -301,11 +301,12 @@ def run_worker(plan: dict, asset: Path, jdk: Path, cache: Path, pins: dict, work
             str(classes) + os.pathsep + compile_cp,
             "-d",
             str(control_dir),
-            *map(str, control_sources),
+            str(asset / normalized["independentControl"]["source"]),
         ],
         check=True,
     )
     control_classes = public_comparison.class_digests(control_dir)
+    _require(not control_classes.keys() & caller_classes.keys(), "control classes shadow the predicate caller")
     ctrl_class_rel = normalized["independentControl"]["class"].replace(".", "/") + ".class"
     _require(ctrl_class_rel in control_classes, f"compiled control classes lack {ctrl_class_rel}")
     ctrl_bytecode = (control_dir / ctrl_class_rel).read_bytes()
@@ -313,7 +314,7 @@ def run_worker(plan: dict, asset: Path, jdk: Path, cache: Path, pins: dict, work
     module_classes = {p["class"] for p in normalized["providers"] if p["role"] == "module"}
     _require(
         bool(ctrl_ref_owners & module_classes),
-        "independentControl bytecode does not directly invoke any registered upstream module class",
+        "independentControl bytecode lacks a method reference to a registered upstream module class",
     )
 
     jvm_env = {
@@ -582,10 +583,25 @@ def run_worker(plan: dict, asset: Path, jdk: Path, cache: Path, pins: dict, work
         )
 
 
-def _check_provider_origins(normalized: dict, side_jars: list[dict], ctrl_doc: dict, replay_calls: tuple):
-    jar_shas = {j["sha256"] for j in side_jars}
-    jar_files = {j["file"] for j in side_jars}
+def _check_provider_origins(normalized, formal, ctrl_doc, replay, positions, original_names):
+    """The native launch, replay and control must use the same ordered deployment."""
+    side_jars = formal["classpath"]
+    archives = replay["orderedArchives"]
+    argv = formal["native"]["argv"]
+    paths = [a["file"] for a in archives]
+    _require(
+        [a["sha256"] for a in archives] == [a["sha256"] for a in side_jars]
+        and all(Path(path).is_absolute() and path.endswith("/" + pin["file"])
+                for path, pin in zip(paths, side_jars))
+        and [v for flag, v in zip(argv, argv[1:]) if flag == "--classpath"] == paths,
+        "replay and native archives differ from the ordered deployment",
+    )
+    callers = [v for flag, v in zip(argv, argv[1:]) if flag == "--classes"]
+    _require(len(callers) == 1 and all(c["loadedClassOrigin"] == callers[0] for c in replay["calls"]),
+             "direct replay and native caller origins differ")
+
     prov_origins = ctrl_doc.get("providerOrigins") or {}
+    reached_module = False
     for prov in normalized["providers"]:
         role, cls = prov["role"], prov["class"]
         entries = prov_origins.get(cls) or []
@@ -593,21 +609,19 @@ def _check_provider_origins(normalized: dict, side_jars: list[dict], ctrl_doc: d
             _require(entries == [{"kind": "caller-classes"}], f"control JVM did not load {cls} from caller classes")
         elif role == "control":
             _require(entries == [{"kind": "control-classes"}], f"control JVM did not load {cls} from control classes")
-        elif role in ("module", "dependency"):
-            _require(
-                len(entries) == 1
-                and entries[0].get("kind") == "archive"
-                and entries[0].get("file") in jar_files
-                and entries[0].get("sha256") in jar_shas,
-                f"control JVM did not load {cls} from a setup-bound archive on {ctrl_doc.get('side')}",
-            )
-    # Also ensure direct replay loaded module classes only from distinct setup-bound paths when loaded during replay.
-    for call in replay_calls:
-        loaded = call.get("loadedOrigins") or {}
-        _require(
-            len(loaded.get(normalized["owner"], [])) == 1,
-            f"direct replay loaded {normalized['owner']} from multiple or missing origins",
-        )
+        else:
+            index = positions.get(cls)
+            _require(type(index) is int and 0 <= index < len(side_jars), f"missing runtime provider for {cls}")
+            pin = side_jars[index]
+            _require(role != "module" or Path(pin["file"]).name in original_names,
+                     f"{cls} is not bound to an original module")
+            _require(entries == [{"kind": "archive", **pin}], f"control JVM loaded {cls} from the wrong archive")
+            for call in replay["calls"]:
+                # Some paths do not reach every provider. Check the actual origin whenever they do.
+                if cls in call["loadedOrigins"]:
+                    _require(call["loadedOrigins"][cls] == [paths[index]], f"direct replay provider differs for {cls}")
+                    reached_module |= role == "module"
+    _require(reached_module, "direct replay never reached a registered upstream module")
 
 
 def _witness_input(outcome: dict) -> str | None:
@@ -615,16 +629,32 @@ def _witness_input(outcome: dict) -> str | None:
     return str(args[0]["value"]).lower() if len(args) == 1 and "value" in args[0] else None
 
 
-def _strict_statement_ok(outcome: dict, target: str, assume: str | None, post: str, bounds: dict) -> bool:
+def _strict_statement_ok(outcome, registration, post):
+    wire = jvmcontract_io
+    facts = wire.facts(outcome)
+    bounds = registration["bounds"]
+    parameter = registration["parameter"]
+    if facts["verdict"] == "violation":
+        inputs = wire.at(outcome, "counterexample", "inputs")
+        if not (isinstance(inputs, list) and len(inputs) == 1
+                and wire.at(inputs[0], "name") == parameter and wire.at(inputs[0], "type") == "int"
+                and type(wire.at(inputs[0], "value")) is int and inputs[0]["value"] in registration["selectors"]):
+            return False
     return (
-        outcome.get("target") == target
-        and outcome.get("assume") == assume
+        outcome.get("target") == registration["entry"]
+        and outcome.get("assume") == registration["assume"]
         and outcome.get("assert") == post
-        and jvmcontract_io.at(outcome, "stated", "gap_mode") == "strict"
-        and jvmcontract_io.at(outcome, "stated", "checker", "engine") == "native"
-        and jvmcontract_io.at(outcome, "stated", "bounds", "unwind") == bounds["unwind"]
-        and jvmcontract_io.at(outcome, "search", "max_array_length") == bounds["maxArrayLength"]
-        and jvmcontract_io.at(outcome, "stated", "observations", "exceptions") == "none may be thrown"
+        and wire.at(outcome, "stated", "gap_mode") == "strict"
+        and wire.at(outcome, "stated", "checker", "engine") == "native"
+        and wire.integer(wire.at(outcome, "stated", "bounds", "unwind")) == bounds["unwind"]
+        and wire.integer(wire.at(outcome, "search", "max_array_length")) == bounds["maxArrayLength"]
+        and wire.integer(wire.at(outcome, "search", "properties")) == 1
+        and wire.at(outcome, "stated", "domain", "parameters") == [
+            {"name": parameter, "type": "int", "kind": "primitive", "null": False}
+        ]
+        and wire.at(outcome, "stated", "observations", "exceptions") == "none may be thrown"
+        and not facts["assumedGaps"] and not facts["contractGaps"]
+        and (facts["verdict"] != "verified" or bool(facts["proof"]))
     )
 
 
@@ -653,7 +683,8 @@ def qualify_review(
         and formal_doc.get("side") == side
         and formal_doc.get("entry") == normalized["entry"]
         and formal_doc.get("batchMode") == normalized["batchMode"]
-        and formal_doc.get("bounds") == normalized["bounds"],
+        and formal_doc.get("bounds") == normalized["bounds"]
+        and formal_doc.get("seconds") == normalized["seconds"],
         "formal receipt metadata disagrees with plan.json",
     )
 
@@ -688,9 +719,9 @@ def qualify_review(
     rdoc = rdec.replay
     _require(
         rdoc["callerClasses"] == formal_doc["callerClasses"]
-        and [a["sha256"] for a in rdoc["orderedArchives"]] == [a["sha256"] for a in pins_cp]
+        and rdoc["interfaceMethod"] is formal_doc.get("interface")
         and rdoc["jdk"].get("javaHomeReleaseSha256") == expected_release_sha,
-        f"{side}: direct replay caller classes, ordered archives or JDK release digest differed",
+        f"{side}: direct replay caller classes, interface flag or JDK release digest differed",
     )
     if allowed_jdk_versions and rdoc["jdk"].get("release"):
         _require(
@@ -715,7 +746,8 @@ def qualify_review(
     module_classes = {p["class"] for p in normalized["providers"] if p["role"] == "module"}
     _require(
         ctrl_doc.get("schema") == "project-independent-control/v1"
-        and ctrl_doc.get("exitCode") == 0
+        and ctrl_doc.get("side") == side
+        and jvmcontract_io.integer(ctrl_doc.get("exitCode")) == jvmcontract_io.integer(ctrl_meta.get("exitCode")) == 0
         and ctrl_doc.get("class") == normalized["independentControl"]["class"]
         and ctrl_doc.get("source") == normalized["independentControl"]["source"]
         and ctrl_doc.get("sourceSha256") == normalized["independentControl"]["sourceSha256"]
@@ -740,7 +772,7 @@ def qualify_review(
             parsed = json.loads(raw_line)
             _require(
                 isinstance(parsed, dict)
-                and parsed.get("selector") == sel
+                and jvmcontract_io.integer(parsed.get("selector")) == sel
                 and parsed.get("control") is True
                 and parsed.get("predicate") is expected_val
                 and parsed.get(agree_field) is expected_val,
@@ -758,7 +790,8 @@ def qualify_review(
             ctrl_census == population,
             f"{side}: independent control census {ctrl_census} disagreed with direct replay {population}",
         )
-    _check_provider_origins(normalized, pins_cp, ctrl_doc, rdec.calls)
+    _check_provider_origins(normalized, formal_doc, ctrl_doc, rdoc,
+                            runtime_doc["deployments"]["pins"]["providers"], original_names)
 
     # 3. Verify strict native batch & false-postcondition control.
     native_meta = formal_doc["native"]
@@ -798,22 +831,10 @@ def qualify_review(
         else:
             prop_item, ctrl_item = bdec.items
             if not (
-                _strict_statement_ok(
-                    prop_item.outcome,
-                    normalized["entry"],
-                    normalized["assume"],
-                    normalized["assert"],
-                    normalized["bounds"],
-                )
-                and _strict_statement_ok(
-                    ctrl_item.outcome,
-                    normalized["entry"],
-                    normalized["assume"],
-                    "false",
-                    normalized["bounds"],
-                )
+                _strict_statement_ok(prop_item.outcome, normalized, normalized["assert"])
+                and _strict_statement_ok(ctrl_item.outcome, normalized, "false")
             ):
-                blocker = "native batch item used different strict flags or bounds"
+                blocker = "native batch statement, proof or witness does not match the registered strict claim"
             else:
                 roles = {
                     "property": {
@@ -862,7 +883,7 @@ def qualify_review(
             f"{side}: Admission SourceFile guard digest mismatch",
         )
         is_iface = formal_doc.get("interface")
-        _require(type(is_iface) is bool, f"{side}: missing interface flag on specialized receipt")
+        _require(sel_meta.get("interface") is is_iface, f"{side}: inconsistent interface flag on specialized receipt")
         native_selectors.bytecode_selectors(
             calls_path.read_bytes(),
             "Calls",
@@ -873,12 +894,13 @@ def qualify_review(
         )
         admitted = native_selectors.bytecode_selectors(gate_path.read_bytes(), "Admission", lo, hi)
         _require(
-            admitted == sorted(normalized["selectors"]) == sel_meta.get("admitted"),
+            admitted == sorted(normalized["selectors"]) == sel_meta.get("admitted")
+            and all(type(n) is int for n in sel_meta["admitted"]),
             f"{side}: specialized Admission selectors differ from guard",
         )
         case_rows = sel_meta.get("cases") or []
         _require(
-            [c.get("selector") for c in case_rows] == admitted,
+            [jvmcontract_io.integer(c.get("selector")) for c in case_rows] == admitted,
             f"{side}: specialized selector rows do not cover exact admitted selectors",
         )
         per_selector = {}
@@ -910,10 +932,8 @@ def qualify_review(
             blocker = bcomp.reason
         else:
             (ctrl_item,) = bdec.items
-            if not _strict_statement_ok(
-                ctrl_item.outcome, normalized["entry"], normalized["assume"], "false", normalized["bounds"]
-            ):
-                blocker = "false-control batch item used different strict flags or bounds"
+            if not _strict_statement_ok(ctrl_item.outcome, normalized, "false"):
+                blocker = "false-control statement or witness does not match the registered strict claim"
             else:
                 sample_out = next(iter(per_selector.values()))[2]
                 roles = {
