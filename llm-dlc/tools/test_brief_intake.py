@@ -348,7 +348,24 @@ class Intake(unittest.TestCase):
             self.approve(self.args("--set", "cycles=4", "--reason", "later", operation="update"))
         self.assertEqual(q.read(self.root)["entries"][0]["approvedBrief"], updated)
 
-    def stopped(self, review="none"):
+    def test_verbatim_is_an_explicit_product_choice_with_two_inline_texts(self):
+        first, cont = "  Work on {brief}.\n\n", "Continue {brief}.  "
+        args = ("--set", "prompt=verbatim", "--set", "first="+first, "--set", "continue="+cont)
+        with self.assertRaisesRegex(q.Problem, "inline continue"):
+            self.preview(self.args(*args[:-2]))
+        with self.assertRaisesRegex(q.Problem, "product"):
+            self.preview(self.args(*args, "--set", "kind=pull-requests"))
+        self.approve(self.args(*args))
+        data = q.read(self.root)
+        entry, = data["entries"]
+        s = q.effective(data, entry)
+        self.assertEqual((s["first"], s["continue"]), (first, cont))
+        with patch.object(Path, "home", return_value=self.root):
+            paths = q.prompt_files(self.root, entry, s)
+        self.assertEqual([path.read_bytes() for path in paths],
+                         [t.replace("{brief}", f"`{entry['copy']}`").encode() for t in (first, cont)])
+
+    def stopped(self, review="none", *, interrupted=False):
         folder = self.root / "writer"
         self.authority = SimpleNamespace(directory=folder, lock=nullcontext, ref=lambda _: "c"*40,
             ancestor=lambda left, right: left == "a"*40, baseline=lambda: {"repository": "local"},
@@ -368,18 +385,69 @@ class Intake(unittest.TestCase):
                          dict(entry="sample", memberGeneration=0, run="sample", phase="domain", leg="1",
                               parent="a"*40, brief=entry["approvedBrief"]), [])
             end = ledger.fact("local", "AgentLegEnded", "run/sample", "launch",
-                              dict(run="sample", memberGeneration=0, leg="1", status=0, outcome="clean"))
+                              dict(run="sample", memberGeneration=0, leg="1", status=130 if interrupted else 0, outcome="stopped" if interrupted else "clean"))
             ledger.answer("launch", "completed", end)
         self.run_record = q.single_run.Run(self.root, "sample")
         self.run_record.update(name="sample", queue=ran, session="sid", workspace="worker", folder=str(self.root),
                                memberGeneration=0, launchIntent="launch", endedLegReceipt=end["id"], startRevision="a"*40,
-                               loop=dict(launchIntent="launch", ended=q.now(), status=0))
+                               loop=dict(launchIntent="launch", ended=q.now(), status=end["status"]),
+                               legs=[{}], stopAsked={"now": True, "leg": 1} if interrupted else None)
         self.enterContext(patch.object(q.run_common, "loops_in", return_value=[]))
         self.enterContext(patch.object(q.run_common, "workspaces", return_value={"worker": self.root}))
         self.parents = self.enterContext(patch.object(q.run_common, "working_parents", return_value=["b"*40]))
         self.clean = self.enterContext(patch.object(q, "_review_parents", return_value=["b"*40]))
         self.commit.reset_mock()
         return entry
+
+    def test_restart_an_untouched_domain_with_a_new_verbatim_session(self):
+        prior = self.stopped(interrupted=True)
+        name = prior["name"]
+        args = self.args("--restart-domain", "--set", "prompt=verbatim", "--set", "first=First {brief}.\n",
+                         "--set", "continue=More {brief}.\n", "--reason", "Use the original instructions", operation="update")
+        with self.assertRaisesRegex(q.Problem, "held"):
+            self.preview(args)
+        with q.locked(self.root) as data:
+            state.transition(data, "hold", "watcher", "fixture", record=dict(since=q.now(), by="watcher", reason="fixture"))
+        self.parents.return_value = self.clean.return_value = ["a"*40]
+        self.authority.call = lambda *args: b""
+        view = self.preview(args)
+        run = view["domainRestart"]["run"]
+        self.assertNotEqual(name, run)
+        self.assertEqual(view["settings"]["session"], "new")
+        self.assertEqual(view["domainLaunch"]["subagents"], "client defaults")
+        self.clean.assert_not_called()
+        self.run_record.update(stopAsked=None)
+        with self.assertRaisesRegex(q.Problem, "explicit stop"):
+            self.preview(args)
+        self.run_record.update(stopAsked={"now": True, "leg": 1})
+        args.confirm = view["preview"]
+        self.clean.return_value = ["b"*40]
+        with self.assertRaisesRegex(q.Problem, "workspace"):
+            delivery.apply(q, self.root, args, intake.prepare)
+        self.clean.return_value = ["a"*40]
+        with patch.object(self.authority, "call", return_value=b"commit"):
+            with self.assertRaisesRegex(q.Problem, "commits"):
+                delivery.apply(q, self.root, args, intake.prepare)
+        receipt = delivery.apply(q, self.root, args, intake.prepare)
+        self.assertEqual(receipt["starts"], 0)
+        self.assertTrue(delivery.apply(q, self.root, args, intake.prepare)["alreadyAdmitted"])
+        data = q.read(self.root)
+        entry, = data["entries"]
+        self.assertTrue(data["hold"])
+        self.assertEqual((entry["state"], entry["done"]), ("queued", []))
+        self.assertEqual(entry["intake"]["domainRestart"]["domain"], name)
+        self.assertEqual(entry["approvedBrief"]["revision"], prior["approvedBrief"]["revision"] + 1)
+        self.assertEqual(self.run_record.read()["session"], "sid")
+        self.assertTrue(writer_runs._parked_restart(data, entry, self.run_record, "domain"))
+        self.assertEqual(queue_history.replay(state.journal_rows(self.root), data)["differences"], [])
+        plan = q.effective(data, entry)
+        with (patch.object(q, "onto_line", return_value="worker"), patch.object(Path, "home", return_value=self.root),
+              patch.object(q, "run_tool", return_value=dict(session="fresh")) as start):
+            started = q.step(self.root, data, entry, plan, "domain-start", False)
+        self.assertEqual(started["started"], run)
+        self.assertNotIn("--session", start.call_args.args)
+        self.assertNotIn("--fork", start.call_args.args)
+        self.assertEqual(started["ranWith"]["settings"]["prompt"], "verbatim")
 
     def test_stopped_domain_can_add_review_and_hold_without_replacing_its_definition(self):
         prior = self.stopped()

@@ -45,6 +45,15 @@ watcher's place reads `brief_queue.py status` and carries on.
   - A campaign over pull requests that should have the product texts and stay on Codex names both
     (`kind=pull-requests prompt=aspirational-product`), or a kind of its own: `kind=product` alone now means
     Claude Fable as well.
+- **Verbatim product domain.** On an individual reviewed product brief use
+  `intake update NAME --set prompt=verbatim` with both inline texts naming
+  `{brief}`. This omits the extra paragraphs and keeps native subagent tools
+  available under the client's own settings. Preserve trailing newlines when
+  supplying the texts. For a held, explicitly interrupted domain with no
+  commits, add `--restart-domain` to the preview and confirmation. Follow
+  [the restart procedure](../../../llm-dlc/durable-briefs.md#verbatim-product-texts).
+  After authorized resume, plain `next` starts a fresh run. Do not continue
+  or finish the old one.
 - **A queued brief's texts** are changed in one step, with the entry: `brief_queue.py set NAME first="..."
   continue="..."` gives the domain run's two texts inline (`{brief}` stands for the brief's path), and
   `setupFirst="..." setupContinue="..."` the setup run's (`{brief}` and `{record}`), and

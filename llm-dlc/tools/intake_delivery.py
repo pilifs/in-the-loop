@@ -173,7 +173,8 @@ def _apply(api, root, args, prepare):
         state.recover_audit(root)
         data = state.read(root)
         before = copy.deepcopy(data)
-        current, entry, _, _ = prepare(api, root, data, args)
+        with state.collecting() as events:
+            current, entry, _, _ = prepare(api, root, data, args, confirming=True)
         if current["preview"] != expected:
             raise Problem("the reviewed plan changed before reservation. Preview it again")
         marker = {**entry["intake"], "documentSha256": db.sha256_bytes(doc["raw"].encode())}
@@ -188,7 +189,8 @@ def _apply(api, root, args, prepare):
                 stack.enter_context(writer_runs.intake_reservation(authority, entry))
                 state.update_entry(entry, approvedBrief=selected)
             api.revoke_before_save(root, before, data)
-            state.write(root, data, before=before, intake=entry["intake"], records=journal(api, args, entry, current))
+            state.write(root, data, before=before, events=events, intake=entry["intake"],
+                        records=journal(api, args, entry, current))
         api.write_gate(root, data)
     return _finish(api, root, entry["name"])
 

@@ -1734,6 +1734,11 @@ def inline_text(text: str, brief: str, record: str = "") -> str:
     return single_run.template_texts(f"## First text\n\n{text}\n\n## Continue message\n\n-\n", {"brief": f"`{brief}`", "record": record})[0]
 
 
+def domain_run_name(entry):
+    restart = (entry.get("intake") or {}).get("domainRestart")
+    return restart["run"] if restart else entry["name"]
+
+
 def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
     from writer_workspace import configured
     if entry.get("durableBrief"):
@@ -1744,6 +1749,11 @@ def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
         approved=writer_runs.brief_at(authority,root,entry,entry.get("generation") or 0)
         if approved:
             entry={**entry,"source":str(writer_runs.brief_file(authority,approved))}
+    verbatim = s["prompt"] == "verbatim"
+    if verbatim:
+        queue_settings.validate_verbatim(s)
+        if entry.get("project") or entry.get("wholeBrief") or entry.get("member"):
+            raise Problem("verbatim texts require an ordinary product brief")
     template = root / PROMPT_TEMPLATE.format(s["prompt"])
     if durable := entry.get("durableBrief"):
         admitted = durable_brief.read_admitted(root / entry["copy"], durable["definitionSha256"])
@@ -1754,11 +1764,15 @@ def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
         dom_p = admitted["definition"].get("prompts", {}).get("domain", {})
         if not dom_p.get("first") or not dom_p.get("continue"):
             raise Problem("prompts.domain: the admitted brief is missing its first or continue text")
-        first = inline_text(dom_p["first"], entry["source"])
-        cont = inline_text(dom_p["continue"], entry["source"])
+        if verbatim and any(dom_p[k] != s[k] for k in ("first", "continue")):
+            raise Problem("the inline texts differ from the admitted brief")
     else:
-        first = inline_text(s["first"], entry["source"]) if s.get("first") else None
-        cont = inline_text(s["continue"], entry["source"]) if s.get("continue") else None
+        dom_p = s
+    if verbatim:
+        first, cont = (dom_p[k].replace("{brief}", f"`{entry['source']}`") for k in ("first", "continue"))
+    else:
+        first = inline_text(dom_p["first"], entry["source"]) if dom_p.get("first") else None
+        cont = inline_text(dom_p["continue"], entry["source"]) if dom_p.get("continue") else None
     if first is None or cont is None:  # the template gives what the entry does not give itself
         try:
             texts = single_run.setup_texts(template.read_text(), entry["source"], "")
@@ -2843,7 +2857,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         return None
     if name in ("generate-start", "setup-start", "domain-start"):
         kind = name.split("-")[0]
-        run = entry["runs"].get(kind) or (entry["name"] if kind == "domain" else f"{entry['name']}-{kind}")
+        run = entry["runs"].get(kind) or (domain_run_name(entry) if kind == "domain" else f"{entry['name']}-{kind}")
         state = run_state(root, run)
         if state != "none":  # a previous launch may have outlived the watcher
             if (not any(entry.get(k) for k in ("project", "wholeBrief", "preparation", "agent", "awaiting"))
@@ -4476,7 +4490,7 @@ def movable(root: Path, data: dict, name: str) -> dict:
                       f"is running: wait for the run's end, or stop it (`single_run.py stop {running[0]}`)")
     if e["state"] == "queued" and not (e.get("project") or e.get("wholeBrief") or e.get("preparation")):
         for phase in ("generate", "setup", "domain"):
-            run = name if phase == "domain" else f"{name}-{phase}"
+            run = domain_run_name(e) if phase == "domain" else f"{name}-{phase}"
             if not single_run.NAME.fullmatch(run):
                 continue
             record = single_run.Run(root, run).read()
@@ -5439,6 +5453,8 @@ def cli_defaults(root: Path, args: argparse.Namespace):
     given_pairs = settings(args.settings)
     if "earlySetup" in given_pairs:
         raise Problem("earlySetup is authorized on each brief, never through defaults")
+    if given_pairs.get("prompt") == "verbatim":
+        raise Problem("choose prompt=verbatim on the individual brief")
     if given_pairs.get("proofMode") == brief_batch.MODE:
         raise Problem("whole-brief is opt-in until the real multi-PR session gate qualifies")
     if args.new and not args.kind:

@@ -150,13 +150,14 @@ def placed(entries: list[dict], entry: dict, where: str | None, other: str | Non
     entries.insert(i + 1 if where == "after" else i, entry)
 
 
-def settings(pairs: list[str]) -> dict:
+def settings(pairs: list[str], *, verbatim=False) -> dict:
     out = {}
     for pair in pairs:
         key, sep, value = pair.partition("=")
         if not sep:
             raise Problem(f"a setting is KEY=VALUE: {pair!r}")
-        out[key.strip()] = value.strip()
+        key = key.strip()
+        out[key] = value if verbatim and key in ("first", "continue") else value.strip()
     return out
 
 
@@ -208,7 +209,7 @@ def checked(over: dict, allow_run: bool = False, root: Path | None = None, sourc
         kinds = brief_kinds(load_kinds(root) if root is not None else None)
         if over["kind"] not in ("auto", *kinds):
             raise Problem(f"kind is {', '.join(kinds)} or auto (what `add` made of the brief's text)")
-    if root is not None and over.get("prompt") not in (None, BY_KIND):
+    if root is not None and over.get("prompt") not in (None, BY_KIND, "verbatim"):
         template = root / PROMPT_TEMPLATE.format(over["prompt"])
         try:
             run_record.template_texts(template.read_text(), {}, PROMPT_TEMPLATE.format(over["prompt"]))
@@ -240,6 +241,17 @@ def brief_kinds(kinds: dict | None) -> tuple[str, ...]:
     """The kinds a brief may be of: the two that have texts of their own (KIND_PROMPT), and any other the kinds' file
     defines (the Proof Workflow's phases are kinds of a phase, not of a brief)."""
     return (*KIND_PROMPT, *(k for k in kinds or {} if k not in KIND_PROMPT and k not in PROOF_KINDS))
+
+
+def validate_verbatim(plan):
+    if plan.get("prompt") != "verbatim":
+        return
+    if plan.get("kind") != "product" or plan.get("proofMode") not in ("single-parent", "as-briefed"):
+        raise Problem("prompt=verbatim is for ordinary product domains")
+    for key in ("first", "continue"):
+        text = plan.get(key)
+        if not isinstance(text, str) or "{brief}" not in text or "\0" in text:
+            raise Problem(f"prompt=verbatim needs an inline {key} text containing {{brief}} and no null bytes")
 
 
 def validate_early_setup(plan: dict, entry: dict | None = None) -> None:
@@ -392,6 +404,8 @@ def checked_kind(name: str, over: dict, root: Path | None = None) -> dict:
     and effort that the client's own rules accept together."""
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,39}", name) or name == "auto":
         raise Problem(f"a kind's name is lower-case letters, digits and dashes: {name!r}")
+    if over.get("prompt") == "verbatim":
+        raise Problem("choose prompt=verbatim on the individual brief")
     keys = PROOF_KINDS.get(name, KIND_KEYS)
     strange = sorted(set(over) - set(keys))
     if strange:

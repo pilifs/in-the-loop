@@ -32,6 +32,38 @@ Each `durable-brief/v1` file has four parts in order:
 
 To reproduce `definitionSha256`, hash the concatenation of `durable-brief/v1\n`, the normalized body, `\n\0`, the definition as compact sorted-key JSON, and a final `\n`. Text uses UTF-8, with non-ASCII characters preserved. [The normalizer](tools/durable_brief.py) converts line endings to LF, strips surrounding newlines and trailing spaces or tabs on each line, and ends a nonempty body with one LF. The frontmatter and the entire delivery block are outside this digest. Recording a launch or result leaves it unchanged.
 
+## Verbatim product texts
+
+For an ordinary product brief, add `--set prompt=verbatim` to an intake preview
+or update. Supply both `first` and `continue` inline. Each must contain
+`{brief}`, which expands to the approved brief path in backticks. The domain
+gets the resulting text including whitespace, with no ownership paragraph,
+review guidance or extra brief reminder. The loop leaves native subagent tools
+at the client's defaults. Proof ownership, review and final phases stay unchanged.
+Other launches keep their usual guidance and restrictions.
+
+To replace an interrupted first domain launch, keep the queue held. The
+selected `stop --now` receipt must be complete, the workspace clean at its
+launch base, and the stopped session free of commits. This option covers
+reviewed product entries whose only step was `domain-start`. It preserves
+the brief body, previous run and queue position. Read text files directly
+because shell command substitution removes trailing newlines.
+
+```bash
+args=(intake update NAME --restart-domain --set prompt=verbatim
+      --reason "Use the supplied texts and allow native subagents")
+for key in first continue; do
+  IFS= read -r -d '' text < "$key.txt" || test -n "$text" || exit 1
+  args+=(--set "$key=$text")
+done
+python3 llm-dlc/tools/brief_queue.py "${args[@]}"
+```
+
+Inspect `domainRestart.run`, `session=new`, both texts and the new revision.
+Repeat the last command with `--confirm PREVIEW`. Confirmation starts nothing.
+When authorized, resume the queue and use plain `brief_queue.py next`.
+Follow the new run name it returns. Leave the interrupted run stopped.
+
 ## Early setup
 
 `settings.execution.earlySetup` records permission to prepare a fully written brief before its turn. New definitions store `yes` or `no` in the digest. Earlier v1 records omit this field and keep their original digest, retained definition and admission metadata. The reader interprets that omission as `no`. No queue or kind default, generation step or defaults adoption can opt a brief in.

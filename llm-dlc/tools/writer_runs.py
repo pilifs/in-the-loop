@@ -268,7 +268,7 @@ def review_origin(ledger, root, entry, domain, workspace, generation, brief):
     return {"domain": domain, "receipt": cmd["answer"]["id"], "base": source["parent"], "workspace": workspace}
 
 
-def amendment_origin(authority, run, entry, successors):
+def amendment_origin(authority, run, entry, successors, *, restart=False):
     """A settings change can only follow an acknowledged exit, never a launch in flight."""
     from writer_ledger import Ledger
 
@@ -281,6 +281,8 @@ def amendment_origin(authority, run, entry, successors):
             or (record.get("queue") or {}).get("definitionSha256") != approved["definitionSha256"]):
         raise WriterError("a review amendment needs a stopped domain and its selected completion")
     with Ledger(authority.directory / "events.sqlite", readonly=True) as ledger:
+        if restart and not confirmed_stop(authority, run, entry, ledger=ledger):
+            raise WriterError("restart requires the selected explicit stop --now receipt")
         origin = review_origin(ledger, run.root, entry, run.name, record.get("workspace"), generation, approved)
         command = ledger.command(record["launchIntent"])
         receipt = command["answer"]
@@ -428,6 +430,9 @@ def check_review_workspace(authority, folder, selection):
 
 def _parked_restart(data, entry, run, phase):
     """A suspended domain must wait for its family before reusing the shared checkout."""
+    if phase == "domain" and entry and (restart := (entry.get("intake") or {}).get("domainRestart")):
+        if run.name != restart["run"]:
+            return "this domain was replaced by a fresh queue run"
     if (phase == "domain" and entry and not entry.get("project")
             and entry.get("runs", {}).get("domain") == run.name and run.read().get("stopAsked")):
         import families
@@ -1014,7 +1019,7 @@ def _started_leg_alive(run, cmd):
     return bool(isinstance(pid, int) and pid > 0 and run_common.alive(pid))
 
 
-def confirmed_stop(authority, run, entry):
+def confirmed_stop(authority, run, entry, *, ledger=None):
     """Require the selected leg's explicit interruption, its durable end and an idle controller."""
     data = run.read()
     intent, loop = data.get("launchIntent"), data.get("loop") or {}
@@ -1025,7 +1030,7 @@ def confirmed_stop(authority, run, entry):
             or not data.get("endedLegReceipt") or data.get("memberGeneration") != generation
             or run.running() or _loop_lock_held(run)):
         return False
-    with authority.ledger() as ledger:
+    with (contextlib.nullcontext(ledger) if ledger is not None else authority.ledger()) as ledger:
         if ledger.selected("run/" + run.name)["command"] != intent:
             return False
         command = ledger.command(intent)
@@ -1466,6 +1471,11 @@ def intake_reservation(authority, entry):
         ).fetchone()
         if launched:
             raise queue_state.Problem("the approved generation already has a launch reservation")
+        if (restart := entry["intake"].get("domainRestart")) and restart["generation"] == (entry["approvedBrief"].get("generation") or 0):
+            prior = ledger.selected("run/" + restart["domain"])["command"]
+            if (not prior or prior != restart["command"] or ledger.selected("run/" + restart["run"])["command"]
+                    or ledger.selected("brief/" + name)["generation"] != restart["approval"]):
+                raise queue_state.Problem("the stopped domain selection changed before restart")
         selected = ledger.selected("brief/" + name)
         if selected["command"]:
             prior = ledger.command(selected["command"])["payload"]["digest"]

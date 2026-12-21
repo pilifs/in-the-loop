@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T16:10:36.181Z",
-  "duration_seconds": 71434,
+  "ended": "2026-12-21T18:11:15.226Z",
+  "duration_seconds": 78673,
   "stats": {
-    "turns": 52,
-    "api_calls": 2774,
-    "tool_calls": 4938,
-    "tool_errors": 72,
+    "turns": 53,
+    "api_calls": 2823,
+    "tool_calls": 5041,
+    "tool_errors": 73,
     "compactions": 9,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 5433078,
-      "output_tokens": 1127652,
-      "cache_read_input_tokens": 799952862,
+      "input_tokens": 5587943,
+      "output_tokens": 1152586,
+      "cache_read_input_tokens": 822266622,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2383,
-    "exec": 2382,
+    "Bash": 2438,
+    "exec": 2430,
     "followup_task": 65,
     "send_message": 42,
     "spawn_agent": 41,
@@ -178,24 +178,24 @@
     {
       "index": 9,
       "started": "2026-12-21T15:23:52.627Z",
-      "ended": "2026-12-21T16:10:36.181Z",
-      "turns": 3,
-      "api_calls": 164,
+      "ended": "2026-12-21T18:11:15.226Z",
+      "turns": 4,
+      "api_calls": 213,
       "usage": {
-        "input_tokens": 366087,
-        "output_tokens": 57244,
-        "cache_read_input_tokens": 38159954,
+        "input_tokens": 520952,
+        "output_tokens": 82178,
+        "cache_read_input_tokens": 60473714,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 367474
+      "peak_context_tokens": 522165
     }
   ],
   "log": {
-    "sha256": "f4f4b94967b962f79a76f3f4a6bce0a5af9811c35c39c52ef4e9fca1e0d70f75",
-    "bytes": 41275441,
-    "lines": 22213,
+    "sha256": "beb4b249a67c25d73f8435212871a3767db8b6006697bc0a84a55d7a8dea59e4",
+    "bytes": 42764807,
+    "lines": 22613,
     "gzip_bytes": null,
-    "cutId": "94933611ab5e6a84287f9b5b21904af5968cc9c49158001a8e70f2068b64f7be",
+    "cutId": "c8c8c177f765958888fd5bf34eaccec61ca27b12b86ba915df929724df0dc59e",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1144,6 +1144,14 @@
       "summary": "Distinguish closed plan output from a validation rejection",
       "body": "A closed text stream raises ValueError after a plan check or revision has already completed. Record command failure once a result exists, retaining the plan action and independent receipt diagnostic. Earlier validation failures remain rejections.\n\nReproduced a closed output stream after a denied receipt write. Passed 153 focused factory tests and 21 job tests, inventory lint, and fresh and incremental U06 and U11 replay with identical reports, summaries and tags.",
       "log_sha256": "f4f4b94967b962f79a76f3f4a6bce0a5af9811c35c39c52ef4e9fca1e0d70f75"
+    },
+    {
+      "change_id": "xryqskpkkmknzoqnklnqtqmrnusuoqmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a reviewed product domain use verbatim texts and a fresh run",
+      "body": "Preserve both inline texts through the client arguments for prompt=verbatim, expanding only the approved brief path and leaving native subagents available. Retain normal proof policy and thread checks. A held, explicitly interrupted product domain with no commits can receive a new reviewed generation and session through intake update --restart-domain. Preserve the previous receipt and leave launch to the next queue handover.\n\nPassed eight focused checks including two-cycle Codex and Claude stand-ins, the existing proof restrictions, intake replay, stale restart rejection and queue ownership. Verified an in-memory restart preview for the stopped documentation brief, shell syntax and whitespace. No live changes.",
+      "log_sha256": "beb4b249a67c25d73f8435212871a3767db8b6006697bc0a84a55d7a8dea59e4"
     }
   ],
   "logs": {
@@ -2206,6 +2214,15 @@
       "lines": 22213,
       "gzip_bytes": null,
       "cutId": "94933611ab5e6a84287f9b5b21904af5968cc9c49158001a8e70f2068b64f7be",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "beb4b249a67c25d73f8435212871a3767db8b6006697bc0a84a55d7a8dea59e4": {
+      "url": null,
+      "bytes": 42764807,
+      "lines": 22613,
+      "gzip_bytes": null,
+      "cutId": "c8c8c177f765958888fd5bf34eaccec61ca27b12b86ba915df929724df0dc59e",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

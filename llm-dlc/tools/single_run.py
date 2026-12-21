@@ -343,10 +343,16 @@ def fork_source(root: Path, client: str, session: str) -> Path | None:
     return None
 
 
-def start_texts(run, a, data, new):
+def verbatim_domain(queue):
+    return (queue.get("phase") == "domain" and queue.get("kind") == "product"
+            and (queue.get("settings") or {}).get("prompt") == "verbatim"
+            and queue["settings"].get("proofMode") in ("single-parent", "as-briefed"))
+
+
+def start_texts(run, a, data, new, *, verbatim=False):
     """Read the requested messages and check whether they apply to a new or continued session."""
-    prompt = text_of(a.prompt, a.prompt_file, "--prompt")
-    given = text_of(getattr(a, "continue"), a.continue_file, "--continue")
+    prompt = text_of(a.prompt, a.prompt_file, "--prompt", verbatim=verbatim)
+    given = text_of(getattr(a, "continue"), a.continue_file, "--continue", verbatim=verbatim)
     if new and prompt is None:
         raise Problem("a new run needs its first text: --prompt TEXT or --prompt-file FILE")
     if not new and given is not None:
@@ -643,14 +649,14 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
     if not getattr(a, "force", False) and (pending := setup_wait_gate(run)):
         raise _setup_wait_problem(run, pending)
     new = not data.get("session")
-    prompt, given = start_texts(run, a, data, new)
+    queued_as = start_queue_record(a, data)
+    prompt, given = start_texts(run, a, data, new, verbatim=verbatim_domain(queued_as or {}))
     workspace = a.workspace or data.get("workspace")
     if not new and a.workspace and a.workspace != data.get("workspace"):
         raise Problem(f"the run {run.name} works in {data.get('workspace') or 'this checkout'}, where its session is: "
                       f"a run of another name works elsewhere")
     brief = brief_named(run, a.brief, workspace) if a.brief else data.get("brief")
     workspace_began = time.time()
-    queued_as = start_queue_record(a, data)
     final = (queued_as or {}).get("phase") == "final"
     if (data.get("queue") or {}).get("phase") == "final" and not final:
         raise Problem("a final review cannot resume as a different phase")
@@ -1097,10 +1103,12 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
     if phase_owner.get("watcherLanding"):
         guidance = (guidance + "\n\nCommit normally with sync.py commit. Use prepared revisions for jobs and "
                     "evidence. Leave admission and landing to the watcher after review.").strip()
-    if guidance:
+    if verbatim_domain(phase_owner):
+        env["FEATURE_LOOP_VERBATIM"] = "1"
+    elif guidance:
         env["FEATURE_LOOP_PROOF_GUIDANCE"] = guidance
-        if single_parent(data["queue"]):
-            env["FEATURE_LOOP_SINGLE_PARENT"] = "1"
+    if single_parent(phase_owner):
+        env["FEATURE_LOOP_SINGLE_PARENT"] = "1"
     env.pop("ITL_CASE_CONTINUE", None)
     if (data.get("queue") or {}).get("openCases"):
         env["ITL_CASE_CONTINUE"] = str(run.continuation(data))
@@ -1122,7 +1130,7 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
         env["FEATURE_LOOP_UNCAPPED"] = "1"
     else:
         env["FEATURE_LOOP_MEMORY_MAX"] = data["memory"]
-    if data.get("brief"):
+    if data.get("brief") and not verbatim_domain(phase_owner):
         env["FEATURE_LOOP_BRIEF"] = data["brief"]
     if data.get("compactAt"):
         env["FEATURE_LOOP_COMPACT_AT"] = str(data["compactAt"])

@@ -450,6 +450,46 @@ class SingleRunTest(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("a person changes from their own terminal", err)
 
+    def verbatim_cycles(self, client):
+        import brief_queue as queue
+        first = "  Read {brief}.\n## Continue message\nPreserve this.  \n\n"
+        cont = "Go on with {brief}.\r\nNo final newline  "
+        entry = dict(name="thing", source="notes/brief.md")
+        settings = dict(queue.DEFAULTS, kind="product", proofMode="single-parent", prompt="verbatim",
+                        first=first, **{"continue": cont})
+        expected = [text.replace("{brief}", "`notes/brief.md`") for text in (first, cont)]
+        with mock.patch.object(Path, "home", return_value=self.tmp):
+            paths = queue.prompt_files(self.root, entry, settings)
+        self.assertEqual([p.read_bytes() for p in paths], [t.encode() for t in expected])
+        record = queue.ran_with(entry, settings, settings, {}, "domain")
+        log = self.tmp / "codex.jsonl"
+        self.start("--prompt-file", paths[0], "--continue-file", paths[1], "--client", client,
+                   "--brief", entry["source"], "--cycles", 2, "--queue-record", json.dumps(record),
+                   CODEX_HOME=str(self.tmp / "codex-home"), AGENT_CLIENT_CODEX=str(TOOLS / "codex_standin.py"),
+                   CODEX_STANDIN_STATE=str(self.tmp / "codex"), CODEX_STANDIN_LOG=str(log), CODEX_STANDIN_MODES="commit")
+        self.wait(kind="question")
+        self.tool("answer", "thing", "continue", "--reason", "More to do.")
+        self.wait(kind="ended")
+        if client == "codex":
+            calls = [c["argv"] for c in self.codex_logged(log) if c.get("argv", [None])[0] == "exec"]
+            self.assertEqual([a[-1] for a in calls[:2]], expected)
+            for args in calls:
+                self.assertNotIn("features.multi_agent=false", args)
+                self.assertNotIn("features.multi_agent_v2=false", args)
+        else:
+            calls = [c["args"] for c in self.calls() if c.get("work")]
+            self.assertEqual([a[a.index("-p")+1] for a in calls], expected)
+            for args in calls:
+                self.assertNotIn("--disallowedTools", args)
+
+    @cost("tool")
+    def test_verbatim_codex_cycles(self):
+        self.verbatim_cycles("codex")
+
+    @cost("tool")
+    def test_verbatim_claude_cycles(self):
+        self.verbatim_cycles("claude")
+
     @cost("tool")
     def test_a_brief_is_named_after_the_text_of_every_cycle_and_nothing_else_is_added(self):
         self.jj("describe", "-m", "The brief")

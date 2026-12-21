@@ -147,8 +147,22 @@ single_text() {
 }
 # A text on one line, for the run's record.
 one_line() { printf '%s' "$1" | tr '\n' ' ' | sed 's/  */ /g; s/^ //; s/ $//'; }
-INSTRUCTION=$(single_text "$(<"$FEATURE_LOOP_FIRST")") || exit 1
-single_continue=$(<"$FEATURE_LOOP_CONTINUE") || exit 1
+# Command substitution removes every final newline. For a verbatim launch
+# read through EOF into the variable itself. Inline texts cannot contain NUL.
+read_cycle_text() {
+  local raw
+  if [[ ${FEATURE_LOOP_VERBATIM:-} == 1 ]]; then
+    IFS= read -r -d '' raw <"$2" || [[ -n "$raw" ]] || return 1
+  else
+    raw=$(<"$2") || return 1
+  fi
+  printf -v "$1" '%s' "$raw"
+}
+read_cycle_text INSTRUCTION "$FEATURE_LOOP_FIRST" || exit 1
+read_cycle_text single_continue "$FEATURE_LOOP_CONTINUE" || exit 1
+if [[ ${FEATURE_LOOP_VERBATIM:-} != 1 ]]; then
+  INSTRUCTION=$(single_text "$INSTRUCTION")
+fi
 UNWATCHED=${FEATURE_LOOP_UNWATCHED:-3}
 
 SESSION_ID=${FEATURE_LOOP_SESSION:-$SESSION_ID}
@@ -513,13 +527,13 @@ run_claude() {
   if [[ -n "${FEATURE_LOOP_SINGLE_PARENT:-}" || -n "${FEATURE_LOOP_REQUIRE_RESUME:-}" ]]; then
     case "$CLIENT" in
       codex)
-        agent_options=(--no-subagents)
+        [[ ${FEATURE_LOOP_VERBATIM:-} == 1 ]] || agent_options=(--no-subagents)
         [[ -z "$fresh" ]] && agent_options+=(--require-thread)
         ;;
       agy)
         [[ -z "$fresh" ]] && agent_options+=(--require-thread)
         ;;
-      claude) agent_options=(--disallowedTools Agent Task) ;;
+      claude) [[ ${FEATURE_LOOP_VERBATIM:-} == 1 ]] || agent_options=(--disallowedTools Agent Task) ;;
     esac
   fi
   FRESH=
@@ -1025,13 +1039,17 @@ while :; do
   # The first cycle of a run takes its first text; every later one the continue message as it stands now.
   if (( cycle > 1 )); then
     # A file that can't be read, or is empty, changes nothing: the message stays the last one read.
-    text=$(cat -- "$FEATURE_LOOP_CONTINUE" 2>/dev/null) && [[ -n "${text//[[:space:]]/}" ]] || text=$single_continue
+    read_cycle_text text "$FEATURE_LOOP_CONTINUE" 2>/dev/null && [[ -n "${text//[[:space:]]/}" ]] || text=$single_continue
     if [[ "$text" != "$single_continue" ]]; then
       single_continue=$text
       log "cycle $cycle: the continue message has changed"
       note "  - from cycle $cycle the continue message is: $(one_line "$single_continue")"
     fi
-    INSTRUCTION=$(single_text "$single_continue")
+    if [[ ${FEATURE_LOOP_VERBATIM:-} == 1 ]]; then
+      INSTRUCTION=$single_continue
+    else
+      INSTRUCTION=$(single_text "$single_continue")
+    fi
     log "cycle $cycle: $PROMPT, the continue message"
   else
     log "cycle $cycle: $PROMPT, the run's first text"

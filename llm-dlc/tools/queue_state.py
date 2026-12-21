@@ -292,6 +292,7 @@ RULES = {
     "step-finished": Rule(ACTIVE | {"done"}, ENGINE),
     "reuse-setup": Rule(ACTIVE, ENGINE),
     "retry-land": Rule(ACTIVE, ENGINE),
+    "restart-domain": Rule(frozenset({"domain"}), ENGINE),
     "retry-review": Rule(frozenset({"domain"}), ENGINE),
     "amend-batch-setup": Rule(ACTIVE, ENGINE),
     "revise-batch": Rule(ACTIVE, OPERATORS | ENGINE),
@@ -373,6 +374,14 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
             if edge == "start" and not entry["runs"].get(phase_name):
                 raise Problem(f"{step} requires its recorded run")
         entry["done"].append(step)
+    elif event == "restart-domain":
+        if (entry["done"] != ["domain-start"] or set(entry["runs"]) != {"domain"}
+                or not isinstance(generation, str) or not re.fullmatch("[a-f0-9]{12}", generation)
+                or generation == entry.get("generation")):
+            raise Problem("only a domain with no other steps can restart in a fresh generation")
+        entry.update(state="queued", done=[], runs={}, generation=generation)
+        for key in ("ranWith", "handover", "problem"):
+            entry.pop(key, None)
     elif event == "retry-review":
         if ("review-start" not in entry["done"] or "domain-land" in entry["done"]
                 or entry["runs"].get("review") or (entry.get("reviewNote") or {}).get("status") not in ("warning", "waived", "skipped")):

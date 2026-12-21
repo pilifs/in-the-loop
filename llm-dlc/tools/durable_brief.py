@@ -588,6 +588,9 @@ def validate_definition(definition: dict, *, root: Path | None = None, check_pla
         source_hint = (lineage.get("copyPath") or lineage.get("sourcePath"))
         queue_settings.checked(flat, root=check_root, source=source_hint)
         queue_settings.validate_early_setup(flat, definition)
+        queue_settings.validate_verbatim(flat)
+        if flat["prompt"] == "verbatim" and any(prompts["domain"].get(k) != flat[k] for k in ("first", "continue")):
+            raise Problem("verbatim domain prompts differ from the approved inline texts")
         if check_plan:
             if phases["domain"].get("enabled"):
                 try:

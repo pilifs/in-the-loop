@@ -159,18 +159,19 @@ def thread_named(data: dict) -> str | None:
     return None
 
 
-def text_of(text: str | None, file: str | None, what: str) -> str | None:
+def text_of(text: str | None, file: str | None, what: str, *, verbatim=False) -> str | None:
     """A text given on the command line or in a file; None when neither is."""
     if text is not None and file is not None:
         raise Problem(f"{what}: give the text or a file, not both")
     if file is not None:
         try:
-            text = Path(file).expanduser().read_text()
+            path = Path(file).expanduser()
+            text = path.read_bytes().decode("utf-8") if verbatim else path.read_text()
         except OSError as e:
             raise Problem(f"{what}: {file} can't be read ({e.strerror})")
     if text is not None and not text.strip():
         raise Problem(f"{what}: the text is empty")
-    return text.strip() + "\n" if text is not None else None
+    return text if verbatim or text is None else text.strip() + "\n"
 
 
 def write(path: Path, text: str) -> None:

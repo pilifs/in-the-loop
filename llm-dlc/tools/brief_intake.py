@@ -37,6 +37,8 @@ def parser(sub):
             p.add_argument("--name")
         else:
             p.add_argument("--body", type=Path, help="replacement Markdown instructions")
+            p.add_argument("--restart-domain", action="store_true",
+                           help="requeue an explicitly interrupted, untouched product domain in a new session")
         p.add_argument("--artifacts", choices=("yes", "no"))
         p.add_argument("--artifact-note", help="public execution guidance for the file router")
         p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
@@ -369,6 +371,49 @@ def review_update(api, root, data, args, entry, changes, *, confirming=False):
     return view, entry, doc, path
 
 
+def restart_domain(api, root, data, args, entry, changes, confirming):
+    """Replace an untouched launch, preserving the original run, receipt and brief revision."""
+    import run_common
+    import writer_runs
+    import writer_workspace
+
+    prior = entry.get("intake") or {}
+    plan = settings.effective(data, entry)
+    if (not data.get("hold") or entry["state"] != "domain" or entry["done"] != ["domain-start"]
+            or set(entry["runs"]) != {"domain"} or not prior.get("commit") or prior.get("pending")
+            or prior.get("reviewAmendment") or not entry.get("approvedBrief") or plan["kind"] != "product"
+            or any(entry.get(k) for k in ("agent", "project", "member", "wholeBrief", "preparation", "reviewNote",
+                                          "finalNote", "landed", "staged", "awaiting", "rounds", "generatedBy"))):
+        raise Problem("restart needs a held queue and an untouched, reviewed product domain")
+    if (args.body or args.artifacts or args.artifact_note is not None or api.position(args)[0]
+            or set(changes) - {"prompt", "first", "continue", "session"} or changes.get("session", "new") != "new"):
+        raise Problem("a fresh domain restart can change only prompt, first and continue")
+    changes["session"] = "new"
+    authority = writer_workspace.configured(root)
+    if not authority:
+        raise Problem("a restart needs the selected writer receipt")
+    run = api.single_run.Run(root, entry["runs"]["domain"])
+    record = run.read()
+    generation = state.digest([run.name, record.get("endedLegReceipt")])[:12]
+    successor = f"{entry['name'][:34]}-r{generation}"
+    try:
+        successors = [api._review_run_name(entry, phase) for phase in ("review", "final")]
+        origin = writer_runs.amendment_origin(authority, run, entry, [*successors, successor], restart=True)
+        folder = run_common.workspaces(root).get(origin["workspace"])
+        if (not folder or folder.resolve() != run.folder.resolve() or run_common.loops_in(folder)
+                or (api._review_parents(folder) if confirming else run_common.working_parents(folder)) != [origin["base"]]
+                or not authority.ancestor(origin["base"], authority.ref(writer_workspace.LINE))):
+            raise Problem("the stopped workspace must be clean and still at its admitted launch base")
+        if authority.call("rev-list", "--max-count=1", "--fixed-strings", "--grep=LLM-Trace: " + record["session"],
+                          authority.ref(writer_workspace.LINE), "--glob=" + writer_runs.PREFIX + "prepared/*",
+                          "--not", origin["base"]):
+            raise Problem("the stopped session has commits. Preserve its work and continue the existing run")
+    except (ValueError, OSError, run_common.Problem, sqlite3.Error) as exc:
+        raise Problem(f"cannot restart the stopped domain: {exc}") from None
+    state.transition(entry, "restart-domain", "queue", "confirmed fresh session", generation=generation)
+    return dict(origin, run=successor, command=record["launchIntent"])
+
+
 def prepare(api, root, data, args, *, confirming=False):
     """Build on a fresh in-memory queue. Never writes inputs, reserves work or creates a session."""
     updating = args.operation == "update"
@@ -377,6 +422,9 @@ def prepare(api, root, data, args, *, confirming=False):
     where, other = api.position(args)
     position = {"position": where or "end", "other": other}
     changes = settings.settings(args.set)
+    if changes.get("prompt") == "verbatim" or (updating and "prompt" not in changes and any(
+            e["name"] == args.target and e.get("settings", {}).get("prompt") == "verbatim" for e in data["entries"])):
+        changes = settings.settings(args.set, verbatim=True)
     if len(changes) != len(args.set):
         raise Problem("give each override once")
     if other and not any(e["name"] == other and e["state"] not in ("done", "removed") for e in data["entries"]):
@@ -384,12 +432,20 @@ def prepare(api, root, data, args, *, confirming=False):
     note = None
     if updating:
         name = args.target
-        if not where:
+        restart = None
+        if getattr(args, "restart_domain", False):
+            entry = next((e for e in data["entries"] if e["name"] == name), None)
+            if not entry:
+                raise Problem("unknown domain to restart")
+            previous = state.digest([entry, placement(data, entry), data.get("hold")])
+            restart = restart_domain(api, root, data, args, entry, changes, confirming)
+        elif not where:
             current = next((e for e in data["entries"] if e["name"] == name and e["state"] == "domain"), None)
             if current:
                 return review_update(api, root, data, args, current, changes, confirming=confirming)
-        entry = api.movable(root, data, name)
-        previous = state.digest([entry, placement(data, entry)])
+        if not restart:
+            entry = api.movable(root, data, name)
+            previous = state.digest([entry, placement(data, entry)])
         before = settings.effective(data, entry)
         prior = entry.get("intake") or {}
         # Inclusion may change. The same brief must keep its original files,
@@ -492,6 +548,10 @@ def prepare(api, root, data, args, *, confirming=False):
                 headings=re.findall(r"^#{1,3}\s+(.+)$", brief_artifacts.strip_section(body), re.M)[:30],
                 changes={k: {"from": before[k], "to": v} for k, v in view["settings"].items()
                          if before and before[k] != v})
+    if updating and restart:
+        view["domainRestart"] = restart
+    if view["settings"]["prompt"] == "verbatim":
+        view["domainLaunch"] = {"texts": "inline with {brief} only", "subagents": "client defaults"}
     # Exclude generated changelog timestamps; include the actual reviewed source and private note.
     request = state.digest([args.operation, name, view, previous, fingerprint, source.name,
                             db.sha256_bytes(note) if note is not None else None])
@@ -508,6 +568,8 @@ def prepare(api, root, data, args, *, confirming=False):
               "file": prior.get("file", source.name), "request": request,
               "pending": True, "documentSha256": db.sha256_bytes(doc["raw"].encode()),
               "replaces": fingerprint if source == root / dest else None}
+    if updating and (restart or prior.get("domainRestart")):
+        intake["domainRestart"] = restart or prior["domainRestart"]
     if approved_pins:
         intake["artifactPinsSha256"] = approved_pins
     if not updating or prior.get("received"):
