@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-20T21:54:07Z",
-  "ended": "2026-12-21T13:03:03Z",
-  "duration_seconds": 54536,
+  "ended": "2026-12-21T13:08:53Z",
+  "duration_seconds": 54886,
   "stats": {
-    "turns": 19,
-    "api_calls": 478,
-    "tool_calls": 994,
-    "tool_errors": 45,
+    "turns": 20,
+    "api_calls": 489,
+    "tool_calls": 1029,
+    "tool_errors": 49,
     "compactions": 6,
     "peak_context_tokens": 509987,
     "usage": {
-      "input_tokens": 4202055,
-      "output_tokens": 683639,
-      "cache_read_input_tokens": 138962578,
+      "input_tokens": 4379872,
+      "output_tokens": 693805,
+      "cache_read_input_tokens": 139810907,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 421,
-    "Bash": 396,
+    "Read": 441,
+    "Bash": 411,
     "Edit": 78,
     "manage_task": 45,
     "update_steps": 39,
@@ -170,24 +170,24 @@
     {
       "index": 6,
       "started": "2026-12-21T13:03:03Z",
-      "ended": "2026-12-21T13:03:03Z",
-      "turns": 0,
-      "api_calls": 0,
+      "ended": "2026-12-21T13:08:53Z",
+      "turns": 1,
+      "api_calls": 11,
       "usage": {
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "cache_read_input_tokens": 0,
+        "input_tokens": 177817,
+        "output_tokens": 10166,
+        "cache_read_input_tokens": 848329,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 0
+      "peak_context_tokens": 177800
     }
   ],
   "log": {
-    "sha256": "a74b01a123946848b20c5d731ea53b7db31c2585b1feb43f09d6be15ac985143",
-    "bytes": 7281971,
-    "lines": 1552,
+    "sha256": "c4a3d5f3fbba5b00be2a907eb325ebeb2ef94a1922423ef6eb2d1cd96484b074",
+    "bytes": 7833202,
+    "lines": 1599,
     "gzip_bytes": null,
-    "cutId": "e73b5c2dc1eb5450f624fbadf4c07b914bd4f0d15aa07b93b5e2739425c4dd52",
+    "cutId": "f35fd464614d72914c38243460188f93780a72a9ee69672af95dfc6e90c0e299",
     "generation": 1,
     "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b"
   },
@@ -272,6 +272,14 @@
       "summary": "Record a finding: a started Brief Workflow brief cannot take a review setting before it lands",
       "body": "The user asked for a review leg on Boot u06 after its domain had started. intake update refuses any update of a started Brief Workflow entry (movable() guards order even for settings only), set sends reviewed briefs back to intake update, and brief amend does not reach the live entry. u06 landed without a review at the user's word. The finding names the paths, notes the queue's step plan would accept the setting, and asks for a settings-only amendment of a stopped, started entry.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
       "log_sha256": "a74b01a123946848b20c5d731ea53b7db31c2585b1feb43f09d6be15ac985143"
+    },
+    {
+      "change_id": "mpqttztlrkkqytxqtyxozoltltqvlmzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-u21-u25-diagnostics",
+      "body": "Admit revision 5 of boot-u21-u25-diagnostics with its frozen plan and queue decision.",
+      "log_sha256": "c4a3d5f3fbba5b00be2a907eb325ebeb2ef94a1922423ef6eb2d1cd96484b074"
     }
   ],
   "logs": {
@@ -308,6 +316,15 @@
       "lines": 1552,
       "gzip_bytes": null,
       "cutId": "e73b5c2dc1eb5450f624fbadf4c07b914bd4f0d15aa07b93b5e2739425c4dd52",
+      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
+      "generation": 1
+    },
+    "c4a3d5f3fbba5b00be2a907eb325ebeb2ef94a1922423ef6eb2d1cd96484b074": {
+      "url": null,
+      "bytes": 7833202,
+      "lines": 1599,
+      "gzip_bytes": null,
+      "cutId": "f35fd464614d72914c38243460188f93780a72a9ee69672af95dfc6e90c0e299",
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     }
