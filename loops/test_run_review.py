@@ -56,6 +56,26 @@ class Review(unittest.TestCase):
             self.invoke("one", "show", "../same")
         self.assertEqual(list(self.root.iterdir()), [])
 
+    def test_source_search_uses_exact_card_and_phase_sources_without_opening_them(self):
+        report = review.Source("report", "archive/report.md", "a" * 64)
+        event = review.Source("start", "actions.jsonl:15", "b" * 64)
+        self.card.sources.append(report)
+        self.card.phases.append(review.Phase("entry", "setup", "start", 1, 0, [event]))
+        self.card.summary = "See another/report.md for context."
+
+        def ids(*args):
+            return [c["id"] for c in json.loads(self.invoke("one", "list", *args, "--json"))["cards"]]
+
+        for key in (report.sha256, report.path, event.path, event.sha256):
+            self.assertEqual(ids(key), ["same"])
+            self.assertEqual(ids("changed", "--source", key), [])
+            self.assertEqual(ids("question", "--source", key, "--kind", "practice"), ["same"])
+        self.assertEqual(ids("another/report.md"), ["same"])
+        for key in ("another/report.md", "report.md", "actions.jsonl:1", report.sha256[:12], "../outside"):
+            self.assertEqual(ids("--source", key), [])
+        self.assertEqual(ids("--source", report.path, "--kind", "other"), [])
+        self.assertEqual(list(self.root.iterdir()), [])
+
     def test_browse_is_explicit_private_and_exclusive(self):
         page = self.root.parent / "review.html"
         self.invoke("one", "browse", str(page))

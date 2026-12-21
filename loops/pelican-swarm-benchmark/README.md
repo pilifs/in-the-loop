@@ -1,5 +1,18 @@
 # Pelican Swarm Benchmark
 
+Can a thousand agents make a better bedtime book than one?
+The bicycle pilot asks for an original pelican picture book for ages 4–7.
+Credit goes to [Simon Willison's bicycle prompt](https://simonwillison.net/2024/Oct/25/pelicans-on-a-bicycle/) and the [independent gallery](https://pelicanbenchmark.com/).
+
+[Produce a book](#produce-a-book) · [Compare the runs](#compare-the-runs) · [Rehearse without a model](#try-the-runner-up-cover)
+
+[Open the live bicycle report and check its source](runs/README.md) ·
+[Compare the scripted cover decisions](runs/README.md#compare-the-rehearsals) ·
+[Follow a long studio conversation](#follow-a-long-studio-conversation) ·
+[Explore workshop decisions](#explore-workshop-decisions)
+
+## Explore workshop decisions
+
 [What happened after both workers wanted to stop?](recess.md) · Reopen an early agreement, compare the vote with and without reasons, then follow the rewrite.
 
 [Why did the winning manuscript change?](reserve.md) · Follow optional replacements and compare three worker debates on the same two starting books.
@@ -31,15 +44,7 @@
 [See which evidence a reviewer requested](access.md) ·
 [Ask 10,000 agents to review the handoff](jury.md) ·
 [Compare a reason with an identical repeat](roundtable.md) ·
-[Inspect a live workshop](live-view.md) · [Revisit an author's decision](#revisit-an-authors-decision) ·
-[See the first live bicycle results](runs/bicycle.md) ·
-[Review two recorded rehearsals without installing itl](runs/README.md)
-
-Can a thousand agents make a better bedtime book than one?
-The bicycle pilot asks for an original pelican picture book for ages 4–7.
-Credit goes to [Simon Willison's bicycle prompt](https://simonwillison.net/2024/Oct/25/pelicans-on-a-bicycle/) and the [independent gallery](https://pelicanbenchmark.com/).
-
-[Produce a book](#produce-a-book) · [Compare the runs](#compare-the-runs) · [Rehearse without a model](#try-the-runner-up-cover)
+[Inspect a live workshop](live-view.md) · [Revisit an author's decision](#revisit-an-authors-decision)
 
 ## Follow a long studio conversation
 
@@ -111,26 +116,34 @@ It cannot establish delivery to the model. Use [replay.py](replay.py) separately
 
 ## Produce a book
 
-Use Linux, Python 3.11+, an [itl executable](../../engine/cli/README.md), Cairo 1.16+, librsvg 2.46+ and DejaVu Serif.
-The client in this checkout works directly. Set `ITL` to a release build if it is outside PATH.
-Run from the repository root. This preview needs no accounts, network or ZIP.
+From the repository root, preview the assignment on Linux with Python 3.11 or later.
+This reads no kit and needs no account, network or itl executable.
+
+```sh
+python3 loops/pelican-swarm-benchmark/press.py plan --profile mixed --size 1000
+```
+
+Check `roles` for seat counts and `models` for the actual allocation. The
+[profiles](providers.py) assign models by tier. The mixed profile splits each tier evenly.
+See [the production roster](production.py) for team sizes and [the recorded pilot](runs/README.md)
+for the historical configuration. The worker limit controls overlapping calls.
+
+### Run an authorized production
+
+`run` spends quota through signed-in command line clients. Each call requests low effort.
+Only use this example with operator authorization for direct, resource-limited production
+on those accounts. The project’s ordinary job rules still apply to other work.
+Use an [itl executable](../../engine/cli/README.md), Cairo 1.16+, librsvg 2.46+ and DejaVu Serif.
+Adjust the example paths for the authorized private kit and prepared client.
+Keep the kit, model answers, evaluation data and viewers private outside this checkout.
 
 ```sh
 LOOP=loops/pelican-swarm-benchmark
-python3 "$LOOP/press.py" plan --profile mixed --size 1000
-```
-
-`run` spends quota through signed-in command line clients. Every invocation requests low effort.
-Use a fresh private output path outside this checkout. Keep the kit, models' answers, evaluation data and viewers local.
-The following production command assumes the operator has authorized a direct, resource-limited run with access to those accounts.
-The project’s ordinary job rules still apply to other work.
-
-```sh
-export TMPDIR="$HOME/.cache/in-the-loop/agent-tmp"
 KIT="$HOME/code/scripts/analysis/pelican-swarm-offline-kit.zip"
-OUT="$HOME/.cache/in-the-loop/pelican-demo"
 ITL="$PWD/engine/target/release/itl"
-mkdir -p -m 700 "$TMPDIR" "$OUT"
+export TMPDIR="$HOME/.cache/in-the-loop/agent-tmp"
+mkdir -p -m 700 "$TMPDIR"
+OUT=$(mktemp -d "$TMPDIR/pelican-demo.XXXXXXXX")
 systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=400% -- \
   timeout 330 python3 "$LOOP/press.py" run --kit "$KIT" --itl "$ITL" --output "$OUT/mixed" \
   --profile mixed --size 10 --workers 4 --credits 14 --deadline 300
@@ -140,19 +153,7 @@ Open `$OUT/mixed/viewer.html`. Turn pages with the arrows. Open a pitch to inspe
 Try the runner-up cover to see the native receipt, unchanged spreads, and download link for the alternate PDF.
 The renderer keeps the title and character fixed. The separate [scripted replay](#try-the-runner-up-cover) also tests a title change.
 
-| Agents | Executives | Heads | Supervisors | Workers |
-|---:|---:|---:|---:|---:|
-| 10 | 2 | 2 | 2 | 4 |
-| 100 | 2 | 4 | 8 | 86 |
-| 1,000 | 2 | 8 | 40 | 950 |
-
-| Profile | Executives | Heads | Supervisors | Workers |
-|---|---|---|---|---|
-| claude | Fable 5.2 | Sonnet 5.5 | Sonnet 5.5 | Haiku 5.5 |
-| codex | Astra 6.3 | Sol 6.2 | Terra 6.1 | Luna 6 |
-| mixed | Astra / Fable | Sol / Sonnet | Terra / Hydrogen 4 via agy | Haiku / Luna |
-
-Mixed teams split each tier evenly. Use separate output folders for each profile.
+Use separate output folders for each profile.
 For the mixed exhibition set `--size 1000 --workers 24 --credits 1100 --deadline 900` and adjust the outer limits to 12G, 800% CPU and 940 seconds.
 Each worker proposes a spread. Supervisors turn groups of proposals into arcs.
 Each head writes one whole candidate. The first executive chooses among the anonymous candidates, and the second revises the winner.
@@ -309,23 +310,38 @@ Keep externally scored competitions on a separately enforced metered inference b
 
 ## Compare the runs
 
-The panel uses fresh, blinded model calls in balanced order for complete books, covers, the alternate cover, and predicted rereading.
-Only text and scene directions reach the judges. Use the same vehicle and start, and freeze both submissions first.
-These are simulated choices. No recruitment, fulfilment, sales tracking or human voting is implemented.
+For published observations, start with [the public report](runs/README.md).
+To review saved runs locally, set `OUT` to the authorized private directory outside the checkout
+containing the two productions and their panel. Use fresh filenames for both private outputs.
+Neither reader calls a model.
 
 ```sh
-# After producing a second book under $OUT/solo, this spends 6–8 additional calls.
-python3 "$LOOP/panel.py" "$OUT/mixed" "$OUT/solo" "$OUT/match" --pairs 1 --judge codex
-# Both readers below are offline.
-python3 "$LOOP/meter.py" "$OUT/mixed" "$OUT/solo" "$OUT/match" > "$OUT/resources.md"
+LOOP=loops/pelican-swarm-benchmark
+(umask 077 && set -C && python3 "$LOOP/meter.py" "$OUT/mixed" "$OUT/solo" "$OUT/match" > "$OUT/resources.md")
 python3 "$LOOP/gallery.py" "$OUT/index.html" "$OUT/mixed" "$OUT/solo" "$OUT/match"
 ```
 
+Omit `"$OUT/match"` from both commands to inspect the productions before any panel runs.
 The keep score is 100 × (swarm selections − comparator selections) / assignments, including neither and unfinished.
 Other-cover choices and follow-ups have their own denominators. Check `results.json` and `report.md` before interpreting a comparison.
 A single pair checks the machinery. More votes on the same production cannot establish a method advantage.
 
-For the proposed pilot, preview `python3 "$LOOP/pilot.py" plan "$OUT/season" --kit "$KIT" --itl "$ITL"`.
+### Commission a new panel
+
+The panel spends quota on fresh, blinded model calls in balanced order for complete books, covers,
+the alternate cover and predicted rereading. Only text and scene directions reach the judges.
+These are simulated choices. They measure no human preferences or sales.
+With operator authorization, freeze both submissions first. Use the same vehicle and start.
+Set `OUT` to their private parent. Choose an unused panel directory.
+This one pair spends six to eight calls.
+
+```sh
+LOOP=loops/pelican-swarm-benchmark
+python3 "$LOOP/panel.py" "$OUT/mixed" "$OUT/solo" "$OUT/match" --pairs 1 --judge codex
+```
+
+For the proposed pilot, use the [kit and client paths](#run-an-authorized-production).
+Preview `python3 "$LOOP/pilot.py" plan "$OUT/season" --kit "$KIT" --itl "$ITL"`.
 Replacing `plan` with `run` makes **27 books and 18 panels**, using three starts each for bicycle, ferry and scooter.
 Scooter is the third practice vehicle and is public in the source. The default ten pairs give 20 keep assignments per matchup plus separate cover and follow-up calls.
 All production precedes evaluation. `schedule.json` and `outcomes.json` retain failed and unpaired entries. Use `--size 10` or `--size 100` throughout one pilot.

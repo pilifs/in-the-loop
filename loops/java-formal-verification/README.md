@@ -8,6 +8,7 @@
 
 ## Follow a claim to a verdict
 
+For a stopped campaign, [follow the assignment through the sweeps](runs/README.md#reopen-a-held-assignment).
 For a specific PR, [reopen its project review offline](../../llm-dlc/project-proof.md#reopen-an-existing-review)
 or [find a numbered example](../../examples/README.md#find-an-example).
 Check [which records the example uses](../../examples/README.md#follow-the-evidence).

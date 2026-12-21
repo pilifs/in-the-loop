@@ -151,6 +151,12 @@ def _sources(sources):
         yield f"  {s.role} · {s.path}  {s.sha256[:12]}"
 
 
+def cites(card: Card, key: str) -> bool:
+    """Match a recorded locator or digest, never a path supplied for opening."""
+    return any(key in (source.path, source.sha256)
+               for owner in (card, *card.phases) for source in owner.sources)
+
+
 def describe(card: Card):
     yield f"{card.title}  [{card.kind}]"
     yield card.summary
@@ -175,7 +181,9 @@ def main(root: Path, loop: str, catalog: Callable[[Path], Catalog],
     parser = argparse.ArgumentParser(description=f"Review {loop} from visible local evidence.")
     commands = parser.add_subparsers(required=True, dest="command")
     listing = commands.add_parser("list", help="find a question, report or phase run")
-    listing.add_argument("query", nargs="?", default="")
+    listing.add_argument("query", nargs="?", default="", help="text or an exact source path or SHA-256")
+    listing.add_argument("--source", metavar="PATH_OR_SHA256",
+                         help="require an exact source path (including any :line) or full SHA-256 on the record or a phase")
     listing.add_argument("--all", action="store_true", help="include every record in an unfiltered text list")
     listing.add_argument("--kind", help="exact review group")
     show = commands.add_parser("show", help="inspect one ID and its sources")
@@ -210,14 +218,18 @@ def main(root: Path, loop: str, catalog: Callable[[Path], Catalog],
                 lines = list(describe(card))
             else:
                 def matches(c):
+                    if args.kind and args.kind != c.kind:
+                        return False
+                    if args.source is not None and not cites(c, args.source):
+                        return False
                     terms = [c.id, c.title, c.kind, c.summary, *c.details,
                              *(p.run for p in c.phases), *(p.entry for p in c.phases)]
-                    return (not args.kind or args.kind == c.kind) and args.query.casefold() in " ".join(terms).casefold()
+                    return args.query.casefold() in " ".join(terms).casefold() or cites(c, args.query)
 
                 cards = [c for c in index.cards if matches(c)]
                 if args.json:
                     result["cards"] = [asdict(c) for c in cards]
-                elif not args.all and not args.kind and not args.query and len(cards) > 12:
+                elif not args.all and not args.kind and not args.query and args.source is None and len(cards) > 12:
                     cards = cards[:12]
                     index.notes.append("Use list --all, list QUERY or browse FILE to explore the rest.")
                 lines = [f"{c.id}  [{c.kind}] {c.title}" for c in cards]
@@ -229,3 +241,10 @@ def main(root: Path, loop: str, catalog: Callable[[Path], Catalog],
             print("\n".join(lines))
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Use a loop’s runs/review.py for local review. See loops/README.md.",
+                                     epilog="Try python3 loops/java-formal-verification/runs/review.py list")
+    parser.parse_args()
+    parser.print_help()

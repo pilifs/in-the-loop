@@ -16,7 +16,9 @@ Only explicit production and judging commands use model quota.
 ## Review a run
 
 For a product brief or retained input, [open the named report](../briefs/README.md#explore-the-result).
-Use the loop readers below for Java and Pelican.
+For a Java report, [find its commissions](java-formal-verification/runs/README.md#follow-a-result).
+For Pelican, [open the live report](pelican-swarm-benchmark/runs/README.md) or
+[compare scripted covers](pelican-swarm-benchmark/runs/README.md#compare-the-rehearsals).
 
 A run is one commissioned effort within a loop. It can span several agents and attempts.
 A report can describe more than one run. An agent may also stop before producing a report.
@@ -24,13 +26,20 @@ A report can describe more than one run. An agent may also stop before producing
 From the repository root, try these local examples with Python 3.11+ on Linux.
 
 ```sh
+python3 loops/java-formal-verification/runs/review.py list --source llm-dlc/loops/proof-backlog-sweep-2-results.md
 python3 loops/java-formal-verification/runs/review.py compare proof-backlog-sweep-2 proof-backlog-sweep-3
+python3 loops/pelican-swarm-benchmark/runs/review.py show report:bicycle
 python3 loops/pelican-swarm-benchmark/runs/review.py compare cover-only cover-and-title
 ```
 
-[Find Java results](java-formal-verification/runs/README.md) or [inspect the Pelican rehearsals](pelican-swarm-benchmark/runs/README.md).
 Both support `list [QUERY] [--kind KIND]`, `show ID` and `compare LEFT RIGHT`. Append `--json` for agent use.
+Use `list --source PATH_OR_SHA256` for an exact source on the entry or one of its phases.
+Supply the recorded path including any `:line`, or the full SHA-256 from JSON. A plain query
+also matches text. Check the source’s role with `show` before drawing a conclusion.
 An unfiltered text list starts with twelve records. Use `list --all` or `list --json` for all of them.
+
+### Browse privately
+
 Use `browse "$HOME/my-review.html"` to write a new owner-only HTML page outside the project.
 This is a private local snapshot with excerpts and paths. Keep it out of published records and separate from other workers' views.
 The commands read visible files without starting work or contacting a service.

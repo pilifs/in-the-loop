@@ -8,10 +8,10 @@ Run from the repository root on Linux with Python 3.11 or later. No Git history,
 java_runs=loops/java-formal-verification/runs/review.py
 python3 "$java_runs" list
 python3 "$java_runs" compare proof-backlog-sweep-2 proof-backlog-sweep-3
-python3 "$java_runs" browse "$HOME/java-runs.html"
 ```
 
-Open the printed file in a browser. Search by title or ID, filter by work or phase, and expand the sources for the exact files and digests. The page is private. Source links open local files which can change after export.
+For an optional [private snapshot](../../README.md#browse-privately), use
+`python3 "$java_runs" browse "$HOME/java-runs.html"`. Source links open local files that can change after export.
 
 For a smaller copy, keep the `loops/` readers and the visible Java documents in their original relative layout.
 Without the factory history tools or their supporting policy files, review still opens reports and compares the recorded sweeps.
@@ -20,8 +20,11 @@ For full attribution, retain the factory tools and their local data files, inclu
 
 ## Follow a result
 
+Set `java_runs=loops/java-formal-verification/runs/review.py` at the repository root.
+
 | Question | Try after `python3 "$java_runs"` |
 |---|---|
+| Which entries cite a particular report? | `list --source llm-dlc/loops/proof-backlog-sweep-2-results.md` |
 | Which two commissions contributed to the same sweep report? | `compare proof-backlog-sweep proof-backlog-sweep-2` |
 | Where did checker improvements fall short? | `show 18-jvmcontract-enhancements` |
 | How did the team operate the loop before the queue? | `list --kind loop-operations` |
@@ -30,7 +33,22 @@ For full attribution, retain the factory tools and their local data files, inclu
 | Which entries have only setup work in preparation? | `list --kind preparation` |
 | Which reports mention a particular PR in the excerpt? | `list 13083` |
 
-The [sweep comparison](sweeps.py) checks three independent observations.
+Use the full SHA-256 from `show ID --json` with `list --source` to follow the same bytes after a move.
+Check for the `report` role, the [attribution](#how-attribution-works) and each entry’s own admission.
+A `candidate brief` is a lead only.
+
+### Reopen a held assignment
+
+```sh
+python3 loops/java-formal-verification/runs/review.py compare proof-backlog-sweep-2 proof-backlog-sweep-3
+python3 llm-dlc/tools/brief_queue.py report https://github.com/grpc/grpc-java/pull/13083 --revision b73115867acdc --assessment channel-termination-1
+```
+
+The first command checks the [sweep comparison](sweeps.py) offline. The second opens the later
+[project review](../../../llm-dlc/project-proof.md#reopen-an-existing-review) in a full checkout.
+Keep the assessment ID. An earlier test exercised a fixture. Check the later review’s
+loaded classes, runtime origins and controls before attributing the shutdown behavior to the shipped code.
+
 The first roster records a hold among fourteen assignments, without the revision pair.
 The follow-up names its predecessor and revisits just that assignment.
 It records three finite histories on each revision with publication pending.
@@ -47,7 +65,9 @@ Use the SHA-256 of the exact admission occurrence in its sources to distinguish 
 The [links](links.json) associate exact report bytes with zero or more admission occurrences.
 They also assign display categories independently of the original queue kind.
 One report can appear under two commissions. A second report on an existing commission adds a source.
-Changing a report, changing its admission, duplicating the report or withholding a required brief removes that attribution.
+Renaming the only copy within `llm-dlc/loops/*-results.md` preserves attribution by digest.
+A second copy in that set withdraws attribution for both. Changing a report, changing its
+admission or withholding a required brief also removes the affected link.
 Keep uncertain matches separate. A filename match earns a candidate link only.
 
 - `report:NAME` locates an unattributed results page. Titles and excerpts come from the visible page, including a stopping point where available. Read the full page for qualifications.

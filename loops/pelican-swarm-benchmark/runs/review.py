@@ -1,4 +1,4 @@
-"""Review the two local editorial rehearsals without launching a new one."""
+"""Open the public live report or compare two scripted editorial rehearsals offline."""
 from pathlib import Path
 import sys
 

@@ -1,4 +1,4 @@
-"""Read the bicycle rehearsals offline. Only check_rehearsals calls the supplied studio."""
+"""Read the public bicycle report and scripted rehearsals offline. Only check_rehearsals calls the supplied studio."""
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -11,6 +11,10 @@ from run_review import Card, Catalog, Comparison, Source, directories, read, str
 
 LOOP = "pelican-swarm-benchmark"
 RUNS = f"loops/{LOOP}/runs"
+# The change pins the report. Its private production inputs stay outside this reader.
+LIVE_REPORT = "report:bicycle"
+BICYCLE_CHANGE = "itl/changes/2026/12/pelican-live-press-d00e861ebb74b582.md"
+BICYCLE_SHA256 = "9712d39a318e3c4d46fc0814484a88efcebc83968559af0474c0129e6ca7d103"
 SPREADS = {f"spread-{n:02}" for n in range(1, 13)}
 LIMIT = "Scripted editorial rehearsal only. No finished book, model call or audience judgment."
 
@@ -89,12 +93,22 @@ def _records(root):
 def catalog(root: Path) -> Catalog:
     runs = sorted(_records(root).values(), key=lambda run: (run.retitle, run.id))
     observed = sum(run.observation is not None for run in runs)
-    return Catalog([run.card() for run in runs],
-                   [f"{observed} of {len(runs)} visible rehearsal records have matching outputs."],
-                   {"records": len(runs), "observations": observed})
+    cards = [run.card() for run in runs]
+    notes = [f"{observed} of {len(runs)} visible rehearsal records have matching outputs."]
+    report = read(root, f"{RUNS}/bicycle.md", "report", expected=BICYCLE_SHA256)
+    if report:
+        cards.append(Card(LIVE_REPORT, "First live bicycle run", "report",
+                          "Live production feasibility only. The production records are private.",
+                          [report[0]], [f"Report pin · {BICYCLE_CHANGE}",
+                                        "Use the scripted rehearsals to compare cover decisions."]))
+    else:
+        notes.append(f"The pinned live bicycle report is unavailable. See {BICYCLE_CHANGE}.")
+    return Catalog(cards, notes, {"records": len(runs), "observations": observed, "liveReports": int(bool(report))})
 
 
 def compare(root: Path, left: str, right: str) -> Comparison:
+    if LIVE_REPORT in (left, right):
+        raise ValueError("compare takes two scripted rehearsal IDs. Use show report:bicycle for the live report.")
     if left == right:
         raise ValueError("choose two different rehearsal IDs")
     runs = _records(root)
