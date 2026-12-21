@@ -344,15 +344,15 @@ Stop once every work item has its comparison or a reproducible first blocker wit
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `86847ade2a467fc6b16675a4713a1ecdac76fc50`
 
-Not yet executed.
+Domain run boolean-predicates-and-word-lemmas landed at 86847ade2a467fc6b16675a4713a1ecdac76fc50.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
-| domain | 1 | original | running | agy / gemini-4-carbon (high) | `9a057f35-c19` | unknown | `ztkwvrlstpwr` |
-| review | 1 | original | running | codex / gpt-6.3-astra (max) | `c88146a7-11c` | unknown | `orynlxyswpmx` |
-| final | 1 | original | running | agy / gemini-4-carbon (high) | `9a057f35-c19` | unknown | `krkxvrwnwzym` |
+| domain | 1 | original | established | agy / gemini-4-carbon (high) | `9a057f35-c19` | $53.52 | `86847ade2a46` |
+| review | 1 | original | established | codex / gpt-6.3-astra (max) | `c88146a7-11c` | $43.16 | `86847ade2a46` |
+| final | 1 | original | established | agy / gemini-4-carbon (high) | `9a057f35-c19` | $7.15 | `86847ade2a46` |
 
 ### Runtime Bindings
 
@@ -360,9 +360,9 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | running | previous | phase-start | `9a057f35-c194-4906-bc67-6470f826665b` | — |
-| review | running | previous | phase-start | `c88146a7-11cb-481d-bd5b-2c9ac27d2cd5` | — |
-| final | running | fixed | phase-start | `9a057f35-c194-4906-bc67-6470f826665b` | — |
+| domain | completed | previous | phase-start | `9a057f35-c194-4906-bc67-6470f826665b` | — |
+| review | completed | previous | phase-start | `c88146a7-11cb-481d-bd5b-2c9ac27d2cd5` | — |
+| final | completed | fixed | phase-start | `9a057f35-c194-4906-bc67-6470f826665b` | — |
 
 ### Durable Changelog
 
@@ -371,6 +371,7 @@ Not yet executed.
 | 2026-12-20T22:21:13Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Items 1-2 of registered-schedule-checks split into their own shorter brief to run next; domain on agy Carbon high, review on Codex Astra 6.3… |
 | 2026-12-21T05:11:39Z | 1 → 1 | review-notes | boolean-predicates-and-word-lemmas-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boolean-predicates-and-word-lemmas-review |
 | 2026-12-21T05:32:05Z | 1 → 1 | review-notes | boolean-predicates-and-word-lemmas-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boolean-predicates-and-word-lemmas-review |
+| 2026-12-21T05:56:19Z | 1 → 1 | result-recorded | brief_queue.py | result-recorded | Landed boolean-predicates-and-word-lemmas at 86847ade2a467fc6b16675a4713a1ecdac76fc50 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -407,6 +408,68 @@ Not yet executed.
     "ev-1541025c84d61185": {
       "at": "2026-12-20T22:21:13Z",
       "kind": "created"
+    },
+    "land-bind-70e3fcdfb267c1": {
+      "at": "2026-12-21T05:56:19Z",
+      "causalOrder": [
+        "2026-12-21T05:56:19Z",
+        "1-land",
+        "70e3fcdfb267c1"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-89a301e2d8e0fc": {
+      "at": "2026-12-21T05:56:19Z",
+      "causalOrder": [
+        "2026-12-21T05:56:19Z",
+        "1-land",
+        "89a301e2d8e0fc"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-8e4ff200dd524c": {
+      "at": "2026-12-21T05:56:19Z",
+      "causalOrder": [
+        "2026-12-21T05:56:19Z",
+        "1-land",
+        "8e4ff200dd524c"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-89a301e2d8e0fc": {
+      "at": "2026-12-21T05:56:19Z",
+      "causalOrder": [
+        "2026-12-21T05:56:19Z",
+        "land-res-89a301e2d8e0fc"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-70e3fcdfb267c1": {
+      "at": "2026-12-21T05:56:19Z",
+      "causalOrder": [
+        "2026-12-21T05:56:19Z",
+        "1-land",
+        "70e3fcdfb267c1"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-89a301e2d8e0fc": {
+      "at": "2026-12-21T05:56:19Z",
+      "causalOrder": [
+        "2026-12-21T05:56:19Z",
+        "1-land",
+        "89a301e2d8e0fc"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-8e4ff200dd524c": {
+      "at": "2026-12-21T05:56:19Z",
+      "causalOrder": [
+        "2026-12-21T05:56:19Z",
+        "1-land",
+        "8e4ff200dd524c"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-3581a139dabec7": {
       "at": "2026-12-21T04:47:51Z",
@@ -537,90 +600,157 @@ Not yet executed.
       "priorDefinitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
       "priorRevision": 1,
       "reason": "Recorded pre-landing review & fixer notes from boolean-predicates-and-word-lemmas-review"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-21T05:56:19Z",
+      "causalOrder": [
+        "2026-12-21T05:56:19Z",
+        "land-res-89a301e2d8e0fc"
+      ],
+      "changes": [],
+      "eventId": "land-res-89a301e2d8e0fc",
+      "eventRef": "land-res-89a301e2d8e0fc",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
+      "newRevision": 1,
+      "priorDefinitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
+      "priorRevision": 1,
+      "reason": "Landed boolean-predicates-and-word-lemmas at 86847ade2a467fc6b16675a4713a1ecdac76fc50"
     }
   ],
   "definitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-21T05:56:19Z",
+        "land-res-89a301e2d8e0fc"
+      ],
+      "consumedRevision": [
+        "2026-12-21T05:56:19Z",
+        "land-res-89a301e2d8e0fc"
+      ],
+      "publicationState": [
+        "2026-12-21T05:56:19Z",
+        "land-res-89a301e2d8e0fc"
+      ],
+      "resultRevision": [
+        "2026-12-21T05:56:19Z",
+        "land-res-89a301e2d8e0fc"
+      ],
+      "status": [
+        "2026-12-21T05:56:19Z",
+        "land-res-89a301e2d8e0fc"
+      ],
+      "summary": [
+        "2026-12-21T05:56:19Z",
+        "land-res-89a301e2d8e0fc"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
+    "consumedRevision": 1,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "86847ade2a467fc6b16675a4713a1ecdac76fc50",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run boolean-predicates-and-word-lemmas landed at 86847ade2a467fc6b16675a4713a1ecdac76fc50."
   },
   "runs": [
     {
-      "at": "2026-12-21T02:07:16Z",
+      "at": "2026-12-21T05:56:19Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "ztkwvrlstpwryqvvqzlqlkqwrssnlloo",
       "briefRevision": 1,
       "causalOrder": [
-        "2026-12-21T02:07:16Z",
-        "0-launch",
-        "c463a3f98cc584"
+        "2026-12-21T05:56:19Z",
+        "1-land",
+        "89a301e2d8e0fc"
       ],
       "client": "agy",
       "definitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
       "effort": "high",
-      "eventId": "launch-run-c463a3f98cc584",
+      "endedAt": "2026-12-21T04:47:04Z",
+      "eventId": "land-run-89a301e2d8e0fc",
+      "landedRevision": "86847ade2a467fc6b16675a4713a1ecdac76fc50",
       "model": "gemini-4-carbon",
       "phase": "domain",
       "runId": "boolean-predicates-and-word-lemmas",
       "session": "9a057f35-c194-4906-bc67-6470f826665b",
       "startedAt": "2026-12-21T02:07:16Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boolean-predicates-and-word-lemmas/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 53.5245
+      },
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-21T04:47:51Z",
+      "at": "2026-12-21T05:56:19Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "orynlxyswpmxvpyotzqokzyxwsxuqmsn",
       "briefRevision": 1,
       "causalOrder": [
-        "2026-12-21T04:47:51Z",
-        "0-launch",
-        "3581a139dabec7"
+        "2026-12-21T05:56:19Z",
+        "1-land",
+        "8e4ff200dd524c"
       ],
       "client": "codex",
       "definitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
       "effort": "max",
-      "eventId": "launch-run-3581a139dabec7",
+      "endedAt": "2026-12-21T05:35:55Z",
+      "eventId": "land-run-8e4ff200dd524c",
+      "landedRevision": "86847ade2a467fc6b16675a4713a1ecdac76fc50",
       "model": "gpt-6.3-astra",
       "phase": "review",
       "runId": "boolean-predicates-and-word-lemmas-review",
       "session": "c88146a7-11cb-481d-bd5b-2c9ac27d2cd5",
       "startedAt": "2026-12-21T04:47:51Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boolean-predicates-and-word-lemmas-review/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 43.1633
+      },
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-21T05:36:35Z",
+      "at": "2026-12-21T05:56:19Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "krkxvrwnwzymmmssonulxyllykzrnnuu",
       "briefRevision": 1,
       "causalOrder": [
-        "2026-12-21T05:36:35Z",
-        "0-launch",
-        "996303ad020b7d"
+        "2026-12-21T05:56:19Z",
+        "1-land",
+        "70e3fcdfb267c1"
       ],
       "client": "agy",
       "definitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
       "effort": "high",
-      "eventId": "launch-run-996303ad020b7d",
+      "endedAt": "2026-12-21T05:55:26Z",
+      "eventId": "land-run-70e3fcdfb267c1",
+      "landedRevision": "86847ade2a467fc6b16675a4713a1ecdac76fc50",
       "model": "gemini-4-carbon",
       "phase": "final",
       "runId": "boolean-predicates-and-word-lemmas-final",
       "session": "9a057f35-c194-4906-bc67-6470f826665b",
       "startedAt": "2026-12-21T05:36:35Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boolean-predicates-and-word-lemmas-final/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 7.1461
+      },
       "workspace": "foundation-domain-streams"
     }
   ],
@@ -638,19 +768,19 @@ Not yet executed.
       "state": "inactive"
     },
     {
-      "at": "2026-12-21T02:07:16Z",
+      "at": "2026-12-21T05:56:19Z",
       "attempt": 1,
       "baseRevision": "ztkwvrlstpwryqvvqzlqlkqwrssnlloo",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-21T02:07:16Z",
-        "0-launch",
-        "c463a3f98cc584"
+        "2026-12-21T05:56:19Z",
+        "1-land",
+        "89a301e2d8e0fc"
       ],
       "client": "agy",
       "definitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
       "effort": "high",
-      "eventId": "launch-bind-c463a3f98cc584",
+      "eventId": "land-bind-89a301e2d8e0fc",
       "handover": {
         "basis": "the usage of its last model call",
         "compactedSince": false,
@@ -672,6 +802,7 @@ Not yet executed.
           "memory": "20G"
         }
       },
+      "landedRevision": "86847ade2a467fc6b16675a4713a1ecdac76fc50",
       "model": "gemini-4-carbon",
       "phase": "domain",
       "requestedSession": "previous",
@@ -689,23 +820,23 @@ Not yet executed.
       "revision": 1,
       "run": "boolean-predicates-and-word-lemmas",
       "selectionRule": "previous",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-21T04:47:51Z",
+      "at": "2026-12-21T05:56:19Z",
       "attempt": 1,
       "baseRevision": "orynlxyswpmxvpyotzqokzyxwsxuqmsn",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-21T04:47:51Z",
-        "0-launch",
-        "3581a139dabec7"
+        "2026-12-21T05:56:19Z",
+        "1-land",
+        "8e4ff200dd524c"
       ],
       "client": "codex",
       "definitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
       "effort": "max",
-      "eventId": "launch-bind-3581a139dabec7",
+      "eventId": "land-bind-8e4ff200dd524c",
       "handover": {
         "basis": "the usage of its last model call",
         "compactedSince": false,
@@ -727,6 +858,7 @@ Not yet executed.
           "memory": "20G"
         }
       },
+      "landedRevision": "86847ade2a467fc6b16675a4713a1ecdac76fc50",
       "model": "gpt-6.3-astra",
       "phase": "review",
       "requestedSession": "previous",
@@ -744,23 +876,23 @@ Not yet executed.
       "revision": 1,
       "run": "boolean-predicates-and-word-lemmas-review",
       "selectionRule": "previous",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-21T05:36:35Z",
+      "at": "2026-12-21T05:56:19Z",
       "attempt": 1,
       "baseRevision": "krkxvrwnwzymmmssonulxyllykzrnnuu",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-21T05:36:35Z",
-        "0-launch",
-        "996303ad020b7d"
+        "2026-12-21T05:56:19Z",
+        "1-land",
+        "70e3fcdfb267c1"
       ],
       "client": "agy",
       "definitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
       "effort": "high",
-      "eventId": "launch-bind-996303ad020b7d",
+      "eventId": "land-bind-70e3fcdfb267c1",
       "hostAdmission": {
         "admitted": {
           "cycles": 1,
@@ -772,6 +904,7 @@ Not yet executed.
           "memory": "20G"
         }
       },
+      "landedRevision": "86847ade2a467fc6b16675a4713a1ecdac76fc50",
       "model": "gemini-4-carbon",
       "phase": "final",
       "resolvedSession": {
@@ -788,7 +921,7 @@ Not yet executed.
       "revision": 1,
       "run": "boolean-predicates-and-word-lemmas-final",
       "selectionRule": "fixed",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     }
   ],
