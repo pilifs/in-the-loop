@@ -20,7 +20,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-136: the runner's pinned clock contract no longer matches jobs/pipeline.py, so test_loop_inventory fails
 
-- **Status**: open. For the owner of the loop-review rules: decide whether the change is a contract change, then re-pin or restore it. The default run fails until then, and a promotion needs a passing one.
+- **Status**: open pending a default run of the corrected inventory. The focused clock and reservation controls pass.
 - **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`). The `--changed` selection for `600acb41` (208 of 210 files passed) showed it, and it fails at the base commit `10fe2414` too.
 - **Found**:
   - `test_loop_inventory.RunnerInventory.test_clock_and_reservation_contracts_share_scope_and_keep_exact_identities` raises `KeyError: 'contractSha256'`.
@@ -31,7 +31,9 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
     - `c0f0311c`, `5efa3d78`, `6ce33ef0` (12-20 and 12-21);
     - `64dbcf61`, `b19dc7f7`, `3709590a`, `78e64647` (the 12-21 ITL evidence-coverage line).
   - **The neighbouring failure.** `test_writer_upcoming` failed in the same selection because `78e64647` removed `queue_keeping.COLLECTION_WINDOW`. That one is fixed by `1849c681`, which re-exports the batch's value.
-- **Needs**: find which commit changed the scoped program (run the test at each candidate). If the scope changed on purpose, re-pin `CLOCK_CONTRACT` with a reviewed reason. Otherwise restore the clock and reservation semantics.
+- **Correction**: `6ce33ef0` was recognized. `64dbcf61` introduced the first unrecognized scope. Commit `74a0fff12a` registers the exact reviewed scopes for submission observation, post-release recording, collection waits and keeper inventory. Commit `b66b24fc70` adds the scope that reports admission refusals. They retain the same clock contract. The actual runner digests remain distinct.
+- **Checked**: all 14 loop inventory tests passed, including rejection of altered timeout and submission code. The adjacent script inventory projection landed in `7835be4ea0`.
+- **Needs**: confirm in the next default run before closing.
 - **Closes when**: `test_loop_inventory.py` passes in the default run.
 
 ### VF-135: tests that download their own dependencies at run time cannot be made ready, so their cases fall back to jars alone
