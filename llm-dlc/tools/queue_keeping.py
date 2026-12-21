@@ -821,17 +821,24 @@ def _accepted_setup_mail(root, state, status):
         receipt = folder / "result.json"
         if receipt.resolve() != receipt:
             continue
-        raw = receipt.read_bytes()
-        result = json.loads(raw)
-        spec = (result.get("job") or {}).get("spec")
-        attempt = row["attempts"][-1]
-        recorded = result.get("attempt") or {}
-        if (not isinstance(spec, dict) or result.get("id") != job or spec.get("id") != job
+        try:
+            raw = receipt.read_bytes()
+            result = json.loads(raw)
+            spec = result["job"]["spec"]
+            recorded, collected = result["attempt"], result["collected"]
+            attempt = row["attempts"][-1]
+        except (OSError, ValueError, KeyError, TypeError, IndexError):
+            continue  # Retain this notice without delaying independent receipts.
+        if (not all(isinstance(v, dict) for v in (spec, recorded, collected, attempt))
+                or result.get("id") != job or spec.get("id") != job
+                or not isinstance(spec.get("submitted") or {}, dict)
                 or job_batch.family_gate.owner(spec) != permit or _identity(spec) != (owner, batch)
                 or attempt.get("state") != "finished" or attempt.get("status") != "passed"
-                or result.get("status") != "passed" or result.get("attention")
-                or (result.get("collected") or {}).get("conflicts")
-                or recorded.get("id") != attempt.get("id") or recorded.get("number") != attempt.get("number")):
+                or result.get("status") != "passed" or result.get("attention") or collected.get("conflicts")
+                or not isinstance(recorded.get("id"), str) or not recorded["id"]
+                or type(recorded.get("number")) is not int or recorded["number"] < 1
+                or type(attempt.get("number")) is not int
+                or recorded["id"] != attempt.get("id") or recorded["number"] != attempt["number"]):
             continue
         files[receipt.relative_to(root).as_posix()] = hashlib.sha256(raw).hexdigest()
         matched.setdefault(owner, []).append(job)
@@ -858,7 +865,7 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
         except ERRORS:
             retirable_mail = False
     if status and not active and not (state["issues"] or state["pending"] or state.get("notices") or
-                                       (run and state["mail"].get(run.name)) or retirable_mail):
+                                       (watcher_collects and run and state["mail"].get(run.name)) or retirable_mail):
         return report
     waiting = time.monotonic()
     with writer(root):

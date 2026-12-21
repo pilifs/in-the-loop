@@ -476,6 +476,15 @@ def collect(root, pair, view):
         if first_stop.is_file():
             attempt["firstStopReceipt"] = relative(first_stop, directory)
         change_path = out / "change-plan/result.json"
+        withheld = "finiteWithheld" in raw
+        # Check the collector's inventory before opening any optional file.
+        # A prior readback can have left files in this directory.
+        if withheld and (prefix + "execution.json" not in evidence.outputs
+                         or prefix + "runtime.json" not in evidence.outputs
+                         or "observations" in raw or "measurement" in raw
+                         or prefix + "observations.json" in evidence.outputs
+                         or change_path.is_file() or prefix + "change-plan/result.json" in evidence.outputs):
+            raise Problem("withheld finite questions require a collected execution and runtime without caller outputs")
         if change_path.is_file():
             attempt["changePlan"] = relative(change_path, directory)
         if raw.get("job") != job or raw["url"] != pair["url"] or raw["revisions"] != plan["revisions"]:
@@ -526,7 +535,6 @@ def collect(root, pair, view):
         import project_schedule_cover
         worker_schedule = not retained and project_schedule_cover.is_worker_execution(plan)
         observations = load(out / "observations.json") if raw.get("observations") else {}
-        withheld = "finiteWithheld" in raw
         if observations or withheld:
             asset = within(root, plan["route"]["asset"])
             runtime = load(out / "runtime.json")
@@ -536,9 +544,7 @@ def collect(root, pair, view):
                 raise Problem("only an independent schedule may omit all withheld finite questions")
             comparison = (asset / "comparison.json").read_bytes()
             runtime_path = prefix + "runtime.json"
-            if ("observations" in raw or "measurement" in raw or prefix + "observations.json" in evidence.outputs
-                    or change_path.is_file() or prefix + "change-plan/result.json" in evidence.outputs
-                    or comparison != job_setup.shown(receipt["sourceCommit"], str(asset.relative_to(root) / "comparison.json"))
+            if (comparison != job_setup.shown(receipt["sourceCommit"], str(asset.relative_to(root) / "comparison.json"))
                     or raw.get("finiteWithheld") != {"comparisonSha256": digest(comparison),
                                                       "runtimeSha256": digest(evidence.output(runtime_path))}):
                 raise Problem("the withheld finite questions must bind the registered comparison and runtime without observations")

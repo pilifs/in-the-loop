@@ -925,7 +925,14 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
 
         # Re-seal damaged outputs so the registration and deployment checks themselves must reject them.
         self.assertFalse(project_schedule_cover.all_finite_withheld({("F.1", "parent"): "finite", ("C.2", "parent"): "schedule-cover"}, {"blocked": blocked}))
-        for changes in ({"measurement": {}}, {"finiteWithheld": None}):
+        for missing in ("execution.json", "runtime.json"):
+            receipt = self.collect_job(job)
+            doc = json.loads(receipt.read_bytes())
+            doc["outputs"] = [o for o in doc["outputs"] if o["path"] != (out / missing).relative_to(self.root).as_posix()]
+            receipt.write_text(json.dumps(doc))
+            with self.subTest(missing=missing), self.assertRaisesRegex(Problem, "withheld finite questions"):
+                project_review.collect(self.root, self.pair, view)
+        for changes in ({"observations": "observations.json"}, {"measurement": {}}, {"finiteWithheld": None}):
             (out / "execution.json").write_text(json.dumps({**raw, **changes}))
             self.collect_job(job)
             with self.assertRaisesRegex(Problem, "withheld finite questions"):

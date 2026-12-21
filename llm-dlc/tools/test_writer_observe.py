@@ -93,7 +93,23 @@ class Parity(unittest.TestCase):
         with patch.object(observer, "_state_page_order", side_effect=lambda records, states, refs: refs):
             original = self.capture()["scan"]
         before = observer.read(self.history)
-        self.assertFalse(observer._prior_pages(self.history.rows, dict(self.history.rows[original], inputs=["only-cut"]), ["a"] * 4))
+        # A damaged SQL-ordered scan cannot look like a switch to the
+        # new page order. No appends are allowed to cover up that gap.
+        for damage in ("empty", "short", "missing", "reordered"):
+            with self.subTest(damage=damage), patch.object(self.history, "rows", deepcopy(self.history.rows)):
+                refs = self.history.rows[original]["inputs"]
+                if damage == "empty":
+                    refs.clear()
+                elif damage == "short":
+                    refs.pop()
+                elif damage == "missing":
+                    del self.history.rows[refs[1]]
+                else:
+                    self.history.rows[refs[1]]["inputs"].reverse()
+                damaged = deepcopy(self.history.rows)
+                with self.assertRaises(ValueError):
+                    self.capture()
+                self.assertEqual(damaged, self.history.rows)
         self.assertEqual(self.capture()["added"], 0)
         self.assertEqual(self.capture()["scan"], original)
 

@@ -205,19 +205,29 @@ def _state_page_order(records, states, refs):
     return [ref for _, ref in sorted(zip(states, refs, strict=True), key=order)]
 
 
-def _prior_pages(existing, previous, refs):
+def _scan_pages(index, closing):
+    """Check the previous scan before treating a mismatch as a different page layout."""
+    data, refs, source = closing["data"], closing["inputs"], closing["source"]
+    require(closing["key"] == key("state", data, refs) and closing["version"] == 1
+            and type(data["entries"]) is int and data["entries"] >= 0, "invalid writer scan")
+    count = (data["entries"] + PAGE - 1) // PAGE
+    require(len(refs) in (1 + count, 2 + count), "wrong number of state pages")
+    require(refs[0] in index, "incomplete prior writer projection")
+    if len(refs) == 2 + count:
+        prev = index.get(refs[-1])
+        require(prev and prev["kind"] == "WriterScanCompleted" and prev["source"] == source, "wrong earlier scan")
+    pages = []
+    for ref in refs[1:1 + count]:
+        page = index.get(ref)
+        require(page and page["kind"] == "WriterStatePage" and page["source"] == source
+                and page["version"] == 1, "incomplete prior writer projection")
+        pages.append(page)
+    return pages
+
+
+def _prior_pages(pages, refs):
     """An unchanged legacy scan keeps its exact page IDs, even on upgrade."""
-    pages = (len(refs) + PAGE - 1) // PAGE
-    inputs = previous["inputs"]
-    if len(inputs) not in (1 + pages, 2 + pages):
-        return False
-    source = previous["source"]
-    for i in range(0, len(refs), PAGE):
-        page = existing.get(inputs[1 + i // PAGE])
-        if (not page or page["source"] != source or page["kind"] != "WriterStatePage"
-                or page["inputs"] != refs[i:i + PAGE]):
-            return False
-    return True
+    return all(page["inputs"] == refs[i * PAGE:(i + 1) * PAGE] for i, page in enumerate(pages))
 
 
 def _publish(history, existing, group, cut, source, states, pending, records):
@@ -234,8 +244,9 @@ def _publish(history, existing, group, cut, source, states, pending, records):
     previous = next((row for row in reversed(existing.values()) if row["source"] == source
                      and row["kind"] == "WriterScanCompleted"), None)
     data = dict(through=progress["data"]["through"], journalPending=pending, entries=len(refs))
+    prior = _scan_pages(existing, previous) if previous else []
     if not (previous and previous["data"] == data and previous["inputs"][0] == cut
-            and _prior_pages(existing, previous, refs)):
+            and _prior_pages(prior, refs)):
         refs = _state_page_order(records, states, refs)
     for start in range(0, len(refs), PAGE):
         chunk = refs[start:start + PAGE]
@@ -245,6 +256,12 @@ def _publish(history, existing, group, cut, source, states, pending, records):
             and len(previous["inputs"]) in (len(inputs), len(inputs) + 1)):
         inputs = previous["inputs"]
     elif previous:
+        # Reused pages are compared to their exact regenerated rows below.
+        # Check any displaced page before extending the chain past it.
+        reused = set(pages)
+        for page in prior:
+            if page["id"] not in reused:
+                require(page["key"] == key("state-page", page["inputs"]), "wrong state page")
         inputs.append(previous["id"])
     group.rows.append(progress)
     completed = group.add(source, key("state", data, inputs), "WriterScanCompleted", data, *inputs)
@@ -275,8 +292,7 @@ def _checked_state(index, source, completed=None):
                     and (completed is None or r["id"] == completed)), None)
     require(closing, "missing completed writer scan")
     data, refs = closing["data"], closing["inputs"]
-    require(closing["key"] == key("state", data, refs) and closing["version"] == 1
-            and type(data["entries"]) is int and data["entries"] >= 0, "invalid writer scan")
+    pages = _scan_pages(index, closing)
     cut = index[refs[0]]
     repo = source[len(STATE):]
     require(cut["data"]["source"] == "writer/" + repo and cut["data"]["through"] == data["through"],
@@ -284,15 +300,8 @@ def _checked_state(index, source, completed=None):
     progress = writer_events.progress(rows, cut=cut["id"])
     commands, submissions, deliveries = [], [], []
     seen_events = set()
-    pages = (data["entries"] + PAGE - 1) // PAGE
-    require(len(refs) in (1 + pages, 2 + pages), "wrong number of state pages")
-    if len(refs) == 2 + pages:
-        prev = index[refs[-1]]
-        require(prev["kind"] == "WriterScanCompleted" and prev["source"] == source, "wrong earlier scan")
-    for ref in refs[1:1 + pages]:
-        page = index[ref]
-        require(page["kind"] == "WriterStatePage" and page["source"] == source and page["version"] == 1
-                and page["key"] == key("state-page", page["inputs"]), "wrong state page")
+    for page in pages:
+        require(page["key"] == key("state-page", page["inputs"]), "wrong state page")
         for ident in page["inputs"]:
             row = index[ident]
             parent, = row["inputs"]

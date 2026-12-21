@@ -675,6 +675,17 @@ class KeeperDecisions(unittest.TestCase):
         with mock.patch.dict(self.status, stagedForRelease=["one"]):
             self.assertFalse(queue_keeping._accepted_setup_mail(self.root, state, self.status))
         saved = path.read_bytes()
+        # Even a matching file on the admitted line cannot make absent
+        # evidence into confirmation of the exact collected attempt.
+        with mock.patch.object(keeper_receipts, "admitted_files", return_value=True):
+            for change in ({"collected": None}, {"attempt": None}, {"job": []},
+                           {"attempt": dict(attempt, number=True)}, {"collected": "invalid"}):
+                path.write_text(json.dumps(dict(result, **change)))
+                with self.subTest(change=change):
+                    self.assertFalse(queue_keeping._accepted_setup_mail(self.root, state, self.status))
+            with mock.patch.dict(attempt, id=None), mock.patch.dict(proof, attempts=queue_state.digest({"one": [attempt]})):
+                path.write_text(json.dumps(result))
+                self.assertFalse(queue_keeping._accepted_setup_mail(self.root, state, self.status))
         path.write_text(json.dumps(dict(result, status="failed")))
         stays()
         path.write_bytes(saved + b" ")
