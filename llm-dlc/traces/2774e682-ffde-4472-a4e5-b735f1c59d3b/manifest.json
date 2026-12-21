@@ -12,30 +12,30 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-20T21:54:07Z",
-  "ended": "2026-12-21T04:47:43Z",
-  "duration_seconds": 24816,
+  "ended": "2026-12-21T13:03:03Z",
+  "duration_seconds": 54536,
   "stats": {
-    "turns": 15,
-    "api_calls": 382,
-    "tool_calls": 766,
-    "tool_errors": 31,
-    "compactions": 4,
+    "turns": 19,
+    "api_calls": 478,
+    "tool_calls": 994,
+    "tool_errors": 45,
+    "compactions": 6,
     "peak_context_tokens": 509987,
     "usage": {
-      "input_tokens": 2980289,
-      "output_tokens": 514156,
-      "cache_read_input_tokens": 112028641,
+      "input_tokens": 4202055,
+      "output_tokens": 683639,
+      "cache_read_input_tokens": 138962578,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 317,
-    "Bash": 301,
-    "Edit": 64,
-    "manage_task": 44,
-    "update_steps": 29,
-    "Write": 9,
-    "schedule": 2
+    "Read": 421,
+    "Bash": 396,
+    "Edit": 78,
+    "manage_task": 45,
+    "update_steps": 39,
+    "Write": 12,
+    "schedule": 3
   },
   "files_touched": [
     "~/.cache/in-the-loop/phase5-eval/exp1_queue_jj.py",
@@ -46,6 +46,9 @@
     "~/.gemini/antigravity-cli/brain/2774e682-ffde-4472-a4e5-b735f1c59d3b/main9-phase2-review-notes.md",
     "~/.gemini/antigravity-cli/brain/2774e682-ffde-4472-a4e5-b735f1c59d3b/main9-wave-b-review-notes.md",
     "~/.gemini/antigravity-cli/brain/2774e682-ffde-4472-a4e5-b735f1c59d3b/phase5-plan-and-experiment-inventory.md",
+    "~/.local/share/in-the-loop/boolean-pilot/pilot",
+    "~/.local/share/in-the-loop/boolean-pilot/watcher.txt",
+    "~/.local/share/in-the-loop/itl-recording/pilot",
     "~/code/in-the-loop-events-wave-a-fixes/jobs/pipeline.py",
     "~/code/in-the-loop-events-wave-a-fixes/jobs/test_view.py",
     "~/code/in-the-loop-events-wave-a-fixes/llm-dlc/tools/brief_intake.py",
@@ -55,16 +58,19 @@
     "~/code/in-the-loop-events-wave-b-fixes/llm-dlc/tools/test_checkpoint.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/.claude/settings.json",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/.codex/hooks.json",
+    "~/code/in-the-loop-itl-evidence-coverage-fixes/engine/python/itl_events.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/jobs/attempt_observer.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/jobs/attempt_roster.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/jobs/job_attempt_events.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/jobs/test_attempt_observer.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/jobs/test_job_attempt_events.py",
+    "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/claim_events.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/evidence_coverage.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/evidence_follow.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/evidence_match.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/evidence_projection.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/execution_observer.py",
+    "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/factory_events.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/native_session.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/test_evidence_attempts.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/test_evidence_coverage.py",
@@ -73,6 +79,7 @@
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/test_plan_attempts.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/test_review_observer.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/test_writer_observe.py",
+    "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/writer_ledger.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/writer_observe.py"
   ],
   "context_windows": [
@@ -135,24 +142,52 @@
     {
       "index": 4,
       "started": "2026-12-21T04:38:02Z",
-      "ended": "2026-12-21T04:47:43Z",
-      "turns": 0,
-      "api_calls": 32,
+      "ended": "2026-12-21T05:53:36Z",
+      "turns": 2,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 260490,
-        "output_tokens": 54583,
-        "cache_read_input_tokens": 5165651,
+        "input_tokens": 998882,
+        "output_tokens": 145897,
+        "cache_read_input_tokens": 23171399,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 252246
+      "peak_context_tokens": 506061
+    },
+    {
+      "index": 5,
+      "started": "2026-12-21T05:53:36Z",
+      "ended": "2026-12-21T13:03:03Z",
+      "turns": 2,
+      "api_calls": 45,
+      "usage": {
+        "input_tokens": 483374,
+        "output_tokens": 78169,
+        "cache_read_input_tokens": 8928189,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 306158
+    },
+    {
+      "index": 6,
+      "started": "2026-12-21T13:03:03Z",
+      "ended": "2026-12-21T13:03:03Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
     }
   ],
   "log": {
-    "sha256": "392f32047bc7468257895633b3222bf4cb894052de57235db4a2c2e77b45e579",
-    "bytes": 5514630,
-    "lines": 1213,
+    "sha256": "a74b01a123946848b20c5d731ea53b7db31c2585b1feb43f09d6be15ac985143",
+    "bytes": 7281971,
+    "lines": 1552,
     "gzip_bytes": null,
-    "cutId": "5071ed3fe52590012222b72995e6cc9e6be3253a29dc41a032c91963a4a7fc61",
+    "cutId": "e73b5c2dc1eb5450f624fbadf4c07b914bd4f0d15aa07b93b5e2739425c4dd52",
     "generation": 1,
     "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b"
   },
@@ -213,6 +248,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "392f32047bc7468257895633b3222bf4cb894052de57235db4a2c2e77b45e579"
+    },
+    {
+      "change_id": "mmqykqlkmrqtpluwtrorxyxtkskwvnxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for boot-u06-u10-json-co...",
+      "body": "Record the watcher’s progress on the single-agent run boot-u06-u10-json-conversion before landing its work.",
+      "log_sha256": "a74b01a123946848b20c5d731ea53b7db31c2585b1feb43f09d6be15ac985143"
     }
   ],
   "logs": {
@@ -240,6 +283,15 @@
       "lines": 1213,
       "gzip_bytes": null,
       "cutId": "5071ed3fe52590012222b72995e6cc9e6be3253a29dc41a032c91963a4a7fc61",
+      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
+      "generation": 1
+    },
+    "a74b01a123946848b20c5d731ea53b7db31c2585b1feb43f09d6be15ac985143": {
+      "url": null,
+      "bytes": 7281971,
+      "lines": 1552,
+      "gzip_bytes": null,
+      "cutId": "e73b5c2dc1eb5450f624fbadf4c07b914bd4f0d15aa07b93b5e2739425c4dd52",
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     }
