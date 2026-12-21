@@ -35,6 +35,40 @@ def _conversation_id(value):
         return False
 
 
+_SANDBOXES = ("workspace-write", "read-only", "danger-full-access", "unknown")
+_APPROVALS = ("never", "on-request", "on-failure", "untrusted", "always-proceed", "proceed-in-sandbox", "unknown")
+
+
+def launch_policy(client, argv, requested, opted_in, journal):
+    """Only settings actually passed by this adapter. Never inspect a prompt for flags."""
+    import tomllib
+    if client == "agy":
+        settings = json.loads(argv[argv.index("--settings", 3) + 1])
+        mode = requested if settings["enableTerminalSandbox"] else "danger-full-access"
+        approval = settings["toolPermission"]
+        granted = journal is not None and f"write_file({journal})" in settings["permissions"]["allow"]
+    else:
+        config = {}
+        # In codex_argv all -c pairs are contiguous, after -m MODEL and before -o.
+        i = argv.index("-m") + 2
+        while argv[i] == "-c":
+            name, _, raw = argv[i + 1].partition("=")
+            name = name.strip()
+            if name in ("sandbox_mode", "approval_policy", "sandbox_workspace_write.writable_roots"):
+                try:
+                    config[name] = tomllib.loads("value=" + raw)["value"]
+                except (ValueError, KeyError):
+                    config[name] = raw.strip()
+            i += 2
+        mode, approval = config.get("sandbox_mode"), config.get("approval_policy")
+        roots = config.get("sandbox_workspace_write.writable_roots")
+        granted = journal is not None and isinstance(roots, list) and str(journal) in roots
+    return dict(requested=requested if requested in (*_SANDBOXES, "auto") else "unknown",
+                sandbox=mode if mode in _SANDBOXES else "unknown",
+                approval=approval if approval in _APPROVALS else "unknown",
+                journalRequested=bool(opted_in), journalGranted=bool(granted and mode == "workspace-write"))
+
+
 class Recording:
     """One physical attempt, even when the launcher or unbound attempt number repeats."""
 
@@ -107,6 +141,10 @@ class Recording:
     def flush(self):
         self.history.append(self.rows)
         self.rows.clear()
+
+    def policy(self, client, argv, requested, opted_in, journal):
+        # Batch with ContextSupplied or LaunchFailed, without another CLI round trip.
+        self.add("policy", "LaunchPolicy", launch_policy(client, argv, requested, opted_in, journal), self.selection)
 
     def supplied(self):
         self.delivery = self.add("argv", "ContextSupplied", dict(promptSha256=self.prompt, via="argv"), self.selection)
@@ -245,6 +283,13 @@ def _readable(row):
         return valid_selection(row)
     if not row["inputs"] or not _valid_attempt(data):
         return False
+    if kind == "LaunchPolicy":
+        return (row["source"] in (SOURCE, AGY) and len(row["inputs"]) == 1
+                and row["key"] == f'{data["attempt"]}/policy'
+                and data.get("sandbox") in _SANDBOXES and data.get("requested") in (*_SANDBOXES, "auto")
+                and data.get("approval") in _APPROVALS and type(data.get("journalGranted")) is bool
+                and type(data.get("journalRequested")) is bool
+                and (not data["journalGranted"] or (data["journalRequested"] and data["sandbox"] == "workspace-write")))
     if kind == "TurnObservationInterrupted":
         return (row["source"] in (SOURCE, AGY) and len(row["inputs"]) == 1
                 and data.get("reason") == "unconfirmed-identity"
@@ -366,7 +411,7 @@ def turns(rows, *, on_gap=None):
             continue
         if (source not in CLIENTS or kind not in (
                 "ContextSelected", "ContextSupplied", "ThreadBound", "ToolStarted", "ToolFinished",
-                "LaunchFailed", "ClientAttempt", "TurnObservationInterrupted")):
+                "LaunchFailed", "ClientAttempt", "TurnObservationInterrupted", "LaunchPolicy")):
             continue
         if not _readable(row):
             gap(row)
@@ -386,6 +431,13 @@ def turns(rows, *, on_gap=None):
         if not report or report.get("client") != CLIENTS[source] or report.get("attempt") != attempt:
             continue
         parent = row["inputs"][0]
+        if kind == "LaunchPolicy":
+            if parent != report["selection"] or report["supplied"] or report["result"] or "policy" in report:
+                gap(row)
+                continue
+            report["policy"] = dict(event=ident, **{k: data[k] for k in (
+                "requested", "sandbox", "approval", "journalRequested", "journalGranted")})
+            continue
         if kind in ("ContextSupplied", "LaunchFailed"):
             if parent != report["selection"]:
                 continue

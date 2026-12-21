@@ -469,6 +469,25 @@ class ManagedJournal(unittest.TestCase):
                         AGENT_CLIENT_STATE=str(self.base / "client"), AGENT_CLIENT_ITL_JOURNAL_WRITE=self.cli,
                         ITL_EVENT_CLI=self.cli, ITL_EVENT_LEG="leg", ITL_EVENT_INVOCATION="inv", ITL_EVENT_START="pin")
 
+    def test_launch_policy_reports_final_configuration_and_no_arguments(self):
+        from client_events import launch_policy
+        def policy(settings):
+            with mock.patch.dict(os.environ, AGENT_CLIENT_CODEX_SETTINGS=settings):
+                argv = agent_client.codex_argv("fixture", "high", self.root, None, self.root, "auto",
+                                               "private prompt", journal=self.journal)
+            return launch_policy("codex", argv, "auto", True, self.journal)
+        self.assertEqual(policy(""), dict(requested="auto", sandbox="workspace-write", approval="on-request",
+                                          journalRequested=True, journalGranted=True))
+        self.assertFalse(policy("sandbox_workspace_write.writable_roots=[]")["journalGranted"])
+        result = policy('sandbox_mode="danger-full-access"\napproval_policy="never"\nother="private"')
+        self.assertEqual((result["sandbox"], result["approval"], result["journalGranted"]),
+                         ("danger-full-access", "never", False))
+        self.assertEqual(policy('approval_policy="private"')["approval"], "unknown")
+        self.assertNotIn("private", json.dumps(result))
+        agy = ["agy", "-p", "--settings", "--settings", json.dumps(dict(enableTerminalSandbox=True,
+               toolPermission="proceed-in-sandbox", permissions=dict(allow=[f"write_file({self.journal})"])))]
+        self.assertTrue(launch_policy("agy", agy, "workspace-write", True, self.journal)["journalGranted"])
+
     def test_a_pinned_recorder_cannot_grant_a_sibling_or_redirected_directory(self):
         sibling = self.journal.with_name("b" * 64)
         sibling.mkdir(mode=0o700)

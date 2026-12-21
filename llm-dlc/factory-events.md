@@ -373,6 +373,12 @@ The launcher checks the active controller binding and turn selection, matches
 owner-only directories. If validation fails the original permissions remain.
 The launcher strips the opt-in from the client environment.
 
+A managed Codex or agy turn reports `LaunchPolicy` with the requested mode,
+the final sandbox and approval options passed to the CLI, and whether the
+journal exception was requested and included. Unknown settings stay unknown.
+These are launch arguments. Host enforcement requires an independent check.
+The observer drops paths, config values outside the allowlist and prompt text.
+
 This grants directory writes, including edits and deletion. Use independent
 evidence when reconciling a run. Unset the variable after the pilot.
 The storage follow-up is to remove this exception once a recorder outside

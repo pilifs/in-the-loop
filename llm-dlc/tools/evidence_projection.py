@@ -212,7 +212,7 @@ def project(streams, native, on_gap):
                               binding=turn.get("binding"), result=turn.get("result"),
                               interrupted=bool(turn.get("interruption")), tools=len(tools),
                               interruption=turn.get("interruption"), controllerBound=ident in assigned,
-                              controllerEnded=assigned.get(ident),
+                              controllerEnded=assigned.get(ident), policy=turn.get("policy"),
                               toolEvents=[t[k] for t in tools for k in ("start", "finish") if t.get(k)],
                               paired=sum(bool(t.get("start") and t.get("finish")) for t in tools),
                               **{k: turn.get(k) for k in ("client", "session", "promptSha256", "number")}))

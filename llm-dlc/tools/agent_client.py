@@ -1014,14 +1014,18 @@ def observed_launch(env, turn, n, given, sandbox, command):
     # Temporary Java pilot exception. An ordinary recording opts into no extra permissions.
     pin = os.environ.get("AGENT_CLIENT_ITL_JOURNAL_WRITE")
     writable = sandbox == "workspace-write" or (turn.client == "codex" and sandbox == "auto")
+    journal = None
     if pin and writable and leg:
         try:
             if (not os.path.isabs(pin) or pin != env.get("ITL_EVENT_CLI")
                     or not all(env.get(k) for k in ("ITL_EVENT_INPUT", "ITL_EVENT_INVOCATION", "ITL_EVENT_START"))):
                 raise ValueError("unconfirmed event selection")
-            argv = command(_managed_journal(turn.cwd, pin, env))
+            directory = _managed_journal(turn.cwd, pin, env)
+            argv = command(directory)
+            journal = directory
         except (KeyError, OSError, RuntimeError, ValueError, subprocess.SubprocessError):
             print("agent_client.py: ITL journal access unavailable, keeping original sandbox", file=sys.stderr)
+    observe("policy", turn.client, argv, sandbox, bool(pin), journal)
     return argv, observe
 
 

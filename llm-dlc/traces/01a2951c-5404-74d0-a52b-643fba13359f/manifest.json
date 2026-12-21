@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T05:52:05.322Z",
-  "duration_seconds": 34323,
+  "ended": "2026-12-21T05:54:10.689Z",
+  "duration_seconds": 34448,
   "stats": {
     "turns": 38,
-    "api_calls": 1682,
-    "tool_calls": 2809,
-    "tool_errors": 39,
+    "api_calls": 1693,
+    "tool_calls": 2833,
+    "tool_errors": 40,
     "compactions": 5,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 3442055,
-      "output_tokens": 669907,
-      "cache_read_input_tokens": 491889391,
+      "input_tokens": 3456249,
+      "output_tokens": 674300,
+      "cache_read_input_tokens": 493080345,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1395,
-    "Bash": 1284,
+    "exec": 1406,
+    "Bash": 1297,
     "followup_task": 63,
     "send_message": 29,
     "spawn_agent": 17,
@@ -121,24 +121,24 @@
     {
       "index": 5,
       "started": "2026-12-21T05:48:16.935Z",
-      "ended": "2026-12-21T05:52:05.322Z",
+      "ended": "2026-12-21T05:54:10.689Z",
       "turns": 1,
-      "api_calls": 24,
+      "api_calls": 35,
       "usage": {
-        "input_tokens": 90876,
-        "output_tokens": 8330,
-        "cache_read_input_tokens": 1548173,
+        "input_tokens": 105070,
+        "output_tokens": 12723,
+        "cache_read_input_tokens": 2739127,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 100084
+      "peak_context_tokens": 117251
     }
   ],
   "log": {
-    "sha256": "f6fa0e8691f03ea04929fa8d09e3c0b7b6d2b9c293c391c4535b98e72bebdaf7",
-    "bytes": 23302060,
-    "lines": 13187,
+    "sha256": "dd68a6792a4c161bc25bc4975f6c2c82c4b73d13d53d8f38e475ac993d722406",
+    "bytes": 23469111,
+    "lines": 13289,
     "gzip_bytes": null,
-    "cutId": "0c7fc063d4d24d5196ef1a500b056be3388a9bb6b9505dba71fe778ad4cc6f25",
+    "cutId": "febb62e7e0ec55143fe57600f5eb3c3325a9a2dc7f1e4af091767a7f7c0cc7b4",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -639,6 +639,14 @@
       "summary": "Record agy task management without retaining task text",
       "body": "Classify manage_task in the adapter, native hooks, reader tags and Rust stream parser. Use the parser category table when rendering recorded tools so the two views agree.\n\nTwo agy adoption tests and nine focused Python checks passed, including private text exclusion from an offline copy and pairing by step identity.",
       "log_sha256": "f6fa0e8691f03ea04929fa8d09e3c0b7b6d2b9c293c391c4535b98e72bebdaf7"
+    },
+    {
+      "change_id": "ztyyooyurpzzwxxmxzvttyszrumtpqmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report the final managed launch policy and journal exception",
+      "body": "Record only known sandbox and approval modes from the final adapter arguments. Distinguish an opt-in request from a directory actually granted, including overrides. Keep path and prompt data out of the policy.\n\n39 targeted tests passed. An isolated Codex sandbox trial checked the launch event against observed writes for a control, automatic, explicit workspace-write and read-only modes. Sibling writes were denied in all four.",
+      "log_sha256": "dd68a6792a4c161bc25bc4975f6c2c82c4b73d13d53d8f38e475ac993d722406"
     }
   ],
   "logs": {
@@ -1197,6 +1205,15 @@
       "lines": 13187,
       "gzip_bytes": null,
       "cutId": "0c7fc063d4d24d5196ef1a500b056be3388a9bb6b9505dba71fe778ad4cc6f25",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "dd68a6792a4c161bc25bc4975f6c2c82c4b73d13d53d8f38e475ac993d722406": {
+      "url": null,
+      "bytes": 23469111,
+      "lines": 13289,
+      "gzip_bytes": null,
+      "cutId": "febb62e7e0ec55143fe57600f5eb3c3325a9a2dc7f1e4af091767a7f7c0cc7b4",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
