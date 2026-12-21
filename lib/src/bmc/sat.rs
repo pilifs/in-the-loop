@@ -20,16 +20,37 @@
 
 use super::bits::Lit;
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DiagramLimits {
+    pub max_inputs: usize,
+    pub max_nodes: usize,
+    pub max_cache: usize,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct FiniteQueries {
+    pub strategy: &'static str,
+    pub limits: DiagramLimits,
     pub diagrams: u64,
-    pub bitwuzla: u64,
+    pub backing: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bitwuzla: Option<u64>,
+    pub fallback: Option<&'static str>,
+    pub fallback_used: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit_reached: Option<&'static str>,
 }
 
 /// An incremental SAT solver as the engine uses it. Literals are DIMACS numbers: a variable is a positive number,
 /// its negation the negative one, and a variable is made by using it.
 pub trait Sat {
     fn finite_queries(&self) -> Option<FiniteQueries> { None }
+    /// Why the last `solve` call stopped without an answer when the stop is permanent for this solver (for example,
+    /// diagram-only execution reaching an input-bit or node limit without a fallback solver), as distinct from a
+    /// time or conflict budget expiring.
+    fn stop_reason(&self) -> Option<String> { None }
     /// The solver by name and version, as results and transcripts record it: `CaDiCaL 1.9.5 (bundled)`.
     fn signature(&self) -> String;
     /// The solver as a result's evidence records it ([`crate::statement::native_sat`]): its name, version, where it
@@ -130,23 +151,24 @@ pub trait Terms {
     fn word(&mut self, outs: &[Lit], op: WordOp, operands: &[&[Lit]]);
 }
 
-/// The environment variable choosing the solver for checks whose options don't: `cadical` (the default), `bitwuzla`
-/// ([`super::bitwuzla`]), given the engine's clauses, or `bitwuzla-words`, given its terms ([`Terms`]).
-/// `bitwuzla-finite` first solves bounded terms with reduced decision diagrams. Each Bitwuzla mode takes
-/// Bitwuzla's options after a colon if any (`bitwuzla:preprocess=0`). Like the
-/// transcripts' variable, it reaches the checks that the proof drivers, the benchmark or a job run, and the results
-/// name the solver it chose, with those options ([`super::solver_signature`]).
+/// The environment variable choosing the solver for checks whose options don't: `cadical` (the default),
+/// `finite-words` (exact reduced word diagrams without an external solver, stopping unresolved at its configured
+/// limits), `cadical-finite` (the same diagrams, reconstructing the full query into bit-blasted CaDiCaL when a
+/// diagram limit is reached), `bitwuzla` ([`super::bitwuzla`]), given the engine's clauses, `bitwuzla-words`, given
+/// its terms ([`Terms`]), or `bitwuzla-finite` (diagrams backed by Bitwuzla). Diagram strategies take `inputs=N`,
+/// `nodes=M` and `cache=K` after a colon; Bitwuzla strategies take Bitwuzla's options (`bitwuzla:preprocess=0`).
+/// Like the transcripts' variable, it reaches the checks that the proof drivers, the benchmark or a job run, and
+/// the results name the solver it chose, with those options ([`super::solver_signature`]).
 pub const ENV: &str = "JVMCONTRACT_SOLVER";
 
 /// The solvers by the names [`ENV`] and `jvmcontract transcript --solver` take.
-pub const NAMES: &[&str] = &["cadical", "bitwuzla", "bitwuzla-words", "bitwuzla-finite"];
+pub const NAMES: &[&str] = &["cadical", "finite-words", "cadical-finite", "bitwuzla", "bitwuzla-words", "bitwuzla-finite"];
 
 /// What makes a new, empty solver of one kind and configuration.
 pub type Maker = std::sync::Arc<dyn Fn() -> Box<dyn Sat> + Send + Sync>;
 
-/// The maker of the solver `name` names, `cadical`, `bitwuzla`, or `bitwuzla:` and Bitwuzla's options
-/// (`bitwuzla:preprocess=0,rewrite-level=0`), once it is known to work here: Bitwuzla's library must load and take
-/// the options.
+/// The maker of the solver `name` names (`cadical`, `finite-words`, `cadical-finite`, `bitwuzla`, `bitwuzla-words`,
+/// `bitwuzla-finite`, with any colon-separated options), once it is known to work here.
 pub fn named(name: &str) -> Result<Maker, crate::Error> {
     let (base, options) = match name.split_once(':') {
         Some((base, options)) => (base, Some(options)),
@@ -155,17 +177,31 @@ pub fn named(name: &str) -> Result<Maker, crate::Error> {
     match base {
         "cadical" if options.is_none() => Ok(std::sync::Arc::new(cadical)),
         "cadical" => Err(crate::Error::new(format!("{ENV}: the bundled CaDiCaL takes no options here ({name:?})"))),
+        "finite-words" => {
+            let limits = super::finite_words::parse_limits(base, options)?;
+            Ok(std::sync::Arc::new(move || Box::new(super::finite_words::Solver::diagram_only(limits))))
+        }
+        "cadical-finite" => {
+            let limits = super::finite_words::parse_limits(base, options)?;
+            Ok(std::sync::Arc::new(move || Box::new(super::finite_words::Solver::with_cadical(limits))))
+        }
         "bitwuzla" | "bitwuzla-words" | "bitwuzla-finite" => {
             let words = base != "bitwuzla";
             let finite = base == "bitwuzla-finite";
-            let mut settings = super::bitwuzla::settings(options.unwrap_or(""))?;
+            let (limits, rest) = if finite {
+                let (l, r) = super::finite_words::split_limits(base, options)?;
+                (l, r)
+            } else {
+                (super::finite_words::DiagramLimits::default(), options.unwrap_or("").to_string())
+            };
+            let mut settings = super::bitwuzla::settings(&rest)?;
             if base == "bitwuzla-words" && !settings.iter().any(|s| s.name == "preprocess") {
                 settings.extend(super::bitwuzla::settings("preprocess=0")?);
             }
             super::bitwuzla::Bitwuzla::configured(&settings, words)?;
             Ok(std::sync::Arc::new(move || {
                 let solver = super::bitwuzla::boxed_configured(&settings, words);
-                if finite { Box::new(super::finite_words::Solver::new(solver)) } else { solver }
+                if finite { Box::new(super::finite_words::Solver::with_bitwuzla(solver, limits)) } else { solver }
             }))
         }
         _ => Err(crate::Error::new(format!("{ENV}: no solver called {name:?} (the solvers are {})", NAMES.join(", ")))),
@@ -524,7 +560,18 @@ mod tests {
     fn a_solver_is_named_with_its_options() {
         assert!(named("cadical").unwrap()().signature().starts_with("CaDiCaL 1.9.5"));
         assert!(named("cadical:x=1").err().unwrap().0.contains("takes no options"));
-        assert!(named("minisat").err().unwrap().0.contains("the solvers are cadical, bitwuzla"));
+        assert!(named("minisat").err().unwrap().0.contains("the solvers are cadical, finite-words, cadical-finite, bitwuzla"));
+        let mut portable = named("finite-words:inputs=12,nodes=4096,cache=2048").unwrap()();
+        assert!(portable.signature().starts_with("finite-words "), "{}", portable.signature());
+        assert!(portable.signature().contains("inputs<=12, nodes<=4096, cache<=2048"), "{}", portable.signature());
+        assert!(portable.terms().is_some());
+        let mut fallback = named("cadical-finite:inputs=10").unwrap()();
+        assert!(fallback.signature().starts_with("cadical-finite "), "{}", fallback.signature());
+        assert!(fallback.signature().contains("inputs<=10"), "{}", fallback.signature());
+        assert!(fallback.terms().is_some());
+        assert!(named("finite-words:unknown=1").is_err());
+        assert!(named("finite-words:nodes=1").is_err());
+        assert!(named("finite-words:inputs=65").is_err());
         if super::super::bitwuzla::available().is_err() {
             eprintln!("skipped: Bitwuzla isn't installed");
             return;

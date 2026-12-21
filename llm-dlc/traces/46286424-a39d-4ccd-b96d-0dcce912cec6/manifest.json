@@ -12,41 +12,48 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T04:45:50Z",
-  "duration_seconds": 522121,
+  "ended": "2026-12-21T08:34:29Z",
+  "duration_seconds": 535840,
   "stats": {
-    "turns": 6,
-    "api_calls": 771,
-    "tool_calls": 1160,
-    "tool_errors": 35,
-    "compactions": 7,
-    "peak_context_tokens": 512075,
+    "turns": 9,
+    "api_calls": 1001,
+    "tool_calls": 1511,
+    "tool_errors": 62,
+    "compactions": 9,
+    "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 5512319,
-      "output_tokens": 722314,
-      "cache_read_input_tokens": 220094539,
+      "input_tokens": 7388891,
+      "output_tokens": 892799,
+      "cache_read_input_tokens": 284694972,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 560,
-    "Bash": 312,
-    "manage_task": 190,
-    "Edit": 73,
-    "Write": 25
+    "Read": 743,
+    "Bash": 424,
+    "manage_task": 231,
+    "Edit": 85,
+    "Write": 28
   },
   "files_touched": [
     "ARCHITECTURE.md",
+    "examples/schema/result.schema.json",
     "examples/tools/targets/finite_check.py",
     "examples/tools/targets/interval_cover.py",
     "examples/tools/targets/native_selectors.py",
     "examples/tools/targets/runtime_jar.py",
     "examples/tools/targets/test_proof_output.py",
+    "examples/tools/test_build.py",
     "lib/README.md",
     "lib/python/jvmcontract_io.py",
     "lib/python/lean_application.py",
     "lib/python/test_jvmcontract_io.py",
     "lib/src/batch.rs",
+    "lib/src/bmc/bits.rs",
+    "lib/src/bmc/finite_words.rs",
+    "lib/src/bmc/mod.rs",
+    "lib/src/bmc/sat.rs",
+    "lib/src/bmc/transcript.rs",
     "lib/src/jvm_witness.rs",
     "lib/src/main.rs",
     "lib/src/proof_wire.rs",
@@ -66,6 +73,8 @@
     "verification/experiments/boolean-predicates-and-word-lemmas/lucene_word_lemmas_controls.py",
     "verification/experiments/concurrency-transfer-10/14b-schedule-cover-2.manifest.json",
     "verification/experiments/concurrency-transfer-10/turn-14-handoff.md",
+    "verification/experiments/finite-words-and-schedule-checks/measure_310.py",
+    "verification/experiments/finite-words-and-schedule-checks/threeten.manifest.json",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/evidence-notes.md",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/public/adapter/review_idle_place_schedules.py",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/repaired-attempt.json",
@@ -191,24 +200,52 @@
     {
       "index": 7,
       "started": "2026-12-21T04:37:08Z",
-      "ended": "2026-12-21T04:45:50Z",
-      "turns": 1,
-      "api_calls": 29,
+      "ended": "2026-12-21T07:55:45Z",
+      "turns": 4,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 182281,
-        "output_tokens": 32932,
-        "cache_read_input_tokens": 2916761,
+        "input_tokens": 1040101,
+        "output_tokens": 80891,
+        "cache_read_input_tokens": 37920217,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 162800
+      "peak_context_tokens": 512182
+    },
+    {
+      "index": 8,
+      "started": "2026-12-21T07:55:45Z",
+      "ended": "2026-12-21T08:23:47Z",
+      "turns": 0,
+      "api_calls": 86,
+      "usage": {
+        "input_tokens": 782656,
+        "output_tokens": 102533,
+        "cache_read_input_tokens": 24356911,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 508636
+    },
+    {
+      "index": 9,
+      "started": "2026-12-21T08:23:48Z",
+      "ended": "2026-12-21T08:34:29Z",
+      "turns": 0,
+      "api_calls": 43,
+      "usage": {
+        "input_tokens": 236096,
+        "output_tokens": 19993,
+        "cache_read_input_tokens": 5240066,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 211475
     }
   ],
   "log": {
-    "sha256": "892eb209a22edffcabca8a41d3fdc7377b4d2d8444d460bdcc12f8fb4da1a012",
-    "bytes": 10698803,
-    "lines": 2026,
+    "sha256": "3ee0c23f53c625a513df4297ebf17601381fac6d95399e1970adefcfc7f416ec",
+    "bytes": 13808176,
+    "lines": 2625,
     "gzip_bytes": null,
-    "cutId": "51d257a8749e1bb39a6f10e38ff084d512656a3a357a8ac600bcdff8ef107e9d",
+    "cutId": "806b5591ea9e33ddd3daae20311c547f555bf914484ecf67ae3096a5659dd470",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -309,6 +346,14 @@
       "summary": "Bind Lucene calculus evidence to the shared word lemmas",
       "body": "Require the named WireRecords module and match the WordLemmas digest when the recipe or archive declares one. Keep single-module v1 readback working. Exercise the actual v2 plans, compare the exported propositions and control with v1, reject a changed dependency, and run the bridge generator in the existing tool-tier test.\n\nAll 21 project Lean tests and test-cost lint passed. Reopened both staged Lean reviews and checked their original collectors against the prepared revisions. No proof was rerun.",
       "log_sha256": "892eb209a22edffcabca8a41d3fdc7377b4d2d8444d460bdcc12f8fb4da1a012"
+    },
+    {
+      "change_id": "voykqmyprpkkpqxyqpmuotuxktymmulw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add portable finite-word diagram strategies and ThreeTen evaluation driver",
+      "body": "Expose bounded finite-word diagram solving through lib/src/bmc/sat.rs without requiring Bitwuzla:\n- Add finite-words[:inputs=N,nodes=M,cache=K] for diagram-only execution with explicit unresolved NoVerdict refusal on input-bit or node limits.\n- Add cadical-finite[:inputs=N,nodes=M,cache=K] for diagram solving with full query reconstruction (original inputs, Gate and WordOp definitions, permanent assertions, and assumptions) into bit-blasted CaDiCaL clauses under the remaining deadline when a diagram limit is reached.\n- Preserve cadical default and bitwuzla/bitwuzla-words/bitwuzla-finite, extend FiniteQueries metadata and result.schema.json with strategy, limits, query counts, fallback disposition, and distinct proof-cache identities, and keep clause-transcript certification unavailable for term-taking solvers.\n- Add measure_310.py and threeten.manifest.json comparing finite-words, cadical-finite, bitwuzla-finite, and cadical on ThreeTen #90 across all 36,864 ordered JVM oracle pairs, wrong-unit negative control, clock, reversals, same-day fallback, and forced input/node exhaustion.\n\nVerified with cargo test (66 binaries including 15 targeted finite-words/bits/bmc/transcript tests), examples/tools/test_build.py, test_costs.py lint, and test_costs.py run --changed (120 of 121 targets passed; pre-existing main failure in test_loop_inventory.py from 600acb41).",
+      "log_sha256": "3ee0c23f53c625a513df4297ebf17601381fac6d95399e1970adefcfc7f416ec"
     }
   ],
   "logs": {
@@ -417,6 +462,15 @@
       "lines": 2026,
       "gzip_bytes": null,
       "cutId": "51d257a8749e1bb39a6f10e38ff084d512656a3a357a8ac600bcdff8ef107e9d",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "3ee0c23f53c625a513df4297ebf17601381fac6d95399e1970adefcfc7f416ec": {
+      "url": null,
+      "bytes": 13808176,
+      "lines": 2625,
+      "gzip_bytes": null,
+      "cutId": "806b5591ea9e33ddd3daae20311c547f555bf914484ecf67ae3096a5659dd470",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

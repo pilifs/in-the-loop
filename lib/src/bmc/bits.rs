@@ -412,6 +412,8 @@ impl Blaster {
 
     pub(super) fn finite_queries(&self) -> Option<super::sat::FiniteQueries> { self.solver.finite_queries() }
 
+    pub(super) fn stop_reason(&self) -> Option<String> { self.solver.stop_reason() }
+
     /// Defines a gate to a solver that takes terms.
     fn define(&mut self, out: Lit, gate: Gate) {
         self.solver.terms().expect("a solver that takes terms").gate(out, gate);
@@ -450,8 +452,12 @@ impl Blaster {
 
     /// Stops the solver after this many seconds on any one call.
     pub fn set_timeout(&mut self, seconds: f32) {
-        self.limit = Some(seconds);
-        self.solver.set_limit(Some(seconds));
+        self.set_timeout_opt(Some(seconds));
+    }
+
+    pub(super) fn set_timeout_opt(&mut self, seconds: Option<f32>) {
+        self.limit = seconds;
+        self.solver.set_limit(seconds);
     }
 
     /// Stops the solver after this many conflicts on any one call as well, or not by conflicts: `false` when the
@@ -505,7 +511,7 @@ impl Blaster {
         out
     }
 
-    fn clause(&mut self, lits: &[Lit]) {
+    pub(super) fn clause(&mut self, lits: &[Lit]) {
         if self.deferred.is_some() {
             self.needed.extend(lits.iter().map(|l| l.unsigned_abs() as usize));
             let numbered: Vec<Lit> = lits.iter().map(|&l| self.number(l)).collect();
@@ -591,6 +597,7 @@ impl Blaster {
                     let l = &mut self.lazy[i as usize];
                     if !std::mem::replace(&mut l.facts, true) {
                         let (op, a, b, q, r) = (l.op, l.a.clone(), l.b.clone(), l.q.clone(), l.r.clone());
+                        self.needed.extend(a.iter().chain(&b).map(|x| x.unsigned_abs() as usize));
                         match op {
                             Op::DivRem => self.remainder_facts(&a, &b, &q, &r),
                             Op::Mul => self.multiplication_facts(&a, &b, &q),
@@ -1271,6 +1278,92 @@ impl Blaster {
         (0..self.lazy.len()).collect()
     }
 
+    /// Like [`Blaster::wrong_operation`], including SMT-LIB's exact division-by-zero values when reconstructing a
+    /// [`WordOp`] query whose output bits may be observed directly without a preceding zero check.
+    pub(super) fn wrong_word_operation(&self, among: &[usize]) -> Option<usize> {
+        among.iter().copied().find(|&i| {
+            let l = &self.lazy[i];
+            if l.refined {
+                return false;
+            }
+            let width = l.a.len();
+            let mask = if width >= 64 { u64::MAX } else { (1u64 << width) - 1 };
+            let (a, b) = (self.eval(&l.a), self.eval(&l.b));
+            match l.op {
+                Op::Mul => ((word_value(WordOp::Mul, width, &[a, b]) as u64) & mask) != ((self.eval(&l.q) as u64) & mask),
+                Op::DivRem => {
+                    let q = (word_value(WordOp::Div, width, &[a, b]) as u64) & mask;
+                    let r = (word_value(WordOp::Rem, width, &[a, b]) as u64) & mask;
+                    (q, r) != ((self.eval(&l.q) as u64) & mask, (self.eval(&l.r) as u64) & mask)
+                }
+            }
+        })
+    }
+
+    /// Reconstructs one [`WordOp`] term into bit-blasted circuits over an ordinary clause-based [`Blaster`], matching
+    /// [`word_value`] across every width `1..=64` (including unmasked shift distances and division by zero).
+    pub(super) fn word_circuit(&mut self, op: WordOp, operands: &[Bits]) -> Bits {
+        let width = operands.last().expect("word operand").len();
+        match op {
+            WordOp::Add => self.add(&operands[0], &operands[1]),
+            WordOp::Sub => self.sub(&operands[0], &operands[1]),
+            WordOp::Mul => {
+                if width == 32 || width == 64 {
+                    self.mul_lazy(&operands[0], &operands[1])
+                } else {
+                    self.mul(&operands[0], &operands[1])
+                }
+            }
+            WordOp::Div | WordOp::Rem => {
+                if self.constant_value(&operands[1]) == Some(0) {
+                    if op == WordOp::Rem {
+                        operands[0].clone()
+                    } else {
+                        let sa = self.negative(&operands[0]);
+                        let pos = self.constant(1, width);
+                        let neg = self.constant(-1, width);
+                        self.ite_bits(sa, &pos, &neg)
+                    }
+                } else if width == 32 || width == 64 {
+                    let (q, r) = self.sdivrem_lazy(&operands[0], &operands[1]);
+                    if op == WordOp::Div { q } else { r }
+                } else {
+                    let (q, r) = self.sdivrem(&operands[0], &operands[1]);
+                    if op == WordOp::Div { q } else { r }
+                }
+            }
+            WordOp::Shl | WordOp::Shr | WordOp::Ushr => {
+                let (a, b) = (&operands[0], &operands[1]);
+                let left = op == WordOp::Shl;
+                let fill = if op == WordOp::Shr { self.negative(a) } else { FALSE };
+                let mut cur = a.clone();
+                let mut overshift = FALSE;
+                for (s, &bit) in b.iter().enumerate() {
+                    if s < usize::BITS as usize && (1usize << s) < width {
+                        let k = 1usize << s;
+                        let shifted: Bits = if left {
+                            (0..width).map(|i| if i < k { FALSE } else { cur[i - k] }).collect()
+                        } else {
+                            (0..width).map(|i| if i + k < width { cur[i + k] } else { fill }).collect()
+                        };
+                        cur = self.ite_bits(bit, &shifted, &cur);
+                    } else {
+                        overshift = self.or(overshift, bit);
+                    }
+                }
+                let all_fill = vec![fill; width];
+                self.ite_bits(overshift, &all_fill, &cur)
+            }
+            WordOp::And => self.and_bits(&operands[0], &operands[1]),
+            WordOp::Or => self.or_bits(&operands[0], &operands[1]),
+            WordOp::Xor => self.xor_bits(&operands[0], &operands[1]),
+            WordOp::Ite => self.ite_bits(operands[0][0], &operands[1], &operands[2]),
+            WordOp::Ult => vec![self.ult(&operands[0], &operands[1])],
+            WordOp::Slt => vec![self.slt(&operands[0], &operands[1])],
+            WordOp::Eq => vec![self.eq(&operands[0], &operands[1])],
+        }
+    }
+
     /// The first operation left to the solver, among `among`, whose result in the solver's last model is not the
     /// real operation on the operands' values there (a division by zero is never wrong: the JVM throws before
     /// the values matter). `None` when the model is a real one of what depends on those operations alone, as a
@@ -1746,9 +1839,18 @@ mod tests {
     }
 
     #[test]
+    fn word_level_operations_on_cadical_finite_are_the_jvms() {
+        let make = super::super::sat::named("cadical-finite:inputs=4").unwrap();
+        let new = move || Blaster::over(make(), None);
+        assert!(new().takes_terms());
+        int_arithmetic_on(&new);
+        long_arithmetic_on(&new);
+    }
+
+    #[test]
     fn word_level_operations_fold_constants_and_are_built_once() {
-        let Some(new) = over_words() else { return };
-        let mut b = new();
+        let make = super::super::sat::named("cadical-finite:inputs=4").unwrap();
+        let mut b = Blaster::over(make(), None);
         let (x, y) = (b.fresh(32), b.fresh(32));
         let zero = b.constant(0, 32);
         let one = b.constant(1, 32);
