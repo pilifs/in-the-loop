@@ -483,12 +483,16 @@ Account for all five comparisons and all 22 rows. For each, publish the stronges
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| setup | 3 | continuation | established | claude / claude-opus-5-5 (high) | `c415d5a6-2dc` | $9.59 | `cdedb67b28c5` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
-| setup | deferred | new | phase-start | `new` | — |
+| setup | completed | new | phase-start | `c415d5a6-2dc0-420a-ac52-9fcd75fdf5e2` | — |
 | domain | deferred | previous | phase-start | `previous` | — |
 | review | inactive | disabled | admission | `—` | — |
 
@@ -496,18 +500,32 @@ Not yet executed.
 
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
-| 2026-12-15T06:11:36Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Record the previous settings before the reviewed update |
 | 2026-12-15T06:11:36Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.artifacts.enabled, settings.execution.earlySetup, settings.origins.earlySetup | The user enabled early setup for the remaining briefs that support it |
+| 2026-12-15T06:11:36Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Record the previous settings before the reviewed update |
 | 2026-12-15T09:30:14Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.scope.client, settings.origins.client, settings.origins.effort, settings.origins.model, settings.phases.d… | The user moved the remaining Boot U briefs' domain work to Claude Fable 5.2 at xhigh after boot-u01's Codex filter stop (VF-061). |
 | 2026-12-21T13:09:38Z | 3 → 4 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle. |
 | 2026-12-21T23:15:43Z | 4 → 5 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
+| 2026-12-21T23:33:10Z | 5 → 5 | setup-handoff | prep-boot-u16-u20-logging-3ac20591b10b | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u16-u20-logging-setup.md |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-21T23:33:10Z",
+      "causalOrder": [
+        "2026-12-21T23:33:10Z",
+        "setup-ann-074059b73608d5f3"
+      ],
+      "digest": "074059b73608d5f3013a9acd871edf4a98e5fe9f8a5ad634ea849fa0e9ce68e9",
+      "eventId": "setup-ann-074059b73608d5f3",
+      "kind": "setup-annotation",
+      "record": "llm-dlc/loops/boot-u16-u20-logging-setup.md",
+      "setupRun": "prep-boot-u16-u20-logging-3ac20591b10b"
+    }
+  ],
   "appliedEvents": {
     "ev-609960e866d27881": {
       "at": "2026-12-21T13:09:38Z",
@@ -528,27 +546,54 @@ Not yet executed.
     "ev-facb67dfb34ad083": {
       "at": "2026-12-21T23:15:43Z",
       "kind": "settings-change"
+    },
+    "land-bind-26ea5ba2fb4c86": {
+      "at": "2026-12-21T23:33:10Z",
+      "causalOrder": [
+        "2026-12-21T23:33:10Z",
+        "1-land",
+        "26ea5ba2fb4c86"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-run-26ea5ba2fb4c86": {
+      "at": "2026-12-21T23:33:10Z",
+      "causalOrder": [
+        "2026-12-21T23:33:10Z",
+        "1-land",
+        "26ea5ba2fb4c86"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-bind-07a4c3ad48f223": {
+      "at": "2026-12-15T17:30:07Z",
+      "causalOrder": [
+        "2026-12-15T17:30:07Z",
+        "0-launch",
+        "07a4c3ad48f223"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-07a4c3ad48f223": {
+      "at": "2026-12-15T17:30:07Z",
+      "causalOrder": [
+        "2026-12-15T17:30:07Z",
+        "0-launch",
+        "07a4c3ad48f223"
+      ],
+      "kind": "run-recorded"
+    },
+    "setup-ann-074059b73608d5f3": {
+      "at": "2026-12-21T23:33:10Z",
+      "causalOrder": [
+        "2026-12-21T23:33:10Z",
+        "setup-ann-074059b73608d5f3"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-u16-u20-logging",
   "changelog": [
-    {
-      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
-      "affected": [
-        "definition",
-        "body"
-      ],
-      "at": "2026-12-15T06:11:36Z",
-      "changes": [],
-      "eventId": "ev-f9073353ed7549a8",
-      "eventRef": null,
-      "kind": "created",
-      "newDefinitionSha256": "380fea23b22a5fa2956853d7c936812cb7954e2971e801325ca0888528fc9b0c",
-      "newRevision": 1,
-      "priorDefinitionSha256": null,
-      "priorRevision": null,
-      "reason": "Record the previous settings before the reviewed update"
-    },
     {
       "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "affected": [
@@ -582,6 +627,23 @@ Not yet executed.
       "priorDefinitionSha256": "380fea23b22a5fa2956853d7c936812cb7954e2971e801325ca0888528fc9b0c",
       "priorRevision": 1,
       "reason": "The user enabled early setup for the remaining briefs that support it"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "definition",
+        "body"
+      ],
+      "at": "2026-12-15T06:11:36Z",
+      "changes": [],
+      "eventId": "ev-f9073353ed7549a8",
+      "eventRef": null,
+      "kind": "created",
+      "newDefinitionSha256": "380fea23b22a5fa2956853d7c936812cb7954e2971e801325ca0888528fc9b0c",
+      "newRevision": 1,
+      "priorDefinitionSha256": null,
+      "priorRevision": null,
+      "reason": "Record the previous settings before the reviewed update"
     },
     {
       "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
@@ -877,6 +939,26 @@ Not yet executed.
       "priorDefinitionSha256": "3bf8c5351ff51ddfbba810f096fb8bee9aeaf5e04ca538d71921f908386ee689",
       "priorRevision": 4,
       "reason": "Use the current reviewer instructions, which run the indirect tests once before a landing."
+    },
+    {
+      "actor": "prep-boot-u16-u20-logging-3ac20591b10b",
+      "affected": [
+        "annotations.setupRecord"
+      ],
+      "at": "2026-12-21T23:33:10Z",
+      "causalOrder": [
+        "2026-12-21T23:33:10Z",
+        "setup-ann-074059b73608d5f3"
+      ],
+      "changes": [],
+      "eventId": "setup-ann-074059b73608d5f3",
+      "eventRef": "074059b73608d5f3013a9acd871edf4a98e5fe9f8a5ad634ea849fa0e9ce68e9",
+      "kind": "setup-handoff",
+      "newDefinitionSha256": "245d8c3be8e6101870c1e5ec157d848295bfe928b0f9e2e1a0039aa5a3b8ae4b",
+      "newRevision": 5,
+      "priorDefinitionSha256": "245d8c3be8e6101870c1e5ec157d848295bfe928b0f9e2e1a0039aa5a3b8ae4b",
+      "priorRevision": 5,
+      "reason": "Attached setup record annotation from llm-dlc/loops/boot-u16-u20-logging-setup.md"
     }
   ],
   "definitionSha256": "245d8c3be8e6101870c1e5ec157d848295bfe928b0f9e2e1a0039aa5a3b8ae4b",
@@ -893,7 +975,38 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-21T23:33:10Z",
+      "attempt": 3,
+      "attemptKind": "continuation",
+      "baseRevision": "pwlxnttltruookulnmomlzqyktyyllkk",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-21T23:33:10Z",
+        "1-land",
+        "26ea5ba2fb4c86"
+      ],
+      "client": "claude",
+      "definitionSha256": "223341c4a6b1022d9f357bceb6a7d652e1886d46e0f30329ed1376a5ce395358",
+      "effort": "high",
+      "endedAt": "2026-12-21T08:34:46Z",
+      "eventId": "land-run-26ea5ba2fb4c86",
+      "landedRevision": "cdedb67b28c58c5a76ef9770961b142e9a15d5ce",
+      "model": "claude-opus-5-5",
+      "phase": "setup",
+      "runId": "prep-boot-u16-u20-logging-3ac20591b10b",
+      "session": "c415d5a6-2dc0-420a-ac52-9fcd75fdf5e2",
+      "startedAt": "2026-12-15T17:30:07Z",
+      "status": "established",
+      "usage": {
+        "source": "single-prep-boot-u16-u20-logging-3ac20591b10b/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 9.592
+      },
+      "workspace": "early-setup-3ac20591b10b4fd289d956cd3b5baf07"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -902,14 +1015,44 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-21T23:33:10Z",
+      "attempt": 3,
+      "baseRevision": "pwlxnttltruookulnmomlzqyktyyllkk",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-21T23:33:10Z",
+        "1-land",
+        "26ea5ba2fb4c86"
+      ],
       "client": "claude",
+      "definitionSha256": "223341c4a6b1022d9f357bceb6a7d652e1886d46e0f30329ed1376a5ce395358",
       "effort": "high",
+      "eventId": "land-bind-26ea5ba2fb4c86",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
+      "landedRevision": "cdedb67b28c58c5a76ef9770961b142e9a15d5ce",
       "model": "claude-opus-5-5",
       "phase": "setup",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "client": "claude",
+        "session": "c415d5a6-2dc0-420a-ac52-9fcd75fdf5e2"
+      },
+      "revision": 3,
+      "run": "prep-boot-u16-u20-logging-3ac20591b10b",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "completed",
+      "workspace": "early-setup-3ac20591b10b4fd289d956cd3b5baf07"
     },
     {
       "bindingPoint": "phase-start",
