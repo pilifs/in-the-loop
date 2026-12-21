@@ -30,6 +30,9 @@ import run_common
 
 
 QUEUE_LOOK = 30  # seconds between two looks of `wait` at the verification queue
+# The batch owns its settling window; observers that schedule its deadline
+# (writer_maintenance, upcoming_work) read it here, beside batch_settling.
+COLLECTION_WINDOW = job_batch.COLLECTION_WINDOW
 WATCH_RUNNER_STATE = "verification/.state/watch-runner.json"
 WATCH_RUNNER_LOG = "verification/.state/runner.log"
 
