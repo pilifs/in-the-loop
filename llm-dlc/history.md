@@ -21,6 +21,27 @@ Use a full clone for origin lookup. A shallow boundary could make a later commit
 
 The first command follows the exact path and bytes through all parents. It prints all origins and returns nonzero if the same file was introduced independently. The last two commands work in a plain Git clone. Follow evidence links at the introducing commit. A review path on the latest branch may have newer contents. The change records the original SHA-256.
 
+## Recover the cited report
+
+A change note can link to a results page that has since changed. When the note names a product
+brief and cites its report, pass the note’s repository-relative path directly to the section reader.
+
+```sh
+NOTE=itl/changes/2026/12/events-linked-source-edition-78960d79d66e38c8.md
+python3 llm-dlc/tools/doc_links.py --result "$NOTE"
+python3 llm-dlc/tools/doc_links.py --result "$NOTE#where-the-work-stands"
+python3 llm-dlc/tools/doc_links.py --read "$NOTE"
+```
+
+The first two commands open the cited report at the note’s unique introduction. The third opens
+the brief accepted in that same commit. Both routes check the note and the report’s SHA-256.
+A missing local note can be read from committed history. A conflicting copy, ambiguous origin,
+shallow history or missing pin stops this lookup. For other evidence use
+[the general history procedure](#reading-the-projects-history).
+
+A report can cover several attempts. To check the request,
+[compare the retained input](../briefs/README.md#recover-an-earlier-edition) with the accepted definition at the handoff commit.
+
 ## Record an outcome
 
 Write one note for a significant capability, finding, decision, correction, regression or bespoke assessment. Keep routine operations, receipt bookkeeping and unchanged outcomes in All activity. A later editorial story can cite several outcomes and original commits. The directory `itl/highlights/` is reserved for those stories.

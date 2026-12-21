@@ -157,7 +157,7 @@ def example_section(lines: list[str], start: int) -> list[str]:
     return output
 
 
-def read_guide(root: Path, target: str) -> str:
+def read_guide(root: Path, target: str, *, at: str | None = None) -> str:
     """Open one heading's own text, showing where to continue into child sections."""
     path, _, fragment = target.partition("#")
     path, fragment = unquote(path), unquote(fragment)
@@ -166,15 +166,20 @@ def read_guide(root: Path, target: str) -> str:
     # stay out of guide maintenance. Never expose a brief's delivery ledger.
     report = page.parent == root / "llm-dlc/loops" and page.name.endswith("-results.md")
     example = re.fullmatch(r"examples/[0-9]{3}-[\w.-]+/README\.md", path)
-    if page.parent == root / "briefs/accepted" or page.parent.name == "run-inputs":
-        _, text = verified_brief(root, path)
-    else:
-        if (Path(path).is_absolute() or not page.is_file() or page.resolve() != page
-                or not (example or report or page in guides(root))):
-            raise ValueError(f"{path}: expected a guide, numbered example or run report relative to the repository root")
-        text = retired.text_of(page, root)
-        if text is None:
-            raise ValueError(f"{path}: cannot read guide")
+    if (at is not None or page.parent == root / "briefs/accepted" or page.parent.name == "run-inputs"
+            or path.startswith("itl/changes/")):
+        return read_brief(root, target, result=False, at=at)
+    if (Path(path).is_absolute() or not page.is_file() or page.resolve() != page
+            or not (example or report or page in guides(root))):
+        raise ValueError(f"{path}: expected a guide, numbered example or run report relative to the repository root")
+    text = retired.text_of(page, root)
+    if text is None:
+        raise ValueError(f"{path}: cannot read guide")
+    return format_section(root, path, fragment, text)
+
+
+def format_section(root: Path, path: str, fragment: str, text: str) -> str:
+    page = root / path
     # retired.text_of preserves line positions. On damaged markers its scanner
     # deliberately sees everything. A section reader must never dump the index.
     sessions = page == root / "llm-dlc/README.md"
@@ -208,72 +213,31 @@ def read_guide(root: Path, target: str) -> str:
     if page == root / "examples/README.md":
         rows = [(n, line) for n, line in prose(text) if fragment in ANCHOR.findall(CODE.sub("", line))]
         if len(rows) > 1:
-            raise ValueError(f"{target}: ambiguous example anchor")
+            raise ValueError(f"{path}#{fragment}: ambiguous example anchor")
         if rows:
             number, row = rows[0]
             # Keep every member ID in the order displayed, including runs without a page.
             summary = re.sub(r"\[([0-9]{3})\]\(\1-[\w.-]+/(?:README\.md|example\.json)\)", r"\1", row)
             return (f"{path}:{number}\n{summary}\n"
                     "Open one with python3 examples/tools/find.py --id NNN")
-    raise ValueError(f"{target}: no such Markdown heading. List headings with --read {path}")
+    raise ValueError(f"{path}#{fragment}: no such Markdown heading. Omit the fragment to list headings.")
 
 
-def verified_brief(root: Path, source: str) -> tuple[dict, str]:
-    """Check both custody and definition before routing by briefId."""
+def read_brief(root: Path, target: str, *, result: bool, at: str | None) -> str:
+    # A partial checkout still supports ordinary guide and report reading.
     try:
-        import durable_brief
-        import queue_settings
-        import run_record
+        import brief_read
     except ImportError as exc:
         raise ValueError("brief tools unavailable. Use --read llm-dlc/loops/NAME-results.md for a known report.") from exc
-
-    path = root / source
-    accepted = root / "briefs/accepted"
-    retained = path.parent.name == "run-inputs" and durable_brief.HEX64.fullmatch(path.name)
-    if not retained and not (path.parent == accepted and path.suffix == ".md"):
-        raise ValueError("expected briefs/accepted/NAME.md or a retained run-inputs/DIGEST brief")
-    if not path.is_file() or path.resolve() != path:
-        raise ValueError("expected a regular brief file without symlinks")
-    try:
-        raw = path.read_bytes()
-        if retained and durable_brief.sha256_bytes(raw) != path.name:
-            raise ValueError("retained brief differs from its filename digest")
-        doc = durable_brief.parse(raw.decode("utf-8"))
-        header = doc["header"]
-        name = header.get("briefId", "")
-        if (doc["kind"] != "durable" or header["recordKind"] != "runnable"
-                or not run_record.NAME.fullmatch(name)):
-            raise ValueError("expected a runnable durable brief with an ordinary queue name")
-        named = accepted / f"{name}.md"
-        if not retained and named != path:
-            raise ValueError("accepted filename differs from briefId")
-        if retained:
-            if named.resolve() != named or not named.is_file():
-                raise ValueError(f"no regular accepted copy at briefs/accepted/{name}.md")
-            durable_brief.read_admitted(named, doc["definitionSha256"])
-    except (OSError, UnicodeError, queue_settings.Problem) as exc:
-        # Diagnostics from the record parser can include private settings.
-        raise ValueError("cannot verify the brief against its accepted definition. Check the revision and digest.") from exc
-    # Keep the authored text and source line numbers. The body returned by
-    # the parser is normalized for hashing and can lose leading blank lines.
-    text = doc["raw"]
-    start = durable_brief.FRONTMATTER_RE.match(text).end()
-    body = text[start:text.index(durable_brief.DEF_START, start)]
-    return header, "\n" * text.count("\n", 0, start) + body
-
-
-def read_result(root: Path, target: str) -> str:
-    """Locate an ordinary product report without opening queue state or inferring a verdict."""
     source, _, fragment = target.partition("#")
-    header, _ = verified_brief(root, source)
-    name = header["briefId"]
-    report = f"llm-dlc/loops/{name}-results.md"
-    if not (root / report).is_file():
-        raise ValueError(f"{report}: no report in this checkout. Check the handoff revision.")
-    identity = f"{name} rev {header['revision']} · {header['definitionSha256']}"
-    outline = read_guide(root, report + "#" + fragment)
-    route = "" if fragment else f"{report} (check the reported revision)\n"
-    return f"{identity}\n{route}{outline}"
+    path, text, identity = brief_read.open_page(root, unquote(source), result=result, at=at)
+    if result and not fragment:
+        identity += path + "\n"
+    return identity + format_section(root, path, unquote(fragment), text)
+
+
+def read_result(root: Path, target: str, *, at: str | None = None) -> str:
+    return read_brief(root, target, result=True, at=at)
 
 
 def prompt_errors(root: Path) -> list[str]:
@@ -358,16 +322,22 @@ def main():
                       help="check changed pages and incoming links, including source line ranges, against each parent of @")
     mode.add_argument("--from", dest="base", metavar="REV", help="include changes since this jj revision")
     mode.add_argument("--read", metavar="PAGE[#HEADING]",
-                      help="list headings or open a guide section, example tag, approach, numbered page, run report or authored brief section")
-    mode.add_argument("--result", metavar="BRIEF[#HEADING]",
-                      help="verify a durable brief and open its named report offline. The heading belongs to the report")
+                      help="list headings or open a guide section, example tag, approach, numbered page, run report or authored brief section. "
+                           "A change note opens the brief accepted at its introduction")
+    mode.add_argument("--result", metavar="BRIEF_OR_NOTE[#HEADING]",
+                      help="open the named report for a durable brief or the pinned edition cited in a change note")
+    parser.add_argument("--at", metavar="COMMIT",
+                        help="select the accepted brief and report at a full Git commit ID. Retained inputs are read locally")
     args = parser.parse_args()
     if args.read is not None or args.result is not None:
         try:
-            print(read_guide(ROOT, args.read) if args.read is not None else read_result(ROOT, args.result))
+            print(read_guide(ROOT, args.read, at=args.at) if args.read is not None
+                  else read_result(ROOT, args.result, at=args.at))
         except ValueError as exc:
             parser.error(str(exc))
         return 0
+    if args.at is not None:
+        parser.error("--at requires --read or --result with a brief")
     changed = changed_paths(ROOT, args.base) if args.changed or args.base else None
     cache = {}
     pages = guides(ROOT)

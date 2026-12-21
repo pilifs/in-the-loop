@@ -118,8 +118,8 @@ This reads the authored Markdown without printing settings or delivery history. 
 
 The reader verifies the definition against the accepted copy. A retained file also has to match
 its digest filename. The [writer](../llm-dlc/tools/writer_runs.py) omits changing delivery history
-from the retained bytes. Leave them untouched. For a mismatch, recover the exact revision
-from the handoff before relying on a similarly named report.
+from the retained bytes. Leave them untouched. If the brief or report changed,
+[recover the earlier edition](#recover-an-earlier-edition).
 
 If you already have the path, `python3 llm-dlc/tools/doc_links.py --read llm-dlc/loops/NAME-results.md`
 also works for older reports. Check the reported revision against the handoff. A report name can span
@@ -130,3 +130,20 @@ For an open direction use the admitted brief to identify the goal and the report
 The report cannot change the assignment. The watcher decides whether to continue.
 
 Use the viewer's `/briefs`, `/briefs/NAME` and `/throughput` pages or `intake show NAME`. The run history distinguishes observed execution from the intervals between legs. Costs come from the run's turn records. Missing historical evidence stays unknown. The older `llm-dlc/traces/loops.json` covers earlier loops and is insufficient for the modern queue. Local queue progress can precede the confirmed public checkpoint.
+
+### Recover an earlier edition
+
+With a [change note that cites the report](../llm-dlc/history.md#recover-the-cited-report),
+use `--result "$NOTE"` directly. For a handoff, set `COMMIT` to its full Git commit ID
+and `BRIEF` to the retained input or `briefs/accepted/NAME.md`.
+
+```sh
+python3 llm-dlc/tools/doc_links.py --read "$BRIEF" --at "$COMMIT"
+python3 llm-dlc/tools/doc_links.py --result "$BRIEF" --at "$COMMIT"
+```
+
+The reader uses local Git objects without switching the checkout. It verifies a retained file
+from disk against its digest and the accepted definition at that commit. With the accepted path
+alone, compare the printed definition digest with the one in the handoff.
+A missing report leaves the request readable. Keep the outcome open until you can match the
+attempt and evidence. A shared name or a page present in the same commit cannot do that.

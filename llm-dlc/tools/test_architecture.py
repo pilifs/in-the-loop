@@ -313,6 +313,80 @@ class TheCheck(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "filename digest"):
             read_result(self.root, str(retained))
 
+    @cost("tool")
+    def test_reopen_a_pinned_report_after_the_brief_is_amended(self):
+        import change_log
+        import durable_brief
+
+        def jj(*args):
+            return subprocess.check_output(["jj", *args], cwd=self.root, text=True, stderr=subprocess.PIPE).strip()
+
+        jj("git", "init", "--colocate")
+        original = durable_brief.build(brief_id="trial", body="## Goal\nInitial criterion.",
+                                       flat_settings={}, origins={}, embed_templates=False)
+        raw = durable_brief.render_definition_only(original)
+        retained = "run-inputs/" + durable_brief.sha256_bytes(raw.encode())
+        self.put(retained, raw)
+        named = "briefs/accepted/trial.md"
+        accepted = self.put(named, durable_brief.render(original))
+        report = "llm-dlc/loops/trial-results.md"
+        page = self.put(report, "# Progress\n## Checks\nOriginal observation.\n## Later\nMore.")
+
+        def note(slug, data):
+            doc = change_log.describe("capability", slug, "Try", "Experiment", {report: data}, brief="trial")
+            path, contents = change_log.render(doc, "2026/12")
+            self.put(path, contents.decode())
+            return path
+
+        good = note("first", page.read_bytes())
+        bad = note("wrong-pin", b"Another report")
+        jj("new")
+        revision = jj("log", "--no-graph", "-r", "@-", "-T", "commit_id")
+        amended = durable_brief.build(brief_id="trial", body="## Goal\nNew criterion.",
+                                      revision=2, predecessor=original["definitionSha256"],
+                                      flat_settings={}, origins={}, embed_templates=False)
+        accepted.write_text(durable_brief.render(amended))
+        page.write_text("## Checks\nNew observation.")
+        jj("new")
+        newer = jj("log", "--no-graph", "-r", "@-", "-T", "commit_id")
+        self.assertIn("New observation", read_result(self.root, named + "#checks"))
+        for source, at in ((good, None), (retained, revision), (named, revision)):
+            with self.subTest(source=source):
+                goal = read_guide(self.root, source + "#goal", at=at)
+                self.assertIn("Initial criterion", goal)
+                self.assertNotIn("durable-brief:", goal)
+                checks = read_result(self.root, source + "#checks", at=at)
+                self.assertIn(revision, checks)
+                self.assertIn(original["definitionSha256"], checks)
+                self.assertIn("Original observation", checks)
+                self.assertNotIn("New observation", checks)
+                self.assertNotIn("More.", checks)
+        with self.assertRaisesRegex(ValueError, "evidence digest"):
+            read_result(self.root, bad)
+        with self.assertRaisesRegex(ValueError, "evidence digest"):
+            read_guide(self.root, bad)
+        with self.assertRaisesRegex(ValueError, "accepted definition"):
+            read_result(self.root, retained, at=newer)
+        for at in ("HEAD", revision[:10], revision + ":README.md"):
+            with self.assertRaisesRegex(ValueError, "full local Git"):
+                read_result(self.root, named, at=at)
+        with self.assertRaises(ValueError):
+            read_guide(self.root, "README.md", at=revision)
+        with self.assertRaises(ValueError):
+            read_result(self.root, good, at=revision)
+        (self.root / good).write_text("# Replacement")
+        with self.assertRaisesRegex(ValueError, "committed copy"):
+            read_result(self.root, good)
+
+        (self.root / good).unlink()
+        self.assertIn("Original observation", read_result(self.root, good + "#checks"))
+        page.unlink()
+        page.symlink_to(accepted)
+        jj("new")
+        link = jj("log", "--no-graph", "-r", "@-", "-T", "commit_id")
+        with self.assertRaisesRegex(ValueError, "regular file"):
+            read_result(self.root, named, at=link)
+
     def test_read_an_example_anchor_and_continue_to_the_numbered_page(self):
         report = "examples/017-trial/README.md"
         path = "examples/README.md"

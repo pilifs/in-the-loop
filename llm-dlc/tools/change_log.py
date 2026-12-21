@@ -291,6 +291,28 @@ def local(root, path):
     return target.read_bytes()
 
 
+def repository(root, selected="HEAD"):
+    """Read committed objects locally, including from a jj workspace with a shared Git store."""
+    def git(*parts):
+        return subprocess.check_output(
+            [*git_objects.git_command(root), "--no-replace-objects", *parts],
+            env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
+        )
+
+    require(not git("rev-parse", "--show-prefix").strip(), "run at the repository root")
+    if selected == "HEAD" and not (root / ".git").exists() and (root / ".jj").is_dir():
+        # The shared Git HEAD can belong to a different workspace.
+        from run_common import Problem, working_parents
+        try:
+            parents = working_parents(root)
+        except Problem as exc:
+            raise ValueError(str(exc)) from exc
+        require(len(parents) == 1, "select one committed parent before preparing notes or use origin --rev")
+        selected = parents[0]
+    rev = git("rev-parse", "--verify", "--end-of-options", selected + "^{commit}").decode().strip()
+    return git, rev
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -312,25 +334,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     root = Path.cwd().resolve()
 
-    def git(*parts):
-        return subprocess.check_output(
-            [*git_objects.git_command(root), "--no-replace-objects", *parts],
-            env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
-        )
-
     try:
-        require(not git("rev-parse", "--show-prefix").strip(), "run at the repository root")
-        selected = getattr(args, "rev", "HEAD")
-        if selected == "HEAD" and not (root / ".git").exists() and (root / ".jj").is_dir():
-            # The shared Git HEAD can belong to a different workspace.
-            from run_common import Problem, working_parents
-            try:
-                parents = working_parents(root)
-            except Problem as exc:
-                raise ValueError(str(exc)) from exc
-            require(len(parents) == 1, "select one committed parent before preparing notes or use origin --rev")
-            selected = parents[0]
-        rev = git("rev-parse", "--verify", "--end-of-options", selected + "^{commit}").decode().strip()
+        git, rev = repository(root, getattr(args, "rev", "HEAD"))
         if args.command == "origin":
             found = list(origins(git, rev, args.note))
             for commit in found:

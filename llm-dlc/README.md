@@ -437,8 +437,10 @@ In [the examples index](../examples/README.md#find-an-example), open a tag or ap
 The reader lists member numbers. Use `python3 examples/tools/find.py --id NNN` for a single result
 and pass the numbered README to `--read` for its sections. Use the original pages for other
 HTML anchors and full tables. You can also open
-[a run report from a brief](../briefs/README.md#explore-the-result) or read a named report
-with `--read llm-dlc/loops/NAME-results.md`. Historical reports stay outside the live guide scan.
+[a run report from a brief](../briefs/README.md#explore-the-result) or
+[the edition a change note cites](history.md#recover-the-cited-report).
+Use `--read llm-dlc/loops/NAME-results.md` for a known report in this checkout.
+Historical reports stay outside the live guide scan.
 
 Use `python3 llm-dlc/tools/doc_links.py --changed` for local links, including callers of moved pages.
 At a merge this compares with each parent. One line can add a link while the other removes its target.
