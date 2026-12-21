@@ -67,6 +67,22 @@ A missing file stays unknown. Only exact receipt bytes and matching work identit
 can yield a verified result. This selection cannot find a call missing from both sources.
 The output contains whole journals, which may include other work. Keep the directory private.
 
+When attempt recording is enabled for a managed worker, a separate private
+activity directory stores one dispatch receipt per client attempt and one
+receipt per plan check with questions or applied revision. The roster retains
+the digest of the prompt, never its text. A repeated check can cite the same
+plan fact. Dispatch receipts carry the selection, invocation and leg IDs so
+a second attempt with the same prompt cannot repair an earlier gap.
+A denied roster write reports a gap and leaves the command running. Missing
+or rejected plan requests without an action remain in the operation counts
+where observed. Neither roster guarantees completeness.
+
+A `commits[].suggestedLink` is an argument list for a person to review in the
+original worktree. It requires a unique submission on a bound, completed turn,
+a full commit on the admitted line and no known assertion history for that
+commit. Check the contributor's actual work before linking. Reporting never
+executes a suggestion or reverses a withdrawal.
+
 For project work add `--java` to the `export --integration` command. The private
 `javaReadback` list gives the review digest, execution and registration pins,
 and the reconstructed judgments by claim and side. The source is one admitted

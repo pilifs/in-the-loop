@@ -192,6 +192,8 @@ def export(root, brief, cli, out, *, integration=False, java=False):
             if roster.exists() and row.get("controller"):
                 # Select independent calls by owner and wall interval. A
                 # missing journal start is exactly what this roster detects.
+                import observation_roster
+                observation_roster.include(native, roster, stream, legs)
                 ranges = [(datetime.fromisoformat(r["utc"]), datetime.fromisoformat(r["throughUTC"]))
                           for r in legs if r["stream"] == stream]
                 for call in attempt_roster.calls(roster, stream):

@@ -87,6 +87,18 @@ class BriefEvidence(unittest.TestCase):
         brief_evidence.assertions(dict(commits=result), [("worker", history, "copy", "head")])
         self.assertEqual(result[0]["assertions"], ["ok"])
         history.contributions.assert_called_once_with("a"*40, offline="copy", at="head")
+        step = "c"*32
+        candidate = dict(result[0], invocation=step, ancestry=dict(included=True))
+        observation = dict(turn, invocation=step, controllerBound=True, supplied="s", binding="b", result={"exit": 0})
+        def suggestions(*candidates):
+            report = dict(commits=[dict(row) for row in candidates], clients=dict(observations=[observation]))
+            brief_evidence.assertions(report, [("worker", history, "copy", "head")])
+            return [r["suggestedLink"] for r in report["commits"] if "suggestedLink" in r]
+        self.assertEqual(suggestions(candidate), [])
+        history.contributions.return_value["assertions"] = []
+        self.assertEqual(suggestions(candidate), [["itl", "link", "--invocation", step, "a"*40]])
+        self.assertEqual(suggestions(candidate, candidate), [])
+        self.assertEqual(suggestions(dict(candidate, ancestry=None)), [])
         receiver.add("writer/repo", "sat", "SubmissionSatisfied",
                      dict(payload=dict(payload, state="satisfied", after="b"*40)), request)
         self.assertEqual(joined()[0]["writer"], "ambiguous")

@@ -30,6 +30,72 @@ class Attempts(unittest.TestCase):
                                     dict(operation="submit", attempt="test", job="count",
                                          requestedSpec="a" * 64), at="now")
 
+    def test_selection_and_repeated_plan_calls_survive_append_failures_and_reused_prompts(self):
+        import client_events as client
+        import observation_roster
+        import project_plan
+        from test_factory_events import History
+        from factory_events import key
+        from contextlib import redirect_stderr
+        from io import StringIO
+
+        history = History(self.work)
+        binding = "b"*32
+        given = dict(client="claude", purpose="cycle", prompt=dict(sha256="a"*64, text="discard"),
+                     model="model", effort="unknown", resumed=None, started=client.now())
+        def environment(step, leg=binding):
+            return dict(ITL_EVENT_ATTEMPT_ROSTER=str(self.folder), ITL_EVENT_INVOCATION=step,
+                        ITL_EVENT_LEG=leg, ITL_EVENT_CLI="/fixture")
+
+        leg = dict(stream=self.stream, utc=client.now(), binding=binding, controller=dict(session="s"))
+        step = "e"*32
+        with (patch.object(client.Events, "launched", return_value=(history, step)),
+              patch.object(client, "active_leg", return_value={"run":"r"})):
+            turn = client.Recording(environment(step), self.work, "s", 1, given)
+        # Identical prompt in the same leg and then an unrelated leg in this worktree.
+        for other, owner in (("f"*32, binding), ("d"*32, "c"*32)):
+            with patch.object(client.Events, "launched", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+                client.Recording(environment(other, owner), self.work, "s", 1, given)
+        case = "verification/projects/org/repo/1/case"
+        pin = "c"*64
+        with (patch.dict(os.environ, ITL_EVENT_INPUT=turn.selection, ITL_EVENT_CLI="/fixture"),
+              patch("claim_events.record", side_effect=TimeoutError), redirect_stderr(StringIO())):
+            for _ in range(2):
+                project_plan.observe_plan(self.work, self.work / case, pin, "PlanChecked")
+        leg.update(throughUTC=client.now())
+        native = {}
+        observation_roster.include(native, self.folder, self.stream, [leg])
+        self.assertEqual((len(native["turns"]), len(native["plans"])), (2, 2))
+        self.assertEqual(list(attempt_roster.calls(self.folder, self.stream)), [])
+        self.assertEqual(len({p["ref"] for p in native["plans"]}), 2)
+        def project():
+            gaps = []
+            _, projected = evidence_projection.project(
+                {self.stream: list(history.rows.values())}, native, lambda _, row: gaps.append(row["id"]))
+            # This stand-in has no writer chain. Matching a receipt cannot supply it.
+            self.assertEqual(gaps, [turn.selection])
+            self.assertFalse(projected["clients"]["observations"][0]["controllerBound"])
+            return [[r["state"] for r in projected[k]["comparisons"]] for k in ("clients", "plans")]
+        turns, plans = project()
+        self.assertCountEqual(turns, ["matched", "missing"])
+        self.assertEqual(plans, ["missing", "missing"])
+        source = "java/" + case
+        group = Group(history)
+        plan = group.add(source, key("plan", 0, pin), "PlanRecorded", dict(case=case, revision=0, planSha256=pin))
+        group.add(source, key("PlanChecked", step, plan, turn.selection), "PlanChecked",
+                  dict(invocation=step, planSha256=pin), plan, step, turn.selection)
+        group.flush()
+        self.assertEqual(project()[1], ["shared fact", "shared fact"])
+        stale = dict(leg, utc=leg["throughUTC"], throughUTC=client.now())
+        foreign = {}
+        observation_roster.include(foreign, self.folder, self.stream, [stale])
+        self.assertFalse(foreign)
+        files = list((self.folder / "activity").glob("*.json"))
+        self.assertTrue(all(p.stat().st_mode & 0o777 == 0o600 and "discard" not in p.read_text() for p in files))
+        files[0].write_bytes(b"{}")
+        with self.assertRaisesRegex(ValueError, "damaged"):
+            observation_roster.include({}, self.folder, self.stream, [leg])
+
     def test_private_receipt_survives_the_worker_and_rejects_tampering(self):
         row, = self.group.rows
         for _ in range(2):

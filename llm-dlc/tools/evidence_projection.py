@@ -154,8 +154,14 @@ def project(streams, native, on_gap):
     roster = {(r["stream"], "jobs/" + r["route"], r["attempt"]) for r in native.get("calls", [])}
     jobs.update(r["job"] for r in native.get("calls", []) if r.get("job"))
     cases = {(r["case"], r["planSha256"]) for group in ("registrations", "plans")
-             for r in native.get(group, []) if r.get("case") is not None and r.get("planSha256") is not None}
+             for r in native.get(group, []) if not r.get("call") and r.get("case") is not None
+             and r.get("planSha256") is not None}
     turn_keys = "stream session client number promptSha256"
+    # Older independent rosters can name only a prompt. A managed dispatch
+    # has an exact selection and leg, even across identical prompts and cycles.
+    exact = any(r.get("selection") for r in native.get("turns", []))
+    if exact:
+        turn_keys += " selection invocation legBinding"
     candidates = {_key(row, turn_keys) for row in native.get("turns", [])
                   if all(row.get(k) is not None for k in turn_keys.split())}
     scoped = "legs" in native
@@ -229,7 +235,8 @@ def project(streams, native, on_gap):
             if ident in prior:
                 continue
             tools = turn["tools"]
-            turns.append(dict(stream=stream, event=ident, supplied=turn.get("supplied"),
+            turns.append(dict(stream=stream, event=ident, **({"selection": ident} if exact else {}),
+                              supplied=turn.get("supplied"),
                               binding=turn.get("binding"), result=turn.get("result"),
                               interrupted=bool(turn.get("interruption")), tools=len(tools),
                               interruption=turn.get("interruption"), controllerBound=ident in assigned,

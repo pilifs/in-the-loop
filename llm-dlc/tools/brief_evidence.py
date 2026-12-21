@@ -186,6 +186,12 @@ def assertions(report, histories):
     """Only an active invocation assertion can support this particular contribution."""
     copies = {stream: (history, copy, pin) for stream, history, copy, pin in histories}
     cache = {}
+    candidates = defaultdict(list)
+    for row in report["commits"]:
+        candidates[row["candidate"]].append(row)
+    bound = {(t["stream"], t["event"], t.get("invocation"))
+             for t in report.get("clients", {}).get("observations", [])
+             if t.get("controllerBound") and t.get("binding") and t.get("supplied") and t.get("result")}
     for row in report["commits"]:
         key = row["stream"], row["candidate"]
         if row["stream"] not in copies or not row["invocation"]:
@@ -198,6 +204,13 @@ def assertions(report, histories):
             cache[key] = doc["assertions"]
         row["assertions"] = [a["id"] for a in cache[key] if a["scope"] == "invocation"
                              and a["withdrawn_by"] is None and a["invocation"] == row["invocation"]]
+        # Never suggest overriding a withdrawal or a decision in another scope.
+        if (not cache[key] and len(candidates[row["candidate"]]) == 1 and row["writer"] != "ambiguous"
+                and (row["ancestry"] or {}).get("included") is True
+                and (row["stream"], row["selection"], row["invocation"]) in bound
+                and re.fullmatch("[0-9a-f]{32}", row["invocation"])
+                and re.fullmatch("[0-9a-f]{40}", row["candidate"])):
+            row["suggestedLink"] = ["itl", "link", "--invocation", row["invocation"], row["candidate"]]
 
 
 def queue(streams, native, on_gap):

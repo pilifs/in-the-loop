@@ -651,6 +651,11 @@ or resubmission can attach a matched receipt to a client turn. Tags have no role
 Before publication, the [optional attempt observer](jobs/job_attempt_events.py)
 records a validated direct, resubmission or batch attempt outside the publication lock.
 The [private roster](jobs/attempt_roster.py) can preserve a separate per-call receipt.
+For an opted-in managed leg, [activity receipts](llm-dlc/tools/observation_roster.py)
+preserve the exact client selection before the journal observer runs, and each
+eligible plan check or applied revision before its corresponding history write.
+Export filters by worker identity, leg, session and cutoff. Repeated calls can
+share a plan fact. A private receipt alone never proves a successful launch.
 Both stores are optional. A start alone says nothing about publication.
 Confirmed submissions cite their exact start. An uncertain append permits one
 exact readback of the whole group, never a repeat of the side effect.

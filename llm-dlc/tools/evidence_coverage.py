@@ -408,6 +408,8 @@ def summary(report):
         linked = sum(bool(row["assertions"]) for row in commits)
         checked = sum(row["assertions"] is not None for row in commits)
         yield f"{included} confirmed on the admitted line. Active invocation links on {linked} of {checked} checked."
+        if suggestions := sum("suggestedLink" in row for row in commits):
+            yield f"{count(suggestions, 'link suggestion')} for explicit review in the originating worktree."
     if c["unconfirmedSubmissions"]:
         yield f"{count(c['unconfirmedSubmissions'], 'submission attempt')} without a confirmed return."
     if c["missingCalls"]:
@@ -426,6 +428,9 @@ def summary(report):
               if clients["knownCalls"] else "No independent client attempt roster.")
     yield (f"{roster} {count(sum(t['paired'] for t in clients['observations']), 'paired tool call')}. "
            f"{count(report['plans']['facts'], 'plan fact')}.")
+    if report["plans"].get("knownCalls"):
+        yield (f"{count(report['plans']['matchedFacts'], 'matched plan fact')} from "
+               f"{count(report['plans']['knownCalls'], 'independent plan call')}.")
     if operations := report["plans"].get("operations"):
         outcomes = Counter(row["outcome"] for row in operations)
         yield (f"{count(report['plans']['observedCalls'], 'plan operation')} started in scope. "

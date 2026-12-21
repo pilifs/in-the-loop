@@ -114,8 +114,18 @@ class Recording:
     """One physical attempt, even when the launcher or unbound attempt number repeats."""
 
     def __init__(self, env, cwd, session, number, given):
+        client = given.get("client", "codex")
+        self.source = "agent-client/" + client
+        attempt = env.get("ITL_EVENT_INVOCATION") if self.source == CLAUDE else uuid.uuid4().hex
+        if env.get("ITL_EVENT_LEG") and env.get("ITL_EVENT_ATTEMPT_ROSTER"):
+            try:
+                import observation_roster
+                observation_roster.save(cwd, env, client=client, session=session, number=number,
+                    promptSha256=given["prompt"]["sha256"], legBinding=env["ITL_EVENT_LEG"],
+                    invocation=env["ITL_EVENT_INVOCATION"], selection=identity(self.source, attempt + "/selection"))
+            except Exception:
+                print("ITL client attempt roster gap", file=sys.stderr)
         self.history, invocation = Events.launched(cwd, timeout=factory_launch.OBSERVER_TIMEOUT)
-        self.source = "agent-client/" + given.get("client", "codex")
         if self.source not in CLIENTS:
             raise ValueError("unknown client")
         # A step can name the conversation before the first binding.
@@ -126,7 +136,7 @@ class Recording:
         self.thread = None
         # The Claude loop runs exactly one exec per invocation. Its finishing
         # process finds that selection by ID without a second state file.
-        self.attempt = invocation if self.source == CLAUDE else uuid.uuid4().hex
+        self.attempt = invocation if self.source == CLAUDE else attempt
         self.rows = []
         self.pending = {}
         self.index = 0

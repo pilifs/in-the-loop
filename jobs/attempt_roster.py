@@ -55,8 +55,12 @@ def checked(row):
 def record(root, row):
     """Publish once, outside jobs and ITL state. A receipt says nothing about the return."""
     folder = Path(os.environ["ITL_EVENT_ATTEMPT_ROSTER"])
-    private(folder)
     doc = dict(schema="itl-submission-attempt/v1", stream=stream_id(root), utc=row["occurred"], **checked(row))
+    publish(folder, doc)
+
+
+def publish(folder, doc):
+    private(folder)
     raw = immutable.encoded(doc)
     name = folder / (immutable.digest(raw) + ".json")
     if name.is_symlink():
@@ -64,8 +68,8 @@ def record(root, row):
     immutable.publish(name, raw)
 
 
-def calls(folder, stream):
-    """Use a dedicated operator-selected directory. No count inferred from this roster is exhaustive."""
+def documents(folder, stream, schema):
+    """Read only private regular files and check their content addresses before use."""
     folder = Path(folder)
     private(folder)
     entries = sorted(folder.iterdir())
@@ -85,17 +89,23 @@ def calls(folder, stream):
             raw = source.read()
         doc = json.loads(raw)
         if (immutable.digest(raw) != path.stem or not isinstance(doc, dict)
-                or doc.get("schema") != "itl-submission-attempt/v1" or raw != immutable.encoded(doc)
+                or doc.get("schema") != schema or raw != immutable.encoded(doc)
                 or not isinstance(doc.get("stream"), str) or not re.fullmatch("[0-9a-f]{64}", doc["stream"])
                 or "utc" not in doc or (doc["utc"] is not None and
                                          (not isinstance(doc["utc"], str) or not doc["utc"].strip()))):
             raise ValueError("damaged attempt receipt")
         if doc["stream"] == stream:
-            try:
-                route = "job-attempts/" + doc["route"]
-                data = checked(dict(version=1, source=route, kind=ROUTES[route][0], key=doc["attempt"], data=doc))
-            except (KeyError, TypeError) as exc:
-                raise ValueError("damaged attempt receipt") from exc
-            if data["route"] == "batch":
-                data["requestedRows"] = data.pop("rows")
-            yield dict(ref=path.stem, stream=stream, utc=doc["utc"], expectStart=True, **data)
+            yield path.stem, doc
+
+
+def calls(folder, stream):
+    """Use a dedicated operator-selected directory. No count inferred from this roster is exhaustive."""
+    for ref, doc in documents(folder, stream, "itl-submission-attempt/v1"):
+        try:
+            route = "job-attempts/" + doc["route"]
+            data = checked(dict(version=1, source=route, kind=ROUTES[route][0], key=doc["attempt"], data=doc))
+        except (KeyError, TypeError) as exc:
+            raise ValueError("damaged attempt receipt") from exc
+        if data["route"] == "batch":
+            data["requestedRows"] = data.pop("rows")
+        yield dict(ref=ref, stream=stream, utc=doc["utc"], expectStart=True, **data)
