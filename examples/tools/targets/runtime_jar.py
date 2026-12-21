@@ -197,11 +197,6 @@ def this_class(data):
     return _class_name(pool, struct.unpack_from(">H", data, offset + 2)[0])
 
 
-def class_flags(data):
-    _, offset = _pool(data)
-    return struct.unpack_from(">H", data, offset)[0]
-
-
 def is_interface(data):
     return bool(class_flags(data) & 0x0200)
 

@@ -400,6 +400,26 @@ class BatchEnvelopeAndBooleanPredicates(unittest.TestCase):
         _, bad_ver = wire.read_batch(json.dumps(future), 1, expected_count=2)
         self.assertEqual(bad_ver.status, "unsupported-version")
 
+        # An interval from another property must be rejected even if its id and guard match.
+        from targets import interval_cover
+        guard = "code >= 0 && code < 2"
+        cells = [{"lo": 0, "hi": 2}]
+        argv = ["jvmcontract", "prove", "Original#test(int)", "--assert", "result", "--assume", guard, "--timeout", "1"]
+        item = good["items"][0]
+        item["id"] = "0:1"
+        item["outcome"]["assume"] = interval_cover.restricted(guard, cells[0])
+
+        def swapped(command, directory, raw, *args):
+            raw.write_text(json.dumps({**good, "items": [item]}))
+            return "exited", 0, 0.01
+
+        with tempfile.TemporaryDirectory() as temp, mock.patch.object(runtime, "_run_one", swapped):
+            with self.assertRaisesRegex(ValueError, "target"):
+                interval_cover.batch(guard, cells, cells, argv, Path(temp), {})
+            item["outcome"].update(target=argv[2], **{"assert": "true"})
+            with self.assertRaisesRegex(ValueError, "assertion"):
+                interval_cover.batch(guard, cells, cells, argv, Path(temp), {})
+
     def test_replay_reader_rejects_exceptions_stdout_noise_and_mismatched_inputs(self):
         wire = checker_output.wire
         base = {
@@ -479,12 +499,14 @@ class BatchEnvelopeAndBooleanPredicates(unittest.TestCase):
         self.assertEqual(native_selectors.expected_admitted("q == -3 || q == 1 || q == 5", "q", -3, 5), [-3, 1, 5])
         with self.assertRaises(ValueError):
             native_selectors.selector_envelope("q == 1 || q > 0", "q")
+        with self.assertRaisesRegex(ValueError, "leading zero"):
+            native_selectors.selector_envelope("q == 010 || q == 8", "q")
 
         exe = runtime.jvmcontract()
         jdk_home = runtime_jdk.home("21") or runtime_jdk.home("17")
         if not exe or not jdk_home:
             self.skipTest("no built jvmcontract (lib/target/release/jvmcontract) or JDK")
-        jdk = {"home": str(jdk_home), "release": "21"}
+        jdk = runtime_jdk.identity(jdk_home)
         with tempfile.TemporaryDirectory() as scratch:
             work = Path(scratch)
             src_dir = work / "src"
@@ -528,7 +550,7 @@ class BatchEnvelopeAndBooleanPredicates(unittest.TestCase):
                 )
 
             neg_cases = {}
-            neg_admitted, _, _, _ = native_selectors.selector_batch(
+            neg_admitted, gate, calls, _ = native_selectors.selector_batch(
                 str(exe), jdk, [cls_dir], "SparseInterfaceLaw", "holds", "q", "q == -3 || q == 1 || q == 5",
                 -3, 5, {"unwind": 16, "maxArrayLength": 16}, 30, work / "spec2",
                 work / "task2", work / "shared2", neg_cases, 2, descriptor="(I)Z", interface=True,
@@ -537,6 +559,37 @@ class BatchEnvelopeAndBooleanPredicates(unittest.TestCase):
             self.assertEqual(neg_cases[-3]["status"], "established")
             self.assertIn(neg_cases[1]["status"], ("refuted", "needs-jvm-replay"))
             self.assertEqual(neg_cases[5]["status"], "established")
+
+            # Read the signed selector's actual violation back with the JDK identity used by check().
+            replay = native_selectors.direct_boolean_replay(
+                str(exe), jdk, [cls_dir], "SparseInterfaceLaw", "holds", 1, work / "replay"
+            )
+            entry = "SparseInterfaceLaw#holds(I)Z"
+            guard = "q == -3 || q == 1 || q == 5"
+            claim = {"assert": "result", "assume": guard, "bounds": {"unwind": 16, "maxArrayLength": 16}}
+            plan = SimpleNamespace(revisions=["fix"], task="holds", claim=claim)
+            result = work / "tasks/holds/result.json"
+            result.parent.mkdir(parents=True)
+            record = {
+                "identity": {}, "task": "holds", "revision": "fix", "entry": entry, "interface": True,
+                "guard": guard, "parameter": "q", "assertion": "result", "bounds": claim["bounds"],
+                "admitted": neg_admitted, "envelope": [-3, 5], "classpath": [{"path": "classes"}],
+                "JDK": jdk["release"], "emitter": "jvmcontract-batch-result/v1",
+                "entryClassSha256": runtime.sha256(cls_dir / "SparseInterfaceLaw.class"),
+                "callsClass": str(calls.relative_to(work)), "callsSha256": runtime.sha256(calls),
+                "admissionClass": str(gate.relative_to(work)), "admissionSha256": runtime.sha256(gate),
+                "checked": [{**neg_cases[1], "raw": "shared2/cases/p1/native.json"}],
+                "originalJVMReplay": replay, "status": "refuted",
+            }
+            with mock.patch.object(native_selectors.finite_check, "claim_identity", return_value={}), \
+                    mock.patch.object(native_selectors.recipes, "translate", return_value=SimpleNamespace(entry=entry)):
+                result.write_text(json.dumps(record))
+                self.assertEqual(native_selectors.validate_result(work, plan, result)["status"], "refuted")
+                for change in ({"JDK": {"JAVA_VERSION": "stale"}}, {"entryClassSha256": "0" * 64},
+                               {"interface": None}, {"admitted": [-3, True, 5]}):
+                    result.write_text(json.dumps({**record, **change}))
+                    with self.assertRaises(ValueError):
+                        native_selectors.validate_result(work, plan, result)
 
             # 2. Live direct `(I)Z` replay: ignores stale main, rejects stdout noise, and refuses missing member.
             env = runtime._verifier_env(jdk)

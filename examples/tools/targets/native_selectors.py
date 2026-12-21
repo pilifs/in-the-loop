@@ -203,10 +203,9 @@ def _parse_int_guard(guard, parameter):
                     raise ValueError(f"binary int literal out of 32-bit range: {val}")
                 return ("LIT", _to_i32(raw))
             if len(val) > 1 and val.startswith("0"):
-                raw = int(val, 8)
-                if raw > _I32_MASK:
-                    raise ValueError(f"octal int literal out of 32-bit range: {val}")
-                return ("LIT", _to_i32(raw))
+                # Java reads 010 as eight, but the native expression parser reads ten.
+                # Narrowing the interval first could silently omit the second selector.
+                raise ValueError(f"ambiguous leading zero in selector guard: {val}")
             raw = int(val, 10)
             if raw > (1 << 31) - 1:
                 raise ValueError(f"decimal int literal out of 32-bit range: {val}")
@@ -443,6 +442,9 @@ def bytecode_selectors(data, owner, low, high, entry=None, *, interface=None):
             raise ValueError(f"unsupported specialized target descriptor {entry[2]!r}")
         call_desc = _SPECIALIZED[entry[2]][0]
     pool, methods, _ = runtime_jar._declarations(data, with_code=True)
+    if (type(low) is not int or type(high) is not int or not _I32_MIN <= low <= high <= _I32_MAX
+            or len(methods) != high - low + 2):
+        raise ValueError("the selector methods do not cover the signed range")
     expected = {(case_name(n), call_desc) for n in range(low, high + 1)}
     if set(methods) != expected | {("<init>", "()V")}:
         raise ValueError("the selector class has unexpected methods or a static initializer")
@@ -694,6 +696,25 @@ def direct_boolean_replay(exe, jdk, cp, owner, method, selector_value, work):
     }
 
 
+def _check_boolean_replay(replay, entry, selector, record):
+    owner, method, descriptor = entry
+    if descriptor != "(I)Z" or replay.get("schema") != checker_output.wire.PREDICATE_REPLAY_SCHEMA:
+        raise ValueError("the violation lacks a direct boolean replay")
+    decoded, ended = checker_output.wire.read_replay(
+        json.dumps(replay.get("replay")), 0, target=f"{owner}#{method}(int)", expected_inputs=[selector]
+    )
+    if not ended.ok:
+        raise ValueError(ended.reason)
+    doc = decoded.replay
+    jdk = record["JDK"]
+    if (decoded.calls[0]["returned"] is not False or replay.get("returned") is not False
+            or doc["interfaceMethod"] is not record.get("interface")
+            or doc["callerClasses"][runtime_jar.internal(owner) + ".class"] != record.get("entryClassSha256")
+            or doc["jdk"]["release"] != (jdk.get("JAVA_VERSION") if isinstance(jdk, dict) else jdk)
+            or [a["sha256"] for a in doc["orderedArchives"]] != [a["sha256"] for a in record["classpath"][1:]]):
+        raise ValueError("different direct replay binding or input")
+
+
 def selector_batch(exe, jdk, cp, owner, method, parameter, guard, lo, hi, bounds, seconds, root,
                    task_dir, shared_dir, cases, workers, *, descriptor="(I)I", interface=None):
     """Ask the Rust emitter for a complete constant call set. Trust a row only after the
@@ -828,8 +849,8 @@ def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, tas
     cp_info = invocation.classpaths[rev]
     cp = [where / x["path"] for x in cp_info]
     data = runtime.bound_class(where, p, cp_info[0]["path"], owner)
-    if not data or not runtime_jar.method_flags(data, method, desc) & 8:
-        raise ValueError("the selected entry is not the prepared static method")
+    if not data or (runtime_jar.method_flags(data, method, desc) or 0) & 0x0009 != 0x0009:
+        raise ValueError("the selected entry is not the prepared public static method")
     is_iface = runtime_jar.is_interface(data)
     if any(runtime_jar.read_class(j, PACKAGE + "/Calls") is not None for j in cp):
         raise ValueError("the added call-site class would shadow an existing class")
@@ -916,6 +937,8 @@ def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, tas
         "checked": [],
         "status": "open",
     }
+    if desc == "(I)Z":
+        record["entryClassSha256"] = hashlib.sha256(data).hexdigest()
     replay_seconds = 0.0
     for v in order:
         dest = shared_dir / "cases" / case_name(v)
@@ -934,6 +957,8 @@ def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, tas
             replay_seconds = time.monotonic() - replay_start
             record["originalJVMReplay"] = replay
             if replay.get("reproduced"):
+                if desc == "(I)Z":
+                    _check_boolean_replay(replay, (owner, method, desc), v, record)
                 record["status"] = "refuted"
             else:
                 record["firstBlocker"] = (
@@ -1003,7 +1028,7 @@ def validate_result(folder, plan, path):
         raise ValueError("different statement")
     parameter = doc.get("parameter", "code")
     low, high = selector_envelope(doc["guard"], parameter, doc.get("maxCases", finite_check.LIMIT))
-    if doc["envelope"] != [low, high]:
+    if doc["envelope"] != [low, high] or any(type(n) is not int for n in doc["envelope"]):
         raise ValueError("different proved envelope")
     if doc.get("emitter") != "jvmcontract-batch-result/v1":
         source = workflow.inside(out, (path.parent / "Admission.java").relative_to(out))
@@ -1016,7 +1041,7 @@ def validate_result(folder, plan, path):
         if runtime_jar.source_file(gate.read_bytes()) != "guard-" + digest:
             raise ValueError("different selector admission guard")
     recorded_iface = doc.get("interface")
-    if recorded_iface is not None and type(recorded_iface) is not bool:
+    if (parsed_entry[2] == "(I)Z" or recorded_iface is not None) and type(recorded_iface) is not bool:
         raise ValueError("invalid selector interface flag")
     bytecode_selectors(calls.read_bytes(), "Calls", low, high, parsed_entry, interface=recorded_iface)
     admitted = bytecode_selectors(gate.read_bytes(), "Admission", low, high)
@@ -1026,6 +1051,7 @@ def validate_result(folder, plan, path):
     if (
         not admitted
         or admitted != doc["admitted"]
+        or any(type(n) is not int for n in doc["admitted"] + ids)
         or admitted != independent_admitted
         or not set(ids) <= set(admitted)
         or len(set(ids)) != len(ids)
@@ -1036,13 +1062,14 @@ def validate_result(folder, plan, path):
         if hashlib.sha256(raw).hexdigest() != r["rawSha256"]:
             raise ValueError("different raw checker output")
         if r["status"] != "open":
-            decoded = checker_output.wire.decode(raw.decode(errors="replace"), "prove")
+            decoded, completed = checker_output.wire.read(raw.decode(errors="replace"), "prove", r["exit"], rows=1)
             if not decoded.ok or len(decoded.outcomes) != 1:
                 raise ValueError(decoded.reason or "the retained checker record is not one outcome")
             (answer,) = decoded.outcomes
             name = PACKAGE + ".Calls#" + case_name(r["selector"]) + "()"
             if (
-                r["target"] != name
+                not completed.ok
+                or r["target"] != name
                 or disposition(answer, name, doc["bounds"], r["exit"], expected_assert)[0] != r["status"]
                 or r.get("assumptions", []) != (answer.get("stated") or {}).get("assumptions", [])
             ):
@@ -1076,27 +1103,11 @@ def validate_result(folder, plan, path):
         if (
             not checked
             or checked[-1]["status"] not in ("refuted", "needs-jvm-replay")
-            or not replay.get("reproduced")
+            or replay.get("reproduced") is not True
         ):
             raise ValueError("the violation lacks an original JVM replay")
-        if replay.get("schema") == checker_output.wire.PREDICATE_REPLAY_SCHEMA:
-            target_short = f"{parsed_entry[0]}#{parsed_entry[1]}(int)"
-            raw_replay = json.dumps(replay.get("replay"), ensure_ascii=False)
-            rdec, rcomp = checker_output.wire.read_replay(
-                raw_replay, 0, target=target_short, expected_inputs=[checked[-1]["selector"]]
-            )
-            if not rcomp.ok:
-                raise ValueError(rcomp.reason or "invalid direct boolean replay")
-            (rcall,) = rdec.calls
-            expected_archives = [x["sha256"] for x in doc["classpath"][1:]]
-            actual_archives = [a["sha256"] for a in rdec.replay["orderedArchives"]]
-            if (
-                parsed_entry[2] != "(I)Z"
-                or rcall["returned"] is not False
-                or rdec.replay["jdk"].get("release") != doc["JDK"]
-                or actual_archives != expected_archives
-            ):
-                raise ValueError("different direct replay binding or input")
+        if parsed_entry[2] == "(I)Z" or replay.get("schema") == checker_output.wire.PREDICATE_REPLAY_SCHEMA:
+            _check_boolean_replay(replay, parsed_entry, checked[-1]["selector"], doc)
         else:
             if replay.get("entry") != entry:
                 raise ValueError("the violation lacks an original JVM replay")

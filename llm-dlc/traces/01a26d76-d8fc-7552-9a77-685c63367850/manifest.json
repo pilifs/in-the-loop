@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-21T04:59:36.340Z",
-  "duration_seconds": 696341,
+  "ended": "2026-12-21T05:02:44.387Z",
+  "duration_seconds": 696529,
   "stats": {
     "turns": 7,
-    "api_calls": 440,
-    "tool_calls": 820,
-    "tool_errors": 10,
+    "api_calls": 456,
+    "tool_calls": 861,
+    "tool_errors": 11,
     "compactions": 3,
-    "peak_context_tokens": 301370,
+    "peak_context_tokens": 304268,
     "usage": {
-      "input_tokens": 1113320,
-      "output_tokens": 134415,
-      "cache_read_input_tokens": 81267829,
+      "input_tokens": 1130060,
+      "output_tokens": 141491,
+      "cache_read_input_tokens": 85997218,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 425,
-    "Bash": 353,
+    "exec": 440,
+    "Bash": 378,
     "apply_patch": 36,
-    "wait": 6
+    "wait": 7
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -102,24 +102,24 @@
     {
       "index": 3,
       "started": "2026-12-15T06:04:15.198Z",
-      "ended": "2026-12-21T04:59:36.340Z",
+      "ended": "2026-12-21T05:02:44.387Z",
       "turns": 2,
-      "api_calls": 86,
+      "api_calls": 102,
       "usage": {
-        "input_tokens": 323100,
-        "output_tokens": 24624,
-        "cache_read_input_tokens": 17246746,
+        "input_tokens": 339840,
+        "output_tokens": 31700,
+        "cache_read_input_tokens": 21976135,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 287694
+      "peak_context_tokens": 304268
     }
   ],
   "log": {
-    "sha256": "69e488b867dffe91508d546385575f87cc78f7c806e9d1cc40861ebc737640d1",
-    "bytes": 7907399,
-    "lines": 3384,
+    "sha256": "8b7fbe57a55628c71b3460d82a22a665170bcd6a38aac345f5f50fb264a6805f",
+    "bytes": 8113610,
+    "lines": 3525,
     "gzip_bytes": null,
-    "cutId": "8b91cee54aec590bedb03b6f7f73a343828fda81e658d0a482fbcdf7174f4f27",
+    "cutId": "8a4f1fab2a1e3582772af8569a189605e299f4ce0b0ab08e8db739180a9c0ad3",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -260,6 +260,14 @@
       "summary": "Reject substituted providers and incomplete predicate replay records",
       "body": "A manifest could redirect a helper to an unlisted JAR and change the answer while replay still succeeded. Check observed file providers against the checker’s selected classes on JVMs with class-load logging. Bind the predicate to --classes, verify process exit and output, require a JDK identity, and preserve existing call directories. Match the replay target and owner origins in the Python reader.\n\nThe manifest substitution fixture now fails with the offending provider. Passed 12 Rust tests covering witness calls, wire output, paired arrays and the CLI, 36 Python wire and proof-output tests, and cost lint. All six staged reviews still render identically.",
       "log_sha256": "69e488b867dffe91508d546385575f87cc78f7c806e9d1cc40861ebc737640d1"
+    },
+    {
+      "change_id": "msmpyuloknuvuqonumztslnxpqnpywlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check Boolean selector replays and interval claims on readback",
+      "body": "Compare the replay JDK version to JAVA_VERSION in the archived JDK record. Require the correct predicate class digest, interface flag, selector and deployment at both checks. Reject ambiguous leading-zero guard constants, ill-typed selector evidence, unversioned batch items, invalid timings and interval substitutions that preserve the guard but change the target or assertion.\n\nPassed 28 proof-output, JAR and JDK tests with a live Boolean interface refutation, 18 wire tests and cost lint. Validated all 208 historical integer-selector records (13,739 rows) and reopened the six staged project reviews without changing their grades or renderings.",
+      "log_sha256": "8b7fbe57a55628c71b3460d82a22a665170bcd6a38aac345f5f50fb264a6805f"
     }
   ],
   "logs": {
@@ -365,6 +373,15 @@
       "lines": 3384,
       "gzip_bytes": null,
       "cutId": "8b91cee54aec590bedb03b6f7f73a343828fda81e658d0a482fbcdf7174f4f27",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "8b7fbe57a55628c71b3460d82a22a665170bcd6a38aac345f5f50fb264a6805f": {
+      "url": null,
+      "bytes": 8113610,
+      "lines": 3525,
+      "gzip_bytes": null,
+      "cutId": "8a4f1fab2a1e3582772af8569a189605e299f4ce0b0ab08e8db739180a9c0ad3",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }

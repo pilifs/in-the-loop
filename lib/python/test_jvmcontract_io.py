@@ -223,6 +223,16 @@ class BatchAndReplay(unittest.TestCase):
             expected_claims=[{**claims[0], "assume": "c >= 0 && c <= 2"}, claims[1]],
         )
         self.assertEqual(bad_guard.status, "invalid-output")
+        for field, value in (("target", "Other#check(int)"), ("assert", "true")):
+            replaced = json.loads(json.dumps(payload))
+            replaced["items"][0]["outcome"][field] = value
+            self.assertFalse(wire.read_batch(json.dumps(replaced), 1, expected_claims=claims)[1].ok)
+        for value in (float("nan"), float("inf"), 10**400):
+            altered = json.loads(json.dumps(payload))
+            altered["items"][0]["seconds"] = value
+            self.assertFalse(wire.decode_batch(json.dumps(altered)).ok)
+        del payload["items"][0]["outcome"]["wire_version"]
+        self.assertEqual(wire.decode_batch(json.dumps(payload)).status, "unsupported-version")
 
     def test_read_replay_validates_signed_selectors_and_rejects_exceptions_or_wrong_descriptor(self):
         payload = {

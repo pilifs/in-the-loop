@@ -120,8 +120,10 @@ def batch(guard, cells, expected, argv, directory, env, *, workers=1, slice_end=
                                        seconds * len(cells) + 30, env, usage)
     if state != "exited":
         raise ValueError(f"interval batch {state}, exit {rc}")
+    target = command[command.index("prove") + 1]
+    post = command[command.index("--assert") + 1]
     expected_claims = [
-        {"id": f'{c["lo"]}:{c["hi"]-1}', "assume": restricted(guard, c)}
+        {"id": f'{c["lo"]}:{c["hi"]-1}', "assume": restricted(guard, c), "target": target, "assert": post}
         for c in cells
     ]
     decoded, completed = checker_output.wire.read_batch(

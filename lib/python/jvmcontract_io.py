@@ -28,6 +28,7 @@ by path, and so does a consumer that has no examples/ beside it.
 
 import json
 import re
+import sys
 from typing import NamedTuple, Optional
 
 # The versions this reader decodes. Output from before the field was added carries none and counts as 0.
@@ -334,11 +335,11 @@ def decode_batch(stdout):
         item_exit = row.get("exit")
         seconds = row.get("seconds")
         outcome = row.get("outcome")
-        if type(seconds) not in (int, float) or seconds < 0:
+        if type(seconds) not in (int, float) or not 0 <= seconds <= sys.float_info.max:
             return BatchDecoded(NOT_OUTCOME, None, (), f"batch item {ident!r} has invalid elapsed seconds", raw)
         if not isinstance(outcome, dict):
             return BatchDecoded(NOT_OUTCOME, None, (), f"batch item {ident!r} lacks an outcome object", raw)
-        if not supported_version(outcome):
+        if not supported_version(outcome) or version_of(outcome) == 0:
             refused = outcome.get("wire_version")
             return BatchDecoded(UNSUPPORTED_VERSION, None, (), f"unsupported checker wire version {refused!r} in item {ident!r}", raw)
         if not is_outcome(outcome):
