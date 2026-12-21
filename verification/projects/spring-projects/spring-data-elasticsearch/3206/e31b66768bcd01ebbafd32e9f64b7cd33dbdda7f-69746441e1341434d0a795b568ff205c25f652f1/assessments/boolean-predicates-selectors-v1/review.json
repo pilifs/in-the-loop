@@ -251,16 +251,166 @@
         "parent": {
           "claim": "D07.law",
           "side": "parent",
-          "kind": "qualified-formal",
           "receipt": "runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/formal-parent.json",
-          "conclusion": "open"
+          "bytecode": [
+            "9f79c99b76ed4c3df6c7baff8f59b39334e95ef2202fe47ffacde1872272b58e"
+          ],
+          "checkedEntry": "StoredAction#named(int)",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "choice >= 0 && choice <= 2",
+          "assert": "result",
+          "jdk": "21.0.13+9-LTS",
+          "engine": "native",
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "1"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "2"
+              ],
+              "value": false
+            }
+          ],
+          "witnesses": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ]
+          ],
+          "selectorQualification": {
+            "qualifier": "first-attempt-evidence/v1",
+            "batchMode": "selectors",
+            "selectorCount": 3,
+            "census": [
+              {
+                "selector": "0",
+                "property": true
+              },
+              {
+                "selector": "1",
+                "property": false
+              },
+              {
+                "selector": "2",
+                "property": false
+              }
+            ],
+            "falseAt": [
+              1,
+              2
+            ],
+            "nativeGrade": "original JVM refutation",
+            "falseControlWitness": "0",
+            "reportedWitness": "1",
+            "summary": "All 3 registered selector(s) observed on fresh original JVMs; property false at 1, 2.",
+            "independentControl": {
+              "class": "ScriptControl",
+              "source": "controls/ScriptControl.java",
+              "field": "property",
+              "summary": "Nested UpdateQuery.getScriptData().scriptName() and script() check plus id-only rejection on both revisions."
+            },
+            "replayReceipt": "runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/replay-parent.json",
+            "controlReceipt": "runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/control-parent.json",
+            "nativeReceipt": "runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/native-parent.json"
+          },
+          "kind": "qualified counterexample",
+          "conclusion": "refuted",
+          "formalConclusion": "refuted",
+          "witness": [
+            {
+              "input": "1",
+              "actual": false
+            }
+          ]
         },
         "fix": {
           "claim": "D07.law",
           "side": "fix",
-          "kind": "qualified-formal",
           "receipt": "runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/formal-fix.json",
-          "conclusion": "open"
+          "bytecode": [
+            "bdd499762bd6da365d6d24a981e0c5baaae436a0873a9bd877b4466c31409d75"
+          ],
+          "checkedEntry": "StoredAction#named(int)",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "choice >= 0 && choice <= 2",
+          "assert": "result",
+          "jdk": "21.0.13+9-LTS",
+          "engine": "native",
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "1"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "2"
+              ],
+              "value": true
+            }
+          ],
+          "witnesses": [],
+          "selectorQualification": {
+            "qualifier": "first-attempt-evidence/v1",
+            "batchMode": "selectors",
+            "selectorCount": 3,
+            "census": [
+              {
+                "selector": "0",
+                "property": true
+              },
+              {
+                "selector": "1",
+                "property": true
+              },
+              {
+                "selector": "2",
+                "property": true
+              }
+            ],
+            "falseAt": [],
+            "nativeGrade": "qualified bounded proof",
+            "falseControlWitness": "0",
+            "reportedWitness": null,
+            "summary": "All 3 registered selector(s) observed on fresh original JVMs; property held at each selector.",
+            "independentControl": {
+              "class": "ScriptControl",
+              "source": "controls/ScriptControl.java",
+              "field": "property",
+              "summary": "Nested UpdateQuery.getScriptData().scriptName() and script() check plus id-only rejection on both revisions."
+            },
+            "replayReceipt": "runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/replay-fix.json",
+            "controlReceipt": "runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/control-fix.json",
+            "nativeReceipt": "runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/native-fix.json"
+          },
+          "kind": "formal proof",
+          "conclusion": "established",
+          "formalConclusion": "established"
         }
       }
     }
@@ -333,7 +483,8 @@
   "metrics": {
     "sideConclusions": {
       "finite original JVM": 8,
-      "qualified-formal": 2
+      "qualified counterexample": 1,
+      "formal proof": 1
     },
     "timeToFirstUsefulSeconds": 2871.0,
     "maintainerQuestions": 0,
@@ -618,30 +769,56 @@
       "falsifier": "Any admitted selector returning false refutes the property on that revision.",
       "control": "D07.3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
-      "expectedRelation": "unmeasured",
+      "evidenceClass": "strict bounded bytecode with JVM controls",
+      "expectedRelation": "same property on both revisions",
       "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
-          "outcome": "open",
+          "outcome": "refuted",
           "receipt": "runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/formal-parent.json"
         },
         "fix": {
-          "outcome": "open",
+          "outcome": "established",
           "receipt": "runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/formal-fix.json"
         }
       },
-      "verdict": "open",
+      "verdict": "refuted",
       "pairedReceipt": null,
-      "formal": {},
+      "formal": {
+        "parent": {
+          "status": "refuted",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "choice >= 0 && choice <= 2",
+          "assert": "result",
+          "checkedEntry": "StoredAction#named(int)",
+          "jdk": "21.0.13+9-LTS",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/formal-parent.json"
+        },
+        "fix": {
+          "status": "established",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "choice >= 0 && choice <= 2",
+          "assert": "result",
+          "checkedEntry": "StoredAction#named(int)",
+          "jdk": "21.0.13+9-LTS",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/formal-fix.json"
+        }
+      },
       "pairedFormal": false,
       "firstOperation": null
     }
   ],
   "primaryOutcome": "covered",
   "evidenceClasses": {
-    "finite original JVM": 5
+    "finite original JVM": 4,
+    "strict bounded bytecode with JVM controls": 1
   },
   "pairedProductProofs": 0,
   "environmentAdmission": {
