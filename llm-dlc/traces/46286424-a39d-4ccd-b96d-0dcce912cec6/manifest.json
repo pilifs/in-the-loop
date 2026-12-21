@@ -12,25 +12,25 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T08:34:29Z",
-  "duration_seconds": 535840,
+  "ended": "2026-12-21T08:35:16Z",
+  "duration_seconds": 535887,
   "stats": {
     "turns": 9,
-    "api_calls": 1001,
-    "tool_calls": 1511,
+    "api_calls": 1005,
+    "tool_calls": 1515,
     "tool_errors": 62,
     "compactions": 9,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 7388891,
-      "output_tokens": 892799,
-      "cache_read_input_tokens": 284694972,
+      "input_tokens": 7400075,
+      "output_tokens": 893470,
+      "cache_read_input_tokens": 285541024,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 743,
-    "Bash": 424,
+    "Bash": 428,
     "manage_task": 231,
     "Edit": 85,
     "Write": 28
@@ -228,24 +228,24 @@
     {
       "index": 9,
       "started": "2026-12-21T08:23:48Z",
-      "ended": "2026-12-21T08:34:29Z",
+      "ended": "2026-12-21T08:35:16Z",
       "turns": 0,
-      "api_calls": 43,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 236096,
-        "output_tokens": 19993,
-        "cache_read_input_tokens": 5240066,
+        "input_tokens": 247280,
+        "output_tokens": 20664,
+        "cache_read_input_tokens": 6086118,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 211475
+      "peak_context_tokens": 215738
     }
   ],
   "log": {
-    "sha256": "3ee0c23f53c625a513df4297ebf17601381fac6d95399e1970adefcfc7f416ec",
-    "bytes": 13808176,
-    "lines": 2625,
+    "sha256": "ebceeb015cc77f744c571ef9809ffae98994d666abbd971b526ca9026746872c",
+    "bytes": 13824194,
+    "lines": 2633,
     "gzip_bytes": null,
-    "cutId": "806b5591ea9e33ddd3daae20311c547f555bf914484ecf67ae3096a5659dd470",
+    "cutId": "64cae703aabaf70df106b22670e85f5d9b647ebf0d0c56420926e3ed708bedd0",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -354,6 +354,14 @@
       "summary": "Add portable finite-word diagram strategies and ThreeTen evaluation driver",
       "body": "Expose bounded finite-word diagram solving through lib/src/bmc/sat.rs without requiring Bitwuzla:\n- Add finite-words[:inputs=N,nodes=M,cache=K] for diagram-only execution with explicit unresolved NoVerdict refusal on input-bit or node limits.\n- Add cadical-finite[:inputs=N,nodes=M,cache=K] for diagram solving with full query reconstruction (original inputs, Gate and WordOp definitions, permanent assertions, and assumptions) into bit-blasted CaDiCaL clauses under the remaining deadline when a diagram limit is reached.\n- Preserve cadical default and bitwuzla/bitwuzla-words/bitwuzla-finite, extend FiniteQueries metadata and result.schema.json with strategy, limits, query counts, fallback disposition, and distinct proof-cache identities, and keep clause-transcript certification unavailable for term-taking solvers.\n- Add measure_310.py and threeten.manifest.json comparing finite-words, cadical-finite, bitwuzla-finite, and cadical on ThreeTen #90 across all 36,864 ordered JVM oracle pairs, wrong-unit negative control, clock, reversals, same-day fallback, and forced input/node exhaustion.\n\nVerified with cargo test (66 binaries including 15 targeted finite-words/bits/bmc/transcript tests), examples/tools/test_build.py, test_costs.py lint, and test_costs.py run --changed (120 of 121 targets passed; pre-existing main failure in test_loop_inventory.py from 600acb41).",
       "log_sha256": "3ee0c23f53c625a513df4297ebf17601381fac6d95399e1970adefcfc7f416ec"
+    },
+    {
+      "change_id": "qwkntlwuusouwmsxnvspnmwntxyzvqyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue ThreeTen finite-word strategy comparison batch",
+      "body": "Submit finite-words-310-strategies batch (5 jobs comparing finite-words, cadical-finite, bitwuzla-finite, cadical-clock, and cadical-reversals-sameday on the same checker revision with 36,864-pair JVM oracle and forced limit controls).",
+      "log_sha256": "ebceeb015cc77f744c571ef9809ffae98994d666abbd971b526ca9026746872c"
     }
   ],
   "logs": {
@@ -471,6 +479,15 @@
       "lines": 2625,
       "gzip_bytes": null,
       "cutId": "806b5591ea9e33ddd3daae20311c547f555bf914484ecf67ae3096a5659dd470",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "ebceeb015cc77f744c571ef9809ffae98994d666abbd971b526ca9026746872c": {
+      "url": null,
+      "bytes": 13824194,
+      "lines": 2633,
+      "gzip_bytes": null,
+      "cutId": "64cae703aabaf70df106b22670e85f5d9b647ebf0d0c56420926e3ed708bedd0",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
