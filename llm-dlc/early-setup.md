@@ -181,3 +181,30 @@ the exact upgrade head and no intervening leg. If interrupted, inspect the
 current parent and the recovery receipt before choosing either operation.
 The controller stays stopped. Neither operation clears job failures,
 admits work, issues a permit or starts a client.
+
+## A documented consumer limitation
+
+A setup agent can record that some requested inputs were withheld while
+other cases are usable. The operator or watcher can explicitly accept that
+narrower scope for handoff. Preview the exact job IDs and evidence.
+
+```sh
+python3 llm-dlc/tools/brief_queue.py preparation --acknowledge-withheld NAME --preview
+python3 llm-dlc/tools/brief_queue.py preparation --acknowledge-withheld NAME \
+  --job ID --reason "Explain the missing input and its effect on domain work" --confirm DIGEST
+```
+
+Repeat `--job` for all selected jobs, including in the preview for a subset.
+To remove a decision use `--revoke-withheld NAME --job ID --preview`, then
+repeat with a reason and the new confirmation digest. The command runs no
+setup or proof. Never acknowledge a missing input that the intended work
+requires. Resolve it through normal setup instead.
+
+Only a blocked, never-executed, unsuperseded task with one failed consumer
+readiness dependency qualifies. Its own committed setup record must describe
+the withheld task. The integration line must contain the same operation and
+a failed resolver receipt with an explicit matching withheld verdict. Changes
+to the job, record, receipt or generation invalidate the decision. All other
+holds and outstanding jobs still count. The watcher must continue the worker
+to inspect later results before accepting its setup. The original blocked
+jobs and setup limitations remain visible after handoff.

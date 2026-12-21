@@ -46,7 +46,7 @@ def status(entry):
     p = entry.get("preparation") or {}
     return {k: p[k] for k in ("state", "run", "workspace", "generation", "started", "readyAt", "foregroundAt",
                              "consumedAt", "invalidatedAt", "cancelledAt", "blockedAt", "reason", "jobs",
-                             "draining", "attention", "queueReadRetry", "settings", "attempt") if k in p} or None
+                             "draining", "attention", "queueReadRetry", "settings", "attempt", "withheldDecisions") if k in p} or None
 
 
 def head(data):

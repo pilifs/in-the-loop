@@ -2429,6 +2429,12 @@ private merge from a stopped, clean setup and the canonical writer line.
 A digest binds the preview. The original controller, base, generation and
 job bytes survive. The saved previous head can be restored before new work.
 Neither operation admits the private head.
+The [withheld-case decision](llm-dlc/tools/preparation_withheld.py) binds
+one never-executed consumer to its failed resolver, operation, job, setup
+record and generation. An explicit acknowledgment with a reason removes
+only that blocker from setup handoff. Acceptance and foreground adoption
+recheck the pins. The pipeline still reports a blocked job and the domain
+inherits the setup limitation.
 The watcher accepts a named preparation with `next --finished RUN`. The queue checks it again and the
 [writer](llm-dlc/tools/writer_workspace.py) admits that exact revision only on the brief's foreground turn.
 The [family gate](jobs/family_gate.py) scopes format 9 jobs to a run, family and preparation generation.

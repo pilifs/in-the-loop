@@ -364,6 +364,85 @@ class Advance(unittest.TestCase):
         self.assertNotIn(("land", run), self.actions)
         self.assertTrue(q.read(self.root)["hold"])
 
+    def withheld_fixture(self):
+        from unittest.mock import Mock
+        import family_gate
+        name = self.prepare()
+        self.ended(name)
+        self.poll()
+        record = run_record.Run(self.root, name)
+        p = self.entry("one")["preparation"]
+        key = "d"*64
+        task = dict(id="job", case="U1", needs=[dict(readiness=key)], batch=dict(id="setup", row="one"),
+                    labels=dict(setup=["setup"]))
+        family_gate.attach(task, early_setup.permit(p))
+        path = "verification/jobs/job.json"
+        verdict = dict(stage="consumer", outcome="gradle-build", key=key, level="tests-run")
+        operation = "verification/readiness/" + key + ".json"
+        withheld = dict(**verdict, case="U1", task="tests", job=dict(id="job", state="blocked"), operation=operation)
+        setup = dict(schema="itl-setup-record/v1", batch="setup", folder="verification/setups/setup",
+                     ready=[], withheld=[withheld])
+        result = dict(id="resolve", job=dict(spec=dict(id="resolve", purpose="resolve")), status="failed",
+                      collected=dict(at="now"), conclusion=dict(readiness=[dict(**verdict, verdict="withheld")]))
+        files = {path:task, operation:{}, "verification/setups/setup/setup-record.json":setup,
+                 "verification/results/resolve/result.json":result}
+        for rel, data in files.items():
+            f = record.folder / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(json.dumps(data).encode())
+        host = Mock()
+        host.ref.return_value = "c"*40
+        host.call.side_effect = lambda command, kind, source: json.dumps(files[source.split(":", 1)[1]]).encode()
+        self.enterContext(patch("writer_workspace.configured", return_value=host))
+        self.enterContext(patch.object(early_dispatch, "_unresolved", return_value=False))
+        self.enterContext(patch("run_common.working_parents", return_value=["b"*40]))
+        view = dict(jobs=[dict(task, path=path, state="blocked", needs=[dict(readiness=key, state="failed")]),
+                          dict(id="resolve", state="collected", result=dict(status="failed", path="verification/results/resolve"))],
+                    readiness=[dict(key=key, state="failed", wantedBy=["job"], resolvers=["resolve"])])
+        self.budget.observed_view = lambda: view
+        self.budget.jobs_by_run[name] = dict(stuck=["job (blocked)"], outstanding=[], returnedSince=[])
+        return name, view, result
+
+    def test_only_a_pinned_withheld_consumer_can_be_set_aside_for_handoff(self):
+        name, view, result = self.withheld_fixture()
+        args = ("--acknowledge-withheld", "one", "--job", "job")
+        before = q.read(self.root)
+        preview = self.control(*args, "--preview")
+        self.assertEqual(q.read(self.root), before)
+        with self.assertRaisesRegex(q.Problem, "blocked"):
+            early_dispatch.accept(q, self.root, name)
+        with self.assertRaisesRegex(q.Problem, "preview"):
+            self.control(*args, "--confirm", "wrong", "--reason", "cannot provide this input")
+        self.control(*args, "--confirm", preview["confirm"], "--reason", "consumer requires an unavailable classpath")
+        self.assertEqual(view["jobs"][0]["state"], "blocked")
+        work = self.budget.jobs_by_run[name]
+        work["outstanding"] = ["another"]
+        with self.assertRaisesRegex(q.Problem, "outstanding"):
+            early_dispatch.accept(q, self.root, name)
+        work["outstanding"] = []
+        work["stuck"].append("another (held)")
+        with self.assertRaisesRegex(q.Problem, "another"):
+            early_dispatch.accept(q, self.root, name)
+        work["stuck"].pop()
+        result["collected"]["at"] = "changed"
+        with self.assertRaisesRegex(q.Problem, "changed"):
+            early_dispatch.accept(q, self.root, name)
+        result["collected"]["at"] = "now"
+        self.assertEqual(early_dispatch.accept(q, self.root, name)["prepared"], name)
+        self.assertTrue(self.entry("one")["preparation"]["receipt"]["withheld"])
+        self.assertEqual(work["stuck"], ["job (blocked)"])
+
+    def test_withheld_preview_rejects_a_different_permit_or_a_task_that_ran(self):
+        _, view, result = self.withheld_fixture()
+        row = view["jobs"][0]
+        for patch_ in ({"attempts":[{}]}, {"supersededBy":["later"]}, {"state":"held"},
+                       {"labels":{}}, {"needs":[dict(job="other")]}):
+            with self.subTest(patch_=patch_), patch.dict(row, patch_), self.assertRaises(q.Problem):
+                self.control("--acknowledge-withheld", "one", "--preview")
+        result["conclusion"]["readiness"][0]["verdict"] = "satisfied"
+        with self.assertRaisesRegex(q.Problem, "withholding"):
+            self.control("--acknowledge-withheld", "one", "--preview")
+
     def test_recheck_readiness_receipt_from_private_setup(self):
         root = self.root
         (root / ".jj").mkdir()

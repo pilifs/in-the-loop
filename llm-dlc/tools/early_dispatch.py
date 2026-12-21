@@ -108,6 +108,9 @@ def _receipt(api, root, entry, p, budget):
         raise proof_line.QueueReadError("job observations unavailable")
     if jobs.get("outstanding"):
         raise Problem("setup still has outstanding jobs or unavailable receipts")
+    if p.get("withheldDecisions"):
+        import preparation_withheld
+        jobs = preparation_withheld.current(root, folder, heads[0], p, budget, jobs)
     if jobs.get("stuck"):
         raise Problem(f"resolve the blocked setup jobs first: {jobs['stuck'][:3]}")
     if jobs.get("returnedSince"):
@@ -116,7 +119,8 @@ def _receipt(api, root, entry, p, budget):
     brief_artifacts.check(folder, assets)
     from preparation_upgrade import evidence_base
     ready = _ready_files(folder, evidence_base(root, p, heads[0]), heads[0], budget)
-    return {"bundles": store.digest(ready), "head": heads[0], "legs": end["legs"], "page": hashlib.sha256(raw).hexdigest(),
+    return {**({"withheld": jobs["withheld"]} if jobs.get("withheld") else {}),
+            "bundles": store.digest(ready), "head": heads[0], "legs": end["legs"], "page": hashlib.sha256(raw).hexdigest(),
             "attempts": store.digest(jobs.get("attempts", {})), "session": info["session"]}
 
 
@@ -193,6 +197,11 @@ def _observed(api, root, entry, budget, observations=None, *, data=None):
         early.change(entry, keep, jobs=list(p.get("jobs") or []),
                      attention=f"retrying job queue read: {why}", queueReadRetry=True)
         return
+    if p.get("withheldDecisions"):
+        import preparation_withheld
+        folder = api.single_run.Run(root, run).folder
+        head, = run_common.working_parents(folder)
+        jobs = preparation_withheld.current(root, folder, head, p, budget, jobs)
     if jobs.get("stuck"):
         early.change(entry, "waiting", jobs=jobs.get("outstanding", []),
                      attention=f"inspect held or blocked jobs: {jobs['stuck'][:3]}", queueReadRetry=None)
@@ -459,7 +468,9 @@ def accept(api, root, name):
         _close(fresh, name, budget)
     budget.release(name)
     api.commit(root, [api.LOG], "Accept a private setup handoff", f"The watcher accepted {name} for its brief's ordinary turn.")
-    return {"prepared": name, "next": "the queue will land the setup on its own turn"}
+    limitations = [r["evidence"]["case"] for r in (p.get("withheldDecisions") or {}).values()]
+    return {"prepared": name, "next": "the queue will land the setup on its own turn",
+            **({"withheldCases": limitations} if limitations else {})}
 
 
 def take(api, root, data, e):
@@ -514,6 +525,9 @@ def parser(sub):
     action.add_argument("--allow-held", metavar="NAME",
                         help="allow only this future setup under this hold, including across holdAfter and preparation pause")
     action.add_argument("--revoke-held", action="store_true", help="withdraw the named setup exception")
+    action.add_argument("--acknowledge-withheld", metavar="NAME", help="accept a documented consumer limitation for handoff only")
+    action.add_argument("--revoke-withheld", metavar="NAME", help="remove selected setup dispositions")
+    command.add_argument("--job", action="append", metavar="ID", help="exact withheld consumer job, repeatable")
     action.add_argument("--upgrade", metavar="NAME", help="preview or select a private continuation on the current line")
     action.add_argument("--rollback-upgrade", metavar="NAME", help="restore the exact previous head before new work")
     command.add_argument("--confirm", metavar="DIGEST", help="confirm the precise reviewed operation")
@@ -600,6 +614,17 @@ def configure(api, root, data, args):
 
 
 def cli(api, root, args):
+    if args.acknowledge_withheld or args.revoke_withheld:
+        import preparation_withheld
+        if args.concurrency is not None or args.ahead is not None:
+            raise Problem("select the withheld decision separately from capacity")
+        try:
+            return print(json.dumps(preparation_withheld.command(api, root, args), indent=2))
+        except (run_record.Problem, run_common.Problem, OSError, ValueError, KeyError, TypeError,
+                subprocess.SubprocessError) as exc:
+            raise Problem(f"cannot verify the withheld preparation: {exc}") from exc
+    if args.job:
+        raise Problem("--job requires a withheld disposition")
     if args.upgrade or args.rollback_upgrade:
         import preparation_upgrade
         if args.concurrency is not None or args.ahead is not None or args.reason:
@@ -609,7 +634,7 @@ def cli(api, root, args):
         except (run_record.Problem, run_common.Problem, OSError, ValueError, subprocess.SubprocessError) as exc:
             raise Problem(str(exc)) from exc
     if args.confirm:
-        raise Problem("--confirm requires an upgrade operation")
+        raise Problem("--confirm requires an upgrade or withheld disposition")
     change = any((args.pause, args.resume, args.retry, args.skip, args.allow_held, args.revoke_held)) or args.concurrency is not None or args.ahead is not None
     home = api.watcher_root(root)
     if change and not args.preview:
