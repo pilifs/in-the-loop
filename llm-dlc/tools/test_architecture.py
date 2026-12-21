@@ -11,14 +11,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from doc_links import broken, changed_paths, links, prompt_errors, slug
+from doc_links import broken, changed_paths, guides, links, prompt_errors, read_guide, slug
 import queue_settings
 import run_record
 from session_table import INDEX_BEGIN, INDEX_END
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.append(str(REPO / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -218,6 +216,32 @@ class TheCheck(unittest.TestCase):
         self.put("ARCHITECTURE.md", "# Old guide")
         caller.write_text("[old](../ARCHITECTURE.md)")
         self.assertEqual(len(broken(caller, self.root)), 1)
+
+    def test_guide_discovery_includes_live_callers_but_leaves_records_alone(self):
+        target = self.put("engine/python/support.md", "## Changed\n")
+        callers = ["engine/python/inference.md", ".agents/agents/worker.md", ".itl/examples/clock/README.md",
+                   "loops/worker/runs/README.md", ".claude/skills/worker/SKILL.md"]
+        for path in callers + ["llm-dlc/loops/task-results.md", "briefs/accepted/name.md", "loops/worker/runs/old.md"]:
+            self.put(path, f"[read]({'../' * path.count('/')}engine/python/support.md#original)")
+        errors = [error for p in guides(self.root) for error in broken(p, self.root, {target})]
+        self.assertCountEqual([error.split(':')[0] for error in errors], callers)
+
+    def test_read_one_heading_without_printing_its_children_or_the_session_table(self):
+        page = self.put("llm-dlc/README.md", "# Guide\n## Try\nFirst\n## Try\nUse this.\n~~~md\n## Sample\n~~~\n"
+                        "### Next\nOmitted\n## End\n" + INDEX_BEGIN + "\n## Generated\n" + INDEX_END)
+        outline = read_guide(self.root, "llm-dlc/README.md")
+        self.assertIn("#try-1", outline)
+        self.assertNotIn("#sample", outline)
+        self.assertNotIn("#generated", outline)
+        self.assertEqual(read_guide(self.root, "llm-dlc/README.md#try-1"),
+                         "llm-dlc/README.md:4\n## Try\nUse this.\n~~~md\n## Sample\n~~~\n"
+                         "Subsections (open separately)\n   9  #next")
+        self.assertNotIn("Generated", read_guide(self.root, "llm-dlc/README.md#end"))
+        other = self.put("records/log.md", "# Log")
+        (page.parent / "alias.md").symlink_to(other)
+        for target in ("llm-dlc/README.md#missing", "records/log.md", "llm-dlc/alias.md", str(page)):
+            with self.subTest(target=target), self.assertRaises(ValueError):
+                read_guide(self.root, target)
 
     @cost("tool")
     def test_jj_rename_keeps_the_old_file_and_directory_in_scope(self):

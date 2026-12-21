@@ -21,8 +21,7 @@ The demonstration uses a disposable checkout and a scripted client. Reopen its s
 llm-dlc/
   README.md                         this file: the procedure, and an index of sessions
   specification.md                  the specification: identifiers, invariants, storage, redaction
-  operating-notes.md                rules of practice learned in earlier runs, each with its reason; CLAUDE.md points
-                                    at it, so every agent reads it, whichever client runs it
+  operating-notes.md                rules of practice and recovery by operation, each with its reason
   retired.md                        what the repository no longer has (skills, commands, scripts), what replaced each,
                                     and the commit that still has it; tools/retired.py holds the live files to it
   research-router.md                where an agent looks on the web for outside evidence, by question and by task
@@ -421,10 +420,23 @@ never ended. A finding has both tests: one of the implementation and one of what
 
 During ordinary review, follow the changed route from a fresh start and from a continuation.
 Check whether it still explains the first decision and preserves the authority to act.
+From the repository root, open just the relevant part of a long guide.
+
+```sh
+python3 llm-dlc/tools/doc_links.py --read jobs/README.md
+python3 llm-dlc/tools/doc_links.py --read jobs/README.md#gradle-readiness-with-and-without-a-door
+```
+
+The first command lists Markdown headings with line numbers. The second prints the heading and its
+text up to the next heading, then lists any subsections to open separately. Follow those that apply.
+Use the original page for HTML anchors, full procedures and pages outside the maintained set.
+
 Use `python3 llm-dlc/tools/doc_links.py --changed` for local links, including callers of moved pages.
 Use `--from REV` for a series of commits or omit the options for all maintained guides.
 The check reads inline Markdown links, headings and explicit anchors.
-Every mode also parses both messages of the live templates. If a field is missing or unknown,
+For a move, search the relevant tools and skills for the old path and fragment too. Check the output
+of affected commands such as `--help`. A bare path in a string can still send a reader to the old location.
+Each check also parses both messages of the live templates. If a field is missing or unknown,
 restore the input or output in the named section. A continuation may be the only instruction
 after compaction. Generation uses the [phase outputs](../jobs/assembly_records.py) and the
 [handoff for its role](tools/run_record.py). Keep old handoffs at their admitted paths and

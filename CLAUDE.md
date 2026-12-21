@@ -3,6 +3,8 @@
 Claude Code, Codex and Antigravity share this procedure. Sessions are traced and redacted logs can become public.
 Start with the component you are changing. [Choose the relevant operating note](llm-dlc/operating-notes.md)
 before a fresh workspace, merge, default test run, separate build or external fetch.
+To open one section, run `python3 llm-dlc/tools/doc_links.py --read llm-dlc/operating-notes.md#a-fresh-jj-workspace`.
+Use any maintained guide’s root-relative path. Omit the fragment to list headings.
 Keep `TMPDIR` under `~/.cache/in-the-loop/` outside the checkout. Leave existing files in `/tmp` alone.
 Keep the root free of `AGENTS.md` and `AGENTS.override.md`. Either shadows these instructions in Codex.
 

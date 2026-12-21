@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check local guide links and both messages of each live prompt template offline."""
+"""Open a guide section or check local links and live prompt pairs offline."""
 from __future__ import annotations
 
 import argparse
@@ -15,7 +15,7 @@ import single_run
 
 ROOT = Path(__file__).resolve().parents[2]
 LINK = re.compile(r'(?<!\\)\[[^\]\n]*\]\((?:<([^>]+)>|((?:\\.|[^()\s\\]|\([^()\s]*\))+))(?:\s+"[^"]*")?\)')
-HEADING = re.compile(r"^ {0,3}#{1,6}\s+(.+?)(?:\s+#+)?\s*$")
+HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.+?)(?:\s+#+)?\s*$")
 ANCHOR = re.compile(r"""<a\b[^>]*?\s(?:id|name)\s*=\s*["']([^"']+)["']""", re.I)
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 CODE = re.compile(r"(`+)[^`]*?\1")
@@ -39,18 +39,23 @@ def slug(heading: str) -> str:
     return re.sub(r"[^\w\- ]", "", text).replace(" ", "-")
 
 
-def anchors(text: str) -> set[str]:
-    headings, explicit = set(), set()
-    for _, line in prose(text):
-        explicit.update(ANCHOR.findall(CODE.sub("", line)))
+def headings(text: str):
+    """Give readers and link checks the same line numbers and duplicate suffixes."""
+    seen = set()
+    for number, line in prose(text):
         if match := HEADING.match(line):
-            base = name = slug(match[1])
+            base = name = slug(match[2])
             n = 0
-            while name in headings:
+            while name in seen:
                 n += 1
                 name = f"{base}-{n}"
-            headings.add(name)
-    return headings | explicit
+            seen.add(name)
+            yield number, len(match[1]), name
+
+
+def anchors(text: str) -> set[str]:
+    explicit = {name for _, line in prose(text) for name in ANCHOR.findall(CODE.sub("", line))}
+    return explicit | {name for _, _, name in headings(text)}
 
 
 def links(text: str):
@@ -100,11 +105,44 @@ def guides(root):
     pages = {p for p in retired.live_files(root) if p.suffix == ".md"}
     # These templates resolve relative to their generated destinations in traces/.
     pages -= {root / "llm-dlc/summary-template.md", root / "llm-dlc/traces-readme-template.md"}
-    for glob in ("docs/*.md", "briefs/README.md", ".itl/README.md", "engine/*.md", "engine/*/README.md",
-                 "loops/README.md", "loops/*/*.md", "examples/tools/targets/README.md",
-                 "llm-dlc/tools/loop_review/*.md"):
+    for glob in ("docs/*.md", "briefs/*.md", ".agents/agents/*.md", ".itl/README.md",
+                 ".itl/examples/*/*.md", ".itl/projects/*/*.md", "engine/*.md", "engine/*/*.md",
+                 "loops/README.md", "loops/*/*.md", "loops/*/runs/README.md", "examples/tools/targets/README.md",
+                 "llm-dlc/retired.md", "llm-dlc/tools/loop_review/*.md"):
         pages.update(root.glob(glob))
     return sorted(p for p in pages if p.is_file() and p.resolve().is_relative_to(root))
+
+
+def read_guide(root: Path, target: str) -> str:
+    """Open one heading's own text, showing where to continue into child sections."""
+    path, _, fragment = target.partition("#")
+    path, fragment = unquote(path), unquote(fragment)
+    page = root / path
+    if Path(path).is_absolute() or page not in guides(root) or page.resolve() != page:
+        raise ValueError(f"{path}: expected a maintained guide relative to the repository root")
+    text = retired.text_of(page, root)
+    if text is None:
+        raise ValueError(f"{path}: cannot read guide")
+    outline = list(headings(text))
+    if not fragment:
+        if not outline:
+            raise ValueError(f"{path}: no Markdown headings")
+        return "\n".join(f"{number:4}  #{name}" for number, _, name in outline)
+    for i, (start, level, name) in enumerate(outline):
+        if name != fragment:
+            continue
+        lines = text.splitlines()
+        end = outline[i + 1][0] - 1 if i + 1 < len(outline) else len(lines)
+        output = [f"{path}:{start}", *lines[start - 1:end]]
+        children = []
+        for number, depth, child in outline[i + 1:]:
+            if depth <= level:
+                break
+            children.append(f"{number:4}  #{child}")
+        if children:
+            output.extend(["Subsections (open separately)", *children])
+        return "\n".join(output).rstrip()
+    raise ValueError(f"{target}: no such Markdown heading. List headings with --read {path}")
 
 
 def prompt_errors(root: Path) -> list[str]:
@@ -177,7 +215,15 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--changed", action="store_true", help="check changed pages and links to changed targets")
     mode.add_argument("--from", dest="base", metavar="REV", help="include changes since this jj revision")
+    mode.add_argument("--read", metavar="PAGE[#HEADING]",
+                      help="list headings in a maintained guide or read to the next heading and list subsections")
     args = parser.parse_args()
+    if args.read is not None:
+        try:
+            print(read_guide(ROOT, args.read))
+        except ValueError as exc:
+            parser.error(str(exc))
+        return 0
     changed = changed_paths(ROOT, args.base) if args.changed or args.base else None
     cache = {}
     pages = guides(ROOT)
