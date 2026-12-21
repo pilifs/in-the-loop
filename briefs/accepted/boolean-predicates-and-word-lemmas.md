@@ -363,6 +363,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-20T22:21:13Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Items 1-2 of registered-schedule-checks split into their own shorter brief to run next; domain on agy Carbon high, review on Codex Astra 6.3… |
 | 2026-12-21T05:11:39Z | 1 → 1 | review-notes | boolean-predicates-and-word-lemmas-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boolean-predicates-and-word-lemmas-review |
+| 2026-12-21T05:32:05Z | 1 → 1 | review-notes | boolean-predicates-and-word-lemmas-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boolean-predicates-and-word-lemmas-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -381,6 +382,18 @@ Not yet executed.
       "reviewRun": "boolean-predicates-and-word-lemmas-review",
       "sha256": "69fd9cefe86866779eef9428272dc0fa7a70e73461ff477d97cf52af35fda524",
       "text": "## Review & Fixer Notes\n\nReviewed `d222e8b57aab..fc611b153ae0` against the prepared brief and collector `af9bd105a471`. Both Spring assessments in each mode retain their original verdicts. Murmur retains 17 checked declarations and two qualified Java sides. Lucene retains five checked declarations with Java correspondence open.\n\n### Fixes applied\n\n- `qvktmypvrsok` / `4eeff7a5c6ae` bound the Lucene calculus archive to the named WireRecords module and the shared WordLemmas digest. Covered v1 compatibility, a stale import and both registered v2 recipes. Moved bridge generation into the tool-tier test.\n- `tpxxuwswzzwr` / `6b264c87df36` fixed a reproduced JAR manifest substitution that changed the Boolean answer. Replay now verifies observed file providers, process completion, the caller and JDK identity, and preserves existing per-call directories. The Python reader checks the target and loaded origin.\n- `msmpyuloknuv` / `61517d48e21b` fixed Boolean archive readback against the JDK release record and checked caller digests, interface flags and typed selector rows. Refused ambiguous leading-zero guards, invalid batch timings, unversioned batch items and substituted interval targets or assertions.\n- `uoysmvtkwoxz` / `410cbc28b090` checked registered provider positions, control source isolation, agreement fields and typed native witnesses. Updated the test inventory and project guide.\n- `okyrkplwvnmr` / `2412c433b5d5` corrected the [results](../../llm-dlc/loops/boolean-predicates-and-word-lemmas-results.md), including step versus job durations, classpath counts, the 96 + 96 + 96 + 24 integer cases and the scope of the negative controls.\n\nAll 131 targeted Python tests and 12 Rust tests passed, including the live CLI and archived Boolean refutation. Cost estimate, tag and lint passed. All 192 targets in the earlier changed-test selection passed, but its receipt `009ee066c1e7` was incomplete because I continued editing during execution. The targeted checks ran separately on stable inputs. Verified 208 historical selector records (13,739 rows), 114 collector outputs and 117 relative links. Requalified eight Spring sides, reopened both Lean assessments and matched all six staged Markdown renderings byte for byte.\n\n### Notes / follow-ups\n\n- The original jobs cover the prepared sources named in the results. No new proof jobs ran during review. The first controls job `fe360d52` failed in the harness and the corrected job `6f57b3ab` passed. The measurements precede these review fixes.\n- `lib/src/jvm_witness.rs` checks file-backed class loads on JDK 9 and later. JDK 8 exposes only the owner’s code source on this path. Keep the project workflow on a JVM with class-load logging until dependency origins can be checked there too.\n- `llm-dlc/tools/project_formal_predicate.py` checks the source, upstream method references and observed providers. A reviewer still needs to confirm that the oracle is independent. D01 uses a real map lookup and D07 checks nested script data.\n- `verification/experiments/boolean-predicates-and-word-lemmas/lucene_word_lemmas_controls.py` uses synthetic model records to isolate the stale archive and wrong-algorithm refusals. The successful theorem counts come from the two Lean jobs. The single-record suffix and arbitrary-sequence Java obligations remain open in `lib/python/lean_application.py`.\n- For `llm-dlc/tools/test_project_plan.py`, use the test runner’s isolated environment. Direct runs inherited event settings, and setting `JVMCONTRACT` globally also triggered a subprocess mock in the retained-JAR test. All 31 tests passed in isolation with the live binary scoped to the proof-output suite."
+    },
+    {
+      "at": "2026-12-21T05:32:05Z",
+      "causalOrder": [
+        "2026-12-21T05:32:05Z",
+        "review-notes-boolean-predicates-and-word-lemmas-review-d0f425f4bc1d"
+      ],
+      "eventId": "review-notes-boolean-predicates-and-word-lemmas-review-d0f425f4bc1d",
+      "kind": "review-notes",
+      "reviewRun": "boolean-predicates-and-word-lemmas-review",
+      "sha256": "d0f425f4bc1dae45e4beee01d89a0380b9fddd3b1faa8ad32b3cd8ab5d5c234a",
+      "text": "## Review & Fixer Notes\n\nReviewed `d222e8b57aab..fc611b153ae0` against the prepared definition and collector `af9bd105a471`. This section includes the first pass recorded in `okvxuutxrrts` / `c68b81d2072f` and the final checks.\n\n### Fixes applied\n\n- `qvktmypvrsok` / `4eeff7a5c6ae` bound the Lucene calculus archive to the named WireRecords module and shared WordLemmas digest. Tested both registered v2 recipes, v1 compatibility and a stale import. Moved bridge generation into the tool tier.\n- `tpxxuwswzzwr` / `6b264c87df36` fixed a JAR manifest substitution that changed a Boolean answer. Replay checks file providers, process completion, caller and JDK identity, and preserves pre-existing call directories. The Python reader verifies the target and loaded origin.\n- `msmpyuloknuv` / `61517d48e21b` matched archived JVM evidence to the signed input, entry digest, interface flag, JDK version and dependencies. Rejected ambiguous leading-zero guards, invalid batch timings, unversioned items and substituted interval claims.\n- `uoysmvtkwoxz` / `410cbc28b090` checked provider positions, control source isolation, agreement fields and typed native witnesses. Updated the project guide and test inventory.\n- `okyrkplwvnmr` / `2412c433b5d5` corrected the [results](../../llm-dlc/loops/boolean-predicates-and-word-lemmas-results.md), including step and job durations, classpath counts, the 96 + 96 + 96 + 24 integer cases and the scope of the negative controls.\n- `uxspvsxztnrl` / `fde8fb51725e` fixed selector specialization accepting `(I)I` for a Boolean member. The emitter resolves the int overload once and checks the exact descriptor before writing bytecode. Three Rust batch tests, the cross-language CLI test, 12 emit-only checks and two JVM replays at the signed endpoints passed.\n- `svmtlszzxlxv` / `998ed0df2303` checked live partition types and made both publishers verify each retained batch item's version, target, exit, assumptions and status. An assumed or contracted gap cannot establish strict coverage. Added two unit tests and refreshed the inventory and architecture guide. All 102 targeted Python tests passed. Four unchanged specialized Spring sides qualified and all 32 altered copies were rejected.\n\n### Verification\n\nThe first pass verified 131 targeted Python tests, 12 Rust tests and three durable brief checks. Its broader receipt `009ee066c1e7` was incomplete because edits continued during execution. The stable rerun of `python3 lib/tools/test_costs.py run --changed --from d222e8b57aab --python-jobs 6` produced clean receipt `01e4ded410b14c9691da92985810cff4` on the tree of `998ed0df2303`. All 244 selections passed with 4,790 tests executed, 25 skipped and no retries. The six skipped Python tests passed separately using `lib/target/test-fast/jvmcontract`. The other 19 skips were proof-tier Rust tests. Cost estimate, tag and lint passed.\n\nAll 208 historical integer-selector records (13,739 rows) kept their dispositions. The 312 example 345 summaries matched their guard sets. Verified the digests and sizes of 114 collector outputs and checked 117 relative links. All eight Spring sides matched on requalification and all six staged Markdown reviews matched byte for byte. Reopened the Lean receipts with the same frozen lemmas and trust policy. Murmur retains 17/17 declarations and two qualified Java sides. Lucene retains 5/5 mathematical declarations.\n\n### Notes / follow-ups\n\n- The original jobs and timings cover the prepared sources named in the results. No proof jobs ran during review. The first controls job `fe360d52` failed in the harness and the corrected job `6f57b3ab` passed.\n- `llm-dlc/tools/project_formal_predicate.py` retains each specialized outcome and the generated classes. The stored native command and full envelope in selector mode cover the separate false control. For independent replay of the specialization's aggregate exit and deployment digest, retain its command and envelope in a future job. The live reader checks the aggregate exit today.\n- `lib/src/jvm_witness.rs` checks file-backed class loads on JDK 9 and later. JDK 8 exposes only the owner's code source on this path. Use a JVM with class-load logging for the project route.\n- Review the control source for semantic independence. `llm-dlc/tools/project_formal_predicate.py` checks registration, upstream method references and observed providers. D01 uses a real map lookup and D07 checks nested script data.\n- `verification/experiments/boolean-predicates-and-word-lemmas/lucene_word_lemmas_controls.py` uses synthetic model records for stale-archive and wrong-algorithm refusals. The Lean jobs supply the theorem counts. The single-record suffix and arbitrary-sequence Java correspondence remain open in `lib/python/lean_application.py`.\n- Use the test runner's isolated environment for `llm-dlc/tools/test_project_plan.py`. Inherited event settings and a global `JVMCONTRACT` interfered with direct runs. All 31 tests passed with the live binary scoped to the proof-output suite."
     }
   ],
   "appliedEvents": {
@@ -393,6 +406,14 @@ Not yet executed.
       "causalOrder": [
         "2026-12-21T05:11:39Z",
         "review-notes-boolean-predicates-and-word-lemmas-review-69fd9cefe868"
+      ],
+      "kind": "annotation"
+    },
+    "review-notes-boolean-predicates-and-word-lemmas-review-d0f425f4bc1d": {
+      "at": "2026-12-21T05:32:05Z",
+      "causalOrder": [
+        "2026-12-21T05:32:05Z",
+        "review-notes-boolean-predicates-and-word-lemmas-review-d0f425f4bc1d"
       ],
       "kind": "annotation"
     }
@@ -428,6 +449,26 @@ Not yet executed.
       ],
       "changes": [],
       "eventId": "review-notes-boolean-predicates-and-word-lemmas-review-69fd9cefe868",
+      "eventRef": "boolean-predicates-and-word-lemmas-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
+      "newRevision": 1,
+      "priorDefinitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
+      "priorRevision": 1,
+      "reason": "Recorded pre-landing review & fixer notes from boolean-predicates-and-word-lemmas-review"
+    },
+    {
+      "actor": "boolean-predicates-and-word-lemmas-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-21T05:32:05Z",
+      "causalOrder": [
+        "2026-12-21T05:32:05Z",
+        "review-notes-boolean-predicates-and-word-lemmas-review-d0f425f4bc1d"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boolean-predicates-and-word-lemmas-review-d0f425f4bc1d",
       "eventRef": "boolean-predicates-and-word-lemmas-review",
       "kind": "review-notes",
       "newDefinitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
