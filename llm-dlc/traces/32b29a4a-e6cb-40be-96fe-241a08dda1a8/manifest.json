@@ -12,49 +12,66 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-21T12:22:19.359Z",
-  "duration_seconds": 485937,
+  "ended": "2026-12-21T12:40:41.966Z",
+  "duration_seconds": 487039,
   "stats": {
     "turns": 3,
-    "api_calls": 96,
-    "tool_calls": 102,
+    "api_calls": 155,
+    "tool_calls": 161,
     "tool_errors": 3,
-    "compactions": 0,
-    "peak_context_tokens": 507440,
+    "compactions": 1,
+    "peak_context_tokens": 559210,
     "usage": {
-      "input_tokens": 190,
-      "output_tokens": 124776,
-      "cache_read_input_tokens": 29055948,
-      "cache_creation_input_tokens": 582870
+      "input_tokens": 308,
+      "output_tokens": 168424,
+      "cache_read_input_tokens": 44798269,
+      "cache_creation_input_tokens": 793880
     }
   },
   "tools": {
-    "Bash": 98,
-    "Read": 4
+    "Bash": 156,
+    "Read": 4,
+    "Write": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/evidence-notes.md"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-15T21:23:22.552Z",
-      "ended": "2026-12-21T12:22:19.359Z",
+      "ended": "2026-12-21T12:33:41.865Z",
       "turns": 3,
-      "api_calls": 96,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 190,
-        "output_tokens": 124776,
-        "cache_read_input_tokens": 29055948,
-        "cache_creation_input_tokens": 582870
+        "input_tokens": 232,
+        "output_tokens": 139858,
+        "cache_read_input_tokens": 40176061,
+        "cache_creation_input_tokens": 634640
       },
-      "peak_context_tokens": 507440
+      "peak_context_tokens": 559210
+    },
+    {
+      "index": 1,
+      "started": "2026-12-21T12:33:56.241Z",
+      "ended": "2026-12-21T12:40:41.966Z",
+      "turns": 0,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 76,
+        "output_tokens": 28566,
+        "cache_read_input_tokens": 4622208,
+        "cache_creation_input_tokens": 159240
+      },
+      "peak_context_tokens": 171143
     }
   ],
   "log": {
-    "sha256": "d85513d8c24bf9ba039927773ceb8cf64af6d8e7abc3b520948d809c3463e165",
-    "bytes": 1192721,
-    "lines": 632,
+    "sha256": "f933b4e70d663fc15ba9d5eab3694926596e6b6c2625462ec8b4b7c061c9d916",
+    "bytes": 1662970,
+    "lines": 997,
     "gzip_bytes": null,
-    "cutId": "2b970c5e7eba77db591c3ab8b6470527b3ddc018f03b15a7cadc3a1501fbec24",
+    "cutId": "898f53c96949381da5ee3ddc2cc52892f8d0a92b34392a9d4e28afdca1da00a0",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -75,6 +92,14 @@
       "summary": "Register 30 Spring Boot JSON and period histories (verification pending)",
       "body": "Freeze the predictions for both revisions of five pull requests before anything is measured: the 21 rows of boot-u06-u10-json-conversion and nine rows this run adds. Each case has one caller, compiled once against the landing and run on both pinned core/spring-boot deployments in a new JVM for each history, with an unchanged control and, for every challenge, the alternative it tells apart. U06 and U07 construct BasicJsonParser directly and record each scalar’s class, length and exact text. U08 records the path a name processor is given and compares the emitted text as text. U09 compares complete bytes with the JDK’s one-pass encoding. U10 prints and reads back, and converts through the descriptor of a real annotated field, held to a control on the same conversion path.\n\nThe added rows turn single examples into counts over a whole finite set: all 2,048 integers around 2^53 (U06.5), all 1,048,576 supplementary code points split across two appends (U09.7), and zero under every ChronoUnit (U10.6). The others ask about an escaped quote before a brace (U07.6), the reported path filter and a deeper nesting (U08.5, U08.6), a surrogate at the end of the input and across two calls on one thread (U09.5, U09.6). U07.5 is registered as a remaining defect: both revisions are predicted to leave a Unicode escape undecoded.\n\nAll 30 rows cleared admission on the setup handoffs, with every provider class at its class path position and all five plans accepted by the plan checker. The callers compile; none was run on a pinned archive before this commit. Writing the manifest again selected the same five jobs, and the tests chosen for the change passed (199 in 9 suites).\n\nBatch boot-u06-u10-json-conversion-observations holds 20261221-120827-boot-u06-u10-json-co-u06-a631aea7, 20261221-120827-boot-u06-u10-json-co-u07-9a1003c9, 20261221-120827-boot-u06-u10-json-co-u08-d612530e, 20261221-120827-boot-u06-u10-json-co-u09-f4df20fc and 20261221-120827-boot-u06-u10-json-co-u10-199908fd.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "d85513d8c24bf9ba039927773ceb8cf64af6d8e7abc3b520948d809c3463e165"
+    },
+    {
+      "change_id": "tmvslqountvtpnwzmxlnotlxpwyzpwrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain the Unicode-escaped brace both Spring Boot #52182 builds leave undecoded",
+      "body": "Evidence notes for row U07.5 of the boot-u06-u10-json-conversion brief, the one row registered as a remaining defect. The observation jobs of the batch boot-u06-u10-json-conversion-observations passed and were collected (a4139604c4d9): both pinned builds of #52182 return the five characters u007b for the list element written as the JSON escape of an opening brace, as the row predicted.\n\nThe notes give the reproduction, the shared escape branch of the two tokenizers, the competing reading from the class documentation, the supported route to the parser, and the upstream search of 2026-12-21: the project repaired every remaining escape in #52528 (merged 2026-11-02, labelled a bug, forward ports #52533 and #52534). That later revision was not run here and settles nothing about these pins. Verified with python3 lib/tools/test_costs.py run --changed (199 tests, clean pass).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "f933b4e70d663fc15ba9d5eab3694926596e6b6c2625462ec8b4b7c061c9d916"
     }
   ],
   "logs": {
@@ -93,6 +118,15 @@
       "lines": 632,
       "gzip_bytes": null,
       "cutId": "2b970c5e7eba77db591c3ab8b6470527b3ddc018f03b15a7cadc3a1501fbec24",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "f933b4e70d663fc15ba9d5eab3694926596e6b6c2625462ec8b4b7c061c9d916": {
+      "url": null,
+      "bytes": 1662970,
+      "lines": 997,
+      "gzip_bytes": null,
+      "cutId": "898f53c96949381da5ee3ddc2cc52892f8d0a92b34392a9d4e28afdca1da00a0",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
