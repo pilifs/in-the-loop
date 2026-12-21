@@ -18,6 +18,22 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-runner-clock-contract-drift: the runner's pinned clock contract no longer matches jobs/pipeline.py, so test_loop_inventory fails
+
+- **Status**: open. For the owner of the loop-review rules: decide whether the change is a contract change, then re-pin or restore it. The default run fails until then, and a promotion needs a passing one.
+- **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`). The `--changed` selection for `600acb41` (208 of 210 files passed) showed it, and it fails at the base commit `10fe2414` too.
+- **Found**:
+  - `test_loop_inventory.RunnerInventory.test_clock_and_reservation_contracts_share_scope_and_keep_exact_identities` raises `KeyError: 'contractSha256'`.
+    - `loop_review/audit_capture.runner_versions` records a version's `contractSha256` only when the scoped admission program read from `jobs/pipeline.py` hashes to the pinned `loop_review/rules.CLOCK_CONTRACT` (`c94cfc40…`).
+    - The current `jobs/pipeline.py` no longer hashes to it, so the current runner is not recognised as holding the clock contract.
+  - **Candidates.** `rules.py` last changed on 2026-12-17. The `jobs/pipeline.py` commits since then:
+    - `20ccd315` (12-20);
+    - `c0f0311c`, `5efa3d78`, `6ce33ef0` (12-20 and 12-21);
+    - `64dbcf61`, `b19dc7f7`, `3709590a`, `78e64647` (the 12-21 ITL evidence-coverage line).
+  - **The neighbouring failure.** `test_writer_upcoming` failed in the same selection because `78e64647` removed `queue_keeping.COLLECTION_WINDOW`. That one is fixed by `1849c681`, which re-exports the batch's value.
+- **Needs**: find which commit changed the scoped program (run the test at each candidate). If the scope changed on purpose, re-pin `CLOCK_CONTRACT` with a reviewed reason. Otherwise restore the clock and reservation semantics.
+- **Closes when**: `test_loop_inventory.py` passes in the default run.
+
 ### VF-135: tests that download their own dependencies at run time cannot be made ready, so their cases fall back to jars alone
 
 - **Status**: open. For a product brief: setup should provide every dependency a test needs before the test runs. The user's principle (2026-12-21): tests have no side effects, and their dependencies are set up in advance.

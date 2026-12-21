@@ -12,27 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-21T08:49:59.056Z",
-  "duration_seconds": 3079352,
+  "ended": "2026-12-21T08:50:41.211Z",
+  "duration_seconds": 3079394,
   "stats": {
     "turns": 4582,
-    "api_calls": 21220,
-    "tool_calls": 18822,
+    "api_calls": 21223,
+    "tool_calls": 18827,
     "tool_errors": 188,
     "compactions": 52,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 52110,
-      "output_tokens": 9108272,
-      "cache_read_input_tokens": 6632271027,
-      "cache_creation_input_tokens": 32781817
+      "input_tokens": 52116,
+      "output_tokens": 9110749,
+      "cache_read_input_tokens": 6633556129,
+      "cache_creation_input_tokens": 32784838
     }
   },
   "tools": {
-    "Bash": 18123,
+    "Bash": 18126,
     "SendMessage": 305,
-    "Edit": 111,
-    "Read": 57,
+    "Edit": 112,
+    "Read": 58,
     "ToolSearch": 55,
     "AskUserQuestion": 53,
     "Write": 47,
@@ -112,6 +112,7 @@
     "~/code/in-the-loop-keeper-ignored-outputs/jobs/pipeline.py",
     "~/code/in-the-loop-keeper-ignored-outputs/jobs/test_view.py",
     "~/code/in-the-loop-keeper-ignored-outputs/llm-dlc/tools/queue_keeping.py",
+    "~/code/in-the-loop-keeper-ignored-outputs/verification/findings.md",
     "~/code/in-the-loop-prove-setup/verification/default_tests.py",
     "~/code/in-the-loop-prove-setup/verification/pipeline.py",
     "~/code/in-the-loop-prove-setup/verification/test_default_tests.py",
@@ -855,24 +856,24 @@
     {
       "index": 52,
       "started": "2026-12-21T06:40:27.071Z",
-      "ended": "2026-12-21T08:49:59.056Z",
+      "ended": "2026-12-21T08:50:41.211Z",
       "turns": 18,
-      "api_calls": 299,
+      "api_calls": 302,
       "usage": {
-        "input_tokens": 630,
-        "output_tokens": 168383,
-        "cache_read_input_tokens": 78335866,
-        "cache_creation_input_tokens": 412694
+        "input_tokens": 636,
+        "output_tokens": 170860,
+        "cache_read_input_tokens": 79620968,
+        "cache_creation_input_tokens": 415715
       },
-      "peak_context_tokens": 427096
+      "peak_context_tokens": 430117
     }
   ],
   "log": {
-    "sha256": "268db354e59b7f4d947709e569f710d20dfe0174a6146371eda42f759eb6b136",
-    "bytes": 81936867,
-    "lines": 105608,
+    "sha256": "f7a2825124303354a7b39a250f1619cdb4eefee837abe43578491f706e07284c",
+    "bytes": 81954042,
+    "lines": 105632,
     "gzip_bytes": null,
-    "cutId": "dc3db9845230ed9418079c99ad2a0c7367209d2a4b3ffee5e34a5b8e07108479",
+    "cutId": "2bd878c37ebefb4659d3028ceec1b24278df558cc13c0f6d9c9560cdd133aa9d",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -55411,6 +55412,14 @@
       "summary": "Keep queue_keeping.COLLECTION_WINDOW for the observers that schedule a batch's deadline",
       "body": "78e64647 moved the collection window to jobs/batch.py and removed queue_keeping.COLLECTION_WINDOW, but writer_maintenance.py (verification modes other than watcher) and upcoming_work.py (sync.py writer upcoming, while a batch is settling) still read it and would raise AttributeError. queue_keeping now re-exports the batch's own value beside batch_settling.\n\nVerified: test_writer_upcoming (which failed with the AttributeError), test_queue_keeping and test_writer_maintenance pass (55 tests). Found by the --changed selection for 600acb41, where it failed at the base commit too.",
       "log_sha256": "268db354e59b7f4d947709e569f710d20dfe0174a6146371eda42f759eb6b136"
+    },
+    {
+      "change_id": "kprrmnvnovqwnkqtqmowvmzplqomrlpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record a finding: the runner's pinned clock contract no longer matches jobs/pipeline.py",
+      "body": "test_loop_inventory fails with KeyError 'contractSha256' on the current line (and at 10fe2414): the scoped admission program read from jobs/pipeline.py no longer hashes to loop_review/rules.CLOCK_CONTRACT. The finding lists the pipeline.py commits since the pin last changed and leaves re-pinning or restoring to the rules' owner; the default run fails until then.",
+      "log_sha256": "f7a2825124303354a7b39a250f1619cdb4eefee837abe43578491f706e07284c"
     }
   ],
   "logs": {
@@ -78076,6 +78085,15 @@
       "lines": 105608,
       "gzip_bytes": null,
       "cutId": "dc3db9845230ed9418079c99ad2a0c7367209d2a4b3ffee5e34a5b8e07108479",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "f7a2825124303354a7b39a250f1619cdb4eefee837abe43578491f706e07284c": {
+      "url": null,
+      "bytes": 81954042,
+      "lines": 105632,
+      "gzip_bytes": null,
+      "cutId": "2bd878c37ebefb4659d3028ceec1b24278df558cc13c0f6d9c9560cdd133aa9d",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
