@@ -44,6 +44,27 @@ class RunnerHistory(unittest.TestCase):
         pipeline.Runner.finish_result({}, result, dict(memoryEstimate=1024, durationEstimate=60))
         self.assertIn("past its 0.0s timeout", result["attention"][0])
 
+    def test_cpu_quota_warning_reports_the_counter_and_keeps_both_wordings_informational(self):
+        def attention(throttled):
+            step = dict(index=1, name="compile", status="passed", wallSeconds=10,
+                        cpuThrottledSeconds=throttled, peakMemoryBytes=None, cpuSeconds=None)
+            result = dict(steps=[step], status=None, outputs=[], attention=[], limits=dict(cpus=4))
+            pipeline.Runner.finish_result({}, result, dict(memoryEstimate=1024, durationEstimate=60))
+            return result["attention"]
+
+        for below in (None, 0, 5):
+            self.assertEqual(attention(below), [])
+        # Cgroup throttling can accumulate across CPUs and exceed elapsed time.
+        note, = attention(12)
+        self.assertIn("12.0s of throttling", note)
+        self.assertIn("10.0s elapsed", note)
+        self.assertNotIn("would run faster", note)
+        old = "step 1 (compile) was held back 12.0s by its 4-CPU quota in 10.0s: it would run faster with more CPUs (a JVM needs 2)"
+        for text in (note, old):
+            receipt = dict(id="one", status="passed", attention=[text])
+            reason, = pipeline.job_attention.reasons(pipeline.job_attention.from_receipt(receipt))
+            self.assertEqual((reason["reason"], reason["level"]), ("resource-estimate", "info"))
+
     def test_question_case_requires_each_changed_request_even_when_another_reaches_the_same_target(self):
         from loop_review import scope_case
 

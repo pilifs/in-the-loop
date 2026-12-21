@@ -1230,14 +1230,19 @@ verdict from a watcher that was logged out too, went on, and failed again in the
 
 A session that a queue continues from brief to brief (`session=previous`) grows. Since 2026-12-04 `previous` is
 the last session of the same kind and client (`llm-dlc/loops/brief-kinds.json` holds each kind's settings), so
-the product briefs' session and a pull-request campaign's each grow on their own. Near its compaction point a session
-compacts itself in the middle of a cycle, and what the cycle had not committed is then known to it only as a
-summary: on 2026-12-03 session `2dca147d`, continued across three briefs, compacted at 585,691 tokens with nothing
-committed since the cycle began. Since that day the queue measures the session at each domain start and, at or
-over `handoverCompactAt` (450k), compacts it before the run's first text (`handover=compact`, the default) or
-starts a new session (`handover=new`); `handover=off` leaves it as before. The measure is the usage of the
-session's last model call, read from its log; no text of the log is read. An agent in such a run still commits
-each finished slice as it goes: the handover compaction makes a mid-cycle one rarer, not impossible.
+the product briefs' session and a pull-request campaign's each grow on their own. On 2026-12-03 a session
+continued across three briefs compacted at 585,691 tokens with nothing committed since the cycle began.
+Commit each finished slice as you go. A mid-cycle compaction can leave only a summary of work in progress.
+
+At launch the queue checks the last model call's token count. Domain uses `handoverCompactAt` and review
+uses `reviewCompactAt` (both default to 450k). At or above the threshold the default `compact` policy
+requests compaction before the first text. Use `new` to start a fresh session at that threshold, or
+`off` to skip the check. The settings are `handover` and `reviewHandover` respectively. A session
+already compacted since the measurement needs no action. These checks leave mid-turn limits to the client.
+
+The queue's `compact-first` records the request. Check the [loop](tools/feature-loop.sh) log or ITL
+`CompactionPolicy.outcome` for what happened. By default agy skips manual compaction (`skipped-auto`)
+and compacts automatically during a turn. Lowering the threshold alone cannot force an agy compact.
 
 ## What a run cost: the turns' own costs, never a session's totals added up
 
@@ -1249,7 +1254,7 @@ Until 2026-12-04 a `turn done` line of `loop.log` printed the figure as it came,
 cycle of a continued session and every turn that was not a cycle, and a Codex run's later cycles came out at nought.
 
 - Since that day `llm-dlc/tools/session_costs.py` records every turn once, as its own cost (`turnUsd`) with the
-  session's total beside it (`sessionUsd`), and the line reads `$85.21 this turn, session $494.04`. What a run cost
+  session's total beside it (`sessionUsd`), and the line reads `$85.21 this turn, session $494.04 cumulative`. What a run cost
   is the sum of its own turns: `single_run.py status` (`spent`, `turnCosts`), `brief_queue.py list`, or
   `python3 llm-dlc/tools/session_costs.py run llm-dlc/loop-summaries/single-NAME`.
 - Never add up the figures of old `turn done` lines by hand. `python3 llm-dlc/tools/session_costs.py log FILE` says

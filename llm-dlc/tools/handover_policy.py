@@ -10,9 +10,10 @@ def handover_decision(setting: str, context: int | None, threshold: int, compact
         return "nothing", "the session was compacted after its last model call"
     if context is None:
         return "nothing", "the session's context is unknown"
+    limit = f"the {threshold:,}-token threshold at launch"
     if context < threshold:
-        return "nothing", f"{context:,} tokens of context, under the {threshold:,} of handoverCompactAt"
-    near = f"{context:,} tokens of context, at or over the {threshold:,} of handoverCompactAt"
+        return "nothing", f"{context:,} tokens of context, under {limit}"
+    near = f"{context:,} tokens of context, at or over {limit}"
     if setting == "new":
-        return "new-session", f"{near}: the run starts a new session, and this one is left as it is (handover=new)"
-    return "compact-first", f"{near}: the run's first cycle begins with a compaction, before its first text (handover=compact)"
+        return "new-session", f"{near}. The run starts a new session and this one is left as it is"
+    return "compact-first", f"{near}. The queue requests compaction before the first text. The loop records the outcome"

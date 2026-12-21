@@ -1118,7 +1118,10 @@ class TheHandoverOfASession(unittest.TestCase):
             self.assertEqual(decide(setting, None, 450_000)[0], "nothing", setting)
         self.assertEqual(decide("compact", None, 450_000)[1], "the session's context is unknown")
         self.assertEqual(decide("new", None, 450_000, compacted=True), ("nothing", "the session was compacted after its last model call"))
-        self.assertIn("585,691 tokens of context, at or over the 450,000 of handoverCompactAt", decide("compact", 585_691, 450_000)[1])
+        self.assertIn("at launch", decide("compact", 401_794, 450_000)[1])
+        requested = decide("compact", 585_691, 450_000)[1]
+        self.assertIn("585,691 tokens of context, at or over the 450,000", requested)
+        self.assertIn("requests compaction", requested)
         self.assertEqual(brief_queue.checked({"handover": "new", "handoverCompactAt": "0.5M"}), {"handover": "new", "handoverCompactAt": "0.5M"})
         for bad, why in (({"handover": "sometimes"}, "handover is compact, new, off"), ({"handoverCompactAt": "lots"}, "not a count of tokens"),
                          ({"handoverCompactAt": "12"}, "leaves no room for a turn")):

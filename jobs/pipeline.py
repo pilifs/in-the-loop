@@ -3109,8 +3109,9 @@ class Runner:
                 attention.append(f"{where} was killed at its {fmt_bytes(result['limits']['memoryLimitBytes'])} memory limit")
             counts = s.get("signalCounts", {})
             if (s.get("cpuThrottledSeconds") or 0) > 0.5 * max(s.get("wallSeconds") or 0, 1):
-                attention.append(f"{where} was held back {fmt_seconds(s['cpuThrottledSeconds'])} by its {result['limits']['cpus']:g}-CPU quota "
-                                 f"in {fmt_seconds(s['wallSeconds'])}: it would run faster with more CPUs (a JVM needs 2)")
+                attention.append(f"{where} was held back by its {result['limits']['cpus']:g}-CPU quota. "
+                                 f"The cgroup recorded {fmt_seconds(s['cpuThrottledSeconds'])} of throttling "
+                                 f"across CPUs in {fmt_seconds(s['wallSeconds'])} elapsed. Potential time savings are unknown.")
             if s["status"] == "passed" and s.get("oomKills"):
                 attention.append(f"{where} passed, but the kernel killed {s['oomKills']} process(es) in it at the memory limit")
             if s["status"] == "passed":

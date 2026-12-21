@@ -41,18 +41,48 @@ The domain entry reserves the case paths. Its workspace gets `comparison.json`, 
 an ordered submission record under `verification/project-submissions/`. Repeating the registration
 reopens the same files. The command creates no child entries, jobs, commits or reviews.
 
+**Optional caller type check before registering predictions.** A readiness receipt lists runtime inputs
+even if the build directory has gone. For a task that recorded the module's runtime classpath, use
+`python3 jobs/classpath.py write RECEIPT --module MODULE --side fix --out FILE` with its receipt key or file.
+Include the document in a [build job](../jobs/README.md#a-job-of-the-second-format) using the pinned JDK
+and prepared inputs. Put the landing jars under `DIR/fix` with the recorded names.
+In the same step that rebuilds the pinned jars, run
+`python3 jobs/classpath.py lay FILE --jars DIR --m2 "$ITL_READINESS_M2" --to DEST --json`.
+Use the returned `classPath.fix` as `CP` for `javac -proc:none -cp "$CP" -d CLASSES SOURCES...`.
+Stop before running the caller.
+Ask [setup](../jobs/README.md#setup-as-a-tool) for missing inputs. A successful compile supplies no observation.
+
+**Register and measure.**
+
 1. Commit the pins. For each case, design the caller, predictions, challenges and independent controls.
    Write the plan before measurement. Set `verificationBatch` to the observation batch name and row.
 2. Run `python3 llm-dlc/tools/brief_queue.py project-setup URL --revision SHA` for the setup handoff,
    then `python3 llm-dlc/tools/project_plan.py check URL --revision SHA`. Use the landed SHA.
    Inspect `firstBlocker` even on exit 0. Describe withheld cases separately.
-3. Submit one ordered manifest for the admitted rows with `python3 jobs/pipeline.py submit --manifest FILE`.
+3. Generate each admitted case's manifest with `python3 llm-dlc/tools/brief_queue.py project-job URL --revision SHA`.
+   For a shared batch check that `batch`, `created` and `submitted` agree. Keep the first manifest's header
+   and concatenate the complete `rows` in setup order, preserving each `projectParent`. Keep different
+   owners in separate batches. Submit with `python3 jobs/pipeline.py submit --manifest FILE`.
    Commit the plans and jobs with their IDs. Use one bounded `python3 jobs/pipeline.py wait --batch NAME --timeout 540 --json`.
    While a background wait runs, do independent work. Avoid parallel sleep loops and reads of live runner workdirs.
    If blocked or timed out, tell the watcher the outstanding IDs and next action. The watcher owns continuation.
-4. A settled batch can contain blocked or invalid rows. Verify each collected receipt and stage the review
-   with `python3 llm-dlc/tools/brief_queue.py project-publish URL --revision SHA --stage`.
-   Leave publication to the watcher.
+
+**After collection.** A settled batch can contain blocked or invalid rows. Check each comparison separately.
+
+1. Run `python3 llm-dlc/tools/brief_queue.py project-publish URL --revision SHA --stage`. Check for state
+   `reported` and compare `manifest.planSha256` and `manifest.receipts[JOB].receipt` with the digests
+   of the registered plan and collected `result.json`. Use the staged `review.json` beside the returned
+   `report`. Read collected files from the returned `canonicalCommit` when the worker is on another line.
+2. For public comparisons match each claim and side in `runs/JOB/observations.json` to the registered
+   `plan.json` prediction and the staged verdict. Preserve disagreements. Check the ordered file names
+   and digests in `runs/JOB/runtime.json` against `original-deployment.json` on each side.
+3. Use `python3 llm-dlc/tools/review_candidates.py worklist --case CASE --prepare --json`. For a new
+   [assessment](finding-confirmation.md#preview-and-record), preview with
+   `python3 llm-dlc/tools/review_candidates.py preview PROPOSAL --prepare CASE --output NEW_PRIVATE_FOLDER`.
+   Give the watcher the path to `request.json` and leave publication to them.
+4. On the results page link to the accepted brief at the queue entry’s `copy` path. Label requested step time,
+   preparation and total attempt time separately using the receipt's `timing.requestedSteps`,
+   `timing.preparation` and `timing.elapsed`. State when a measure is partial, derived or unknown.
 
 ## Finite domains and observer controls
 
