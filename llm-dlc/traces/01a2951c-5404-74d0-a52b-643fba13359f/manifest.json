@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T05:21:36.640Z",
-  "duration_seconds": 32494,
+  "ended": "2026-12-21T05:26:22.003Z",
+  "duration_seconds": 32780,
   "stats": {
     "turns": 35,
-    "api_calls": 1581,
-    "tool_calls": 2614,
-    "tool_errors": 36,
+    "api_calls": 1605,
+    "tool_calls": 2658,
+    "tool_errors": 37,
     "compactions": 4,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 3158767,
-      "output_tokens": 619485,
-      "cache_read_input_tokens": 456947039,
+      "input_tokens": 3178959,
+      "output_tokens": 629647,
+      "cache_read_input_tokens": 465720490,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1298,
-    "Bash": 1187,
+    "exec": 1322,
+    "Bash": 1207,
     "followup_task": 63,
     "send_message": 29,
     "spawn_agent": 17,
@@ -107,24 +107,24 @@
     {
       "index": 4,
       "started": "2026-12-21T04:29:49.794Z",
-      "ended": "2026-12-21T05:21:36.640Z",
+      "ended": "2026-12-21T05:26:22.003Z",
       "turns": 2,
-      "api_calls": 186,
+      "api_calls": 210,
       "usage": {
-        "input_tokens": 358939,
-        "output_tokens": 68176,
-        "cache_read_input_tokens": 37223241,
+        "input_tokens": 379131,
+        "output_tokens": 78338,
+        "cache_read_input_tokens": 45996692,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 354601
+      "peak_context_tokens": 375127
     }
   ],
   "log": {
-    "sha256": "8518bec46ab86203e109e3610b0de81c0f2208880e2aec3a91053dc49ec39061",
-    "bytes": 21024727,
-    "lines": 12387,
+    "sha256": "c2dc6876ff15027519bb8f301828720c085216b203bedcb7f9f783521eefe9ea",
+    "bytes": 21214496,
+    "lines": 12590,
     "gzip_bytes": null,
-    "cutId": "63aa464e02b241524fbebc0e99d47f259ff421218f94322b2560f401617d606b",
+    "cutId": "7094c887e115413f8c0fce97cb75a0ddbe587e7955197f66797cbb09f14446d5",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -601,6 +601,14 @@
       "summary": "Reuse writer scan indexes and JSON encoders while preserving exact observations",
       "body": "Compare decoded writer fields without re-encoding every pair, distinguishing scalar types and signed zero. Keep one ordered index per verified read, reject duplicate IDs and reuse the reference for each writer event across consumers. Preserve the three separate JSON encoding contracts for factory keys, ledger documents and ITL batches.\n\nVerified 261 tests across 14 targeted suites and the 47-kind writer sweep. Three encoder probes matched bytes and failure behavior over 5,021 inputs per encoder. Eight paired synthetic scans with 5,000 events returned identical outputs. Median times fell 12 percent on initial observation and 35 percent on repeat.",
       "log_sha256": "8518bec46ab86203e109e3610b0de81c0f2208880e2aec3a91053dc49ec39061"
+    },
+    {
+      "change_id": "wuvroxzllsswzwrzrvxqztlnzuvmukwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Index review and delivery evidence once per coverage report",
+      "body": "Use one validated evidence set per full stream for collector, registration and edition projections. Keep standalone registration checks distinct from round membership and leave scoped reconciliation separate. Index only relevant receipt pins, preserve edition order and validate acknowledgment fields when their receipt is selected.\n\nPassed 189 tests in 18 focused suites and checked cost inventory lint. Two additional regression tests caught a standalone plan rejection and a missing delivery field ignored by the proposed patch. The saved pilot report, tags and summary match byte for byte. Twelve paired synthetic comparisons across 40 cases and 120 results gave identical reports and a 63 percent lower median analysis time.",
+      "log_sha256": "c2dc6876ff15027519bb8f301828720c085216b203bedcb7f9f783521eefe9ea"
     }
   ],
   "logs": {
@@ -1132,6 +1140,15 @@
       "lines": 12387,
       "gzip_bytes": null,
       "cutId": "63aa464e02b241524fbebc0e99d47f259ff421218f94322b2560f401617d606b",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "c2dc6876ff15027519bb8f301828720c085216b203bedcb7f9f783521eefe9ea": {
+      "url": null,
+      "bytes": 21214496,
+      "lines": 12590,
+      "gzip_bytes": null,
+      "cutId": "7094c887e115413f8c0fce97cb75a0ddbe587e7955197f66797cbb09f14446d5",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

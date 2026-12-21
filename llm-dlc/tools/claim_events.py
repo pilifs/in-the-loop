@@ -515,7 +515,10 @@ def _plans(by_id, only=None, *, on_gap=None, evidence=None):
                         attempt["measurement"] = dict(**reused["data"], event=reused["id"])
                 claim["attempts"].append(attempt)
     for ident, linked in evidence.plans.items():
-        if only is not None and ident not in only:
+        # The collector also indexes standalone registrations. The full
+        # claims view checks membership only for round-linked plans, just
+        # as when it builds its own index. Selected plans still check both.
+        if (only is None and "origin" not in linked) or (only is not None and ident not in only):
             continue
         plan = groups[ident]
         if [fields(c, "event claim") for c in plan["claims"]] != linked["claims"]:
@@ -528,6 +531,11 @@ def _plans(by_id, only=None, *, on_gap=None, evidence=None):
             if revision["event"] in links:
                 revision["link"] = links[revision["event"]]
     return groups
+
+
+def checked_plans(evidence):
+    """Read plans from the same full-stream evidence as the collector and accepted editions."""
+    return _plans(evidence.rows, evidence=evidence).values()
 
 
 def claims(rows, name=None, *, on_gap=None):

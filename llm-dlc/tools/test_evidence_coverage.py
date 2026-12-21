@@ -149,7 +149,11 @@ class Coverage(unittest.TestCase):
             repository="fixture", aggregate="review/" + case.path, files={"review.json": case.review_pin},
             revision="accepted", receipts={data["job"]: dict(receipt=pins["receipt"], source=pins["sourceCommit"])})))
         ack = dict(ref="delivered", stream="integration", edition=published, **edition, **pins)
-        first = analyze({"worker": source, "integration": []})
+        import job_evidence
+        with patch.object(job_evidence.Evidence, "for_plans", wraps=job_evidence.Evidence.for_plans) as built:
+            first = analyze({"worker": source, "integration": []})
+        # One evidence pass per stream when collector results are present (plus one empty integration pass).
+        self.assertEqual(built.call_count, 2)
         second = analyze({"worker": source, "integration": rows(writer)}, deliveries=[ack])
         self.assertEqual(first["reviews"][0]["firstMissing"], "accepted")
         chain, = second["reviews"]
@@ -167,6 +171,58 @@ class Coverage(unittest.TestCase):
         no_judgment = [r for r in source if r["kind"] != "ClaimReviewed"]
         self.assertEqual(analyze({"worker": no_judgment, "integration": rows(writer)})["reviews"][0]["firstMissing"],
                          "judgments")
+
+    def test_unrelated_collector_cannot_change_a_standalone_plan_check(self):
+        from factory_events import job_events
+        source = "java/case"
+        worker = Group(None)
+        claims = [worker.add(source, key("p", name), "ClaimRegistered",
+                             dict(case="case", revision=0, claim=name, planSha256="p",
+                                  revisions={"parent": "old", "fix": "new"})) for name in ("c", "d")]
+        # No round links this plan. The check identifies the exact registration,
+        # independently of other claim observations sharing those plan bytes.
+        plan = worker.add(source, key("plan", 0, "p"), "PlanRecorded",
+                          dict(case="case", revision=0, planSha256="p", url="fixture"), claims[0])
+        worker.add(source, key("PlanChecked", "i", plan, None), "PlanChecked",
+                   dict(invocation="i", planSha256="p"), plan, "i")
+        spec = dict(id="other")
+        receipt = dict(id="other", status="passed", job=dict(spec=spec, sha256=job_events.spec_digest(spec)),
+                       sourceCommit="c"*40, startedAt="start", finishedAt="end")
+        before = analyze({"w": rows(worker)})
+        worker.rows.extend(job_events.receipt_events("other", json.dumps(receipt).encode()))
+        after = analyze({"w": rows(worker)})
+        self.assertEqual(before["plans"]["facts"], 1)
+        self.assertEqual(after["plans"], before["plans"])
+        self.assertEqual(after["gaps"], before["gaps"])
+
+    def test_edition_and_delivery_indexes_preserve_order_and_exact_pin_requirements(self):
+        project = reader.evidence_projection.reviews
+        pin = dict(job="one", receipt="receipt", sourceCommit="source")
+        review = dict(case="case", reviewSha256="review")
+        result = dict(**pin, event="result", plans=[dict(case="case", planSha256="p", execution="run")],
+                      outputs=[dict(event="output", execution="run")],
+                      judgments=[dict(**review, event="verdict", inputs=["output"])])
+        results = [("worker", pin["job"], result)]
+        edition = dict(**review, revision="rev", stream="integration", receipts=[pin, pin], event="first")
+        second = dict(edition, ref="second")
+        del second["event"]
+        ack = dict(**review, **pin, stream="integration", edition="first", revision="rev", ref="a")
+        native = dict(editions=[second], deliveries=[dict(ack, edition="second", ref="b"), ack, ack,
+                                                      dict(ack, stream="other", ref="c"), dict(ack, ref="d")])
+        chain, = project(results, [edition], native)
+        self.assertEqual([r.get("ref") or r["event"] for r in chain["accepted"]], ["first", "second"])
+        self.assertEqual(chain["delivered"], ["a", "d", "b"])
+        # Keep the original short circuit once every requested pin is found.
+        trailing = dict(edition, receipts=[pin, {}])
+        self.assertEqual(project(results, [trailing], native), [chain])
+        # An incomplete acknowledgment for this receipt must still fail the report.
+        broken = dict(ack)
+        del broken["case"]
+        with self.assertRaises(KeyError):
+            project(results, [edition], dict(deliveries=[broken]))
+        # A different receipt never needs that acknowledgment's edition fields.
+        chain, = project(results, [edition], dict(deliveries=[dict(broken, receipt="other")]))
+        self.assertEqual(chain["firstMissing"], "delivered")
 
     def test_managed_scope_excludes_unrelated_native_gaps(self):
         hooks = Group(None)

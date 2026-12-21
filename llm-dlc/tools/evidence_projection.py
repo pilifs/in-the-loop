@@ -5,9 +5,9 @@ import re
 import factory_events as factory
 import claim_events
 import client_events
+import job_evidence
 import job_input_events
 import run_events
-import writer_events
 
 
 def _ref(stream, event):
@@ -164,7 +164,12 @@ def project(streams, native, on_gap):
             on_gap(stream, row)
 
         prior = {r["id"] for r in rows if r.get("_prior")}
-        clients, groups = factory.job_activity(rows, plans=False, on_gap=gap)
+        clients, groups = factory.job_activity(rows, evidence=False, plans=False, on_gap=gap)
+        checked = job_evidence.connect(rows, groups, on_gap=gap)
+        if checked is None:
+            # A stream without a collector can still have claims and published editions.
+            checked = job_evidence.Evidence.for_plans(
+                {r["id"]: r for r in rows if r["version"] == 1}, on_gap=gap, include_unlinked=False)
         legs = run_events.legs(rows, clients, on_gap=gap)
         assigned = {}
         subjects = set()
@@ -213,7 +218,7 @@ def project(streams, native, on_gap):
                               **{k: turn.get(k) for k in ("client", "session", "promptSha256", "number")}))
         operations.extend(dict(stream=stream, **item) for item in plan_operations(
             rows, subjects if scoped else None, gap))
-        for plan in claim_events.claims(rows, on_gap=gap):
+        for plan in claim_events.checked_plans(checked):
             for action in plan["actions"]:
                 if action["event"] in prior:
                     continue
@@ -233,7 +238,7 @@ def project(streams, native, on_gap):
             if any((stream, r["submission"]) in job_sources for r in group["requests"]):
                 jobs.add(group["job"])
             results.extend((stream, group["job"], r) for r in group["results"] if r["event"] not in prior)
-        for edition in writer_events.review_editions(rows, on_gap=gap).values():
+        for edition in checked.editions.values():
             if edition["event"] not in prior:
                 editions.append(dict(stream=stream, **edition))
         local[stream] = [r for r in rows if not r.get("_prior")]
@@ -287,16 +292,47 @@ def project(streams, native, on_gap):
                        reviews=reviews(selected, editions, native))
 
 
+def _delivery_lookup(deliveries):
+    """Index edition fields only when their receipt is relevant, preserving required-field checks."""
+    pending = defaultdict(list)
+    for ack in deliveries:
+        if ack.get("ref"):
+            pending[_key(ack, "job receipt sourceCommit")].append(ack)
+    indexed = defaultdict(list)
+
+    def lookup(pin, edition, reference):
+        for ack in pending.pop(pin, ()):
+            key = pin, _key(ack, "case revision reviewSha256"), ack.get("edition"), ack.get("stream")
+            indexed[key].append(ack["ref"])
+        key = pin, _key(edition, "case revision reviewSha256"), reference, edition.get("stream")
+        return indexed.get(key, ())
+
+    return lookup
+
+
 def reviews(results, editions, native):
     """One chain per exact result and assessment. Acceptance and delivery have different witnesses."""
     views = [*editions, *native.get("editions", [])]
     outside = {(r["job"], r["receipt"]) for r in native.get("results", []) if r.get("assessment") == "inapplicable"}
+    # Limit the index to selected receipts. Each view counts at most once
+    # per pin, and no further entries are relevant once all pins matched.
+    results = tuple(results)
+    by_pin = {(job, r["receipt"], r["sourceCommit"]): [] for _, job, r in results}
+    if by_pin:
+        for view in views:
+            matched = set()
+            for receipt in view["receipts"]:
+                pin = _key(receipt, "job receipt sourceCommit")
+                if pin in by_pin and pin not in matched:
+                    by_pin[pin].append(view)
+                    matched.add(pin)
+                    if len(matched) == len(by_pin):
+                        break
+    delivery_refs = None
     chains = []
-    seen = set()
     for stream, job, result in results:
         pin = (job, result["receipt"], result["sourceCommit"])
-        seen.add(pin)
-        selected = [v for v in views if any(_key(r, "job receipt sourceCommit") == pin for r in v["receipts"])]
+        selected = by_pin[pin]
         judgments = result.get("judgments", [])
         for plan in result.get("plans", []) or [None]:
             chain = dict(job=job, receipt=pin[1], sourceCommit=pin[2], result=_ref(stream, result["event"]),
@@ -310,6 +346,7 @@ def reviews(results, editions, native):
                          execution=_ref(stream, plan["execution"]), strongest="registered execution",
                          registrations=[_ref(stream, r["event"]) for r in plan.get("registrations", [])])
             outputs = {r["event"]: r for r in result.get("outputs", []) if r.get("execution") == plan["execution"]}
+            delivered = {}
             for judgment in judgments:
                 if (judgment["case"] != plan["case"] or not judgment["inputs"]
                         or not all(i in outputs for i in judgment["inputs"])):
@@ -323,13 +360,12 @@ def reviews(results, editions, native):
                                  judgment=_ref(stream, judgment["event"]))
                     chain["accepted"].append(proof)
                     reference = edition.get("ref") or (edition.get("stream") and edition.get("event"))
-                    for ack in native.get("deliveries", []):
-                        if (reference and ack.get("ref") and _key(ack, "job receipt sourceCommit") == pin
-                                and _key(ack, "case revision reviewSha256") == _key(edition, "case revision reviewSha256")
-                                and ack.get("edition") == reference
-                                and ack.get("stream") == edition.get("stream")):
-                            if ack["ref"] not in chain["delivered"]:
-                                chain["delivered"].append(ack["ref"])
+                    if reference and native.get("deliveries"):
+                        if delivery_refs is None:
+                            delivery_refs = _delivery_lookup(native["deliveries"])
+                        for ref in delivery_refs(pin, edition, reference):
+                            delivered[ref] = None
+            chain["delivered"] = list(delivered)
             for stage, label in (("judgments", "recorded judgment"), ("accepted", "accepted review"),
                                  ("delivered", "delivery receipt")):
                 if chain[stage]:
@@ -337,7 +373,7 @@ def reviews(results, editions, native):
             chain["firstMissing"] = next((stage for stage in ("judgments", "accepted", "delivered")
                                           if not chain[stage]), None)
     for result in native.get("results", []):
-        if _key(result, "job receipt sourceCommit") not in seen:
+        if _key(result, "job receipt sourceCommit") not in by_pin:
             chains.append(dict(job=result["job"], receipt=result["receipt"], sourceCommit=result["sourceCommit"],
                                native=result["ref"], strongest="independent receipt", firstMissing="no matching ITL receipt"))
     return chains
