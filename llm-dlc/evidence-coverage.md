@@ -181,3 +181,36 @@ An absent event stays unknown unless an independent cutoff establishes that
 it was due. A recorded start and a confirmed return count as one physical call.
 The report separates `recordedStarts`, `unconfirmedSubmissions`, resolutions,
 result pins and requesting turns.
+
+## Follow live activity
+
+Start with an initialized ITL worktree. Choose a fresh, private directory
+outside the worktree and journal. No agent runs unless a Python caller supplies
+a classifier explicitly. The terminal prints only counts.
+
+```sh
+umask 077
+output=$(mktemp -d "$HOME/.cache/in-the-loop/tags.XXXXXXXX")
+python3 -IB llm-dlc/tools/evidence_follow.py --itl "$itl" \
+    --worktree "$PWD" --out "$output/tags.json" --interval 5
+```
+
+Repeat `--worktree` to include another journal. Use `--once` for one poll or
+`--polls 3` to stop after three polls. Ctrl+C stops the reader. Resume with the
+same arguments. An idle poll uses file metadata to avoid replaying a journal.
+A moving stream is processed through one verified head at a time, with later
+appends deferred to the next poll. A failed read never promotes a partial file.
+
+The [Python generator](tools/evidence_follow.py) accepts the same rules and
+versioned callback or agent arguments as the offline projection.
+Callbacks run synchronously. Keep them bounded and side-effect free.
+After a failure they can see the same events again. Timing, network access and
+the privacy of external integrations are the caller's responsibility.
+
+The v2 built-in policy recognizes native session boundaries, tool categories,
+reported failures and pre-publication job attempts. Keep v1 files for earlier
+answers. Start a fresh output with v2. When the rules and versions match,
+pass a saved file as `--previous-tags` for a report on snapshots containing
+those cursors. Live identity checks cover the local directory and events file.
+The offline reader checks the copied journal history and removes those
+machine-specific identities from the new file. All tags are advisory.

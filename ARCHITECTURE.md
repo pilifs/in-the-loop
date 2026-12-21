@@ -1316,6 +1316,10 @@ labels as each observation arrives. An optional classifier receives fixed catego
 Each label retains the source stream, occurrence and origin. The tag file pins
 the policy and all cursors together. No label changes the source event,
 confirms an attribution or triggers a handler.
+The [live reader](llm-dlc/tools/evidence_follow.py) polls explicitly selected
+worktrees. File identity and modification times can skip an idle poll. Only
+verified pages advance the cursor. A replacement of the journal, worktree
+or tagging policy stops the reader before it can reuse a stale cursor.
 The trace keeps the edges of hidden rows for traversal in both directions.
 A source or kind filter affects only the output. A matching row keeps its
 original input IDs even when the corresponding events are hidden.

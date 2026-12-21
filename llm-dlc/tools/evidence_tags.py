@@ -1,4 +1,4 @@
-"""Tag a pinned set of ITL snapshots offline. Tags are hints, never proof.
+"""Tag verified ITL pages. Tags are hints, never proof.
 
     update(folder / "tags.json", [("worker", history, copy, head)], rules=rule_path)
 
@@ -6,6 +6,8 @@ Use a private report folder outside the snapshots. Copy the 0600 file into
 another private report folder to advance the same streams. The verified
 journal cursors work across relocated copies. Start a fresh file to change
 scope or policy. The checksum detects damage, it does not authenticate a file.
+A copy of a live file can resume offline using the same verified stream IDs
+and cursors. Live inode checks only apply while following live worktrees.
 
 An application may set data.itlTags, for example ["follow-up","hot-path"].
 Declarations are advisory. Supply up to eight labels of 1 to 64 ASCII letters,
@@ -38,14 +40,25 @@ import stat
 
 
 SCHEMA = "itl-evidence-tags/v1"
+NATIVE = ("native/codex", "native/claude", "native/agy")
+NATIVE_TAGS = {"SessionStarted": "native-session-started", "PromptSubmitted": "native-prompt",
+               "TurnInterrupted": "turn-interrupted", "TurnStopped": "native-turn-stopped",
+               "SessionEnded": "native-session-ended", "ToolStarted": "native-tool-started",
+               "TurnFailed": "native-turn-failed", "ModelStarted": "native-model-started",
+               "ModelFinished": "native-model-finished", "SubagentStarted": "native-subagent-started",
+               "SubagentStopped": "native-subagent-stopped"}
 ADVISORY = ("declared", "agent", "diagnostic")
 CLIENTS = ("agent-client/agy", "agent-client/codex", "agent-client/claude")
 STREAMS = ("agy-stream", "codex-exec", "claude-stream")
 
 
+class TagError(ValueError):
+    """Fixed diagnostics that contain no event or operator content."""
+
+
 def _require(ok, message):
     if not ok:
-        raise ValueError(message)
+        raise TagError(message)
 
 
 def _label(value):
@@ -99,11 +112,19 @@ def _default(row):
         return "job-reuse"
     if source.startswith("java/") and kind == "PlanCheckBlocked":
         return "plan-blocked"
-    if source in CLIENTS + STREAMS and kind == "ToolFinished":
+    if source == "job-attempts/direct" and kind == "JobSubmissionAttempted":
+        return "job-submission-attempted"
+    if source == "job-attempts/batch" and kind == "BatchSubmissionAttempted":
+        return "batch-submission-attempted"
+    if source in NATIVE and kind in NATIVE_TAGS:
+        return NATIVE_TAGS[kind]
+    if source in CLIENTS + STREAMS + NATIVE and kind == "ToolFinished":
         if data.get("status") == "cancelled":
             return "tool-cancelled"
         if data.get("status") == "failed" or (type(data.get("exit")) is int and data["exit"] != 0):
             return "tool-failed"
+        if source in NATIVE:
+            return "native-tool-completed" if data.get("status") == "completed" else "native-tool-unknown"
     if source in CLIENTS and kind in ("LaunchFailed", "ContextSelected", "ThreadBound"):
         return {"LaunchFailed": "launch-failed", "ContextSelected": "turn-selected",
                 "ThreadBound": "thread-bound"}[kind]
@@ -126,9 +147,10 @@ def _metadata(row, category):
     # provider names, event payloads, commands, outputs or argument values.
     result = {"category": category or "other"}
     if row["kind"] in ("JobSubmitted", "BatchSubmitted", "JobResolved", "JobCollected", "PlanChecked",
-                       "PlanCheckBlocked", "ToolStarted", "ToolFinished", "ContextSelected", "ClientAttempt"):
+                       "PlanCheckBlocked", "ToolStarted", "ToolFinished", "ContextSelected", "ClientAttempt",
+                       "JobSubmissionAttempted", "BatchSubmissionAttempted", *NATIVE_TAGS):
         result["kind"] = row["kind"]
-    for name, choices in (("tool", ("file_read", "command_execution", "file_change", "web_search")),
+    for name, choices in (("tool", ("file_read", "command_execution", "file_change", "web_search", "mcp_tool_call")),
                           ("status", ("completed", "cancelled", "failed", "passed"))):
         value = row["data"].get(name)
         if value in choices:
@@ -161,7 +183,7 @@ def _classify(stream, row, rules, callback, agent):
             yield origin, label
 
 
-def _load(directory, name, policy, streams):
+def _load(directory, name, policy, streams, stores):
     try:
         fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
     except FileNotFoundError:
@@ -171,10 +193,15 @@ def _load(directory, name, policy, streams):
         _require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and info.st_nlink == 1
                  and stat.S_IMODE(info.st_mode) == 0o600, "expected an owner-only tag file")
         state = json.load(source, object_pairs_hook=_object)
-    _require(isinstance(state, dict) and state.keys() == {"schema", "cursors", "policy", "tags", "sha256"}
+    _require(isinstance(state, dict) and state.keys() - {"liveStores"} == {"schema", "cursors", "policy", "tags", "sha256"}
              and state["schema"] == SCHEMA, "unknown tag state")
     digest = state.pop("sha256")
     _require(digest == hashlib.sha256(_encode(state)).hexdigest(), "damaged tag state")
+    if "liveStores" in state:
+        saved = state["liveStores"]
+        _require(isinstance(saved, dict) and saved.keys() == streams and all(map(_head, saved.values())),
+                 "invalid saved stream identities")
+        _require(stores is None or saved == stores, "live journal replaced, use a fresh file")
     cursors, tags = state["cursors"], state["tags"]
     _require(state["policy"] == policy and isinstance(cursors, dict) and cursors.keys() == streams
              and all(map(_head, cursors.values())), "tag scope or policy changed, use a fresh file")
@@ -204,43 +231,60 @@ def _save(directory, name, state):
             pass
 
 
-def update(path, histories, *, rules=None, callback=None, callback_version=None, agent=None, agent_version=None):
-    """Advance all (stream, Events, offline directory, pinned head) tuples together."""
+def update(path, histories, *, rules=None, callback=None, callback_version=None, agent=None, agent_version=None,
+           live_guard=None):
+    """Advance all (stream, Events, offline directory, pinned head) tuples together.
+
+    Only evidence_follow supplies live_guard. Live streams take their pin from
+    the first page. A cached pin can skip an unchanged source after validation.
+    """
     path = Path(path).absolute()
     inputs = {}
     for stream, history, offline, pin in histories:
-        _require(isinstance(stream, str) and stream.strip() and stream not in inputs and _head(pin)
-                 and offline and not path.resolve().is_relative_to(Path(offline).resolve()),
-                 "expected distinct pinned snapshots outside the tag output")
-        inputs[stream] = history, Path(offline), pin
-    _require(inputs and path.parent.resolve() == path.parent, "expected report folder and snapshots")
+        _require(isinstance(stream, str) and stream.strip() and stream not in inputs, "expected distinct streams")
+        if live_guard is None:
+            _require(_head(pin) and offline and not path.resolve().is_relative_to(Path(offline).resolve()),
+                     "expected pinned snapshots outside the tag output")
+        else:
+            _require(offline is None and (pin is None or _head(pin)), "expected a live history")
+        inputs[stream] = history, offline, pin
+    _require(inputs and path.parent.resolve() == path.parent, "expected report folder and histories")
     rules, digest = _rules(rules)
     for func, version in ((callback, callback_version), (agent, agent_version)):
         _require((func is None and version is None) or (callable(func) and _label(version)),
                  "each supplied tagger requires a version")
-    policy = dict(builtin="v1", rules=digest, callback=callback_version, agent=agent_version)
+    policy = dict(builtin="v2", rules=digest, callback=callback_version, agent=agent_version)
     directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         info = os.fstat(directory)
         _require(info.st_uid == os.getuid() and not info.st_mode & 0o077, "expected a private report folder")
         fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        cursors, tags, previous = _load(directory, path.name, policy, inputs.keys())
+        stores = None if live_guard is None else live_guard()
+        cursors, tags, previous = _load(directory, path.name, policy, inputs.keys(), stores)
         for stream, (history, offline, pin) in inputs.items():
             after, through = cursors.get(stream), None
+            if stores is not None and pin is not None and pin == after:
+                continue
             # ITL checks the saved boundary belongs to this history at or
             # before pin, even on a no-op refresh of a relocated snapshot.
             for page in history.pages(offline=offline, at=pin, after=after):
+                if pin is None:
+                    pin = page["head"]
+                    _require(_head(pin), "expected an initialized journal")
                 _require(through != pin and page["head"] == pin and _head(page["through"])
                          and (after != pin or not page["events"]), "inconsistent tag page")
                 through = page["through"]
                 for row in page["events"]:
                     for origin, label in _classify(stream, row, rules, callback, agent):
                         tags.append(dict(stream=stream, event=row["id"], origin=origin, tag=label, advisory=origin in ADVISORY))
-            _require(through == pin, "incomplete tag stream")
+            _require(through is not None and through == pin, "incomplete tag stream")
             cursors[stream] = pin
         # Stable across a single replay and several incremental passes.
         tags.sort(key=lambda tag: tag["stream"])
         state = dict(schema=SCHEMA, policy=policy, cursors=cursors, tags=tags)
+        if live_guard is not None:
+            _require(live_guard() == stores, "live journal changed identity during projection")
+            state["liveStores"] = stores
         state["sha256"] = hashlib.sha256(_encode(state)).hexdigest()
         if state["sha256"] != previous:
             _save(directory, path.name, state)

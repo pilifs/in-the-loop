@@ -356,6 +356,8 @@ def main():
     paths = [args.manifest] if args.action == "report" else [args.baseline, args.later]
     try:
         lines = build(paths, args.itl, args.out, rules=args.rules, previous=args.previous_tags)
+    except evidence_tags.TagError as exc:
+        parser.exit(1, f"Coverage tags unavailable. {exc}.\n")
     except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, subprocess.SubprocessError) as exc:
         # Neither native data nor diagnostics from the recorder belong on a public terminal.
         parser.exit(1, f"Coverage unavailable ({type(exc).__name__}). Check the private inputs and pins.\n")

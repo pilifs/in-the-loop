@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T03:42:33.850Z",
-  "duration_seconds": 26551,
+  "ended": "2026-12-21T03:43:47.301Z",
+  "duration_seconds": 26625,
   "stats": {
     "turns": 32,
-    "api_calls": 1242,
-    "tool_calls": 2050,
+    "api_calls": 1248,
+    "tool_calls": 2059,
     "tool_errors": 33,
     "compactions": 3,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 2549063,
-      "output_tokens": 479136,
-      "cache_read_input_tokens": 352961632,
+      "input_tokens": 2558045,
+      "output_tokens": 481449,
+      "cache_read_input_tokens": 354965396,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1021,
-    "Bash": 927,
+    "exec": 1025,
+    "Bash": 931,
     "followup_task": 56,
-    "send_message": 20,
+    "send_message": 21,
     "request_user_input_async": 10,
     "spawn_agent": 7,
     "list_agents": 4,
@@ -93,24 +93,24 @@
     {
       "index": 3,
       "started": "2026-12-21T02:42:05.138Z",
-      "ended": "2026-12-21T03:42:33.850Z",
+      "ended": "2026-12-21T03:43:47.301Z",
       "turns": 6,
-      "api_calls": 199,
+      "api_calls": 205,
       "usage": {
-        "input_tokens": 351607,
-        "output_tokens": 78346,
-        "cache_read_input_tokens": 39815720,
+        "input_tokens": 360589,
+        "output_tokens": 80659,
+        "cache_read_input_tokens": 41819484,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 331308
+      "peak_context_tokens": 339059
     }
   ],
   "log": {
-    "sha256": "23f2b5915525fa0896e4a8a6f116cbf5b64949fcca62f2f6542ed8c1c35112ce",
-    "bytes": 16163515,
-    "lines": 9718,
+    "sha256": "c82d321fd2b4bf1579b441cf76123dc0d79a39f4643e297d4df7f61c6475058e",
+    "bytes": 16232444,
+    "lines": 9766,
     "gzip_bytes": null,
-    "cutId": "5645069a82f4bdc6a645e8ce93a81f031f21ac3bc30b708812175687d4f0f253",
+    "cutId": "fb0b1a9313cd7be5ac82ca4f8bf608ad716ec7363bc9a2bf9ce8503d9a03d6dc",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -491,6 +491,14 @@
       "summary": "Record opt-in job attempts before publication and reconcile uncertain returns",
       "body": "Keep the start and the later direct or batch outcome distinct, sharing one physical identity and preserving returned work pins. An optional private receipt can survive a failed ITL append. Read back a lost acknowledgment once and keep unconfirmed submissions visible without retrying the operation. Propagate opt-in settings through bound managed turns only.\n\nVerified with 19 job tests, 17 coverage tests and three managed launch tests. A disposable ITL run matched all five selected calls and excluded a sixth unrelated call. Four injected reply losses required one readback per group and no extra publications.",
       "log_sha256": "23f2b5915525fa0896e4a8a6f116cbf5b64949fcca62f2f6542ed8c1c35112ce"
+    },
+    {
+      "change_id": "ksnqwrrmxrnprmsmywtrolwsrqxsxtpm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow initialized ITL journals with resumable private tags",
+      "body": "Poll explicit worktrees, skip idle reads and pin each changed stream through a verified boundary. Preserve the previous tag file on failure and reject a replaced source. The new built-in rule version recognizes native events and submission attempts. Export a live cursor into a reproducible offline projection.\n\nAll 27 evidence tests passed. Two disposable worktrees exercised new appends, restart, interrupt, store replacement and offline replay. A synthetic 16-event classification exercise produced byte-identical staged and rebuilt output.",
+      "log_sha256": "c82d321fd2b4bf1579b441cf76123dc0d79a39f4643e297d4df7f61c6475058e"
     }
   ],
   "logs": {
@@ -914,6 +922,15 @@
       "lines": 9718,
       "gzip_bytes": null,
       "cutId": "5645069a82f4bdc6a645e8ce93a81f031f21ac3bc30b708812175687d4f0f253",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "c82d321fd2b4bf1579b441cf76123dc0d79a39f4643e297d4df7f61c6475058e": {
+      "url": null,
+      "bytes": 16232444,
+      "lines": 9766,
+      "gzip_bytes": null,
+      "cutId": "fb0b1a9313cd7be5ac82ca4f8bf608ad716ec7363bc9a2bf9ce8503d9a03d6dc",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
