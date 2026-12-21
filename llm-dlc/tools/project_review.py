@@ -537,6 +537,7 @@ def collect(root, pair, view):
             comparison = (asset / "comparison.json").read_bytes()
             runtime_path = prefix + "runtime.json"
             if ("observations" in raw or "measurement" in raw or prefix + "observations.json" in evidence.outputs
+                    or change_path.is_file() or prefix + "change-plan/result.json" in evidence.outputs
                     or comparison != job_setup.shown(receipt["sourceCommit"], str(asset.relative_to(root) / "comparison.json"))
                     or raw.get("finiteWithheld") != {"comparisonSha256": digest(comparison),
                                                       "runtimeSha256": digest(evidence.output(runtime_path))}):
@@ -604,7 +605,7 @@ def collect(root, pair, view):
                     f"{c['side']} {c['jar']}: {describe_members(c.get('memberChanges'))}"
                     + (" Bound to setup's archive at the level of its entries." if c.get("level") == "entries" else "") for c in changes
                 ]
-            if change_path.is_file():
+            if observations and change_path.is_file():
                 next_pairs = paired_claims(root, change_path, directory, plan, raw, observations, registration)
                 attempt["openPairedClaims"] = {k: v for k, v in next_pairs.items() if v["status"] == "open"}
                 for ident, answer in next_pairs.items():

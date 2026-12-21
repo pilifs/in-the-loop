@@ -778,14 +778,14 @@ def _retire_marker(operation, status, tip):
             path.unlink()
 
 
-def _accepted_setup_mail(root, state, status):
-    """Only a watcher's accepted handoff covers unreported successful setup attempts."""
+def _setup_mail_candidates(root, state, status):
+    """Identify setup mail that matches an accepted handoff without taking locks or reading receipts."""
     import early_setup
 
     if (state["pending"] or state["issues"] or state.get("notices") or status.get("collectedNotCommitted")
             or status.get("stagedForRelease")):
-        return {}
-    matched, files = {}, {}
+        return []
+    candidates = []
     for entry in queue_state.read(root)["entries"]:
         prep = entry.get("preparation") or {}
         owner = prep.get("run")
@@ -802,28 +802,39 @@ def _accepted_setup_mail(root, state, status):
         permit = early_setup.permit(prep)
         for job, batch in mail.items():
             row = rows.get(job)
+            summary = row.get("result") if row else None
             if (not row or not batch or row["state"] != "collected" or job_batch.family_gate.owner(row) != permit
-                    or row["result"]["status"] != "passed" or row["result"].get("attention")
+                    or not isinstance(summary, dict) or summary.get("status") != "passed" or summary.get("attention")
                     or _identity(row) != (owner, batch) or not job_batch.assembly_records.safe(job)):
                 continue
-            folder = layout.find_result(root, job)
-            if not folder:
-                continue
-            receipt = folder / "result.json"
-            if receipt.resolve() != receipt:
-                continue
-            raw = receipt.read_bytes()
-            result = json.loads(raw)
-            spec = result["job"]["spec"]
-            attempt = row["attempts"][-1]
-            if (result["id"] != job or spec["id"] != job or job_batch.family_gate.owner(spec) != permit
-                    or _identity(spec) != (owner, batch) or attempt["state"] != "finished"
-                    or attempt["status"] != "passed" or result["status"] != "passed"
-                    or result.get("attention") or result["collected"].get("conflicts")
-                    or result["attempt"]["id"] != attempt["id"] or result["attempt"]["number"] != attempt["number"]):
-                continue
-            files[receipt.relative_to(root).as_posix()] = hashlib.sha256(raw).hexdigest()
-            matched.setdefault(owner, []).append(job)
+            candidates.append((owner, batch, permit, job, row))
+    return candidates
+
+
+def _accepted_setup_mail(root, state, status):
+    """Only a watcher's accepted handoff covers unreported successful setup attempts."""
+    matched, files = {}, {}
+    for owner, batch, permit, job, row in _setup_mail_candidates(root, state, status):
+        folder = layout.find_result(root, job)
+        if not folder:
+            continue
+        receipt = folder / "result.json"
+        if receipt.resolve() != receipt:
+            continue
+        raw = receipt.read_bytes()
+        result = json.loads(raw)
+        spec = (result.get("job") or {}).get("spec")
+        attempt = row["attempts"][-1]
+        recorded = result.get("attempt") or {}
+        if (not isinstance(spec, dict) or result.get("id") != job or spec.get("id") != job
+                or job_batch.family_gate.owner(spec) != permit or _identity(spec) != (owner, batch)
+                or attempt.get("state") != "finished" or attempt.get("status") != "passed"
+                or result.get("status") != "passed" or result.get("attention")
+                or (result.get("collected") or {}).get("conflicts")
+                or recorded.get("id") != attempt.get("id") or recorded.get("number") != attempt.get("number")):
+            continue
+        files[receipt.relative_to(root).as_posix()] = hashlib.sha256(raw).hexdigest()
+        matched.setdefault(owner, []).append(job)
     return matched if files and keeper_receipts.admitted_files(root, files) else {}
 
 
@@ -840,8 +851,14 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
     active = {p["action"] for p in plans}.intersection(actions)
     state = keeper_receipts.read(root)
     watcher_collects = not service and "collect" in actions
+    retirable_mail = False
+    if status and not active and watcher_collects and state["mail"]:
+        try:
+            retirable_mail = bool(_setup_mail_candidates(root, state, status))
+        except ERRORS:
+            retirable_mail = False
     if status and not active and not (state["issues"] or state["pending"] or state.get("notices") or
-                                       (watcher_collects and state["mail"])):
+                                       (run and state["mail"].get(run.name)) or retirable_mail):
         return report
     waiting = time.monotonic()
     with writer(root):

@@ -661,15 +661,16 @@ class KeeperDecisions(unittest.TestCase):
 
         for phase in ("waiting", "blocked", "cancelled", "stale"):
             prep["state"] = phase
-            stays()
+            with mock.patch.object(queue_keeping, "writer", side_effect=AssertionError("took writer lock")):
+                stays()
         prep["state"] = "ready"
         self.serve()
         self.assertEqual(keeper_receipts.read(self.root)["mail"], state["mail"])
-        with mock.patch.dict(attempt, number=2):
+        with mock.patch.dict(attempt, number=2), mock.patch.object(queue_keeping, "writer", side_effect=AssertionError("took writer lock")):
             stays()
-        with mock.patch.dict(prep, generation="b"*32):
+        with mock.patch.dict(prep, generation="b"*32), mock.patch.object(queue_keeping, "writer", side_effect=AssertionError("took writer lock")):
             stays()
-        with mock.patch.dict(self.row["result"], attention=["review needed"]):
+        with mock.patch.dict(self.row["result"], attention=["review needed"]), mock.patch.object(queue_keeping, "writer", side_effect=AssertionError("took writer lock")):
             stays()
         with mock.patch.dict(self.status, stagedForRelease=["one"]):
             self.assertFalse(queue_keeping._accepted_setup_mail(self.root, state, self.status))
@@ -682,6 +683,9 @@ class KeeperDecisions(unittest.TestCase):
         queue_keeping.keep(self.root, actions=("collect",))
         self.assertEqual(keeper_receipts.read(self.root)["mail"],
                          {"boot": {"missing": "batch"}, "other": {"two": "batch"}})
+        # Once retirable setup mail is gone, unrelated or missing mail must not take the writer lock.
+        with mock.patch.object(queue_keeping, "writer", side_effect=AssertionError("took writer lock")):
+            queue_keeping.keep(self.root, actions=("collect",))
 
     def test_shared_runner_and_collection_distinguish_the_submission_owner(self):
         self.status["jobs"].append({"id": "two", "state": "queued", "submitted": {"run": "single-other"}})

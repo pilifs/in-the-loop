@@ -150,7 +150,19 @@ class LoopHistory(unittest.TestCase):
         journal = History(Path("."))
         with patch.object(client_events, "active_leg"):
             loop.compaction_policy(journal, leg, session, 0, "agy", "skipped-auto")
-        loop.cycle_decision(journal, leg, session, 2, None, None, inv, selection, "not-asked", "count", True)
+            with self.assertRaises(ValueError):
+                loop.compaction_policy(journal, leg, session, 0, "claude", "skipped-auto")
+            with self.assertRaises(ValueError):
+                loop.compaction_policy(journal, leg, session, 1, "claude", "skipped-fresh")
+        with patch.object(loop.factory_launch, "destination", return_value=journal), \
+                patch.dict(os.environ, {"FEATURE_LOOP_EVENT_CLI": "/fixture", "FEATURE_LOOP_EVENT_BINDING": leg}, clear=True):
+            loop._observe("decision", session, "2", "unused.turn", inv, selection, "not-asked", "count", "yes")
+            with self.assertRaises(ValueError):
+                loop._observe("decision", session, "2", "unused.turn", inv, selection, "continue", "count", "yes")
+            with self.assertRaises(ValueError):
+                loop._observe("decision", session, "2", "unused.turn", inv, selection, "not-asked", "count", "maybe")
+            with self.assertRaises(ValueError):
+                loop._observe("decision", session, "2", "unused.turn", inv, selection, "continue", "watcher", "yes")
         legs = {leg: {}}
         loop.attach(journal.rows.values(), legs, [turn], None)
         policy, = legs[leg]["compactionPolicy"]

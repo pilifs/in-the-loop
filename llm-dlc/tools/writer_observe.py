@@ -205,12 +205,17 @@ def _state_page_order(records, states, refs):
     return [ref for _, ref in sorted(zip(states, refs, strict=True), key=order)]
 
 
-def _prior_pages(previous, refs):
+def _prior_pages(existing, previous, refs):
     """An unchanged legacy scan keeps its exact page IDs, even on upgrade."""
+    pages = (len(refs) + PAGE - 1) // PAGE
+    inputs = previous["inputs"]
+    if len(inputs) not in (1 + pages, 2 + pages):
+        return False
     source = previous["source"]
     for i in range(0, len(refs), PAGE):
-        chunk = refs[i:i + PAGE]
-        if identity(source, key("state-page", chunk)) != previous["inputs"][1 + i // PAGE]:
+        page = existing.get(inputs[1 + i // PAGE])
+        if (not page or page["source"] != source or page["kind"] != "WriterStatePage"
+                or page["inputs"] != refs[i:i + PAGE]):
             return False
     return True
 
@@ -230,7 +235,7 @@ def _publish(history, existing, group, cut, source, states, pending, records):
                      and row["kind"] == "WriterScanCompleted"), None)
     data = dict(through=progress["data"]["through"], journalPending=pending, entries=len(refs))
     if not (previous and previous["data"] == data and previous["inputs"][0] == cut
-            and _prior_pages(previous, refs)):
+            and _prior_pages(existing, previous, refs)):
         refs = _state_page_order(records, states, refs)
     for start in range(0, len(refs), PAGE):
         chunk = refs[start:start + PAGE]
@@ -277,7 +282,8 @@ def _checked_state(index, source, completed=None):
     require(cut["data"]["source"] == "writer/" + repo and cut["data"]["through"] == data["through"],
             "wrong writer cutoff")
     progress = writer_events.progress(rows, cut=cut["id"])
-    entries = []
+    commands, submissions, deliveries = [], [], []
+    seen_events = set()
     pages = (data["entries"] + PAGE - 1) // PAGE
     require(len(refs) in (1 + pages, 2 + pages), "wrong number of state pages")
     if len(refs) == 2 + pages:
@@ -296,24 +302,24 @@ def _checked_state(index, source, completed=None):
                     and detail["state"] in KINDS[kind] and row["key"] == key(kind, parent, detail)
                     and original["source"] == "writer/" + repo and original["data"]["seq"] <= data["through"],
                     "wrong source for observed state")
-            entries.append(dict(event=ident, kind=kind, writerEvent=parent, native=original["key"], **detail))
-    require(len(entries) == data["entries"] == len({r["event"] for r in entries}), "incomplete writer state")
-    actual = [(r["native"], r["consumer"], r["state"], r["tries"]) for r in entries
-              if r["kind"] == "DeliveryStateObserved"]
+            entry = dict(event=ident, kind=kind, writerEvent=parent, native=original["key"], **detail)
+            seen_events.add(ident)
+            if kind == "CommandStateObserved":
+                commands.append((original, entry))
+            elif kind == "SubmissionStateObserved":
+                submissions.append((original, entry))
+            else:
+                deliveries.append(entry)
+    require(len(commands) + len(submissions) + len(deliveries) == data["entries"] == len(seen_events),
+            "incomplete writer state")
+    actual = [(r["native"], r["consumer"], r["state"], r["tries"]) for r in deliveries]
     expected = [(r["event"], r["consumer"], r["state"], r["tries"]) for r in progress["deliveries"]]
     require(actual == expected, "state snapshot and writer deliveries disagree")
-
-    def display(entry):
-        # Keep the native SQL order in status and the parity check. Delivery
-        # order has already been verified above and must remain untouched.
-        kind = entry["kind"]
-        if kind == "CommandStateObserved":
-            return 0, index[entry["writerEvent"]]["data"]["payload"]["command"]
-        if kind == "SubmissionStateObserved":
-            return 1, index[entry["writerEvent"]]["data"]["payload"]["attempt"]
-        return 2, ""
-
-    entries.sort(key=display)
+    # Keep the native SQL order in status and the parity check. Delivery
+    # order has already been verified above and must remain untouched.
+    commands.sort(key=lambda item: item[0]["data"]["payload"]["command"])
+    submissions.sort(key=lambda item: item[0]["data"]["payload"]["attempt"])
+    entries = [*(e for _, e in commands), *(e for _, e in submissions), *deliveries]
     return dict(scan=closing["id"], cut=cut["id"], **data, consumers=progress["consumers"], states=entries)
 
 

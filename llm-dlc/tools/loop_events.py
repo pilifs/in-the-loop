@@ -155,8 +155,12 @@ def _question(directory, session, cycle, turn):
 
 def cycle_decision(history, binding, session, cycle, directory, turn, invocation, selection, decision, basis, committed):
     """Capture the decision the loop consumed. A late verdict cannot change it."""
-    if not _id(invocation) or not _id(selection):
-        raise ValueError("missing cycle selection")
+    if (not _id(invocation) or not _id(selection) or not _count(cycle) or type(committed) is not bool
+            or basis not in ("watcher", "timeout", "count", "unavailable")
+            or decision not in (("not-asked",) if basis == "count" else ("stop", "continue"))):
+        raise ValueError("invalid cycle decision")
+    if basis in ("watcher", "timeout") and directory is None:
+        raise ValueError("missing conductor directory")
     number = _question(directory, session, cycle, turn) if basis in ("watcher", "timeout") else None
     data = dict(cycle=cycle, decision=decision, basis=basis, question=number, committed=committed)
     history.append([event(SOURCE, invocation + "/decision", "CycleDecision", data,
@@ -165,6 +169,10 @@ def cycle_decision(history, binding, session, cycle, directory, turn, invocation
 
 def compaction_policy(history, binding, session, cycle, client, outcome):
     """A skipped operation has no invocation. Bind the policy directly to its controller."""
+    if (_count(cycle) is None or client not in ("agy", "codex", "claude")
+            or outcome not in ("completed", "failed", "skipped-auto", "skipped-fresh")
+            or (outcome == "skipped-auto" and client != "agy") or (outcome == "skipped-fresh" and cycle)):
+        raise ValueError("invalid compaction policy")
     from client_events import active_leg
     active_leg(history, binding, session)
     data = dict(cycle=cycle, client=client, requested="compact-after" if cycle else "compact-first",
@@ -180,7 +188,10 @@ def _observe(operation, session, cycle, *args):
         compaction_policy(history, binding, session, int(cycle), *args)
     elif operation == "decision":
         turn, inv, selection, decision, basis, committed = args
-        cycle_decision(history, binding, session, int(cycle), Path(os.environ["LOOP_CONDUCTOR"]),
+        if committed not in ("yes", "no"):
+            raise ValueError("invalid commit flag")
+        conductor_dir = os.environ.get("LOOP_CONDUCTOR")
+        cycle_decision(history, binding, session, int(cycle), Path(conductor_dir) if conductor_dir else None,
                        turn, inv, selection, decision, basis, committed == "yes")
     else:
         raise ValueError("unknown observation")

@@ -924,11 +924,21 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
         self.assertEqual([v["scheduleCover"]["verdict"] for v in checked["C.2"].values()], ["refuted", "established"])
 
         # Re-seal damaged outputs so the registration and deployment checks themselves must reject them.
+        self.assertFalse(project_schedule_cover.all_finite_withheld({("F.1", "parent"): "finite", ("C.2", "parent"): "schedule-cover"}, {"blocked": blocked}))
         for changes in ({"measurement": {}}, {"finiteWithheld": None}):
             (out / "execution.json").write_text(json.dumps({**raw, **changes}))
             self.collect_job(job)
             with self.assertRaisesRegex(Problem, "withheld finite questions"):
                 project_review.collect(self.root, self.pair, view)
+        (out / "execution.json").write_text(json.dumps(raw))
+        stale_change = out / "change-plan/result.json"
+        stale_change.parent.mkdir(parents=True)
+        stale_change.write_text("{}")
+        self.collect_job(job)
+        with self.assertRaisesRegex(Problem, "withheld finite questions"):
+            project_review.collect(self.root, self.pair, view)
+        stale_change.unlink()
+        stale_change.parent.rmdir()
         path = out / "runtime.json"
         runtime = json.loads(path.read_bytes())
         runtime["jdk"] = "other"

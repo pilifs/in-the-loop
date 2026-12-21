@@ -93,6 +93,7 @@ class Parity(unittest.TestCase):
         with patch.object(observer, "_state_page_order", side_effect=lambda records, states, refs: refs):
             original = self.capture()["scan"]
         before = observer.read(self.history)
+        self.assertFalse(observer._prior_pages(self.history.rows, dict(self.history.rows[original], inputs=["only-cut"]), ["a"] * 4))
         self.assertEqual(self.capture()["added"], 0)
         self.assertEqual(self.capture()["scan"], original)
 

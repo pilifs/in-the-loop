@@ -373,7 +373,7 @@ def all_finite_withheld(producers, gate):
     """Only an independently admitted schedule can proceed without a finite JVM replay."""
     finite = {claim for (claim, _), kind in producers.items() if kind == "finite"}
     return bool(finite) and finite.issubset(gate.get("blocked", {})) and any(
-        kind == "schedule-cover" and claim in gate["eligible"] for (claim, _), kind in producers.items()
+        kind == "schedule-cover" and claim in gate.get("eligible", ()) for (claim, _), kind in producers.items()
     )
 
 
