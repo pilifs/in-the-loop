@@ -33,6 +33,22 @@ scan ID, counts and the pending flag, or a gap category. Observation failure doe
 not change the delivery result. Choose either this sampler or the standalone
 follower per destination. Leave the variable unset for ordinary operation.
 
+To include accepted queue history on that maintenance launch, also set
+`ITL_EVENT_WRITER_QUEUE=1` in the service environment. A wrapper that clears
+`ITL_EVENT_*` must set both variables after clearing inherited values.
+This flag alone never starts recording or changes the verification grant.
+Leave it unset to continue recording just the core scan.
+
+On the first pass the service replays accepted queue shards. Later passes
+compare the complete admitted path inventory and the queue events at the
+verified journal head. A match reuses the previous check without a Git
+read of any queue shard. Any change, previous gap or service restart
+requires a fresh replay. The service keeps only fingerprints and counts in
+memory between passes. Inspect `health.itl.queue` for checked, added and
+skipped counts, the gap count and whether the check was reused. A sample
+failure reports only an error category. A completed core writer scan can
+have incomplete queue evidence.
+
 ## What a complete scan means
 
 | Evidence | What ITL can establish |
@@ -77,15 +93,18 @@ A scan can refer to unrelated projects, changed paths, receipt identities and se
 ## Reopen additional evidence
 
 The standalone recorder and follower accept three independent flags. Run the basic
-scan first to assess volume. Both additions read local Git objects at their recorded
+scan first to assess volume. These options read local Git objects at their recorded
 revisions. They never fall back to current working files. A nonzero exit for a gap
 in supplemental evidence leaves an already verified writer scan intact.
 
 - **`--queue`** checks accepted changed-path inventories for committed queue shards,
   validates regular-file modes and content hashes, and replays durable transition
   rules on private copies. It reports verified transitions and recognized observations,
-  with hashed subjects, bounded operation names and state categories. Informational
-  records can be skipped. A missing shard or unsupported Git object-mode query leaves
+  with hashed subjects, bounded operation names and state categories. The
+  three historical review transitions require their exact preceding notes.
+  A `preparation` observation shows the setup state and hashed generation
+  separately from the brief phase. A ready preparation can still be queued.
+  Other informational records can be skipped. A missing shard or unsupported Git object-mode query leaves
   a gap. No working queue, handler or watcher is needed.
 - **`--execution-job JOB`** selects one exact job. Repeat the flag for up to
   64 jobs. For each matching `JobReceiptObserved`, the reader checks the earlier
@@ -118,7 +137,7 @@ in supplemental evidence leaves an already verified writer scan intact.
   acknowledgment requires its own verification.
 
 All three options can revisit historical objects. The automatic maintenance sampler
-performs the core scan only. Use explicit `import-job`, `import-java` or the
+includes queue records only with the additional opt-in. Use explicit `import-job`, `import-java` or the
 [retained evidence workflow](factory-events.md#import-other-sources) for
 additional independently authorized inputs. Reviewing evidence never authorizes
 a publication or a change in queue policy.

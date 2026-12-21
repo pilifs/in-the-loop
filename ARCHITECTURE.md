@@ -1019,7 +1019,10 @@ takes a lease, reconciles the writer, authorizes a delivery or dispatches a hand
 The [operator guide](llm-dlc/writer-observation.md) distinguishes recorded
 states from transitions between scans. The optional
 [queue reader](llm-dlc/tools/queue_events.py) validates committed audit shards
-on accepted revisions. The [review reader](llm-dlc/tools/review_observer.py)
+on accepted revisions. With `ITL_EVENT_WRITER_QUEUE=1` alongside the writer opt-in,
+the same maintenance sampler rechecks queue observations, retaining preparation
+state separately from phase transitions and global holds. A cache hit requires the
+same immutable shard inventory and destination projection. The [review reader](llm-dlc/tools/review_observer.py)
 reopens exact accepted editions and their collector receipts, using the Java
 adapter only for supported qualification routes. A Boolean selector judgment
 requires the registered qualifier to reproduce the entire side from the pinned

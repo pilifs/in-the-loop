@@ -326,15 +326,17 @@ def read(history, *, at=None, offline=None, scan=None):
     return _checked_state(_index(rows), sources.pop(), scan)
 
 
-def observe(authority, history, *, reviews=False, queue=False, execution_jobs=()):
+def observe(authority, history, *, reviews=False, queue=False, execution_jobs=(), queue_cache=None):
     if execution_jobs:
         import execution_observer
         execution_jobs = execution_observer.selection(execution_jobs)
     repo, records, deliveries, states, consumers, pending = read_source(authority)
     require(records, "empty writer ledger")
     source = STATE + repo
+    if queue:
+        import queue_events
     prior = history.read(source_prefixes=["writer/", "writer-detail/", STATE, "java/", "collector/"],
-                         sources="writer-progress")
+                         sources=["writer-progress", queue_events.SOURCE] if queue else "writer-progress")
     existing = _index(prior)
     links = writer_events.evidence_links(prior, records, deliveries)
     group = Group(history)
@@ -365,8 +367,14 @@ def observe(authority, history, *, reviews=False, queue=False, execution_jobs=()
         import review_observer
         result["reviews"] = review_observer.observe(authority, records, history)
     if queue:
-        import queue_events
-        result["queue"] = queue_events.observe(authority, records, history)
+        try:
+            result["queue"] = queue_events.observe(authority, records, history, recorded=prior, cache=queue_cache)
+        except Exception as exc:
+            if queue_cache is None:
+                raise
+            # Maintenance still has a verified writer cut. Preserve it and
+            # let the next pass retry the supplemental evidence.
+            result["queue"] = {"gap": type(exc).__name__}
     return result
 
 

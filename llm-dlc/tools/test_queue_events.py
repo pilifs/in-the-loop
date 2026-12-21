@@ -9,7 +9,7 @@ from unittest.mock import patch
 import git_objects
 import queue_events as adapter
 import queue_state as state
-from factory_events import identity
+from factory_events import ROOT, identity
 
 
 class History:
@@ -142,3 +142,58 @@ class QueueEvidence(unittest.TestCase):
         self.assertEqual(len(answer["gaps"]), 1)
         self.assertNotIn("private", json.dumps(answer))
         self.assertFalse(self.history.rows)
+
+    def test_maintenance_reuses_only_a_verified_inventory_and_unchanged_receiving_history(self):
+        cache = {}
+        path = self.shard(phase())
+        records = [receipt([path])]
+
+        def sample():
+            return adapter.observe(self.authority, records, self.history,
+                                   recorded=self.history.rows.values(), cache=cache)
+        self.assertEqual(sample()["added"], 1)
+        self.git.reset_mock()
+        records.append(receipt(["README.md"], "b"))
+        self.assertEqual(sample(), dict(added=0, checked=1, skipped=0, gaps=[], cached=True))
+        self.git.assert_not_called()
+        self.history.rows.clear()
+        self.assertEqual(sample()["added"], 1)
+        self.assertTrue(self.git.called)
+        self.assertTrue(sample()["cached"])
+        next(iter(self.history.rows.values()))["data"]["after"] = "removed"
+        self.assertEqual(len(sample()["gaps"]), 1)
+        self.assertFalse(cache)
+        self.history.rows.clear()
+        self.assertEqual(sample()["added"], 1)
+        records.append(receipt([path], "c"))
+        self.assertEqual(len(sample()["gaps"]), 1)
+        self.assertFalse(cache)
+        self.assertEqual(len(sample()["gaps"]), 1)
+
+    def test_preparation_state_uses_its_own_generation_and_cannot_advance_the_subject(self):
+        item = dict(action="preparation", name="private-subject", by="private-by", time="2026-12-01T00:00:00Z",
+                    state="ready", run="prep-private-subject-" + "a"*12, generation="a"*32)
+        records = [receipt([self.shard(item), self.shard(dict(item, generation="b"*32)),
+                            self.shard(dict(item, state="domain"))])]
+        result = adapter.observe(self.authority, records, self.history)
+        self.assertEqual((result["added"], len(result["gaps"])), (1, 2))
+        row, = self.history.rows.values()
+        self.assertEqual(row["kind"], "QueueObservationRecorded")
+        self.assertEqual(row["data"]["state"], "ready")
+        self.assertEqual(row["data"]["generation"], adapter.key(item["generation"]))
+        self.assertNotIn("private", json.dumps(row))
+
+    def test_historical_review_requires_a_matching_prior_note_from_an_accepted_landing(self):
+        pair = next(iter(adapter.queue_history.PAIRS.values()))
+        note, transition = (pair[part]["path"] for part in ("note", "transition"))
+        self.files["a"*40 + ":" + note] = "100644", (ROOT / note).read_bytes()
+        self.files["b"*40 + ":" + transition] = "100644", (ROOT / transition).read_bytes()
+        records = [receipt([transition], "b")]
+        self.assertEqual(len(adapter.observe(self.authority, records, self.history)["gaps"]), 1)
+        records.insert(0, receipt([note]))
+        records[0]["payload"]["state"] = "stale"
+        self.assertEqual(len(adapter.observe(self.authority, records, self.history)["gaps"]), 2)
+        self.assertFalse(self.history.rows)
+        records[0]["payload"]["state"] = "accepted"
+        self.assertEqual(adapter.observe(self.authority, records, self.history),
+                         dict(added=2, checked=2, skipped=0, gaps=[]))

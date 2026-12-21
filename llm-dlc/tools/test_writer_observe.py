@@ -59,7 +59,15 @@ class Parity(unittest.TestCase):
                 verify.assert_called_once()
             reads.assert_called_once()
         self.assertEqual(prior, list(self.writer.db.iterdump()))
-        self.assertEqual(observer.read(self.history)["consumers"], self.writer.consumer_progress())
+        current = observer.read(self.history)
+        self.assertEqual(current["consumers"], self.writer.consumer_progress())
+        # A failed supplemental sample leaves the verified writer cut available.
+        with patch("queue_events.observe", side_effect=TimeoutError("private")):
+            sample = observer.observe(self.authority, self.history, queue=True, queue_cache={})
+            self.assertEqual(sample["scan"], current["scan"])
+            self.assertEqual(sample["queue"], {"gap": "TimeoutError"})
+            with self.assertRaises(TimeoutError):
+                observer.observe(self.authority, self.history, queue=True)
         self.writer.observe_attempt(self.request, "stale", {"reason": "private"})
         result = self.capture()
         self.assertGreater(result["added"], 0)

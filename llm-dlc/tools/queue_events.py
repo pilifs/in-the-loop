@@ -75,14 +75,14 @@ def _state(section, name):
     return "dead-letter" if section["placement"] == "deadLetter" else section["state"]
 
 
-def _item(p, path, raw, prior, seen):
+def _item(p, path, raw, prior, seen, notes):
     pin = digest(raw)
     shard = state.JOURNAL_NAME.fullmatch(path[len(PREFIX):])
     if pin[:12] != shard[4] or datetime.strptime(shard[2], "%Y%m%dT%H%M%S").date().isoformat() != shard[1]:
         raise ValueError("journal bytes or day differ from filename")
     row = json.loads(raw, object_pairs_hook=_distinct)
     action = row["action"]
-    if action != "transition" and action not in queue_history.OBSERVATIONS:
+    if action not in ("transition", "preparation") and action not in queue_history.OBSERVATIONS:
         return None
     name = row.get("name")
     if name is not None and (not isinstance(name, str) or not name):
@@ -90,10 +90,17 @@ def _item(p, path, raw, prior, seen):
     data = dict(subject=key(name) if name else None, revision=p["after"], journalSha256=pin)
     occurred = datetime.fromisoformat(row["time"]).isoformat()
     if action == "transition":
+        # Three historical transitions consumed a review step without a
+        # review launch. Replay requires the exact preceding accepted note.
+        context = []
+        if pair := queue_history.PAIRS.get(row["id"]):
+            if path != pair["transition"]["path"] or pin != pair["transition"]["sha256"]:
+                raise ValueError("unexpected legacy transition")
+            context.append(notes[pair["note"]["path"]])
         # Replay copies the recorded inputs, using the same rules as queue
         # history. Isolate any caller's pending transition buffer as well.
         with state.collecting():
-            checked = queue_history.replay([row])
+            checked = queue_history.replay([*context, row])
         if checked["differences"] or checked["compared"] != {"transition": 1}:
             raise ValueError("invalid queue transition")
         if name in prior and prior[name] != key(row["before"]):
@@ -121,7 +128,19 @@ def _item(p, path, raw, prior, seen):
         seen.add(occurrence)
         prior[name] = key(row["after"])
     else:
-        if not queue_history.observation(row):
+        if action == "preparation":
+            # Informational only. A preparation can be ready while its
+            # brief remains queued for the domain turn.
+            import early_dispatch
+            import early_setup
+            generation = row["generation"]
+            if (not name or not isinstance(row["by"], str) or not row["by"].strip()
+                    or not re.fullmatch("[0-9a-f]{32}", generation)
+                    or row["run"] != early_dispatch._run_name(name, generation)
+                    or row["state"] not in early_setup.OPEN | early_setup.TERMINAL):
+                raise ValueError("invalid preparation observation")
+            data.update(state=row["state"], generation=key(generation))
+        elif not queue_history.observation(row):
             raise ValueError("invalid queue observation")
         data.update(action=action)
         occurrence = key(p["repository"], action, path)
@@ -130,7 +149,13 @@ def _item(p, path, raw, prior, seen):
                  occurred=occurred)
 
 
-def observe(authority, records, history):
+def _pin(rows):
+    """Exclude only the receiving journal's outer metadata."""
+    return key({name: [row[k] for k in ("kind", "version", "inputs", "occurred", "data")]
+                for name, row in rows.items()})
+
+
+def observe(authority, records, history, *, recorded=None, cache=None):
     """After writer import, check only immutable queue shards named in accepted changes."""
     answer = dict(added=0, checked=0, skipped=0, gaps=[])
 
@@ -164,10 +189,25 @@ def observe(authority, records, history):
             selected[path] = p
 
     if not selected:
+        if cache is not None:
+            cache.clear()
         return answer
-    existing = {r["key"]: r for r in history.read(sources=SOURCE)}
-    tree, prior, seen = _Local(authority.root), {}, set()
+    if recorded is None:
+        recorded = history.read(sources=SOURCE)
+    existing = {r["key"]: r for r in recorded if r["source"] == SOURCE}
     paths = sorted(selected)
+    if cache is not None:
+        # Recheck the admitted path inventory and the complete destination
+        # projection at every poll. A changed shard set requires a fresh
+        # chronological replay, even for an older path landed out of order.
+        source = key([(path, selected[path]["repository"], selected[path]["id"], selected[path]["after"])
+                      for path in paths])
+        if not answer["gaps"] and cache.get("source") == source and cache["destination"] == _pin(existing):
+            return dict(answer, checked=cache["checked"], skipped=cache["skipped"], cached=True)
+        cache.clear()
+    tree, prior, seen = _Local(authority.root), {}, set()
+    legacy = {pair["note"]["path"]: pair["note"]["sha256"] for pair in queue_history.PAIRS.values()}
+    notes = {}
     for start in range(0, len(paths), PAGE):
         page = [(selected[path], path) for path in paths[start:start + PAGE]]
         files = _read(tree, page)
@@ -182,13 +222,15 @@ def observe(authority, records, history):
                 gap(p, "missing, nonregular or oversized queue shard")
                 continue
             try:
-                row = _item(p, path, raw, prior, seen)
+                row = _item(p, path, raw, prior, seen, notes)
                 if row is None:
                     answer["skipped"] += 1
                     continue
                 old = existing.get(row["key"])
                 if old and any(old[k] != v for k, v in row.items()):
                     raise ValueError("different prior occurrence")
+                if legacy.get(path) == row["data"]["journalSha256"]:
+                    notes[path] = json.loads(raw)
             except (KeyError, ValueError, TypeError, AttributeError, RecursionError, IndexError, state.Problem):
                 gap(p, "invalid queue audit evidence")
                 continue
@@ -197,4 +239,8 @@ def observe(authority, records, history):
                 rows.append(row)
         if rows:
             answer["added"] += len(history.append_batches(rows))
+            existing.update((r["key"], r) for r in rows)
+    if cache is not None and not answer["gaps"]:
+        cache.update(source=source, destination=_pin(existing),
+                     checked=answer["checked"], skipped=answer["skipped"])
     return answer

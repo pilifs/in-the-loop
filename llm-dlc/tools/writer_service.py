@@ -204,14 +204,21 @@ class Service:
             thread.join()
 
     @staticmethod
-    def _record_history(root, cli):
+    def _record_history(root, cli, queue_cache=None):
         # The observer owns no writer connection, lease or verification work.
         try:
             if not Path(cli).is_absolute():
                 raise ValueError("absolute observer executable required")
             import writer_observe
-            result = writer_observe.observe(Authority(root), writer_observe.Events(root, cli, timeout=15))
-            return {k: result[k] for k in ("scan", "through", "records", "added", "journalPending")}
+            result = writer_observe.observe(Authority(root), writer_observe.Events(root, cli, timeout=15),
+                                            queue=queue_cache is not None, queue_cache=queue_cache)
+            summary = {k: result[k] for k in ("scan", "through", "records", "added", "journalPending")}
+            if "queue" in result:
+                q = result["queue"]
+                summary["queue"] = ({"gap": q["gap"]} if "gap" in q else
+                                    dict(added=q["added"], checked=q["checked"], skipped=q["skipped"],
+                                         gaps=len(q["gaps"]), cached=q.get("cached", False)))
+            return summary
         except Exception as exc:
             return {"gap": type(exc).__name__}
 
@@ -226,6 +233,7 @@ class Service:
         auth.baseline()
         last_warning = None
         recorder = os.environ.get("ITL_EVENT_WRITER")
+        queue_cache = {} if os.environ.get("ITL_EVENT_WRITER_QUEUE") == "1" else None
         sample, due = None, 0
         with (control.exclusive(auth.directory / "maintenance.lock", wait=False), ThreadPoolExecutor(1) as pool,
               ThreadPoolExecutor(1) if recorder else contextlib.nullcontext() as observers):
@@ -274,10 +282,10 @@ class Service:
                             self.report["itl"] = sample.result()
                             sample = None
                         if once:
-                            self.report["itl"] = self._record_history(auth.root, recorder)
+                            self.report["itl"] = self._record_history(auth.root, recorder, queue_cache)
                         elif sample is None and time.monotonic() >= due:
                             try:
-                                sample = observers.submit(self._record_history, auth.root, recorder)
+                                sample = observers.submit(self._record_history, auth.root, recorder, queue_cache)
                             except RuntimeError:
                                 self.report["itl"] = {"gap": "unavailable"}
                             due = time.monotonic() + max(30, self.interval)
