@@ -424,6 +424,14 @@
       "summary": "Fix Bitwuzla multiarch lookup in measure_310 and add pre-landing worker manifests",
       "body": "Keep all Priority 4 shared code (lib/, examples/, jobs/, llm-dlc/tools/) 100% frozen at 0803966bfad6c641f260bdaa61723ed7db71ef85:\n- verification/experiments/finite-words-and-schedule-checks/measure_310.py & threeten_bitwuzla.manifest.json: resolve lib/x86_64-linux-gnu/libbitwuzla.so.0 under readiness 042cc9534a0f (verified SHA-256 eac09e6d6f89...) so bitwuzla-finite runs on the identical jvmcontract binary (2868469e4c03...).\n- verification/projects/{apache/commons-pool/452,junit-team/junit-framework/6261}/.../assessments/worker-schedule-cover-1/{comparison,plan,job.manifest}.json & verification/experiments/finite-words-and-schedule-checks/prelanding_{pool,junit}.manifest.json: regenerate job.manifest.json via brief_queue.py project-job on frozen shared code and add pre-landing runner manifests executing the exact generated project_worker.py commands and 23/22-input work keys on the pre-landing develop runner.",
       "log_sha256": "cba197a944136ee04d10390abc61ef41d37b23b483e22ca818fa1bd6ad1cec9c"
+    },
+    {
+      "change_id": "zyskpxxpvuqmkulspsmspmvllttnmwps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Submit ThreeTen bitwuzla-finite and Pool/JUnit project_worker acceptance jobs",
+      "body": "Queue bitwuzla-finite comparison job and Pool #452 / JUnit #6261 project_worker.py acceptance jobs for live execution and canonical collection.",
+      "log_sha256": "cba197a944136ee04d10390abc61ef41d37b23b483e22ca818fa1bd6ad1cec9c"
     }
   ],
   "logs": {
