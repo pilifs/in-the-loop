@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-21T22:52:39.996Z",
-  "duration_seconds": 2787,
+  "ended": "2026-12-21T22:54:04.860Z",
+  "duration_seconds": 2872,
   "stats": {
     "turns": 1,
-    "api_calls": 248,
-    "tool_calls": 474,
+    "api_calls": 256,
+    "tool_calls": 491,
     "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 309317,
+    "peak_context_tokens": 315334,
     "usage": {
-      "input_tokens": 301560,
-      "output_tokens": 63167,
-      "cache_read_input_tokens": 46434777,
+      "input_tokens": 307630,
+      "output_tokens": 65922,
+      "cache_read_input_tokens": 48928486,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 243,
-    "Bash": 198,
-    "apply_patch": 28,
+    "exec": 251,
+    "Bash": 206,
+    "apply_patch": 29,
     "sleep": 5
   },
   "files_touched": [
@@ -44,6 +44,7 @@
     "engine/python/test_work.py",
     "engine/src/journal/segments.rs",
     "engine/tests/event_engine.rs",
+    "engine/tools/work_probe.py",
     "engine/work/README.md",
     "engine/work/ledger_load.py",
     "engine/work/src/rules.rs",
@@ -70,24 +71,24 @@
     {
       "index": 0,
       "started": "2026-12-21T22:06:12.973Z",
-      "ended": "2026-12-21T22:52:39.996Z",
+      "ended": "2026-12-21T22:54:04.860Z",
       "turns": 1,
-      "api_calls": 248,
+      "api_calls": 256,
       "usage": {
-        "input_tokens": 301560,
-        "output_tokens": 63167,
-        "cache_read_input_tokens": 46434777,
+        "input_tokens": 307630,
+        "output_tokens": 65922,
+        "cache_read_input_tokens": 48928486,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 309317
+      "peak_context_tokens": 315334
     }
   ],
   "log": {
-    "sha256": "a505e20a634b739f1de778320082138a052f04c86a27bbc7951cc56e71d74824",
-    "bytes": 2588406,
-    "lines": 1911,
+    "sha256": "7b7b8deaa1f0b15fdd39513b9bd9bb644f0a78f4c7b481bd6c1bea21d42da4f4",
+    "bytes": 2647573,
+    "lines": 1974,
     "gzip_bytes": null,
-    "cutId": "921d799b912e24eaa59adc83facc3f2701073121b412c6fa8b82bb1497162d10",
+    "cutId": "55107161564f0f3514989575786051469adaee540c77d5f4c0b41ccb4f1d7883",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -148,6 +149,14 @@
       "summary": "Preserve selections and pending work in ledger comparisons",
       "body": "Infer whether a command advanced its item from the very next generation. Give previously tried pending deliveries back to the queue and retain their detail. Gather lookup samples in the event pass and check each distinct value once. Document actual retry and comparison coverage.\n\nThe real CLI now matches an in-memory SQLite ledger with an unselected command before two selections and a retried delivery. A separate 100-event fixture needed one Ledger.lookup call instead of 402 with the same comparisons passing. All 307 tests in the changed selection and the guide checks passed.",
       "log_sha256": "a505e20a634b739f1de778320082138a052f04c86a27bbc7951cc56e71d74824"
+    },
+    {
+      "change_id": "oktznnsnlqwxnrtqtxnptunntnosqzkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reap timed-out work probes before retrying",
+      "body": "Cancel the delayed kill on every exit and drain a timed-out process before the Python client can retry. Close the disk sync descriptor when measurements finish or fail.\n\nA disposable child and an injected measurement failure reproduced both leaks. With the change, the child had exited before the timeout reached the caller and no sync descriptor was left open. The changed selection passed 307 tests.",
+      "log_sha256": "7b7b8deaa1f0b15fdd39513b9bd9bb644f0a78f4c7b481bd6c1bea21d42da4f4"
     }
   ],
   "logs": {
@@ -211,6 +220,15 @@
       "lines": 1911,
       "gzip_bytes": null,
       "cutId": "921d799b912e24eaa59adc83facc3f2701073121b412c6fa8b82bb1497162d10",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "7b7b8deaa1f0b15fdd39513b9bd9bb644f0a78f4c7b481bd6c1bea21d42da4f4": {
+      "url": null,
+      "bytes": 2647573,
+      "lines": 1974,
+      "gzip_bytes": null,
+      "cutId": "55107161564f0f3514989575786051469adaee540c77d5f4c0b41ccb4f1d7883",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

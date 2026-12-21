@@ -52,9 +52,16 @@ class Killer:
             # it waits for the others.
             timer = threading.Timer(random.uniform(0, 1.1) * random.choice(self.recent), child.kill)
             timer.start()
-        output, message = child.communicate(text, timeout)
-        if timer:
-            timer.cancel()
+        try:
+            output, message = child.communicate(text, timeout)
+        except subprocess.TimeoutExpired:
+            # The client can retry immediately. Finish this process first.
+            child.kill()
+            child.communicate()
+            raise
+        finally:
+            if timer:
+                timer.cancel()
         if child.returncode == -9:
             self.killed += 1
         else:
@@ -123,7 +130,6 @@ def times(program, load, base, sizes, rounds):
         itl(program, root, "init", "--take-over")
         works[size] = Work(root, program=program)
     found = {size: {} for size in sizes}
-    sync = os.open(base / "sync", os.O_CREAT | os.O_WRONLY | os.O_APPEND)
 
     def timed(size, what, act):
         begin = time.perf_counter()
@@ -132,17 +138,19 @@ def times(program, load, base, sizes, rounds):
         return result
 
     # Take turns, so that a busy moment of the disk affects every size.
-    for _ in range(rounds):
-        for size, work in works.items():
-            name = uuid.uuid4().hex
-            timed(size, "one disk sync", lambda: (os.write(sync, bytes(1000)), os.fdatasync(sync)))
-            timed(size, "append", lambda: work.apply(record(name, "Kind1", f"item/{name}", {"text": "x" * 600}, latest=True, consumers=["probe"])))
-            held = timed(size, "claim", lambda: work.one(claim("probe", 60)))
-            timed(size, "settle", lambda: work.apply(settle("probe", name, held["claim"], "done")))
-            timed(size, "claim with nothing due", lambda: work.one(claim("probe", 60)))
-            timed(size, "show", lambda: work.show(name))
-            timed(size, "list 50", lambda: list(work.events(run="run-7", limit=50)))
-            timed(size, "status", work.status)
+    with (base / "sync").open("ab", buffering=0) as file:
+        sync = file.fileno()
+        for _ in range(rounds):
+            for size, work in works.items():
+                name = uuid.uuid4().hex
+                timed(size, "one disk sync", lambda: (os.write(sync, bytes(1000)), os.fdatasync(sync)))
+                timed(size, "append", lambda: work.apply(record(name, "Kind1", f"item/{name}", {"text": "x" * 600}, latest=True, consumers=["probe"])))
+                held = timed(size, "claim", lambda: work.one(claim("probe", 60)))
+                timed(size, "settle", lambda: work.apply(settle("probe", name, held["claim"], "done")))
+                timed(size, "claim with nothing due", lambda: work.one(claim("probe", 60)))
+                timed(size, "show", lambda: work.show(name))
+                timed(size, "list 50", lambda: list(work.events(run="run-7", limit=50)))
+                timed(size, "status", work.status)
     for size, work in works.items():
         builds[size]["auditOnDiskSeconds"] = timed(size, "audit", lambda: itl(program, base / f"r{size}", "audit")) and round(found[size].pop("audit")[0] / 1000, 2)
     return {str(size): {**{what: {"medianMs": round(statistics.median(ms), 1), "p90Ms": round(sorted(ms)[int(len(ms) * 0.9)], 1)}
