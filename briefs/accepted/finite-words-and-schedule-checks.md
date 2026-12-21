@@ -408,13 +408,17 @@ Stop once every work item has its comparison or a reproducible first blocker wit
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| domain | 1 | original | running | agy / gemini-4-carbon (high) | `9a057f35-c19` | unknown | `szvkvszxnzzu` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | deferred | previous | phase-start | `previous` | — |
+| domain | running | previous | phase-start | `9a057f35-c194-4906-bc67-6470f826665b` | — |
 | review | deferred | previous | phase-start | `previous` | — |
 
 ### Durable Changelog
@@ -438,6 +442,24 @@ Not yet executed.
     "ev-c58029c57f975b0e": {
       "at": "2026-12-21T04:40:02Z",
       "kind": "created"
+    },
+    "launch-bind-aa419db2dcd672": {
+      "at": "2026-12-21T07:50:07Z",
+      "causalOrder": [
+        "2026-12-21T07:50:07Z",
+        "0-launch",
+        "aa419db2dcd672"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-aa419db2dcd672": {
+      "at": "2026-12-21T07:50:07Z",
+      "causalOrder": [
+        "2026-12-21T07:50:07Z",
+        "0-launch",
+        "aa419db2dcd672"
+      ],
+      "kind": "run-recorded"
     }
   },
   "briefId": "finite-words-and-schedule-checks",
@@ -508,7 +530,31 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-21T07:50:07Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "szvkvszxnzzuuzoltnrtvlktylzqxypp",
+      "briefRevision": 2,
+      "causalOrder": [
+        "2026-12-21T07:50:07Z",
+        "0-launch",
+        "aa419db2dcd672"
+      ],
+      "client": "agy",
+      "definitionSha256": "b3e1f9eab81c8c120b78cfc7b757c2daf19ef94ac5373a35d2c8474fb11378c1",
+      "effort": "high",
+      "eventId": "launch-run-aa419db2dcd672",
+      "model": "gemini-4-carbon",
+      "phase": "domain",
+      "runId": "finite-words-and-schedule-checks",
+      "session": "9a057f35-c194-4906-bc67-6470f826665b",
+      "startedAt": "2026-12-21T07:50:07Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -523,14 +569,59 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-21T07:50:07Z",
+      "attempt": 1,
+      "baseRevision": "szvkvszxnzzuuzoltnrtvlktylzqxypp",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-21T07:50:07Z",
+        "0-launch",
+        "aa419db2dcd672"
+      ],
       "client": "agy",
+      "definitionSha256": "b3e1f9eab81c8c120b78cfc7b757c2daf19ef94ac5373a35d2c8474fb11378c1",
       "effort": "high",
+      "eventId": "launch-bind-aa419db2dcd672",
+      "handover": {
+        "basis": "the usage of its last model call",
+        "compactedSince": false,
+        "contextTokens": 373228,
+        "did": "compact-first",
+        "session": "9a057f35-c194-4906-bc67-6470f826665b",
+        "setting": "compact",
+        "threshold": 1000,
+        "why": "373,228 tokens of context, at or over the 1,000 of handoverCompactAt: the run's first cycle begins with a compaction, before its first text (handover=compact)"
+      },
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
       "model": "gemini-4-carbon",
       "phase": "domain",
       "requestedSession": "previous",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "bindingFile": "llm-dlc/loop-summaries/agent-sessions/9a057f35-c194-4906-bc67-6470f826665b.json",
+        "client": "agy",
+        "parent": {
+          "client": "claude",
+          "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+        },
+        "session": "9a057f35-c194-4906-bc67-6470f826665b",
+        "threadOrConversationId": "46286424-a39d-4ccd-b96d-0dcce912cec6"
+      },
+      "revision": 2,
+      "run": "finite-words-and-schedule-checks",
       "selectionRule": "previous",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     },
     {
       "bindingPoint": "phase-start",
