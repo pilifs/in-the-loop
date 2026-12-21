@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-070000-boot-u11-u15-message-pin-2cbcfcaa",
+  "title": "Pin the inputs of the setup boot-u11-u15-messages",
+  "description": "The pin job of the setup request verification/setups/boot-u11-u15-messages/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. A source has no mirror on this machine, so its step may clone one from a source the machine allows.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "boot-u11-u15-messages"
+    ],
+    "proof-producer": [
+      "prep-boot-u11-u15-messages-dc5f614eb111"
+    ],
+    "proof-family": [
+      "boot-u11-u15-messages"
+    ],
+    "early-setup": [
+      "dc5f614eb1114ddbb1984bd05ce432cd"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "boot-u11-u15-messages-pin",
+    "row": "pin",
+    "work": "2cbcfcaa090014969c75e91b2814d3db960a22afb2362d821038e5dbff4ca0e3"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u11-u15-messages.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "run": "prep-boot-u11-u15-messages-dc5f614eb111",
+    "phase": "setup",
+    "at": "2026-12-15T07:00:00+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "fetch",
+      "run": "python3 jobs/setup.py pin verification/setups/boot-u11-u15-messages/request.json --run --out verification/setups/boot-u11-u15-messages/pins.json --inputs ec8145cae939fedc705f103f3e8f0469d4dc3dec2b62f83d04c9e6a6d984c7d2"
+    }
+  ],
+  "outputs": [
+    "verification/setups/boot-u11-u15-messages/pins.json",
+    "verification/setups/boot-u11-u15-messages/pin-snapshots/ec8145cae939fedc705f103f3e8f0469d4dc3dec2b62f83d04c9e6a6d984c7d2"
+  ],
+  "supersedes": "20261215-070000-boot-u11-u15-message-pin-00e69ff9",
+  "format": 9
+}

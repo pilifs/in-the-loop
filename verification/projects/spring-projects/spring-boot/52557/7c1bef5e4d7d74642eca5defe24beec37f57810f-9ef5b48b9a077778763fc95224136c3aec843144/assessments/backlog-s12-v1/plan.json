@@ -1,0 +1,207 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52557",
+  "revisions": {
+    "parent": "7c1bef5e4d7d74642eca5defe24beec37f57810f",
+    "fix": "9ef5b48b9a077778763fc95224136c3aec843144"
+  },
+  "routingSha256": "ea39c2d0dce13faa3cd5d7ae780624ba2738085fe4795100509687fde5df8fa5",
+  "assessment": "backlog-s12-v1",
+  "brief": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "summary": "S12 \u00b7 Spring Boot #52557 \u00b7 Microsecond output keeps the full signed range",
+  "entry": "Create a `Duration` with `Duration.of(m, ChronoUnit.MICROS)`. Call `DurationStyle.SIMPLE.print(duration, ChronoUnit.MICROS)` and retain either the exact string or exception class. For readback use `DurationStyle.SIMPLE.parse(text)`.",
+  "priorWork": "verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/review.md supplies the original histories. Only the registered child domain is in scope.",
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  },
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/assessments/backlog-s12-v1/public",
+    "setupTask": "landed-tests",
+    "provider": "org.springframework.boot.convert.DurationStyle",
+    "runtimeSha256": "e87db430870b15bff164fbed83ad5d39cff9d730b123ca4184abc1b3ea38ae4a",
+    "module": "core/spring-boot",
+    "attestFreshBuild": false
+  },
+  "campaign": "verification/experiments/proof-backlog-stages-2-3/quantified/S12/registration.json",
+  "claims": [
+    {
+      "id": "S12.1",
+      "role": "Intent",
+      "statement": "`ArithmeticException` \u2192 `9223372036854775807us`.",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S12.3",
+      "domain": "Take `m = Long.MAX_VALUE`.",
+      "basis": "The requested count fits exactly even though multiplying it by 1,000 exceeds `long`.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Round negative microseconds down.",
+        "observation": "Take `m = Long.MAX_VALUE`. Compare the complete registered return or exception.",
+        "independentControl": "S12.3"
+      },
+      "parentQuestions": [
+        "B05.1"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "9223372036854775807us"
+        }
+      }
+    },
+    {
+      "id": "S12.2",
+      "role": "Variation",
+      "statement": "`ArithmeticException` \u2192 `-9223372036854775808us`.",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S12.3",
+      "domain": "Change only `m` to `Long.MIN_VALUE`.",
+      "basis": "The negative endpoint is a valid signed count in its own right.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Round negative microseconds down.",
+        "observation": "Change only `m` to `Long.MIN_VALUE`. Compare the complete registered return or exception.",
+        "independentControl": "S12.3"
+      },
+      "parentQuestions": [
+        "B05.2"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "-9223372036854775808us"
+        }
+      }
+    },
+    {
+      "id": "S12.3",
+      "role": "Control",
+      "statement": "Both return `-1us`.",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S12.3",
+      "domain": "Print `Duration.ofNanos(-1999)` in the same unit.",
+      "basis": "Discarding a fractional microsecond truncates toward zero.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Round negative microseconds down.",
+        "observation": "Print `Duration.ofNanos(-1999)` in the same unit. Compare the complete registered return or exception.",
+        "independentControl": "S12.3"
+      },
+      "parentQuestions": [
+        "B05.3"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-1us"
+        },
+        "fix": {
+          "return": "-1us"
+        }
+      }
+    },
+    {
+      "id": "S12.4",
+      "role": "Challenge",
+      "statement": "Parent throws in both prints. Merge round-trips the first to exactly `m` microseconds and throws `ArithmeticException` on the second.",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S12.3",
+      "domain": "Add 999 ns to the positive endpoint, print and parse. Separately add 1,000 ns to that original endpoint and print.",
+      "basis": "The final representable bucket spans 1,000 consecutive nanosecond counts. The next whole microsecond is out of range.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Round negative microseconds down.",
+        "observation": "Add 999 ns to the positive endpoint, print and parse. Separately add 1,000 ns to that original endpoint and print. Compare the complete registered return or exception.",
+        "independentControl": "S12.3"
+      },
+      "parentQuestions": [
+        "B05.4"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "+999ns print threw java.lang.ArithmeticException cause=null / +1000ns print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "+999ns 9223372036854775807us parsedAsEndpoint=true / +1000ns print threw java.lang.ArithmeticException cause=null"
+        }
+      }
+    },
+    {
+      "id": "S12.5",
+      "role": "Challenge",
+      "statement": "-999ns print threw java.lang.ArithmeticException cause=null / -1000ns print threw java.lang.ArithmeticException cause=null to -999ns -9223372036854775808us parsedAsEndpoint=true / -1000ns print threw java.lang.ArithmeticException cause=null",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S12.3",
+      "domain": "Mirror the last two outward displacements at the minimum.",
+      "basis": "Mirror the last two outward displacements at the minimum. The expected readback is computed from the card's independent model.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Round negative microseconds down.",
+        "observation": "Mirror the last two outward displacements at the minimum. Compare the complete registered return or exception.",
+        "independentControl": "S12.3"
+      },
+      "parentQuestions": [
+        "B05.1",
+        "B05.3"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-999ns print threw java.lang.ArithmeticException cause=null / -1000ns print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "-999ns -9223372036854775808us parsedAsEndpoint=true / -1000ns print threw java.lang.ArithmeticException cause=null"
+        }
+      }
+    }
+  ]
+}

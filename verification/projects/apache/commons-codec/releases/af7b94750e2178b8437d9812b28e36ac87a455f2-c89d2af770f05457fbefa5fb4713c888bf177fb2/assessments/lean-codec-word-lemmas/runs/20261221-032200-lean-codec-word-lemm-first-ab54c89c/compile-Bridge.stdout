@@ -1,0 +1,6 @@
+StreamHash.arbitrary_stream (parts : List (List Byte)) (seed : Word) :
+  endValue (List.foldl add (start seed) parts) = oneShot parts.flatten seed
+StreamHash.reset_stream (before : State) (parts : List (List Byte)) (seed : Word) :
+  endValue (List.foldl add (reset before seed) parts) = oneShot parts.flatten seed
+'ReleasedStream.mixed' depends on axioms: [propext, Quot.sound]
+'ReleasedStream.end3' depends on axioms: [propext, Quot.sound]

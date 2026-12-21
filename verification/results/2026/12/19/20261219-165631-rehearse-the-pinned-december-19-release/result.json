@@ -1,0 +1,396 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261219-165631-rehearse-the-pinned-december-19-release",
+  "title": "Rehearse the pinned December 19 release",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 39m14s, peak 12.0 GiB (estimated 1h05m, 12.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/19/20261219-165631-rehearse-the-pinned-december-19-release.json",
+    "sha256": "7aac5c21ff415af0253f0772b3a5bd9c08be1cb44277996be641064d15b0b4ba",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261219-165631-rehearse-the-pinned-december-19-release",
+      "title": "Rehearse the pinned December 19 release",
+      "description": "Exercise the installed promotion writer on the 2,310 commits through c35673ddba71 using disposable Git, archive and CDN destinations. Verify the ledger acknowledgement, release tag, exact served set and tool versions. The operator selects this job explicitly. No live publication or default test run.",
+      "purpose": "verify",
+      "workload": "release_rehearsal",
+      "labels": {
+        "capability": [
+          "commit-writer:promotion"
+        ]
+      },
+      "case": "event-driven-commits",
+      "submitted": {
+        "at": "2026-12-19T16:56:31+00:00",
+        "session": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
+      },
+      "requires": [
+        "python3",
+        "git",
+        "jj",
+        "ionice"
+      ],
+      "resources": {
+        "cpus": 6.0,
+        "memory": "12G",
+        "duration": "65m",
+        "memoryLimit": "12G",
+        "timeout": "4h",
+        "disk": "90G"
+      },
+      "steps": [
+        {
+          "name": "Rehearse frozen release locally",
+          "run": "ionice -c 2 -n 7 nice -n 10 python3 -B verification/experiments/event-driven-commits/rehearse.py --stock 76d884bd406166511ed44d3416df8898fc43b37b c35673ddba7171b07ab15552044026c3f02862d7 --initialized --output verification/experiments/event-driven-commits/initialized-release.json",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/event-driven-commits/initialized-release.json"
+      ],
+      "supersedes": "20261219-162607-rehearse-the-pinned-december-19-release-583192dab27b"
+    }
+  },
+  "sourceCommit": "39bdd4f15e9a3168280aca8fc97130fa0b261bab",
+  "runnerRoles": {
+    "source": "39bdd4f15e9a3168280aca8fc97130fa0b261bab",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "39bdd4f15e9a3168280aca8fc97130fa0b261bab",
+        "digest": "fccb74899f2964a06c42d389f67536b1d34f49ac59b21345362389c9858e4121",
+        "formatLevel": 10
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "39bdd4f15e9a3168280aca8fc97130fa0b261bab",
+        "digest": "fccb74899f2964a06c42d389f67536b1d34f49ac59b21345362389c9858e4121",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-19T17:09:51+00:00",
+  "finishedAt": "2026-12-19T17:49:05+00:00",
+  "wallSeconds": 2354.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2262765,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d90fa770457b47e99bc69ceaddb7726f",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 6.0,
+          "memoryBytes": 12884901888,
+          "availableBytes": 85173604352
+        }
+      ]
+    },
+    "code": {
+      "digest": "fccb74899f2964a06c42d389f67536b1d34f49ac59b21345362389c9858e4121",
+      "commit": "39bdd4f15e9a3168280aca8fc97130fa0b261bab",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 6.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 6.0,
+    "memoryBytes": 12884901888,
+    "durationSeconds": 3900.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 12884901888,
+    "wallSeconds": 2354.2,
+    "cpuSeconds": 2490.6,
+    "memoryOfEstimate": 1.0,
+    "durationOfEstimate": 0.6
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Rehearse frozen release locally",
+      "run": "ionice -c 2 -n 7 nice -n 10 python3 -B verification/experiments/event-driven-commits/rehearse.py --stock 76d884bd406166511ed44d3416df8898fc43b37b c35673ddba7171b07ab15552044026c3f02862d7 --initialized --output verification/experiments/event-driven-commits/initialized-release.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 2354.0284983480815,
+        "truncated": false
+      },
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 2354.229,
+      "cpuSeconds": 2490.575,
+      "cpuThrottledSeconds": 0.657,
+      "peakMemoryBytes": 12884901888,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 12144,
+      "log": {
+        "path": "logs/1-rehearse-frozen-release-locall.log",
+        "lines": 205,
+        "bytes": 28467,
+        "sha256": "646b59e5e17d4c7744d689b2d7e95230ce1b26e6d11cf86313866f34f8720bfd",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{\"verified\": 1809, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 10647638094, \"retries\": 0, \"expandedBytesPerSecond\": 66380476, \"etaSeconds\": 160}",
+        "{\"verified\": 1817, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 9766515672, \"retries\": 0, \"expandedBytesPerSecond\": 66418188, \"etaSeconds\": 147}",
+        "{\"verified\": 1833, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 9056615921, \"retries\": 0, \"expandedBytesPerSecond\": 66367134, \"etaSeconds\": 136}",
+        "{\"verified\": 1844, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 8143436089, \"retries\": 0, \"expandedBytesPerSecond\": 66404427, \"etaSeconds\": 123}",
+        "{\"verified\": 1847, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 7345134016, \"retries\": 0, \"expandedBytesPerSecond\": 66455222, \"etaSeconds\": 111}",
+        "{\"verified\": 1858, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 6461997951, \"retries\": 0, \"expandedBytesPerSecond\": 66463612, \"etaSeconds\": 97}",
+        "{\"verified\": 1861, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 5664533534, \"retries\": 0, \"expandedBytesPerSecond\": 66516905, \"etaSeconds\": 85}",
+        "{\"verified\": 1872, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 4941481546, \"retries\": 0, \"expandedBytesPerSecond\": 66513348, \"etaSeconds\": 74}",
+        "{\"verified\": 1892, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 4283952898, \"retries\": 0, \"expandedBytesPerSecond\": 66481532, \"etaSeconds\": 64}",
+        "{\"verified\": 1896, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 3416736055, \"retries\": 0, \"expandedBytesPerSecond\": 66533507, \"etaSeconds\": 51}",
+        "{\"verified\": 1903, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 2535332900, \"retries\": 0, \"expandedBytesPerSecond\": 66542062, \"etaSeconds\": 38}",
+        "{\"verified\": 1908, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 1664564637, \"retries\": 0, \"expandedBytesPerSecond\": 66593099, \"etaSeconds\": 25}",
+        "{\"verified\": 1915, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 774415305, \"retries\": 0, \"expandedBytesPerSecond\": 66632634, \"etaSeconds\": 12}",
+        "{\"verified\": 1932, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 128128473, \"retries\": 0, \"expandedBytesPerSecond\": 66619756, \"etaSeconds\": 2}",
+        "{\"verified\": 2006, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 30701672, \"retries\": 0, \"expandedBytesPerSecond\": 66299379, \"etaSeconds\": 0}",
+        "{\"verified\": 2044, \"total\": 2044, \"expandedBytes\": 118237631099, \"remainingBytes\": 0, \"retries\": 0, \"expandedBytesPerSecond\": 66055213, \"etaSeconds\": 0}",
+        "rehearsal progress verifying 0/2044",
+        "rehearsal progress verifying 26/2044",
+        "rehearsal progress verifying 87/2044",
+        "rehearsal progress verifying 499/2044",
+        "rehearsal progress verifying 624/2044",
+        "rehearsal progress verifying 771/2044",
+        "rehearsal progress verifying 909/2044",
+        "rehearsal progress verifying 1189/2044",
+        "rehearsal progress verifying 1223/2044",
+        "rehearsal progress verifying 1263/2044",
+        "rehearsal progress verifying 1300/2044",
+        "rehearsal progress verifying 1333/2044",
+        "rehearsal progress verifying 1371/2044",
+        "rehearsal progress verifying 1405/2044",
+        "rehearsal progress verifying 1440/2044",
+        "rehearsal progress verifying 1482/2044",
+        "rehearsal progress verifying 1521/2044",
+        "rehearsal progress verifying 1567/2044",
+        "rehearsal progress verifying 1610/2044",
+        "rehearsal progress verifying 1787/2044",
+        "rehearsal progress verifying 1844/2044",
+        "rehearsal progress verifying 1897/2044",
+        "rehearsal progress verifying 1958/2044",
+        "rehearsal progress verifying 2044/2044"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/event-driven-commits/initialized-release.json",
+      "change": "added",
+      "bytes": 1420,
+      "sha256": "a09a72c78424288b2b5ad8cb63555c36ce77645a1160305198f11aaa23431861",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-19T23:40:17+00:00",
+    "applied": [
+      "verification/experiments/event-driven-commits/initialized-release.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "d4109b5549e2eed68aaed5980ff5c6b48677d5251dfcbd22901838b8a9466258",
+    "disk": {
+      "resultBytes": 57344,
+      "retainedBytes": 147456
+    }
+  },
+  "attempt": {
+    "id": "20261219-165631-rehearse-the-pinned-december-19-release.001.adeabf",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261219-165631-rehearse-the-pinned-december-19-release/001-adeabf",
+    "previous": []
+  },
+  "preparationSeconds": 0.0,
+  "declared": [
+    {
+      "path": "verification/experiments/event-driven-commits/initialized-release.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261219-165631-rehearse-the-pinned-december-19-release.001.adeabf"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 800.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 2354.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 0.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2354.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2490.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 2354.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-19T16:56:31+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-19T17:09:51+00:00",
+      "admittedAt": "2026-12-19T17:09:51+00:00",
+      "startedAt": "2026-12-19T17:09:51+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 800.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261219T174905Z-7410565ef1bfed17",
+      "outputs": "20261219T174905Z-766445af4d0c01e3",
+      "diff": "20261219T174905Z-784156fed19f6543"
+    }
+  },
+  "storage": {
+    "allocation": "20261219-165631-rehearse-the-pinned-december-19-release.001.adeabf",
+    "generation": "34ea82106ad65596ea413aeb6e1cbc6b",
+    "access": "ordinary",
+    "review": {
+      "members": 1,
+      "bytes": 1420,
+      "allocation": "33b064852e925c5349ca29bb957029f6",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 96636764160,
+    "freeAtStartBytes": 483917533184,
+    "peakBytes": 45408858112,
+    "endBytes": 131072,
+    "retainedBytes": 131072,
+    "samples": 150,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 16384,
+        "bytes": 16384,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 45408841728,
+        "bytes": 114688,
+        "inodes": 21
+      }
+    }
+  }
+}

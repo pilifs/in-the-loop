@@ -11,8 +11,25 @@ import time
 import uuid
 
 
+_ENCODED = json.JSONEncoder(ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False).encode
+
+
 def encoded(value):
-    return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return _ENCODED(value)
+
+
+def fact_document(repository, kind, aggregate, cause, fields):
+    """Build the exact v1 event without opening the ledger or scheduling a delivery."""
+    identity = hashlib.sha256(encoded([repository, kind, aggregate, cause]).encode()).hexdigest()
+    return {
+        **fields,
+        "schema": "itl-writer-event/v1",
+        "id": identity,
+        "kind": kind,
+        "aggregate": aggregate,
+        "repository": repository,
+        "cause": cause,
+    }
 
 
 class Ledger:
@@ -89,7 +106,7 @@ class Ledger:
 
     def insert_event(self, event, consumers):
         identity, kind, payload = event["id"], event["kind"], encoded(event)
-        self.db.execute("INSERT OR IGNORE INTO events(id,kind,payload) VALUES (?,?,?)", (identity, kind, payload))
+        inserted = self.db.execute("INSERT OR IGNORE INTO events(id,kind,payload) VALUES (?,?,?)", (identity, kind, payload))
         prior = self.db.execute("SELECT payload FROM events WHERE id=?", (identity,)).fetchone()
         if prior["payload"] != payload:
             raise ValueError("event identity already names different evidence")
@@ -98,6 +115,9 @@ class Ledger:
             [(identity, c, time.time()) for c in consumers],
         )
         self.project(event)
+        # Only the first insert owns the source observation. A replay can
+        # restore deliveries without attributing this event to a new caller.
+        return inserted.lastrowid if inserted.rowcount else None
 
     def project(self, event):
         if event["kind"] not in {
@@ -212,16 +232,7 @@ class Ledger:
         return self.command(identity)
 
     def fact(self, repository, kind, aggregate, cause, fields, consumers=()):
-        identity = hashlib.sha256(encoded([repository, kind, aggregate, cause]).encode()).hexdigest()
-        doc = {
-            **fields,
-            "schema": "itl-writer-event/v1",
-            "id": identity,
-            "kind": kind,
-            "aggregate": aggregate,
-            "repository": repository,
-            "cause": cause,
-        }
+        doc = fact_document(repository, kind, aggregate, cause, fields)
         self.insert_event(doc, consumers)
         return doc
 
@@ -315,8 +326,9 @@ class Ledger:
         states = "('retry','blocked','waiting','leased')" if include_leased else "('retry','blocked','waiting')"
         return bool(
             self.db.execute(
-                f"""UPDATE deliveries SET state='pending',token=NULL,expiry=NULL,due=0
-            WHERE event=? AND consumer=? AND state IN {states}""",
+                f"""UPDATE deliveries SET state='pending',token=NULL,expiry=NULL,due=0,
+                detail=CASE WHEN consumer='public-transfer' THEN json_remove(detail,'$.consecutiveFailures') ELSE detail END
+                WHERE event=? AND consumer=? AND state IN {states}""",
                 (event, consumer),
             ).rowcount
         )

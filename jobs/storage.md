@@ -39,6 +39,10 @@ A routed worker keeps its private filesystem view when its step uses host networ
 
 For a routed runner, `disk_floor`, `disk_recover`, `disk_inode_floor`, `disk_inode_recover` and `disk_job_inodes` describe its data volume. Set `disk_os_floor`, `disk_os_recover`, `disk_os_inode_floor`, `disk_os_inode_recover`, `disk_os_job_bytes` and `disk_os_job_inodes` for the runner state disk. OS byte floors inherit the existing byte settings unless supplied. The job's declared disk reservation belongs to data. Collection reserves space on the checkout device. When both roles share a filesystem their demands add and the larger floors apply. The admission log identifies the device and its outstanding reservations. Each routed attempt records sampled peak and ending bytes by device. `disk_mode = "report"` records the decisions for estimating headroom.
 
+The [operator's release rehearsal](README.md#rehearsing-a-release) runs the installed tool with the
+selected commit IDs. The runner creates an empty output tree and reserves scratch space on the data
+volume. Ordinary job steps retain their isolated view.
+
 ### System timer handover
 
 From the operator’s login terminal in this repository, run `bash jobs/systemd/handover-proof-storage.sh REV` with the approved service revision. The installer checks the mounted UUID, deploys a pinned root-owned source tree and explicit OS journal configuration, creates `itl-proof-cleanup`, and grants it read access to the binding, inventory and recycle directory. Its disposable exercise writes only to its own data-drive folder and OS state. The ordinary archive reader prepares the report and bounded sample as the existing account. The cleanup service verifies the allocation generations or independently hashes the sampled bytes against the registered archive manifest. Its receipts name both identities. [Installer](systemd/handover-proof-storage.sh) · [Verification and crash exercise](storage_service.py)

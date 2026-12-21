@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE_HASH__'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>Pelican Studio · Replay a ballot</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf8ef;color:#173a39;font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1130px;margin:auto;padding:32px 4vw}
+header,.options,.board,.totals{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header,.totals{justify-content:space-between}
+b,summary,h1,h2{font-weight:650}
+h1,h2,p{margin:0 0 10px}
+h1{font:clamp(32px,5vw,58px)/1.15 Georgia,serif;letter-spacing:-.035em}
+h2{font-size:20px}
+label,button{cursor:pointer}
+label,button{border:1px solid #91aba3;border-radius:7px;background:white;padding:10px 14px;color:inherit;font:inherit}
+label:has(:checked){border-color:#12655a;background:#dff2e9}
+input{accent-color:#12655a}
+button:hover{background:#dff2e9}
+input:focus-visible,button:focus-visible{outline:3px solid #cb6d39;outline-offset:2px}
+.top{margin:0 0 24px;color:#25665f;font-weight:700;letter-spacing:.04em;font-size:14px}
+.options{margin:20px 0}
+.totals{background:#153d39;color:#fff;padding:15px 22px;border-radius:9px}
+.totals b{font-size:1.5rem;display:block;line-height:1.2}
+.board{align-items:stretch;margin:26px 0}
+section{flex:1 1 310px;min-width:0}
+#pages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#pages button{display:grid;text-align:left;padding:10px;line-height:1.25;background:white}
+#pages .changed{background:#ffebd7;color:#79320e;border-color:#e1aa86}
+#pages button[aria-pressed=true]{outline:3px solid #173a39;outline-offset:-2px}
+#pages small{font-size:.8rem}
+#pages strong{font-size:1.15rem;margin-top:4px}
+aside{background:white;border:1px solid #c1d0c6;border-radius:10px;padding:18px;flex:1 1 300px;min-width:0}
+.small,footer,.key{font-size:14px;color:#47605b}
+#new{color:#a94214}
+.key{display:flex;gap:16px;margin-bottom:8px}
+#counts{display:grid;gap:9px;margin:12px 0}
+.row{display:grid;grid-template-columns:54px minmax(60px,1fr) minmax(70px,auto);align-items:center;line-height:1.15;gap:6px}
+.row span::first-letter{text-transform:uppercase}
+.row div{text-align:right;font-size:.85rem}
+svg{display:block;width:100%}
+footer{margin-top:23px;border-top:1px solid #b8c6c2;padding-top:15px;overflow-wrap:anywhere}
+code{overflow-wrap:anywhere}
+summary{cursor:pointer}
+@media(max-width:620px){.options,.totals{gap:10px}.options label{flex-basis:100%}.totals div{flex-basis:45%}main{padding-top:18px}#pages button{padding:8px}}
+</style>
+<main>
+<header class="top"><span>PELICAN STUDIO / REHEARSAL</span><span>Simulated turns · No model calls</span></header>
+<h1>Which props would stay?</h1>
+<p id="scope"></p>
+<p>Change the voting rules. Every comparison uses the same recorded replies. The original ballot takes all eligible drafts from the second half.</p>
+<div class="options">
+<label><input type="checkbox" id="late" checked> Final quarter only</label>
+<label><input type="checkbox" id="support" checked> Require support</label>
+<label><input type="checkbox" id="peer" checked> Require peer draft</label>
+<button id="reset">Original rules</button>
+</div>
+<div class="totals" aria-live="polite">
+<div><b id="changes"></b>Winners changed</div>
+<div><b id="selected"></b>Votes counted</div>
+<div><b id="excluded"></b>Excluded</div>
+<div><b id="missing"></b>Missing replies</div>
+</div>
+<div class="board">
+<section><h2>Pick a spread</h2><p class="small" id="window"></p><div id="pages"></div></section>
+<aside>
+<h2 id="spread"></h2>
+<div class="key"><span>■ Original votes</span><span id="new">▧ Current votes</span></div>
+<div id="counts"></div>
+<p id="detail"></p>
+<div id="trace" class="small"></div>
+</aside>
+</div>
+<details><summary>Which turns counted?</summary>
+<p>A timeout stays missing. An open question is excluded. A proposal has support when its prop matches the worker’s previous prop or a peer’s prop supplied for revision or adoption. Requiring a peer draft checks that one reached the simulated worker. Reading an inbox alone does not qualify.</p>
+<p>Every qualifying draft gets one vote. Ties go to the earliest appearance of the prop among qualifying drafts on that spread. If no draft qualifies there is no winner. The reader replays counts and first occurrences. A different cutoff or a change to a reply needs the original history.</p>
+</details>
+<footer>Share the address fragment with someone opening the same local page to compare a spread. The report contains no observations of human preference.<br>Report SHA-256 <code id="pin"></code><br>Inventory SHA-256 <code id="revision"></code></footer>
+</main>
+<script type="application/json" id="data">__BALLOTS__</script>
+<script>
+const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString("en-US");
+const {ballots,props,size,rounds,revision,digest}=JSON.parse(el("data").textContent);
+const checks=["late","support","peer"].map(el), base=ballots[0];
+let page=0;
+const say=(id,text)=>el(id).textContent=text;
+say("scope",fmt(size*rounds)+" turns · "+fmt(size)+" agents · "+fmt(rounds)+" rounds");
+say("pin",digest);say("revision",revision);
+function add(parent,tag,text){
+  const node=document.createElement(tag);parent.append(node);node.textContent=text;return node;
+}
+function draw(){
+  const i=checks.reduce((n,c)=>n*2+Number(c.checked),0), choice=ballots[i];
+  const list=el("pages");list.replaceChildren();
+  let changed=0;
+  choice.spreads.forEach(({prop},j)=>{
+    const was=base.spreads[j].prop;
+    const item=add(list,"button","");item.setAttribute("aria-pressed",String(page===j));
+    add(item,"small","Spread "+(j+1));add(item,"strong",prop||"No votes");
+    add(item,"small",prop===was ? "Same" : "Was "+(was||"empty"));
+    if(prop!==was){item.className="changed";changed++}
+    item.onclick=()=>{page=j;draw();list.children[j].focus({preventScroll:true})};
+  });
+  say("changes",changed+" of 12");
+  for(const k of ["selected","excluded","missing"])say(k,fmt(choice.counts[k]||0));
+  say("window","Rounds "+choice.policy.first+" through "+(rounds-1)+" · Orange marks a change.");
+  const before=base.spreads[page], after=choice.spreads[page];
+  say("spread","Spread "+(page+1)+" · "+(after.prop||"No winner"));
+  const root=el("counts"), max=Math.max(1,...Object.values(before.votes));
+  root.replaceChildren();
+  for(const prop of props){
+    const row=add(root,"div","");row.className="row";
+    const a=before.votes[prop]||0,b=after.votes[prop]||0;
+    add(row,"span",prop);
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox","0 0 200 26");row.append(svg);
+    for(const [y,count,color] of [[1,a,"#47605b"],[14,b,"#c35926"]]){
+      const rect=document.createElementNS(svg.namespaceURI,"rect");
+      rect.setAttribute("y",y);rect.setAttribute("height",10);
+      rect.setAttribute("width",count*200/max);rect.setAttribute("fill",color);svg.append(rect);
+    }
+    const label=add(row,"div",fmt(a));add(label,"br","");label.append(fmt(b));
+  }
+  const n=after.votes[after.prop], tie=Object.values(after.votes).filter(v=>v===n).length;
+  say("detail",after.prop ? fmt(n)+" votes for "+after.prop+(tie>1 ? " · Tied for first. Earliest vote wins." : ".") : "No eligible drafts for this spread.");
+  say("trace","First vote for each winner (round/seat) · Original "+(before.example||"—")+" · Current "+(after.example||"—"));
+  history.replaceState(null,"","#"+digest+"."+i+"."+page);
+}
+for(const c of checks)c.onchange=draw;
+function select(i){checks.forEach((c,n)=>c.checked=Boolean(i & (4>>n)));draw()}
+el("reset").onclick=()=>select(0);
+const [key,i,p]=location.hash.slice(1).split(".");
+if(key===digest && /^[0-7]$/.test(i) && /^([0-9]|1[01])$/.test(p)){page=Number(p);select(Number(i))}
+else select(7);
+</script>
+</html>

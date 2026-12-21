@@ -10,10 +10,56 @@ The driver starts one network-isolated Bubblewrap process for the entire corpus.
 
 ### A watcher stops between launch and the queue write
 
-Three cases use the ordinary brief added on journal line 2 and its setup start on line 4. The interruption is injected. The first case starts normally. In the other two, a child process runs `brief_queue.py next` and exits abruptly just before the durable queue write that first names the run. At that instant the real run controller has written its session, first leg and loop PID. A stand-in counts launches and reports whether the loop is alive. A fresh watcher polls twice using the surviving files, once in a case where the loop is still running and once where it has already stopped.
+Run the setup recovery experiment by itself with the same isolated worker.
 
-Both cases recover the run name and completed start step with one launch and one leg. The recovered entry still says `queued`. Its session index, per-phase settings and start journal event are missing, although the run's own record survives. This affects queue behavior. Once the loop stops, `move` can reorder the recovered brief past another entry. The same command refuses to reorder the uninterrupted brief. The baseline records this existing defect so a recovery fix can change it explicitly.
+```sh
+python3 verification/replay/replay_workflows.py --recovery
+```
+
+The first two rows show the old behavior from the pinned replay. A watcher recovered the run name and completed start step, yet the brief still said `queued`. Once the loop stopped, `move` let another brief pass it. The remaining rows come from the checkout under test. Use `--checkout PATH` to compare another checkout against the same control, or add `--observed` to inspect the full observations.
+
+All five cases use the ordinary brief added on journal line 2 and the setup start on line 4. These supply the brief, run name, time and session. The prompt, launcher and PID liveness are stand-ins. Four cases inject process death with `os._exit` inside a child running the real `brief_queue.py next`.
+
+| Case | Where the watcher stops | What the next watcher must see |
+|---|---|---|
+| uninterrupted | No interruption | The setup start in the recorded control |
+| running, stopped | After the controller saves its PID and before the queue state write | The same start, whether the loop is still running or has stopped |
+| saved | After the durable state write and before the journal files are delivered | The same start, recovered from the prepared queue intent |
+| unconfirmed | The launcher receives the request but never returns its PID | A problem at `setup-start` on both polls, with no start event or completed step |
+
+The first two watcher polls after each acknowledged launch must agree with the uninterrupted setup on phase, run, completed steps, settings, session index and journal projection, including the complete start record. Every case must leave one launch request and one leg. Moving the brief past another after the loop stops must be refused. The full corpus checks these same invariants. This experiment exercises local queue recovery. It does not dispatch a model, classify a real controller exit or exercise writer replication.
 
 Version 1 of the queue has an explicit version, a single session-history record, typed holds and durable transition events. The original golden observations remain pinned. The version-1 list view also shows the effective setup client alongside the model and effort, with the previous provider as its default. The version-1 fixture records just the intentional differences in the queue state, command output and journal. Since 2026-12-07 it also records that a queue command's commit names the log's folder (`llm-dlc/loops/queue-journal`, a file a line) where it named `llm-dlc/loops/queue.jsonl`; the events and states are unchanged, and the driver reads the journal through `queue_state.journal_lines`. Audit transaction identifiers and timestamps use a fixed clock and sequence inside the disposable worker. Use the read-only queue_history.py tool with a matching journal, snapshot and checkout to compare historical observations. Its result lists inferred landings, separate committed finish records, historical exceptions and unexplained differences.
 
 The version-1 admission wave and both states of the refused landing expect five concurrent download slots since `cd5c88a457`. The original baseline still records two.
+
+### Check the first difference
+
+The checkout reader runs the same driver through `simulate`. Choose a private output folder under `~/.cache/in-the-loop/` for `$out`.
+It needs Linux, Bubblewrap and jj. The worker runs a fixed corpus with a disposable home and no network.
+Use the trusted driver's own `--checkout PATH` option to compare another source tree.
+Only the isolated worker imports the candidate. Its running queue module reports the format that selects the golden projection.
+The driver rejects unknown formats.
+
+```sh
+python3 llm-dlc/tools/loop.py simulate --workflows --json > "$out/workflow.json"
+pin=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["reportSha256"])' < "$out/workflow.json")
+ITL_ENGINE=python python3 verification/replay/replay_workflows.py --expect "$pin"
+python3 llm-dlc/tools/loop.py simulate --workflows --recovery
+```
+
+The receipt binds the driver, stand-in, source corpus, applicable goldens, format and experiment selection.
+The comparison orders independent cases by name, preserving command order and the order of the interruption, both polls and attempted move within a case.
+A sequence or a recovery case has a header so an empty case still counts. Other cases each contribute one observation.
+The [shared reader](../../llm-dlc/tools/loop_review/corpus.py) commits to exact JSON types and field presence.
+Both roots include an initial commitment to the experiment. The `common` count excludes that header.
+The [first difference](../../engine/README.md#verify-the-first-difference) names the next observation on each side and carries the two paths needed to check the entire preceding prefix.
+An equal result has two empty openings. The report digest covers canonical JSON without its own `reportSha256` field.
+
+The approved recovery behavior derives from the recorded start, the original uninterrupted projection and the queue defaults in the reviewed list response.
+After a successful comparison, `beforeRepair` also compares the old broken running and stopped cases with the current observations restricted to their old fields.
+Both should diverge at the first poll. The unconfirmed case must retain its unresolved state across both polls.
+
+This is a local comparison. It makes no claim about the identity of a candidate checkout or remote execution.
+Keep the file private. Names and hashes can reveal information about small inputs.
+A recipient needs independently trusted roots and experiment identity, or a fresh replay with the trusted driver.

@@ -340,7 +340,7 @@ class Run:
             and failure_names(r)
             and (
                 r["target"].startswith(
-                    ("lib/src/", "lib/tests/", "lib/python/", "examples/tools/targets/", "verification/projects/")
+                    ("lib/src/", "lib/tests/", "engine/", "lib/python/", "examples/tools/targets/", "verification/projects/")
                 )
                 or any(CRITICAL.search(name) for name in (r["target"], *failure_names(r)))
             )

@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261221-032000-boolean-predicates-w-example-345-compat-50d6cdd1",
+  "title": "Retain all 312 integer-selector results on example 345 after (I)Z batch and envelope updates",
+  "description": "Re-run verification/experiments/jvmcontract-18/measure.py 345 on the pinned Brief 18 readiness bundle and confirm all 312 integer-selector results across bytes/count/page/positive establish.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "boolean-predicates-345-compat",
+  "batch": {
+    "id": "boolean-predicates-wave1",
+    "row": "example-345-compat",
+    "work": "50d6cdd1346858f547cf18a894c9c30038a7be5c17c734196f72e037175354c1"
+  },
+  "submitted": {
+    "at": "2026-12-21T03:20:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 10,
+    "memory": "10G",
+    "duration": "5m",
+    "timeout": "25m",
+    "disk": "5G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check all 312 integer selectors on example 345",
+      "phase": "proof",
+      "run": "python3 verification/experiments/jvmcontract-18/measure.py 345 verification/experiments/boolean-predicates-and-word-lemmas/example-345-compat.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/boolean-predicates-and-word-lemmas/example-345-compat.json"
+  ]
+}

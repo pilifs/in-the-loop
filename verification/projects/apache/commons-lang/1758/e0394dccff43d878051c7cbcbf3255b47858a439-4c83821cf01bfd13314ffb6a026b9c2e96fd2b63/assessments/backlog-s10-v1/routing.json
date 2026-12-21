@@ -1,0 +1,105 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1758",
+  "revisions": {
+    "parent": "e0394dccff43d878051c7cbcbf3255b47858a439",
+    "fix": "4c83821cf01bfd13314ffb6a026b9c2e96fd2b63"
+  },
+  "trees": {
+    "parent": "b006c1e4f292d956f5511a8252f3d147d72a70a1",
+    "fix": "207d53c51522754608229e211ac2ba413d777fd8"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-8adc474d8f76",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/apache/commons/lang3/StringUtils.java",
+          "blob": "17cdad6d999fd48b07f9cd8cd8a9047d95dc283e",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-lang3",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "c5178dff9ac74d96f7131dae553941dde7acb9d6"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/apache/commons/lang3/StringUtils.java",
+          "blob": "5b8b03d72830c643165f5076d660b1d1963c6c77",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-lang3",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "c5178dff9ac74d96f7131dae553941dde7acb9d6"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-5a78ae0d60eb",
+      "subject": "published-test-tooling",
+      "consumer": "downstream consumers of the attached test JAR",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "the commons-lang3:tests test JAR, its member inventory and a consumer",
+      "rationale": [
+        "The declaring POM binds the test-jar goal to package test classes and resources."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/apache/commons/lang3/StringUtilsAbbreviateTest.java",
+          "blob": "771cf1955dea63cbd5cad0fdb520e5fbb470851e",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-lang3",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "c5178dff9ac74d96f7131dae553941dde7acb9d6",
+            "testArchive": "tests"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/apache/commons/lang3/StringUtilsAbbreviateTest.java",
+          "blob": "55d2f0fa284a28996cdd442f8663b17f711de6ca",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-lang3",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "c5178dff9ac74d96f7131dae553941dde7acb9d6",
+            "testArchive": "tests"
+          }
+        }
+      ],
+      "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

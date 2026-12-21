@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c",
+  "title": "Rebuild the Crossing handoffs and competing readings offline",
+  "description": "Reconstruct 18 Pelican stages from public projections. Require the pinned inventory digest, generate the offline page and all 72 policy scenarios, verify the compact votes and rejected spread matches, withhold and restore evidence, answer the two-view question and apply the independent selection to real Commons Pool receipts. No model clients, private inputs or network.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "inference",
+      "replay",
+      "discovery"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-18T16:16:20+00:00",
+    "session": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+    "run": "single-getintheloop-discovery-north-star",
+    "turn": {
+      "leg": 2,
+      "cycle": 1
+    }
+  },
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "4G",
+    "duration": "3m",
+    "memoryLimit": "6G",
+    "disk": "1G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/crossing-study\no=verification/experiments/crossing\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"98d93abee48b1baa2aa7a1bf3fe3d99c47e37f93be50f2fe8be10f1eb5e84e0a  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,discussion.json,crossing.html} > digests.txt\ncat digests.txt\necho \"8fbe4300d4f891593eb60eb75d6fd6e3c73bd421c6c73e2ebc2c51f666c1c8a6  review/crossing.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" > \"$o/challenge.txt\"\npython3 \"$d/persistence.py\" --story 530 > \"$o/persistence.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/crossing/digests.txt",
+    "verification/experiments/crossing/summary.txt",
+    "verification/experiments/crossing/checks.txt",
+    "verification/experiments/crossing/challenge.txt",
+    "verification/experiments/crossing/persistence.txt",
+    "verification/experiments/crossing/answer.json"
+  ],
+  "format": 10
+}

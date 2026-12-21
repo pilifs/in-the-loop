@@ -4,6 +4,7 @@ The redaction literal reader also uses its credential reader. All network reques
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from contextvars import ContextVar
 from pathlib import Path
 import hashlib
 import hmac
@@ -36,6 +37,7 @@ PURGE_TOKEN = Path.home() / ".config" / "llm-traces" / "cloudflare-token"
 R2_CREDENTIALS = Path.home() / ".config" / "llm-traces" / "r2-credentials"
 
 UPLOAD_JOBS = 4
+before_send = ContextVar("before_send", default=None)
 PUT_JOBS = 1
 REHEARSAL_MARK = "rehearsal"
 REHEARSAL_CHECKOUT = "in-the-loop-rehearsal"
@@ -235,6 +237,8 @@ class R2Client:
         perf.count(f"network requests R2 {method}")
         with transfers.budget().admit(f"r2:{bucket}", method, write=method in ("PUT", "DELETE"),
                                       size=len(body) if method == "PUT" else None) as slot:
+            if method == "PUT" and (guard := before_send.get()):
+                guard()
             try:
                 with urllib.request.urlopen(req, timeout=timeout) as r:
                     r.read()
@@ -245,6 +249,8 @@ class R2Client:
                     return e.code
                 code = re.search(rb"<Code>([A-Za-z]{1,64})</Code>", e.read(4096) or b"")
                 slot.record["outcome"] = transfers.classify(status=e.code)
+                if before_send.get() and (e.code in (408, 429) or e.code >= 500):
+                    raise served_logs.RetryableRead(f"R2 HTTP {e.code}", e.headers) from None
                 raise RuntimeError(f"R2 {method} {bucket}/{key}: HTTP {e.code}"
                                    + (f" {code.group(1).decode()}" if code else "")) from None
 
@@ -365,8 +371,9 @@ class Uploader:
     With LLM_TRACES_FULL=1 nothing is taken from them."""
 
     def __init__(self, services: Services, redact: Redactor, scans: ScanCache | None = None, checks: CheckCache | None = None,
-                 record: UploadRecord | None = None, puts: int = 1, where=None, place=None) -> None:
+                 record: UploadRecord | None = None, puts: int = 1, where=None, place=None, require_seal=False) -> None:
         self.services = services
+        self.require_seal = require_seal
         self.redact = redact
         self.where = where or self.services.traces.log_path  # (session, log) -> the .gz file to send: a workspace's, or one the archive gave
         # (session, content) -> the .gz file of a log sealed again before its upload: in this checkout's traces, or
@@ -500,16 +507,22 @@ class Uploader:
                  "lines": new.count(b"\n"), "gzip_bytes": path.stat().st_size}
         del new
         try:  # "seal again": beside the log it replaces, when that one is in the archive (a test's made-up log is not)
+            if self.require_seal and artifacts.off():
+                raise RuntimeError("cannot publish a replacement without private capture")
             if not artifacts.off():
                 archive = artifacts.Archive()
                 try:
-                    if archive.db.execute("SELECT 1 FROM objects WHERE access='ordinary' AND digest=? AND encoding='gzip'", (sha,)).fetchone():
-                        archive.seal_log(path, digest, f"llm-dlc/traces/{sid}/logs/{digest}.jsonl.gz", session=sid,
+                    if self.require_seal or archive.db.execute("SELECT 1 FROM objects WHERE access='ordinary' AND digest=? AND encoding='gzip'", (sha,)).fetchone():
+                        receipt = archive.seal_log(path, digest, f"llm-dlc/traces/{sid}/logs/{digest}.jsonl.gz", session=sid,
                                          notes={"stage": "sealed again before its upload", "replaces": sha, "restored": restored,
                                                 "marked": marked, "workspace": self.services.repo.REPO.name})
+                        if self.require_seal and not receipt:
+                            raise RuntimeError("could not seal replacement in private archive")
                 finally:
                     archive.close()
         except Exception:
+            if self.require_seal:
+                raise
             self.services.state.log(traceback.format_exc())
         perf.count("trace logs sealed again before their upload")
         return again

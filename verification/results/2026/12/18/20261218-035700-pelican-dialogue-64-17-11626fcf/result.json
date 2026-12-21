@@ -1,0 +1,380 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261218-035700-pelican-dialogue-64-17-11626fcf",
+  "title": "Replay Pelican dialogue seed 17 across 1,000 agents",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 19.9s, peak 982.9 MiB (estimated 1m00s, 3.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/18/20261218-035700-pelican-dialogue-64-17-11626fcf.json",
+    "sha256": "31b4f6a08dcd49d56f757b02c39f342aebde1f3aff4ffcde59da06e5cbd54e6e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261218-035700-pelican-dialogue-64-17-11626fcf",
+      "title": "Replay Pelican dialogue seed 17 across 1,000 agents",
+      "description": "Simulate 512 rounds of role-based editorial handoffs, retry loops and missing responses. Verify the incremental adoption query and two editorial policies against fresh reconstruction. Keep a compact recipe, pins and metrics. No live inference.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "inference",
+          "lineage",
+          "replay"
+        ]
+      },
+      "case": "17",
+      "batch": {
+        "id": "pelican-dialogue-64",
+        "row": "17",
+        "work": "11626fcf8cef4c638d3533c534864036910eee377bd4aaf5739e7ef8153ad95e"
+      },
+      "submitted": {
+        "by": "Codex",
+        "run": "single-getintheloop-discovery-north-star",
+        "phase": "domain",
+        "at": "2026-12-18T03:57:00+00:00"
+      },
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "3G",
+        "memoryLimit": "16G",
+        "duration": "1m",
+        "disk": "1G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "studio",
+          "run": "python3 loops/pelican-swarm-benchmark/dialogue.py --seed 17 --size 1000 --rounds 512 --out rehearsal-17",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "rehearsal-17/results.json"
+      ]
+    }
+  },
+  "sourceCommit": "3d16bab7e4e4f11a178884c471fc8a6cdfc7dc45",
+  "runnerRoles": {
+    "source": "3d16bab7e4e4f11a178884c471fc8a6cdfc7dc45",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "76d772daa17cb50c8ee8a9675319d1bd9e561d31",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "76d772daa17cb50c8ee8a9675319d1bd9e561d31",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-18T04:03:42+00:00",
+  "finishedAt": "2026-12-18T04:04:26+00:00",
+  "wallSeconds": 44.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1768242,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "0399b6441a2040ce99a2002d968b48f7",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 17179869184,
+          "availableBytes": 81301479424
+        }
+      ]
+    },
+    "code": {
+      "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+      "commit": "76d772daa17cb50c8ee8a9675319d1bd9e561d31",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 17179869184,
+    "timeoutSeconds": 300
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1030647808,
+    "wallSeconds": 19.9,
+    "cpuSeconds": 19.8,
+    "memoryOfEstimate": 0.32,
+    "durationOfEstimate": 0.33
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "studio",
+      "run": "python3 loops/pelican-swarm-benchmark/dialogue.py --seed 17 --size 1000 --rounds 512 --out rehearsal-17",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 19.746308512985706,
+        "truncated": false
+      },
+      "timeoutSeconds": 300,
+      "cancelled": false,
+      "wallSeconds": 19.947,
+      "cpuSeconds": 19.832,
+      "cpuThrottledSeconds": 0.005,
+      "peakMemoryBytes": 1030647808,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-studio.log",
+        "lines": 4,
+        "bytes": 305,
+        "sha256": "a4d284da1ad8a5a8dd317f083b006e9beb63da6138373b17ddb1982c3d9d47c0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Pelican rehearsal · seed 17 · 512,000 simulated turns · zero model calls",
+        "Adopted a peer draft 59,879 times · 16,000 missing replies",
+        "Pages with a different prop under the second policy [1, 3, 4, 5, 6, 7, 8, 9, 10, 12]",
+        "Verified inventory 4f446bf210e844ea94c2d405a6144e62bc650f3588c095d8e65a38e3653fba1e"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "rehearsal-17/results.json",
+      "change": "added",
+      "bytes": 7656,
+      "sha256": "2e5f87958b94964061750f9a0af7ec3b73649da619de38f271e306b6b74fb914",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-18T04:09:21+00:00",
+    "applied": [
+      "rehearsal-17/results.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "02fac9ba9c869090bd7164839f5ba9496a4f2938541e10688ac8717d1fe37c48",
+    "disk": {
+      "resultBytes": 32768,
+      "retainedBytes": 3802472448
+    }
+  },
+  "attempt": {
+    "id": "20261218-035700-pelican-dialogue-64-17-11626fcf.001.673167",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261218-035700-pelican-dialogue-64-17-11626fcf/001-673167",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 23.8,
+  "declared": [
+    {
+      "path": "rehearsal-17/results.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-035700-pelican-dialogue-64-17-11626fcf.001.673167"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 402.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 44.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 23.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 19.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 19.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 19.9
+    },
+    "queue": {
+      "writtenAt": "2026-12-18T03:58:44+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-18T04:03:40+00:00",
+      "admittedAt": "2026-12-18T04:03:42+00:00",
+      "startedAt": "2026-12-18T04:03:42+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 298.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261218T040426Z-2321954df20d547a",
+      "outputs": "20261218T040426Z-28772731db540b30",
+      "diff": "20261218T040426Z-3344710bad277138"
+    }
+  },
+  "storage": {
+    "allocation": "20261218-035700-pelican-dialogue-64-17-11626fcf.001.673167",
+    "generation": "63bdf433d71da625c057f2004f4a1469",
+    "access": "ordinary",
+    "review": {
+      "members": 39,
+      "bytes": 833732,
+      "allocation": "9fd6c961f4985c6b0b13fe0b83bc6d01",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 1073741824,
+    "freeAtStartBytes": 145862590464,
+    "peakBytes": 3802460160,
+    "endBytes": 3802460160,
+    "retainedBytes": 3802460160,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 16384,
+        "bytes": 16384,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3802443776,
+        "bytes": 3802443776,
+        "inodes": 142090
+      }
+    }
+  }
+}

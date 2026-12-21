@@ -53,6 +53,28 @@ DROPPED = a_case("other/thing#22", "https://github.com/other/thing/pull/22", ("I
 
 
 class TheQueuesRules(unittest.TestCase):
+    def test_a_writer_launch_requires_the_acknowledged_selection_and_exact_brief(self):
+        expected = dict(entry="one", phase="domain", definitionSha256="a" * 64, briefRevision=3,
+                        settings=dict(client="codex", model="one", effort="high"))
+        loop = dict(launchIntent="selected", pid=123, started="then")
+        leg = dict(started="then", definitionSha256=expected["definitionSha256"], briefRevision=3)
+        record = dict(name="one", queue=expected, workspace="main", memberGeneration=0, startRevision="base",
+                      session="test", launchIntent="selected", loop=loop, legs=[leg], **expected["settings"])
+        payload = dict(run="one", entry="one", parent="base", memberGeneration=0, phase="domain", leg="1")
+        answer = dict(run="one", leg="1", pid=123, reservation="selected")
+        command = dict(id="selected", kind="ContinueRun", state="started", payload=payload, answer=answer)
+        def accepts(c, **changes):
+            return brief_queue.queue_dispatch.acknowledged_start(dict(record, **changes), expected, "main", command=c)
+        self.assertTrue(accepts(command))
+        self.assertTrue(accepts(dict(command, state="completed",
+                                     answer=dict(run="one", leg="1", kind="AgentLegEnded", cause="selected"))))
+        for changed in (None, dict(command, state="launch_unknown"), dict(command, id="other"),
+                        dict(command, answer=dict(answer, pid=99)), dict(command, payload=dict(payload, leg="2"))):
+            self.assertFalse(accepts(changed))
+        self.assertFalse(accepts(command, legs=[dict(leg, briefRevision=2)]))
+        self.assertFalse(accepts(command, queue=dict(expected, definitionSha256="b" * 64)))
+
+
     def test_a_landed_file_is_read_as_its_committed_bytes_so_a_binary_asset_keeps_its_digest(self):
         # A zip's local header: byte 14 (0x95) is no UTF-8 start byte, which stopped round 6's release on 2026-12-07.
         archive = b"PK\x03\x04\x14\x00\x00\x00\x00\x00\x00\x00!\x00\x95_og\x91\x18\xff\xfe"
@@ -1147,6 +1169,10 @@ class TheHandoverOfASession(unittest.TestCase):
             report, args, data, logged, _ = self.start(measured)
             self.assertEqual((args[args.index("--session") + 1], "--compact-first" in args, report["handover"]["did"]), (SESSION, False, "nothing"))
             self.assertIn(why, logged["handover"]["why"])
+            self.assertIs(logged["handover"]["compactedSince"], measured.get("compactedSince", False))
+            with mock.patch.object(brief_queue.single_run, "session_context", return_value=measured):
+                settings = dict(reviewCompactAt="450k", reviewHandover="compact", reviewClient="claude")
+                self.assertEqual(brief_queue.review_handover(TOOLS, settings, TOOLS, SESSION), logged["handover"])
         report, args, _, _, _ = self.start({"contextTokens": 300_000}, handoverCompactAt="250k")
         self.assertEqual(("--compact-first" in args, report["handover"]["threshold"]), (True, 250_000))
 

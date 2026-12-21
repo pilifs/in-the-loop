@@ -1,0 +1,244 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/2859",
+  "revisions": {
+    "parent": "7a8a9a15f12a43ebf28a40f2ec389cb6350ad401",
+    "fix": "205d74b6dbdfc640c212d3421ef31bf47e278401"
+  },
+  "routingSha256": "afa53d1f4944404fc22bfae90f49a960017dadd1aa94cac219c1301108371b3d",
+  "brief": "briefs/accepted/boolean-predicates-and-word-lemmas.md",
+  "summary": "Spring Data Elasticsearch #2859 · Direct (I)Z predicate replay, independent control and claims batch",
+  "entry": "Create two distinct `SimpleField(\"name\")` objects. On each call `setFieldType(FieldType.Keyword)` and `setPath(\"authors\")`. Read both directions of `equals`, then both hash codes. Build a fresh `HashMap` for each history and insert only after all setters have returned. Two distinct SimpleField keys with keyword type. All writes to descriptors precede insertion. Unequal-key hash collisions are unconstrained. Commons 3.3.0-20240516.231221-283 from setup.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/boolean-predicates-v1/public",
+    "module": ".",
+    "provider": "org.springframework.data.elasticsearch.core.query.SimpleField",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "7d6860d7bf17572cc77eb46881ef3b55388316e902429a5e8f39195c3af3f884",
+    "attestFreshBuild": false,
+    "formalAttempt": {
+      "claim": "D01.law",
+      "entry": "FieldLaw#reciprocal(int)",
+      "parameter": "choice",
+      "assume": "choice >= 0 && choice <= 1",
+      "assert": "result",
+      "selectors": [
+        0,
+        1
+      ],
+      "expected": {
+        "parent": [
+          false,
+          true
+        ],
+        "fix": [
+          true,
+          true
+        ]
+      },
+      "batchMode": "claims",
+      "unwind": 32,
+      "maxArrayLength": 96,
+      "seconds": 60,
+      "providers": [
+        {
+          "role": "caller",
+          "class": "FieldLaw"
+        },
+        {
+          "role": "module",
+          "class": "org.springframework.data.elasticsearch.core.query.SimpleField"
+        },
+        {
+          "role": "module",
+          "class": "org.springframework.data.elasticsearch.annotations.FieldType"
+        },
+        {
+          "role": "control",
+          "class": "FieldControl"
+        }
+      ],
+      "independentControl": {
+        "class": "FieldControl",
+        "source": "controls/FieldControl.java",
+        "sourceSha256": "3c1fa26a9d4bd022550ec34de674708b8267cc6eab8177672a2efc356a9fdc2b",
+        "field": "property",
+        "summary": "Fresh HashMap<SimpleField, Integer> lookup on independent SimpleField keys plus reflexive and non-null checks."
+      }
+    }
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "verificationBatch": {
+    "name": "boolean-predicates-wave1",
+    "row": "d01-claims"
+  },
+  "claims": [
+    {
+      "id": "D01.1",
+      "role": "Intent",
+      "basis": "The same name, type and object path select the same query field. Equal keys must share a hash.",
+      "deployment": "pins",
+      "control": "D01.3",
+      "expected": {
+        "parent": {
+          "return": "equals=false/false, equalHashIfEqual=n/a"
+        },
+        "fix": {
+          "return": "equals=true/true, equalHashIfEqual=true"
+        }
+      },
+      "domain": "Compare the two descriptors. Commons 3.3.0-20240516.231221-283 from setup.",
+      "statement": "Both directions give false → both give true with equal hash codes.",
+      "falsifier": "Asymmetric comparison or a merged pair with different hashes or unequal fields.",
+      "observerChallenge": {
+        "alternative": "Asymmetric comparison or a merged pair with different hashes or unequal fields.",
+        "observation": "Compare the two descriptors. Both directions give false → both give true with equal hash codes.",
+        "independentControl": "D01.3 · Compare each object with itself, then with null. Java equality is reflexive and excludes null."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D01.2",
+      "role": "Variation",
+      "basis": "Two nested objects may have identically named properties.",
+      "deployment": "pins",
+      "control": "D01.3",
+      "expected": {
+        "parent": {
+          "return": "equals=false/false, equalHashIfEqual=n/a"
+        },
+        "fix": {
+          "return": "equals=false/false, equalHashIfEqual=n/a"
+        }
+      },
+      "domain": "Change only the second path to `editors`. Commons 3.3.0-20240516.231221-283 from setup.",
+      "statement": "False both ways on both revisions.",
+      "falsifier": "An equality result that ignores the enclosing path.",
+      "observerChallenge": {
+        "alternative": "An equality result that ignores the enclosing path.",
+        "observation": "Change only the second path to `editors`. False both ways on both revisions.",
+        "independentControl": "D01.3 · Compare each object with itself, then with null. Java equality is reflexive and excludes null."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D01.3",
+      "role": "Control",
+      "basis": "Java equality is reflexive and excludes null.",
+      "deployment": "pins",
+      "control": "D01.3",
+      "expected": {
+        "parent": {
+          "return": "true/false, true/false"
+        },
+        "fix": {
+          "return": "true/false, true/false"
+        }
+      },
+      "domain": "Compare each object with itself, then with null. Commons 3.3.0-20240516.231221-283 from setup.",
+      "statement": "Each returns true, then false on both.",
+      "falsifier": "Either check returns the opposite boolean.",
+      "observerChallenge": {
+        "alternative": "Either check returns the opposite boolean.",
+        "observation": "Compare each object with itself, then with null. Each returns true, then false on both.",
+        "independentControl": "D01.3 · Compare each object with itself, then with null. Java equality is reflexive and excludes null."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D01.4",
+      "role": "Challenge",
+      "basis": "A second write through an equivalent key replaces the existing value.",
+      "deployment": "pins",
+      "control": "D01.3",
+      "expected": {
+        "parent": {
+          "return": "equals=false/false, equalHashIfEqual=n/a, get=null, size=2, first=7"
+        },
+        "fix": {
+          "return": "equals=true/true, equalHashIfEqual=true, get=7, size=1, first=9"
+        }
+      },
+      "domain": "Put `(first,7)` in the map. Get with the second instance, put `(second,9)`, then read size and the value under the first. Commons 3.3.0-20240516.231221-283 from setup.",
+      "statement": "Parent reads null, then size 2 and value 7. Merge reads 7, then size 1 and value 9.",
+      "falsifier": "Equality succeeds but the lookup misses or the second insertion grows the merged map.",
+      "observerChallenge": {
+        "alternative": "Equality succeeds but the lookup misses or the second insertion grows the merged map.",
+        "observation": "Put `(first,7)` in the map. Get with the second instance, put `(second,9)`, then read size and the value under the first. Parent reads null, then size 2 and value 7. Merge reads 7, then size 1 and value 9.",
+        "independentControl": "D01.3 · Compare each object with itself, then with null. Java equality is reflexive and excludes null."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "D01.law",
+      "role": "Formal obligation",
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "formalRelation": "same-property",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "D01.3",
+      "basis": "Value keys describe one indexed field by name, type and enclosing path. A caller can query in either direction.",
+      "statement": "Two new keyword fields named name must compare symmetrically, be equal exactly for matching paths and share a hash whenever equal.",
+      "domain": "Choice 0 selects authors twice and 1 selects authors and editors. Expect [false,true] on the parent and [true,true] on the landing. Strict native check at unwind 32 and maximum array length 96. Commons 3.3.0-20240516.231221-283 from setup.",
+      "falsifier": "Any admitted selector returning false refutes the property on that revision.",
+      "observerChallenge": {
+        "alternative": "Different objects are always unequal, even on a shared path.",
+        "observation": "Choice 0 selects authors twice and 1 selects authors and editors. Expect [false,true] on the parent and [true,true] on the landing.",
+        "independentControl": "D01.3 · Java equality is reflexive and excludes null."
+      }
+    }
+  ],
+  "questions": [],
+  "priorWork": "Replaces FieldLaw.main(String[]) and verification/experiments/spring-05-data/execute.py with direct jvmcontract replay, preregistered FieldControl.java (3c1fa26a9d4b), and claims native batch.",
+  "limitations": [
+    "Two distinct SimpleField keys with keyword type. All writes to descriptors precede insertion. Unequal-key hash collisions are unconstrained. Commons 3.3.0-20240516.231221-283 from setup. No server execution or later revision is covered."
+  ],
+  "assessment": "boolean-predicates-v1"
+}

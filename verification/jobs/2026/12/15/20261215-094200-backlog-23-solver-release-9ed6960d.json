@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-094200-backlog-23-solver-release-9ed6960d",
+  "title": "Bind the post-inventory verifier and its qualifiers",
+  "description": "The first fingerprint job compiled the checker but its empty home lacked the solver. Reuse that executable and declare the existing Z3 readiness key. No proof ran in the first attempt.",
+  "purpose": "build",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:build"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-solver",
+    "row": "release",
+    "work": "9ed6960d00e1ef6886afd1e8b20fe35117baae71d4090ed1b308bc63f903b3f6"
+  },
+  "submitted": {
+    "at": "2026-12-15T09:42:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "f3e9ee5f8e7f2be46c7447226e0712802d1c1b9c6234c2033d8839f3c76d2368"
+    }
+  ],
+  "requires": [
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "5G",
+    "duration": "3m",
+    "timeout": "12m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Fingerprint release toolchain",
+      "phase": "build",
+      "run": "set -eu; test \"$JVMCONTRACT_LIB_TREE\" = c547288867c13e395b351e6b2923b36570cfc359; solver=$HOME/tools/z3/z3-5.3.3-x64-glibc-2.39/bin/z3; { echo \"$JVMCONTRACT_LIB_TREE\"; sha256sum \"$JVMCONTRACT\" \"$solver\" lib/Cargo.lock lib/python/jvmcontract_io.py examples/tools/targets/{claim_history,runtime,workflow}.py; \"$solver\" --version; } > verification/experiments/proof-backlog-stages-2-3/checked-product.txt"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/checked-product.txt"
+  ]
+}

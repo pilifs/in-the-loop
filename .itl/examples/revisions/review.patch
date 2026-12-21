@@ -1,0 +1,52 @@
+--- /dev/null
++++ b/.itl/projects/locks/questions/signatures.json
+@@ -0,0 +1,23 @@
++{
++  "schema": "itl-frequency/v2",
++  "title": "Do batches report the same signature status for a commit?",
++  "operation": "frequency",
++  "input": "default",
++  "question": {
++    "kind": "revision",
++    "by": [
++      "commit"
++    ],
++    "where": {},
++    "measure": "state",
++    "repeats": "all"
++  },
++  "expected": [
++    true
++  ],
++  "assumptions": "Count one lock entry per batch and upstream commit. Any different statuses, including not-checked, flag a case. Agreement requires at least two entries with no gaps. Repeated entries may share a producer.",
++  "examples": [
++    "ef3426f033060917e38d519c43dc47f30c036774",
++    "00eb79cfdf1e23790a25f63ecfd64ff4123bd8de"
++  ]
++}
+--- /dev/null
++++ b/.itl/projects/locks/questions/findings.json
+@@ -0,0 +1,23 @@
++{
++  "schema": "itl-frequency/v2",
++  "title": "Do batches have consistent findings about a commit signature?",
++  "operation": "frequency",
++  "input": "default",
++  "question": {
++    "kind": "revision",
++    "by": [
++      "commit"
++    ],
++    "where": {},
++    "measure": "finding",
++    "repeats": "all"
++  },
++  "expected": [
++    true
++  ],
++  "assumptions": "Keep the same commit roster. Count missing as a finding of no signature. Treat not-checked as a gap. Any two conflicting findings settle disagreement. Agreement requires at least two entries and a finding from every batch naming the commit.",
++  "examples": [
++    "ef3426f033060917e38d519c43dc47f30c036774",
++    "02ae0d4790499ae81c66020f1fbaa1a5855234c4"
++  ]
++}

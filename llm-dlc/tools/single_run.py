@@ -146,6 +146,7 @@ import doctor
 import landing
 import loop_stats
 import queue_keeping
+import managed_recording
 import run_common
 from run_record import (single_parent, unfinished_setup, record_gaps, GENERATE_CLIENT, GENERATE_COMPACT, GENERATE_EFFORT, GENERATE_HANDOFF, GENERATE_KINDS,
                         GENERATE_MODEL, GENERATE_TEMPLATE, NAME, PLANNING_HANDOFF, PLANNING_TEMPLATE, Problem,
@@ -528,8 +529,15 @@ def prepare_leg_files(run, new, prompt, given, owes):
     owed = prompt is None and not new and bool(owes.get("firstText")) and run.first.exists()
     if not owed:
         write(run.first, prompt or run.message.read_text())
-    for stale in ("events.jsonl", "ended.seen", "commands", "commands.taken", *[p.name for p in run.dir.glob("verdict-*.json")]):
-        (run.dir / stale).unlink(missing_ok=True)
+    with conductor.command_lock(run.dir):
+        # Commands sent as the old leg exited never belong to its successor.
+        leg = len(run.read().get("legs") or [])
+        for name in ("commands", "commands.taken"):
+            path = run.dir / name
+            if path.exists():
+                path.rename(run.dir / f"{name}.{leg}.{time.time_ns()}.unconfirmed")
+        for stale in ("events.jsonl", "ended.seen", *[p.name for p in run.dir.glob("verdict-*.json")]):
+            (run.dir / stale).unlink(missing_ok=True)
     return owed
 
 
@@ -593,6 +601,12 @@ def _final_session(run, queued, folder, workspace, new, data, a, client, session
 
 def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int:
     from writer_workspace import configured
+    if getattr(a, "queue_record", None) and not run.read().get("session"):
+        queue_keeping.require_clear_keeper(run.root)
+    previous = run.read()
+    selected = managed_recording.select(run.root, start_queue_record(a, previous),
+                                        folder=previous.get("folder") if previous.get("session") else None)
+    selected.require()
     if authority := configured(run.root):
         import sync
         import writer_runs
@@ -645,6 +659,7 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
     folder, made = ((workspace_folder(run, workspace, None if (is_review or private_head) else selected_parent)
                      if (ticket or selected_parent) else workspace_folder(run, workspace))
                     if workspace else (run.root, False))
+    managed_recording.select(run.root, queued_as, folder=folder).require()
     workspace_seconds = time.time() - workspace_began
     claimed, narrowed, prompt, given = claim_start_scope(run, folder, workspace, data, new, extra, prompt, given)
     onto = (ready_start_workspace(run, folder, workspace, new, made, pinned=True) if ticket else
@@ -967,6 +982,7 @@ def cmd_loop(run: Run, launch_intent=None) -> int:
     if launch_intent and launch_intent != identity:
         raise Problem("this controller's launch was superseded")
     if identity:
+        selection = managed_recording.select(run.root, run.read().get("queue"), folder=run.folder)
         from writer_workspace import configured
         import writer_runs
         authority = configured(run.root)
@@ -975,16 +991,53 @@ def cmd_loop(run: Run, launch_intent=None) -> int:
         answer = writer_runs.started(authority,run,identity,os.getpid())
         if answer.get("kind")=="AgentLegEnded":
             return int(answer["status"])
-        code = _loop(run)
+        observation = binding = registry = None
+        if selection.gap:
+            print(f"single_run.py: ITL recording gap ({selection.gap})", file=sys.stderr)
+        if cli := selection.env.get("ITL_EVENT_LEGS"):
+            try:
+                import run_events
+                history = run_events.destination(run.folder, cli)
+                import recording_archive
+                before = history.changes()["head"]
+                binding = run_events.record(authority, run, identity, history)
+                managed_recording.annotate(history, binding, selection)
+                try:
+                    registry = recording_archive.begin(run, history, binding, before, selection)
+                except Exception:
+                    print("single_run.py: ITL stream registration unavailable", file=sys.stderr)
+                    if selection.required:
+                        raise
+                if not selection.gap or "loop" not in selection.gap:
+                    observation = (cli, binding)
+            except Exception:
+                print("single_run.py: ITL controller observation unavailable", file=sys.stderr)
+        refused = selection.required and (selection.gap or not observation)
+        code = _loop(run, observation, launch_env=selection.env, refused=bool(refused))
         try:
             writer_runs.ended(authority, run, identity, code)
         except writer_runs.WriterError as exc:
             raise Problem(str(exc)) from exc
+        if binding:
+            ended = False
+            try:
+                run_events.record(authority, run, identity, history, ended=True)
+                ended = True
+            except Exception:
+                print("single_run.py: ITL controller exit unavailable, import the writer scan", file=sys.stderr)
+            if registry:
+                try:
+                    cut = recording_archive.seal(run.root, registry, ended=ended)
+                    if not cut.get("selections"):
+                        print("single_run.py: ITL coverage gap, no bound client turns", file=sys.stderr)
+                except Exception:
+                    print("single_run.py: ITL snapshot unavailable, retain the workspace and retry the seal",
+                          file=sys.stderr)
         return code
     return _loop(run)
 
 
-def _loop(run: Run) -> int:
+def _loop(run: Run, observation=None, *, launch_env=None, refused=False) -> int:
     """The detached process of a run: the loop itself, and afterwards the record of how it ended."""
     with (run.dir / "lock").open("w") as lock:
         try:
@@ -992,17 +1045,33 @@ def _loop(run: Run) -> int:
         except OSError:
             print(f"single_run.py: the run {run.name} is already under way ({run.dir / 'lock'} is held)", flush=True)
             return 1
-        return _locked_loop(run)
+        return _locked_loop(run, observation, launch_env=launch_env, refused=refused)
 
 
-def _locked_loop(run: Run) -> int:
+def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) -> int:
+    launch_env = os.environ if launch_env is None else launch_env
     data = run.read()
     folder = Path(data["folder"])
-    env = {k: v for k, v in os.environ.items()
-           if not k.startswith(("FEATURE_LOOP_", "RUN_STREAMS_", "LOOP_WATCH_")) and k not in ("TMUX", "TMUX_PANE")}
-    for key in ("FEATURE_LOOP_UNCAPPED", "FEATURE_LOOP_AUTOCOMPACT", "FEATURE_LOOP_UNWATCHED", "FEATURE_LOOP_CONDUCTOR_WAIT"):
-        if key in os.environ:  # the caller's own word on these stands
-            env[key] = os.environ[key]
+    env = {k: v for k, v in launch_env.items()
+           if not k.startswith(("FEATURE_LOOP_", "RUN_STREAMS_", "LOOP_WATCH_", "ITL_EVENT_")) and k not in ("TMUX", "TMUX_PANE")}
+    for key in ("FEATURE_LOOP_UNCAPPED", "FEATURE_LOOP_AUTOCOMPACT", "FEATURE_LOOP_UNWATCHED", "FEATURE_LOOP_CONDUCTOR_WAIT",
+                "FEATURE_LOOP_TURN_RECEIPTS"):
+        if key in launch_env:  # the caller's own word on these stands
+            env[key] = launch_env[key]
+    # Keep the watcher's invocation and journal out of the agent's worktree.
+    if observation:
+        env["FEATURE_LOOP_EVENT_CLI"], env["FEATURE_LOOP_EVENT_BINDING"] = observation
+        owner = data.get("queue") or {}
+        env["FEATURE_LOOP_EVENT_LABEL"] = " ".join(dict.fromkeys(
+            str(v)[:48] for v in (owner.get("entry"), run.name, owner.get("phase")) if v))
+        # Only the controller can opt the newly bound leg into recording
+        # publication attempts. Never forward a parent turn's destination.
+        if (launch_env.get("ITL_EVENT_LEGS") == observation[0]
+                and launch_env.get("ITL_EVENT_ATTEMPTS") == "1"
+                and not launch_env.get("ITL_EVENT_INVOCATION")):
+            env["FEATURE_LOOP_EVENT_ATTEMPTS"] = "1"
+            if folder_name := launch_env.get("ITL_EVENT_ATTEMPT_ROSTER"):
+                env["FEATURE_LOOP_EVENT_ROSTER"] = folder_name
     env.pop("ITL_SETUP_ROUTING_INDEX",None)
     env.pop("ITL_BRIEF_PHASE", None)
     env.pop("ITL_EARLY_SETUP", None)
@@ -1028,6 +1097,7 @@ def _locked_loop(run: Run) -> int:
     if (data.get("queue") or {}).get("openCases"):
         env["ITL_CASE_CONTINUE"] = str(run.continuation(data))
     env["FEATURE_LOOP_LEG"] = str(len(data.get("legs") or []))
+    env["FEATURE_LOOP_MEMBER_GENERATION"] = str(data.get("memberGeneration") or 0)
     if env.get("ITL_VIEWER_LIVE_SOCKET") or env.get("ITL_VIEWER_LIVE_SPOOL"):
         env.update(
             ITL_VIEWER_LIVE_CAUSE=data.get("launchIntent") or f"local:{run.name}:{len(data.get('legs') or [])}",
@@ -1063,8 +1133,12 @@ def _locked_loop(run: Run) -> int:
     # it to record the end.
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: None)
-    p = subprocess.Popen(command, cwd=folder, env=env, stdin=subprocess.DEVNULL)
-    status = p.wait()
+    if refused:
+        print("single_run.py: required ITL start unconfirmed. No client dispatched.", file=sys.stderr)
+        status = 2
+    else:
+        p = subprocess.Popen(command, cwd=folder, env=env, stdin=subprocess.DEVNULL)
+        status = p.wait()
     records = sorted((folder / "llm-dlc" / "loop-summaries").glob(f"*-{run.loop}.md"))
     record = str(records[-1]) if records else None
     how = {0: "the run was ended by its watcher, by a stop, or its cycles ran out",
@@ -1072,6 +1146,8 @@ def _locked_loop(run: Run) -> int:
               "and no verdict came, the session compacted and was stopped, or the loop could not start: the record's "
               "last line says which",
            2: "the loop refused its arguments", SIGN_IN_STATUS: SIGN_IN, 130: "interrupted"}.get(status, "see the loop's output")
+    if refused:
+        how = "required ITL start unconfirmed. No client dispatched"
     needs = sign_in_needed(run, data) if status == SIGN_IN_STATUS else None
     if needs:
         how = needs["say"]
@@ -1095,9 +1171,10 @@ def _locked_loop(run: Run) -> int:
     legs = list(run.read().get("legs") or [])
     if legs:
         legs[-1] = {**legs[-1], "ended": loop["ended"], "status": status, "record": record, **({"needs": needs["kind"]} if needs else {})}
-    run.update(loop=loop, legs=legs)
-    conductor.append_event(run.dir, type="ended", status=status, record=record, session=data["session"], note=how,
-                           **({"needs": needs} if needs else {}))
+    with conductor.command_lock(run.dir):
+        run.update(loop=loop, legs=legs)
+        conductor.append_event(run.dir, type="ended", status=status, record=record, session=data["session"], note=how,
+                               **({"needs": needs} if needs else {}))
     return status
 
 
@@ -1525,8 +1602,12 @@ def next_thing(run: Run, interval: float) -> dict | None:
                         f"any later edits and use single_run.py stop {run.name} to reconcile the clean reviewed head. "
                         f"Then run brief_queue.py next --finished {run.name}."}
 
-    def ended_reply(event: dict) -> dict:
-        (run.dir / "ended.seen").write_text(conductor.now() + "\n")
+    def ended_reply(event: dict) -> dict | None:
+        # A restart clears the event and its acknowledgement together.
+        with conductor.command_lock(run.dir):
+            if conductor.pending(run.dir) != event:
+                return None
+            (run.dir / "ended.seen").write_text(conductor.now() + "\n")
         needs = event.get("needs") if isinstance(event.get("needs"), dict) else None
         return {"kind": "ended",
                 # First, and in words for the user: a watcher that reads this tells them at once, and judges
@@ -1551,10 +1632,20 @@ def next_thing(run: Run, interval: float) -> dict | None:
     if not loop.get("started"):
         return {"kind": "not-running", "note": f"the run {run.name} has not started a loop"}
     if not run.running():
-        if (event := conductor.pending(run.dir)) is not None and event.get("type") == "ended":
-            return ended_reply(event)
-        ended = any(e.get("type") == "ended" for e in conductor.read_events(run.dir))
-        if not ended and loop.get("ended") and loop.get("pid") and run_common.alive(loop["pid"]):
+        # running() may have seen the controller's update between the
+        # first read and publication of the end event. Check that same
+        # leg again before suggesting a restart.
+        latest = run.read()
+        current = latest.get("loop") or {}
+        if (len(latest.get("legs") or []) != len(data.get("legs") or [])
+                or any(current.get(k) != loop.get(k) for k in ("pid", "started", "launchIntent"))):
+            return None
+        data, loop = latest, current
+        alive = loop.get("pid") and run_common.alive(loop["pid"])
+        ended = next((e for e in reversed(conductor.read_events(run.dir)) if e.get("type") == "ended"), None)
+        if ended and not (run.dir / "ended.seen").exists():
+            return ended_reply(ended)
+        if not ended and alive:
             return None
         if recovery := final_recovery():
             return {"kind": "ended", "state": state(run), **recovery}
@@ -1578,15 +1669,23 @@ def reconcile_capacity(run: Run):
             writer_runs.reconcile_finished_capacity(authority, run)
 
 
+def print_and_acknowledge(run: Run, report: dict, pending: set[str], *, indent=1):
+    """An exit after flushing can repeat a report. A flush gives no evidence that anyone read it."""
+    print(json.dumps(report, indent=indent), flush=True)
+    if pending:
+        queue_keeping.acknowledge_deliveries(run, pending)
+
+
 def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
     interval = interval if interval is not None else run.read().get("interval", INTERVAL)
     until, looked = time.monotonic() + timeout, None
+    pending = set()
     while True:
         thing = next_thing(run, interval)
         if thing is None and (looked is None or time.monotonic() - looked >= queue_keeping.QUEUE_LOOK):
             looked = time.monotonic()
             if keeps_queue(run):
-                thing = queue_keeping.tend(run)
+                thing = queue_keeping.tend(run, pending=pending)
                 if thing is None:
                     import brief_inbox
                     thing = brief_inbox.notice(run.root)
@@ -1604,7 +1703,7 @@ def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
                     print(summary(current))
                     return 0
             else:
-                print(json.dumps(thing, indent=1))
+                print_and_acknowledge(run, thing, pending)
                 return 0
         if time.monotonic() >= until:
             print(json.dumps({"kind": "nothing", "note": "nothing yet: wait again"}))
@@ -1750,32 +1849,61 @@ def cmd_message(run: Run, text: str | None) -> int:
     return 0
 
 
+def queue_command(run, data, line, *, stop=None):
+    """Publish only to the controller that the command addressed."""
+    with conductor.command_lock(run.dir):
+        current = run.read()
+        leg = len(data.get("legs") or [])
+        # Reconciliation can add metadata while a stop waits for the
+        # writer. The caller still addresses the original controller.
+        before, loop = data.get("loop") or {}, current.get("loop") or {}
+        if (len(current.get("legs") or []) != leg or current.get("launchIntent") != data.get("launchIntent")
+                or any(loop.get(k) != before.get(k) for k in ("started", "pid", "processIdentity", "launchIntent"))
+                or not run.running()):
+            raise Problem("the run leg changed or ended before the command could be sent")
+        if loop.get("processIdentity"):
+            import writer_runs
+            if writer_runs.process_identity(loop.get("pid")) != loop["processIdentity"]:
+                raise Problem("the controller process changed before the command could be sent")
+        if stop is not None:
+            run.update(stopAsked={"at": conductor.now(), "leg": leg, **stop})
+        if line is not None:
+            conductor.publish_locked(run.dir, line)
+        else:
+            os.killpg(int(current["loop"]["pid"]), signal.SIGINT)
+
+
 def cmd_cycles(run: Run, line: str) -> int:
     if not re.fullmatch(r"[-+=]?\d+|[-+]|inf", line.replace(" ", "")):
         raise Problem(f"cycles takes +N, -N, =N or inf, as the loop's terminal does: {line!r}")
+    data = run.read()
     if not run.running():
         raise Problem(f"the run {run.name} is not under way: `start --cycles N` sets its count")
-    if (run.read().get("queue") or {}).get("phase") == "final" and line.replace(" ", "") not in ("0", "=0"):
+    if (data.get("queue") or {}).get("phase") == "final" and line.replace(" ", "") not in ("0", "=0"):
         raise Problem("the final review has one cycle")
-    if line.replace(" ", "") in ("0", "=0"):
-        # No cycle more: a stop, by another name, and recorded as one (cmd_stop says why the state keeps it).
-        run.update(stopAsked={"at": conductor.now(), "now": False, "leg": len(run.read().get("legs") or []), "by": "cycles 0"})
-    conductor.cmd_command(run.dir, line)
+    stop = {"now": False, "by": "cycles 0"} if line.replace(" ", "") in ("0", "=0") else None
+    queue_command(run, data, line, stop=stop)
     print(f"left for the loop: {line} (applied when its cycle under way ends)")
     return 0
 
 
 def cmd_stop(run: Run, now: bool) -> int:
     from writer_workspace import configured
+    data = run.read()
+    loop = data.get("loop") or {}
     reconciled = None
     if authority := configured(run.root):
         import writer_runs
+        # A reservation may precede its watch record. Pin the writer only
+        # when this stop already addresses a specific controller.
+        target = None
+        if loop.get("pid") and not loop.get("ended") and run_common.alive(loop["pid"]):
+            target = loop.get("launchIntent") or data.get("launchIntent")
         try:
-            reconciled = writer_runs.stop(authority, run)
+            reconciled = writer_runs.stop(authority, run, expected_launch=target)
         except writer_runs.WriterError as exc:
             raise Problem(str(exc)) from exc
-    loop = run.read().get("loop") or {}
-    if not run.running():
+    if reconciled in ("completed", "cancelled") or not run.running():
         if reconciled == "cancelled":
             print(f"the run {run.name} is not under way (cancelled its unconfirmed launch reservation)")
         elif reconciled == "completed":
@@ -1783,17 +1911,13 @@ def cmd_stop(run: Run, now: bool) -> int:
         else:
             print(f"the run {run.name} is not under way")
         return 0
-    # That a stop was asked of this leg stays in the run's own state. The command's file does not: the loop takes it
-    # (conductor.py commands deletes `commands.taken` once read) and then ends with status 0, as a run that ended by
-    # itself does, and a reader of the end (brief_queue.run_end, for the dispatcher) must be able to tell the two
-    # apart. `start` clears it with the loop's record.
-    run.update(stopAsked={"at": conductor.now(), "now": bool(now), "leg": len(run.read().get("legs") or [])})
+    # The dispatcher needs the fact that this leg was asked to stop even
+    # when the loop has applied the command and ended with status zero.
+    queue_command(run, data, None if now else "stop", stop={"now": bool(now)})
     if now:
-        os.killpg(int(loop["pid"]), signal.SIGINT)  # the loop records the interruption; its files stay as they are
         print(f"interrupted the run {run.name} (pid {loop['pid']}) mid-cycle: what it had not committed stays in the "
               f"working copy, and `single_run.py start {run.name}` continues the session")
         return 0
-    conductor.cmd_command(run.dir, "stop")
     asked = conductor.pending(run.dir)
     print(f"the run {run.name} ends after its cycle under way, which still compacts and summarizes; `wait` returns "
           f"`ended` when it has" + (f". A question is open (event {asked['n']}): answer it `stop`, which ends the run now"
@@ -2013,11 +2137,12 @@ def cmd_land(run: Run) -> int:
 
 
 def cmd_collect(run: Run) -> int:
+    pending = set()
     try:
-        got = queue_keeping.collect(run)
+        got = queue_keeping.collect(run, pending=pending)
     except run_common.Problem as e:
         raise Problem(str(e))
-    print(json.dumps(got or {"collected": [], "note": "nothing is back"}, indent=1))
+    print_and_acknowledge(run, got or {"collected": [], "note": "nothing is back"}, pending)
     return 0
 
 
@@ -2054,8 +2179,9 @@ def cmd_jobs(run: Run, timeout: float) -> int:
         raise Problem(f"no run {run.name} here ({run.dir})")
     reconcile_capacity(run)
     until, came = time.monotonic() + timeout, []
+    pending = set()
     while True:
-        thing = queue_keeping.tend(run, drain=True) if keeps_queue(run) else None
+        thing = queue_keeping.tend(run, drain=True, pending=pending) if keeps_queue(run) else None
         if thing is not None and thing["kind"] in ("results", "attention"):
             came.append({k: v for k, v in thing.items() if k != "note"})
         status = queue_keeping.queue(run.root)
@@ -2063,15 +2189,18 @@ def cmd_jobs(run: Run, timeout: float) -> int:
         left = batch["left"] if batch else queue_keeping.left(status)
         flagged = [c for c in came if c.get("attention") or c["kind"] == "attention"]
         if batch and batch["held"]:
-            print(json.dumps({"kind": "jobs-held", "setupBatch": batch, "came": came,
-                              "note": "All remaining setup jobs are held. Read their reasons before continuing."}, indent=1))
+            report = {"kind": "jobs-held", "setupBatch": batch, "came": came,
+                      "note": "All remaining setup jobs are held. Read their reasons before continuing."}
+            print_and_acknowledge(run, report, pending)
             return 5
         if left == 0 or (flagged and not batch):
-            print(json.dumps({"kind": "jobs", "left": left, "came": came, **({"setupBatch": batch} if batch else {}),
-                              "note": jobs_next(run, batch, came, flagged)}, indent=1))
+            report = {"kind": "jobs", "left": left, "came": came, **({"setupBatch": batch} if batch else {}),
+                      "note": jobs_next(run, batch, came, flagged)}
+            print_and_acknowledge(run, report, pending)
             return 0
         if time.monotonic() >= until:
-            print(json.dumps({"kind": "nothing", "left": left, "came": came, "note": "jobs are still out: wait again"}))
+            report = {"kind": "nothing", "left": left, "came": came, "note": "jobs are still out: wait again"}
+            print_and_acknowledge(run, report, pending, indent=None)
             return 3
         time.sleep(min(queue_keeping.QUEUE_LOOK, max(1, until - time.monotonic())))
 

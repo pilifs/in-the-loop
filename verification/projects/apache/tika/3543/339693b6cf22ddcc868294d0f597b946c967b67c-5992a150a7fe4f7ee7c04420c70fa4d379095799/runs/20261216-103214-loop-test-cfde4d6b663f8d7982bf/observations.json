@@ -1,0 +1,68 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "3800abd5363edfc81f859a7cd0af9b8401cc188b9b294938c2463126f8ec31cb",
+  "runtimeSha256": "6338c9c13a0d1646e42c8113e498b7c3675a1ccda4c807adad160ddbb563ec1c",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "93880cbbaa2895c70596c120e286addee83f65cca100881b996929e3b3733d9d",
+    "fixtures/test3mf.3mf": "f8b6827888cbf318c04355a65788148697ca23918a5cb53fb5ddfb7fde3ad030"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "75761916eacb5b0b59e86487eafb451b65b711b8b1434467eeb010d4c8f17379",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "registry",
+          "outcome": {
+            "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|application/zip|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "detector",
+          "outcome": {
+            "return": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "control",
+          "outcome": {
+            "return": "application/zip|true|0ec6a2a3b94dc1572b2f4062ef0a459292a473c894484444d309e6b2e3153e86"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "registry",
+          "outcome": {
+            "return": "model/3mf|application/zip|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "detector",
+          "outcome": {
+            "return": "model/3mf|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "control",
+          "outcome": {
+            "return": "application/zip|true|a5ad2740ce5f41f2e5fffcdabbe02d540da2e50ada496565d83f96ceadc0c1d2"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

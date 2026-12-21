@@ -1,0 +1,472 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261218-194922-rebuild-pact-votes-concessions-and-submi-3e1157ba8062",
+  "title": "Rebuild Pact votes, concessions and submissions offline",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2m43s, peak 3.4 GiB (estimated 6m00s, 4.0 GiB); 6 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/18/20261218-194922-rebuild-pact-votes-concessions-and-submi-3e1157ba8062.json",
+    "sha256": "65e807b5b04d66e8db5e2b5bf27f0ce3b25111d05e55bc9a02cbe4a9d4d894d1",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261218-194922-rebuild-pact-votes-concessions-and-submi-3e1157ba8062",
+      "title": "Rebuild Pact votes, concessions and submissions offline",
+      "description": "Reconstruct 23 public projections and verify the exact ledger and viewer. Recompute 108 policies and reopen two questions including a three-rule change. Check the worker commitments against aligned words at four points, withhold and restore answers, compare incremental results with full scans and compare two assessments. Bound the paired change by role and transfer the comparison to Commons Pool. Check the incremental index on 2500 batches of the same 432 observations, with no model access.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "inference",
+          "replay",
+          "discovery"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-18T19:49:22+00:00",
+        "session": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+        "run": "single-getintheloop-discovery-north-star",
+        "turn": {
+          "leg": 2,
+          "cycle": 6
+        }
+      },
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "4G",
+        "duration": "6m",
+        "memoryLimit": "6G",
+        "disk": "2G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "reconstruct",
+          "run": "set -eu\nd=loops/pelican-swarm-benchmark/pact-study\no=verification/experiments/pact\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"dce69ba7e04bea4ffa1274b12b53df215f55df3ff54811049239c69c1c4f2ba9  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,comparisons.json,discussion.json,pact.html} > digests.txt\ncat digests.txt\necho \"6e47da46b2accd7350605911043c59b7c9bda49251fb9ef9f4356bf44c7001b9  review/pact.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" --repeat 2500 > \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/rounds.py\" >> \"$o/decisions.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"\npython3 \"$d/review.py\" --question \"$d/replay.json\" > \"$o/replay.json\"\npython3 \"$d/receive.py\" \"$o/review\" \"$d/question.json\" \"$d/replay.json\" > \"$o/reopened.jsonl\"\ncat \"$o/answer.json\" \"$o/replay.json\" > \"$o/questions.jsonl\"\ncmp \"$o/questions.jsonl\" \"$o/reopened.jsonl\"",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/pact/digests.txt",
+        "verification/experiments/pact/summary.txt",
+        "verification/experiments/pact/checks.txt",
+        "verification/experiments/pact/challenge.txt",
+        "verification/experiments/pact/decisions.txt",
+        "verification/experiments/pact/questions.jsonl"
+      ],
+      "format": 10
+    }
+  },
+  "sourceCommit": "89435a7ee5b70db7ba9534d973bb0322e704e36e",
+  "runnerRoles": {
+    "source": "89435a7ee5b70db7ba9534d973bb0322e704e36e",
+    "requiredLevel": 10,
+    "capabilities": [
+      "resources.disk",
+      "submitted.turn"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "736a05cc3f30ca6b0da4139345c6378289119be8",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "736a05cc3f30ca6b0da4139345c6378289119be8",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-18T19:54:51+00:00",
+  "finishedAt": "2026-12-18T19:57:51+00:00",
+  "wallSeconds": 180.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3158683,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "4e383760f00c46d2ab87e98b1841d113",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 80282206208
+        }
+      ]
+    },
+    "code": {
+      "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+      "commit": "736a05cc3f30ca6b0da4139345c6378289119be8",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 1440.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 360.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3654680576,
+    "wallSeconds": 163.4,
+    "cpuSeconds": 163.3,
+    "memoryOfEstimate": 0.85,
+    "durationOfEstimate": 0.45
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/pact-study\no=verification/experiments/pact\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"dce69ba7e04bea4ffa1274b12b53df215f55df3ff54811049239c69c1c4f2ba9  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,comparisons.json,discussion.json,pact.html} > digests.txt\ncat digests.txt\necho \"6e47da46b2accd7350605911043c59b7c9bda49251fb9ef9f4356bf44c7001b9  review/pact.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" --repeat 2500 > \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/rounds.py\" >> \"$o/decisions.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"\npython3 \"$d/review.py\" --question \"$d/replay.json\" > \"$o/replay.json\"\npython3 \"$d/receive.py\" \"$o/review\" \"$d/question.json\" \"$d/replay.json\" > \"$o/reopened.jsonl\"\ncat \"$o/answer.json\" \"$o/replay.json\" > \"$o/questions.jsonl\"\ncmp \"$o/questions.jsonl\" \"$o/reopened.jsonl\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 163.20059741614386,
+        "truncated": false
+      },
+      "timeoutSeconds": 1440.0,
+      "cancelled": false,
+      "wallSeconds": 163.401,
+      "cpuSeconds": 163.329,
+      "cpuThrottledSeconds": 0.011,
+      "peakMemoryBytes": 3654680576,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-reconstruct.log",
+        "lines": 7,
+        "bytes": 482,
+        "sha256": "c8724b0a7736ffe02e1e740b7f51f9a6528f25d6d2a69d8749b2b918de4e40e2",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "review/history.jsonl: OK",
+        "dce69ba7e04bea4ffa1274b12b53df215f55df3ff54811049239c69c1c4f2ba9  review/history.jsonl",
+        "013c29549067ef1d0bc49a46fd0275d362af7de5c3e445c38a905119688663d6  review/policies.json",
+        "d58c263e28cc8c46a7559dbe372ac36853cdc8a02234f6d55c42f6d3889a3d3f  review/comparisons.json",
+        "fca844617ae70c7d2298041fee9dc6bcaae9a9a5111c8c1cb3ff6a3ce4a88f27  review/discussion.json",
+        "6e47da46b2accd7350605911043c59b7c9bda49251fb9ef9f4356bf44c7001b9  review/pact.html",
+        "review/pact.html: OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/pact/digests.txt",
+      "change": "added",
+      "bytes": 436,
+      "sha256": "3ce9640053e59cc77c7c5e47980572717597aa8d15fd7daaef9094178d975c73",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/pact/summary.txt",
+      "change": "added",
+      "bytes": 2856,
+      "sha256": "bd0d5c105471ea88d32674279ef792bf260522423c1b62551e77cfab617c45c2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/pact/checks.txt",
+      "change": "added",
+      "bytes": 488,
+      "sha256": "b467673da987a922048f039e30c344cb60e6d37e16c061aec503cd10edb08d94",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/pact/challenge.txt",
+      "change": "added",
+      "bytes": 1369,
+      "sha256": "e8110118705102e3893309de5c94d45c48e906af90751661934d4b1c7e9c9f2b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/pact/decisions.txt",
+      "change": "added",
+      "bytes": 7109,
+      "sha256": "c0ba897724f86355264de9a865a768918821d917b254e869e46b6e870bba5ae3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/pact/questions.jsonl",
+      "change": "added",
+      "bytes": 169749,
+      "sha256": "9b482d4e770fe43f9d054feefc788600d58ecc371096a1afd5f7982be9d1e365",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-18T20:28:06+00:00",
+    "applied": [
+      "verification/experiments/pact/digests.txt",
+      "verification/experiments/pact/summary.txt",
+      "verification/experiments/pact/checks.txt",
+      "verification/experiments/pact/challenge.txt",
+      "verification/experiments/pact/decisions.txt",
+      "verification/experiments/pact/questions.jsonl"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "a6e77c460ce00d659af6148bcd6facb4dbf0444f0fa68bebb9dc2d70ca13a49d",
+    "disk": {
+      "resultBytes": 217088,
+      "retainedBytes": 4440498176
+    }
+  },
+  "attempt": {
+    "id": "20261218-194922-rebuild-pact-votes-concessions-and-submi-3e1157ba8062.001.74e0b1",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261218-194922-rebuild-pact-votes-concessions-and-submi-3e1157ba8062/001-74e0b1",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.7,
+  "declared": [
+    {
+      "path": "verification/experiments/pact/digests.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-194922-rebuild-pact-votes-concessions-and-submi-3e1157ba8062.001.74e0b1"
+    },
+    {
+      "path": "verification/experiments/pact/summary.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-194922-rebuild-pact-votes-concessions-and-submi-3e1157ba8062.001.74e0b1"
+    },
+    {
+      "path": "verification/experiments/pact/checks.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-194922-rebuild-pact-votes-concessions-and-submi-3e1157ba8062.001.74e0b1"
+    },
+    {
+      "path": "verification/experiments/pact/challenge.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-194922-rebuild-pact-votes-concessions-and-submi-3e1157ba8062.001.74e0b1"
+    },
+    {
+      "path": "verification/experiments/pact/decisions.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-194922-rebuild-pact-votes-concessions-and-submi-3e1157ba8062.001.74e0b1"
+    },
+    {
+      "path": "verification/experiments/pact/questions.jsonl",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-194922-rebuild-pact-votes-concessions-and-submi-3e1157ba8062.001.74e0b1"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 329.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 180.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 163.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 163.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 163.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-18T19:49:22+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-18T19:54:49+00:00",
+      "admittedAt": "2026-12-18T19:54:51+00:00",
+      "startedAt": "2026-12-18T19:54:51+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 329.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261218T195751Z-6579598739a13e36",
+      "outputs": "20261218T195751Z-6976064479c471ff",
+      "diff": "20261218T195751Z-743098b5cd0b3056"
+    }
+  },
+  "storage": {
+    "allocation": "20261218-194922-rebuild-pact-votes-concessions-and-submi-3e1157ba8062.001.74e0b1",
+    "generation": "dbb1be93659dc4a28c4e0ddcd1db15f3",
+    "access": "ordinary",
+    "review": {
+      "members": 124,
+      "bytes": 622567141,
+      "allocation": "92c4b5b957fe3ee3f70158f637968d2b",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 76742107136,
+    "peakBytes": 4440481792,
+    "endBytes": 4440481792,
+    "retainedBytes": 4440481792,
+    "samples": 13,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4440461312,
+        "bytes": 4440461312,
+        "inodes": 142850
+      }
+    }
+  }
+}

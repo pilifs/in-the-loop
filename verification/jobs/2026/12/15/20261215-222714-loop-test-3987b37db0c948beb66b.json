@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-222714-loop-test-3987b37db0c948beb66b",
+  "title": "Test branch at 12.0s · Schedule explorer after round 2's fixes: every schedule of the fixtures on the JVM, and the negative controls",
+  "description": "Run the original test command of 20261209-042850-schedule-explorer-after-round-2-s-fixes-a3cc5589342d at its recorded source. Begin stall checks after 12s instead of 2400s. Check the worker's own progress and outcome on a fresh attempt with external networking disabled. Collect the step log only. The historical job and its outputs remain intact.",
+  "purpose": "test",
+  "labels": {
+    "kind": [
+      "library"
+    ],
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261209-042850-schedule-explorer-after-round-2-s-fixes-a3cc5589342d"
+    ],
+    "loopReviews": [
+      "8ebc50605cc1323507463de28d3c437d6e5210a2b618fa954e809afc529ae01d"
+    ],
+    "loopRequests": [
+      "3ef34760460409f1c92270d5c12b2701d78c094400b55ca1c43c25af0a3e9169"
+    ],
+    "loopHistories": [
+      "ab848359caa081aa2b141839c4ac8627619205ff726a496146321381c06725d7"
+    ]
+  },
+  "expected": "The worker records the proposed threshold and runs the promised tests successfully.",
+  "submitted": {
+    "at": "2026-12-15T22:27:31+00:00",
+    "session": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+    "run": "single-getintheloop-north-star"
+  },
+  "source": {
+    "revision": "4858c5af95a937057d18bab9ff29e3d792cc3619"
+  },
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "10m",
+    "timeout": "12.0s"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "explore",
+      "run": "TEST_COST=proof python3 -m unittest -v examples.tools.targets.test_schedule_explorer.OnTheJvm.test_every_schedule_of_the_fixtures_and_the_blinded_control 2>&1 | tee explore.log; grep -q \"^OK$\" explore.log && ! grep -q skipped explore.log",
+      "cwd": ".",
+      "promises": {
+        "tests": {
+          "min": 1
+        }
+      }
+    }
+  ]
+}

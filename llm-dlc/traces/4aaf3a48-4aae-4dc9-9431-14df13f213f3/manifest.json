@@ -1,0 +1,106 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "4aaf3a48-4aae-4dc9-9431-14df13f213f3",
+  "status": "open",
+  "title": "Events review and itl refactor",
+  "first_prompt": "<command-name>/model</command-name>\n            <command-message>model</command-message>\n            <command-args></command-args>",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.353"
+  },
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-20T00:48:27.873Z",
+  "ended": "2026-12-20T21:14:09.953Z",
+  "duration_seconds": 73542,
+  "stats": {
+    "turns": 63,
+    "api_calls": 254,
+    "tool_calls": 230,
+    "tool_errors": 0,
+    "compactions": 1,
+    "peak_context_tokens": 352846,
+    "usage": {
+      "input_tokens": 612,
+      "output_tokens": 135823,
+      "cache_read_input_tokens": 48827493,
+      "cache_creation_input_tokens": 318790
+    }
+  },
+  "tools": {
+    "Bash": 225,
+    "Edit": 1,
+    "Skill": 1,
+    "TaskStop": 1,
+    "ToolSearch": 1,
+    "Write": 1
+  },
+  "files_touched": [
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/events-review-refactor-keep-going.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-20T00:48:27.873Z",
+      "ended": "2026-12-20T20:19:22.726Z",
+      "turns": 63,
+      "api_calls": 254,
+      "usage": {
+        "input_tokens": 612,
+        "output_tokens": 135823,
+        "cache_read_input_tokens": 48827493,
+        "cache_creation_input_tokens": 318790
+      },
+      "peak_context_tokens": 352846
+    },
+    {
+      "index": 1,
+      "started": "2026-12-20T21:14:09.899Z",
+      "ended": "2026-12-20T21:14:09.953Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
+    }
+  ],
+  "log": {
+    "sha256": "a326c8c3ae770e31b3af089082c671e71b3b22657ada8c0936afa86775b90dae",
+    "bytes": 1137387,
+    "lines": 1298,
+    "gzip_bytes": null,
+    "cutId": "e5bda83548fecc7d608a016e55edfc4be0cf7b88f1f72c5921c7188903a15f6e",
+    "generation": 1,
+    "stream": "4aaf3a48-4aae-4dc9-9431-14df13f213f3"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "vvpkulvmqxynopqunrsuqlnrlnxpkrvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "a326c8c3ae770e31b3af089082c671e71b3b22657ada8c0936afa86775b90dae"
+    }
+  ],
+  "logs": {
+    "a326c8c3ae770e31b3af089082c671e71b3b22657ada8c0936afa86775b90dae": {
+      "url": null,
+      "bytes": 1137387,
+      "lines": 1298,
+      "gzip_bytes": null,
+      "cutId": "e5bda83548fecc7d608a016e55edfc4be0cf7b88f1f72c5921c7188903a15f6e",
+      "stream": "4aaf3a48-4aae-4dc9-9431-14df13f213f3",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

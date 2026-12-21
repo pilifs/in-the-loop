@@ -402,6 +402,16 @@ def markdown(doc):
         pin = " → ".join(x[:12] for x in r["comparison"]) if r["pin"] else r["blocker"]["reason"]
         reviews = ", ".join(f"[{x['cohort']}]({x['url']})" + ("" if x["pairMatches"] else " (pair mismatch)") for x in r["reviews"]) or "—"
         lines.append(f"| [#{r['number']}]({r['locator']}) | {r['baseBranch']} | {r['mergedAt']} | {pin} | {reviews} |")
+    if "history" in doc:
+        lines += ["", "Discovery cut `" + doc["history"]["cut"] + "`", ""]
+        for r in doc["rows"]:
+            lines.append(f"* #{r['number']} · {r['consumerDisposition']} · `{r['event']}`")
+            for b in r.get("briefs", []):
+                lines.append(f"  * Declared input to {b['name']} revision {b['revision']} · `{b['event']}`")
+            for selection in r.get("selections", []):
+                lines.append(f"  * Selected for {selection['position']} · `{selection['event']}`")
+                for m in selection["members"]:
+                    lines.append(f"    * {m['parent']} round {m['round']} · {m['slot']} · {m['disposition']} · `{m['event']}`")
     if coverage.get("reason"):
         lines += ["", f"Open window. {coverage['reason']}. Missing {coverage.get('missing')}. Extra {coverage.get('extra')}."]
         if coverage.get("source"):
@@ -525,6 +535,10 @@ def main(argv=None):
             cmd.add_argument("--reason", required=True)
         if name == "status":
             cmd.add_argument("--format", choices=("json","md"), default="json")
+            cmd.add_argument("--history", type=Path, help="read only this private ITL snapshot")
+            cmd.add_argument("--itl", help="ITL reader for --history (default: itl on PATH)")
+            cmd.add_argument("--cut", help="a specific DiscoveryObserved event ID")
+            cmd.add_argument("--at", help="ITL revision within --history, including downstream decisions")
         if name == "export":
             cmd.add_argument("--out", required=True, type=Path)
             cmd.add_argument("--revision", help="exact Git revision of the running collector (default: working-copy parent)")
@@ -536,7 +550,26 @@ def main(argv=None):
         for field in ("start","end","since","as_of"):
             if getattr(a, field, None):
                 setattr(a, field, utc(instant(getattr(a, field))))
+        if a.command == "status":
+            if a.itl is not None and not a.history:
+                parser.error("--itl requires --history")
+            if a.itl == "":
+                parser.error("--itl must not be empty")
+            if a.at is not None and not a.history:
+                parser.error("--at requires --history")
+            if a.cut is not None and not a.history:
+                parser.error("--cut requires --history")
+            if a.history:
+                if a.catalog:
+                    parser.error("historical discovery does not consult a review catalog")
+                import discovery_events
+                history = discovery_events.Events(executable="itl" if a.itl is None else a.itl)
+                rows = history.read(offline=a.history, at=a.at, **discovery_events.roster_events(a.repo))
+                doc = discovery_events.status(rows, a.repo, a.start, a.end, a.as_of or utc(), a.cut)
+                print(markdown(doc) if a.format == "md" else json.dumps(doc, indent=2))
+                return 0
         write = a.command not in ("status","export")
+        scans = []
         with contextlib.ExitStack() as stack:
             if write:
                 a.state.mkdir(parents=True, exist_ok=True)
@@ -576,6 +609,23 @@ def main(argv=None):
                 else:
                     revision, files = implementation(a.revision)
                     answer = export(events, doc, a.out, revision, catalog, files)
+            if write and os.environ.get("ITL_EVENT_CLI"):
+                if a.command == "poll-due":
+                    repos = [r["repo"] for r in answer["polls"]]
+                elif a.command == "enroll":
+                    repos = [answer["config"]["numericId"]]
+                elif a.command == "restore":
+                    repos = [answer["repository"]]
+                else:
+                    repos = [a.repo]
+                scans = [journal.events(repo) for repo in repos]
+        for events in scans:
+            try:
+                import discovery_events
+                discovery_events.record(events, a.command)
+            except Exception as exc:
+                print(f"discovery saved but ITL recording failed ({type(exc).__name__}). "
+                      "Recover with export and factory_events.py import-discovery.", file=sys.stderr)
         print(json.dumps(answer, indent=2))
         return 0 if answer.get("complete", True) else 2
     except (ValueError, KeyError, OSError, sqlite3.Error, subprocess.CalledProcessError, Unavailable) as exc:

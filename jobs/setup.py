@@ -2013,7 +2013,8 @@ def setup_wait(request: dict, path: str, phase: str, timeout: float) -> tuple[in
     loop, leg = os.environ.get("FEATURE_LOOP_RECORD_AS", ""), os.environ.get("FEATURE_LOOP_LEG", "")
     if re.fullmatch(r"single-[a-z0-9][a-z0-9-]*", loop) and leg.isdecimal():
         write_json(ROOT / "verification/.state/setup-waits" / (loop + ".json"),
-                   {"batch": name, "phase": phase, "leg": int(leg), "rows": ids})
+                   {"batch": name, "phase": phase, "leg": int(leg), "rows": ids,
+                    "generation": os.environ.get("FEATURE_LOOP_MEMBER_GENERATION", "0")})
     deadline = time.monotonic() + timeout
     while True:
         try:

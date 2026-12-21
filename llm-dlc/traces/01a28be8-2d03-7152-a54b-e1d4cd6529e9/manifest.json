@@ -1,0 +1,1495 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Our last few runs have been very successful. The next one adds another core concept to the new library: questions. The `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/a7e65477c079dcd4c0ffb91fe3f8979",
+  "client": {
+    "tool": "codex",
+    "version": "0.179.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-19T01:26:19.167Z",
+  "ended": "2026-12-19T14:19:43.383Z",
+  "duration_seconds": 46404,
+  "stats": {
+    "turns": 35,
+    "api_calls": 3875,
+    "tool_calls": 6956,
+    "tool_errors": 63,
+    "compactions": 34,
+    "peak_context_tokens": 273621,
+    "usage": {
+      "input_tokens": 7935399,
+      "output_tokens": 1562514,
+      "cache_read_input_tokens": 611037570,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 3547,
+    "Bash": 2685,
+    "apply_patch": 464,
+    "spawn_agent": 188,
+    "list_agent_models": 32,
+    "followup_task": 19,
+    "send_message": 14,
+    "list_agents": 6,
+    "wait": 1
+  },
+  "files_touched": [
+    ".itl/README.md",
+    ".itl/examples/batches/README.md",
+    ".itl/examples/batches/check.py",
+    ".itl/examples/batches/project.toml",
+    ".itl/examples/batches/projects/setup/questions/outcomes.json",
+    ".itl/examples/batches/retries.md",
+    ".itl/examples/clocks/README.md",
+    ".itl/examples/clocks/check.py",
+    ".itl/examples/clocks/project.toml",
+    ".itl/examples/editions/README.md",
+    ".itl/examples/editions/check.py",
+    ".itl/examples/editions/returns.patch",
+    ".itl/examples/entities/README.md",
+    ".itl/examples/entities/check.py",
+    ".itl/examples/exhibition/README.md",
+    ".itl/examples/lockfile/check.py",
+    ".itl/examples/readers/README.md",
+    ".itl/examples/readers/check.py",
+    ".itl/examples/requests/README.md",
+    ".itl/examples/requests/check.py",
+    ".itl/examples/roundtable/README.md",
+    ".itl/examples/roundtable/check.py",
+    ".itl/examples/zones/README.md",
+    ".itl/examples/zones/check.py",
+    ".itl/projects/java/questions/settled.json",
+    ".itl/projects/pelican/jury.md",
+    ".itl/tests/measure_crossed.py",
+    ".itl/tests/measure_frequency.py",
+    ".itl/tests/measure_patterns.py",
+    ".itl/tests/measure_support.py",
+    ".itl/tests/measure_upstream.py",
+    ".itl/tests/verify_challenge.py",
+    ".itl/tests/verify_fixtures.py",
+    ".itl/tests/verify_history.py",
+    ".itl/tests/verify_jury.py",
+    ".itl/tests/verify_receipts.py",
+    ".itl/tests/verify_reports.py",
+    ".itl/tests/verify_routes.py",
+    ".itl/tests/verify_transfer.py",
+    ".itl/tests/verify_votes.py",
+    "ARCHITECTURE.md",
+    "engine/cli/README.md",
+    "engine/cli/src/catalog.rs",
+    "engine/cli/src/inference.rs",
+    "engine/cli/src/main.rs",
+    "engine/cli/tests/adoption.rs",
+    "engine/python/inference.md",
+    "engine/python/itl_catalog.py",
+    "engine/python/itl_inference.py",
+    "engine/python/itl_questions.py",
+    "engine/python/itl_support.py",
+    "engine/python/itl_workspace.py",
+    "engine/python/support.md",
+    "engine/python/test_catalog.py",
+    "engine/python/test_inference.py",
+    "engine/python/test_questions.py",
+    "engine/python/test_support.py",
+    "llm-dlc/loops/getintheloop-questions-north-star-results.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-19T01:26:19.167Z",
+      "ended": "2026-12-19T01:51:02.149Z",
+      "turns": 1,
+      "api_calls": 136,
+      "usage": {
+        "input_tokens": 202250,
+        "output_tokens": 53563,
+        "cache_read_input_tokens": 18300307,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 207874
+    },
+    {
+      "index": 1,
+      "started": "2026-12-19T01:51:02.159Z",
+      "ended": "2026-12-19T02:11:41.127Z",
+      "turns": 1,
+      "api_calls": 114,
+      "usage": {
+        "input_tokens": 165195,
+        "output_tokens": 42498,
+        "cache_read_input_tokens": 14024686,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 180613
+    },
+    {
+      "index": 2,
+      "started": "2026-12-19T02:11:41.132Z",
+      "ended": "2026-12-19T02:31:19.649Z",
+      "turns": 1,
+      "api_calls": 94,
+      "usage": {
+        "input_tokens": 169621,
+        "output_tokens": 38421,
+        "cache_read_input_tokens": 11789766,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 174720
+    },
+    {
+      "index": 3,
+      "started": "2026-12-19T02:31:19.656Z",
+      "ended": "2026-12-19T02:55:45.644Z",
+      "turns": 1,
+      "api_calls": 101,
+      "usage": {
+        "input_tokens": 172208,
+        "output_tokens": 40083,
+        "cache_read_input_tokens": 12888319,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 178648
+    },
+    {
+      "index": 4,
+      "started": "2026-12-19T02:55:45.652Z",
+      "ended": "2026-12-19T03:15:46.092Z",
+      "turns": 1,
+      "api_calls": 97,
+      "usage": {
+        "input_tokens": 192591,
+        "output_tokens": 39017,
+        "cache_read_input_tokens": 13424326,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 200221
+    },
+    {
+      "index": 5,
+      "started": "2026-12-19T03:15:46.100Z",
+      "ended": "2026-12-19T03:43:13.746Z",
+      "turns": 1,
+      "api_calls": 103,
+      "usage": {
+        "input_tokens": 204533,
+        "output_tokens": 45339,
+        "cache_read_input_tokens": 15524143,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 210932
+    },
+    {
+      "index": 6,
+      "started": "2026-12-19T03:43:13.752Z",
+      "ended": "2026-12-19T04:03:31.719Z",
+      "turns": 1,
+      "api_calls": 95,
+      "usage": {
+        "input_tokens": 205533,
+        "output_tokens": 41740,
+        "cache_read_input_tokens": 14016019,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 212057
+    },
+    {
+      "index": 7,
+      "started": "2026-12-19T04:03:31.726Z",
+      "ended": "2026-12-19T04:27:31.757Z",
+      "turns": 1,
+      "api_calls": 130,
+      "usage": {
+        "input_tokens": 215628,
+        "output_tokens": 48684,
+        "cache_read_input_tokens": 21112580,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 221009
+    },
+    {
+      "index": 8,
+      "started": "2026-12-19T04:27:31.765Z",
+      "ended": "2026-12-19T04:51:42.741Z",
+      "turns": 1,
+      "api_calls": 97,
+      "usage": {
+        "input_tokens": 235770,
+        "output_tokens": 45122,
+        "cache_read_input_tokens": 16068056,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 242114
+    },
+    {
+      "index": 9,
+      "started": "2026-12-19T04:51:42.750Z",
+      "ended": "2026-12-19T05:15:09.899Z",
+      "turns": 1,
+      "api_calls": 118,
+      "usage": {
+        "input_tokens": 227726,
+        "output_tokens": 46091,
+        "cache_read_input_tokens": 18598447,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 233616
+    },
+    {
+      "index": 10,
+      "started": "2026-12-19T05:15:09.905Z",
+      "ended": "2026-12-19T05:38:31.115Z",
+      "turns": 1,
+      "api_calls": 109,
+      "usage": {
+        "input_tokens": 232797,
+        "output_tokens": 46973,
+        "cache_read_input_tokens": 17911270,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 230415
+    },
+    {
+      "index": 11,
+      "started": "2026-12-19T05:38:31.121Z",
+      "ended": "2026-12-19T06:00:31.400Z",
+      "turns": 1,
+      "api_calls": 112,
+      "usage": {
+        "input_tokens": 230834,
+        "output_tokens": 44032,
+        "cache_read_input_tokens": 18714351,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 237598
+    },
+    {
+      "index": 12,
+      "started": "2026-12-19T06:00:31.406Z",
+      "ended": "2026-12-19T06:26:54.942Z",
+      "turns": 1,
+      "api_calls": 128,
+      "usage": {
+        "input_tokens": 256497,
+        "output_tokens": 54650,
+        "cache_read_input_tokens": 23986534,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 262746
+    },
+    {
+      "index": 13,
+      "started": "2026-12-19T06:26:54.948Z",
+      "ended": "2026-12-19T06:48:21.188Z",
+      "turns": 1,
+      "api_calls": 98,
+      "usage": {
+        "input_tokens": 203019,
+        "output_tokens": 42590,
+        "cache_read_input_tokens": 14339987,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 209675
+    },
+    {
+      "index": 14,
+      "started": "2026-12-19T06:48:21.195Z",
+      "ended": "2026-12-19T07:14:48.967Z",
+      "turns": 1,
+      "api_calls": 118,
+      "usage": {
+        "input_tokens": 478217,
+        "output_tokens": 56636,
+        "cache_read_input_tokens": 19755128,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 246936
+    },
+    {
+      "index": 15,
+      "started": "2026-12-19T07:14:48.972Z",
+      "ended": "2026-12-19T07:38:28.251Z",
+      "turns": 1,
+      "api_calls": 119,
+      "usage": {
+        "input_tokens": 231330,
+        "output_tokens": 48502,
+        "cache_read_input_tokens": 18817658,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 235364
+    },
+    {
+      "index": 16,
+      "started": "2026-12-19T07:38:28.257Z",
+      "ended": "2026-12-19T08:01:14.781Z",
+      "turns": 1,
+      "api_calls": 118,
+      "usage": {
+        "input_tokens": 212742,
+        "output_tokens": 47847,
+        "cache_read_input_tokens": 17242320,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 218750
+    },
+    {
+      "index": 17,
+      "started": "2026-12-19T08:01:14.786Z",
+      "ended": "2026-12-19T08:23:29.338Z",
+      "turns": 1,
+      "api_calls": 113,
+      "usage": {
+        "input_tokens": 228729,
+        "output_tokens": 42483,
+        "cache_read_input_tokens": 18532606,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 234502
+    },
+    {
+      "index": 18,
+      "started": "2026-12-19T08:23:29.346Z",
+      "ended": "2026-12-19T08:43:40.636Z",
+      "turns": 1,
+      "api_calls": 98,
+      "usage": {
+        "input_tokens": 221297,
+        "output_tokens": 39494,
+        "cache_read_input_tokens": 15396421,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 227799
+    },
+    {
+      "index": 19,
+      "started": "2026-12-19T08:43:40.642Z",
+      "ended": "2026-12-19T09:07:16.467Z",
+      "turns": 1,
+      "api_calls": 127,
+      "usage": {
+        "input_tokens": 243526,
+        "output_tokens": 50321,
+        "cache_read_input_tokens": 21830466,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 248769
+    },
+    {
+      "index": 20,
+      "started": "2026-12-19T09:07:16.476Z",
+      "ended": "2026-12-19T09:29:14.262Z",
+      "turns": 1,
+      "api_calls": 115,
+      "usage": {
+        "input_tokens": 234815,
+        "output_tokens": 45655,
+        "cache_read_input_tokens": 19134795,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 240164
+    },
+    {
+      "index": 21,
+      "started": "2026-12-19T09:29:14.268Z",
+      "ended": "2026-12-19T09:51:35.951Z",
+      "turns": 1,
+      "api_calls": 129,
+      "usage": {
+        "input_tokens": 214127,
+        "output_tokens": 44179,
+        "cache_read_input_tokens": 19943536,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 220104
+    },
+    {
+      "index": 22,
+      "started": "2026-12-19T09:51:35.957Z",
+      "ended": "2026-12-19T10:12:26.803Z",
+      "turns": 1,
+      "api_calls": 100,
+      "usage": {
+        "input_tokens": 222234,
+        "output_tokens": 43668,
+        "cache_read_input_tokens": 16339790,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 229523
+    },
+    {
+      "index": 23,
+      "started": "2026-12-19T10:12:26.809Z",
+      "ended": "2026-12-19T10:31:45.197Z",
+      "turns": 1,
+      "api_calls": 104,
+      "usage": {
+        "input_tokens": 238711,
+        "output_tokens": 41739,
+        "cache_read_input_tokens": 17123662,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 245150
+    },
+    {
+      "index": 24,
+      "started": "2026-12-19T10:31:45.205Z",
+      "ended": "2026-12-19T10:49:27.642Z",
+      "turns": 1,
+      "api_calls": 94,
+      "usage": {
+        "input_tokens": 184497,
+        "output_tokens": 38877,
+        "cache_read_input_tokens": 11721583,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 180250
+    },
+    {
+      "index": 25,
+      "started": "2026-12-19T10:49:27.652Z",
+      "ended": "2026-12-19T11:06:29.432Z",
+      "turns": 1,
+      "api_calls": 85,
+      "usage": {
+        "input_tokens": 188569,
+        "output_tokens": 34952,
+        "cache_read_input_tokens": 12086751,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 195861
+    },
+    {
+      "index": 26,
+      "started": "2026-12-19T11:06:29.439Z",
+      "ended": "2026-12-19T11:27:20.585Z",
+      "turns": 1,
+      "api_calls": 107,
+      "usage": {
+        "input_tokens": 266775,
+        "output_tokens": 46814,
+        "cache_read_input_tokens": 19948022,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 273621
+    },
+    {
+      "index": 27,
+      "started": "2026-12-19T11:27:20.594Z",
+      "ended": "2026-12-19T11:44:38.482Z",
+      "turns": 1,
+      "api_calls": 86,
+      "usage": {
+        "input_tokens": 205837,
+        "output_tokens": 37371,
+        "cache_read_input_tokens": 13075146,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 212299
+    },
+    {
+      "index": 28,
+      "started": "2026-12-19T11:44:38.489Z",
+      "ended": "2026-12-19T12:03:23.096Z",
+      "turns": 1,
+      "api_calls": 101,
+      "usage": {
+        "input_tokens": 216775,
+        "output_tokens": 38630,
+        "cache_read_input_tokens": 15569875,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 223161
+    },
+    {
+      "index": 29,
+      "started": "2026-12-19T12:03:23.103Z",
+      "ended": "2026-12-19T12:27:12.891Z",
+      "turns": 1,
+      "api_calls": 119,
+      "usage": {
+        "input_tokens": 253754,
+        "output_tokens": 49137,
+        "cache_read_input_tokens": 20951649,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 260089
+    },
+    {
+      "index": 30,
+      "started": "2026-12-19T12:27:12.896Z",
+      "ended": "2026-12-19T12:52:15.887Z",
+      "turns": 1,
+      "api_calls": 134,
+      "usage": {
+        "input_tokens": 243210,
+        "output_tokens": 51260,
+        "cache_read_input_tokens": 23364346,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 246325
+    },
+    {
+      "index": 31,
+      "started": "2026-12-19T12:52:15.893Z",
+      "ended": "2026-12-19T13:14:39.002Z",
+      "turns": 1,
+      "api_calls": 135,
+      "usage": {
+        "input_tokens": 221875,
+        "output_tokens": 43391,
+        "cache_read_input_tokens": 22095324,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 227468
+    },
+    {
+      "index": 32,
+      "started": "2026-12-19T13:14:39.007Z",
+      "ended": "2026-12-19T13:39:27.824Z",
+      "turns": 1,
+      "api_calls": 117,
+      "usage": {
+        "input_tokens": 242232,
+        "output_tokens": 51151,
+        "cache_read_input_tokens": 19796577,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 247529
+    },
+    {
+      "index": 33,
+      "started": "2026-12-19T13:39:27.831Z",
+      "ended": "2026-12-19T14:00:58.386Z",
+      "turns": 1,
+      "api_calls": 113,
+      "usage": {
+        "input_tokens": 232310,
+        "output_tokens": 43740,
+        "cache_read_input_tokens": 18920306,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 237277
+    },
+    {
+      "index": 34,
+      "started": "2026-12-19T14:00:58.393Z",
+      "ended": "2026-12-19T14:19:43.383Z",
+      "turns": 1,
+      "api_calls": 111,
+      "usage": {
+        "input_tokens": 239635,
+        "output_tokens": 37864,
+        "cache_read_input_tokens": 18692818,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 246040
+    }
+  ],
+  "log": {
+    "sha256": "05c99c31db8f5b8b6700e493ba466a5c588bf43c375958499c81fafd2ab33879",
+    "bytes": 59394664,
+    "lines": 30058,
+    "gzip_bytes": null,
+    "cutId": "cd6d7f72f34b8e24ecbf2ef250c852ba2e740fcc02cd6f7da503427e9ac5dcf8",
+    "generation": 1,
+    "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "mutnukrqstzlwspxpkxqzvrsxomrvsnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask which conclusions survive a missing record",
+      "body": "Bind separate pinned inputs within one project. Use the inference requirements index for evidence membership, evaluate availability, binary thresholds and independent agreement, then replay both sides of a comparison. Project code stays outside catalog execution. Python callers can challenge a policy on the same visible values.\n\nThe independent Java and Reserve readers matched all 17 receipt and 486 vote withdrawals. Replayed an earlier Commons Pool answer with the rebuilt CLI. The changed test run passed 1,476 tests across 117 targets with no skips. The shared-history benchmark checked sparse results against full recalculation.",
+      "log_sha256": "935c0215dc0a0618392eb8e92ae71109e82dff784b26f254c060bbdc973fcd1b"
+    },
+    {
+      "change_id": "xlmuuptyytyypllowymprusruztxwxwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow case readings to their direct references",
+      "body": "Adopt the fresh reader's Pool reports question and its check against attempt receipts. Show trace IDs on focused comparisons and use the existing reverse index to find incoming links with their original occurrence positions. This also lets a reviewer locate both users of the Codec setup receipt.\n\nVerified the proposed declaration by applying it in a clean local project. The new repeat-versus-status pair identified two changed reports with 14 unresolved. The changed test run passed 936 tests across 80 targets with no skips.",
+      "log_sha256": "8e2d6276ac4b95b02b17c8a819c79889666ad0d45e6edc9573c0451d9f4d9607"
+    },
+    {
+      "change_id": "rtzkqyumlyqxyutxzryqonytrrqzzusw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Carry the question kit through an independent exhibition project",
+      "body": "Keep a fresh reader’s three museum cutoffs, correction and retraction checks, and a second reader’s original declaration patch. Add the reproducible installed transfer and implementation challenges. Show the recorded reason at a missing comparison slot, filter input discovery, and protect later readings from mutation of structured conclusions.\n\nThe exhibition walkthrough, clone, linked worktree, private adoption, independent replay, corrupt input and custom threshold counterexample all passed. Reran both original and extended source checks and verified the earlier Pool answer. The changed run f0946e967e744ca6b5653b86cca3c9fa passed 324 tests across 24 targets with no skips. The results page records measurements and study limits.",
+      "log_sha256": "ef7c627679efd6749b8374a4fdadf0c8fe9b6b7c87230feb3bb7d1fe08e7320e"
+    },
+    {
+      "change_id": "wuyostuvqwmskvmlxzzxlqxwukrvzsxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Describe where the questions work stands without a stopping-point claim",
+      "body": "The results page called the brief's stopping point reached after the first cycle. The user's standing word is that a results page says where the work stands and leaves the judgement of the stopping point to the reviewer, so the heading is now 'Where the work stands' and its first line says this works for offline, recorded decisions. Nothing else on the page changed.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "07492ab9a4c7d996f23b9c3be16ee94d3e23ff356ae599dc9ef0d08c491137fa"
+    },
+    {
+      "change_id": "ntxsvmtlrzlouvsxpxpmywpttqxrxqzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make projected requirements discoverable as citations",
+      "body": "Record direct citations to earlier observations in group order and display the source in a text trace. The museum transfer had reported no uses for a ledger entry required by Atlas. Missing requirements remain on the plan. Only citation links changed in the three regenerated exhibition snapshots.\n\nVerified the old event-five answer with its original inventory, the rebuilt installed CLI in an isolated project, fork and linked worktree, and the exhibition event reader. The changed suites passed 939 tests in 80 targets, run 19d0463a9f354df7972bc7e746235245.",
+      "log_sha256": "5dbd21832917431c11751b9b502ecffa8f434c53199061397d760e8e5f343f24"
+    },
+    {
+      "change_id": "woonlnnqqoonwyvtvkotvworyxoyumvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare the consequences of withdrawing each record",
+      "body": "Give each support reader a replayable trial for every usable record and align two sets of trials at the same cutoff. Show the cases that lose their last answer and those that gain one when a conflict is hidden. Preserve cited gaps, let unattributed values contradict a consensus and label earlier readings on replay.\n\nThe installed CLI and a fresh reader identified the two most consequential receipts. The independent controls agreed on the 17 Java and 486 ballot withdrawals. Checked the exhibition transfer, a legacy answer, a conflicting unsigned report, the shared history benchmark and 540 tests in 26 targets in run 02eabfbac0914aa9be328b7cf1ea603b.",
+      "log_sha256": "42d8fc6176ad758776f788ea6a583fde6a18362ba99905354f56c6291f93cf46"
+    },
+    {
+      "change_id": "kwpxkvmooqwlwuyrrlsurqvvnryrypxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Avoid rescanning every report for each possible omission",
+      "body": "Use shared counts and ordered gap reasons for built-in withdrawal reports. Keep the visible-input Python callback and full trial iterator available. A 2,048-input agreement study fell from 3.02 seconds to 117 ms to calculate and save with the installed CLI. All three earlier packets replayed with identical result pins.\n\nCompared compact and full calculation on 128 subsets under five rule configurations, reran the Java, vote, custom policy and transfer checks, and measured the 8,192-case shared history. The changed suites passed 278 tests in 18 targets in run 90f66723a83e4a0a85470d9d5b889800.",
+      "log_sha256": "0812df52e1a9dee1ba54d38ac78fce842789147d995d0201cd02f57ff47bce15"
+    },
+    {
+      "change_id": "zqtlymymqpwmkwkrksvxkwrypvzvuwtu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count unexpected outcomes and trace the cases behind them",
+      "body": "Count one response per case on an observed or planned roster. Reuse the ledger's kind index and grouping rules, keep duplicate and missing measurements unresolved, and display chosen context with each citation. Compare saved readings by case, separating different raw values, expectations and answerability. A private draft identifies its own digest and the maintained definition.\n\nThe Commons Pool check found one establishment recommendation among eight responses and four timeouts. Two independent readers tried a new batch study. The first could see that a zero exit missed a failed setup job. After adding context, the second could explain the 8 credited tests against a minimum of 40 in under five seconds. Both selections reproduce the public records, leaving the original LZ4 gap intact.\n\nChanged run 9c60519404604a59846251d651510b2c passed 959 tests on 81 targets with no skips. Verified the source checks, transfer, reader challenge, six earlier answers and the installed draft and adoption path. An independent randomized comparison matched 20,000 readings. On 16,384 synthetic cases the installed CLI saved in 338 ms and verified in 402 ms in one local measurement.",
+      "log_sha256": "4738f078317f793cb2481d701419608d6d8d6877dcaa575ea24257980133e478"
+    },
+    {
+      "change_id": "truokzwuxszruuwxyowppmoswrzrwxxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare ordered studies across checkouts and evidence revisions",
+      "body": "A reviewer can compare local or received answers with the original inventories and independent pins. Replay both before reporting changes to agreement, resolution, pair selection and roster. Cite the records on both sides, including unchanged cases. Keep the existing v1 results and use a single grouped scan per measure for one-off studies.\n\nTwo fresh agent trials exposed manual comparison of received readings and ambiguity about the baseline. The new Cargo walkthrough checks two actual revisions against four pinned manifests. The alternative measure kept the same disagreements despite a new feature request.\n\nThe stable changed run c11f09f9328047b6890cdefba04f1391 passed 954 tests across 80 targets with zero skips. Checked the source studies, independent reference, installed transfer including fork and linked worktree, earlier answer replay, 900 matching generated comparisons and the cost inventory. On 24,576 synthetic readings the alternative took 345 ms instead of 807 ms with the same result digest.",
+      "log_sha256": "af2edcd54cd14bca2c866645fb094004696d54a8ed4465535240f02169d67c90"
+    },
+    {
+      "change_id": "uznnmpwkvoyzounyzyvtwyqpnystnmpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask shared questions about local invocations and selection order",
+      "body": "A fresh reader could record a failure but needed a manual export and a checkout-specific pin to count it. Add opt-in history declarations, a journal target and private replay from retained inventories or the original journal head. Compare both selection orders in Rust on exactly the candidates visible at the original pick. The Python adapter preserves pending results and the catalog distinguishes changed citations from late completions.\n\nChanged run 45165e9eb61845f3990646718a5f4474 passed 986 tests on 81 targets with no skips. An independent installed check found six changed winners, six unchanged and one unresolved across 13 picks, then tested adoption in a fork and a linked worktree. Rechecked the Java and Pelican sources, the earlier answer and both journal export formats. A fresh agent reached a cited outcome in eight seconds. Human usability remains unmeasured.",
+      "log_sha256": "67030589379bc719c01159fe21149a700705681da540353a3dc247167781a460"
+    },
+    {
+      "change_id": "kztmpuovlnsykvsyurlozvvxxwmlyyll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow one source through the records behind a question",
+      "body": "Let frequency and ordered studies show shortest paths through or around a handoff. Store shared steps once, compare changed links separately from outcomes and keep contextual references out of dependency claims. The Python reader can reuse a Rust index for repeated investigations.\n\nChecked Pool paths against the schedule and public receipts. Two pinned Cargo lockfiles keep all seven workspace versions while the shortest serde bypass to itl changes. Verified adoption, detached replay, historical answers and 17,710 path comparisons with the existing search.\n\nRun eec9618fafb04dc38cb1f6fae0f950cc found a stale checkout release bridge. Rebuilt it offline and checked its source fingerprint. Changed-file run 1b0ab518e44147f48110dbbe6808982c passed all 1,115 tests on 88 targets with no skips.",
+      "log_sha256": "841dd7fc4dbd34aa2c867e287181b33757990845907828fac2f4eaf7ba5f3861"
+    },
+    {
+      "change_id": "wssnznqmupvltknnxopxruluxsklynuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check each saved question against both evidence views",
+      "body": "A reviewer who received two accepted Codec readings needed Python to discover that the newer standard would reject the first job. Add questions compare --cross and itl_questions.crossed to run the two rules on each checked view. Show where agreement hides a difference, retain missing membership, and inspect citations, changed readings and paths independently. Reuse identical scans within the comparison.\n\nChecked all 17 Java withdrawals, the batch receipts, Cargo declarations, transferred museum rules and journal changes. Seven installed comparisons matched four separate calculations each, including replay outside Git. Another 750 generated comparisons matched the previous reader. Two fresh agents tried the same handoff. Changed run db5a087a30f94305bf84be584cc9ea6f passed 562 tests across 26 targets with no skips.",
+      "log_sha256": "6335f74db165c2f2058da8b4200ed244fb32345ba206480e2db1147ac4ec9e3a"
+    },
+    {
+      "change_id": "zwvyslopxrknuzoktmlqwvnxkupkoyly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Challenge a single saved question on its original evidence",
+      "body": "A reviewer with one permitted inventory and a pinned answer can replay it, print an editable declaration and test a different rule without a checkout. Keep withdrawals fixed, surface edits that only changed the description, and cite visible counterexamples when vote codes do not match. The Python operation shares identical observation selections and keeps the proposed reading independently editable.\n\nThe installed check adopted a status question in a fresh project, reproduced both pins and followed the later jobs. Fresh readers identified a zero exit with only 8 of 40 required tests and a known ballot winner despite a missing vote. The independent checks covered 17 receipt withdrawals and 486 ballot trials. Twelve installed comparisons and 750 randomized challenges matched separate calculations. Changed run c8cfc395971d434fb566e872e4ff5309 passed 595 tests across 27 targets with no skips.",
+      "log_sha256": "a334888c3fced543fd0c29b58c8d00c47b0cb5ca4dbaad5305fbb4f91603aa90"
+    },
+    {
+      "change_id": "wykmszvlwsptuynsqrsovlwqxxlwtqxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Group frequency answers by the context behind each case",
+      "body": "Let a reviewer group recorded outcomes by one or more declared context fields and keep unassigned cases in the roster. Distinguish cases changing groups from changes in classification. Preserve the chosen fields in saved answers, challenge templates and comparisons.\n\nA portable timing study checks 97 job receipts and archived attempts. Of 16 whole-job overruns, 12 met the command target and four lacked a command clock. Fresh readers tested the timing and Pool investigations. Regrouping 8,192 checked starts by session took 23 ms in one local measurement.\n\nVerified the installed CLI, source projections, replay after adoption and a later journal head. Checked 500 randomized grouped comparisons against the earlier flat reader. Run 184d49aac76941c9b2d7b1abf255c452 passed 570 tests across 26 targets with no skips.",
+      "log_sha256": "9727678e7e160a0726ca12addd90b82c781c35c418ee53a204242ed95511f232"
+    },
+    {
+      "change_id": "xqmkmnlttywzvvltuytnwnyvmtxkmsnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Withhold a whole evidence source in support questions",
+      "body": "Resolve named origins at the checked cutoff, including assigned gaps and records needed by a different rule. Keep the selection and its ordered IDs in the saved view. Share raw requirements within a comparison and recheck eligibility under each rule. Show differing values among supported cases and help readers distinguish gaps from hypothetical withdrawals.\n\nAdd a portable Pelican jury question and two full input pins. On the 20-pitch sample either reader alone resolves 16 cases, but only 13 overlap and seven of those disagree. Verify the projection against all 950 pitches and follow the same origin across a museum correction.\n\nThe changed suite cc89a60a3baf4b4da92e6266b72afadd passed 573 tests across 26 targets with no skips. Checked old and received answers, 500 randomized support crossings, a disposable adoption, a fork and a linked worktree, the independent Java and Reserve controls and fresh reader trials. On the jury inventory the four matched result pins took 47 ms together versus 99 ms independently.",
+      "log_sha256": "6bd75502dafd9f0a95929f0a0d3191237fd5745d8a7e3bf6929ccafd80ac275e"
+    },
+    {
+      "change_id": "mlzmprmtzkqplysrxzwykkokrotuqvwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the questions and decisions that reference a record",
+      "body": "Add itl questions where and a reusable Python QuestionIndex for one checked project inventory or journal head. Follow direct links and dependency paths into ordered and frequency readings. Distinguish roster and evidence paths from a rule's explicit requirements, and test the loss of just one usable input. Preserve earlier picks when a candidate completes later.\n\nFresh readers traced Pool and Pelican records and recovered a mistyped invocation ID. Across 15 inventories, 1,499 lookups agreed with direct references, native paths and study memberships. Replaying 15 prior packets outside Git matched fresh results. The changed suite e3dab34eb7874004bb9fd89322dc8eed passed 1,011 tests across 81 targets with no skips. Independent readers checked all 17 receipts and 486 vote omissions.",
+      "log_sha256": "f9680cf5fb93424727c998aec87f2eb2221f8bd8082028fbe0d029d60c43a91a"
+    },
+    {
+      "change_id": "mxtyxmpvokoylkypkyolmonnutnztxtq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the fewest withheld records needed per conclusion",
+      "body": "Replay a single support withdrawal before consulting the original values. Check one minimum restoration under the saved rule for each intact conclusion, group interchangeable choices and identify masked conflicts. Keep source gaps and exclusions visible. Text listings now point directly to the guide from a service directory.\n\nCompare submitted jobs, registered work and recomputed identities in five setup histories. Three tasks need two earlier failure receipts each under the submission rule and none under the registration rule. The first receipt for task 538 remains absent. Include the private draft workflow, adoption patch and a separate check against the result index.\n\nRun 41c50e1da45343c9b894c670c8f04df4 passed 705 tests across 38 targets. Checked minimum sets by enumeration, Java receipts, Reserve completions, jury scorecards, an exhibition fork and detached replay. Reproduced the same results across 6,000 randomized cases. The indexed calculation took 71 ms for 8,192 cases on the shared synthetic inventory.",
+      "log_sha256": "dbce83557e51ccbabaecaf447991e5906a0e643aee357e36c722040e5d9858b7"
+    },
+    {
+      "change_id": "lonqqytvoztqzksyxvrsrryxuxslyqvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start private questions from fields and compare linked observations",
+      "body": "A frequency question can now count each observation and compare it with one labeled link. Inspect a checked input with itl questions fields, create a private draft before any shared declaration exists, then review a patch. Keep shared linked readings once, retain missing and repeated occurrences, and distinguish a consulted field from a dependency path.\n\nRebuilt the 240-turn Pelican rehearsal from seed 17. Six revisions and all 30 adoptions matched a supplied prop. Two timeouts remained unresolved. The prior-draft alternative, reviewed patch, detached challenge and exported Python agreed. A separate journal exercise checked later outcomes against declared context and reopened the original answer. Fork and second-worktree checks kept private data separate.\n\nThe changed suite d305a9629c6e4d9eab22290df2a7599b passed all 1,017 tests across 81 targets. A separate scan agreed on 7,155 generated cases, and the updated reader replayed 15 earlier answers. A cold save and replay on 8,192 checks took 293 ms and 329 ms respectively in one local run.",
+      "log_sha256": "a9a65a4ee6b1386f8e8d71a4347b6d5607154fff6726acb94bc58208bc4f05c2"
+    },
+    {
+      "change_id": "uxtzkqkwnnmsyqnzuuytwsonuuptkkqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find private studies and resume a question from a checked answer",
+      "body": "Let returning readers find earlier answers by input and measure after editing their drafts. Replay a study into a new private draft, carry calculation overrides into the question and leave evidence choices and hypothetical views with the old answer. Compare effective settings separately from declaration changes.\n\nA reader transferred a feature comparison to the storage and CLI crates. Checked four pinned manifests, reproduced the proposed patch and all three reversals, and tested fork isolation. All ten maintained studies matched when resumed. Fifteen earlier packets replayed outside Git. Changed run caa126745638455fa49f861db8fdedf5 passed 614 tests across 27 targets with no skips.",
+      "log_sha256": "01c3aff69ab32d500196cbd96f4f77937cfa00cfe58b00b8984ed65dea073420"
+    },
+    {
+      "change_id": "svqvynomqlnzlurkvxumqrokxppymqtn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare filtered trials by one or more case fields",
+      "body": "Let readers inspect a field's recorded values, draft an ordered comparison and see missing partners or duplicate readings before adoption. The v2 declaration keeps exact filters and assumptions with the case key. Alternate measures share a scan when their preview rules agree. Earlier answers still replay.\n\nA fresh reader's Access patch separates two reviewers on each pitch. Of 117 verdict changes among 760 pairs, only 26 coincided with changes in the reason shown. The timing example keeps eight missing partners visible. Independent public source checks, the installed handoff, fork and linked worktree tests, and older packet replays passed.\n\nThe changed suite ran 996 tests across 80 targets with zero skips in 83e56a07317f474d942e10856cf0d78c. The 24,576-record comparison retained both result pins and cut the alternate calculation from 249 to 178 ms in local runs.",
+      "log_sha256": "4155ee8c91c291ff31c2e148b06e6bea2e0ad1f9fdfbb930540f5c152a1d53ef"
+    },
+    {
+      "change_id": "mnlwnusrvzotopolsxwloluuopuwkrlk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Select paired cases by what happened on one arm",
+      "body": "Let reviewers keep both observations when only one side determines eligibility. The installed CLI and Python reader distinguish excluded cases, unknown membership and unresolved outcomes. Case comparisons show which disagreements newly qualify. Field notes explain the project vocabulary without entering the replayed calculation.\n\nAn explicit skip selected 632 Access pairs with 59 different verdicts. Including invalid choices added 27 pairs and three disagreements. A separate reader found seven Rust tests that became ignored without a change of tier. The source checks match the public ratings and Rust annotations across three revisions.\n\nRun e4b769a9cac04d7aa745fd0109732a40 passed all 999 selected tests across 80 targets. Both reader guides ran in clean checkouts. The fork and linked worktree inherited the declaration, needed fresh bindings and reproduced the original result. In separate restricted copies, losing the selecting record made membership unknown while losing its partner left the comparison unresolved. All 23,520 generated classifications agreed with an independent calculation.",
+      "log_sha256": "984a7a7cd9aef6693a1039eed0f3aa333743b037746eea30db69e66667c591a7"
+    },
+    {
+      "change_id": "ywxsswmymxtyrotowwqsrwwxspqwlswk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start private support questions from a checked case plan",
+      "body": "A reader with only a prepared inventory can discover evidence groups, inspect their recorded values and gaps, and draft a completeness, agreement or threshold question. Project notes explain each group during exploration. Stable outcome labels let reviewers compare different thresholds and choose project vocabulary.\n\nA reader comparing requests from the public npm lock found thirteen agreements under each rule. Including peer and development requests gains unenv and loses workerd. The independent reader checked every citation, exclusion and conclusion against the original tables. A fork and linked worktree inherited only the approved sample and declaration. Both rejected altered inventory bytes. A separately pinned simulated correction changed only workerd and restoration reproduced the original.\n\nTest run 53a3cb8563354bf292a0709f1f6cbea4 passed 597 tests across 26 targets with none skipped. Generated rules reproduced all thirteen Java budget cases and all 486 Pelican vote withdrawals. An independent calculation agreed on 7,500 generated cases. On 8,192 shared cases the group profile took 78 ms from the checked ledger and 11 ms on the existing index.",
+      "log_sha256": "474e16a27f07c16a494855e696615dfaeed276282538fc3ca9e03d082eae27df"
+    },
+    {
+      "change_id": "mntmlknkywvptvzxmkkupkspzpxkqxqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test further evidence losses on a saved support view",
+      "body": "A reviewer with an old answer can replay its exact withdrawals and test losing one more record. Compare the effects on each common case and distinguish trials possible on just one side. In the npm example both views lose answers for 26 requests, with three changed effects and two unpaired trials.\n\nThe independent jury and historical Java readers agree with the restricted trials. The installed CLI replayed fifteen earlier packets and passed detached handoff, fork and linked worktree checks. Changed test run b7d493ae4b08463ebb8e1c5dca4638b0 passed all 627 tests in 27 targets.",
+      "log_sha256": "4ac22170247528b57acf9934f923cbf39c0be7181c684d794e0235e770862071"
+    },
+    {
+      "change_id": "mwvkkzrqvmtlyymulsvmktsonyztyqzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace a record through a saved or received question",
+      "body": "Replay one study before looking up references in its original inventory. Preserve the selected measure, groups, eligibility, paths and prior withdrawals. Reuse the replayed readings and the common part of each trial pin for repeated lookups. A recipient with a pin and inventory can follow the evidence outside Git.\n\nAdd a panel assignment question and a citation guide. An independent reading of the public Access table reproduced all 160 assignments. Another 220 candidates appeared on paths to those decisions without a panel of their own. A wrong assignment and a missing link produced distinct readings in a simulated inventory, and restoration reproduced the original.\n\nChanged tests passed 617 checks across 29 targets with none skipped in 740bba2142b146e888d7c6c88daacf85. Also checked fresh agent handoffs, 15 earlier answer packets, 2,080 randomized lookups, npm and journal transfers, the Java and Pelican references and repeated lookup cost.",
+      "log_sha256": "2c5d4d39028cc3dfaf2f111036c535e1a4c121513c1c1c47013ce3206e33fb71"
+    },
+    {
+      "change_id": "wmvvttovlpvqoytyxqnzzppntnznurxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep reviewable case checks beside an adopted question",
+      "body": "Let a draft propose exact readings for selected cases on a pinned project fixture. Check them explicitly against the inherited declaration or a private draft. The public Python functions use the same calculations without a catalog. A sample checks selected behavior and cannot establish source truth.\n\nFresh readers tested an npm rule with thirteen agreements under either interpretation. Both examples caught the swapped dependencies. Tested adoption in a local clone and linked worktree, changed and restored evidence, the museum transfer, Java and Pelican source controls, fifteen earlier packets and the changed-test suite.",
+      "log_sha256": "b852aa18e6a57037eb4636d9d60edfe61ac2874b2ce7decba49795b017696041"
+    },
+    {
+      "change_id": "wxlwtkknmyokulyknukpzonzwuknrxom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Select paired cases by the first arm's outcome",
+      "body": "Keep every partner when asking what happened after an initial failure. A measured condition is valid only on the common first arm. The preview separates missing partners in the selected group from those in the entire roster.\n\nA fresh reader proposed a timing question and another used the inherited checks in a clean clone. Checked 97 timing receipts, three case changes after restoring missing records, 760 Access ratings and 10,000 generated cases. Earlier answer replays and the changed-test suite passed.",
+      "log_sha256": "a75ba1048a3cbde28bdbb45c09c60aea33e5c67ab4f1d488c00ad5c1c1e169f8"
+    },
+    {
+      "change_id": "poowpxkmtsxryvvrtvsoswnruoosykkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace changes to the inputs behind a saved case",
+      "body": "Add --case ID --upstream to questions compare. Replay both answers first and walk only the records behind that case. Separate changed links and fields from citation changes, and distinguish new observations from existing ones now reachable. Keep each support withdrawal in force.\n\nAn unchanged stacker version hid three newly reached packages. An independent lockfile reader checked 57 shared packages. A second study traced a simulated change at pitch 572 through desk 111 to an unchanged assignment for pitch 782. Fresh readers used the installed CLI with detached packets and a private worktree.\n\nThe changed test selection passed 1,019 tests across 80 targets without skips, run 23abef5bd55f406bbc0a167986968900. Also checked Java and Pelican against their source readers, 15 older packets, 500 randomly generated inventory pairs, a local fork and a second worktree. An 8,192-record comparison took 73 ms in the recorded measurement.",
+      "log_sha256": "9969438db412b811418bfa9c907f9878a283ffc08d6242e2555b95a4cbeafcbb"
+    },
+    {
+      "change_id": "ltxqslnqvomrrovtyzwtkyowwyunzlrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find changed inputs across a roster of saved readings",
+      "body": "Let a reviewer locate cases with changed dependencies before choosing a case to inspect. Compare matching starts with one shared traversal, separate changed targets and citation changes, and show changed values for a record only on explicit request. Preserve both saved views and the original answer formats.\n\nCheck the catalog example against 284 original listings across two Git revisions and the panel simulation against the public vote table. Independent readers identified eleven older listings and one chair assignment. Verified detached replay, fork and worktree isolation, older answers, source controls and the synthetic chain. The changed test run dc8a5918fc7644e3a20ea683a12138b8 passed 1,022 tests across 80 targets with no skips.",
+      "log_sha256": "c1df27850a2105be01580a63168d3570a387e40cf2861546f83c516fa8474923"
+    },
+    {
+      "change_id": "yqxqlnlkvlpuyxvpwquvxxspwqvozqoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the editor’s expectation against an optional tag rule",
+      "body": "Reproduce a second reader’s private challenge to the technique catalog. The installed example check compares all 36 reclassified IDs to the earlier Git entries, verifies the unchanged measurements and replays the original answer against its retained pin. The changed test selector found no additional targets.",
+      "log_sha256": "f5de2c72d603b99ff3130f0fa7c3f4d6745e6323d88b72077832e1b5041f64d4"
+    },
+    {
+      "change_id": "qzpupuwlxlrtpnqkzkmlrxwnnkovxsss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count the same cases across inputs with several identifying fields",
+      "body": "Use ordered, typed case IDs for frequency questions. Keep older declarations and saved answers intact. Compare how often both inputs meet an expectation and show how those same cases fare under another rule, with missing cases and unclear readings separate.\n\nA fresh reader could not match two copies of Witness reports by story, peer and display. The new guide and reviewed patch let the next reader trace 41 pairs with correct totals to 13 with every ballot right twice. Independent CSV checks, a fork, a linked worktree, detached replay, a second application to 3,800 ratings and 15 older packets passed. The changed-test run passed 1,026 tests with zero skips.",
+      "log_sha256": "abad458aa94d6b59dc1f5378993af2f9a58fbb95d989e4bdf3bb0343f224a13f"
+    },
+    {
+      "change_id": "slpowoqvuwuzmrpvuxpppsplzssksqwn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find disagreements across repeated observations in a saved question",
+      "body": "Allow frequency questions to compare all records per case. A conflicting pair settles disagreement even when another value is missing. Agreement requires two or more records and complete measurements. Share the incremental counter with Python, retain the first witness and count pairs without enumerating them.\n\nA reader could now compare the signature statuses of 133 repeated commits in four commands. Twelve statuses differ, while the underlying findings leave 31 repeated cases unresolved. The setup example includes the reader's questions, reviewed examples and checks against two historical sets of input locks.\n\nThe changed-test run passed 1,029 tests with no skips. Checked the installed CLI, two more projects, earlier packets, a fork, a linked worktree, direct pair enumeration and the Java and Pelican reference calculations.",
+      "log_sha256": "bfb85234a4232540aacb564c49ef8535cd8f62da23f49f35c263db23464ae53d"
+    },
+    {
+      "change_id": "stqqzpvnqvqolokktknpkysqwyzklvxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show which answers one withheld record would restore or overturn",
+      "body": "Replay a saved withdrawal and test returning each record on its own. Count answers that match intact evidence, provisional gains and losses separately. The Python study shares counts across trials and allows a private policy. Existing answers and per-case minimum sets still replay.\n\nA fresh reader could identify the most useful record for a time-zone picker after five CLI calls. Under agreement Bangkok restores five suggestions. Dubai restores four while exposing a conflict. Requiring complete lists makes Dubai the better choice.\n\nChecked 816 picker trials against the source tables, both returns in 16 Java outages under two readers and 972 Pelican returns. Verified detached replay, a fork, a linked worktree and 15 earlier answers. The changed-test run passed 622 tests with zero skips and the cost inventory lint passed.",
+      "log_sha256": "7abb0a04e4c9de40c5a36116117c947f6824a5c81a5d8a6745663ee534f9d69b"
+    },
+    {
+      "change_id": "kwmnonzxlysookklpvrrppmrtylospzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Describe where the questions work stands without a stopping point",
+      "body": "The results page of the questions north star named a stopping point again in its latest section (\"Reached for offline investigation\"). The run's continue message keeps the work open, so the section now says where this cycle leaves the work and what it works for, with the same limits. Only the heading and first words changed; checked by grepping the page for stopping-point wording.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "fa2123a14b371ee89be8425430829cedf022400fbae6f2cb0853131ca6e1fea0"
+    },
+    {
+      "change_id": "vlnyxlnnortmzvmxrtvqzqnzsxtptukv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Save a private challenge on the original evidence view",
+      "body": "A reviewer could try a rule against an archived inventory but needed the current project binding to save it. Let questions challenge apply a named draft after replay and keep all cases, the evidence selection and a digest reference to the original. Preserve independent replay without copying the inventory or adopting the rule.\n\nA fresh reader saved and checked the archived npm alternative without rebinding. Restoring one peer request completes the list and overturns agreement. A second project adopted a reader’s time-zone picker declaration on three simulated outages. Independent Java and Pelican checks, fork and worktree trials, detached replay, fifteen earlier packets, cost lint and 561 changed tests passed.",
+      "log_sha256": "0ef46bdceeede00d1682c1ca0e155b99a893f659eb4f418a456a4b231e40bfbb"
+    },
+    {
+      "change_id": "ployxyprkpltrmsqtknqltxnwsmkmsnv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explore the original input behind a saved or received answer",
+      "body": "Replay a pinned answer before inspecting fields, looking up one record and its direct sources or drafting a new question. Preserve the journal cutoff and restrict exploration on a hypothetical withdrawal to visible support plans. Count withheld requirements separately from other gaps.\n\nA fresh reader followed a failed Edition word test to the public CSV and found 121 peer returns among 1,210 passing drafts without a new binding. The independent reader checked all 1,900 final tests and every grouped review after adoption. Checked the picker from a fork and linked worktree, repeated Java and Pelican controls and replayed fifteen older packets. The changed test selection passed 628 tests with no skips. Cost lint passed.",
+      "log_sha256": "aef912a264979ec1759239a75f6245e68f502d469764ac5240f1d00d19a4e7e9"
+    },
+    {
+      "change_id": "wuskznpzszpxvzpuyyrokowpplturvql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep follow-up commands on the supplied answer and inventory",
+      "body": "Recovery could suggest the unavailable current project input even after a successful replay of an archived answer. Keep the original selector and any supplied pin and inventory in the suggested commands, using placeholders for private files. Move the npm draft step after archival. The unbound checkout reproduced the workerd completeness change, the source checks passed and the changed selection passed all 300 tests.",
+      "log_sha256": "94d0130b878208b6b3c6d208e4cb7aa7db0bda72e96301503c0fd6e12f3a0d61"
+    },
+    {
+      "change_id": "orstnprkzrvlpllokqopoowsrolkwqxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask a new question on the inventory behind a saved answer",
+      "body": "A reader with a trace could draft a pair but needed a current binding to run it. Let ask replay a saved or received answer, share its checked inventory and retain any withdrawal while resolving the new question independently. Keep the earlier digest as an origin and leave the supplied file external.\n\nA fresh reader verified all 36 Pool comparisons without rebinding. Another showed where a character length check misses two changed references. The independent reader checked 2,125 names. Replaying and asking together matched 760 direct Access pairs and took a median 238 ms versus 455 ms separately. Fork, linked worktree, older packet and journal checks passed along with 592 changed tests and cost lint.",
+      "log_sha256": "a56544e5e570964453f748a8ae872bdfdc4d335a9415e7c8fef0ac57f41edc83"
+    },
+    {
+      "change_id": "qtustzynpszokmxooswzmnvnyxrtlwpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare two judgments on the same recorded observation",
+      "body": "A reader followed a pitch reference and lost every second review. Add --same-as and the equivalent Python selection to compare both typed fields directly in one pass. Keep separate reasons for missing ratings, cite the readings and suggest checkable examples for drafts on approved fixtures.\n\nA second reader produced a question and citation on the third shell call. The public Roundtable scorecard confirmed nine disagreements among 126 comparable rewrites. Two more readers tried the operation on job clocks. Checked all 3,800 readings and 97 job receipts, simulated corrections in a fork and linked worktree, and replayed 15 older answers. The changed suite passed 1,042 tests across 80 targets without skips.",
+      "log_sha256": "b90d66199acbf1a0564d3a74498b97b9e648140a9a16d358768f9bb3bea989a6"
+    },
+    {
+      "change_id": "utowwxxlywuyrlqrknyrvyoovxyqnoou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Export a replayed answer and inspect one cited case",
+      "body": "A sender can copy the original checked bytes to a fresh owner-only file outside the worktree. The recipient supplies the intact inventory and an independent answer pin. A one-case display still checks the whole calculation and shows the saved measure beside the question default. Python readers can request several cases together.\n\nFive fresh Terra readers exercised the handoff. The Reserve reader identified a changed manuscript despite the same defender slot. Separate readers checked Pool, Reserve, Edition, Roundtable and the character tables. A fork and a second worktree kept their own histories, and 15 earlier answers replayed intact. Changed-test run 22baed23bfc14c7abeab1a5c60f28678 passed 664 tests across 27 targets without skips. The first run had passed its tests while the guide and checks were still changing. Cost inventory lint passed.",
+      "log_sha256": "66322fd169bd41a9dcc1f01077cca1d4109fa91574287663ebaad96466b7ffec"
+    },
+    {
+      "change_id": "ontqkovmtrrpsyssyxpkmxqxooxtvrow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Match replay guidance to the saved question",
+      "body": "An overview suggested a case lookup even though it has no roster. Keep case and record lookup hints for studies with cases, distinguish a measure override from other settings, and leave the recipient replay command at the end of an export. Checked the installed CLI on an overview, withdrawn vote and disputed manuscript. Changed-test run e1c1ab6535344cf287ed04ff35beadcc passed 305 tests across 16 targets with zero skips.",
+      "log_sha256": "6693c4a782acbfa6066da40719a5836feb23b74b5ffb0c9423508ca145a3af4d"
+    },
+    {
+      "change_id": "ltpklmloyyzkupzlypvzxqrspxpkzqzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find losses that withdrawing one record at a time misses",
+      "body": "Replay a saved support answer and test each named origin as a unit. Limit trials to one case after checking the full calculation. Share counts across withdrawals and distinguish effects that a single record also produces. Include a proposal for two-model agreement with three checked examples.\n\nAll 639 selected tests passed in run 396b279f05cd416689a80965647e4045. The independent jury and picker readers checked each case. No single mark cost a jury answer, while withdrawing Luna cost twelve. A local fork and linked worktree reproduced the alternative. Fifteen older packets replayed outside Git.",
+      "log_sha256": "e5b3cc528b0798d4b068f8e9794738a4e8432a6e9ebe2fbb3977babf280c1623"
+    },
+    {
+      "change_id": "muupqznkyusrnkomtwqprxxqzmptmouv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show how counting retries changes which receipts matter most",
+      "body": "Compare losing prior and current receipts across five recorded setup tasks. Counting every submission makes earlier receipts matter most. Counting one submission per registered work ID reverses that result. Clarify how to name private templates and show the impact command for the newly saved rule.\n\nRun 28d15993badd46fd86d73ff6cc7ff4dd passed 306 selected tests. The independent batch reader checked every possible completion under three groupings. A fresh reader reproduced both rankings and the missing receipt. Draft naming still required one correction.",
+      "log_sha256": "c3251c0c338e65adc0a8a9b017c454b42fef6b3abade353fa209480dff15c9d9"
+    },
+    {
+      "change_id": "skolrwuyroooxllrkpsxykykwzntwmzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate threshold results from the names given to outcomes",
+      "body": "Two opening studies differed on all 162 values. On intact evidence, 47 openings meet just one minimum. Compare the tests by position when the ordered choices agree, flag misleading label changes in either direction, and explain one conclusion with the possible count from visible evidence and gaps. Keep the existing answer bytes and replay rules.\n\nChecked the two standards on both views and all 486 single omissions against the public CSV, ran fresh reader trials in Pelican and setup, replayed 15 older packets and exercised fork and linked worktree isolation. The changed suite passed 641 tests in 26 targets (4be5e30d1bfa4f7fb34a1c2ca0e83772).",
+      "log_sha256": "d2cfca0821faba8a8f789cce0aed642182be93377d9a95026dc10995ad136e6b"
+    },
+    {
+      "change_id": "rkxmttptoxutxwtwyzpuyvzqlpwnryus",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Skip redundant encoding when comparing declared support cases",
+      "body": "Check structured values canonically before comparing declared case metadata. A changed value or state already warrants a detail entry. Keep full JSON comparison for custom details, including typed diagnostics. On 8,192 cases comparing relabeled answers took 5.6 ms versus 56.0 ms. This excludes replay.\n\nChecked 600 varied comparisons against 6faf46e9, ran the support measurements and passed all 379 changed tests in 18 targets (bd285da8b6d845009d4986e84b393e19).",
+      "log_sha256": "f3bcc0241c757c0f07952cb5110fa6b590a690de804cd20269b57ac215675ab2"
+    },
+    {
+      "change_id": "oxolsswkuolownlmmspsrporwvxpwxyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain project vocabulary beside its configured inventory pin",
+      "body": "Show field and group notes during inspection even before a source is available. Point readers of saved answers there without including today's notes in an earlier calculation. The setup guide follows the resubmission at task 539 through both work identities.\n\nA fresh reader used inspection to challenge the grouping. Verified 13 note tables with no inventories, changed and removed the manifest without affecting detached exploration, ran the example and replayed 15 prior packets. All 306 changed tests passed in 16 targets (2e26c947fd8340f8a9f70041c9a75e5e).",
+      "log_sha256": "0d69bd260831118dc024b2302f66715d04d354334d91d972073b203d70c18bd4"
+    },
+    {
+      "change_id": "zqkmmwmrmwowqnrsmoxoorlvnprnpxrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain new conflicts behind an unchanged support result",
+      "body": "Distinguish reason and gap changes among unsettled cases. Cite contradictory readings within and between origins without reading withdrawn evidence. The independent jury reader verified 28 changes of reason and 186 new conflicts within a model where the models already disagreed. Checking citation fields directly cut the measured comparison from 11 to 3 ms.\n\nAll 645 selected tests passed. Replayed 15 previous packets and checked the Java, Pelican, museum, fork and linked worktree controls with the installed build.",
+      "log_sha256": "194d4684ab2fed39233b1cbdf1b0f2878b889d47de172896bccbff6c46710cca"
+    },
+    {
+      "change_id": "vvpqxukqvrlxqosukykwnzkqqzuuypnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace retained inputs when a case gains or loses records",
+      "body": "Readers mistook new starting records for changed observations in the jury comparison. Separate additions, removals and reorderings from changes on shared paths. Verify that all 950 pitches retain their first two readings, and that a new Cargo dependency can coincide with a change under an older one.\n\nAll 1,056 selected tests passed. Compared the roster scan with individual walks on 500 generated ledger pairs and the pinned lockfiles. Also checked journal, receipt, ballot, fork and linked worktree behavior.",
+      "log_sha256": "25d7254065eddcfcdde58b4778ce4ee2f1881b135ed7a1b194092af30322e31d"
+    },
+    {
+      "change_id": "mrvsmmlsxwnktyqttlwlslkzkosoxtry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show how competing file type labels change an agreement",
+      "body": "Carry a reader's proposal into a clean project with six portable examples and three adoption checks. An independent reader checked all 205 extensions against Debian and Python declarations. Adding nine records leaves 135 uncontested labels, gaining .apk and losing .jpg. Allowing competing spellings gives 137 unique shared labels. Both readings leave file contents unknown.\n\nExplain the Git root in the patch guidance after a reader applied a patch in a service directory. The installed walkthrough, mismatched source control, museum transfer, replay of 15 older answers and all 307 selected tests passed.",
+      "log_sha256": "55b2cffbbaf736ad91494373c5e7ea7d54765834a1df28665b20071fc5e67c6d"
+    },
+    {
+      "change_id": "vukvrxuovmnnkmnqorlopvqnxslqrvko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Group withdrawal effects by case fields and citation roles",
+      "body": "A reader needed a Python join to find which missing vote cost the most decisions. Add a breakdown on replayed intact evidence that counts one pair per case and record, preserves repeated citation labels and separates threshold losses from above and below the minimum. Counting every lost decision puts the chair first under majority and the right voter first under unanimity.\n\nIndependent readers checked all 486 vote omissions at two thresholds and the 17 Java receipt trials. A second Terra reader reproduced the reversal with the installed CLI. Fifteen historical answers replayed. The 24,576-pair grouping took 39 ms on the shared history benchmark. All 648 changed tests passed.",
+      "log_sha256": "47c314e85916ffe90f743bc328ed3113d9c79bed5b943626a937a763c62bb7b1"
+    },
+    {
+      "change_id": "xtmvnqxvmxqptysunpnpqoootxtounor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show which single records protect the most answers",
+      "body": "On a sweep of a saved view, show each largest loss and gain separately and keep every tied ID. Existing summaries, trials and saved pins remain intact. A reader's proposed release archive question now comes with three checks and a walkthrough. Withholding Saucy makes three negative readings uncertain. Requiring only one long release changes the leaders and protects those three readings.\n\nA fresh Terra reader found all six ties using ordinary commands. An independent date reader checked both completions at 171 positions for each threshold. The museum fork, worktree, detached replay, 15 historical packets, generated trials on disk and 385 changed tests passed.",
+      "log_sha256": "21dda6606b304582d41d6b656c1841ff14d5319a946f2f7b12092c00d970b64f"
+    },
+    {
+      "change_id": "xzwsxumqvosxrxxumtkprzmxwopsozqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find every case behind one reading or a change of rule",
+      "body": "Group cases by result and reason after replay. Ordered studies keep all pair judgments together and distinguish gaps, duplicates and absent arms. Expose the groups through Python and through --roster and --members on verify, compare and challenge without changing saved answers.\n\nA fresh Terra reader found two disjoint sets of twelve pitches that gained a Y under different interventions, and another traced all 27 final word failures to initially failing drafts. Checked exact memberships against the public inputs. All 652 selected tests passed, 15 earlier answers replayed and 900 generated tables matched direct readings. Grouping two 16,384-case answers took 12.3 ms.",
+      "log_sha256": "217db2ce735502cf0dbd7b16a446e1b253bceadcb1a8ebf1029e11f0011e1593"
+    },
+    {
+      "change_id": "vowypkrsrtpprqotlkwynsrnyoxulzvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Guide reviewers from a saved challenge to the two fixed answers",
+      "body": "Following the roster hint after challenge --save could try to write the same private name twice. Show a compare command for the original and the saved alternative, retaining pin and inventory options without printing private paths. Editing the draft later leaves both readings intact.\n\nRan the printed commands with a named answer, an independent pin, a supplied inventory and a received packet. Each found pitch 17 and its cited marks. The 310 selected tests and the exhibition fork, linked worktree and portable replay passed.",
+      "log_sha256": "05c99c31db8f5b8b6700e493ba466a5c588bf43c375958499c81fafd2ab33879"
+    }
+  ],
+  "logs": {
+    "935c0215dc0a0618392eb8e92ae71109e82dff784b26f254c060bbdc973fcd1b": {
+      "url": null,
+      "bytes": 1314341,
+      "lines": 741,
+      "gzip_bytes": null,
+      "cutId": "be5e2677ba1c8c8815a67e4b0a6b50b66ed3da77b8aa70f28f1fc61bab725445",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "8e2d6276ac4b95b02b17c8a819c79889666ad0d45e6edc9573c0451d9f4d9607": {
+      "url": null,
+      "bytes": 1563936,
+      "lines": 954,
+      "gzip_bytes": null,
+      "cutId": "0bbef0c51ae87263c1af726015f21e48577c61cd0885effd498c0ef9457e0f7c",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "ef7c627679efd6749b8374a4fdadf0c8fe9b6b7c87230feb3bb7d1fe08e7320e": {
+      "url": null,
+      "bytes": 1614145,
+      "lines": 1004,
+      "gzip_bytes": null,
+      "cutId": "4eac1c90bef385c4c13f60bceee30863c9cd2a76fc0545c1cb8e3a5d83f4bd43",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "07492ab9a4c7d996f23b9c3be16ee94d3e23ff356ae599dc9ef0d08c491137fa": {
+      "url": null,
+      "bytes": 1642399,
+      "lines": 1044,
+      "gzip_bytes": null,
+      "cutId": "c8384f81beffe57d8b95360f8255172a692d933848c59e24eda45c9c31b504ee",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "5dbd21832917431c11751b9b502ecffa8f434c53199061397d760e8e5f343f24": {
+      "url": null,
+      "bytes": 2562713,
+      "lines": 1427,
+      "gzip_bytes": null,
+      "cutId": "0ca991a098477284f02ed047e45d371134e3e95967154a62249412181a70f80d",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "42d8fc6176ad758776f788ea6a583fde6a18362ba99905354f56c6291f93cf46": {
+      "url": null,
+      "bytes": 2948780,
+      "lines": 1806,
+      "gzip_bytes": null,
+      "cutId": "6b96044fed59f6ca201c28623d2d88a9dd6dd42204af532f9db69a72ce96d448",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "0812df52e1a9dee1ba54d38ac78fce842789147d995d0201cd02f57ff47bce15": {
+      "url": null,
+      "bytes": 3023910,
+      "lines": 1892,
+      "gzip_bytes": null,
+      "cutId": "5dab7ce7e35cc07b07c2cdfab8e81c79dae3dac775346f45c7c388016d810d2d",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "4738f078317f793cb2481d701419608d6d8d6877dcaa575ea24257980133e478": {
+      "url": null,
+      "bytes": 4380425,
+      "lines": 2601,
+      "gzip_bytes": null,
+      "cutId": "f695b6bbc518eb479d702d8e53caee2599ad4deb811213cdd00cd8fa07f7f4ee",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "af2edcd54cd14bca2c866645fb094004696d54a8ed4465535240f02169d67c90": {
+      "url": null,
+      "bytes": 5718025,
+      "lines": 3398,
+      "gzip_bytes": null,
+      "cutId": "9625a0cd0876197bc815068fbe3dc189a3b9f6cfe1ed6074be3be9c22d58178a",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "67030589379bc719c01159fe21149a700705681da540353a3dc247167781a460": {
+      "url": null,
+      "bytes": 7295735,
+      "lines": 4146,
+      "gzip_bytes": null,
+      "cutId": "306033170b82b2b547c4d90ae4527b2e62dc04d68eb3d371ec02ed5275a4dc41",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "841dd7fc4dbd34aa2c867e287181b33757990845907828fac2f4eaf7ba5f3861": {
+      "url": null,
+      "bytes": 8922514,
+      "lines": 4935,
+      "gzip_bytes": null,
+      "cutId": "1c8c4e7add3d400aec5c378d7fd6358da468018b25daf9ca7de97bf0b2c068eb",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "6335f74db165c2f2058da8b4200ed244fb32345ba206480e2db1147ac4ec9e3a": {
+      "url": null,
+      "bytes": 10581279,
+      "lines": 5663,
+      "gzip_bytes": null,
+      "cutId": "a9e4195a3014511639fb358a860152b6b68d33c6b9b7bb9138c77eb0b2c09b4a",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "a334888c3fced543fd0c29b58c8d00c47b0cb5ca4dbaad5305fbb4f91603aa90": {
+      "url": null,
+      "bytes": 12310376,
+      "lines": 6671,
+      "gzip_bytes": null,
+      "cutId": "14b241b4fbd18bf3db057e8fe6da05e54894241c60b7b87cf2adfcdbc40c1f0e",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "9727678e7e160a0726ca12addd90b82c781c35c418ee53a204242ed95511f232": {
+      "url": null,
+      "bytes": 14146402,
+      "lines": 7425,
+      "gzip_bytes": null,
+      "cutId": "d46a6ce6ca870076980d73177572c64cc1179a8b01f5c770e01c5fc44a75d212",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "6bd75502dafd9f0a95929f0a0d3191237fd5745d8a7e3bf6929ccafd80ac275e": {
+      "url": null,
+      "bytes": 15975518,
+      "lines": 8357,
+      "gzip_bytes": null,
+      "cutId": "9a50d1dae3c3fba3ed1a8547dc34364538966c96836d2f199a26e29438e213a3",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "f9680cf5fb93424727c998aec87f2eb2221f8bd8082028fbe0d029d60c43a91a": {
+      "url": null,
+      "bytes": 17700047,
+      "lines": 9230,
+      "gzip_bytes": null,
+      "cutId": "1499b99c14142d0c9be03d81837ddf58fcc24722eb08ceb7d2e53acb737a5676",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "dbce83557e51ccbabaecaf447991e5906a0e643aee357e36c722040e5d9858b7": {
+      "url": null,
+      "bytes": 19508611,
+      "lines": 10083,
+      "gzip_bytes": null,
+      "cutId": "9432384ad1ae533d1d7a16535f123d066bdf883f3c41d26230eb79c52bad5bf9",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "a9a65a4ee6b1386f8e8d71a4347b6d5607154fff6726acb94bc58208bc4f05c2": {
+      "url": null,
+      "bytes": 21574642,
+      "lines": 11092,
+      "gzip_bytes": null,
+      "cutId": "c1191bde4b23638c20762d94dcc5fcca120f9b1e3dda5622f9f594ea62d88a93",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "01c3aff69ab32d500196cbd96f4f77937cfa00cfe58b00b8984ed65dea073420": {
+      "url": null,
+      "bytes": 23172189,
+      "lines": 11857,
+      "gzip_bytes": null,
+      "cutId": "5ab68e6f927495bc51df3006df453e9f12ec0e90bd0f168e705eb44628f3dfd1",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "4155ee8c91c291ff31c2e148b06e6bea2e0ad1f9fdfbb930540f5c152a1d53ef": {
+      "url": null,
+      "bytes": 25022608,
+      "lines": 12781,
+      "gzip_bytes": null,
+      "cutId": "91300ff6e55ad474da211e216cf274d9ad9f880d6f2f0eb05aedaeb1869c4646",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "984a7a7cd9aef6693a1039eed0f3aa333743b037746eea30db69e66667c591a7": {
+      "url": null,
+      "bytes": 26775762,
+      "lines": 13666,
+      "gzip_bytes": null,
+      "cutId": "a0966f76105ec0e04a35a0eb6e19ea66165cbb8dbf812001469a02bd26042f7f",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "474e16a27f07c16a494855e696615dfaeed276282538fc3ca9e03d082eae27df": {
+      "url": null,
+      "bytes": 28438970,
+      "lines": 14564,
+      "gzip_bytes": null,
+      "cutId": "a7a7a4830393d6e83f6abec0d625df4ddbfc0ab46a1ac572caf8205653a91971",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "4ac22170247528b57acf9934f923cbf39c0be7181c684d794e0235e770862071": {
+      "url": null,
+      "bytes": 30224859,
+      "lines": 15434,
+      "gzip_bytes": null,
+      "cutId": "b5369c580019a48adc4bc7fb0f95b2b4fc852dd9c66df6f89fbf55e56a3ca938",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "2c5d4d39028cc3dfaf2f111036c535e1a4c121513c1c1c47013ce3206e33fb71": {
+      "url": null,
+      "bytes": 31929497,
+      "lines": 16208,
+      "gzip_bytes": null,
+      "cutId": "8f4fffb90781ebae78d433746e8981406a4420d3249f4a2b5fceb084031db394",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "b852aa18e6a57037eb4636d9d60edfe61ac2874b2ce7decba49795b017696041": {
+      "url": null,
+      "bytes": 33562884,
+      "lines": 16941,
+      "gzip_bytes": null,
+      "cutId": "bae12fc9f355e11669b071de3d61ada60b4549e08776a72599f318d457e38fef",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "a75ba1048a3cbde28bdbb45c09c60aea33e5c67ab4f1d488c00ad5c1c1e169f8": {
+      "url": null,
+      "bytes": 33844224,
+      "lines": 17224,
+      "gzip_bytes": null,
+      "cutId": "6684ceb3183efa302fd959abd4364c78f83ee99f44c6bf52a4b56f4c0eb99791",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "9969438db412b811418bfa9c907f9878a283ffc08d6242e2555b95a4cbeafcbb": {
+      "url": null,
+      "bytes": 35647364,
+      "lines": 18090,
+      "gzip_bytes": null,
+      "cutId": "89fa0070f93c65d760db1a5d1fb60e2f6f5705178ed7a6dfdebba4da1abaab4d",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "c1df27850a2105be01580a63168d3570a387e40cf2861546f83c516fa8474923": {
+      "url": null,
+      "bytes": 37240017,
+      "lines": 19016,
+      "gzip_bytes": null,
+      "cutId": "16c66f7a74bb21650d289696fbc043617e031671388e96ec4e2ddb994cef2521",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "f5de2c72d603b99ff3130f0fa7c3f4d6745e6323d88b72077832e1b5041f64d4": {
+      "url": null,
+      "bytes": 37284019,
+      "lines": 19089,
+      "gzip_bytes": null,
+      "cutId": "8d569c0c4622c4fc5a523cd24ecfde5788715c8537e7c85cbacfdbfac7354c47",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "abad458aa94d6b59dc1f5378993af2f9a58fbb95d989e4bdf3bb0343f224a13f": {
+      "url": null,
+      "bytes": 38967810,
+      "lines": 19849,
+      "gzip_bytes": null,
+      "cutId": "1a47dd7b1bd8cf5295462b48e2c047cdfd0dd071510ca4643909026f402bf53e",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "bfb85234a4232540aacb564c49ef8535cd8f62da23f49f35c263db23464ae53d": {
+      "url": null,
+      "bytes": 40730784,
+      "lines": 20639,
+      "gzip_bytes": null,
+      "cutId": "e8feca3ab354e6db452be4d3b94dd2d0e731620352fc1c9ea03ab781234c2a4e",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "7abb0a04e4c9de40c5a36116117c947f6824a5c81a5d8a6745663ee534f9d69b": {
+      "url": null,
+      "bytes": 41970055,
+      "lines": 21352,
+      "gzip_bytes": null,
+      "cutId": "bf8ffe6114a2d341c54961d0224e35a36e9d0fe63e64c740cf7b7c98187a2ee2",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "fa2123a14b371ee89be8425430829cedf022400fbae6f2cb0853131ca6e1fea0": {
+      "url": null,
+      "bytes": 41990095,
+      "lines": 21390,
+      "gzip_bytes": null,
+      "cutId": "eabdf8f85ae5ff59e5b9d8c1b0dac73dff8222223e88f50a8202c60f22f18d8e",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "0ef46bdceeede00d1682c1ca0e155b99a893f659eb4f418a456a4b231e40bfbb": {
+      "url": null,
+      "bytes": 43384844,
+      "lines": 22016,
+      "gzip_bytes": null,
+      "cutId": "5ef98ed5c7bab3deab7d52200001cc270f8a4b3a2f92b97c881508064b50dae1",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "aef912a264979ec1759239a75f6245e68f502d469764ac5240f1d00d19a4e7e9": {
+      "url": null,
+      "bytes": 45291469,
+      "lines": 22740,
+      "gzip_bytes": null,
+      "cutId": "14fbc741ae7bcca6375f206640faa0c8a197dc9bbee749bc983bb1ea9bd5d110",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "94d0130b878208b6b3c6d208e4cb7aa7db0bda72e96301503c0fd6e12f3a0d61": {
+      "url": null,
+      "bytes": 45464085,
+      "lines": 22869,
+      "gzip_bytes": null,
+      "cutId": "1c7da83d0533b6e1ad1beee856384d64c1e0e8380ee021de4488cefc0e15254c",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "a56544e5e570964453f748a8ae872bdfdc4d335a9415e7c8fef0ac57f41edc83": {
+      "url": null,
+      "bytes": 46978223,
+      "lines": 23526,
+      "gzip_bytes": null,
+      "cutId": "cbc969449473d0a56a0483a27f33a54ca35656ee0bc0e7d50f5bbace7622cc2d",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "b90d66199acbf1a0564d3a74498b97b9e648140a9a16d358768f9bb3bea989a6": {
+      "url": null,
+      "bytes": 48598010,
+      "lines": 24295,
+      "gzip_bytes": null,
+      "cutId": "a3a8e1b2d98dfc2b693536ba35cca6f8f92d5f3f5eabda2545abcb37800ede9b",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "66322fd169bd41a9dcc1f01077cca1d4109fa91574287663ebaad96466b7ffec": {
+      "url": null,
+      "bytes": 50497968,
+      "lines": 25183,
+      "gzip_bytes": null,
+      "cutId": "66e5a50ccfa2fd6e2925ec9c8d105770e9cf292e84ba526d4b245f6d7f42dee4",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "6693c4a782acbfa6066da40719a5836feb23b74b5ffb0c9423508ca145a3af4d": {
+      "url": null,
+      "bytes": 50533586,
+      "lines": 25247,
+      "gzip_bytes": null,
+      "cutId": "019dc0a7403eae76f66ff18360368fdfa92ec7171442fff3bfd67508ffaa0c51",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "e5b3cc528b0798d4b068f8e9794738a4e8432a6e9ebe2fbb3977babf280c1623": {
+      "url": null,
+      "bytes": 52161056,
+      "lines": 26022,
+      "gzip_bytes": null,
+      "cutId": "0e047b762f55ee50beb925d969e94bf48ce1c225791257c39092ed5197cbe530",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "c3251c0c338e65adc0a8a9b017c454b42fef6b3abade353fa209480dff15c9d9": {
+      "url": null,
+      "bytes": 52359625,
+      "lines": 26282,
+      "gzip_bytes": null,
+      "cutId": "e15423355dc4ead0eca46aa2c5321b05cf307c12321dbb453420b24e87cd474f",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "d2cfca0821faba8a8f789cce0aed642182be93377d9a95026dc10995ad136e6b": {
+      "url": null,
+      "bytes": 53825840,
+      "lines": 27009,
+      "gzip_bytes": null,
+      "cutId": "cd7af08489d168ad162af2e12d6d98c443335d045e45cd2515875bfa4ee2cb0e",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "f3bcc0241c757c0f07952cb5110fa6b590a690de804cd20269b57ac215675ab2": {
+      "url": null,
+      "bytes": 53934070,
+      "lines": 27173,
+      "gzip_bytes": null,
+      "cutId": "7caa32caba48a41f91830651eedcc5be1b01aedd103d01a441d32140242a33f3",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "0d69bd260831118dc024b2302f66715d04d354334d91d972073b203d70c18bd4": {
+      "url": null,
+      "bytes": 54049227,
+      "lines": 27326,
+      "gzip_bytes": null,
+      "cutId": "e543d05393426268614d9ec9ebaa8f9b69b3d6f0081154e3ba49928e4f42960e",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "194d4684ab2fed39233b1cbdf1b0f2878b889d47de172896bccbff6c46710cca": {
+      "url": null,
+      "bytes": 55354688,
+      "lines": 27845,
+      "gzip_bytes": null,
+      "cutId": "215cea55748787eff8df6f5372f77527e30b16409066e0a91b53753dcf281ceb",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "25d7254065eddcfcdde58b4778ce4ee2f1881b135ed7a1b194092af30322e31d": {
+      "url": null,
+      "bytes": 55785670,
+      "lines": 28157,
+      "gzip_bytes": null,
+      "cutId": "942acdacf9401fcf57d7c18655fc7e2ce003501a4124f238455449430fdd2353",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "55b2cffbbaf736ad91494373c5e7ea7d54765834a1df28665b20071fc5e67c6d": {
+      "url": null,
+      "bytes": 55900627,
+      "lines": 28270,
+      "gzip_bytes": null,
+      "cutId": "8532fd87e6c6d43af69586cb598a64c43df4a08e10ec6e7c33afc4ff8b068dec",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "47c314e85916ffe90f743bc328ed3113d9c79bed5b943626a937a763c62bb7b1": {
+      "url": null,
+      "bytes": 57349206,
+      "lines": 28939,
+      "gzip_bytes": null,
+      "cutId": "5b3be72b2dbfce6e98f5de279ce3df0b33b3f5dad8fa667eafd29ca8298d093a",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "21dda6606b304582d41d6b656c1841ff14d5319a946f2f7b12092c00d970b64f": {
+      "url": null,
+      "bytes": 57575663,
+      "lines": 29148,
+      "gzip_bytes": null,
+      "cutId": "feedb25fe19229e7c0a4c9f2fce640ceb71f93d2f5cee537974267e78480ea27",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "217db2ce735502cf0dbd7b16a446e1b253bceadcb1a8ebf1029e11f0011e1593": {
+      "url": null,
+      "bytes": 59330520,
+      "lines": 29966,
+      "gzip_bytes": null,
+      "cutId": "a341a610d3d101c6ac7474de328c9528cc2083f501e8562ed67b16fa7629ed8e",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    },
+    "05c99c31db8f5b8b6700e493ba466a5c588bf43c375958499c81fafd2ab33879": {
+      "url": null,
+      "bytes": 59394664,
+      "lines": 30058,
+      "gzip_bytes": null,
+      "cutId": "cd6d7f72f34b8e24ecbf2ef250c852ba2e740fcc02cd6f7da503427e9ac5dcf8",
+      "stream": "01a28be8-2d03-7152-a54b-e1d4cd6529e9",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

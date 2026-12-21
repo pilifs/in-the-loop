@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import contextlib
+import http.client
+import json
 import sqlite3
+import ssl
 import threading
 import time
+import urllib.error
 
 import artifacts
+import served_logs
 from capture_store import CaptureStore
 from commit_writer import LINE, WriterError
 
@@ -41,6 +46,8 @@ MAINTENANCE_CONSUMERS = MAINTENANCE_DRAIN + MAINTENANCE_PROJECTIONS
 LEASE_SECONDS = 300
 MAX_RENEWAL_INTERVAL = 100
 MAX_RETRIES = 20
+MAX_PUBLIC_FAILURES = 7  # Six delays from 2 to 64 seconds allow a two-minute outage.
+INTAKE_LIMIT = 32
 TRANSIENT_RETRY_MARKERS = (
     "waiting for ",
     "awaiting ",
@@ -66,6 +73,28 @@ def _due_consumers(authority, names):
         return {row["consumer"] for row in rows}
 
 
+def _intake_window(authority, *, finish=False):
+    """Hold the high watermark across bounded ticks. Later arrivals get their own window."""
+    with authority.ledger() as ledger, ledger.transaction():
+        db = ledger.db
+        name = "maintenance-review-window"
+        saved = db.execute("SELECT value FROM progress WHERE name=?", (name,)).fetchone()
+        if saved:
+            seq, clock = json.loads(saved[0])
+        else:
+            seq = db.execute("SELECT coalesce(max(seq),0) FROM events").fetchone()[0]
+            clock = time.time()
+        waiting, due = db.execute("""SELECT count(*),coalesce(sum(d.state!='leased' OR d.expiry<=?),0)
+            FROM deliveries d JOIN events e ON d.event=e.id WHERE d.consumer='review-intake' AND e.seq<=?
+            AND (d.state='leased' OR (d.state IN ('pending','retry') AND d.due<=?))""",
+            (time.time(), seq, clock)).fetchone()
+        if finish and not waiting:
+            db.execute("DELETE FROM progress WHERE name=?", (name,))
+        elif not saved and waiting:
+            db.execute("INSERT INTO progress VALUES (?,?)", (name, json.dumps([seq, clock])))
+        return waiting, due
+
+
 def maintenance(services, authority):
     """Drain routine landing effects independently of the operator's dispatcher."""
     authority.baseline()
@@ -73,34 +102,25 @@ def maintenance(services, authority):
     if not due:
         return []
     receipts = []
+    if "notify" in due:
+        receipts.extend(consume(services, authority, "notify", 64))
     if "private-transfer" in due:
-        # Drain all assembled cuts before projections/metrics run so a multi-commit burst
-        # does not render metrics ahead of an unassembled cut. Stop early on retry so an
-        # offline archive upload does not stall the whole maintenance tick.
-        for _ in range(64):
-            batch = consume(services, authority, "private-transfer", 1)
-            if not batch:
-                break
-            receipts.extend(batch)
-            if batch[-1]["state"] != "done":
-                break
-    for name in ("notify", "projections"):
-        if name in due:
-            receipts.extend(consume(services, authority, name, 64))
+        # One ledger and reconciliation per burst. Work still fences and settles every cut.
+        receipts.extend(consume(services, authority, "private-transfer", 64))
     if "projections" in due:
+        receipts.extend(consume(services, authority, "projections", 64))
         due |= _due_consumers(authority, ("review-intake", *MAINTENANCE_PROJECTIONS))
-    if "review-intake" in due:
-        # Finish this snapshot before choosing review groups. A single landing
-        # can supply several intake records for each case of a large brief.
-        with authority.ledger() as ledger:
-            now = time.time()
-            count = ledger.db.execute("""SELECT count(*) FROM deliveries WHERE consumer='review-intake'
-                AND ((state IN ('pending','retry') AND due<=?) OR (state='leased' AND expiry<=?))""",
-                (now, now)).fetchone()[0]
-        receipts.extend(consume(services, authority, "review-intake", count))
-        due |= _due_consumers(authority, ("review",))
-    if "review" in due:
-        receipts.extend(consume(services, authority, "review", 4))
+    if due.intersection(("review-intake", "review")):
+        pending, ready = _intake_window(authority)
+        if ready:
+            receipts.extend(consume(services, authority, "review-intake", min(INTAKE_LIMIT, ready)))
+        # A live claim inside the snapshot holds publication. Later arrivals
+        # cannot starve the ready group by extending this snapshot.
+        pending, _ = _intake_window(authority, finish=True)
+        if not pending:
+            due |= _due_consumers(authority, ("review",))
+            if "review" in due:
+                receipts.extend(consume(services, authority, "review", 4))
     if due.intersection(("review", "projections")):
         due |= _due_consumers(authority, ("disclosure", "public-projection"))
     if "disclosure" in due:
@@ -211,16 +231,39 @@ def _renew_while_active(authority, leases, seconds):
         worker.join()
 
 
+def _public_failure(lease, exc):
+    """Count consecutive transport failures independently of the delivery's lifetime lease count."""
+    transient = isinstance(exc, (served_logs.RetryableRead, TimeoutError, ConnectionError, ssl.SSLError,
+                                 urllib.error.URLError, http.client.HTTPException))
+    if isinstance(exc, urllib.error.HTTPError):
+        transient = exc.code in (408, 429) or exc.code >= 500
+    # The served reader can wrap a transport error. A failed certificate check always blocks.
+    for error in (exc, exc.__cause__):
+        cause = error.reason if isinstance(error, urllib.error.URLError) else error
+        if isinstance(cause, ssl.SSLCertVerificationError):
+            transient = False
+    result = {"reason": str(exc)[:500], "retryable": transient, "retryAfter": getattr(exc, "retry_after", 0)}
+    if not transient:
+        return "blocked", result
+    failures = (lease.get("previous") or {}).get("consecutiveFailures", 0) + 1
+    result["consecutiveFailures"] = failures
+    return ("retry" if failures < MAX_PUBLIC_FAILURES else "blocked"), result
+
+
 def _deliver(handler, lease, handler_version):
     try:
         result = handler(lease["event"])
     except Exception as exc:
+        if lease["consumer"] == "public-transfer":
+            return _public_failure(lease, exc)
         # A long wait for another delivery must not use up the failure allowance.
         reason = str(exc)
         transient = any(marker in reason for marker in TRANSIENT_RETRY_MARKERS)
         previous = lease.get("previous") or {}
         failures = 0 if transient else previous.get("consecutiveFailures", 0) + 1
         result = {"reason": reason}
+        if lease["consumer"] == "metrics" and getattr(exc, "upstream_event", None):
+            result["upstreamEvent"] = exc.upstream_event
         if failures:
             result["consecutiveFailures"] = failures
         if handler_version:
@@ -244,7 +287,10 @@ def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None
                 AND COALESCE(json_extract(detail,'$.handlerVersion'),'') != ?""",
                 (consumer, handler_version),
             )
+        began_pass = time.monotonic()
         for _ in range(limit):
+            if consumer == "private-transfer" and receipts and time.monotonic() - began_pass >= 5:
+                break
             generation = authority.mode()
             if generation["mode"] != "active":
                 break
@@ -255,8 +301,13 @@ def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None
                 leases = [lease] if lease else []
             if not leases:
                 break
+            began = time.monotonic()
             try:
-                with _renew_while_active(authority, leases, lease_seconds):
+                # Only a proven empty list has no external work. Retain its
+                # generation and token checks, without creating a renewal thread.
+                empty = (handler is transfer and consumer == "private-transfer"
+                         and leases[0]["event"].get("evidence", {}).get("bindings") == [])
+                with contextlib.nullcontext() if empty else _renew_while_active(authority, leases, lease_seconds):
                     deliver = handler
                     if group_reviews:
                         try:
@@ -272,7 +323,13 @@ def work(authority, consumer, handler, *, limit=1, lease_seconds=600, event=None
 
                     delivered = [(lease, *_deliver(deliver, lease, handler_version)) for lease in leases]
                 for lease, state, result in delivered:
-                    receipts.append(_settle(authority, ledger, generation, lease, state, result))
+                    receipt = _settle(authority, ledger, generation, lease, state, result)
+                    receipt["seconds"] = round(time.monotonic() - began, 6)
+                    receipt["reasonCode"] = ("upstream" if result.get("upstreamEvent") else
+                                             "handler-failure" if result.get("consecutiveFailures") else receipt["state"])
+                    receipts.append(receipt)
+                if consumer == "private-transfer" and receipts[-1]["state"] != "done":
+                    break
             except BaseException:
                 for lease in leases:
                     with contextlib.suppress(Exception):
@@ -290,14 +347,26 @@ def _settle(authority, ledger, generation, lease, state, result):
             state, result = "retry", {"reason": "writer generation changed during delivery. Reconcile its receipt"}
         elif state == "waiting" and result["revision"] != authority.ref(LINE):
             state, result = "retry", {"reason": "stale case observation"}
-        accepted = ledger.settle(
-            lease, state, result, delay=min(600, 2 ** min(lease["try"], 9)) if state == "retry" else 0
-        )
-    if (
-        accepted
-        and consumer == "private-transfer"
-        and (state == "done" or "awaiting verified private transfer" in str(result.get("reason", "")))
-    ):
-        ledger.db.execute("UPDATE deliveries SET due=0 WHERE consumer='metrics' AND state='retry'")
+        with ledger.transaction():
+            delay = min(600, 2 ** min(lease["try"], 9)) if state == "retry" else 0
+            if state == "retry" and consumer == "public-transfer":
+                wait = 2 ** result.get("consecutiveFailures", 1)
+                delay = min(served_logs.RETRY_AFTER_CEILING, max(wait, result.get("retryAfter") or 0))
+            if state == "retry" and (upstream := result.get("upstreamEvent")):
+                # Close the observation/parking race in the same transaction
+                # that records the wait. A finished upload is sufficient too.
+                ready = ledger.db.execute("""SELECT 1 FROM deliveries WHERE consumer='private-transfer'
+                    AND event=? AND (state='done' OR json_extract(detail,'$.assembled')=1)""",
+                    (upstream,)).fetchone()
+                if ready:
+                    delay = 0
+            assembled = (consumer == "private-transfer" and bool(lease["event"].get("evidence", {}).get("bindings"))
+                         and (state == "done" or str(result.get("reason", "")).startswith("awaiting verified private transfer for ")))
+            if assembled and state != "done":
+                result["assembled"] = True
+            accepted = ledger.settle(lease, state, result, delay=delay)
+            if accepted and assembled:
+                ledger.db.execute("""UPDATE deliveries SET due=0 WHERE consumer='metrics' AND state='retry'
+                    AND json_extract(detail,'$.upstreamEvent')=?""", (lease["event"]["id"],))
     return {"event": lease["event"]["id"], "consumer": consumer, "state": state if accepted else "lease-lost",
             "try": lease["try"], "result": result}

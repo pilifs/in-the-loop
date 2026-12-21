@@ -1,0 +1,12 @@
+{
+  "schema": "itl-frequency/v1",
+  "operation": "frequency",
+  "input": "default",
+  "title": "Which workspace package versions and serde routes changed?",
+  "question": {"kind": "package", "by": ["name"], "where": {"local": true}, "measure": "version"},
+  "expected": ["0.1.0"],
+  "assumptions": "Expect version 0.1.0 for each workspace package. Follow all lockfile dependencies regardless of features, platform or build selection.",
+  "roster": ["itl", "itl-adapters", "itl-bridge", "itl-engine", "itl-local", "itl-standard", "itl-swarm"],
+  "routes": {"source": "serde", "via": "itl-engine"},
+  "examples": ["itl"]
+}

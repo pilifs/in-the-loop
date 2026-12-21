@@ -1,0 +1,800 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7",
+  "title": "Review https://github.com/spring-projects/spring-data-elasticsearch/pull/3206 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m43s, peak 2.0 GiB (estimated 10m00s, 6.0 GiB); 28 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/21/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7.json",
+    "sha256": "e0544bf5b2b0f3730784a2492d4de9b3c559742ed62a590f35d77f82f6003f8e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7",
+      "title": "Review https://github.com/spring-projects/spring-data-elasticsearch/pull/3206 on the pinned landed change",
+      "description": "Spring Data Elasticsearch #3206 · Direct (I)Z predicate replay, independent control and selectors batch",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "jvmcontract:prove"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-spring-data-ela-3206-b764075bf743",
+      "batch": {
+        "id": "boolean-predicates-wave2-d07",
+        "row": "d07-selectors",
+        "work": "f01a7ed7e2893ebff7710aa538cf91a34e343a4ef973fabb01cc9e771a71778f"
+      },
+      "submitted": {
+        "at": "2026-12-21T03:40:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "c256ac187dfed9625cbc1c59b1f7c48ff936efb9f4b3ea57780d2aa026d93f35"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1 387ba3b22cbfe5b7d459b991ba8bd759c1a07b283588fbb62318e56f93a4e496",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1",
+        "key": "387ba3b22cbfe5b7d459b991ba8bd759c1a07b283588fbb62318e56f93a4e496",
+        "inputs": {
+          "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/comparison.json": "ced317c8fd39fe89661b34a8f27decb0cee095e92c1fe6803566a2616986c418",
+          "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/plan.json": "f0d4075f8c3673431504f7fddac71e8914e075e888ff4d299734acefb0218df2",
+          "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/handoff.json": "92087765e75ae76964379ecab904b4ed0ccd5a487df743aec8137fff96bfabbf",
+          "llm-dlc/tools/project_worker.py": "22debc7a8ca1e2f9d15ce6b74accf7ca9072f703c81efe7876fb477bf1ea7c9e",
+          "llm-dlc/tools/project_evidence.py": "4bf2139f1c4331cec00a32a038d590d1a5792a7596d51d237690f4742e4b043d",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+          "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/public/comparison.json": "93bb99b29073345208610cb14f22e061c7590eb4ca87fd6278b905f446d9955b",
+          "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/public/runtime.json": "cc9210aa3ae4c61c63a47b07d13c9eda91d681aec8d313c5375f1b0e77fea5c3",
+          "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/public/caller/PublicCaller.java": "5a71ee0e00fa99131a2dd111d07d34933705e8b320154014946c37d0e741910e",
+          "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/public/caller/StoredAction.java": "effe28bba5932c0dfd54a3acbe1332f45abd6e8f9a1af60b8c2b5dc74ce6cdac",
+          "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/public/controls/ScriptControl.java": "ffed9f8d2ed5ff5e3ca8d685f7b067091895669695d397edd6df5e3ea8257cd3"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "96f1f56be56023020f0abe8973d13f09a0f7953f",
+  "runnerRoles": {
+    "source": "96f1f56be56023020f0abe8973d13f09a0f7953f",
+    "requiredLevel": 6,
+    "capabilities": [
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "e56c553b74d41ea818ab2a8a7786352cff84ae01",
+        "digest": "d60213f1a46c5050a5397bbd7b3b5ea902b2b8f9ebd34517c9103279c5277f8f",
+        "formatLevel": 10
+      },
+      "inputs": [
+        {
+          "key": "c256ac187dfed9625cbc1c59b1f7c48ff936efb9f4b3ea57780d2aa026d93f35",
+          "bundleDigest": "ce842a0b8a5649ddd23a5fdf19001e9fa60474d6bdc85b55363acd13209c0b1c",
+          "resolvedBy": {
+            "job": "20261215-010323-resolve-c256ac187dfe-d07-build-the-jars",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "e56c553b74d41ea818ab2a8a7786352cff84ae01",
+        "digest": "d60213f1a46c5050a5397bbd7b3b5ea902b2b8f9ebd34517c9103279c5277f8f",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-21T04:21:37+00:00",
+  "finishedAt": "2026-12-21T04:27:51+00:00",
+  "wallSeconds": 374.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3037661,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "13fba56618f04744bc1e5b750e39f0b9",
+      "sequence": 2,
+      "active": [
+        1
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 3.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 85085528064
+        }
+      ]
+    },
+    "code": {
+      "digest": "d60213f1a46c5050a5397bbd7b3b5ea902b2b8f9ebd34517c9103279c5277f8f",
+      "commit": "e56c553b74d41ea818ab2a8a7786352cff84ae01",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 2126229504,
+    "wallSeconds": 103.5,
+    "cpuSeconds": 108.2,
+    "memoryOfEstimate": 0.33,
+    "durationOfEstimate": 0.17
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 224.80748033500277,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 225.008,
+      "cpuSeconds": 101.73,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1614442496,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 270,
+        "sha256": "0ade797097459af2783c956563790a5aa3e367551b3455b96384a0c9bd8d8632",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7.001.cf2e2a/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 3m 44s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1 387ba3b22cbfe5b7d459b991ba8bd759c1a07b283588fbb62318e56f93a4e496",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 103.3084805761464,
+        "truncated": false
+      },
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 103.509,
+      "cpuSeconds": 108.235,
+      "cpuThrottledSeconds": 0.449,
+      "peakMemoryBytes": 2126229504,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 500,
+        "bytes": 64168,
+        "sha256": "18077cc6f7fdaa8011f73d40e409d51bbfbba360cfd5a43a6e11bc74372f0040",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.lambda$transitionTo$12 (SourceFile:441)",
+        "    at java.lang.Iterable.forEach (Iterable.java:75)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.b (SourceFile:439)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.c (SourceFile:370)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.accept (ForEachOps.java:184)",
+        "    at java.util.stream.ReferencePipeline$15$1.accept (ReferencePipeline.java:541)",
+        "    at java.util.stream.IntPipeline$1$1.accept (IntPipeline.java:180)",
+        "    at java.util.stream.Streams$RangeIntSpliterator.forEachRemaining (Streams.java:108)",
+        "    at java.util.Spliterator$OfInt.forEachRemaining (Spliterator.java:712)",
+        "    at java.util.stream.AbstractPipeline.copyInto (AbstractPipeline.java:509)",
+        "    at java.util.stream.AbstractPipeline.wrapAndCopyInto (AbstractPipeline.java:499)",
+        "    at java.util.stream.ForEachOps$ForEachOp.evaluateSequential (ForEachOps.java:151)",
+        "    at java.util.stream.ForEachOps$ForEachOp$OfRef.evaluateSequential (ForEachOps.java:174)",
+        "    at java.util.stream.AbstractPipeline.evaluate (AbstractPipeline.java:234)",
+        "    at java.util.stream.ReferencePipeline.forEach (ReferencePipeline.java:596)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.a (SourceFile:370)",
+        "    at com.gradle.maven.internal.DevelocityLifecycleManager.onEvent (SourceFile:313)",
+        "    at org.apache.maven.eventspy.internal.EventSpyDispatcher.onEvent (EventSpyDispatcher.java:86)",
+        "    at org.apache.maven.cli.MavenCli.execute (MavenCli.java:908)",
+        "    at org.apache.maven.cli.MavenCli.doMain (MavenCli.java:283)",
+        "    at org.apache.maven.cli.MavenCli.main (MavenCli.java:206)",
+        "    at jdk.internal.reflect.DirectMethodHandleAccessor.invoke (DirectMethodHandleAccessor.java:103)",
+        "    at java.lang.reflect.Method.invoke (Method.java:580)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced (Launcher.java:255)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.launch (Launcher.java:201)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode (Launcher.java:361)",
+        "    at org.codehaus.plexus.classworlds.launcher.Launcher.main (Launcher.java:314)",
+        "[WARNING] No build scan will be published: Develocity features were not enabled due to an unexpected error while contacting Develocity.",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"D07\", \"decisions\": {\"agentPreload\": {\"agents\": [], \"asked\": false, \"jvms\": 0}, \"buildOn\": \"jdk-21.0.13-9-LTS\", \"checkout\": \"each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out\", \"jdks\": {\"jdk-21.0.13-9-LTS\": {\"feat",
+        "binding control on spring-data-elasticsearch-6.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/data/elasticsearch/core/query/UpdateQuery$Builder.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2",
+        "pins parent D07.1 {'return': 'build threw java.lang.IllegalArgumentException, cause=null'}",
+        "pins parent D07.2 {'return': 'build threw java.lang.IllegalArgumentException, cause=null'}",
+        "pins parent D07.3 {'return': 'build threw java.lang.IllegalArgumentException, cause=null'}",
+        "pins parent D07.4 {'return': 'build threw java.lang.IllegalArgumentException, cause=null'}",
+        "pins fix D07.1 {'return': '[doc-7, inc, null, null]'}",
+        "pins fix D07.2 {'return': '[doc-7, decrement, null, null]'}",
+        "pins fix D07.3 {'return': 'build threw java.lang.IllegalArgumentException, cause=null'}",
+        "pins fix D07.4 {'return': '[doc-7, inc, null, null], nested=inc, size=1, step=2, integer=true'}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/control-fix.json",
+      "change": "added",
+      "bytes": 977,
+      "sha256": "86410c91cb00e4548c40a2fda1e9c1abad5a7d427194bd2b9fb984224d46f61c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/control-parent.json",
+      "change": "added",
+      "bytes": 985,
+      "sha256": "e35704f50a5f25fd5bf7a17d6dcba638b60412487c9f6482eae45c2bb7363add",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/execution.json",
+      "change": "added",
+      "bytes": 21469,
+      "sha256": "f0e4dc1260efeaf074331752d8bbdbcdaa5a11bf17a1a56aedbf65b00ad28bea",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/formal-fix.json",
+      "change": "added",
+      "bytes": 16240,
+      "sha256": "6e37a3341a332cd702708dfbe0470fcae3ced4453a76309e3cb39f6356fcabe8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/formal-parent.json",
+      "change": "added",
+      "bytes": 16288,
+      "sha256": "68fc286131af50fbb1bc0fc5fb9d2e9214dd316f7dc2e3631e97252f675b2c80",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/fresh-builds.json",
+      "change": "added",
+      "bytes": 1540,
+      "sha256": "9f091c95785ebfe8961916d6f349899d651fb73857049c2103e06f179ab3d553",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/native-fix.json",
+      "change": "added",
+      "bytes": 4370,
+      "sha256": "c51344bec01026a8f9a708c540b4ccb560c8ae9bd986ef21b1bd584a2e0629a7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/native-parent.json",
+      "change": "added",
+      "bytes": 4373,
+      "sha256": "d9c5b7c61a6d644326a514cc1e8321ede2cc1c45141c52e397e8804bfa10f566",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/observations.json",
+      "change": "added",
+      "bytes": 2682,
+      "sha256": "ea13408ef050730cc9d5b9afbdd9bee2b99e6b608cfbd6817c063a116e9b7ce4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/replay-fix.json",
+      "change": "added",
+      "bytes": 11670,
+      "sha256": "65501335d9f06cf3a1801be00efbda8f79e5dc3d454c21868db70db0cf60a637",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/replay-parent.json",
+      "change": "added",
+      "bytes": 11043,
+      "sha256": "5b7b6a8cfb52516ded868cf41cf50d4059c060cc0e2bdb613ad7b4b73892151f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/runtime.json",
+      "change": "added",
+      "bytes": 10404,
+      "sha256": "160c8862f8d19bb5255308e703d19ab1b09dfeb9fdcaf2b99ab39ca80f087c69",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/shared/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 300,
+      "sha256": "d610f0f8ed922670199048d47b64bfee05723934ddb066ce4f39e46a9f422d44",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/shared/cases/p0/native.json",
+      "change": "added",
+      "bytes": 3187,
+      "sha256": "375c931c2800c815683ec45c2ff1cb12fd8a00f19d1a0e74bd4c02b7a5da29e2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/shared/cases/p0/stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/shared/cases/p1/native.json",
+      "change": "added",
+      "bytes": 3191,
+      "sha256": "f9e31e42b6b642ec79a8830c658216922baf7983c09df9b80df2e49fb0886a4b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/shared/cases/p1/stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/shared/cases/p2/native.json",
+      "change": "added",
+      "bytes": 3193,
+      "sha256": "5b028006e6a8f5dd5a51eb1ea15c7eae6a0e4077c396ca4a5a856c4d87da3e6d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/shared/cases/p2/stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/task/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 346,
+      "sha256": "9a9ceb336125ca6efa9e4203f9500c01dde1e6390b2dc2caf51cb236c3c26351",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/shared/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 300,
+      "sha256": "d610f0f8ed922670199048d47b64bfee05723934ddb066ce4f39e46a9f422d44",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/shared/cases/p0/native.json",
+      "change": "added",
+      "bytes": 3194,
+      "sha256": "971887303ca09dcb8c019aac8346aea27bffe7227536280f83c8db650a124f28",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/shared/cases/p0/stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/shared/cases/p1/native.json",
+      "change": "added",
+      "bytes": 3812,
+      "sha256": "174fd37e19af4251c8aaea579c27e0d3f82f5d78db9f721a9df6572dddf8c97b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/shared/cases/p1/stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/shared/cases/p2/native.json",
+      "change": "added",
+      "bytes": 3810,
+      "sha256": "02909932d3398d78acebc2b643bfc18c041383be870991f6d402b7a48b21d2ae",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/shared/cases/p2/stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/task/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 346,
+      "sha256": "9a9ceb336125ca6efa9e4203f9500c01dde1e6390b2dc2caf51cb236c3c26351",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-21T04:35:14+00:00",
+    "applied": [
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/control-fix.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/control-parent.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/execution.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/formal-fix.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/formal-parent.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/fresh-builds.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/native-fix.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/native-parent.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/observations.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/replay-fix.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/replay-parent.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/runtime.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/shared/Calls.jvm-bytecode",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/shared/cases/p0/native.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/shared/cases/p0/stderr",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/shared/cases/p1/native.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/shared/cases/p1/stderr",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/shared/cases/p2/native.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/shared/cases/p2/stderr",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-fix/task/Admission.jvm-bytecode",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/shared/Calls.jvm-bytecode",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/shared/cases/p0/native.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/shared/cases/p0/stderr",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/shared/cases/p1/native.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/shared/cases/p1/stderr",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/shared/cases/p2/native.json",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/shared/cases/p2/stderr",
+      "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/selectors-parent/task/Admission.jvm-bytecode"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "b0bdf1512a86ae67cc1a68710e31639e622822b87f15a5220fbb226efb03666f",
+    "disk": {
+      "resultBytes": 262144,
+      "retainedBytes": 3864072192
+    }
+  },
+  "attempt": {
+    "id": "20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7.001.cf2e2a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/001-cf2e2a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "c256ac187dfed9625cbc1c59b1f7c48ff936efb9f4b3ea57780d2aa026d93f35",
+      "view": "/srv/in-the-loop/proof-data/work/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7.001.cf2e2a/readiness/c256ac187dfed962",
+      "env": "SPRING05_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7.001.cf2e2a/readiness/c256ac187dfed962/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7.001.cf2e2a/readiness/c256ac187dfed962/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7/20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7.001.cf2e2a/readiness/c256ac187dfed962/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "ce842a0b8a5649ddd23a5fdf19001e9fa60474d6bdc85b55363acd13209c0b1c",
+      "receiptAt": "2026-12-15T01:30:23+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.local/share/in-the-loop/proof-views/projects/github.com/spring-projects/spring-data-elasticsearch/mirror.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261215-010323-resolve-c256ac187dfe-d07-build-the-jars",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 935.125,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "804d9bfac8ac614aad3c1e452bc9aeb091729e06",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/804d9bfac8ac614aad3c1e452bc9aeb091729e06/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 269.0,
+  "declared": [
+    {
+      "path": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/boolean-predicates-selectors-v1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 28
+      },
+      "producer": "20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7.001.cf2e2a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2497.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 374.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 269.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 103.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 108.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 103.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-21T04:18:04+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-21T04:21:35+00:00",
+      "admittedAt": "2026-12-21T04:21:37+00:00",
+      "startedAt": "2026-12-21T04:21:37+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 213.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261221T042751Z-185503e17d4ddc1b",
+      "outputs": "20261221T042751Z-2273349672b05423",
+      "diff": "20261221T042751Z-2662875502f30e11"
+    }
+  },
+  "storage": {
+    "allocation": "20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7.001.cf2e2a",
+    "generation": "b79ea4d41edd30e047d42ee764a0de33",
+    "access": "ordinary",
+    "review": {
+      "members": 125,
+      "bytes": 3257174,
+      "allocation": "71a7fdd8f562afd9546819ff96c401e0",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 382994522112,
+    "peakBytes": 4203778048,
+    "endBytes": 3864031232,
+    "retainedBytes": 3864031232,
+    "samples": 17,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 24576,
+        "bytes": 24576,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4203757568,
+        "bytes": 3864006656,
+        "inodes": 150024
+      }
+    }
+  }
+}

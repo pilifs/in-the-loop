@@ -465,6 +465,7 @@ Not yet executed.
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | setup | 3 | continuation | established | claude / claude-opus-5-5 (high) | `fabcd3c4-a38` | $7.19 | `8361f9f2aff4` |
+| domain | 1 | original | running | claude / claude-fable-5-2 (xhigh) | `32b29a4a-e6c` | unknown | `ptyuksrnpuxp` |
 
 ### Runtime Bindings
 
@@ -472,7 +473,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | completed | new | phase-start | `fabcd3c4-a384-489d-bac6-e17bd9dfd57e` | — |
-| domain | deferred | previous | phase-start | `previous` | — |
+| domain | running | new | phase-start | `32b29a4a-e6cb-40be-96fe-241a08dda1a8` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -534,6 +535,15 @@ Not yet executed.
       ],
       "kind": "run-recorded"
     },
+    "launch-bind-092506f35fd5ad": {
+      "at": "2026-12-15T21:23:21Z",
+      "causalOrder": [
+        "2026-12-15T21:23:21Z",
+        "0-launch",
+        "092506f35fd5ad"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-bind-35cd7ea7e13107": {
       "at": "2026-12-15T06:12:50Z",
       "causalOrder": [
@@ -542,6 +552,15 @@ Not yet executed.
         "35cd7ea7e13107"
       ],
       "kind": "runtime-binding"
+    },
+    "launch-run-092506f35fd5ad": {
+      "at": "2026-12-15T21:23:21Z",
+      "causalOrder": [
+        "2026-12-15T21:23:21Z",
+        "0-launch",
+        "092506f35fd5ad"
+      ],
+      "kind": "run-recorded"
     },
     "launch-run-35cd7ea7e13107": {
       "at": "2026-12-15T06:12:50Z",
@@ -761,6 +780,29 @@ Not yet executed.
         "usd": 7.1909
       },
       "workspace": "early-setup-9a885ba00aa14af796d29a9aedd22b50"
+    },
+    {
+      "at": "2026-12-15T21:23:21Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "ptyuksrnpuxpqyrknnozlvopvmkzzrxz",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-15T21:23:21Z",
+        "0-launch",
+        "092506f35fd5ad"
+      ],
+      "client": "claude",
+      "definitionSha256": "221370682efb9fc9505358df60a6e12c06765a0074a11d6a6bf936b687511747",
+      "effort": "xhigh",
+      "eventId": "launch-run-092506f35fd5ad",
+      "model": "claude-fable-5-2",
+      "phase": "domain",
+      "runId": "boot-u06-u10-json-conversion",
+      "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "startedAt": "2026-12-15T21:23:21Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "runtimeBindings": [
@@ -811,14 +853,43 @@ Not yet executed.
       "workspace": "early-setup-9a885ba00aa14af796d29a9aedd22b50"
     },
     {
+      "at": "2026-12-15T21:23:21Z",
+      "attempt": 1,
+      "baseRevision": "ptyuksrnpuxpqyrknnozlvopvmkzzrxz",
       "bindingPoint": "phase-start",
-      "client": "codex",
-      "effort": "max",
-      "model": "gpt-6.3-astra",
+      "causalOrder": [
+        "2026-12-15T21:23:21Z",
+        "0-launch",
+        "092506f35fd5ad"
+      ],
+      "client": "claude",
+      "definitionSha256": "221370682efb9fc9505358df60a6e12c06765a0074a11d6a6bf936b687511747",
+      "effort": "xhigh",
+      "eventId": "launch-bind-092506f35fd5ad",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
+      "model": "claude-fable-5-2",
       "phase": "domain",
       "requestedSession": "previous",
-      "selectionRule": "previous",
-      "state": "deferred"
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "claude",
+        "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
+      },
+      "revision": 3,
+      "run": "boot-u06-u10-json-conversion",
+      "selectionRule": "new",
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     },
     {
       "bindingPoint": "admission",

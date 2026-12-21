@@ -1,0 +1,731 @@
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/lean-lucene-word-lemmas/runs/20261221-034200-lean-lucene-word-lem-first-40e0ce06/WireRecords.lean
+@@ -0,0 +1,88 @@
++import WordLemmas
++
++namespace WireRecords
++
++structure FourBytes where
++  b0 : BitVec 8
++  b1 : BitVec 8
++  b2 : BitVec 8
++  b3 : BitVec 8
++
++def big (v : BitVec 32) : FourBytes :=
++  ⟨v.extractLsb' 24 8, v.extractLsb' 16 8, v.extractLsb' 8 8, v.extractLsb' 0 8⟩
++def little (v : BitVec 32) : FourBytes :=
++  ⟨v.extractLsb' 0 8, v.extractLsb' 8 8, v.extractLsb' 16 8, v.extractLsb' 24 8⟩
++def readBig (b : FourBytes) : BitVec 32 := b.b0 ++ b.b1 ++ b.b2 ++ b.b3
++def readLittle (b : FourBytes) : BitVec 32 := b.b3 ++ b.b2 ++ b.b1 ++ b.b0
++def reverseWord (v : BitVec 32) : BitVec 32 := readBig (little v)
++
++theorem fourCompositions (v : BitVec 32) :
++    readBig (big v) = v ∧ readLittle (little v) = v ∧
++    readBig (little v) = reverseWord v ∧ readLittle (big v) = reverseWord v := by
++  refine ⟨WordLemmas.rejoin_bytes32 v, WordLemmas.rejoin_bytes32 v, rfl, rfl⟩
++
++theorem compatible (v : BitVec 32) : reverseWord v = v ↔
++    (big v).b0 = (big v).b3 ∧ (big v).b1 = (big v).b2 := by
++  conv => lhs; rhs; rw [← WordLemmas.rejoin_bytes32 v]
++  unfold reverseWord readBig little big
++  simp only [WordLemmas.concat4_bytes_eq_iff]
++  constructor
++  · rintro ⟨h0, h1, _, _⟩
++    exact ⟨h0.symm, h1.symm⟩
++  · rintro ⟨h0, h1⟩
++    exact ⟨h0.symm, h1.symm, h1, h0⟩
++
++def palindrome (high : BitVec 16) : BitVec 32 :=
++  high ++ high.extractLsb' 0 8 ++ high.extractLsb' 8 8
++
++theorem palindromeBijection (high : BitVec 16) (v : BitVec 32) :
++    (palindrome high).extractLsb' 16 16 = high ∧
++    reverseWord (palindrome high) = palindrome high ∧
++    (reverseWord v = v → palindrome (v.extractLsb' 16 16) = v) := by
++  refine ⟨?_, ?_, ?_⟩
++  · unfold palindrome
++    exact WordLemmas.extract_high_half high (high.extractLsb' 0 8) (high.extractLsb' 8 8)
++  · have hp : palindrome high =
++        high.extractLsb' 8 8 ++ high.extractLsb' 0 8 ++ high.extractLsb' 0 8 ++ high.extractLsb' 8 8 :=
++      WordLemmas.split_high_half high (high.extractLsb' 0 8) (high.extractLsb' 8 8)
++    rw [hp]
++    unfold reverseWord readBig little
++    simp only [WordLemmas.extract_byte0_of_bytes, WordLemmas.extract_byte1_of_bytes,
++      WordLemmas.extract_byte2_of_bytes, WordLemmas.extract_byte3_of_bytes]
++  · intro hrev
++    have ⟨h03, h12⟩ := (compatible v).mp hrev
++    unfold big at h03 h12
++    dsimp at h03 h12
++    unfold palindrome
++    rw [WordLemmas.split_high_half, WordLemmas.high_half_byte1, WordLemmas.high_half_byte0]
++    have hlow : v.extractLsb' 16 8 = v.extractLsb' 8 8 := h12
++    have hlow0 : v.extractLsb' 24 8 = v.extractLsb' 0 8 := h03
++    conv => lhs; arg 1; arg 2; rw [hlow]
++    conv => lhs; arg 2; rw [hlow0]
++    exact WordLemmas.rejoin_bytes32 v
++
++theorem wrongIdentity : reverseWord (0x01020304 : BitVec 32) ≠ 0x01020304 := by decide
++
++def readN (read : List UInt8 → Option (α × List UInt8)) :
++    Nat → List UInt8 → Option (List α × List UInt8)
++  | 0, bytes => some ([], bytes)
++  | n+1, bytes => do
++      let (x, rest) ← read bytes
++      let (xs, suffix) ← readN read n rest
++      return (x :: xs, suffix)
++
++theorem finiteRecords (write : α → List UInt8) (read : List UInt8 → Option (β × List UInt8))
++    (transform : α → β)
++    (record : ∀ v tail, read (write v ++ tail) = some (transform v, tail))
++    (xs : List α) (suffix : List UInt8) :
++    readN read xs.length (xs.flatMap write ++ suffix) = some (xs.map transform, suffix) := by
++  induction xs with
++  | nil => rfl
++  | cons x xs ih => simp [readN, List.append_assoc, record, ih]
++
++#print axioms fourCompositions
++#print axioms compatible
++#print axioms palindromeBijection
++#print axioms wrongIdentity
++#print axioms finiteRecords
++end WireRecords
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/lean-lucene-word-lemmas/runs/20261221-034200-lean-lucene-word-lem-first-40e0ce06/WordLemmas.lean
+@@ -0,0 +1,243 @@
++/-!
++# Shared kernel-checked 32-bit word and byte lemmas
++
++Reusable bit-vector facts under `foundational-v1`: sign-extended byte masking, little-endian
++packing of one through four bytes, 32-bit word splitting and rejoining, rotations by 13 and 15,
++and XOR unit laws. No native reduction (`bv_decide` / `Lean.ofReduceBool`) is imported or used.
++-/
++
++namespace WordLemmas
++
++abbrev Word := BitVec 32
++abbrev Half := BitVec 16
++abbrev Byte := BitVec 8
++
++private theorem getLsbD_of_ge {w : Nat} (x : BitVec w) (i : Nat) (h : w ≤ i) :
++    x.getLsbD i = false := by
++  simp only [BitVec.getLsbD]
++  apply Nat.testBit_lt_two_pow
++  exact Nat.lt_of_lt_of_le x.isLt (Nat.pow_le_pow_right (by decide) h)
++
++/-- Masking a 32-bit sign-extended byte with `0xff` recovers its unsigned zero extension. -/
++theorem mask_signExtend_byte (b : Byte) :
++    (b.signExtend 32) &&& (0x000000ff : Word) = b.zeroExtend 32 := by
++  revert b
++  decide
++
++/-- XOR with zero on 32-bit words. -/
++theorem xor_zero (h : Word) : h ^^^ (0 : Word) = h := by simp
++
++theorem zero_xor (h : Word) : (0 : Word) ^^^ h = h := by simp
++
++theorem xor_zero_left_assoc (h count : Word) :
++    h ^^^ count = (h ^^^ (0 : Word)) ^^^ count := by simp
++
++/-- 32-bit left rotation by 13 bits expressed via shifts and bitwise OR. -/
++theorem rotl13 (h : Word) :
++    ((h <<< 13) ||| (h >>> 19)) = h.rotateLeft 13 := by
++  apply BitVec.eq_of_getLsbD_eq
++  intro i hi
++  simp only [BitVec.getLsbD_or, BitVec.getLsbD_shiftLeft, BitVec.getLsbD_ushiftRight,
++    BitVec.getLsbD_rotateLeft, hi, decide_true, Bool.true_and]
++  by_cases h13 : i < 13
++  · simp [h13]
++  · simp [h13, getLsbD_of_ge h (19 + i) (by omega)]
++
++/-- 32-bit left rotation by 15 bits expressed via shifts and bitwise OR. -/
++theorem rotl15 (h : Word) :
++    ((h <<< 15) ||| (h >>> 17)) = h.rotateLeft 15 := by
++  apply BitVec.eq_of_getLsbD_eq
++  intro i hi
++  simp only [BitVec.getLsbD_or, BitVec.getLsbD_shiftLeft, BitVec.getLsbD_ushiftRight,
++    BitVec.getLsbD_rotateLeft, hi, decide_true, Bool.true_and]
++  by_cases h15 : i < 15
++  · simp [h15]
++  · simp [h15, getLsbD_of_ge h (17 + i) (by omega)]
++
++/-- Unsigned little-endian packing of two, three and four bytes. -/
++theorem pack2_unsigned (a b : Byte) :
++    (a.zeroExtend 32) ||| ((b.zeroExtend 32) <<< 8) = (b ++ a).zeroExtend 32 := by
++  apply BitVec.eq_of_getLsbD_eq
++  intro i hi
++  simp only [BitVec.zeroExtend, BitVec.getLsbD_or, BitVec.getLsbD_shiftLeft,
++    BitVec.getLsbD_setWidth, BitVec.getLsbD_append, hi, decide_true, Bool.true_and]
++  by_cases h8 : i < 8
++  · simp [h8]
++  · by_cases h16 : i < 16
++    · simp [h8, show i - 8 < 32 by omega, getLsbD_of_ge a i (by omega)]
++    · simp [h8, show i - 8 < 32 by omega, getLsbD_of_ge a i (by omega),
++        getLsbD_of_ge b (i - 8) (by omega)]
++
++theorem pack3_unsigned (a b c : Byte) :
++    ((a.zeroExtend 32) ||| ((b.zeroExtend 32) <<< 8)) ||| ((c.zeroExtend 32) <<< 16) =
++      (c ++ b ++ a).zeroExtend 32 := by
++  rw [pack2_unsigned]
++  apply BitVec.eq_of_getLsbD_eq
++  intro i hi
++  simp only [BitVec.zeroExtend, BitVec.getLsbD_or, BitVec.getLsbD_shiftLeft,
++    BitVec.getLsbD_setWidth, BitVec.getLsbD_append, hi, decide_true, Bool.true_and]
++  by_cases h8 : i < 8
++  · simp [h8, show i < 16 by omega]
++  · by_cases h16 : i < 16
++    · simp [h8, h16, show i - 8 < 8 by omega]
++    · by_cases h24 : i < 24
++      · simp [h8, h16, show ¬ (i - 8 < 8) by omega, show i - 16 < 32 by omega,
++          getLsbD_of_ge b (i - 8) (by omega)]
++        exact congrArg c.getLsbD (by omega)
++      · simp [h8, h16, show ¬ (i - 8 < 8) by omega, show i - 16 < 32 by omega,
++          getLsbD_of_ge b (i - 8) (by omega),
++          getLsbD_of_ge c (i - 16) (by omega), getLsbD_of_ge c (i - 8 - 8) (by omega)]
++
++theorem pack4_unsigned (a b c d : Byte) :
++    (((a.zeroExtend 32) ||| ((b.zeroExtend 32) <<< 8)) ||| ((c.zeroExtend 32) <<< 16)) |||
++      ((d.zeroExtend 32) <<< 24) = d ++ c ++ b ++ a := by
++  rw [pack3_unsigned]
++  apply BitVec.eq_of_getLsbD_eq
++  intro i hi
++  simp only [BitVec.zeroExtend, BitVec.getLsbD_or, BitVec.getLsbD_shiftLeft,
++    BitVec.getLsbD_setWidth, BitVec.getLsbD_append, hi, decide_true, Bool.true_and]
++  by_cases h8 : i < 8
++  · simp [h8, show i < 24 by omega]
++  · by_cases h16 : i < 16
++    · simp [h8, show i < 24 by omega, show i - 8 < 8 by omega]
++    · by_cases h24 : i < 24
++      · simp [h8, h24, show ¬ (i - 8 < 8) by omega, show i - 8 - 8 < 8 by omega]
++      · simp [h8, h24, show ¬ (i - 8 < 8) by omega, show ¬ (i - 8 - 8 < 8) by omega,
++          show i - 24 < 32 by omega, getLsbD_of_ge c (i - 8 - 8) (by omega)]
++        exact congrArg d.getLsbD (by omega)
++
++/-- Little-endian packing of one through four sign-extended JVM bytes. -/
++theorem pack1 (a : Byte) :
++    ((a.signExtend 32) &&& (0x000000ff : Word)) = a.zeroExtend 32 :=
++  mask_signExtend_byte a
++
++theorem pack2 (a b : Byte) :
++    (((a.signExtend 32) &&& (0x000000ff : Word)) |||
++      (((b.signExtend 32) &&& (0x000000ff : Word)) <<< 8)) = (b ++ a).zeroExtend 32 := by
++  rw [mask_signExtend_byte, mask_signExtend_byte, pack2_unsigned]
++
++theorem pack3 (a b c : Byte) :
++    ((((a.signExtend 32) &&& (0x000000ff : Word)) |||
++      (((b.signExtend 32) &&& (0x000000ff : Word)) <<< 8)) |||
++      (((c.signExtend 32) &&& (0x000000ff : Word)) <<< 16)) = (c ++ b ++ a).zeroExtend 32 := by
++  rw [mask_signExtend_byte, mask_signExtend_byte, mask_signExtend_byte, pack3_unsigned]
++
++theorem pack4 (a b c d : Byte) :
++    (((((a.signExtend 32) &&& (0x000000ff : Word)) |||
++      (((b.signExtend 32) &&& (0x000000ff : Word)) <<< 8)) |||
++      (((c.signExtend 32) &&& (0x000000ff : Word)) <<< 16)) |||
++      (((d.signExtend 32) &&& (0x000000ff : Word)) <<< 24)) = d ++ c ++ b ++ a := by
++  rw [mask_signExtend_byte, mask_signExtend_byte, mask_signExtend_byte, mask_signExtend_byte,
++    pack4_unsigned]
++
++/-- Splitting and rejoining 32-bit words and 16-bit half-words by 8-bit bytes. -/
++theorem rejoin_bytes32 (v : Word) :
++    v.extractLsb' 24 8 ++ v.extractLsb' 16 8 ++ v.extractLsb' 8 8 ++ v.extractLsb' 0 8 = v := by
++  apply BitVec.eq_of_getLsbD_eq
++  intro i hi
++  simp only [BitVec.getLsbD_append, BitVec.getLsbD_extractLsb']
++  by_cases h8 : i < 8
++  · simp [h8]
++  · by_cases h16 : i < 16
++    · simp [h8, show i - 8 < 8 by omega]
++      exact congrArg v.getLsbD (by omega)
++    · by_cases h24 : i < 24
++      · simp [h8, show ¬ (i - 8 < 8) by omega, show i - 8 - 8 < 8 by omega]
++        exact congrArg v.getLsbD (by omega)
++      · simp [h8, show ¬ (i - 8 < 8) by omega, show ¬ (i - 8 - 8 < 8) by omega,
++          show i - 8 - 8 - 8 < 8 by omega]
++        exact congrArg v.getLsbD (by omega)
++
++theorem extract_byte0_of_bytes (b3 b2 b1 b0 : Byte) :
++    (b3 ++ b2 ++ b1 ++ b0).extractLsb' 0 8 = b0 := by
++  apply BitVec.eq_of_getLsbD_eq
++  intro i hi
++  simp only [BitVec.getLsbD_extractLsb', BitVec.getLsbD_append, hi, decide_true, Bool.true_and]
++  simp [hi]
++
++theorem extract_byte1_of_bytes (b3 b2 b1 b0 : Byte) :
++    (b3 ++ b2 ++ b1 ++ b0).extractLsb' 8 8 = b1 := by
++  apply BitVec.eq_of_getLsbD_eq
++  intro i hi
++  have h1 : ¬ (8 + i < 8) := by omega
++  have h2 : 8 + i - 8 < 8 := by omega
++  simp only [BitVec.getLsbD_extractLsb', BitVec.getLsbD_append, hi, decide_true, Bool.true_and,
++    h1, h2, ↓reduceIte]
++  exact congrArg b1.getLsbD (by omega)
++
++theorem extract_byte2_of_bytes (b3 b2 b1 b0 : Byte) :
++    (b3 ++ b2 ++ b1 ++ b0).extractLsb' 16 8 = b2 := by
++  apply BitVec.eq_of_getLsbD_eq
++  intro i hi
++  have h1 : ¬ (16 + i < 8) := by omega
++  have h2 : ¬ (16 + i - 8 < 8) := by omega
++  have h3 : 16 + i - 8 - 8 < 8 := by omega
++  simp only [BitVec.getLsbD_extractLsb', BitVec.getLsbD_append, hi, decide_true, Bool.true_and,
++    h1, h2, h3, ↓reduceIte]
++  exact congrArg b2.getLsbD (by omega)
++
++theorem extract_byte3_of_bytes (b3 b2 b1 b0 : Byte) :
++    (b3 ++ b2 ++ b1 ++ b0).extractLsb' 24 8 = b3 := by
++  apply BitVec.eq_of_getLsbD_eq
++  intro i hi
++  have h1 : ¬ (24 + i < 8) := by omega
++  have h2 : ¬ (24 + i - 8 < 8) := by omega
++  have h3 : ¬ (24 + i - 8 - 8 < 8) := by omega
++  simp only [BitVec.getLsbD_extractLsb', BitVec.getLsbD_append, hi, decide_true, Bool.true_and,
++    h1, h2, h3, ↓reduceIte]
++  exact congrArg b3.getLsbD (by omega)
++
++theorem concat4_bytes_eq_iff (a3 a2 a1 a0 b3 b2 b1 b0 : Byte) :
++    a3 ++ a2 ++ a1 ++ a0 = b3 ++ b2 ++ b1 ++ b0 ↔
++      a3 = b3 ∧ a2 = b2 ∧ a1 = b1 ∧ a0 = b0 := by
++  constructor
++  · intro h
++    refine ⟨?_, ?_, ?_, ?_⟩
++    · simpa [extract_byte3_of_bytes] using congrArg (fun w => w.extractLsb' 24 8) h
++    · simpa [extract_byte2_of_bytes] using congrArg (fun w => w.extractLsb' 16 8) h
++    · simpa [extract_byte1_of_bytes] using congrArg (fun w => w.extractLsb' 8 8) h
++    · simpa [extract_byte0_of_bytes] using congrArg (fun w => w.extractLsb' 0 8) h
++  · rintro ⟨rfl, rfl, rfl, rfl⟩
++    rfl
++
++theorem rejoin_bytes16 (h : Half) :
++    h.extractLsb' 8 8 ++ h.extractLsb' 0 8 = h := by
++  apply BitVec.eq_of_getLsbD_eq
++  intro i hi
++  simp only [BitVec.getLsbD_append, BitVec.getLsbD_extractLsb']
++  by_cases h8 : i < 8
++  · simp [h8]
++  · simp [h8, show i - 8 < 8 by omega]
++    exact congrArg h.getLsbD (by omega)
++
++theorem split_high_half (h : Half) (b1 b0 : Byte) :
++    h ++ b1 ++ b0 = h.extractLsb' 8 8 ++ h.extractLsb' 0 8 ++ b1 ++ b0 := by
++  rw [rejoin_bytes16]
++
++theorem extract_high_half (h : Half) (b1 b0 : Byte) :
++    (h ++ b1 ++ b0).extractLsb' 16 16 = h := by
++  apply BitVec.eq_of_getLsbD_eq
++  intro i hi
++  have h1 : ¬ (16 + i < 8) := by omega
++  have h2 : ¬ (16 + i - 8 < 8) := by omega
++  simp only [BitVec.getLsbD_extractLsb', BitVec.getLsbD_append, hi, decide_true, Bool.true_and,
++    h1, h2, ↓reduceIte]
++  exact congrArg h.getLsbD (by omega)
++
++theorem high_half_byte1 (v : Word) :
++    (v.extractLsb' 16 16).extractLsb' 8 8 = v.extractLsb' 24 8 := by
++  apply BitVec.eq_of_getLsbD_eq
++  intro i hi
++  simp only [BitVec.getLsbD_extractLsb', hi, decide_true, Bool.true_and,
++    show 8 + i < 16 by omega]
++  exact congrArg v.getLsbD (by omega)
++
++theorem high_half_byte0 (v : Word) :
++    (v.extractLsb' 16 16).extractLsb' 0 8 = v.extractLsb' 16 8 := by
++  apply BitVec.eq_of_getLsbD_eq
++  intro i hi
++  simp only [BitVec.getLsbD_extractLsb', hi, decide_true, Bool.true_and,
++    show 0 + i < 16 by omega]
++  exact congrArg v.getLsbD (by omega)
++
++end WordLemmas
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/lean-lucene-word-lemmas/runs/20261221-034200-lean-lucene-word-lem-first-40e0ce06/applications.json
+@@ -0,0 +1,112 @@
++{
++  "schema": "lean-application-attempt/v1",
++  "planSha256": "64d6d0b4fecfbdc21bd2add5e09f9c72ce4fbc9769bc3040cdb78c4505567514",
++  "work": "b543f35902ea080f89da8a9888dcaf31cf61183ca0cc95fd87fd4521ceabe9f9",
++  "job": "20261221-034200-lean-lucene-word-lem-first-40e0ce06",
++  "attempt": "20261221-034200-lean-lucene-word-lem-first-40e0ce06.001.9f0d8d",
++  "modelSha256": "da6344ce00c5a3347239d3b1523e9c3b1350fa65c1d8b3cf87be4e96c8bcda8e",
++  "sides": {
++    "parent": {
++      "schema": "lean-java-application/v2",
++      "modelId": "f3ee87d1f65ad90ce80c29dd4ffac3fa3c1588aaa85283f7abf67f80d70e51cb",
++      "side": "parent",
++      "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
++      "claim": "wire-records",
++      "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
++      "binding": {
++        "side": "parent",
++        "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
++        "release": "8.11.0",
++        "algorithm": "lucene-wire-records",
++        "claim": "wire-records",
++        "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
++        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
++        "jarSha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
++        "archiveSha256": "4e7735eb8279a9c19d68ee6428b4556955384c62a750c29806b59706df4fb591",
++        "sequenceArchiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
++        "required": [
++          "WireRecords.fourCompositions",
++          "WireRecords.compatible",
++          "WireRecords.palindromeBijection",
++          "WireRecords.wrongIdentity",
++          "WireRecords.finiteRecords"
++        ],
++        "calculusPath": "verification/experiments/boolean-predicates-and-word-lemmas/wire-calculus-v2.json"
++      },
++      "correspondence": "lucene-wire-records/v1",
++      "binderSha256": "bcebb2c2a0456329a6eaa454d8684048292024e4f6791aea9475aae59acfc34c",
++      "status": "open",
++      "firstBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence",
++      "evidence": {
++        "release": "8.11.0",
++        "artifact": "lucene-core-8.11.0.jar",
++        "jarSha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
++        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
++        "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
++        "members": {
++          "org/apache/lucene/store/ByteArrayDataInput": "182cfde9fa11d3063762e3bd2a1095e442d1e26ef02a27b459ed8747a3193664",
++          "org/apache/lucene/store/ByteArrayDataOutput": "345aee36fd0e36a98191dff65ed3ca2552390821605e51e153be6d918801e7e8",
++          "org/apache/lucene/store/DataInput": "b49d9f9e3188e5377e18fa4d131f031c1b54da6bd4e9a9d145318caf20eb3963",
++          "org/apache/lucene/store/DataOutput": "21c1589146bea5516fb7a9f26e3a755d73b2235fd8e05b88dc74ea47c84a10d6"
++        },
++        "archive": "4e7735eb8279a9c19d68ee6428b4556955384c62a750c29806b59706df4fb591",
++        "sequenceArchive": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
++        "scope": "fixed-width bit-vector algebra; arbitrary finite sequences conditional on the single-record suffix law",
++        "bindingVerified": true,
++        "correspondenceBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence"
++      },
++      "applicationId": "2c4f173858c20f87c2995ebe6df8af9b95795b58ad71fbba9081789056a753fc"
++    },
++    "fix": {
++      "schema": "lean-java-application/v2",
++      "modelId": "f3ee87d1f65ad90ce80c29dd4ffac3fa3c1588aaa85283f7abf67f80d70e51cb",
++      "side": "fix",
++      "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
++      "claim": "wire-records",
++      "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
++      "binding": {
++        "side": "fix",
++        "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
++        "release": "9.0.0",
++        "algorithm": "lucene-wire-records",
++        "claim": "wire-records",
++        "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
++        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
++        "jarSha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
++        "archiveSha256": "4e7735eb8279a9c19d68ee6428b4556955384c62a750c29806b59706df4fb591",
++        "sequenceArchiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
++        "required": [
++          "WireRecords.fourCompositions",
++          "WireRecords.compatible",
++          "WireRecords.palindromeBijection",
++          "WireRecords.wrongIdentity",
++          "WireRecords.finiteRecords"
++        ],
++        "calculusPath": "verification/experiments/boolean-predicates-and-word-lemmas/wire-calculus-v2.json"
++      },
++      "correspondence": "lucene-wire-records/v1",
++      "binderSha256": "bcebb2c2a0456329a6eaa454d8684048292024e4f6791aea9475aae59acfc34c",
++      "status": "open",
++      "firstBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence",
++      "evidence": {
++        "release": "9.0.0",
++        "artifact": "lucene-core-9.0.0.jar",
++        "jarSha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
++        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
++        "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
++        "members": {
++          "org/apache/lucene/store/ByteArrayDataInput": "ecc4294b2c044e52adb577607855dad3ef3c0f2bff75f8e38f270be85de94943",
++          "org/apache/lucene/store/ByteArrayDataOutput": "5bb17be51a09c9fc604120e8f210dddf803150ebdf28a7de7a6fcae37f034b9f",
++          "org/apache/lucene/store/DataInput": "2adec6a1ddf27fd0767ed04285bbb486b19b4ee3c35cbd959992ae377a7e3bdf",
++          "org/apache/lucene/store/DataOutput": "88a969509ecd78db682ff609684cbde2ceeaca327d3c695b3965016311b51785"
++        },
++        "archive": "4e7735eb8279a9c19d68ee6428b4556955384c62a750c29806b59706df4fb591",
++        "sequenceArchive": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
++        "scope": "fixed-width bit-vector algebra; arbitrary finite sequences conditional on the single-record suffix law",
++        "bindingVerified": true,
++        "correspondenceBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence"
++      },
++      "applicationId": "2b6529e4399437b7b0670c07cf23f0e8f04e52e9a5fcc9707fcc1d7abb2098ab"
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/lean-lucene-word-lemmas/runs/20261221-034200-lean-lucene-word-lem-first-40e0ce06/compile-WireRecords.stdout
+@@ -0,0 +1,5 @@
++'WireRecords.fourCompositions' depends on axioms: [propext, Quot.sound]
++'WireRecords.compatible' depends on axioms: [propext, Quot.sound]
++'WireRecords.palindromeBijection' depends on axioms: [propext, Quot.sound]
++'WireRecords.wrongIdentity' depends on axioms: [propext, Quot.sound]
++'WireRecords.finiteRecords' depends on axioms: [propext]
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/lean-lucene-word-lemmas/runs/20261221-034200-lean-lucene-word-lem-first-40e0ce06/control.stdout
+@@ -0,0 +1,3 @@
++Control.lean:2:78: error: Tactic `decide` proved that the proposition
++  WireRecords.reverseWord 16909060 = 16909060
++is false
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/lean-lucene-word-lemmas/runs/20261221-034200-lean-lucene-word-lem-first-40e0ce06/inspect-WireRecords.stdout
+@@ -0,0 +1,5 @@
++ITL_THEOREM {"axioms":["propext","Quot.sound"],"name":"WireRecords.fourCompositions","statement":"matched"}
++ITL_THEOREM {"axioms":["propext","Quot.sound"],"name":"WireRecords.compatible","statement":"matched"}
++ITL_THEOREM {"axioms":["propext","Quot.sound"],"name":"WireRecords.palindromeBijection","statement":"matched"}
++ITL_THEOREM {"axioms":["propext","Quot.sound"],"name":"WireRecords.wrongIdentity","statement":"matched"}
++ITL_THEOREM {"axioms":["propext"],"name":"WireRecords.finiteRecords","statement":"matched"}
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/lean-lucene-word-lemmas/runs/20261221-034200-lean-lucene-word-lem-first-40e0ce06/model.json
+@@ -0,0 +1,242 @@
++{
++  "schema": "lean-model-attempt/v1",
++  "recipe": "lucene-wire-records/v2",
++  "run": "completed",
++  "declarations": [
++    {
++      "name": "WireRecords.fourCompositions",
++      "module": "WireRecords",
++      "type": "∀ (v : BitVec 32), readBig (big v) = v ∧ readLittle (little v) = v ∧ readBig (little v) = reverseWord v ∧ readLittle (big v) = reverseWord v",
++      "status": "checked",
++      "dependencies": {
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    },
++    {
++      "name": "WireRecords.compatible",
++      "module": "WireRecords",
++      "type": "∀ (v : BitVec 32), reverseWord v = v ↔ (big v).b0 = (big v).b3 ∧ (big v).b1 = (big v).b2",
++      "status": "checked",
++      "dependencies": {
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    },
++    {
++      "name": "WireRecords.palindromeBijection",
++      "module": "WireRecords",
++      "type": "∀ (high : BitVec 16) (v : BitVec 32), (palindrome high).extractLsb' 16 16 = high ∧ reverseWord (palindrome high) = palindrome high ∧ (reverseWord v = v → palindrome (v.extractLsb' 16 16) = v)",
++      "status": "checked",
++      "dependencies": {
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    },
++    {
++      "name": "WireRecords.wrongIdentity",
++      "module": "WireRecords",
++      "type": "reverseWord (0x01020304 : BitVec 32) ≠ 0x01020304",
++      "status": "checked",
++      "dependencies": {
++        "Quot.sound": "foundational",
++        "propext": "foundational"
++      }
++    },
++    {
++      "name": "WireRecords.finiteRecords",
++      "module": "WireRecords",
++      "type": "∀ {α : Type u_1} {β : Type u_2} (write : α → List UInt8) (read : List UInt8 → Option (β × List UInt8)) (transform : α → β) (_record : ∀ v tail, read (write v ++ tail) = some (transform v, tail)) (xs : List α) (suffix : List UInt8), readN read xs.length (xs.flatMap write ++ suffix) = some (xs.map transform, suffix)",
++      "status": "checked",
++      "dependencies": {
++        "propext": "foundational"
++      }
++    }
++  ],
++  "control": {
++    "module": "WireRecords",
++    "proposition": "WireRecords.reverseWord (0x01020304 : BitVec 32) = 0x01020304",
++    "status": "false proposition rejected"
++  },
++  "logs": {
++    "inspector": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "Inspect.olean",
++        "Inspect.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspector.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "inspector.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-WordLemmas": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "WordLemmas.olean",
++        "WordLemmas.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-WordLemmas.stdout",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      },
++      "stderr": {
++        "file": "compile-WordLemmas.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "compile-WireRecords": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "-o",
++        "WireRecords.olean",
++        "WireRecords.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "compile-WireRecords.stdout",
++        "sha256": "ceaa1c51917b5207df6a63c35529efdcab0136629c37057bde967d73953316bf"
++      },
++      "stderr": {
++        "file": "compile-WireRecords.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "inspect-WireRecords": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Query.lean"
++      ],
++      "exit": 0,
++      "stdout": {
++        "file": "inspect-WireRecords.stdout",
++        "sha256": "d07c5027610a7a7f5dd3b6ac7ba1f9cf5cd9300c2694974d3d2f753580a30764"
++      },
++      "stderr": {
++        "file": "inspect-WireRecords.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    },
++    "control": {
++      "command": [
++        "<pinned-lean>",
++        "-j1",
++        "Control.lean"
++      ],
++      "exit": 1,
++      "stdout": {
++        "file": "control.stdout",
++        "sha256": "d9ce4ea4b7ef7d5aa6fdeb80f5994928b155c1caab4800e1375d1a51dd3f032e"
++      },
++      "stderr": {
++        "file": "control.stderr",
++        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
++      }
++    }
++  },
++  "job": "20261221-034200-lean-lucene-word-lem-first-40e0ce06",
++  "attempt": "20261221-034200-lean-lucene-word-lem-first-40e0ce06.001.9f0d8d",
++  "registrationSha256": "70fae7d6436e96bc0d885ef932736009ef1113911001c5b6f8a2a5e93d45e68f",
++  "firstBlocker": null,
++  "inputs": {
++    "schema": "lean-model-input/v1",
++    "recipe": "lucene-wire-records/v2",
++    "algorithm": "lucene-wire-records",
++    "modules": [
++      {
++        "name": "WordLemmas",
++        "sha256": "13db574e131a3d7d19f852b5f219989818c678d6d158e3c059edec24488720cd",
++        "imports": [],
++        "open": [
++          "WordLemmas"
++        ]
++      },
++      {
++        "name": "WireRecords",
++        "sha256": "262a610fdd48de27b5cdb70ee80324d323cc617b17ac88c23df758b627524a9a",
++        "imports": [
++          "WordLemmas"
++        ],
++        "open": [
++          "WireRecords"
++        ],
++        "universes": [
++          "u_1",
++          "u_2"
++        ]
++      }
++    ],
++    "declarations": [
++      {
++        "name": "WireRecords.fourCompositions",
++        "module": "WireRecords",
++        "type": "∀ (v : BitVec 32), readBig (big v) = v ∧ readLittle (little v) = v ∧ readBig (little v) = reverseWord v ∧ readLittle (big v) = reverseWord v"
++      },
++      {
++        "name": "WireRecords.compatible",
++        "module": "WireRecords",
++        "type": "∀ (v : BitVec 32), reverseWord v = v ↔ (big v).b0 = (big v).b3 ∧ (big v).b1 = (big v).b2"
++      },
++      {
++        "name": "WireRecords.palindromeBijection",
++        "module": "WireRecords",
++        "type": "∀ (high : BitVec 16) (v : BitVec 32), (palindrome high).extractLsb' 16 16 = high ∧ reverseWord (palindrome high) = palindrome high ∧ (reverseWord v = v → palindrome (v.extractLsb' 16 16) = v)"
++      },
++      {
++        "name": "WireRecords.wrongIdentity",
++        "module": "WireRecords",
++        "type": "reverseWord (0x01020304 : BitVec 32) ≠ 0x01020304"
++      },
++      {
++        "name": "WireRecords.finiteRecords",
++        "module": "WireRecords",
++        "type": "∀ {α : Type u_1} {β : Type u_2} (write : α → List UInt8) (read : List UInt8 → Option (β × List UInt8)) (transform : α → β) (_record : ∀ v tail, read (write v ++ tail) = some (transform v, tail)) (xs : List α) (suffix : List UInt8), readN read xs.length (xs.flatMap write ++ suffix) = some (xs.map transform, suffix)"
++      }
++    ],
++    "control": {
++      "module": "WireRecords",
++      "proposition": "WireRecords.reverseWord (0x01020304 : BitVec 32) = 0x01020304"
++    },
++    "parameters": {
++      "wordBits": 32,
++      "byteBits": 8
++    },
++    "options": [
++      "-j1"
++    ],
++    "tool": {
++      "id": "tool:lean-4.36.0",
++      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
++      "tree": {
++        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
++        "files": 18261,
++        "bytes": 3216410722
++      },
++      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
++    },
++    "policy": {
++      "schema": "lean-trust-policy/v1",
++      "id": "foundational-v1",
++      "allowed": [
++        "Classical.choice",
++        "Quot.sound",
++        "propext"
++      ]
++    },
++    "validatorSha256": "920f46ad3ed54abb2bfe91242d2752339c03ea341b6914dee64ee0c52f4f8b0f",
++    "inspectorSha256": "f9d38d84d65c4ea109d070cd7c309ee04d2c1fb39e38386c6676469c7f156706"
++  },
++  "modelId": "f3ee87d1f65ad90ce80c29dd4ffac3fa3c1588aaa85283f7abf67f80d70e51cb"
++}
+--- /dev/null
++++ b/verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/lean-lucene-word-lemmas/runs/20261221-034200-lean-lucene-word-lem-first-40e0ce06/query-WireRecords.lean
+@@ -0,0 +1,9 @@
++import Inspect
++import WireRecords
++open WireRecords
++universe u_1 u_2
++#registered_theorem WireRecords.fourCompositions : (∀ (v : BitVec 32), readBig (big v) = v ∧ readLittle (little v) = v ∧ readBig (little v) = reverseWord v ∧ readLittle (big v) = reverseWord v)
++#registered_theorem WireRecords.compatible : (∀ (v : BitVec 32), reverseWord v = v ↔ (big v).b0 = (big v).b3 ∧ (big v).b1 = (big v).b2)
++#registered_theorem WireRecords.palindromeBijection : (∀ (high : BitVec 16) (v : BitVec 32), (palindrome high).extractLsb' 16 16 = high ∧ reverseWord (palindrome high) = palindrome high ∧ (reverseWord v = v → palindrome (v.extractLsb' 16 16) = v))
++#registered_theorem WireRecords.wrongIdentity : (reverseWord (0x01020304 : BitVec 32) ≠ 0x01020304)
++#registered_theorem WireRecords.finiteRecords : (∀ {α : Type u_1} {β : Type u_2} (write : α → List UInt8) (read : List UInt8 → Option (β × List UInt8)) (transform : α → β) (_record : ∀ v tail, read (write v ++ tail) = some (transform v, tail)) (xs : List α) (suffix : List UInt8), readN read xs.length (xs.flatMap write ++ suffix) = some (xs.map transform, suffix))

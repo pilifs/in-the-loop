@@ -1,0 +1,82 @@
+{
+  "schema": "project-review-plan/v1",
+  "summary": "Lucene 8.11.0 → 9.0.0 · WireRecords 5/5 mathematical declarations checked via frozen WordLemmas (Java correspondence open)",
+  "assessment": "lean-lucene-word-lemmas",
+  "entry": "lean-lucene-word-lemmas",
+  "url": "https://github.com/apache/lucene/compare/e912fdd5b632267a9088507a2a6bcbc75108f381...0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+  "revisions": {
+    "parent": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+    "fix": "0b18b3b965cedaf5eb129aa41243a44c83ca826d"
+  },
+  "verificationBatch": {
+    "name": "lean-lucene-word-lemmas",
+    "row": "first"
+  },
+  "claims": [
+    {
+      "id": "wire-records",
+      "role": "Preservation",
+      "statement": "Check all five mathematical WireRecords exports (fourCompositions, compatible, palindromeBijection, wrongIdentity, finiteRecords) under foundational-v1 via frozen WordLemmas, verify Lucene 8.11.0 and 9.0.0 store class bindings against matching wire-calculus-v2.json evidence, and keep single-record suffix and arbitrary-sequence Java correspondence open.",
+      "basis": "verification/experiments/boolean-predicates-and-word-lemmas/wire-calculus-v2.json",
+      "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+      "falsifier": "WireRecords.reverseWord (0x01020304#32) = 0x01020304#32"
+    }
+  ],
+  "route": {
+    "kind": "lean-kernel",
+    "lean": {
+      "recipe": "lib/benchmark/beyond-jbmc/wire/wire-records-v2.lean-recipe.json",
+      "recipeId": "lucene-wire-records/v2",
+      "recipeSha256": "5d32c5e9374872aaba5cb6129cf32071f42b6d47b0e10460b12e8f3608f4523f",
+      "algorithm": "lucene-wire-records",
+      "readiness": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64",
+      "registeredAt": "2026-12-21T03:42:00Z",
+      "sides": {
+        "parent": {
+          "side": "parent",
+          "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+          "release": "8.11.0",
+          "algorithm": "lucene-wire-records",
+          "claim": "wire-records",
+          "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+          "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+          "jarSha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
+          "archiveSha256": "4e7735eb8279a9c19d68ee6428b4556955384c62a750c29806b59706df4fb591",
+          "sequenceArchiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+          "required": [
+            "WireRecords.fourCompositions",
+            "WireRecords.compatible",
+            "WireRecords.palindromeBijection",
+            "WireRecords.wrongIdentity",
+            "WireRecords.finiteRecords"
+          ],
+          "calculusPath": "verification/experiments/boolean-predicates-and-word-lemmas/wire-calculus-v2.json"
+        },
+        "fix": {
+          "side": "fix",
+          "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+          "release": "9.0.0",
+          "algorithm": "lucene-wire-records",
+          "claim": "wire-records",
+          "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+          "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+          "jarSha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
+          "archiveSha256": "4e7735eb8279a9c19d68ee6428b4556955384c62a750c29806b59706df4fb591",
+          "sequenceArchiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+          "required": [
+            "WireRecords.fourCompositions",
+            "WireRecords.compatible",
+            "WireRecords.palindromeBijection",
+            "WireRecords.wrongIdentity",
+            "WireRecords.finiteRecords"
+          ],
+          "calculusPath": "verification/experiments/boolean-predicates-and-word-lemmas/wire-calculus-v2.json"
+        }
+      },
+      "previous": {
+        "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/review.json",
+        "sha256": "c433d4181fa9d0d70e92d48d447325b5dbb6d79c1bad5e3124a87955db77485c"
+      }
+    }
+  }
+}

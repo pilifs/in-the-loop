@@ -108,6 +108,271 @@ class Resolving(unittest.TestCase):
                 self.assertEqual(agent_client.Compactions(None).new("s"), [])
 
 
+class TurnAccounting(unittest.TestCase):
+    """Provider records in a disposable conversation, deliberately stamped in one millisecond."""
+
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.path = Path(work.name) / "conversation.jsonl"
+        for name in ("rollout_of", "agy_log_of"):
+            self.enterContext(mock.patch.object(agent_client, name, side_effect=lambda _: self.path if self.path.exists() else None))
+        # A fixed test rate of $1 per million input tokens and nothing for the rest.
+        pricing = dict(models={"fixture": dict(input=1, output=0, cache_read=0, cache_write_5m=0, cache_write_1h=0)})
+        self.prices = self.path.with_suffix(".prices")
+        self.prices.write_text(json.dumps(pricing))
+
+    def add(self, *rows):
+        with self.path.open("a") as f:
+            for row in rows:
+                stamp = "2026-12-20T10:00:00.123Z"
+                f.write(json.dumps(dict(row, timestamp=stamp, created_at=stamp)) + "\n")
+
+    @staticmethod
+    def call(client, i):
+        usage = dict(input_tokens=1000, output_tokens=100)
+        if client == "agy":
+            return dict(type="PLANNER_RESPONSE", step_index=i, model="fixture-high", source="MODEL", **usage)
+        return dict(type="token_usage_record", payload=dict(response_id=str(i), usage=usage))
+
+    def begin(self, client, i):
+        if client == "agy":
+            self.add(dict(type="USER_INPUT", step_index=i - 1, source="USER_EXPLICIT"))
+        else:
+            if not self.path.exists():
+                self.add(dict(type="session_meta", payload=dict(id="fixture")))
+            self.add(dict(type="event_msg", payload=dict(type="task_started", turn_id=str(i))))
+            if i == 1:
+                self.add(dict(type="turn_context", payload=dict(turn_id=str(i), model="fixture")))
+
+    def end(self, client, i):
+        if client == "codex":
+            self.add(dict(type="event_msg", payload=dict(type="task_complete", turn_id=str(i))))
+
+    def test_adjacent_turns_and_compaction_count_only_their_own_calls_and_tools(self):
+        from datetime import datetime
+        start = datetime.fromisoformat("2026-12-20T10:00:00Z").timestamp()
+        for client in ("codex", "agy"):
+            with self.subTest(client=client):
+                self.path.unlink(missing_ok=True)
+                charges = []
+                for i in (1, 3, 5):
+                    with mock.patch("time.time", return_value=start):
+                        turn = agent_client.TurnLog(client, "fixture" if i > 1 else None, compact=i == 5)
+                    if i < 5:
+                        self.begin(client, i)
+                    call = self.call(client, i)
+                    if i == 1 and client == "agy":
+                        call.update(tool_calls=[dict(name="run_command", args={"CommandLine": "pytest -q"})])
+                        self.add(call, dict(type="GENERIC", source="MODEL", step_index=2,
+                                            content="Completed At: 2026-12-20T10:00:01.123Z\nDone"))
+                    elif i == 1:
+                        item = dict(type="CommandExecution", id="test", command=["pytest -q"], exit_code=0)
+                        self.add(call, dict(type="event_msg", payload=dict(type="item_completed", item=item,
+                                      started_at_ms=int(start * 1000) + 123, completed_at_ms=int(start * 1000) + 1123)))
+                    else:
+                        self.add(call)
+                    if i == 5:
+                        self.add(dict(type="CHECKPOINT", source="SYSTEM", step_index=6) if client == "agy"
+                                 else dict(type="compacted", payload={}))
+                    else:
+                        self.end(client, i)
+                    # Use the very same clock range, even for the compaction. Only the first turn ran a tool.
+                    with mock.patch("time.time", return_value=start + 2):
+                        cost, split = turn.measure("fixture", self.prices)
+                    if i == 1:
+                        self.assertEqual(split["testsSeconds"], 1.0)
+                    else:
+                        self.assertIsNone(split)
+                    charges.append(cost)
+                self.assertEqual(charges, [0.001] * 3)
+                self.assertEqual(sum(charges), agent_client.priced_turn(self.path, "2000", self.prices))
+
+    def test_ambiguous_new_usage_never_becomes_a_partial_or_duplicate_charge(self):
+        for client in ("codex", "agy"):
+            for problem in ("empty", "late", "out-of-order", "copied", "duplicate", "missing", "truncated", "replaced",
+                            "rewritten", "partial", "unpriced"):
+                with self.subTest(client=client, problem=problem):
+                    self.path.unlink(missing_ok=True)
+                    self.begin(client, 1)
+                    self.add(self.call(client, 1))
+                    self.end(client, 1)
+                    if problem == "missing":
+                        self.path.unlink()
+                    turn = agent_client.TurnLog(client, "fixture")
+                    if problem == "late":
+                        self.add(self.call(client, 2))
+                    if problem == "copied":
+                        self.begin(client, 1)
+                    if problem == "truncated":
+                        self.path.write_bytes(b"")
+                    if problem == "rewritten":
+                        self.path.write_bytes(self.path.read_bytes().replace(b"1000", b"2000"))
+                    if problem == "replaced":
+                        copy = self.path.with_suffix(".new")
+                        copy.write_bytes(self.path.read_bytes())
+                        copy.replace(self.path)
+                    self.begin(client, 3)
+                    if problem != "empty":
+                        self.add(self.call(client, 3))
+                    if problem == "duplicate":
+                        self.add(self.call(client, 1))
+                    if problem == "out-of-order":
+                        delayed = self.call(client, 2)
+                        if client == "codex":
+                            delayed["payload"]["turn_id"] = "1"
+                        self.add(delayed)
+                    if problem == "unpriced":
+                        if client == "codex":
+                            self.add(dict(type="turn_context", payload=dict(model="other")), self.call(client, 4))
+                        else:
+                            self.add(dict(self.call(client, 4), model="other"))
+                    self.end(client, 3)
+                    if problem == "partial":
+                        with self.path.open("a") as f:
+                            f.write("{")
+                    self.assertIsNone(turn.measure("fixture", self.prices)[0])
+                    self.assertIsNone(turn.measure("different", self.prices)[0])
+
+
+    def test_delayed_usage_without_a_turn_id_cannot_exceed_the_completed_turn_or_change_the_cache_price(self):
+        self.begin("codex", 1)
+        self.add(self.call("codex", 1))
+        self.end("codex", 1)
+        turn = agent_client.TurnLog("codex", "fixture")
+        self.begin("codex", 3)
+        self.add(self.call("codex", 3))
+        # Complete JSON lines ending mid-task cannot establish the whole charge.
+        self.assertIsNone(turn.measure("fixture", self.prices)[0])
+        # Ordinary usage records can have a response ID and no turn ID. The
+        # second call could be late. Bound the total by the client stream.
+        self.add(self.call("codex", 4))
+        self.end("codex", 3)
+        for tokens, expected in ((1000, None), (2000, .002), (3000, .002)):
+            # A manual compaction can also have raised the thread totals since the last turn.
+            usage = dict(input_tokens=tokens, cache_read_input_tokens=0, output_tokens=200)
+            self.assertEqual(turn.measure("fixture", self.prices, usage=usage)[0], expected)
+
+        for client in ("codex", "agy"):
+            for field, amount in (("read", -100), ("write", True), ("read", 1500)):
+                with self.subTest(client=client, field=field, amount=amount):
+                    self.path.unlink()
+                    turn = agent_client.TurnLog(client, None)
+                    self.begin(client, 1)
+                    call = self.call(client, 1)
+                    if client == "agy":
+                        # agy's inputs exclude cache reads.
+                        call[f"cache_{field}_tokens"] = amount
+                    else:
+                        call["payload"]["usage"]["cached_input_tokens" if field == "read" else
+                                                 "cache_write_input_tokens"] = amount
+                    self.add(call)
+                    self.end(client, 1)
+                    expected = .001 if client == "agy" and amount == 1500 else None
+                    self.assertEqual(turn.measure("fixture", self.prices)[0], expected)
+
+    def test_agy_requires_advancing_prompt_and_response_positions(self):
+        for prompt, replies in ((0, [4]), (3, [6, 4]), (3, [4, 6])):
+            with self.subTest(prompt=prompt, replies=replies):
+                self.path.unlink(missing_ok=True)
+                self.begin("agy", 1)
+                self.add(self.call("agy", 1))
+                turn = agent_client.TurnLog("agy", "fixture")
+                self.begin("agy", prompt + 1)
+                self.add(*(self.call("agy", i) for i in replies))
+                self.assertEqual(turn.measure("fixture", self.prices)[0], .002 if replies == [4, 6] else None)
+
+    def test_optional_null_counts_follow_the_adapter_without_hiding_missing_usage(self):
+        for client in ("codex", "agy"):
+            for missing in (None, "input_tokens", "output_tokens", "usage"):
+                with self.subTest(client=client, missing=missing):
+                    self.path.unlink(missing_ok=True)
+                    turn = agent_client.TurnLog(client, None)
+                    self.begin(client, 1)
+                    call = self.call(client, 1)
+                    counts = call if client == "agy" else call["payload"]["usage"]
+                    if client == "agy":
+                        counts.update(cache_read_tokens=None, cache_write_tokens=None)
+                    else:
+                        counts.update(cached_input_tokens=None, cache_write_input_tokens=None)
+                    if missing == "usage":
+                        if client == "codex":
+                            call["payload"]["usage"] = None
+                        else:
+                            del counts["input_tokens"]
+                    elif missing:
+                        counts[missing] = None
+                    self.add(call)
+                    self.end(client, 1)
+                    self.assertEqual(turn.measure("fixture", self.prices)[0], None if missing else .001)
+
+    def test_nullable_events_and_cache_splits_must_agree_with_the_turn(self):
+        for hits in (None, 0, 800):
+            with self.subTest(hits=hits):
+                self.path.unlink(missing_ok=True)
+                turn = agent_client.TurnLog("codex", None)
+                self.add(dict(type="session_meta", payload=dict(id="fixture")),
+                         dict(type="event_msg", payload=None))
+                self.begin("codex", 1)
+                call = self.call("codex", 1)
+                call["payload"]["usage"]["cached_input_tokens"] = hits
+                self.add(call)
+                self.end("codex", 1)
+                for reported in (0, 800):
+                    usage = dict(input_tokens=1000 - reported, cache_read_input_tokens=reported, output_tokens=100)
+                    expected = (.0002 if hits else .001) if (hits or 0) == reported else None
+                    self.assertEqual(turn.measure("fixture", self.prices, usage=usage)[0], expected)
+
+                # A compaction can add tokens. Explicit counts still
+                # suffice, but a missing count could hide the extra hits.
+                larger = dict(input_tokens=1000, cache_read_input_tokens=800, output_tokens=100)
+                expected = None if hits is None else .0002 if hits else .001
+                self.assertEqual(turn.measure("fixture", self.prices, usage=larger)[0], expected)
+
+        for writes in (None, 0, 5):
+            self.path.unlink(missing_ok=True)
+            turn = agent_client.TurnLog("codex", None)
+            self.begin("codex", 1)
+            call = self.call("codex", 1)
+            counts = call["payload"]["usage"]
+            counts.update(cached_input_tokens=600, cache_write_input_tokens=writes)
+            self.add(call)
+            self.end("codex", 1)
+            exact = agent_client.usage_of(counts)
+            self.assertEqual(turn.measure("fixture", self.prices, usage=exact)[0], .000395 if writes else .0004)
+            mismatch = agent_client.usage_of(dict(counts, cache_write_input_tokens=0 if writes else 5))
+            self.assertIsNone(turn.measure("fixture", self.prices, usage=mismatch)[0])
+            larger = agent_client.usage_of(dict(counts, cache_write_input_tokens=5, input_tokens=1100))
+            expected = None if writes is None else .000395 if writes else .0004
+            self.assertEqual(turn.measure("fixture", self.prices, usage=larger)[0], expected)
+
+    def test_agy_cached_tokens_are_separate_from_fresh_input(self):
+        for hits in (None, 800):
+            self.path.unlink(missing_ok=True)
+            turn = agent_client.TurnLog("agy", None)
+            self.begin("agy", 1)
+            self.add(dict(self.call("agy", 1), cache_read_tokens=hits))
+            usage = dict(input_tokens=1000, cache_read_input_tokens=hits or 0, output_tokens=100)
+            self.assertEqual(turn.measure("fixture", self.prices, usage=usage)[0], .001)
+            for mismatch in (dict(input_tokens=200), dict(cache_read_input_tokens=0 if hits else 800),
+                             dict(output_tokens=99)):
+                self.assertIsNone(turn.measure("fixture", self.prices, usage=dict(usage, **mismatch))[0])
+
+    def test_a_malformed_prior_line_prevents_attribution_even_without_a_record_marker(self):
+        for client in ("agy", "codex"):
+            self.path.unlink(missing_ok=True)
+            self.begin(client, 1)
+            self.add(self.call(client, 1))
+            self.end(client, 1)
+            with self.path.open("a") as f:
+                f.write('{"type":"unknown"\n')
+            turn = agent_client.TurnLog(client, "fixture")
+            self.begin(client, 3)
+            self.add(self.call(client, 3))
+            self.end(client, 3)
+            self.assertIsNone(turn.measure("fixture", self.prices)[0])
+
+
 class TheBriefAuthorsSettings(unittest.TestCase):
     """The brief author's run (single_run.py generate): Codex Astra at ultra effort, compacting at 600k tokens."""
 
@@ -182,6 +447,111 @@ class TheBriefAuthorsSettings(unittest.TestCase):
                 self.assertEqual(agent_client.cargo_writable_dirs(), [])
 
 
+class ManagedJournal(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name).resolve()
+        self.root = self.base / "worker"
+        self.root.mkdir()
+        git = self.root / ".git"
+        git.touch()  # a linked worktree
+        info = git.stat()
+        import hashlib
+        stream = hashlib.sha256(os.fsencode(self.root) + info.st_dev.to_bytes(8, "little")
+                                + info.st_ino.to_bytes(8, "little")).hexdigest()
+        parent = self.base / "itl"
+        parent.mkdir(mode=0o700)
+        self.journal = parent / stream
+        self.journal.mkdir(mode=0o700)
+        self.cli = str(self.base / "itl-pinned")
+        self.env = dict(XDG_STATE_HOME=str(self.base), XDG_CACHE_HOME=str(self.base), HOME=str(self.base),
+                        AGENT_CLIENT_STATE=str(self.base / "client"), AGENT_CLIENT_ITL_JOURNAL_WRITE=self.cli,
+                        ITL_EVENT_CLI=self.cli, ITL_EVENT_LEG="leg", ITL_EVENT_INVOCATION="inv", ITL_EVENT_START="pin")
+
+    def test_launch_policy_reports_final_configuration_and_no_arguments(self):
+        from client_events import launch_policy
+        def policy(settings):
+            with mock.patch.dict(os.environ, AGENT_CLIENT_CODEX_SETTINGS=settings):
+                argv = agent_client.codex_argv("fixture", "high", self.root, None, self.root, "auto",
+                                               "private prompt", journal=self.journal)
+            return launch_policy("codex", argv, "auto", True, self.journal)
+        self.assertEqual(policy(""), dict(requested="auto", sandbox="workspace-write", approval="on-request",
+                                          journalRequested=True, journalGranted=True))
+        self.assertFalse(policy("sandbox_workspace_write.writable_roots=[]")["journalGranted"])
+        result = policy('sandbox_mode="danger-full-access"\napproval_policy="never"\nother="private"')
+        self.assertEqual((result["sandbox"], result["approval"], result["journalGranted"]),
+                         ("danger-full-access", "never", False))
+        self.assertEqual(policy('approval_policy="private"')["approval"], "unknown")
+        self.assertNotIn("private", json.dumps(result))
+        agy = ["agy", "-p", "--settings", "--settings", json.dumps(dict(enableTerminalSandbox=True,
+               toolPermission="proceed-in-sandbox", permissions=dict(allow=[f"write_file({self.journal})"])))]
+        self.assertTrue(launch_policy("agy", agy, "workspace-write", True, self.journal)["journalGranted"])
+
+    def test_a_pinned_recorder_cannot_grant_a_sibling_or_redirected_directory(self):
+        sibling = self.journal.with_name("b" * 64)
+        sibling.mkdir(mode=0o700)
+        with mock.patch.object(subprocess, "run") as query:
+            def locate():
+                return agent_client._managed_journal(self.root, self.cli, self.env)
+            query.return_value.stdout = str(sibling) + "\n"
+            with self.assertRaises(ValueError):
+                locate()
+            query.return_value.stdout = str(self.journal) + "\n"
+            self.assertEqual(locate(), self.journal)
+            self.journal.chmod(0o755)
+            with self.assertRaises(ValueError):
+                locate()
+            self.journal.rmdir()
+            with self.assertRaises((OSError, ValueError)):
+                locate()
+            self.journal.symlink_to(sibling)
+            with self.assertRaises(ValueError):
+                locate()
+
+    def test_only_a_confirmed_managed_write_turn_gets_the_opted_in_directory(self):
+        import client_events
+
+        def launch(client, sandbox, *, resume=False, failed=False, **overrides):
+            def select(env, *_):
+                if failed:
+                    raise ValueError("rejected binding")
+                env["ITL_EVENT_INPUT"] = "selection"
+            prior = dict(client=client, thread=str(uuid.uuid4())) if resume else None
+            with (mock.patch.dict(os.environ, dict(self.env, **overrides), clear=True),
+                  mock.patch.object(client_events, "Recording", side_effect=select),
+                  mock.patch.object(agent_client, "resume_binding", return_value=prior),
+                  mock.patch.object(agent_client, "root_of", return_value=self.root),
+                  mock.patch.object(agent_client, "cargo_writable_dirs", return_value=[]),
+                  mock.patch.object(subprocess, "run", return_value=mock.Mock(stdout=str(self.journal) + "\n")),
+                  mock.patch.object(subprocess, "Popen", side_effect=OSError("stop before launch")) as child,
+                  mock.patch.object(sys, "stderr")):
+                invoke = agent_client.cmd_run if client == "codex" else agent_client.cmd_run_agy
+                model = "gpt-6.2-sol" if client == "codex" else "gemini-4-carbon"
+                with self.assertRaisesRegex(agent_client.Problem, "could not start"):
+                    invoke("pilot", model, "high", self.root, sandbox, "test")
+                child.assert_called_once()
+                child.call_args.kwargs["stderr"].close()
+                self.assertNotIn("AGENT_CLIENT_ITL_JOURNAL_WRITE", child.call_args.kwargs["env"])
+                self.assertNotIn("ITL_EVENT_LEG", child.call_args.kwargs["env"])
+                argv = child.call_args.args[0]
+                if client == "agy":
+                    permissions = json.loads(argv[argv.index("--settings") + 1])["permissions"]
+                    return f"write_file({self.journal})" in permissions["allow"]
+                roots = next((s.split("=", 1)[1] for s in argv if s.startswith("sandbox_workspace_write.writable_roots=")), "[]")
+                return str(self.journal) in json.loads(roots)
+
+        for client in ("codex", "agy"):
+            for resume in (True, False):
+                self.assertTrue(launch(client, "workspace-write", resume=resume))
+            self.assertEqual(launch(client, "auto"), client == "codex")
+            self.assertFalse(launch(client, "read-only"))
+            self.assertFalse(launch(client, "workspace-write", failed=True, ITL_EVENT_INPUT="stale"))
+            for key in ("AGENT_CLIENT_ITL_JOURNAL_WRITE", "ITL_EVENT_LEG", "ITL_EVENT_START", "ITL_EVENT_INVOCATION"):
+                self.assertFalse(launch(client, "workspace-write", **{key: ""}))
+            self.assertFalse(launch(client, "workspace-write", AGENT_CLIENT_ITL_JOURNAL_WRITE="/other"))
+
+
 class Fixture(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -190,7 +560,8 @@ class Fixture(unittest.TestCase):
         self.cwd.mkdir()
         self.log = self.base / "codex.jsonl"
         self.session = str(uuid.uuid4())
-        self.env = {**{k: v for k, v in os.environ.items() if k not in agent_client.PARENT_MARKERS},
+        self.env = {**{k: v for k, v in os.environ.items() if k not in agent_client.PARENT_MARKERS
+                       and not k.startswith(("AGENT_CLIENT_", "FEATURE_LOOP_TURN_"))},
                     "CODEX_HOME": str(self.base / "codex-home"), "AGENT_CLIENT_CODEX": str(STANDIN), "AGENT_CLIENT_STATE": str(self.base / "state"),
                     "XDG_CACHE_HOME": str(self.base / "cache"),
                     "CODEX_STANDIN_STATE": str(self.base / "codex"), "CODEX_STANDIN_LOG": str(self.log)}
@@ -225,6 +596,157 @@ class Fixture(unittest.TestCase):
 
 
 class ATurn(Fixture):
+    @cost("tool")
+    def test_opted_in_client_separates_selection_dispatch_binding_and_tool_outcomes(self):
+        import client_events
+        from itl_events import identity
+        recorder = self.base / "itl"
+        recorder.write_text(f"""#!{sys.executable}
+import sys, json
+assert sys.argv[1:] == ['events', 'append']
+with open('observed', 'a') as out:
+    for row in json.load(sys.stdin):
+        print(json.dumps(row), file=out)
+print(json.dumps(dict(added=[])))
+""")
+        recorder.chmod(0o700)
+        args = dict(ITL_EVENT_CLI=str(recorder), ITL_EVENT_INVOCATION="1" * 32,
+                    ITL_EVENT_RUN="run-1", ITL_EVENT_PHASE="domain", ITL_EVENT_INPUT="2" * 32)
+        code, _, err = self.turn("private request", AGENT_CLIENT_CODEX=str(self.base / "absent"), **args)
+        self.assertEqual(code, 2, err)
+        code, events, err = self.turn("private request", **args)
+        self.assertEqual(code, 0, err)
+        thread = events[0]["thread_id"]
+        code, _, err = self.turn("private retry", CODEX_STANDIN_MODES="mismatch", **args)
+        self.assertEqual(code, 1, err)
+        code, _, err = self.turn("private retry", CODEX_STANDIN_MODES="truncated", **args)
+        self.assertEqual(code, 1, err)
+        raw = (self.cwd / "observed").read_text()
+        for text in ["private", "stand-in", "bash", str(self.base)]:
+            self.assertNotIn(text, raw)
+        rows = [json.loads(line) for line in raw.splitlines()]
+        for row in rows:
+            row["id"] = identity(row["source"], row["key"])
+        self.assertEqual(rows[0]["inputs"], ["1" * 32, "2" * 32])
+        missing, first, mismatch, truncated = client_events.turns(rows)
+        self.assertEqual(missing["result"]["outcome"], "LaunchFailed")
+        self.assertIsNone(missing["supplied"])
+        self.assertEqual(missing["number"], first["number"])
+        self.assertNotEqual(missing["attempt"], first["attempt"])
+        self.assertEqual(first["thread"], thread)
+        self.assertEqual(first["result"]["outcome"], "success")
+        tool, = first["tools"]
+        self.assertTrue(tool["start"] and tool["finish"])
+        self.assertEqual(tool["exit"], 0)
+        self.assertEqual(mismatch["resume"], thread)
+        self.assertIsNone(mismatch["thread"])
+        self.assertEqual(mismatch["result"]["outcome"], "error_mismatched_thread")
+        self.assertEqual(truncated["thread"], thread)
+        self.assertEqual(truncated["result"]["outcome"], "error_no_result")
+        self.assertEqual(truncated["result"]["exit"], 0)
+
+    @cost("tool")
+    def test_unavailable_history_keeps_the_client_result_and_the_existing_stream(self):
+        code, events, err = self.turn(ITL_EVENT_CLI=str(self.base / "missing"), ITL_EVENT_INVOCATION="1" * 32)
+        self.assertEqual(code, 0)
+        self.assertEqual(events[-1]["subtype"], "success")
+        self.assertIn("ITL selection unavailable", err)
+
+    def test_stalled_selection_cannot_pass_the_parent_turn_to_the_child(self):
+        import hashlib
+        import client_events
+        from types import SimpleNamespace
+        env = dict(ITL_EVENT_CLI="/unused", ITL_EVENT_INVOCATION="step", ITL_EVENT_START="pin",
+                   ITL_EVENT_INPUT="parent")
+        given = dict(model="local", effort="high", resumed=None, started="now",
+                     prompt={"sha256": hashlib.sha256(b"test").hexdigest()})
+        turn = SimpleNamespace(client="codex", cwd=self.cwd, session=self.session)
+        with mock.patch.dict(os.environ, env), mock.patch("sys.stderr.write") as warning, \
+                mock.patch("subprocess.run", side_effect=subprocess.TimeoutExpired("private", 5)) as cli:
+            observe = agent_client.event_observer(env, turn, 1, given, ["codex", "test"])
+            observe("supplied")
+            observe("finished", 0, "success")
+        cli.assert_called_once()
+        self.assertEqual(cli.call_args.kwargs["timeout"], client_events.factory_launch.OBSERVER_TIMEOUT)
+        self.assertEqual(json.loads(cli.call_args.kwargs["input"])[0]["inputs"], ["step", "parent"])
+        self.assertNotIn("ITL_EVENT_INPUT", env)
+        self.assertEqual(env["ITL_EVENT_START"], "pin")
+        self.assertIn("ITL selection unavailable", str(warning.call_args_list))
+        self.assertNotIn("private", str(warning.call_args_list))
+
+    def test_ambiguous_tool_ids_are_never_linked_to_the_next_command(self):
+        import client_events
+        rows = []
+        store = mock.Mock()
+        store.append.side_effect = lambda batch: rows.extend(batch)
+        with mock.patch.object(client_events.Events, "launched", return_value=(store, "1" * 32)):
+            capture = client_events.Recording({}, self.cwd, self.session, 1, dict(
+                model="local", effort="high", resumed=None, prompt={"sha256": "0" * 64}, started="now"))
+            capture.supplied()
+            for state in ("started", "started", "completed", "started", "completed", "completed"):
+                capture.item("item." + state, {"id": "a", "type": "command_execution", "command": "private"})
+            capture.finished(0, "success")
+        rows.append(client_events.event(client_events.SOURCE, "new", "FutureRecord", {}, inputs=["1" * 32]))
+        seen, = client_events.turns([dict(r, id=client_events.identity(r["source"], r["key"])) for r in rows])
+        self.assertEqual(len(seen["tools"]), 6)
+        self.assertFalse(any(t["start"] and t["finish"] for t in seen["tools"]))
+        self.assertNotIn("private", json.dumps(rows))
+
+    def test_second_thread_stops_observation_with_the_last_buffered_tools(self):
+        import hashlib
+        import client_events
+        store = mock.Mock()
+        batches = []
+        store.append.side_effect = lambda rows: batches.append(list(rows))
+        env = dict(ITL_EVENT_CLI="observer", ITL_EVENT_INVOCATION="step")
+        turn = agent_client.Turn(self.session, self.cwd, self.base / "attempt", client="codex")
+        given = dict(model="local", effort="high", resumed=None, started="now",
+                     prompt={"sha256": hashlib.sha256(b"test").hexdigest()})
+        with (mock.patch.object(client_events.Events, "launched", return_value=(store, "step")),
+              mock.patch("sys.stderr.write") as warn):
+            observe = agent_client.event_observer(env, turn, 1, given, ["codex", "test"])
+            observe("supplied")
+            observe("binding", "first")
+            for i in range(129):
+                observe("item", "item.started", dict(type="command_execution", id=str(i)))
+            observe("binding", "private-other")
+            observe("finished", 0, "success")
+        self.assertEqual(list(map(len, batches)), [1, 1, 1, 128, 2])
+        self.assertNotIn("private-other", str((batches, warn.call_args_list)))
+        rows = [dict(r, id=client_events.identity(r["source"], r["key"])) for batch in batches for r in batch]
+        report, = client_events.turns(rows)
+        self.assertEqual(report["thread"], "first")
+        self.assertEqual(len(report["tools"]), 129)
+        self.assertIsNone(report["result"])
+        self.assertEqual(report["interruption"]["stage"], "init")
+        self.assertEqual(rows[-1]["inputs"], [report["binding"]])
+
+    def test_a_long_turn_flushes_tool_events_in_groups_and_leaves_open_actions_visible(self):
+        import client_events
+        rows, sizes = [], []
+        def append(batch):
+            sizes.append(len(batch))
+            rows.extend(batch)
+        store = mock.Mock()
+        store.append.side_effect = append
+        with mock.patch.object(client_events.Events, "launched", return_value=(store, "1" * 32)):
+            recording = client_events.Recording({}, self.cwd, self.session, 1, dict(
+                model="local", effort="high", resumed=None, prompt={"sha256": "0" * 64}, started="now"))
+        recording.supplied()
+        recording.binding("confirmed")
+        for index in range(65):
+            tool = dict(id=str(index), type="command_execution")
+            recording.item("item.started", tool)
+            if index != 0:
+                recording.item("item.completed", dict(tool, status="completed", exit_code=0))
+        recording.finished(1, "error_during_execution")
+        self.assertEqual(sizes, [1, 1, 1, 128, 2])
+        seen, = client_events.turns([dict(r, id=client_events.identity(r["source"], r["key"])) for r in rows])
+        self.assertEqual(len(seen["tools"]), 65)
+        self.assertIsNone(seen["tools"][0]["finish"])
+        self.assertTrue(all(t["finish"] for t in seen["tools"][1:]))
+        self.assertEqual(seen["result"]["exit"], 1)
+
     @cost("tool")
     def test_the_first_turn_starts_a_thread_with_the_model_the_effort_and_the_checkouts_instructions(self):
         code, events, err = self.turn("Do the first piece.", CLAUDE_CODE_SESSION_ID="11111111-1111-4111-8111-111111111111", CLAUDECODE="1",
@@ -276,6 +798,35 @@ class ATurn(Fixture):
         self.assertTrue(Path(result["attempt"]).is_file())
         given = json.loads(Path(result["attempt"]).with_suffix(".given.json").read_text())
         self.assertEqual(given["prompt"], {"sha256": __import__("hashlib").sha256(b"Do the first piece.").hexdigest(), "chars": 19})
+
+    @cost("tool")
+    def test_signed_prompt_edit_stops_at_the_reply_and_blocks_the_resume(self):
+        from loop_review import turns
+
+        prompt = self.base / "text"
+        prompt.write_text("A private request.")
+        paths = []
+        for mode in ("ok", "ok", "truncated"):
+            _, events, _ = self.turn(prompt.read_text(), FEATURE_LOOP_TURN_RECEIPTS="1", CODEX_STANDIN_MODES=mode)
+            paths.append(Path(events[-1]["attempt"]).with_suffix(".turn.loop"))
+        self.assertFalse(any(c["run"] for c in self.calls()))
+        self.assertNotIn(prompt.read_bytes(), paths[0].read_bytes())
+        rows, sha = turns.read(paths)
+        self.assertEqual([r["status"] for r in rows], ["complete", "complete", "interrupted"])
+        self.assertIsNone(rows[-1]["reply"])
+        self.assertEqual(turns.inspect(paths[0].read_bytes().splitlines(True)[0])["status"], "unconfirmed")
+        proof = Path(str(paths[0]).removesuffix(".turn.loop") + ".prompt.open")
+        def change():
+            proposed = dict(at=1, prompt=turns.block(rows[0], "prompt", prompt, proof))
+            return turns.compare(rows, sha, proposed)["rows"]
+        self.assertEqual([r["outcome"] for r in change()], ["recorded", "recorded", "unknown"])
+        prompt.write_text(prompt.read_text() + "\n")
+        fork = change()
+        self.assertEqual([r["outcome"] for r in fork], ["fresh", "dependent", "dependent"])
+        self.assertFalse(any(r["historicalReply"] for r in fork))
+        self.assertIsNone(fork[1]["after"])
+        with self.assertRaisesRegex(ValueError, "signature"):
+            turns.inspect(paths[0].read_bytes().replace(b'"effort":"high"', b'"effort":"low"'))
 
     @cost("tool")
     def test_a_later_turn_resumes_that_exact_thread_and_each_attempt_keeps_its_own_files(self):
@@ -446,10 +997,13 @@ class HookFiles(unittest.TestCase):
         repo = TOOLS.parent.parent
         claude = json.loads((repo / ".claude" / "settings.json").read_text())["hooks"]
         codex = json.loads((repo / ".codex" / "hooks.json").read_text())["hooks"]
-        ends = lambda hooks, event: [h["command"].rsplit("sync.py", 1)[1] for group in hooks[event] for h in group["hooks"]]
+        def ends(hooks, event):
+            commands = [h["command"] for group in hooks[event] for h in group["hooks"]]
+            return [cmd.rsplit("sync.py", 1)[1] for cmd in commands if "native_session.py" not in cmd]
         self.assertEqual((ends(codex, "Stop"), ends(codex, "PostToolUse")), (ends(claude, "Stop"), ends(claude, "PostToolUse")))
         self.assertEqual(ends(codex, "PostToolUse"), ['" hook-commit'])
-        self.assertEqual([g["matcher"] for g in codex["PostToolUse"]], ["^Bash$"])  # a shell command, as Codex names the tool
+        self.assertEqual([g["matcher"] for g in codex["PostToolUse"]
+                          if any("sync.py" in h["command"] for h in g["hooks"])], ["^Bash$"])  # a shell command, as Codex names the tool
         # the adapter reads a command as the hook does, so the two never disagree on what a plain commit is
         import sync
         self.assertEqual(agent_client.PLAIN_COMMIT.pattern, sync.PLAIN_COMMIT.pattern)

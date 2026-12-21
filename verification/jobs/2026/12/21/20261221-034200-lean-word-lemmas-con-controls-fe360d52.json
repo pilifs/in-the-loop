@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261221-034200-lean-word-lemmas-con-controls-fe360d52",
+  "title": "Verify WireRecordsV2 calculus archive and all five Lean negative controls offline",
+  "description": "Verify WireRecordsV2.lean against wire-calculus-v2.json on pinned Lean 4.36.0 and verify rejection of reversed byte order, high-bit sign error, stale wire-calculus.json archive, broken import (distinguished from false theorem rejection), and H5 Murmur-on-XXH32.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ]
+  },
+  "case": "lean-word-lemmas-controls",
+  "batch": {
+    "id": "lean-word-lemmas-controls",
+    "row": "controls",
+    "work": "fe360d52d9c32deb189117d5cf07fd4255f05ccf75fe230157822a3a738458bb"
+  },
+  "submitted": {
+    "at": "2026-12-21T03:42:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "2m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run offline Lean word-lemmas negative controls",
+      "phase": "proof",
+      "run": "python3 verification/experiments/boolean-predicates-and-word-lemmas/lucene_word_lemmas_controls.py"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/boolean-predicates-and-word-lemmas/lean-negative-controls.json"
+  ]
+}

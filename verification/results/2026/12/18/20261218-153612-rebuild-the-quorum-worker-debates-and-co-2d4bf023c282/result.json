@@ -1,0 +1,452 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261218-153612-rebuild-the-quorum-worker-debates-and-co-2d4bf023c282",
+  "title": "Rebuild the Quorum worker debates and competing assessments offline",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m49s, peak 3.1 GiB (estimated 3m00s, 4.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/18/20261218-153612-rebuild-the-quorum-worker-debates-and-co-2d4bf023c282.json",
+    "sha256": "322b2c19d7f041f9286e943fbddaac827a6cffbc2ea789891596b516bfdc9727",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261218-153612-rebuild-the-quorum-worker-debates-and-co-2d4bf023c282",
+      "title": "Rebuild the Quorum worker debates and competing assessments offline",
+      "description": "Reconstruct 17 Pelican stages from public projections. Require the pinned inventory digest, generate the offline page and all 72 policy scenarios, verify the compact votes, withhold and restore evidence, answer the two-view question and apply the independent selection to real Commons Pool receipts. No model clients, private inputs or network.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "inference",
+          "replay",
+          "discovery"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-18T15:36:12+00:00",
+        "session": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+        "run": "single-getintheloop-discovery-north-star",
+        "turn": {
+          "leg": 1,
+          "cycle": 21
+        }
+      },
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "4G",
+        "duration": "3m",
+        "memoryLimit": "6G",
+        "disk": "1G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "reconstruct",
+          "run": "set -eu\nd=loops/pelican-swarm-benchmark/quorum-study\no=verification/experiments/quorum\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"d862a7d20bd11fef0bb47296fcf18aebb61c639b9df27ddf28b6955322ef859d  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,discussion.json,quorum.html} > digests.txt\ncat digests.txt\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" > \"$o/challenge.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/quorum/digests.txt",
+        "verification/experiments/quorum/summary.txt",
+        "verification/experiments/quorum/checks.txt",
+        "verification/experiments/quorum/challenge.txt",
+        "verification/experiments/quorum/answer.json"
+      ],
+      "format": 10
+    }
+  },
+  "sourceCommit": "2a9126ce3fe290aa57ead5c992ccf2a7b87d1b6f",
+  "runnerRoles": {
+    "source": "2a9126ce3fe290aa57ead5c992ccf2a7b87d1b6f",
+    "requiredLevel": 10,
+    "capabilities": [
+      "resources.disk",
+      "submitted.turn"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "db832c27ebf8513e77c3176ab754a4ee4f115ac9",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "db832c27ebf8513e77c3176ab754a4ee4f115ac9",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-18T15:38:09+00:00",
+  "finishedAt": "2026-12-18T15:40:16+00:00",
+  "wallSeconds": 127.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2357627,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "26fd7335f007411c8af89f1bb1faff7d",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 77126676480
+        }
+      ]
+    },
+    "code": {
+      "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+      "commit": "db832c27ebf8513e77c3176ab754a4ee4f115ac9",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3305549824,
+    "wallSeconds": 109.6,
+    "cpuSeconds": 109.4,
+    "memoryOfEstimate": 0.77,
+    "durationOfEstimate": 0.61
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/quorum-study\no=verification/experiments/quorum\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"d862a7d20bd11fef0bb47296fcf18aebb61c639b9df27ddf28b6955322ef859d  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,discussion.json,quorum.html} > digests.txt\ncat digests.txt\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" > \"$o/challenge.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 109.40316913707647,
+        "truncated": false
+      },
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 109.603,
+      "cpuSeconds": 109.424,
+      "cpuThrottledSeconds": 0.002,
+      "peakMemoryBytes": 3305549824,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-reconstruct.log",
+        "lines": 5,
+        "bytes": 373,
+        "sha256": "66ee783ae35c567608d8e67b3c98904ed293d393aadb73793153f0227f03c493",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "review/history.jsonl: OK",
+        "d862a7d20bd11fef0bb47296fcf18aebb61c639b9df27ddf28b6955322ef859d  review/history.jsonl",
+        "ab731d65ecbe9a7b0a14e1bb88d9b0cc1648418d5ae602d4dc4fcf490f9db479  review/policies.json",
+        "b2b13eedd93baf236fa214777e31d8e469341c2a33ba55eedc6c6eb593cec21f  review/discussion.json",
+        "085278f916c6825748a13294ab00ed72172206a1efe5f4b8ea905e91564d49a7  review/quorum.html"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/quorum/digests.txt",
+      "change": "added",
+      "bytes": 348,
+      "sha256": "be1f0e2ae98b3bad9512f3745f2f0ba9a7fe8dc30987fc41bf0f865555a2fb5d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/quorum/summary.txt",
+      "change": "added",
+      "bytes": 7517,
+      "sha256": "93a3ac95f5dc90ad3a6b33a73b6a0a1a65dc5e19463521b84ec5123ae9f712e5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/quorum/checks.txt",
+      "change": "added",
+      "bytes": 749,
+      "sha256": "a9ac9153829bb807f197f63b25757c94fc9ee6530708323f78e6d90390d0326b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/quorum/challenge.txt",
+      "change": "added",
+      "bytes": 8191,
+      "sha256": "acd8ab50b1e633e322aafdd6274b1d00ab1915de26a149c57b618261f9bdd2ef",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/quorum/answer.json",
+      "change": "added",
+      "bytes": 9602,
+      "sha256": "0886e06d23fbe9551839113b40385fae48223692af2218343610c74f3335aeef",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-18T16:11:19+00:00",
+    "applied": [
+      "verification/experiments/quorum/digests.txt",
+      "verification/experiments/quorum/summary.txt",
+      "verification/experiments/quorum/checks.txt",
+      "verification/experiments/quorum/challenge.txt",
+      "verification/experiments/quorum/answer.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "3eeacfbc8f48cf7b8ff431b5b592c52f8bcae813b8ebeb005c3ca2b28ed3785a",
+    "disk": {
+      "resultBytes": 57344,
+      "retainedBytes": 4453486592
+    }
+  },
+  "attempt": {
+    "id": "20261218-153612-rebuild-the-quorum-worker-debates-and-co-2d4bf023c282.001.2c0ca6",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261218-153612-rebuild-the-quorum-worker-debates-and-co-2d4bf023c282/001-2c0ca6",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 17.1,
+  "declared": [
+    {
+      "path": "verification/experiments/quorum/digests.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-153612-rebuild-the-quorum-worker-debates-and-co-2d4bf023c282.001.2c0ca6"
+    },
+    {
+      "path": "verification/experiments/quorum/summary.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-153612-rebuild-the-quorum-worker-debates-and-co-2d4bf023c282.001.2c0ca6"
+    },
+    {
+      "path": "verification/experiments/quorum/checks.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-153612-rebuild-the-quorum-worker-debates-and-co-2d4bf023c282.001.2c0ca6"
+    },
+    {
+      "path": "verification/experiments/quorum/challenge.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-153612-rebuild-the-quorum-worker-debates-and-co-2d4bf023c282.001.2c0ca6"
+    },
+    {
+      "path": "verification/experiments/quorum/answer.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-153612-rebuild-the-quorum-worker-debates-and-co-2d4bf023c282.001.2c0ca6"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 117.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 127.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 109.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 109.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 109.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-18T15:36:13+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-18T15:38:07+00:00",
+      "admittedAt": "2026-12-18T15:38:09+00:00",
+      "startedAt": "2026-12-18T15:38:09+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 116.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261218T154016Z-531348a7d8bb50ce",
+      "outputs": "20261218T154016Z-5723610b329164f6",
+      "diff": "20261218T154016Z-606124bba7e3477f"
+    }
+  },
+  "storage": {
+    "allocation": "20261218-153612-rebuild-the-quorum-worker-debates-and-co-2d4bf023c282.001.2c0ca6",
+    "generation": "e220ae2639d5ef7da8043ed42de2af78",
+    "access": "ordinary",
+    "review": {
+      "members": 111,
+      "bytes": 639927153,
+      "allocation": "d16eea698e747054b07079c758287127",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 1073741824,
+    "freeAtStartBytes": 102199558144,
+    "peakBytes": 4453470208,
+    "endBytes": 4453470208,
+    "retainedBytes": 4453470208,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4453449728,
+        "bytes": 4453449728,
+        "inodes": 142655
+      }
+    }
+  }
+}

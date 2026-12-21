@@ -1,0 +1,191 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/fasterxml/jackson-core/pull/1698",
+  "revisions": {
+    "parent": "e7acd64cc99bd346704423dc2bfea1ab0a08ddff",
+    "fix": "211cf2c5d91abbec38067f37efc1363cd4e88ee3"
+  },
+  "routingSha256": "7f439327f8210fadbae9edc82d76db19d30c44eea78ee7060bb3d496a0e16b60",
+  "brief": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "summary": "R01 original public JVM controls for the unchanged strict experiment",
+  "entry": "Use a fresh JsonFactoryBuilder with maxErrorTokenLength(256) and default JSON features. For a DataInput observation, pass a DataInputStream over the literal UTF-8 bytes as a DataInput to JsonFactory.createParser. For each error record the ordered nextToken results, the throwing call, the exception class and the complete quoted token from getOriginalMessage(). Q3 reuses example 365's ByteArrayFeeder on [true], drains [tr through NOT_AVAILABLE, feeds ue], signals endOfInput(), then drains through null. Q7 uses a single byte-array feed with endOfInput() and a separate StringReader. See the brief for the input, fixed controls and output normalization of each row.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/assessments/backlog-r01-v1/public",
+    "module": ".",
+    "provider": "com.fasterxml.jackson.core.JsonFactory",
+    "setupTask": "caller-runtime",
+    "runtimeSha256": "91fec01fbe7c6464c34e432dbc03a82132b0a10cd5684abca52b9f1b4197700f"
+  },
+  "environments": {
+    "compile": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+        },
+        "fix": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+        }
+      }
+    },
+    "observation": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+        },
+        "fix": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+        }
+      }
+    },
+    "upstream-test": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+        },
+        "fix": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+        }
+      }
+    },
+    "checker": {
+      "task": "caller-runtime",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "vendor": "Eclipse Adoptium",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+      "artifacts": {
+        "parent": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "122c023c870e68c9413d8ea23d2f737488cde20ef6d8e8350291cadaee33e238"
+        },
+        "fix": {
+          "jackson-core-2.18.11-SNAPSHOT.jar": "d07f0868e8fa924d83d9b7e5a8f957a24e355f4f00138204d292a936dfe4badb"
+        }
+      }
+    }
+  },
+  "claims": [
+    {
+      "id": "q1",
+      "briefId": "Q1",
+      "role": "Intent",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Read [oak] via DataInput as above.",
+      "statement": "Both return START_ARRAY, then throw JsonParseException. The quoted token changes from ooak to oak.",
+      "basis": "The input spells three distinct letters in that order. The landed short-token regression asks for the original spelling.",
+      "falsifier": "Either pin returns a value, throws at another call, or quotes a different token.",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(ooak)"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(oak)"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Repeat the first character of the malformed token.",
+        "observation": "Read [oak] via DataInput as above.",
+        "independentControl": "q3"
+      }
+    },
+    {
+      "id": "q2",
+      "briefId": "Q2",
+      "role": "Variation",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Reverse only the token spelling to [kao]. Keep its length, brackets, limit, overload and calls fixed.",
+      "statement": "Same token and exception in order. Quoted text changes from kkao to kao.",
+      "basis": "Reversing the same three source letters changes which one comes first.",
+      "falsifier": "Either result still refers to oak, loses a letter, or differs from the specified trace.",
+      "expected": {
+        "parent": {
+          "return": "START_ARRAY,JsonParseException(kkao)"
+        },
+        "fix": {
+          "return": "START_ARRAY,JsonParseException(kao)"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Repeat the first character of the malformed token.",
+        "observation": "Reverse only the token spelling to [kao]. Keep its length, brackets, limit, overload and calls fixed.",
+        "independentControl": "q3"
+      }
+    },
+    {
+      "id": "q3",
+      "briefId": "Q3",
+      "role": "Control",
+      "subjectId": "subject-717b9bb83eab",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "q3",
+      "domain": "Read [true] through DataInput, then read it afresh using the two feeds in EW-1 below.",
+      "statement": "Both pins, DataInput: START_ARRAY, VALUE_TRUE, END_ARRAY, null. Async: START_ARRAY, NOT_AVAILABLE, VALUE_TRUE, END_ARRAY, null.",
+      "basis": "The array contains one JSON literal. The first async feed ends partway through that literal.",
+      "falsifier": "Wrong token order, a premature value or EOF, or an extra event.",
+      "expected": {
+        "parent": {
+          "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+        },
+        "fix": {
+          "return": "DataInput=START_ARRAY,VALUE_TRUE,END_ARRAY,null / async=START_ARRAY,NOT_AVAILABLE,VALUE_TRUE,END_ARRAY,null"
+        }
+      },
+      "deployment": "pins",
+      "observerChallenge": {
+        "alternative": "Repeat the first character of the malformed token.",
+        "observation": "Read [true] through DataInput, then read it afresh using the two feeds in EW-1 below.",
+        "independentControl": "q3"
+      }
+    }
+  ],
+  "sourceEvidence": [
+    {
+      "subjectId": "subject-ce32392dd550",
+      "method": "pinned-source",
+      "scope": "Read the landed test oracle for configured token-prefix length and the three-period suffix. Credit a pass only when a test result names that test on the landed revision. The five tested modes exclude the async feeder."
+    },
+    {
+      "subjectId": "subject-54c12695335f",
+      "method": "unknown",
+      "scope": "The release note records the reported behavior for readers. The brief proposes a source documentation disposition against the frozen routing digest. Artifact inclusion is unknown."
+    }
+  ],
+  "limitations": [
+    "The paired checks cover the registered caller histories. The strict spelling question ranges over three distinct lowercase ASCII letters. The configured-prefix regression covers its five blocking modes at limit 256. Other limits, token alphabets and feed schedules remain open."
+  ],
+  "priorWork": "verification/projects/fasterxml/jackson-core/1698/e7acd64cc99bd346704423dc2bfea1ab0a08ddff-211cf2c5d91abbec38067f37efc1363cd4e88ee3/review.md is the replay registration. Strict measurements live in the campaign to avoid a second proof.",
+  "assessment": "backlog-r01-v1"
+}

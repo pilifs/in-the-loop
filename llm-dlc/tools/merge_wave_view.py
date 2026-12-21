@@ -243,6 +243,34 @@ def publication(root, line, member, outcome, case, origin, *, rewritten=False):
     return result
 
 
+def checked_launch(case, member, generation, path, event, decision):
+    """Check a single recorded invocation against its original effort decision."""
+    stage = event["stage"]
+    decision_path = case / "assembly" / generation / f"effort-{stage}.json"
+    if (event["intakeEffortReceipt"] != str(decision_path) or event["intakeEffortSha256"] != proof_line.digest(decision)
+            or event["generation"] != generation or decision["stage"] != stage
+            or decision["revisions"] != member["revisions"] or decision["wave"] != member["mergeIntake"]["sha256"]):
+        raise ValueError(f"the {stage} launch and its effort decision disagree: {case}")
+    launch = {"run": event["producer"], "phase": stage, "startEvent": path, "effortReceipt": str(decision_path),
+              "toolRevision": event.get("toolRevision"), "at": decision["at"], "requested": decision["requested"],
+              "invocation": decision["selectedInvocation"], "automaticIncrease": decision["automaticIncrease"],
+              "evidence": decision["evidence"], "reason": decision["reason"]}
+    if decision.get("policy") and decision["policy"] != "merged-subject-effort/v1":
+        launch["policy"] = decision["policy"]
+        if "policyConfig" in decision:
+            launch["policyConfig"] = decision["policyConfig"]
+        if "operatorOverride" in decision:
+            launch["operatorOverride"] = decision["operatorOverride"]
+        if "override" in decision:
+            launch["override"] = decision["override"]
+    return launch
+
+
+def check_run(case, stage, run, launch):
+    if launch["run"] != run["run"] or any(run[k] != launch["invocation"][k] for k in ("client", "model")):
+        raise ValueError(f"the {stage} launch and its effective invocation disagree: {case}")
+
+
 def phase_launches(root, line, case, member, generation):
     directory = case / "assembly" / generation
     launches = {}
@@ -255,23 +283,7 @@ def phase_launches(root, line, case, member, generation):
         stage = event["stage"]
         decision_path = directory / f"effort-{stage}.json"
         decision = json.loads(blob(root, line, decision_path))
-        if (event["intakeEffortReceipt"] != str(decision_path) or event["intakeEffortSha256"] != proof_line.digest(decision)
-                or event["generation"] != generation or decision["stage"] != stage
-                or decision["revisions"] != member["revisions"] or decision["wave"] != member["mergeIntake"]["sha256"]):
-            raise ValueError(f"the {stage} launch and its effort decision disagree: {case}")
-        launch = {"run": event["producer"], "phase": stage, "startEvent": path, "effortReceipt": str(decision_path),
-                  "toolRevision": event.get("toolRevision"), "at": decision["at"], "requested": decision["requested"],
-                  "invocation": decision["selectedInvocation"], "automaticIncrease": decision["automaticIncrease"],
-                  "evidence": decision["evidence"], "reason": decision["reason"]}
-        if decision.get("policy") and decision["policy"] != "merged-subject-effort/v1":
-            launch["policy"] = decision["policy"]
-            if "policyConfig" in decision:
-                launch["policyConfig"] = decision["policyConfig"]
-            if "operatorOverride" in decision:
-                launch["operatorOverride"] = decision["operatorOverride"]
-            if "override" in decision:
-                launch["override"] = decision["override"]
-        launches[stage] = launch
+        launches[stage] = checked_launch(case, member, generation, path, event, decision)
     return launches
 
 
@@ -284,8 +296,7 @@ def executions(root, line, case, member, outcome, charges):
     rows = []
     for stage, run in runs.items():
         launch = launches[stage]
-        if launch["run"] != run["run"] or any(run[k] != launch["invocation"][k] for k in ("client", "model")):
-            raise ValueError(f"the {stage} launch and its effective invocation disagree: {case}")
+        check_run(case, stage, run, launch)
         charge = charges[run["run"]]
         if charge["phase"] != stage:
             raise ValueError(f"cost attributed to another phase: {run['run']}")

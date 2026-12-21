@@ -1,0 +1,173 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-lang/pull/1733",
+  "revisions": {
+    "parent": "c3e09d34864d434ad671944d693d67ee07206cfc",
+    "fix": "aafee70bfdfc7617ed509b54e3971441a3a5f57d"
+  },
+  "routingSha256": "f17610937ed6d40037e451546fdaca31aede71b595a95fda73629c4d38bfcc5e",
+  "assessment": "backlog-s08-v1",
+  "brief": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "summary": "S08 \u00b7 The floating-point varargs extrema should select the same signed zero as the JDK extrema in either argument order.",
+  "entry": "Pass a fresh double array to the public NumberUtils.max and min varargs overloads. Read each result with Double.doubleToRawLongBits. Below, +0 and \u22120 denote raw encodings 0x0000000000000000 and 0x8000000000000000.",
+  "priorWork": "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/review.md supplies the original histories. Only the registered child domain is in scope.",
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.lang3.math.NumberUtils",
+    "runtimeSha256": "0acb371171f7fbe4f91685695d71c949e32a27d69bd9994a37e9fca218daefac",
+    "attestFreshBuild": false
+  },
+  "campaign": "verification/experiments/proof-backlog-stages-2-3/quantified/S08/registration.json",
+  "claims": [
+    {
+      "id": "S08.1",
+      "role": "Intent",
+      "statement": "Parent (max,min) = (\u22120,\u22120). Landed = (+0,\u22120).",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S08.3",
+      "domain": "Use the ordered pair [\u22120,+0] for both calls.",
+      "basis": "The parent\u2019s strict comparisons keep the first equal value. JDK Math.max selects positive zero and Math.min selects negative zero.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Keep the first tied zero regardless of sign.",
+        "observation": "Use the ordered pair [\u22120,+0] for both calls. Compare the complete registered return or exception.",
+        "independentControl": "S08.3"
+      },
+      "parentQuestions": [
+        "q1"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "8000000000000000,8000000000000000"
+        },
+        "fix": {
+          "return": "0,8000000000000000"
+        }
+      }
+    },
+    {
+      "id": "S08.2",
+      "role": "Variation",
+      "statement": "Parent gives (+0,+0). Landed gives (+0,\u22120).",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S08.3",
+      "domain": "Reverse only the array order to [+0,\u22120].",
+      "basis": "Reversing a tie changes which value the parent retains. The mathematical extrema are invariant under permutation.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Keep the first tied zero regardless of sign.",
+        "observation": "Reverse only the array order to [+0,\u22120]. Compare the complete registered return or exception.",
+        "independentControl": "S08.3"
+      },
+      "parentQuestions": [
+        "q2"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "0,0"
+        },
+        "fix": {
+          "return": "0,8000000000000000"
+        }
+      }
+    },
+    {
+      "id": "S08.3",
+      "role": "Control",
+      "statement": "Both yield (+1,\u22121), in (max,min) order.",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S08.3",
+      "domain": "Supply the two finite values [\u22121,+1].",
+      "basis": "Ordinary strict comparisons distinguish these inputs.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Keep the first tied zero regardless of sign.",
+        "observation": "Supply the two finite values [\u22121,+1]. Compare the complete registered return or exception.",
+        "independentControl": "S08.3"
+      },
+      "parentQuestions": [
+        "q3"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "3ff0000000000000,bff0000000000000"
+        },
+        "fix": {
+          "return": "3ff0000000000000,bff0000000000000"
+        }
+      }
+    },
+    {
+      "id": "S08.4",
+      "role": "Challenge",
+      "statement": "Parent yields (negative infinity,negative infinity). Landed yields (positive infinity,negative infinity).",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S08.3",
+      "domain": "Use float[] [\u22120f,+0f]. Chain each result into 1.0f/result and observe its signed infinity.",
+      "basis": "IEEE floating division exposes the selected sign through downstream arithmetic independently of a raw-bits assertion.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Keep the first tied zero regardless of sign.",
+        "observation": "Use float[] [\u22120f,+0f]. Chain each result into 1.0f/result and observe its signed infinity. Compare the complete registered return or exception.",
+        "independentControl": "S08.3"
+      },
+      "parentQuestions": [
+        "q4"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-Infinity,-Infinity"
+        },
+        "fix": {
+          "return": "Infinity,-Infinity"
+        }
+      }
+    }
+  ]
+}

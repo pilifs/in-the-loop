@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-v01-v10-organic
-revision: 3
-definitionSha256: f85ce4756d0ffb078062a8002f51070f289ec1ef48011636159da6c35782c988
-predecessor: 9a612efa0307ca370dc83e1b4936e45a6f171ad5358253001138340e8ce97f05
+revision: 4
+definitionSha256: 22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18
+predecessor: f85ce4756d0ffb078062a8002f51070f289ec1ef48011636159da6c35782c988
 recordKind: runnable
 ---
 
@@ -448,9 +448,9 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
       "copyPath": "llm-dlc/loops/boot-v01-v10-organic.md",
       "kind": "legacy-import"
     },
-    "predecessor": "9a612efa0307ca370dc83e1b4936e45a6f171ad5358253001138340e8ce97f05",
+    "predecessor": "f85ce4756d0ffb078062a8002f51070f289ec1ef48011636159da6c35782c988",
     "queueName": "boot-v01-v10-organic",
-    "revision": 3
+    "revision": 4
   },
   "members": {},
   "prompts": {
@@ -568,7 +568,7 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
     "execution": {
       "aimsToUnblock": [],
       "cycles": "0",
-      "earlySetup": "yes",
+      "earlySetup": "no",
       "holdAfter": "no",
       "kind": "pull-requests",
       "memory": "20G",
@@ -679,8 +679,8 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-v01-v10-organic` · **Revision:** `3` · **Record kind:** `runnable`
-- **Definition SHA-256:** `f85ce4756d0ffb078062a8002f51070f289ec1ef48011636159da6c35782c988` · **Predecessor:** `9a612efa0307ca370dc83e1b4936e45a6f171ad5358253001138340e8ce97f05`
+- **Brief ID:** `boot-v01-v10-organic` · **Revision:** `4` · **Record kind:** `runnable`
+- **Definition SHA-256:** `22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18` · **Predecessor:** `f85ce4756d0ffb078062a8002f51070f289ec1ef48011636159da6c35782c988`
 
 ### Runs and Results
 
@@ -704,6 +704,7 @@ Not yet executed.
 | 2026-12-15T06:14:04Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Record the previous settings before the reviewed update |
 | 2026-12-15T06:14:04Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.artifacts.enabled, settings.execution.earlySetup, settings.origins.earlySetup | The user enabled early setup for the remaining briefs that support it |
 | 2026-12-15T09:33:08Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.scope.client, settings.origins.client, settings.origins.effort, settings.origins.model, settings.phases.d… | The user moved boot-v01's domain work to Gemini Carbon at high after boot-u01's Codex filter stop (VF-061). |
+| 2026-12-15T18:00:02Z | 3 → 4 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.earlySetup | The user turned early setup off for future briefs; ordinary setup runs on each brief's turn. |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -719,6 +720,10 @@ Not yet executed.
     "ev-71b04206b0da1518": {
       "at": "2026-12-15T06:14:04Z",
       "kind": "created"
+    },
+    "ev-828a94e06f7dce12": {
+      "at": "2026-12-15T18:00:02Z",
+      "kind": "settings-change"
     },
     "ev-fc964c87e6ecdb73": {
       "at": "2026-12-15T09:33:08Z",
@@ -835,9 +840,31 @@ Not yet executed.
       "priorDefinitionSha256": "9a612efa0307ca370dc83e1b4936e45a6f171ad5358253001138340e8ce97f05",
       "priorRevision": 2,
       "reason": "The user moved boot-v01's domain work to Gemini Carbon at high after boot-u01's Codex filter stop (VF-061)."
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "settings.execution.earlySetup"
+      ],
+      "at": "2026-12-15T18:00:02Z",
+      "changes": [
+        {
+          "after": "no",
+          "before": "yes",
+          "field": "settings.execution.earlySetup"
+        }
+      ],
+      "eventId": "ev-828a94e06f7dce12",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18",
+      "newRevision": 4,
+      "priorDefinitionSha256": "f85ce4756d0ffb078062a8002f51070f289ec1ef48011636159da6c35782c988",
+      "priorRevision": 3,
+      "reason": "The user turned early setup off for future briefs; ordinary setup runs on each brief's turn."
     }
   ],
-  "definitionSha256": "f85ce4756d0ffb078062a8002f51070f289ec1ef48011636159da6c35782c988",
+  "definitionSha256": "22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],

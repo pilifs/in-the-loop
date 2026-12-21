@@ -12,6 +12,7 @@ labelled; and the worker finds a rebuilt JAR where the setup's record says it wa
 """
 import hashlib
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -55,6 +56,10 @@ class Checkout(unittest.TestCase):
     """A temporary checkout with one comparison, its plan, its setup's lock and the receipts of two tasks."""
 
     def setUp(self):
+        # A direct unittest invocation may itself be inside a recorded turn.
+        self.enterContext(unittest.mock.patch.dict(os.environ, {
+            k: "" for k in os.environ if k.startswith("ITL_EVENT_")
+        }))
         self.root = Path(tempfile.mkdtemp(prefix="project-plan-test-"))
         self.addCleanup(shutil.rmtree, self.root, True)
         self.directory = self.root / project_pr.folder(PAIR)
@@ -201,6 +206,158 @@ class TheGate(Checkout):
 
 
 class Revisions(Checkout):
+    def test_a_foreign_invocation_cannot_cost_the_worktree_its_registration(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        import claim_events
+        from test_factory_events import History
+
+        project_evidence.write(self.directory / "comparison.json", dict(PAIR, submittedAt="2026-12-10T00:00:00Z"))
+        history = History(self.root)
+        def local(rows):
+            if any("elsewhere" in r["inputs"] for r in rows):
+                raise ValueError("unknown input")
+            return history.append(rows)
+
+        with unittest.mock.patch.dict(os.environ, ITL_EVENT_CLI="/unused", ITL_EVENT_INVOCATION="elsewhere",
+                                      ITL_EVENT_INPUT=""), unittest.mock.patch.object(
+                claim_events.Events, "append", side_effect=local), unittest.mock.patch.object(
+                claim_events.Events, "lookup", return_value={}), redirect_stderr(StringIO()) as err, redirect_stdout(StringIO()):
+            self.assertEqual(project_plan.main(["check", URL], self.root), 0)
+            self.assertIn("plan action unconfirmed", err.getvalue())
+        report, = claim_events.claims(history.rows.values())
+        self.assertEqual(report["actions"], [])
+        self.assertEqual([c["claim"] for c in report["claims"]], ["q1", "c1"])
+
+    def test_timed_out_plan_action_does_not_attempt_an_unguarded_registration(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        import subprocess
+        import claim_events
+
+        project_evidence.write(self.directory / "comparison.json", dict(PAIR, submittedAt="2026-12-10T00:00:00Z"))
+        with unittest.mock.patch.dict(os.environ, ITL_EVENT_CLI="/unused", ITL_EVENT_INVOCATION="step",
+                                      ITL_EVENT_START="pin", ITL_EVENT_INPUT=""), \
+                unittest.mock.patch.object(claim_events.Events, "lookup", return_value={}), \
+                unittest.mock.patch("subprocess.run", side_effect=subprocess.TimeoutExpired("private", 5)) as cli, \
+                redirect_stderr(StringIO()) as err, redirect_stdout(StringIO()):
+            self.assertEqual(project_plan.main(["check", URL], self.root), 0)
+        cli.assert_called_once()
+        self.assertGreater(cli.call_args.kwargs["timeout"], 0)
+        self.assertEqual(cli.call_args.args[0][-3:], ["--launch", "step", "pin"])
+        self.assertIn("plan history gap (TimeoutError)", err.getvalue())
+        self.assertNotIn("private", err.getvalue())
+
+    def test_plan_blocker_survives_import_but_only_a_check_records_the_stop(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        import claim_events
+        import client_events
+        import factory_events
+        from test_factory_events import History
+
+        project_evidence.write(self.directory / "comparison.json", dict(PAIR, submittedAt="2026-12-10T00:00:00Z"))
+        document = plan()
+        document["claims"].pop()  # the control would be required after the blocker
+        reason = "a private setup detail"
+        self.write_plan(dict(document, blocker=reason))
+        history = History(self.root)
+        group = factory_events.Group(history)
+        registration = factory_events.Java(self.root, self.directory, plan_only=True)
+        registration.register(group)
+        group.flush()
+        report, = claim_events.claims(history.rows.values())
+        self.assertEqual(report["actions"], [])
+        self.assertEqual(report["revisions"][0]["firstBlockerSha256"], sha(reason.encode()))
+        context = group.add(client_events.SOURCE, "attempt", "ContextSelected",
+                            dict(invocation="step", session="same", attempt="attempt"), "step")
+        group.flush()
+        with unittest.mock.patch.dict(os.environ, ITL_EVENT_CLI="/unused", ITL_EVENT_INVOCATION="step",
+                                      ITL_EVENT_INPUT=context), unittest.mock.patch.object(
+                claim_events, "Events", return_value=history), redirect_stderr(StringIO()) as err:
+            for _ in range(2):
+                with redirect_stdout(StringIO()) as out:
+                    self.assertEqual(project_plan.main(["check", URL], self.root), 0)
+                self.assertEqual(json.loads(out.getvalue())["firstBlocker"], reason)
+            self.assertEqual(err.getvalue(), "")
+            before = dict(history.rows)
+            self.write_plan(document)
+            self.assertEqual(project_plan.main(["check", URL], self.root), 2)
+            self.assertEqual(history.rows, before)
+        self.assertNotIn(reason, json.dumps(history.rows))
+        rows = list(history.rows.values())
+        action, = claim_events.claims(rows)[0]["actions"]
+        self.assertEqual(action["kind"], "PlanCheckBlocked")
+        self.assertEqual(action["blocker"], registration.blocker)
+        self.assertEqual(action["selection"], context)
+        turn, = factory_events.job_activity(rows)[0]
+        self.assertEqual(turn["planActions"][0]["firstBlockerSha256"], sha(reason.encode()))
+        with self.assertRaisesRegex(ValueError, "registered blocker"):
+            claim_events.claims([row for row in rows if row["id"] != registration.blocker])
+
+    def test_plan_check_and_amendments_precede_setup_and_keep_a_reversion(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        import claim_events
+        import client_events
+        import factory_events
+        project_evidence.write(self.directory / "comparison.json", dict(PAIR, submittedAt="2026-12-10T00:00:00Z"))
+        history = {}
+
+        def append(rows):
+            for row in rows:
+                ref = claim_events.identity(row["source"], row["key"])
+                item = dict(row, id=ref)
+                self.assertEqual(history.setdefault(ref, item), item)
+            return []
+
+        action = dict(phase="domain", run="one", what="description", why="private reason")
+        changed = plan()
+        changed["claims"][0]["statement"] = "the caller returns 3"
+        def attempt(number):
+            group = factory_events.Group(None)
+            ref = group.add(client_events.SOURCE, str(number), "ContextSelected",
+                            dict(session="one", invocation="step", attempt=str(number)), "step")
+            append(group.rows)
+            os.environ["ITL_EVENT_INPUT"] = ref
+            return ref
+
+        with unittest.mock.patch.dict(os.environ, ITL_EVENT_CLI="/trusted/itl", ITL_EVENT_INVOCATION="step"), \
+                unittest.mock.patch.object(claim_events.Events, "lookup", return_value=history), \
+                unittest.mock.patch.object(claim_events.Events, "append", side_effect=append), redirect_stdout(StringIO()):
+            self.assertEqual(project_plan.main(["show", URL], self.root), 0)
+            project_plan.revise(self.root, PAIR, changed, **action, dry_run=True)
+            self.assertFalse(history)
+            first = attempt(1)
+            self.assertEqual(project_plan.main(["check", URL], self.root), 0)
+            initial, = claim_events.claims(history.values())
+            self.assertEqual(initial["actions"][0]["invocation"], "step")
+            self.assertEqual([c["claim"] for c in initial["claims"]], ["q1", "c1"])
+            project_evidence.write(self.directory / "runs/job/execution.json",
+                                   dict(rows=[dict(claim="q1", kind="finite")]))
+            second = attempt(2)
+            project_plan.revise(self.root, PAIR, changed, **action)
+            project_plan.revise(self.root, PAIR, plan(), **action)
+            # Recover interruption after writing the revision, before replacing plan.json.
+            self.write_plan(changed)
+            project_plan.revise(self.root, PAIR, plan(), **action)
+        self.assertFalse((self.directory / "handoff.json").exists())
+        restored, amended = claim_events.claims(history.values())
+        self.assertEqual([r["revision"] for r in restored["revisions"]], [0, 2])
+        self.assertEqual([r["kind"] for r in restored["actions"]], ["PlanChecked", "PlanRevisionApplied"])
+        turns, _ = factory_events.job_activity(list(history.values()))
+        self.assertEqual([t["selection"] for t in turns], [first, second])
+        check, = turns[0]["planActions"]
+        change, revert = turns[1]["planActions"]
+        self.assertEqual([a["revision"] for a in (check, change, revert)], [0, 1, 2])
+        self.assertEqual([check["registration"], revert["registration"]], [r["event"] for r in restored["revisions"]])
+        self.assertEqual(check["claims"], revert["claims"])
+        self.assertNotEqual(change["claims"], revert["claims"])
+        self.assertEqual(restored["claims"], initial["claims"])
+        self.assertEqual(amended["claims"][0]["statement"], changed["claims"][0]["statement"])
+        self.assertEqual(amended["revisions"][0]["evidenceSeen"], ["job"])
+        self.assertNotIn("private reason", json.dumps(history))
+
     def test_job_refuses_class_pins_present_only_on_the_public_readback(self):
         document = plan()
         pins = {side: {"PublicCaller": sha(side.encode())} for side in ("parent", "fix")}

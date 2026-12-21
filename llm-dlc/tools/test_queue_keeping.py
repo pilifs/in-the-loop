@@ -6,9 +6,11 @@ Everything is made up: test_landing.py's checkout, with a stand-in for jobs/pipe
 folder (a finished job is a folder of results, the jobs waiting are the lines of a file)."""
 from __future__ import annotations
 
+import io
 import json
 import os
 import sys
+import tempfile
 import textwrap
 import time
 import unittest
@@ -16,6 +18,7 @@ from pathlib import Path
 from unittest import mock
 
 import queue_dispatch
+import keeper_receipts
 import queue_keeping
 import queue_lock
 import queue_state
@@ -129,6 +132,136 @@ class KeepingTheQueue(test_landing.Fixture):
     def waiting(self, *rows: str) -> None:
         (self.state / "pending").write_text("".join(f"{row}\n" for row in rows))
 
+    def request(self):
+        (self.state / "requests").write_text(json.dumps([
+            {"key": "ab" * 32, "unanswered": True, "resolvers": [], "wantedBy": [self.JOB]}]))
+        self.waiting(f"{self.JOB} waiting")
+
+    @cost("tool")
+    def test_failed_resolution_commit_is_not_an_admission(self):
+        self.request()
+        self.write("llm-dlc/tools/sync.py", "raise SystemExit('commit refused')\n")
+        answer = queue_keeping.tend_watch(self.root)
+        self.assertNotIn("admitted", answer)
+        self.assertIn("commit refused", answer["resolutionError"])
+
+    @cost("tool")
+    def test_resolver_failure_is_visible_without_other_work(self):
+        self.request()
+        self.write("jobs/pipeline.py", "import sys\nif sys.argv[1]=='resolve': raise SystemExit('resolver refused')\n" + FAKE_PIPELINE)
+        answer = queue_keeping.tend_watch(self.root)
+        self.assertIn("resolver refused", answer["resolutionError"])
+
+    @cost("tool")
+    def test_quiet_queue_watch_reports_a_collection_error(self):
+        import subprocess
+        import brief_queue
+        tip = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.root)
+        self.back(self.JOB, "passed")
+        with mock.patch.dict(os.environ, {"STANDIN_COLLECT_FAILS": "1"}):
+            said = brief_queue.watch_look(self.root)
+        self.assertIn("could not read a result", said["queueTended"]["collectionError"])
+        self.assertEqual(subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.root), tip)
+
+    @cost("tool")
+    def test_two_keepers_report_the_same_refusal_once_until_it_clears(self):
+        self.request()
+        self.write("jobs/pipeline.py", "import sys\nif sys.argv[1]=='resolve': raise SystemExit('resolver refused')\n" + FAKE_PIPELINE)
+        self.assertEqual(queue_keeping.tend(self.run)["kind"], "attention")
+        self.assertIsNone(queue_keeping.tend_watch(self.root))
+        (self.state / "requests").write_text("[]")
+        self.assertIsNone(queue_keeping.tend_watch(self.root))
+        self.request()
+        self.assertIn("resolver refused", queue_keeping.tend_watch(self.root)["resolutionError"])
+
+    @cost("tool")
+    def test_a_late_unrelated_job_and_both_mixed_resolver_results_survive(self):
+        self.request()
+        requests = json.loads((self.state / "requests").read_bytes())
+        requests.append({"key": "cd" * 32, "unanswered": True, "wantedBy": [self.OTHER],
+                         "sourcesNotAllowed": ["https://repo.example.org/"]})
+        (self.state / "requests").write_text(json.dumps(requests))
+        self.write("verification/jobs/late.json", "{}")
+        answer = queue_keeping.tend_watch(self.root)
+        self.assertEqual(answer["skipped"][0]["key"], requests[-1]["key"])
+        self.assertEqual(len(answer["admitted"]), 1)
+        self.assertEqual(self.jj(self.root, "diff", "--name-only").strip(), "verification/jobs/late.json")
+
+    @cost("tool")
+    def test_readback_proves_commit_despite_a_failed_following_check(self):
+        self.request()
+        self.write("llm-dlc/tools/sync.py", test_landing.FAKE_SYNC.replace(
+            'sys.exit(subprocess.run(["jj", "commit", "-m", message, *paths]).returncode)',
+            'subprocess.run(["jj", "commit", "-m", message, *paths], check=True)\n    sys.exit("post-check failed")'))
+        answer = queue_keeping.tend_watch(self.root)
+        self.assertEqual(len(answer["admitted"]), 1)
+        self.assertIn("post-check failed", answer["commitReported"])
+        self.assertEqual(queue_keeping.keeper_issues(self.root)[0]["reason"], "committed-check-failed")
+
+    @cost("tool")
+    def test_crash_after_admission_recovers_the_same_tree_without_a_second_commit(self):
+        self.request()
+        real = keeper_receipts.Operation.submit
+        def cut(op, title, body):
+            real(op, title, body)
+            raise KeyboardInterrupt
+        with mock.patch.object(keeper_receipts.Operation, "submit", cut), self.assertRaises(KeyboardInterrupt):
+            queue_keeping.tend_watch(self.root)
+        before = self.head()
+        self.assertEqual(queue_keeping.keeper_pending(self.root)[0]["action"], "resolve")
+        with mock.patch.object(queue_keeping, "detached", return_value=os.getpid()):
+            answer = queue_keeping.tend_watch(self.root)
+        self.assertEqual(len(answer["admitted"]), 1)
+        self.assertEqual(self.head(), before)
+        self.assertFalse(queue_keeping.keeper_pending(self.root))
+
+    @cost("tool")
+    def test_service_collection_notifies_the_specific_owner_after_a_watcher_absence(self):
+        self.back(self.JOB, "passed")
+        self.run.update(verification="on", memberGeneration=2, legs=[{}], loop={"ended": True})
+        status = {"jobs": [{"id": self.JOB, "state": "finished", "purpose": "resolve",
+                            "submitted": {"run": "single-made-up"}, "batch": {"id": "setup"}}]}
+        self.write("verification/jobs/not-yours.json", "{}")
+        with mock.patch.object(queue_keeping, "queue", return_value=status):
+            answer = queue_keeping.keep(self.root, service=True, authorize=lambda p: True)
+        self.assertEqual(answer["collected"], [self.JOB])
+        self.assertIn("maintenance service", self.head("description"))
+        self.assertEqual(self.jj(self.root, "diff", "--name-only").strip(), "verification/jobs/not-yours.json")
+        received = queue_keeping.collect(self.run)
+        self.assertEqual(received["collected"][0]["id"], self.JOB)
+        self.assertIsNone(queue_keeping.collect(self.run))
+
+    @cost("tool")
+    def test_release_cut_reopens_the_admission_and_preserves_the_original_attempt(self):
+        self.back(self.JOB, "passed")
+        status = {"jobs": [{"id": self.JOB, "state": "finished", "purpose": "resolve"}]}
+        actual = queue_keeping.pipeline
+
+        def staged(root, command, *args):
+            result = actual(root, command, *args)
+            result.stdout = json.dumps({**json.loads(result.stdout), "stagedKept": [self.JOB]})
+            return result
+
+        with (mock.patch.object(queue_keeping, "queue", return_value=status),
+              mock.patch.object(queue_keeping, "pipeline", side_effect=staged),
+              mock.patch.object(queue_keeping, "release_staged", side_effect=KeyboardInterrupt),
+              self.assertRaises(KeyboardInterrupt)):
+            queue_keeping.tend_watch(self.root)
+        tip = self.head()
+        pending, = queue_keeping.keeper_pending(self.root)
+        self.assertEqual(pending["action"], "collect")
+        # The process died after releasing. No spool remains, so no second release.
+        with mock.patch.object(queue_keeping, "release_staged") as release:
+            self.assertEqual(queue_keeping.tend_watch(self.root)["collected"], [self.JOB])
+        release.assert_not_called()
+        self.assertEqual(self.head(), tip)
+        self.assertFalse(queue_keeping.keeper_pending(self.root))
+        frozen = keeper_receipts.inventory(self.root, ["lib.txt"], len(tip))
+        self.write("lib.txt", "another session changed the selected output")
+        current = self.jj(self.root, "log", "-r", "@", "--no-graph", "-T", "commit_id").strip()
+        with self.assertRaisesRegex(ValueError, "inventory changed"):
+            keeper_receipts.verify_tree(keeper_receipts.Authority(self.root), current, frozen, keeper_receipts.key(frozen))
+
     @cost("tool")
     def test_the_watcher_collects_what_is_back_commits_it_alone_and_names_what_needs_triage(self):
         self.back(self.JOB, "passed")
@@ -234,6 +367,7 @@ class KeepingTheQueue(test_landing.Fixture):
             self.assertIn("could not be collected", thing["what"])
             self.assertIn("the collector could not read a result", thing["what"])
             self.assertIsNone(queue_keeping.tend(self.run))  # said once
+            self.assertIn("could not read a result", self.run.read()["collectFailed"])
         self.assertEqual(queue_keeping.tend(self.run)["kind"], "results")  # the next look collects it
         self.assertIsNone(self.run.read()["collectFailed"])
 
@@ -429,6 +563,257 @@ class KeepingTheQueue(test_landing.Fixture):
         bare = self.root.parent / "bare-no-pipeline"
         bare.mkdir(exist_ok=True)
         self.assertIsNone(queue_keeping.tend_watch(bare))
+
+
+class KeeperDecisions(unittest.TestCase):
+    def setUp(self):
+        import run_record
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.run = run_record.Run(self.root, "boot")
+        self.run.update(verification="on", memberGeneration=2, legs=[{}], setup={"record": "setup.md"})
+        self.row = {"id": "one", "state": "queued", "labels": {"proof-producer": ["boot"], "proof-generation": ["2"]}}
+        self.status = {"jobs": [self.row], "runner": {"atWork": False}}
+        self.enterContext(mock.patch.object(queue_keeping, "queue", return_value=self.status))
+        self.enterContext(mock.patch.object(queue_keeping, "nudge", return_value="nudged"))
+        self.spawn = self.enterContext(mock.patch.object(queue_keeping, "detached", return_value=os.getpid()))
+
+    def serve(self, authorize=lambda p: True):
+        return queue_keeping.keep(self.root, service=True, authorize=authorize)
+
+    def test_a_watcher_acknowledges_only_the_attempts_in_its_flushed_report(self):
+        import single_run
+
+        inbox = self.root / "verification/assembly/notifications/boot"
+        inbox.mkdir(parents=True)
+
+        def deliver(attempt, status):
+            (inbox / f"{attempt}.json").write_text(json.dumps(dict(
+                job="one", case="sample", generation="2", attempt=attempt, status=status, receiptSha256=attempt)))
+
+        deliver("first", "passed")
+        self.status["jobs"] = []
+        with mock.patch.object(sys, "stdout") as broken, self.assertRaises(BrokenPipeError):
+            broken.flush.side_effect = BrokenPipeError
+            single_run.cmd_collect(self.run)
+        self.assertFalse(self.run.read().get("assemblyDelivered"))
+
+        def between_polls(_):
+            self.assertFalse(self.run.read().get("assemblyDelivered"))
+            deliver("second", "failed")
+
+        def flush():
+            self.assertFalse(self.run.read().get("assemblyDelivered"))
+            deliver("later", "passed")
+
+        with (mock.patch.object(sys, "stdout", io.StringIO()) as output,
+              mock.patch.object(output, "flush", side_effect=flush),
+              mock.patch.object(queue_keeping, "left", side_effect=[1, 0]),
+              mock.patch.object(time, "sleep", side_effect=between_polls)):
+            self.assertEqual(single_run.cmd_jobs(self.run, 60), 0)
+        came = json.loads(output.getvalue())["came"]
+        self.assertEqual([r["attempt"] for item in came for r in item["collected"]], ["first", "second"])
+        self.assertEqual(came[1]["attention"][0]["attempt"], "second")
+        self.assertEqual(self.run.read()["assemblyDelivered"], ["first", "second"])
+        self.assertEqual(queue_keeping.collect(self.run)["collected"][0]["attempt"], "later")
+        self.assertIsNone(queue_keeping.collect(self.run))
+
+    def test_service_denies_ambiguous_outdated_stopped_and_unowned_work(self):
+        for fields in ({"verification": "off"}, {"verification": "on", "memberGeneration": 3},
+                       {"memberGeneration": 2, "stopAsked": True}):
+            self.run.update(**fields)
+            self.assertEqual(self.serve()["outcomes"][0]["state"], "deferred")
+        self.run.update(stopAsked=False)
+        self.status["jobs"].append({"id": "other", "state": "queued"})
+        deferred, started = self.serve()["outcomes"]
+        self.assertEqual((deferred["state"], deferred["jobs"]), ("deferred", ["other"]))
+        self.assertEqual(started["reason"], "runner-started")
+        self.assertEqual(self.spawn.call_args.args[0][-2:], ["run", "one"])
+        self.status["jobs"].pop()
+        queue_keeping.keep(self.root)
+        self.spawn.assert_called_once()
+
+    def test_crash_after_spawn_does_not_authorize_a_second_start(self):
+        with mock.patch.object(queue_keeping, "_write_watch_runner", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            self.serve()
+        self.assertEqual(self.serve()["outcomes"][0]["state"], "uncertain")
+        self.status["runner"]["elsewhere"] = {"pid": 17}
+        received = queue_keeping.keep(self.root)
+        self.assertEqual(received["outcomes"][0]["reason"], "receipt-recovered")
+        self.assertEqual(received["keeperIssues"][0]["reason"], "runner-failed")
+        self.assertNotIn("keeperIssues", queue_keeping.keep(self.root))
+        self.spawn.assert_called_once()
+
+    def test_missing_observation_cannot_erase_service_attention(self):
+        with mock.patch.object(queue_keeping, "ensure_runner", side_effect=OSError("error text should stay private")):
+            self.assertEqual(self.serve()["outcomes"][0]["state"], "failed")
+        with mock.patch.object(queue_keeping, "queue", return_value=None):
+            self.serve()
+        issues = queue_keeping.keeper_issues(self.root)
+        self.assertEqual({i["reason"] for i in issues}, {"pipeline-unavailable", "runner-failed"})
+        self.assertNotIn("private", (self.root / keeper_receipts.STATE).read_text())
+        self.status["jobs"] = []
+        self.assertEqual(len(queue_keeping.keep(self.root)["keeperIssues"]), 2)
+        self.assertNotIn("keeperIssues", queue_keeping.keep(self.root))
+
+    def test_permission_lost_after_selection_and_held_families_cannot_start(self):
+        self.serve(mock.Mock(side_effect=[True, True, False]))
+        self.row["labels"]["proof-family"] = ["later"]
+        self.status["families"] = {"parked": ["later"]}
+        self.assertFalse(queue_keeping.proposals(self.root, self.status))
+        self.spawn.assert_not_called()
+
+    def test_delegated_collection_rechecks_the_current_preparation_permit(self):
+        permit = {"run": "boot", "generation": "a" * 32, "family": "sample"}
+        self.run.update(queue={"entry": "sample", "phase": "setup", "earlySetup": permit})
+        self.row.update(state="finished", purpose="resolve")
+        queue_keeping.job_batch.family_gate.attach(self.row, permit)
+        entry = {**queue_state.new_entry("sample"), "generation": 2}
+        with (mock.patch.object(queue_state, "read", return_value={"entries": [entry]}),
+              mock.patch.object(queue_keeping, "commit_collection", return_value=({}, ["one"], None)) as take):
+            for change in ({"state": "cancelled"}, {"state": "stale"}, {"generation": "b" * 32},
+                           {"family": "different"}):
+                entry["preparation"] = {**permit, "state": "waiting", **change}
+                self.assertEqual(self.serve()["outcomes"][0]["state"], "deferred")
+            entry["preparation"] = {**permit, "state": "waiting"}
+            self.assertEqual(self.serve()["collected"], ["one"])
+            take.assert_called_once()
+
+    def test_batch_identity_requires_current_generation_leg_and_collector(self):
+        marker = self.root / "verification/.state/setup-waits/single-boot.json"
+        marker.parent.mkdir(parents=True)
+        data = {"generation": "1", "leg": 1, "batch": "sample", "rows": {"a": "one"}}
+        marker.write_text(json.dumps(data))
+        self.assertIsNone(queue_keeping.setup_batch(self.run, self.status))
+        marker.write_text(json.dumps({**data, "generation": "2"}))
+        self.row.update(state="finished", result={"where": "staged-elsewhere", "root": "other"})
+        self.status["jobs"].append({"id": "unrelated", "state": "running"})
+        self.assertEqual(queue_keeping.setup_wait(self.run, self.status)[1], "jobs")
+        self.row.update(state="collected", result={"status": "withheld"})
+        self.assertEqual(queue_keeping.setup_wait(self.run, self.status)[0]["jobs"][0]["status"], "withheld")
+        self.run.update(loop={"ended": True})
+        self.status["jobs"][1].update(submitted={"run": "single-boot"})
+        self.row.update(state="finished", result={"status": "passed"})
+        self.assertTrue(queue_keeping.closing_phase(self.root, self.status["jobs"]))
+        marker.write_text(json.dumps({**data, "generation": "2", "leg": 2}))
+        self.assertFalse(queue_keeping.closing_phase(self.root, self.status["jobs"]))
+
+    def test_explicit_flush_and_service_serialize_their_final_observations(self):
+        from concurrent.futures import ThreadPoolExecutor
+        import threading
+        self.row.update(state="finished", purpose="resolve")
+        before = threading.Barrier(2)
+        seen = set()
+
+        def view(root):
+            thread = threading.get_ident()
+            if thread not in seen:
+                seen.add(thread)
+                before.wait(timeout=2)
+            return self.status
+
+        def collect(root, attribution, *, operation):
+            self.row.update(state="collected", result={"status": "passed"})
+            return {}, ["one"], None
+
+        with (mock.patch.object(queue_keeping, "queue", side_effect=view),
+              mock.patch.object(queue_keeping, "commit_collection", side_effect=collect) as take,
+              ThreadPoolExecutor(max_workers=2) as workers):
+            first = workers.submit(self.serve)
+            second = workers.submit(queue_keeping.keep, self.root, automatic=False, actions=["collect"])
+            self.assertEqual(sum(bool(r.result().get("collected")) for r in (first, second)), 1)
+            take.assert_called_once()
+
+    def test_delegated_collection_keeps_dependents_and_siblings_visible(self):
+        from datetime import datetime, timezone
+
+        now = datetime.now(timezone.utc).isoformat()
+        self.run.update(loop={"ended": True})
+        self.row.update(state="finished", result={"status": "passed", "finishedAt": now})
+        sibling = {"id": "sibling", "state": "running", "labels": dict(self.row["labels"])}
+        other = {"id": "other", "state": "finished", "purpose": "resolve", "result": {"status": "passed", "finishedAt": now}}
+        self.status["jobs"] = [self.row, sibling, other]
+        rows = {j["id"]: j for j in self.status["jobs"]}
+        plan = queue_keeping.proposals(self.root, self.status)[0]
+        # An active sibling prevents false closing_phase even with an out-of-scope urgent finish.
+        self.assertIsNone(queue_keeping.delegated(self.root, plan, rows, self.status))
+        # A waiting dependent on the authorized finished job makes it immediately collectible.
+        sibling.update(state="waiting", needs=[{"job": "one"}])
+        scoped = queue_keeping.delegated(self.root, plan, rows, self.status)
+        self.assertEqual(scoped["jobs"], ["one"])
+
+    def test_uncertain_collection_survives_repeated_looks_and_prevents_a_new_brief(self):
+        import single_run
+        from types import SimpleNamespace
+        state = keeper_receipts.read(self.root)
+        state["pending"]["collect"] = dict(action="collect", key="old", jobs=["one"], effects=["one"],
+                                            owners=["boot"], submission="keeper/collect/test")
+        keeper_receipts.save(self.root, state)
+        with (mock.patch.object(keeper_receipts, "accepted", return_value=None),
+              mock.patch.object(queue_keeping, "commit_collection") as commit):
+            self.assertEqual(queue_keeping.tend(self.run)["kind"], "attention")
+            first = self.run.read()["collectFailed"]
+            self.assertIn("uncertain", first)
+            self.assertIsNone(queue_keeping.tend(self.run))
+            self.assertEqual(self.run.read()["collectFailed"], first)
+            with self.assertRaisesRegex(queue_keeping.Problem, "unresolved collect"):
+                single_run.cmd_start(self.run, SimpleNamespace(queue_record="{}"))
+            self.assertEqual(keeper_receipts.read(self.root)["pending"], state["pending"])
+            commit.assert_not_called()
+        with mock.patch.object(keeper_receipts, "accepted", return_value="a"*40):
+            self.assertEqual(queue_keeping.keep(self.root, actions=("collect",))["collected"], ["one"])
+        queue_keeping.require_clear_keeper(self.root)
+        marker = self.root / "verification/.state/collected-not-committed.json"
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text('["one"]')
+        self.status["collectedNotCommitted"] = ["one"]
+        with self.assertRaisesRegex(queue_keeping.Problem, "needs admission"):
+            queue_keeping.require_clear_keeper(self.root)
+        self.status["collectedNotCommitted"] = []
+        queue_keeping.require_clear_keeper(self.root)
+        self.assertEqual(marker.read_text(), '["one"]')
+
+    def test_pre_submission_pending_clears_and_collection_error_keeps_mail(self):
+        state = keeper_receipts.read(self.root)
+        state["pending"]["collect"] = {"action": "collect", "key": "old", "jobs": ["one"], "owners": ["boot"],
+                                       "owner": "the maintenance service", "observedAt": 1.0}
+        keeper_receipts.save(self.root, state)
+        self.row.update(state="finished", purpose="resolve")
+        self.status["jobs"] = [self.row, {"id": "other", "state": "finished", "purpose": "resolve"}]
+        with mock.patch.object(queue_keeping, "commit_collection", return_value=({}, ["one"], None)) as take:
+            out = self.serve()
+            self.assertEqual(out["collected"], ["one"])
+            take.assert_called_once()
+        self.assertFalse(queue_keeping.keeper_pending(self.root))
+        # A pre-submission crash marker with no active plan clears instead of sticking forever.
+        state = keeper_receipts.read(self.root)
+        state["pending"]["collect"] = {"action": "collect", "key": "old", "jobs": ["one"], "owners": ["boot"],
+                                       "owner": "the maintenance service", "observedAt": 1.0}
+        keeper_receipts.save(self.root, state)
+        self.status["jobs"] = []
+        self.serve()
+        self.assertFalse(queue_keeping.keeper_pending(self.root))
+        # A collection error must not discard previously queued service mail for the run.
+        state = keeper_receipts.read(self.root)
+        state["mail"]["boot"] = {"earlier": "batch"}
+        keeper_receipts.save(self.root, state)
+        # The single-run watcher raises on a failed collection. Its caller
+        # never sees any other notices in that report.
+        keeper_receipts.observe(self.root, state, "runner", [{
+            "action": "runner", "jobs": ["earlier"], "reason": "runner-failed",
+            "state": "failed", "key": "prior",
+        }], audience=False)
+        self.status["jobs"] = [self.row]
+        with (mock.patch.object(queue_keeping, "commit_collection", side_effect=queue_keeping.Problem("dirty index")),
+              self.assertRaisesRegex(queue_keeping.Problem, "dirty index")):
+            queue_keeping.collect(self.run)
+        self.assertEqual(keeper_receipts.read(self.root)["mail"].get("boot"), {"earlier": "batch"})
+        self.status["jobs"] = []
+        delivered = queue_keeping.collect(self.run)
+        self.assertEqual([r["id"] for r in delivered["collected"]], ["earlier"])
+        self.assertEqual([r.get("reason") for r in delivered["attention"] if r.get("source") == "keeper"],
+                         ["runner-failed"])
+        self.assertIsNone(queue_keeping.collect(self.run))
+        self.assertNotIn("boot", keeper_receipts.read(self.root)["mail"])
 
 
 if __name__ == "__main__":

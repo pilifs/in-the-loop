@@ -254,3 +254,111 @@ class Backlog(unittest.TestCase):
             self.assertEqual(ledger.db.execute(
                 "SELECT count(*) FROM events WHERE kind IN ('WatcherAttentionRequested','LaunchAgentLeg')"
             ).fetchone()[0], 0)
+
+    @cost("tool")
+    def test_supporting_files_need_separate_exact_approval_and_preserve_real_gaps(self):
+        from functools import lru_cache
+        from commit_writer import WriterError
+        from sync_commands.writer import submit
+        import writer_backlog
+        import writer_reviews
+        import writer_projections
+
+        pair, case, _ = self.registration()
+        pair["schema"] = "project-pr-comparison/v1"
+        host = Outage(self)
+        writer = host.authority
+        caller = {"schema": "public-comparison/v1", "source": pair["url"],
+                  "revisions": {"parent": pair["before"], "fix": pair["after"]}}
+        files, supporters = {case + "/comparison.json": json.dumps(pair)}, []
+        for n in range(61):
+            assessment = {**pair, "assessment": "sample-" + str(n)}
+            parent = str(project_pr.folder(assessment))
+            name = parent + ("/public" if n < 57 else "/first-registration")
+            supporters.append(name)
+            files[parent + "/comparison.json"] = json.dumps(assessment)
+            files[name + "/comparison.json"] = json.dumps(caller)
+        revision = host.fixture.commit("Admit registrations and their caller files", files)
+        submit(sync.services(), writer, "cases", host.base, revision)
+        self.assertEqual(subprocess.check_output(["git", "rev-parse", LINE], cwd=host.root, text=True).strip(),
+                         revision)
+        # Use immutable object memoization in this large fixture only. Ref and lock reads stay live.
+        immutable = lru_cache(None)(writer.call)
+        original = writer.call
+        self.enterContext(mock.patch.object(writer, "call", side_effect=lambda *args, **kw:
+            immutable(*args) if args[0] in ("cat-file", "--literal-pathspecs") and not kw else original(*args, **kw)))
+        repo = writer.baseline()["repository"]
+        kept, eligible = [], []
+        with writer.ledger() as ledger:
+            writer.reconcile(ledger)
+            source, = [e for e in ledger.lookup(commit=revision) if e["kind"] == "CommitLanded"]
+
+            def evidence(name, **extra):
+                data = {"case": name, **extra}
+                return ledger.fact(repo, "ReviewEvidenceAvailable", "review/" + name, key([source["id"], data]),
+                                   {**data, "revision": revision}, ["review-intake"])
+
+            for n in range(3):
+                name = case if not n else case + "/assessments/late-" + str(n)
+                event = evidence(name, **({"job": "late-" + str(n), "receipt": key(n)} if n else {}))
+                lease = ledger.claim("review-intake", event=event["id"])
+                result = writer_reviews.intake(writer, event)
+                self.assertEqual(result["member"], "comparison.json" if n else "plan.json")
+                self.assertTrue(ledger.settle(lease, "waiting", result))
+                kept.append(event["id"])
+            for name in supporters:
+                event = evidence(name)
+                lease = ledger.claim("review-intake", event=event["id"])
+                self.assertTrue(ledger.settle(lease, "waiting", {"member": "plan.json"}))
+                eligible.append(event["id"])
+            for n in range(2):
+                event = evidence(case, job="missing-" + str(n), receipt=key(n))
+                lease = ledger.claim("review-intake", event=event["id"])
+                self.assertTrue(ledger.settle(lease, "blocked", {"reason": "earlier receipt missing"}))
+                kept.append(event["id"])
+            first = ledger.consumer_progress("review-intake")[0]["nextOutstanding"]
+            self.assertEqual(first, kept[0])
+        planned = writer_projections.schedule(writer, {**source, "id": "new-projection"})
+        self.assertEqual(len(planned["reviews"]), 62)
+        self.assertTrue(all(r["case"] not in supporters for r in planned["reviews"]))
+        self.assertIn("candidate-page", planned["projections"])
+        self.assertEqual(writer_backlog.reconcile(writer, dry_run=True)["deliveries"], [])
+
+        def select(**kw):
+            return writer_backlog.reconcile(writer, non_cases=True, **kw)
+
+        plan = select(dry_run=True)
+        self.assertEqual([r["event"] for r in plan["deliveries"]], eligible)
+        with self.assertRaisesRegex(WriterError, "approve-plan"):
+            select(dry_run=False)
+        with mock.patch.object(writer, "effect_lock", wraps=writer.effect_lock) as lock:
+            @contextlib.contextmanager
+            def race():
+                with writer.ledger() as ledger:
+                    ledger.retry(eligible[0], "review-intake")
+                    owned = ledger.claim("review-intake", event=eligible[0])
+                yield
+                self.fail("concurrent selection went unnoticed")
+
+            lock.side_effect = race
+            with self.assertRaisesRegex(WriterError, "changed during inspection"):
+                select(dry_run=False, approve_plan=plan["planSha256"])
+        with writer.ledger() as ledger:
+            self.assertEqual(ledger.status(eligible[0])[0]["state"], "leased")
+            self.assertEqual(ledger.status(eligible[-1])[0]["state"], "waiting")
+        plan = select(dry_run=True)
+        self.assertEqual(len(plan["deliveries"]), 60)
+        selected = select(dry_run=False, approve_plan=plan["planSha256"])
+        self.assertEqual(selected["commands"], [])
+        self.assertEqual(selected["externalActions"], 0)
+        self.assertEqual(select(dry_run=False, approve_plan=plan["planSha256"])["deliveries"], [])
+        with writer.ledger() as ledger:
+            self.assertEqual(ledger.consumer_progress("review-intake")[0]["nextOutstanding"], first)
+            self.assertEqual([ledger.status(e)[0]["state"] for e in kept],
+                             ["pending", "waiting", "waiting", "blocked", "blocked"])
+            for event in eligible[1:]:
+                row, = ledger.status(event)
+                self.assertEqual(row["detail"]["state"], "inapplicable-trigger")
+                self.assertEqual(row["detail"]["planSha256"], plan["planSha256"])
+                self.assertEqual(row["detail"]["original"]["schema"], "public-comparison/v1")
+            self.assertFalse(ledger.db.execute("SELECT 1 FROM events WHERE kind='ViewPublished'").fetchone())

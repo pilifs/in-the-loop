@@ -11,6 +11,16 @@ import tomllib
 import run_evidence as evidence
 
 
+def engine_packages(root):
+    """The engine workspace root and its direct member crates, excluding build output."""
+    engine = root / "engine"
+    if (engine / "Cargo.toml").is_file():
+        yield engine
+        for path in sorted(engine.iterdir()):
+            if path.name != "target" and (path / "Cargo.toml").is_file():
+                yield path
+
+
 def executables(output, root, cwd, env, harness_args, build_failed):
     units = []
     for line in output.splitlines():
@@ -50,7 +60,8 @@ def retries(name, argv, where, env, journal, first):
 def target(unit, journal, retry, print_lock):
     name, argv, where, local = unit
     planned = None
-    if name != "--doc":
+    doctests = name.endswith("--doc")
+    if not doctests:
         listing, text = journal.attempt(name, [*argv, "--list"], local, where, build=True)
         names = re.findall(r"^(.+): test$", text, re.M)
         total = re.search(r"^(\d+) tests?, \d+ benchmarks?$", text, re.M)
@@ -59,7 +70,7 @@ def target(unit, journal, retry, print_lock):
             return evidence.suite(name, listing, "failed/incomplete"), [], 0
         planned = names
     first, output = journal.attempt(name, argv, local, where, planned=planned)
-    label = "the doctests" if name == "--doc" else f"{name} ({argv[0]})"
+    label = {"--doc": "the doctests", "engine/--doc": "engine doctests"}.get(name, f"{name} ({argv[0]})")
     ok = first["exit"] == 0 and first["complete"] and not evidence.failure_names(first)
     with print_lock:
         print(f"     Running {label}", flush=True)
@@ -69,16 +80,16 @@ def target(unit, journal, retry, print_lock):
                     print(f"{line} [{first['seconds']:.0f}s with the others]")
         else:
             print(output, flush=True)
-            flag = {"--doc": "--doc", "lib/src/lib.rs": "--lib", "lib/src/main.rs": "--bins"}.get(
-                name, "--test " + Path(name).stem
-            )
+            flag = "--doc" if doctests else "--test " + Path(name).stem
+            if name.endswith(("/src/lib.rs", "/src/main.rs")):
+                flag = "--lib" if name.endswith("lib.rs") else "--bins"
             print(f"error: test failed, to rerun pass `{flag}`")
     if ok:
         return evidence.suite(name, first, "clean-pass"), [], first["seconds"]
 
     failed = evidence.failure_names(first)
     cleared = []
-    if retry and failed and first["complete"] and first["exit"] == 101 and name != "--doc":
+    if retry and failed and first["complete"] and first["exit"] == 101 and not doctests:
         cleared = retries(name, argv, where, local, journal, first)
     unresolved = failed - set(cleared)
     if cleared and not unresolved:
@@ -100,12 +111,16 @@ def target(unit, journal, retry, print_lock):
     return record, cleared, first["seconds"]
 
 
-def missing_targets(root, units, wanted):
+def missing_targets(root, units, wanted, engine=False):
     sources = {name for name, *_ in units}
     if wanted:
         # The CLI's --test arguments select integration targets. Cargo validates the requested names.
         return wanted - {Path(name).stem for name in sources}
-    package = root / "lib"
+    packages = engine_packages(root) if engine else [root / "lib"]
+    return {p.relative_to(root).as_posix() for package in packages for p in expected_targets(package)} - sources
+
+
+def expected_targets(package):
     manifest_path = package / "Cargo.toml"
     manifest = tomllib.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     settings = manifest.get("package", {})
@@ -130,43 +145,46 @@ def missing_targets(root, units, wanted):
                 expected.add(source)
             else:
                 expected.discard(source)
-    return {p.relative_to(root).as_posix() for p in expected} - sources
+    return expected
 
 
 def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name):
     jobs = max(1, jobs)
     split = command.index("--") if "--" in command else len(command)
     front, args = command[:split], command[split + 1 :]
+    engine = "engine/Cargo.toml" in front
+    prefix = "engine/" if engine else ""
     build, output = journal.attempt(
-        "cargo build tests", front + ["--no-run", "--message-format=json"], env, cwd, build=True
+        prefix + "cargo build tests", front + ["--no-run", "--message-format=json"], env, cwd, build=True
     )
     units = executables(output, root, cwd, env, args, build["exit"] != 0)
     wanted = {front[i + 1] for i, arg in enumerate(front) if arg == "--test"}
     # This package uses Cargo's ordinary integration-test discovery. Even a successful build must supply
     # the requested targets before an empty or partial selection can confer a passing result.
-    missing = missing_targets(root, units, wanted)
+    missing = missing_targets(root, units, wanted, engine)
     if build["exit"] != 0 or not units or missing:
         print(
             f"cargo discovery incomplete: {sorted(missing) or 'build or missing executables'}; diagnostic {journal.folder / build['log']}"
         )
-        record = evidence.suite("cargo discovery", build, "failed/incomplete")
+        record = evidence.suite(prefix + "cargo discovery", build, "failed/incomplete")
         record["unexecutedTargets"] = sorted(missing)
         return False, [], [record]
 
     executable = Path(units[0][1][0]).resolve()
-    cache = (executable.parents[2] if executable.parent.name == "deps" else root / "lib/target") / cache_name
+    target_dir = executable.parents[2] if executable.parent.name == "deps" else root / ("engine" if engine else "lib") / "target"
+    cache = target_dir / cache_name
     seconds = {**seconds, **evidence.timings(cache)}
     units.sort(key=lambda u: -seconds.get(u[0], 0))
     if not wanted and "--ignored" not in args:
-        units.append(("--doc", front + ["--doc", "--", *args], cwd, env))
-    journal.doc["rustTargets"] = [u[0] for u in units]
+        units.append((prefix + "--doc", front + ["--doc", "--", *args], cwd, env))
+    journal.doc.setdefault("rustTargets", []).extend(u[0] for u in units)
     evidence.save(journal.folder / "run.json", journal.doc)
     lock = threading.Lock()
     start = time.monotonic()
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         results = list(pool.map(lambda unit: target(unit, journal, retry, lock), units))
     if not wanted:
-        durations = {r["target"]: round(seconds, 1) for r, _, seconds in results if r["target"] != "--doc"}
+        durations = {r["target"]: round(seconds, 1) for r, _, seconds in results if not r["target"].endswith("--doc")}
         try:
             evidence.save_timings(cache, durations)
         except OSError:

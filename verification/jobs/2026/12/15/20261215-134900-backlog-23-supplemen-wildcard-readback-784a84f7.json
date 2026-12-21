@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-134900-backlog-23-supplemen-wildcard-readback-784a84f7",
+  "title": "R04 · Read both typed string witnesses on the JVM",
+  "description": "The normal replay treated a typed string as an alias before Java ran. Observe the two exact UTF-16 models from the frozen checker on the same release and mutant on JDK 21 and 25. The original qualification and receipt stand.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-supplement",
+    "row": "wildcard-readback",
+    "work": "784a84f7d63c7469e7bdbbc9d4bf4d26d2dff77d069704fb8c954f5e48cd1a87"
+  },
+  "submitted": {
+    "at": "2026-12-15T13:49:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "1c1a72dd7907f39e3f6e941e489b7c40d02cd94a33f7bacaa1f4021947d8ad68"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract",
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "27m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Read 306 witnesses",
+      "phase": "proof",
+      "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/wildcard_readback.py"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/runs/wildcard-readback"
+  ]
+}

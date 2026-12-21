@@ -183,8 +183,15 @@ class History(Sandbox):
         pair = {"before": PINS["parent"], "after": PINS["fix"], "entry": "sample"}
         comparison = CASE + "/comparison.json"
         raw = json.dumps(report()).encode()
-        source = self.commit("Prepared", {REVIEW: raw, comparison: json.dumps(pair), "other": "untouched"})
+        doc = authored("two")
+        doc["evidence"]["other"] = notes.digest(b"untouched")
+        note, body = notes.render(doc, "2026/12")
+        source = self.commit("Prepared", {REVIEW: raw, comparison: json.dumps(pair), "other": "untouched",
+                                          "lib/a.txt": "two", note: body})
         with mock.patch.object(writer_commit, "manifests", return_value=("Report", [])):
+            partial = ["lib/a.txt", note]
+            with self.assertRaisesRegex(WriterError, "evidence differs at other"):
+                writer_commit.prepare(sync.services(), authority, source, [base], partial, "Partial", only=partial)
             candidate, _, added = writer_commit.prepare(sync.services(), authority, source, [base],
                                                        [REVIEW, comparison], "Report")
         self.assertEqual(len(added), 1)
@@ -192,7 +199,7 @@ class History(Sandbox):
         notes.validate(authority.call, base, candidate)
         self.assertEqual(writer_commit.companions(authority, source, [base], [REVIEW], None, [REVIEW]), [])
         dest = self.root / added[0]
-        dest.parent.mkdir(parents=True)
+        dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(notes.blob(authority.call, candidate, added[0]))
         scope = {"case": CASE, "producer": "sample", "generation": "a" * 64}
         assembly_records.phase_outputs(self.root, scope, lambda _: None, [*added, REVIEW])

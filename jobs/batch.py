@@ -39,9 +39,14 @@ import copy
 import fcntl
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from batch_observation import Observation
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parent))
@@ -60,6 +65,46 @@ WORK_KEYS = ("purpose", "workload", "steps", "environment", "outputs", "requires
 # Finished where this working copy cannot read it yet: its result is staged in another workspace, whose collect brings it.
 STAGED_ELSEWHERE = "staged-elsewhere"
 SETTLED = ("finished", "collected", "recorded-elsewhere", "blocked", "unschedulable", "invalid")
+
+
+COLLECTION_WINDOW = 30 * 60
+
+
+def local_finish(row):
+    return row["state"] == "finished" and (row.get("result") or {}).get("where") != STAGED_ELSEWHERE
+
+
+def collection_window_end(status, *, now=None):
+    """A rolling deadline from the first successful finish, including across restarts."""
+    from datetime import datetime, timedelta, timezone
+
+    now = now or datetime.now(timezone.utc)
+    finished = [row for row in status["jobs"] if local_finish(row)]
+    if not finished or status.get("drain") or status.get("collectedNotCommitted") or status.get("stagedForRelease"):
+        return None
+    needed = {
+        need.get("by") or need.get("job")
+        for job in status["jobs"]
+        if not job.get("supersededBy") and job.get("state") in ("waiting", "queued", "deferred", "held")
+        for need in job.get("needs") or [] if need.get("job")
+    }
+    requested = status.get("collectionRequestedAt") or 0
+    first = now
+    for row in finished:
+        result = row.get("result") or {}
+        if (row["id"] in needed or row.get("workload") == "resolution" or row.get("purpose") == "resolve"
+                or result.get("status") != "passed" or result.get("attention") or result.get("pipelineError")):
+            return None
+        try:
+            at = datetime.fromisoformat(result.get("finishedAt"))
+            if not 0 <= (now - at).total_seconds() < COLLECTION_WINDOW:
+                return None
+            first = min(first, at)
+            if at.timestamp() <= requested <= now.timestamp():
+                return None
+        except (TypeError, ValueError, OverflowError):
+            return None
+    return first + timedelta(seconds=COLLECTION_WINDOW)
 
 
 class Problem(Exception):
@@ -234,11 +279,15 @@ def _locked(root: Path, batch: str):
     return lock
 
 
+def map_pin(document):
+    return immutable.digest(immutable.encoded(document)) if document is not None else None
+
+
 def save_view(root, p, document, previous):
     """A manifest or supersession publishes its handoff before the mutable map is replaced."""
     folder = root / FOLDER / "history" / document["batch"] / "views"
-    key = immutable.digest(immutable.encoded(document))
-    prev = immutable.digest(immutable.encoded(previous)) if previous else None
+    key = map_pin(document)
+    prev = map_pin(previous)
     path = folder / (key + ".json")
     if key != prev or not path.is_file():
         # Row order is the submitted input order. Preserve the rendering order of the compatibility map as well
@@ -277,11 +326,16 @@ def rebuild_views(root, p):
     return repaired
 
 
-def submit(manifest: dict, p, dry_run: bool = False) -> dict:
+def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation | None = None) -> dict:
     """Write the batch's jobs and its map, or (dry run) say what would be written. What it did, row by row:
     `written`, `there` (the same work, already a job: left as it is) or `superseded` (the row's work changed: a new
     job, naming the old one). A second submission of the same manifest, at the same time or after a first one was
-    killed, ends with the same files."""
+    killed, ends with the same files.
+
+    An optional private observation follows one invocation in memory. No observer is installed by default.
+    Dry runs leave it untouched."""
+    if dry_run:
+        observation = None
     root = p.ROOT
     try:
         manifest = family_gate.bind_manifest(manifest)
@@ -289,27 +343,57 @@ def submit(manifest: dict, p, dry_run: bool = False) -> dict:
         raise Problem([f"invalid setup manifest: {exc}"]) from None
     jobs = expand(manifest, p)          # the whole batch, before anything is written
     batch = manifest["batch"]
+    manifest_hash = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+    recording = not dry_run and os.environ.get("ITL_EVENT_CLI")
+    if recording and observation is None:
+        try:
+            import job_events
+            observation = job_events.configured()
+        except (ImportError, ValueError) as exc:
+            recording = False
+            print(f"ITL observer unavailable: {exc}", file=sys.stderr)
+    if observation is not None:
+        observation.begin(manifest, manifest_hash, jobs)
+    attempt = None
+    if recording and os.environ.get("ITL_EVENT_ATTEMPTS") == "1":
+        try:
+            import job_events
+            attempt = job_events.prepare(root, observation=observation)
+        except Exception:
+            print("ITL batch attempt gap. Observer unavailable.", file=sys.stderr)
     lock = None if dry_run else _locked(root, batch)
     try:
         earlier = read_map(root, batch)
+        if observation is not None:
+            observation.before = map_pin(earlier)
         if earlier and earlier.get("created") != manifest["created"]:
             raise Problem([f"batch {batch} was created {earlier.get('created')}, and this manifest says {manifest['created']}: "
                            f"it is another batch (give it another name), or the manifest's `created` was changed (put it back)"])
         rows, report = dict((earlier or {}).get("rows") or {}), []
-        manifest_hash = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+
+        def resolved(item, action="map-only", path=None):
+            report.append(item)
+            if observation is not None:
+                observation.record(item, rows[item["row"]], action, path)
+
         journal = root / FOLDER / "history" / batch
         entry = journal / (manifest_hash + ".json")
         delivered = json.loads(entry.read_bytes()) if entry.is_file() else None
         if earlier and delivered and earlier["manifest"] not in (manifest_hash, delivered.get("previous")):
             # A delivered manifest is immutable. A delayed duplicate cannot withdraw a new row or undo a repair.
+            for r in delivered["rows"]:
+                resolved({"row": r, "job": rows[r]["current"], "did": "there"})
+            if observation is not None:
+                observation.after = observation.before
+                observation.map_action = "unchanged"
             return {"batch": batch, "created": manifest["created"], "map": map_path(root, batch).relative_to(root).as_posix(),
-                    "rows": [{"row": r, "job": rows[r]["current"], "did": "there"} for r in delivered["rows"]],
+                    "rows": report,
                     "jobs": [rows[r]["current"] for r in delivered["rows"]], "withdrawn": earlier.get("withdrawn", [])}
         for job in jobs:
             row, work = job["batch"]["row"], job["batch"]["work"]
             had = rows.get(row)
             if had and had["work"] != work and any(h["work"] == work for h in had["history"]):
-                report.append({"row": row, "job": had["current"], "did": "there"})
+                resolved({"row": row, "job": had["current"], "did": "there"})
                 continue
             if had and had["work"] == work:
                 # The row's work is what it was. Its current job may be a later one with the same work (a resubmission).
@@ -320,12 +404,13 @@ def submit(manifest: dict, p, dry_run: bool = False) -> dict:
                         job["supersedes"] = had["history"][-2]["job"]
                     if not dry_run:
                         p.write_json(path, p.ordered({"$schema": p.schema_ref(path, "job.schema.json", True), **job}))
-                    report.append({"row": row, "job": job["id"], "did": "written"})
+                    resolved({"row": row, "job": job["id"], "did": "written"}, "repair", path)
                     continue
                 missing = not current and assembly_records.identity(job)
                 if missing or (current and work_identity(json.loads(current.read_bytes())) != work):
                     raise Problem([f"row {row}: its current job {had['current']} is missing or its immutable work has changed"])
-                report.append({"row": row, "job": had["current"], "did": "there"})
+                resolved({"row": row, "job": had["current"], "did": "there"},
+                         "reuse" if current else "map-only", current)
                 continue
             path = p.layout.find_job(root, job["id"]) or p.layout.new_job(root, job["id"])
             if had:
@@ -343,8 +428,9 @@ def submit(manifest: dict, p, dry_run: bool = False) -> dict:
             history = [*((had or {}).get("history") or []),
                        {"job": job["id"], "work": work, "why": "the row's work changed" if had else "submitted"}]
             rows[row] = {"current": job["id"], "work": work, "history": history}
-            report.append({"row": row, "job": job["id"], "did": "superseded" if had else ("there" if there is not None else "written"),
-                           **({"supersedes": had["current"]} if had else {})})
+            resolved({"row": row, "job": job["id"], "did": "superseded" if had else ("there" if there is not None else "written"),
+                      **({"supersedes": had["current"]} if had else {})},
+                     "write" if there is None else "reuse", path)
         order = [j["batch"]["row"] for j in jobs]
         gone = [row for row in rows if row not in order]
         document = {"schema": MAP_SCHEMA, "batch": batch, "title": manifest.get("title"), "created": manifest["created"],
@@ -358,24 +444,70 @@ def submit(manifest: dict, p, dry_run: bool = False) -> dict:
                                   "previous": (earlier or {}).get("manifest"), "rows": order,
                                   "jobs": {r: rows[r]["current"] for r in order}}))
             save_view(root, p, document, earlier)
+            if observation is not None:
+                observation.after = map_pin(document)
+                observation.map_action = "saved"
         return {"batch": batch, "created": manifest["created"], "map": map_path(root, batch).relative_to(root).as_posix(),
                 "rows": report, "jobs": [rows[row]["current"] for row in order], "withdrawn": sorted(gone)}
     finally:
         if lock:
             lock.close()
+        if recording and observation.map_action:
+            # The map is already durable. Never hold its lock across an
+            # external call or turn telemetry failure into a submission retry.
+            try:
+                import job_events
+                job_events.observe_batch(job_events.destination(root), observation, jobs, attempt=attempt)
+            except (ImportError, OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+                if attempt is not None:
+                    print("batch recorded locally, ITL observation gap. Outcome unconfirmed.", file=sys.stderr)
+                else:
+                    print(f"batch recorded locally, ITL observation gap: {exc}", file=sys.stderr)
 
 
-def follow(root: Path, p, old_job: dict, new_id: str, why: str) -> bool:
-    """A job of a batch was replaced by another with the same work (`resubmit`): the row's current job is the new
-    one, and its history says why it came. Whether the old job was a batch's row's current job."""
-    of = old_job.get("batch") or {}
-    if not read_map(root, of.get("id") or ""):
+def check_retry(root: Path, old: dict, job: dict):
+    """A retry may re-estimate work, never change the definition behind a row."""
+    if scope := assembly_records.worker(root):
+        assembly_records.attach(job, scope)
+    of = old["batch"]
+    if not NAME.fullmatch(of["id"]) or old["id"] != job["supersedes"]:
+        raise Problem(["invalid batch or job identity"])
+    # Older retries could add a source without updating the registered digest.
+    # Even restoring that pin would change the job we were asked to retry.
+    if work_identity(old) != of["work"]:
+        raise Problem([f"{old['id']} already differs from its registered batch work"])
+    if job["batch"] != of or work_identity(job) != of["work"]:
+        raise Problem([f"resubmitting {old['id']} would change its registered batch work"])
+
+
+def follow(root: Path, p, old_job: dict, new_id: str, why: str, *, publish=None) -> bool:
+    """Publish a retry after checking the local row under its lock. Advance only the current row."""
+    of = old_job.get("batch")
+    if not of:
         return False
     lock = _locked(root, of["id"])
     try:
         document = read_map(root, of["id"])
-        row = (document or {}).get("rows", {}).get(of.get("row"))
-        if not row or row["current"] != old_job.get("id"):
+        if document is None and map_path(root, of["id"]).exists():
+            raise Problem([f"unreadable batch map for {of['id']}"])
+        if document is not None and document["batch"] != of["id"]:
+            raise Problem(["batch map names another batch"])
+        rows = document["rows"] if document else {}
+        row = rows.get(of["row"])
+        current = row and row["current"] == old_job["id"]
+        if current and (row["work"] != of["work"] or not row["history"]
+                        or row["history"][-1]["job"] != old_job["id"]):
+            raise Problem([f"row {of['row']}: registered work or history differs from the current job"])
+        if publish:
+            # A local history can have entries without corresponding job files.
+            for name, entry in rows.items():
+                for past in entry["history"]:
+                    if past["job"] == new_id:
+                        raise Problem([f"job {new_id} already exists in batch history"])
+                    if past["job"] == old_job["id"] and (name != of["row"] or past["work"] != of["work"]):
+                        raise Problem([f"row {name}: retry conflicts with registered work"])
+            publish()
+        if not current:
             return False
         previous = copy.deepcopy(document)
         row["history"] = [*row["history"], {"job": new_id, "work": row["work"], "why": why}]

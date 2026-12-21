@@ -1,0 +1,293 @@
+# Measure ITL evidence coverage
+
+An independently confirmed write and a later reuse can leave one job and one result.
+If only the reuse reached ITL, the collector can identify the work but cannot identify who created it.
+The report lists runner completions in `runnerFinishes`. Its receipt links
+can cross journal boundaries only when the job, attempt, source, outcome,
+available specification and staged result digest agree. A finish without
+a matching collector receipt does not count as a result. Each link identifies
+the stream and occurrence included in this interval.
+
+When an independent roster names the exact writer publication already mirrored
+in the journal, the accepted judgment keeps both the native reference and the
+ITL event ID. Equal review bytes at different revisions remain distinct.
+
+The [reader](tools/evidence_coverage.py) checks these questions separately.
+
+## Try a missing write
+
+Use a trusted local ITL executable with snapshot support from the [factory walkthrough](factory-events.md).
+Choose an empty private directory outside Git, jj and ITL state.
+
+```sh
+umask 077
+export TMPDIR="$HOME/.cache/in-the-loop"
+mkdir -p "$TMPDIR"
+lab=$(mktemp -d)
+itl="$PWD/engine/target/debug/itl"
+python3 -IB llm-dlc/tools/evidence_demo.py --itl "$itl" --out "$lab/capture" --omit write
+python3 -IB llm-dlc/tools/evidence_coverage.py report --itl "$itl" \
+  --manifest "$lab/capture/manifest.json" --out "$lab/report"
+```
+
+The [fixture](tools/evidence_demo.py) submits a local two-line count twice, collects once,
+and imports the receipt twice in another disposable checkout. Reimport must add zero events.
+The worker and independent receiver are gone before the report runs. No provider, proof,
+network access or live queue is needed. Use `--omit none` or `--omit both` with fresh destinations
+to check the other cases. Expect respectively zero, one or two missing calls for
+`none`, `write` and `both`. All three have one verified result. This fixture supplies no submitting turn.
+
+The terminal shows counts. Keep the entire output directory private. It holds `summary.txt`,
+a versioned `report.json` and, when a stream was readable, `tags.json`. Only the new
+output directory changes. An invalid required input fails the command. A successful
+report may still be partial. Read its findings, completeness fields and cutoffs.
+
+## Use independent sources
+
+The fixture's manifest and native JSON are working examples. Use a fresh owner-only folder
+per capture. Acquire [snapshots](../engine/cli/README.md#replay-privacy-and-removal)
+with the trusted binary in each confirmed worktree. Save each returned path, replay it,
+record its offline head, and retain it unchanged. Check the brief, revision and digest
+against native controller receipts before including a run. A time window or reused
+session alone cannot establish that binding.
+
+An `itl-evidence/v1` manifest contains a nonempty `scope` object, UTC capture time `utc`,
+SHA-256 of the trusted executable in `binary`, and a `streams` array.
+`native` is a private, relative JSON path. `nativeSha256` pins its exact bytes.
+Keep file permissions at 0600 and directory permissions at 0700.
+Supply the trusted absolute executable yourself. The manifest cannot select a program.
+The reader checks pins and structure. The operator supplies the independently verified
+exports and establishes their origin and completeness.
+
+Each stream has a stable `stream` equal to the snapshot directory name, its own `utc`,
+and `priorImports` of `known`, `excluded` or `indeterminate`. A verified stream has
+`status: verified`, relative `copy` and `head`. Optional `after` excludes earlier activity
+while allowing earlier registrations as context. Otherwise record `busy`, `pending`,
+`denied`, `missing` or `unavailable`. Never recover a live writer to fill in a report.
+
+The native export requires `calls` and boolean `exhaustive`. Use an empty array and
+false when the call roster is unknown. Each independent record needs a stable `ref`.
+Store its provenance and cutoff in `sources`. Set `due` to true only when independent
+evidence establishes that an observation was expected by this particular stream cut.
+
+| Native array | Accepted evidence |
+|---|---|
+| `legs` | Scopes a brief to verified controller commands. Supply stream, repository, command, run, phase, session, parent, memberGeneration and brief with briefId, revision and definitionSha256. Omit for unscoped fixtures. |
+| `turns` | Attempt receipts keyed by stream, session, client, number and promptSha256. A confirmed session binding is a separate question. |
+| `plans` | Physical checks keyed by stream, case, kind, planSha256 and selection. Two identical checks can share a fact. A blocked check has its own kind. |
+| `calls` | One entry per physical attempt with stream, attempt, route and job for direct or batch for batch. Optional rows carry actual returned work and action. |
+| `jobs`, `history` | Job and normalized spec digest, optional registered batch object, or individual history entries naming job, batch, row and work. A map cannot count calls. Lean manifest rows follow the batch rules. |
+| `results` | Checked collector export with job, receipt digest, sourceCommit and normalized spec digest. Include attempt, status, batch, stream and admission or collection times when known. Set assessment to inapplicable for known non-assessment work. |
+| `registrations`, `editions`, `deliveries` | Case and planSha256, accepted case, reviewSha256, revision and exact receipt triples, or a separate acknowledgment naming those same pins and edition reference. Scope an ITL edition event to its stream. |
+
+The reader uses the factory validators on each stream. It keeps source observations,
+projection gaps and independent references separate. A selected receipt without a
+matching qualified judgment cannot complete a review chain. No report grades proof correctness.
+
+For a managed brief, the reader uses the specific controller leg associated with
+each turn. An unfinished turn on a closed leg remains unknown while an open leg
+can still produce a result. Unrelated native hook gaps stay outside the brief.
+A submission can cite the selection, supplied context or thread binding of the
+same verified turn. An earlier observation can supply this context or the
+admission time for a new receipt across a lower boundary. It does not count
+as a new call. Disputed start and return contexts cannot establish a writer.
+
+## Compare two cuts
+
+Use a later capture with the same scope and lower boundaries. This can also be the same
+snapshots with an independently recovered native export. Use a fresh output each time.
+
+```sh
+python3 -IB llm-dlc/tools/evidence_coverage.py compare --itl "$itl" \
+  --baseline "$lab/capture/manifest.json" --later "$lab/later/manifest.json" \
+  --previous-tags "$lab/report/tags.json" --out "$lab/comparison"
+```
+
+The answer retains both readings, identifies newly visible and no-longer-visible
+references by stream and occurrence, and separates additional independent records.
+Later collection can be normal progress. A new association never changes the earlier answer.
+If the stream roster or tagging policy has changed, omit `--previous-tags` to rebuild.
+The comparison always verifies and reconciles both cuts. Only tag classification is incremental.
+
+## Enrich events as the reader receives them
+
+An application that owns its event schema can include `"itlTags": ["requires-review"]` in
+its data when creating a new occurrence. Never change the contents of an already committed
+occurrence. The [tagger](tools/evidence_tags.py) also recognizes failed tools, interrupted
+turns, blocked plans, reuse and other common observations from their source and kind.
+Use `--rules FILE` on either command to add exact, typed matches. For example, save this JSON.
+
+```json
+{"schema":"itl-tag-rules/v1","rules":[
+  {"tag":"inspect-change","kind":"ToolFinished","data":{"tool":"file_change"}},
+  {"tag":"first-write","kind":"JobResolved","source":"jobs/direct","data":{"file_action":"write"}}
+]}
+```
+
+For arbitrary criteria, import `evidence_tags` from the tools directory and supply trusted
+Python functions explicitly. Use the same checked snapshot tuples as the report.
+The optional agent interface below uses a local stand-in.
+
+```python
+def classify(stream, event):
+    data = event["data"]
+    if event["kind"] == "ToolFinished" and data.get("exit") in (124, 137):
+        return ["check-resource-limit"]
+    return []
+
+def standin(metadata):
+    return ["triage"] if metadata["category"] == "tool-failed" else []
+
+state = evidence_tags.update(
+    private_folder / "tags.json", [(stream_id, history, copy, head)],
+    callback=classify, callback_version="limits-v1",
+    agent=standin, agent_version="triage-v1")
+```
+
+The callback receives a private copy of the event. The classifier receives only fixed
+categories and recognized kind, tool and status values. Neither function is loaded from
+an input file. Use side-effect-free functions and bump their versions when logic changes.
+A failed pass keeps the old file intact. Updating an unchanged cursor invokes neither function.
+This is a local extension point. No provider request, background service or transcript access
+is part of the report.
+
+Tags cover the **whole verified snapshots**, including any unrelated sessions and older history.
+Every tag names its stream, event and origin. The file pins the rules, callback versions
+and inclusive per-stream cursors. Its checksum detects damage. Tags support filtering and
+triage only. They cannot supply a missing event, confirm a requester or alter coverage counts.
+
+## Observe submission attempts before publication
+
+For a cooperating command, set `ITL_EVENT_ATTEMPTS=1` in addition to
+`ITL_EVENT_CLI` or a guarded `itl run --events` launch. For a managed run, the
+controller sets `ITL_EVENT_ATTEMPTS=1` alongside `ITL_EVENT_LEGS` before
+starting a fresh leg. The handoff strips inherited context. Only successfully
+bound, wrapped turns receive the new settings. Unwrapped turns, compaction,
+dry runs, failed validation and ordinary submissions keep their previous behavior.
+
+An optional `ITL_EVENT_ATTEMPT_ROSTER` names an existing, dedicated 0700 directory
+outside repositories and ITL state. Each validated attempt can leave a private
+receipt there before writing an ITL observation or publishing work. A caller
+who has write access could alter or withhold records. The roster is independent
+of ITL append success, shares the submitting process and establishes a lower
+bound. It cannot demonstrate that every call was seen. A sandbox may deny
+either write. Do not loosen permissions to close a gap. A conflicting receipt
+file stops roster loading. Preserve both copies and verify their identities
+before using the roster. A malformed recorded start with the expected key is
+invalid and does not count as a missing call.
+
+The [observer](../jobs/job_attempt_events.py) records `JobSubmissionAttempted`
+and `BatchSubmissionAttempted` with a physical attempt ID. The later
+`JobSubmitted` or `BatchSubmitted` links to that start when confirmed.
+A request for reuse can differ from the stored specification. The resolution
+still identifies the actual work returned. Multiple batch rows share one start.
+An interrupted call can have durable job files without a published map.
+The reader leaves that outcome unconfirmed. If an append loses its reply, the
+observer performs a single bounded lookup of the whole group. It never repeats
+the original command or retries an ambiguous append.
+
+To include this evidence in a new private capture, use the
+[roster reader](../jobs/attempt_roster.py) with the verified snapshot stream ID
+and a directory dedicated to this trial. Copy its returned records into the
+native export before computing `nativeSha256`. Verify scope and the source
+cutoff independently. The evidence reader never searches the host for receipts.
+
+```python
+from attempt_roster import calls  # from jobs/
+native["calls"] = list(calls(roster_folder, stream_id))
+native["exhaustive"] = False
+```
+
+An absent event stays unknown unless an independent cutoff establishes that
+it was due. A recorded start and a confirmed return count as one physical call.
+The report separates `recordedStarts`, `unconfirmedSubmissions`, resolutions,
+result pins and requesting turns.
+
+## Follow live activity
+
+Start with an initialized ITL worktree. Choose a fresh, private directory
+outside the worktree and journal. No agent runs unless a Python caller supplies
+a classifier explicitly. The terminal prints only counts.
+
+```sh
+umask 077
+output=$(mktemp -d "$HOME/.cache/in-the-loop/tags.XXXXXXXX")
+python3 -IB llm-dlc/tools/evidence_follow.py --itl "$itl" \
+    --worktree "$PWD" --out "$output/tags.json" --interval 5
+```
+
+Repeat `--worktree` to include another journal. Use `--once` for one poll or
+`--polls 3` to stop after three polls. Ctrl+C stops the reader. Resume with the
+same arguments. An idle poll uses file metadata to avoid replaying a journal.
+A moving stream is processed through one verified head at a time, with later
+appends deferred to the next poll. A failed read never promotes a partial file.
+
+The [Python generator](tools/evidence_follow.py) accepts the same rules and
+versioned callback or agent arguments as the offline projection.
+Callbacks run synchronously. Keep them bounded and side-effect free.
+After a failure they can see the same events again. Timing, network access and
+the privacy of external integrations are the caller's responsibility.
+
+The v3 built-in policy recognizes native session boundaries, tool categories,
+reported failures and pre-publication job attempts. It also marks writer
+scans, blocked deliveries, queue transitions, accepted review checks, runner
+outcomes, plan operations and test results. Earlier tags stay reproducible
+with the corresponding reader. Start a fresh file for v3. When the rules and versions match,
+pass a saved file as `--previous-tags` for a report on snapshots containing
+those cursors. Live identity checks cover the local directory and events file.
+The offline reader checks the copied journal history and removes those
+machine-specific identities from the new file. All tags are advisory.
+
+## Count plan operations and test runs
+
+When both `ITL_EVENT_CLI` and `ITL_EVENT_ATTEMPTS=1` are set, a plan check
+or revision gets a fresh `PlanOperationAttempted` occurrence. A matching
+`PlanOperationFinished` records the outcome. A blocked check can exit zero.
+Rejections, failures and applications are distinct. The observer pins the
+case and stable plan where available. An interrupted command or changing plan
+can leave the result unconfirmed. Reading a plan and previewing an edit
+produce no operation pair.
+
+In a report, `plans.observedCalls` counts starts within the selected interval.
+`plans.operations` can also contain the completion of an earlier start, marked
+`prior`. A result must cite the exact attempt and the same input references.
+Two calls can share one fact in `plans.observations`. Only the independent
+roster can increase `plans.knownCalls`. No complete denominator is inferred.
+
+The same opt-in records `TestRunRequested` before the outer
+`test_costs.py run` waits for the lock, and `TestRunFinished` after it releases
+the lock. The result includes the run ID, scope, outcome, counts, retry count,
+tree check when available and a digest of the private run document. To verify
+the digest, parse the JSON, serialize with Python's `json.dumps` using
+`sort_keys=True, separators=(",", ":"), allow_nan=False` and hash its UTF-8
+bytes with SHA-256. Logs, arguments, case names and host paths stay out of
+the observation. A missing result does not establish failure. A successful
+empty selection reports zero targets.
+
+`test_costs.py python FILE` isolates the file before import and never sends
+test fixture activity to the enclosing launch. Add `--out FILE.jsonl` to keep
+the per-test measurements. The regular tier runner also isolates test children.
+
+## Read runner attempts
+
+On the runner host, select an authorized state directory and exact job IDs.
+Run in the worktree whose ITL journal should receive these observations.
+Use the state directory containing `attempts/`. Keep the journal private.
+
+```bash
+python3 -IB jobs/attempt_observer.py --state "$runner_state" --itl "$itl" --job "$job"
+```
+
+The [reader](../jobs/attempt_observer.py) accepts up to 64 distinct job IDs
+and 256 attempt records in total. It reads local `attempt.json` files only.
+It never probes a PID, follows a linked directory, opens a job log, contacts
+the runner or requests work. Repeat the import to record later changes.
+A gap returns exit 1. Invalid selection or an unconfirmed import returns 2.
+
+`RunnerAttemptOpened` identifies the runner's own attempt and predecessor.
+`RunnerAttemptSpecified` adds the selected specification digest when available.
+`RunnerAttemptFinished` and `RunnerAttemptInterrupted` require an explicit
+native record. `RunnerAttemptObserved` pins the record and reports capture
+and available preparation and interpretation states. An open attempt alone
+cannot establish that a step ran. Execution evidence, result collection and
+archive verification have separate authorities.

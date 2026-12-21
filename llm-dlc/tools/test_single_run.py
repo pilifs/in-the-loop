@@ -111,7 +111,7 @@ if prompt == "/compact" and os.environ.get("STANDIN_COMPACT") == "signed-out-onc
           "result": "Failed to authenticate: this login reached its time limit and cannot be renewed"})
     sys.exit(1)
 # what the session's shell sees of the run that started it
-call["run"] = sorted(k for k in os.environ if k.startswith(("RUN_STREAMS_", "FEATURE_LOOP_", "LOOP_WATCH_", "PROVE_LOOP_"))
+call["run"] = sorted(k for k in os.environ if k.startswith(("RUN_STREAMS_", "FEATURE_LOOP_", "LOOP_WATCH_", "PROVE_LOOP_", "ITL_EVENT_"))
                      or k == "LOOP_CONDUCTOR")
 with open(log, "a") as f:
     f.write(json.dumps(call) + "\n")
@@ -121,6 +121,152 @@ total = given[min(invocation, len(given) - 1)] if given else 0.5 * (invocation +
 emit({"type": "result", "subtype": "success", "result": "the stand-in's report of turn %d (%s)" % (turns + 1, mode),
       "num_turns": 1, "duration_ms": 1, "total_cost_usd": total, "session_id": session, "uuid": "standin-%d" % invocation})
 '''
+
+
+class LoopEnvironment(unittest.TestCase):
+    def test_only_the_selected_observation_is_given_to_the_loop(self):
+        import signal
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(signal, "signal"), \
+                mock.patch.object(single_run.subprocess, "Popen") as launch:
+            run = single_run.Run(Path(tmp), "fixture")
+            launch.return_value.wait.return_value = 0
+            for setting, selected in (("", None), ("/failed", None), ("/chosen", ("/chosen", "new"))):
+                run.update(folder=tmp, session="test", model="model", effort="medium", memory="none",
+                           verdictWait=1, legs=[{}])
+                with mock.patch.dict(os.environ, ITL_EVENT_CLI="/parent", ITL_EVENT_LEGS=setting,
+                                     ITL_EVENT_LEG="previous", ITL_EVENT_INPUT="old", ITL_EVENT_INVOCATION="old",
+                                     ITL_EVENT_ATTEMPTS="1", ITL_EVENT_ATTEMPT_ROSTER="/stale"):
+                    self.assertEqual(single_run._locked_loop(run, selected), 0)
+                env = launch.call_args.kwargs["env"]
+                self.assertFalse(any(k.startswith("ITL_EVENT_") for k in env))
+                self.assertEqual((env.get("FEATURE_LOOP_EVENT_CLI"), env.get("FEATURE_LOOP_EVENT_BINDING")),
+                                 selected or (None, None))
+                self.assertNotIn("FEATURE_LOOP_EVENT_ATTEMPTS", env)
+                self.assertNotIn("FEATURE_LOOP_EVENT_ROSTER", env)
+            self.assertEqual(launch.call_count, 3)
+            with mock.patch.dict(os.environ, ITL_EVENT_LEGS="/chosen", ITL_EVENT_ATTEMPTS="1",
+                                 ITL_EVENT_ATTEMPT_ROSTER="/private", ITL_EVENT_INVOCATION=""):
+                self.assertEqual(single_run._locked_loop(run, ("/chosen", "new")), 0)
+            env = launch.call_args.kwargs["env"]
+            self.assertEqual(env["FEATURE_LOOP_EVENT_ATTEMPTS"], "1")
+            self.assertEqual(env["FEATURE_LOOP_EVENT_ROSTER"], "/private")
+
+
+class ControllerEnd(unittest.TestCase):
+    def test_wait_rechecks_the_same_leg_before_reporting_a_missing_end(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
+            run = single_run.Run(Path(tmp), "fixture")
+            loop = dict(started=conductor.now(), pid=os.getpid())
+            run.update(loop=loop)
+            running = run.running
+
+            def finishing():
+                run.update(loop=dict(loop, ended=conductor.now(), status=0))
+                return running()
+
+            with mock.patch.object(run, "running", finishing):
+                self.assertIsNone(single_run.next_thing(run, 60))
+            self.assertNotIn("told", run.read())
+            conductor.append_event(run.dir, type="run", needsVerdict=True, deadline=time.time() + 300)
+            event = conductor.append_event(run.dir, type="ended", status=0)
+            self.assertEqual(single_run.next_thing(run, 60)["event"], event)
+            self.assertEqual(single_run.next_thing(run, 60)["kind"], "not-running")
+
+    def test_wait_does_not_report_a_new_leg_gone_and_reports_actual_death_once(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
+            run = single_run.Run(Path(tmp), "fixture")
+            run.update(loop=dict(started="first", pid=11))
+
+            def restarted():
+                run.update(loop=dict(started="second", pid=12))
+                return False
+
+            with mock.patch.object(run, "running", restarted):
+                self.assertIsNone(single_run.next_thing(run, 60))
+            with mock.patch.object(single_run.run_common, "alive", return_value=False):
+                self.assertIn("process is gone", single_run.next_thing(run, 60)["note"])
+                self.assertEqual(single_run.next_thing(run, 60)["kind"], "not-running")
+
+    def test_cycle_zero_is_scoped_to_its_controller_even_after_interrupted_delivery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = single_run.Run(Path(tmp), "fixture")
+            first = run.update(loop=dict(started="one", pid=os.getpid()), legs=[{}])
+            with contextlib.redirect_stdout(io.StringIO()):
+                single_run.cmd_cycles(run, "=0")
+            self.assertEqual(run.read()["stopAsked"]["leg"], 1)
+            run.update(loop=dict(started="one", ended="now"))
+            single_run.prepare_leg_files(run, False, "prompt", "continue", {})
+            archived, = run.dir.glob("commands.1.*.unconfirmed")
+            self.assertEqual(archived.read_text(), "=0\n")
+            run.update(loop=dict(started="two", pid=os.getpid()), legs=[{}, {}], stopAsked=None)
+            with self.assertRaisesRegex(single_run.Problem, "leg changed"):
+                single_run.queue_command(run, first, "stop", stop={"now": False})
+            self.assertIsNone(run.read()["stopAsked"])
+            self.assertFalse((run.dir / "commands").exists())
+
+    def test_stop_accepts_new_metadata_only_for_the_same_controller(self):
+        import writer_runs
+        import writer_workspace
+        with tempfile.TemporaryDirectory() as tmp:
+            run = single_run.Run(Path(tmp), "fixture")
+            run.update(loop=dict(started="one", pid=os.getpid()), legs=[{}])
+
+            def reconcile(_authority, target, *, expected_launch):
+                self.assertIsNone(expected_launch)
+                target.update(loop=dict(started="one", pid=os.getpid(), reconciled=True))
+                return "started"
+
+            with mock.patch.object(writer_workspace, "configured", return_value="authority"), \
+                    mock.patch.object(writer_runs, "stop", side_effect=reconcile), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(single_run.cmd_stop(run, False), 0)
+            self.assertEqual((run.dir / "commands").read_text(), "stop\n")
+            self.assertEqual(run.read()["stopAsked"]["leg"], 1)
+
+    def test_writer_reconciliation_must_not_redirect_a_stop_to_a_successor(self):
+        import writer_runs
+        import writer_workspace
+        for now in (False, True):
+            for change in ("new leg", "new launch", "reused pid", "completed"):
+                with self.subTest(now=now, change=change), tempfile.TemporaryDirectory() as tmp:
+                    run = single_run.Run(Path(tmp), "fixture")
+                    loop = dict(started="one", pid=os.getpid(), launchIntent="first", processIdentity={"boot": "one"})
+                    run.update(loop=loop, legs=[{}], launchIntent="first")
+
+                    def reconcile(_authority, target, *, expected_launch):
+                        self.assertEqual(expected_launch, "first")
+                        if change == "new leg":
+                            target.update(legs=[{}, {}], loop=dict(loop, started="two"))
+                        if change == "new launch":
+                            target.update(launchIntent="next")
+                        return "completed" if change == "completed" else "started"
+
+                    live = {"boot": "other"} if change == "reused pid" else loop["processIdentity"]
+                    with mock.patch.object(writer_workspace, "configured", return_value="authority"), \
+                            mock.patch.object(writer_runs, "stop", side_effect=reconcile), \
+                            mock.patch.object(writer_runs, "process_identity", return_value=live), \
+                            mock.patch.object(os, "killpg") as signal_group, contextlib.redirect_stdout(io.StringIO()):
+                        if change == "completed":
+                            self.assertEqual(single_run.cmd_stop(run, now), 0)
+                        else:
+                            with self.assertRaises(single_run.Problem):
+                                single_run.cmd_stop(run, now)
+                        signal_group.assert_not_called()
+                    self.assertIsNone(run.read().get("stopAsked"))
+                    self.assertFalse((run.dir / "commands").exists())
+
+    def test_wait_uses_the_latest_end_even_when_it_arrives_after_the_first_poll(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
+            run = single_run.Run(Path(tmp), "fixture")
+            run.update(loop=dict(started="one", pid=os.getpid()))
+
+            def finish():
+                conductor.append_event(run.dir, type="ended", status=1)
+                conductor.append_event(run.dir, type="ended", status=0)
+                return False
+
+            with mock.patch.object(run, "running", finish):
+                self.assertEqual(single_run.next_thing(run, 60)["event"]["status"], 0)
 
 
 @cost("tool")
@@ -134,6 +280,14 @@ class SingleRunTest(unittest.TestCase):
         tools.mkdir(parents=True)
         for name in ("feature-loop.sh", "loop-common.sh", "conductor.py", "agent_client.py", "unstale.py", "session_costs.py"):
             shutil.copy(TOOLS / name, tools / name)
+        # These loops wait on the agent alone. A missing pipeline would
+        # correctly raise a watcher alert before the first agent question.
+        (self.root / "jobs").mkdir()
+        (self.root / "jobs/pipeline.py").write_text(
+            "import json, sys\n"
+            "assert sys.argv[1:] == ['view']\n"
+            "print(json.dumps({'schema': 'itl-job-lifecycle/v1', 'idle': True, 'jobs': [], "
+            "'runner': {'atWork': False}, 'readiness': []}))\n")
         (self.root / ".gitignore").write_text("llm-dlc/loop-summaries/\n")
         # the checkout's instructions, which a Codex run is checked to be given whole before it starts
         (self.root / "CLAUDE.md").write_text("".join(f"- A made-up rule of this checkout, number {i}, long enough to be a marker.\n" for i in range(8)))
@@ -188,11 +342,14 @@ class SingleRunTest(unittest.TestCase):
     def wait(self, name="thing", kind=None):
         """What `wait` gives next, as data. With `kind`, the next thing of that kind."""
         until = time.time() + 90
-        while time.time() < until:
-            thing = json.loads(self.tool("wait", name, "--timeout", 60, ok=False)[1])
-            if kind is None or thing.get("kind") == kind:
-                return thing
-            self.assertNotIn(thing.get("kind"), ("ended", "not-running"), thing)
+        # Poll short stand-in cycles more often. Keep the real deadlines and other modules' clocks.
+        with mock.patch.object(single_run, "time", wraps=time) as clock:
+            clock.sleep.side_effect = lambda delay: time.sleep(min(delay, 0.05))
+            while time.time() < until:
+                thing = json.loads(self.tool("wait", name, "--timeout", 60, ok=False)[1])
+                if kind is None or thing.get("kind") == kind:
+                    return thing
+                self.assertNotIn(thing.get("kind"), ("ended", "not-running"), thing)
         self.fail(f"no {kind} came")
 
     def under_way(self, name="thing", cycle=1):
@@ -218,7 +375,8 @@ class SingleRunTest(unittest.TestCase):
 
     @cost("tool")
     def test_the_first_cycle_takes_the_prompt_every_later_one_the_continue_message_and_the_watcher_ends_the_run(self):
-        started = self.start("--prompt", PROMPT, "--continue", CONTINUE)
+        started = self.start("--prompt", PROMPT, "--continue", CONTINUE,
+                             ITL_EVENT_LEGS="", ITL_EVENT_INVOCATION="stale", ITL_EVENT_INPUT="parent")
         self.assertEqual((started["firstCycleTakes"], started["continueMessage"], started["newSession"]), ("the prompt", CONTINUE, True))
         first = self.wait()
         self.assertEqual((first["kind"], first["event"]["type"], first["cycle"]["cycle"]), ("question", "run", 1))
@@ -366,6 +524,8 @@ class SingleRunTest(unittest.TestCase):
         # The loop took the command and its file is gone, and the status is a run's that ended by itself: that a
         # stop was asked of this leg is in the run's own state, for whoever reads how it ended.
         self.assertFalse(any((self.run_dir() / name).exists() for name in ("commands", "commands.taken")))
+        applied, = self.run_dir().glob("commands.1.*.applied-0")
+        self.assertEqual(applied.read_text(), "stop\n")
         asked = json.loads((self.run_dir() / "watch.json").read_text())["stopAsked"]
         self.assertEqual((asked["now"], asked["leg"], bool(asked["at"])), (False, 1, True))
         status, _, err = self.tool("start", "thing", "--fork", PARENT, ok=False)

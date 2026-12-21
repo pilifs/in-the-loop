@@ -1,0 +1,211 @@
+//! Pure views of local observations. No provider lookup and no effect runner.
+use crate::Result;
+use std::io::{self, Write};
+use itl_local::Store;
+use itl_standard::{Client, Id, Invocation, Oid, View};
+
+pub type History = Option<itl_engine::journal::History<itl_standard::Archive>>;
+
+#[derive(Default)]
+pub struct Selection<'a> {
+    offline: Option<&'a str>,
+    at: Option<&'a str>,
+}
+
+impl<'a> Selection<'a> {
+    pub fn historical(&self) -> bool { self.offline.is_some() || self.at.is_some() }
+
+    // Shared by commands that link to each other. Keep the revision
+    // and offline path together across each hop.
+    pub fn parse(args: &[&'a str]) -> Result<(Self, Vec<&'a str>)> {
+        Self::parse_with_values(args, &[])
+    }
+
+    // An application label can itself be "--at" or "--offline". Keep
+    // each option and its literal value together for the calling parser.
+    pub fn parse_with_values(mut args: &[&'a str], options: &[&str]) -> Result<(Self, Vec<&'a str>)> {
+        let mut selection = Self::default();
+        let mut rest = Vec::new();
+        while let [first, tail @ ..] = args {
+            match *first {
+                "--at" | "--offline" => {
+                    let [value, more @ ..] = tail else { return Err(format!("missing value for {first}").into()); };
+                    let slot = if *first == "--at" { &mut selection.at } else { &mut selection.offline };
+                    if slot.replace(*value).is_some() { return Err(format!("duplicate {first}").into()); }
+                    args = more;
+                }
+                flag if options.contains(&flag) => {
+                    let [value, more @ ..] = tail else { return Err(format!("missing value for {flag}").into()); };
+                    rest.extend([*first, *value]);
+                    args = more;
+                }
+                _ => { rest.push(*first); args = tail; }
+            }
+        }
+        Ok((selection, rest))
+    }
+
+    pub fn print(self, render: impl FnOnce(&Store, History, &str, &mut Vec<u8>) -> Result<()>) -> Result<()> {
+        let (store, history) = match self.offline {
+            Some(dir) => Store::offline_at(dir.into(), self.at)?,
+            None => Store::read_at(&itl_adapters::git::root(&std::env::current_dir()?)?, self.at)?,
+        };
+        print(store, self.offline.is_some(), |store, suffix, out| {
+            let pinned = self.at.map(|pin| format!(" --at {pin}{suffix}"));
+            render(store, history, pinned.as_deref().unwrap_or(suffix), out)
+        })
+    }
+
+    /// Resolve a live revision before locking. A saved view needs only
+    /// the exact commit ID, even if the Git object has since disappeared.
+    pub fn commit(self, rev: &str, render: impl FnOnce(&Store, History, &Oid, &str, &mut Vec<u8>) -> Result<()>) -> Result<()> {
+        if self.historical() {
+            let id = Oid::try_from(rev.to_owned())?;
+            return self.print(|store, history, suffix, out| render(store, history, &id, suffix, out));
+        }
+        let root = itl_adapters::git::root(&std::env::current_dir()?)?;
+        let (id, missing) = match crate::resolve(&root, rev) {
+            Ok((commit, _)) => (Oid::try_from(commit.id)?, None),
+            Err(error) => {
+                let Ok(id) = Oid::try_from(rev.to_ascii_lowercase()) else { return Err(error) };
+                (id, Some(error))
+            }
+        };
+        let (store, history) = Store::read_with_history(&root)?;
+        // Close the journal file before a diagnostic can block on a pipe.
+        let store = store.detach()?;
+        if let Some(error) = missing {
+            if store.view().parents(&id).is_none() { return Err(error); }
+            eprintln!("itl: local revision unavailable, showing recorded history for {id}");
+        }
+        print(store, false, |s, suffix, out| render(s, history, &id, suffix, out))
+    }
+}
+
+/// The verified index pins the report. Writers leave its payloads in
+/// place, so a long scan need not prevent recording the next invocation.
+/// Buffer the report until all selected payload checks have succeeded.
+pub fn print(store: Store, offline: bool,
+             render: impl FnOnce(&Store, &str, &mut Vec<u8>) -> Result<()>) -> Result<()> {
+    let store = store.detach()?;
+    let suffix = if offline {
+        match store.path().to_str() {
+            Some(path) if !path.contains(char::is_control) =>
+                format!(" --offline '{}'", path.replace('\'', "'\\''")),
+            _ => " --offline SNAPSHOT_DIRECTORY".into(),
+        }
+    } else {
+        String::new()
+    };
+    let mut output = Vec::new();
+    render(&store, &suffix, &mut output)?;
+    drop(store);
+    io::stdout().lock().write_all(&output)?;
+    Ok(())
+}
+
+pub fn issues(out: &mut impl Write, view: &View, detailed: bool, suffix: &str) -> io::Result<()> {
+    let mut extensions = 0;
+    for (offset, id, issue) in view.issues() {
+        if *issue == itl_standard::Decision::Opaque {
+            if let Some(itl_standard::Fact::Extension { topic, .. }) = view.record(*id).map(|r| &r.fact) {
+                match *topic {
+                    itl_local::DETAIL | itl_local::APPLICATION => continue,
+                    _ if detailed => writeln!(out, "extension at {offset}  {id}  see itl impact{suffix} for declared inputs")?,
+                    _ => extensions += 1,
+                }
+            }
+        } else {
+            writeln!(out, "incomplete evidence at {offset}  {id}  {issue:?}")?;
+        }
+    }
+    if extensions != 0 {
+        writeln!(out, "extensions recorded  {extensions}  ·  itl replay lists IDs, itl impact follows declared inputs")?;
+    }
+    Ok(())
+}
+
+fn invocation(out: &mut impl Write, view: &View, row: &Invocation) -> io::Result<()> {
+    let agent = view.session(row.session).unwrap();
+    let status = row.outcome.map(|x| format!("{x:?}")).unwrap_or_else(|| "completion unknown".into());
+    writeln!(out, "session {}  invocation {}  {:?}  agent {}  {}{}",
+        row.session, row.id, agent.client, agent.id, status, if row.gap { "  capture gap" } else { "" })?;
+    let base = row.base.as_ref().map(ToString::to_string).unwrap_or_else(|| "unknown".into());
+    let file = row.instructions.map(itl_engine::digest_hex).unwrap_or_else(|| "unknown".into());
+    writeln!(out, "  started {} ms since epoch  base {base}  instructions {file}", row.at_ms)?;
+    Ok(())
+}
+
+pub fn replay(store: &Store, history: History,
+              suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+    let details = crate::sessions::Details::read(store)?;
+    let view = store.view();
+    writeln!(out, "{} verified events", store.count())?;
+    for row in view.invocations() { invocation(out, view, row)?; }
+    for claim in view.claims() {
+        writeln!(out, "{}  session {}  {:?} assertion {}{}", claim.commit, claim.session,
+            claim.source, claim.id, claim.withdrawn_by.map(|id| format!("  withdrawn by {id}")).unwrap_or_default())?;
+    }
+    for (id, link) in details.links {
+        let state = if link.withdrawn_by.is_some() { "withdrawn" } else { "active" };
+        writeln!(out, "{}  invocation {}  {state} Operator assertion {id}", link.commit, link.invocation)?;
+    }
+    issues(out, view, true, suffix)?;
+    crate::events::replay(store, history, suffix, out)
+}
+
+fn difference<T: Eq>(a: Option<T>, b: Option<T>) -> &'static str {
+    match (a, b) {
+        (Some(x), Some(y)) => if x == y { "same" } else { "changed" },
+        _ => "unknown",
+    }
+}
+
+pub fn compare(view: &View, ids: &[&str], out: &mut Vec<u8>) -> Result<()> {
+    let find = |id: Id| view.invocation(id).ok_or("unknown invocation");
+    let (a, b) = match ids {
+        [] => {
+            let mut rev = view.invocations().rev();
+            let b = rev.next().ok_or("record two invocations with itl run first")?;
+            (rev.next().ok_or("record a second invocation with itl run first")?, b)
+        }
+        [left, right] => (find(left.parse()?)?, find(right.parse()?)?),
+        _ => return Err("expected itl compare [FROM_INVOCATION TO_INVOCATION]".into()),
+    };
+    invocation(out, view, a)?;
+    invocation(out, view, b)?;
+    let client = |row: &Invocation| view.session(row.session).map(|agent| agent.client)
+        .filter(|kind| *kind != Client::Other);
+    writeln!(out, "instruction file {}  starting commit {}  client {}  outcome {}",
+        difference(a.instructions, b.instructions), difference(a.base.as_ref(), b.base.as_ref()),
+        difference(client(a), client(b)), difference(a.outcome, b.outcome))?;
+    writeln!(out, "A fingerprint measures the selected bytes. Whether the agent read or followed them is unknown.")?;
+    issues(out, view, true, "")?;
+    Ok(())
+}
+
+#[test]
+fn a_report_detaches_an_already_unlocked_reader_before_rendering() {
+    use itl_engine::{journal::{simulation::Memory, Journal}, Event};
+    use itl_standard::{Agent, Archive, Fact, Record, Source};
+    use std::fs::File;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("trace");
+    let log = Journal::create(Memory::default(), Archive::identity("trace"), Archive).unwrap();
+    let session = Record::new(Id(2), Source::Harness, Fact::Session {
+        agent: Agent { id: Id(1), client: Client::Other },
+    });
+    let (log, _) = log.commit(0, &[Event { run: 0, input: session }]).unwrap();
+    Store::save_simulation(&path, &log).unwrap();
+
+    let writer = File::open(&path).unwrap();
+    let reader = Store::offline(path).unwrap();
+    writer.try_lock().unwrap();
+    assert_eq!(reader.history().unwrap().head(), log.head());
+    print(reader, true, |store, _, _| {
+        assert!(store.history().is_err());
+        assert!(store.view().session(Id(2)).is_some());
+        Ok(())
+    }).unwrap();
+}

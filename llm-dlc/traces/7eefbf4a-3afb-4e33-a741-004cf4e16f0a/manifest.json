@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-14T18:51:18Z",
-  "duration_seconds": 151737,
+  "ended": "2026-12-15T19:00:46Z",
+  "duration_seconds": 238705,
   "stats": {
-    "turns": 18,
-    "api_calls": 533,
-    "tool_calls": 846,
-    "tool_errors": 33,
-    "compactions": 4,
+    "turns": 22,
+    "api_calls": 623,
+    "tool_calls": 1016,
+    "tool_errors": 42,
+    "compactions": 5,
     "peak_context_tokens": 510136,
     "usage": {
-      "input_tokens": 5384268,
-      "output_tokens": 504598,
-      "cache_read_input_tokens": 142216787,
+      "input_tokens": 6438839,
+      "output_tokens": 608396,
+      "cache_read_input_tokens": 165432772,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 369,
-    "Read": 325,
-    "manage_task": 108,
-    "Edit": 43,
+    "Bash": 445,
+    "Read": 402,
+    "manage_task": 121,
+    "Edit": 47,
     "Write": 1
   },
   "files_touched": [
@@ -60,12 +60,16 @@
     "llm-dlc/tools/batch_rollout.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/queue_history.py",
+    "llm-dlc/tools/queue_keeping.py",
     "llm-dlc/tools/queue_state.py",
     "llm-dlc/tools/test_brief_batch.py",
+    "llm-dlc/tools/test_queue_keeping.py",
     "llm-dlc/tools/test_stripe_application.py",
     "llm-dlc/tools/test_writer_gates.py",
     "llm-dlc/tools/test_writer_merges.py",
     "llm-dlc/tools/test_writer_staging.py",
+    "llm-dlc/tools/test_writer_upcoming.py",
+    "llm-dlc/tools/upcoming_work.py",
     "llm-dlc/tools/writer_runs.py",
     "llm-dlc/tools/writer_workspace.py",
     "verification/experiments/merged-pr-effort/calibration.py",
@@ -135,24 +139,38 @@
     {
       "index": 4,
       "started": "2026-12-14T18:38:29Z",
-      "ended": "2026-12-14T18:51:18Z",
-      "turns": 1,
-      "api_calls": 64,
+      "ended": "2026-12-15T16:13:09Z",
+      "turns": 2,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 630356,
-        "output_tokens": 52876,
-        "cache_read_input_tokens": 12957414,
+        "input_tokens": 1134204,
+        "output_tokens": 76280,
+        "cache_read_input_tokens": 19954240,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 299489
+      "peak_context_tokens": 503819
+    },
+    {
+      "index": 5,
+      "started": "2026-12-15T16:13:09Z",
+      "ended": "2026-12-15T19:00:46Z",
+      "turns": 3,
+      "api_calls": 73,
+      "usage": {
+        "input_tokens": 550723,
+        "output_tokens": 80394,
+        "cache_read_input_tokens": 16219159,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 399131
     }
   ],
   "log": {
-    "sha256": "3b15814f4e9fba262e48ee9ff23e8287a195fb89e2558a9817b3ee4e4e754d80",
-    "bytes": 6376655,
-    "lines": 1484,
+    "sha256": "2292c18d133754010dab4c3315f8d58fb4756f533af03ad7f812ed6df34a8b2d",
+    "bytes": 8038969,
+    "lines": 1764,
     "gzip_bytes": null,
-    "cutId": "c8eca6056614ae0cbe5315aef4b2ce07b9c3176b08916742d732d070bb8fcb14",
+    "cutId": "343c9e095a28530f9ceb463bbee6247632dd8836097f8f6c7a2a2d8678fe79e6",
     "generation": 1,
     "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
   },
@@ -293,6 +311,46 @@
       "summary": "Record the spring-03-boot setup's judgment calls while its resolutions run",
       "body": "Five judgment calls of the spring-03-boot setup (judgments.json): no routing index or comparison registration (a Brief Workflow entry with no routing record); the runtime closure of core/spring-boot, module/spring-boot-web-server or module/spring-boot-actuator that each case keeps; tests-run for every case, with B03 naming OriginTrackedPropertiesLoaderTests because its landing changed only a test resource; the S01-S50 keys (all 18 revisions are unsigned); and how the Spring Framework 7.0.10/7.0.11 -SNAPSHOT dependencies of B02, B04, B07 and B08 are taken. The setup page llm-dlc/loops/spring-03-boot-setup.md says what was asked, and confirms from the mirror the brief's EW-1 loader blob 6d97623e at both named revisions. Its Setup record section follows when the ten resolutions settle.",
       "log_sha256": "3b15814f4e9fba262e48ee9ff23e8287a195fb89e2558a9817b3ee4e4e754d80"
+    },
+    {
+      "change_id": "pqsskknukyxpompmpvsqyptrklrlroqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for proof-backlog-stages-2-3",
+      "body": "Audited commits 96e431841095..b1667b57ad1a (oqpsvnlr..xozsvpur, 20 commits, 322 files) against briefs/accepted/proof-backlog-stages-2-3.md and attached the pre-landing Review & Fixer Notes annotation via brief_records.py review-notes. No fixes were required; verified via backlog23_reopen.py, decoder/reopen_eof.py, jobs/setup.py check, project_plan.py check on all 10 new assessments, jobs/test_script_inventory.py, lib/tools/test_costs.py lint, retired.py check, and finding_numbers.py check.",
+      "log_sha256": "f2441b8e0e2f140ec0cbdcfcb4d3701e7c7e5fb0471e3d41dbd54ab1c968acb1"
+    },
+    {
+      "change_id": "zvosxvxluwsvykxzpotqkqwuppuvnyss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden delegated keeper subsetting, recovery, mail, and open setup ownership",
+      "body": "Fix four pre-landing edge cases in maintenance-operations: (1) preserve non-local-finish jobs and assembly-staging checks in queue_keeping.delegated() so waiting dependents and active siblings of a stopped run are evaluated accurately when splitting out-of-scope finishes; (2) distinguish reconcilable submission/spawning pending markers from pre-submission crash markers in queue_keeping.keep(), re-read a pre-lock None view under the workspace lock, and guard rows.get() in _owner_allowed(); (3) keep service-collected mail in state['mail'] when collect(run) hits a collectionError or queueError; (4) retain brief/phase ownership in upcoming_work.queue_rows() for ready/blocked open preparations and handle falsy 0 scopeGeneration. Updated lib/tests/costs.json and added regression tests. Verified with 81 tests across test_queue_keeping, test_writer_{upcoming,maintenance,private,review,backlog,workflows,gates}, 52 tests across jobs/test_view and test_capture_store, rehearse_keeper.py, maintenance_replay.py, test_script_inventory.py, and test_costs.py lint.",
+      "log_sha256": "7311df176408ba3aab4fc3319fbd7bec4a1de4ecdc56b029b1bea6adaa6246d0"
+    },
+    {
+      "change_id": "rtyslutwqrzzmpkmmtmkypzuyxruuxyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for maintenance-operations",
+      "body": "Attached pre-landing Review & Fixer Notes for maintenance-operations (2620fdbdf2a7..bd7a878f1080) via brief_records.py review-notes, documenting fixes committed in zvosxvxluwsv (b5fb7d233107), targeted verification results, and follow-up notes.",
+      "log_sha256": "60f36a7dd1665f8eef1e01882aae31a5d5afc04d25fbe1f35a8b8f530426df27"
+    },
+    {
+      "change_id": "ryokozpqtspxnossyqwyroutzorvzswr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve watcher alerts and reject revoked setup permits",
+      "body": "A failed single-run collection used to discard pending service alerts. Keep them with the results until delivery, and compare early setup jobs with the current run, family and preparation generation before delegated work. Both regressions reproduced before the fix. All 70 keeper, service, forecast and early setup tests passed. The isolated rehearsal verified two admissions and one owner notice. Test inventory lint passed.",
+      "log_sha256": "2292c18d133754010dab4c3315f8d58fb4756f533af03ad7f812ed6df34a8b2d"
+    },
+    {
+      "change_id": "llrsxwnosnykonwvvnkllnruznswpzrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep maintenance diagnostics tied to the current writer and code",
+      "body": "Isolate the dated backlog preview by writer, ledger and control identity. Clear a prior handover intervention as soon as its candidate or restart condition changes while retaining the one-attempt limit. Reproduced both stale answers before fixing them. All 38 targeted observer, maintenance, backlog, private writer, workflow and gate tests passed along with test cost lint.",
+      "log_sha256": "2292c18d133754010dab4c3315f8d58fb4756f533af03ad7f812ed6df34a8b2d"
     }
   ],
   "logs": {
@@ -413,6 +471,42 @@
       "lines": 1484,
       "gzip_bytes": null,
       "cutId": "c8eca6056614ae0cbe5315aef4b2ce07b9c3176b08916742d732d070bb8fcb14",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "f2441b8e0e2f140ec0cbdcfcb4d3701e7c7e5fb0471e3d41dbd54ab1c968acb1": {
+      "url": null,
+      "bytes": 7140958,
+      "lines": 1606,
+      "gzip_bytes": null,
+      "cutId": "f876d1885e00d3bbcc6ccfea6bfa67d67f14897ca6e92426f216328908884ee0",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "7311df176408ba3aab4fc3319fbd7bec4a1de4ecdc56b029b1bea6adaa6246d0": {
+      "url": null,
+      "bytes": 7973984,
+      "lines": 1746,
+      "gzip_bytes": null,
+      "cutId": "28faf1bd7a0c5675ae0fa42463906adacbe522da23e944604e9eef5276ec74f3",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "60f36a7dd1665f8eef1e01882aae31a5d5afc04d25fbe1f35a8b8f530426df27": {
+      "url": null,
+      "bytes": 7994484,
+      "lines": 1750,
+      "gzip_bytes": null,
+      "cutId": "50451b2bf765e3b02bbb1f16f70b170913a7b6f42b2288a2fdb8ea4179060c7b",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "2292c18d133754010dab4c3315f8d58fb4756f533af03ad7f812ed6df34a8b2d": {
+      "url": null,
+      "bytes": 8038969,
+      "lines": 1764,
+      "gzip_bytes": null,
+      "cutId": "343c9e095a28530f9ceb463bbee6247632dd8836097f8f6c7a2a2d8678fe79e6",
       "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
       "generation": 1
     }

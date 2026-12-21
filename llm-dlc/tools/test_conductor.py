@@ -142,7 +142,74 @@ class ConductorTest(unittest.TestCase):
         self.assertEqual(call("wait", self.dir, "--timeout", 0)[0], 3)
         self.assertEqual(conductor.read_events(self.dir)[0]["type"], "cycle-start")
 
+    def test_commands_cannot_be_taken_while_an_append_is_open(self):
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+        opened, resume, reading = threading.Event(), threading.Event(), threading.Event()
+
+        def pause(path, *args, **kwargs):
+            f = open(path, *args, **kwargs)
+            if path == self.dir / "commands":
+                opened.set()
+                resume.wait(5)
+            return f
+
+        def take():
+            reading.set()
+            return conductor.cmd_commands(self.dir)
+
+        with mock.patch.object(conductor, "open", pause, create=True), ThreadPoolExecutor(3) as pool, \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            writing = pool.submit(conductor.cmd_command, self.dir, "stop")
+            try:
+                self.assertTrue(opened.wait(2))
+                readers = [pool.submit(take) for _ in range(2)]
+                self.assertTrue(reading.wait(2))
+                # Neither reader may unlink the file under the publisher.
+                self.assertFalse(any(f.done() for f in readers))
+            finally:
+                resume.set()
+            self.assertEqual(writing.result(), 0)
+            self.assertEqual([r.result() for r in readers], [0, 0])
+            self.assertEqual(out.getvalue(), "stop\n")
+        self.assertEqual(call("commands", self.dir)[1], "")
+
+    def test_a_taken_batch_is_not_replayed_if_the_loop_dies_before_acknowledging(self):
+        for command in ("stop", "+2"):
+            call("command", self.dir, command)
+        watch = self.dir / "watch.json"
+        watch.write_text(json.dumps(dict(legs=[{}])))
+        token, *lines = call("commands", self.dir, "--leg", 1)[1].splitlines()
+        self.assertEqual(lines, ["stop", "+2"])
+        pending = self.dir / f"commands.1.{token}.pending"
+        # Death before applying and a lost reply after applying are
+        # indistinguishable. Replaying +2 could increase the count twice.
+        call("command", self.dir, "stop")
+        with self.assertRaisesRegex(SystemExit, "no acknowledgement"):
+            call("commands", self.dir, "--leg", 1)
+        self.assertEqual(pending.read_text(), "stop\n+2\n")
+        self.assertEqual((self.dir / "commands").read_text(), "stop\n")
+        self.assertEqual(call("commands", self.dir, "--leg", 1, "--ack", token, 2)[0], 0)
+        self.assertEqual(pending.with_suffix(".applied-2").read_text(), "stop\n+2\n")
+        second, line = call("commands", self.dir, "--leg", 1)[1].splitlines()
+        self.assertEqual(line, "stop")
+        watch.write_text(json.dumps(dict(legs=[{}, {}])))
+        with self.assertRaisesRegex(SystemExit, "different run leg"):
+            call("commands", self.dir, "--leg", 1, "--ack", second, 0)
+        self.assertEqual(call("commands", self.dir, "--leg", 2)[1], "")
+        self.assertTrue((self.dir / f"commands.1.{second}.pending").exists())
+        with self.assertRaisesRegex(SystemExit, "no pending receipt"):
+            call("commands", self.dir, "--leg", 2, "--ack", "999", 0)
+        watch.unlink()
+        with self.assertRaisesRegex(SystemExit, "different run leg"):
+            call("commands", self.dir, "--leg", 1)
+        call("command", self.dir, "   ")
+        self.assertFalse((self.dir / "commands").exists())
+
     def test_command_lines_are_handed_to_the_loop_once(self):
+        # A loop whose shell predates receipts still calls commands without --leg.
+        self.dir.mkdir()
+        (self.dir / "watch.json").write_text(json.dumps(dict(legs=[{}])))
         call("command", self.dir, "stop")
         call("command", self.dir, "+", "2")
         self.assertEqual(call("commands", self.dir)[1], "stop\n+ 2\n")

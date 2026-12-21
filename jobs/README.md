@@ -106,7 +106,101 @@ submitted with `--from-file`.
 A job records the run its submitter works in (`submitted.run`, as `single-NAME`), read from the systemd scope the
 loop runs its agent in, so that nobody has to infer it later from times (VF-077). It is not the source revision,
 and not who collects. A job of the first format records it too. `submitted.phase` is there when the submitter
-says it (`--run-phase`): a loop's agent cannot read its run's phase from where it runs.
+says it (`--run-phase`). A loop's agent cannot read its run's phase from where it runs.
+
+### Rehearsing a release
+
+Use `python3 jobs/pipeline.py run --release-rehearsal JOB` in the operator's terminal in the refreshed
+integration checkout. The [release rehearsal workload](workloads/release_rehearsal.py) selects one
+committed `release_rehearsal` job with an exact base and target. It requires systemd resource limits.
+An unattended runner leaves these jobs held. The original generic attempts that referenced the hidden
+host checkout also stay held while unstarted. Select the replacement by ID.
+
+The tool checks the installed writer against the job's source. It runs from the installation with an
+empty output tree and uses disposable Git, archive and CDN destinations. No submitted script or
+environment runs on the host. The job's CPU allocation sets the number of redaction workers. A routed
+attempt keeps its temporary clone, archive and CDN under its own data volume allocation. The normal
+collector receives the summary and timing record. A nonzero exit means this invocation has no passing
+rehearsal. Inspect `python3 jobs/pipeline.py status JOB` before requesting a live release.
+
+### Which turn submitted a job?
+
+A work cycle can record `submitted.turn` with one-based `leg` and `cycle` numbers.
+The collector retains the whole submission in `job.spec.submitted` on the result.
+Single-job `submit --from-file` and `resubmit` discard the previous `by`, `session`, `run`, `phase` and `turn`, even when the current session is unknown.
+Use `submit --by` to name the submitter and `--session` to override the client session.
+[Batches](#a-batch-from-a-manifest) use the manifest’s declared submitter so replay writes identical bytes.
+Reassigning a manifest to another run removes any earlier turn.
+
+The [launcher](../llm-dlc/tools/feature-loop.sh) clears any inherited `ITL_JOB_TURN` and sets it for work cycles alone.
+It contains the SHA-256 of the scope name after `feature-loop-` and before `.scope`, a NUL byte and the absolute checkout path, followed by a colon and each decimal number separated by a colon.
+Submission checks the digest against the actual scope and repository before copying the numbers.
+If the client drops the marker, the scope is unavailable or the checkout differs, the turn stays unknown.
+The marker is a local attribution claim. It grants no authority and supplies no proof of execution.
+The field requires [job format level 10](schema/job-format.json). Earlier runners hold such jobs until handover.
+
+### Step timeout evidence
+
+[The time rules](timeout_policy.py) give an explicit job timeout precedence over the default of four times
+the estimate with a five-minute floor. The machine ceiling caps both. A step can lower its own timeout.
+At a poll strictly past that timeout the runner starts sampling for a stall. Output growth or CPU use above
+1% resets the window, as does a missing CPU measurement. A poll strictly past the ceiling stops the step
+regardless of progress. The duration warning uses the ratio of total requested step time to the estimate,
+rounded to two decimals, strictly above two.
+
+The [runner decisions](runner_time.py) receive the job purpose, or `legacy` when absent.
+The current functions use the same defaults for every purpose.
+The runner passes only the job limit and the parsed override to the step rule.
+An omitted or empty duration leaves the override absent.
+An explicit `0s` fixes the threshold at zero before the rule runs.
+[Review the working tree](../llm-dlc/tools/loop_review/impact.md) with `python3 llm-dlc/tools/loop.py impact --check`.
+[Check a proposed edit against recorded work](../llm-dlc/tools/loop_review/implementation.md) with the offline reader.
+A review or draft has no effect on running jobs.
+
+Each new executed step carries a `step-timeout/v1` object in `timeoutJournal`.
+It records the ordered samples requested by the rule, the final poll in seconds since step start
+(null if there was no poll), and a truncation flag. Each sample holds elapsed seconds, CPU seconds
+(or null) and the output byte count. Polls that changed no decision between samples are omitted.
+Only the first 512 samples are kept per step. A truncated journal or an older receipt without one
+leaves the progress decision open. The journal covers the timeout rule alone.
+The runner can still cancel a step independently.
+
+### Observe an earlier threshold
+
+An operator can set `[runner.stall_preview]` in a runner configuration.
+It is off by default.
+[Draft the settings from a reviewed rule](../llm-dlc/tools/loop_review/progress.md).
+
+```toml
+[runner.stall_preview]
+multiplier = 2.0
+floor = 300
+purposes = ["build", "legacy", "maintenance", "resolve", "test", "verify"]
+```
+
+The runner records those settings in `runner.stallPreview`.
+Only requested steps with an earlier effective threshold in those purposes get a second journal.
+An explicit job timeout takes precedence.
+The observer uses the same estimate, ceiling, per-step cap and stall window.
+Both instances see the same polls until the first preview stop or the end of live polling.
+The live instance acts first and the runner takes at most one measurement per poll.
+Only the live decision can send a signal.
+Additional sampling takes time, especially when CPU accounting needs to read the process table.
+
+The step's `stallPreview` carries the earlier threshold in seconds, a second bounded journal and the observer's decisions.
+A measurement error on an extra read or a 513th sample cuts off the preview and marks its journal truncated.
+The step's own timeout record, status and warnings still come from live execution.
+The observations include CPU seconds and log sizes, never log contents.
+
+The floor accepts seconds or a duration such as `"5m"`.
+To keep the [common clock](../llm-dlc/tools/loop_review/progress.md#open-the-first-missing-measurement), add `polls = true` under `[runner.stall_preview]`.
+It records elapsed seconds from the same live polls, including idle polls and polls after the preview stopped.
+This option takes no additional measurements. It only applies to steps already receiving a preview.
+The default omits the field. An empty list means the step ended before its first poll.
+Null means the clock was omitted because of size.
+The runner keeps whole lists within a budget of 16,384 times per job.
+If the staged result with those lists would reach 768 KiB, it drops the lists to leave space for collector metadata.
+The shorter journals remain available in either case.
 
 ### What its result says
 
@@ -160,6 +254,28 @@ lock in jj's store, since a job is written and announced in a run's workspace an
 default one; in a plain git checkout, and wherever the state folder is not the workspace's own, they are in the
 state folder (`job-times.jsonl`). The file is not committed and decides nothing: a line that cannot be written
 changes no job.
+
+### Local capacity at admission
+
+The runner records `runner.assignment` on a result and `assignment` on its claim.
+In `itl-worker-slots/v1`, each runner start has a fresh `instance`, including after a handover in the same process.
+Successful claims have increasing `sequence` numbers from one.
+`active` lists the earlier claims occupying slots when the runner applied the worker limit.
+`early` marks work which must also leave a slot for the foreground.
+The runner saves this observation with the exclusive claim under the runner and budget locks, before launching the thread.
+The [worker-count rule](worker_slots.py) also serves [offline review](../llm-dlc/tools/loop_review/admissions.md#change-the-worker-ceiling).
+The sequence is local and can have gaps in a later export.
+It cannot establish the order of decisions by different runners.
+
+The result also carries `runner.capacity` in `itl-runner-capacity/v1`.
+Under the same lock the runner records each active claim’s number, CPU charge and reserved memory.
+The first probe records this job’s request, including any extra reservation for a cold tool build.
+Early setup makes a second probe with the foreground reservation added.
+Each probe carries its own physical memory sample in bytes.
+A null sample means the runner could not read it and skipped the comparison to `floorBytes`.
+The [local rule](runner_capacity.py) checks CPUs with a tolerance of 1e-9, then reserved bytes and then available memory above the floor.
+Only successful admissions have this record.
+The shared controller ledger, disk checks and events between admissions stay separate.
 
 ## Setup a running case asks for
 
@@ -1118,6 +1234,7 @@ A batch of cases is said once, in a manifest: a template of a job and the rows t
 python3 jobs/pipeline.py submit --manifest batch.json --dry-run   # the whole batch is checked, and nothing written
 python3 jobs/pipeline.py submit --manifest batch.json             # one job a row, and verification/batches/NAME.json
 python3 jobs/pipeline.py wait --batch NAME                        # until every row has a result or will not start
+python3 jobs/pipeline.py wait --collected ID [ID ...] --timeout 540 --json
 python3 jobs/pipeline.py batch NAME                               # row by row: job, state, reason, result, earlier jobs
 ```
 
@@ -1142,6 +1259,27 @@ ordinary job of the second format: committed, scheduled, retried and collected l
 | A `resubmit` of a row's job (the same work, other resources, or with a word taken out: `resubmit ID --drop resources.disk`) makes the row that job, and the map says so; a rerun of the same job is another attempt of it | The three stay apart in the row's history: one entry a job, with its work identity and why it came |
 | A row the manifest no longer has keeps its jobs and is listed as withdrawn | Nothing goes silently |
 
+A batch retry keeps the source pin, if any. An explicit `--revision` must match it exactly.
+To add, change or remove a pin, edit the row in the manifest and use `submit --manifest FILE`.
+This also applies when an older resubmission already differs from the work recorded in the map.
+`resubmit` checks both the existing job and its replacement against the registered work before writing either a job or a map.
+
+Use `wait --collected ID [ID ...]` when the next action needs **admitted
+receipts**. It waits for the exact job IDs, including a failed job whose result
+needs triage. It never follows a replacement silently. Exit 0 means every
+receipt matched the admitted tree. Exit 3 means timeout, 4 means unknown
+and 5 means a named job cannot start without intervention. `--json` returns
+`itl-job-collection-wait/v1`. Check each result status before using outputs.
+
+Both this wait and a cross-workspace batch wait can request an early flush.
+Only the keeper collects. `status ID` and the exact-ID wait show a batching
+deadline when known. The normal window is at most 30 minutes from the
+oldest eligible finish. A sibling can report only an upper bound. This
+is a scheduling estimate, with no guarantee that admission will succeed.
+An overdue receipt warrants checking the watcher's current collection
+error and `sync.py writer upcoming --attention`. Leave pending operations
+intact until the keeper reconciles their exact effects.
+
 `wait --batch NAME` blocks until every row is **settled**: it has a result this working copy can read, or it will
 not start as things are (blocked, unschedulable, invalid), and each of those is then printed with its reason. It
 exits 0 then, 3 when `--timeout` came first, 4 when the queue could not be read, and **5, `held`, as soon as every
@@ -1158,6 +1296,37 @@ queue-wide `wait` works as before beside it.
 `batch NAME --json` is `itl-job-batch-view/v1`: totals in rows with what they are out of, and each row's current
 job with its state, reason, result and attempts, and the jobs it had before with theirs. A row whose job nobody
 can find is `missing`, and counted as that. The audit joins every map with the specifications both ways.
+
+### Observing one batch in memory
+
+A library caller can pass a fresh [Observation](batch_observation.py) as the keyword `observation` to [batch.submit](batch.py).
+[Tests](test_batch_observation.py) exercise the real file decisions in disposable repositories.
+Expansion and dry runs leave it untouched. The CLI can opt in to [local history](#local-job-history).
+
+- The caller supplies an `Invocation` with a logical request and a distinct physical attempt.
+  Raw manifest digest, launcher and binding references are optional caller claims.
+  The observation records the effective manifest digest and declared run after family binding.
+  A declared run can differ from the calling process.
+- `requested` contains the expanded job and work by row before any write.
+  The locked `outcomes` record the job and work returned, supersession and the local file action.
+  A delayed duplicate can return newer work. Resubmission can change an ID while keeping the same work.
+  A `written` report can repair a missing file. A `superseded` report can reuse a file left by an interrupted writer.
+  `map-only` means no file was inspected. A missing readback digest proves nothing about file contents.
+- `before` and `after` are content pins of the map, separate from the manifest hash.
+  `saved` means the map write returned, even if the head stayed the same. `unchanged` records a delayed return without a write.
+  No final action leaves the result unknown. A partial list is evidence only for the recorded prefix.
+
+These records stay in the caller’s process and are lost on process death.
+They confer no admission, attribution or permission to run work.
+Keep them private and outside job and map bytes.
+
+### Local job history
+
+Use `itl run --events -- python3 jobs/pipeline.py submit ...` to record an actual submission
+in the worktree journal. With the same trusted `ITL_EVENT_CLI` absolute path in the collector's
+environment, ordinary `collect` records the receipt after the collector releases its locks.
+Both observers are optional. The [walkthrough](../llm-dlc/factory-events.md) shows how to
+inspect one job, import an existing receipt and rebuild the request and result view offline.
 
 ## The state of every job, and its reason
 
@@ -1324,6 +1493,10 @@ When a `pipeline.py wait --batch NAME` can finish or report held work once anoth
 collects, it touches `verification-collect-through` in the shared jj store. The keeper sees its time as
 `collectionRequestedAt` in the job view. A pending result finished by that time wakes the collector
 on its next poll. This hint grants no access to the other workspace’s files.
+
+Both `single_run.py wait` and `brief_queue.py watch` ask the same keeper. Under the default workspace lock it checks the current pipeline again. The internal collection form `collect --json --keep-staged --keeper JOB...` requires a nonempty selection and rejects conflicting pending receipts or a dirty shared index. The report freezes individual files by digest. The matching internal resolver form `resolve --json --keeper DIGEST KEY...` binds the sorted requesters for the exact unanswered keys, honors family and source decisions and returns individual job and operation paths. A skipped source still needs the operator. The runner keeps its ordinary repository lock and resource gates.
+
+When a reply is lost, inspect `python3 jobs/pipeline.py status JOB`, `python3 jobs/pipeline.py report JOB` and the specific admission with `python3 llm-dlc/tools/sync.py writer receipt SUBMISSION`. A failed post-commit check can coexist with a verified admission. The keeper compares the immutable inventory before releasing. An uncertain submission or launch stays visible until matching evidence exists. A missing observation cannot resolve a decision. Check the setup marker's generation, leg and batch before continuing a stopped setup. Follow its resubmissions and distinguish held, missing, withheld and staged results from admission. Other active jobs can continue.
 
 The watcher uses `collect --json --keep-staged`. The report lists `stagedKept` and the view lists
 `stagedForRelease`, even after a stop just after admission. A later plain collect respects the hold.
@@ -1496,6 +1669,13 @@ collections. The export contains the receipt in its usual directory under `verif
 Read its output at `outputs/<original path>` below that directory, including when collection had to
 retain the bytes separately or record a patch. `verification/.state/result-inputs/<job>.json` names
 the directory and each output's origin. Conflicting bytes in the export stop preparation.
+
+The runner records `runnerRoles.preparation.resultInputsExported: true` once it has exported
+all the selected results, even when ITL event recording is disabled. The acknowledgment
+survives a subsequent preparation or step failure and says nothing about which files a step used.
+An older receipt or an interrupted preparation can lack it. In that case export remains unknown.
+With ITL recording enabled, the [job history](../llm-dlc/factory-events.md#follow-a-job)
+shows the selection, export and matching upstream receipt separately.
 
 For a private project comparison, commit the case and wait for its collector receipts. Run
 `python3 llm-dlc/tools/brief_queue.py project-publish URL --assessment NAME --stage` from the

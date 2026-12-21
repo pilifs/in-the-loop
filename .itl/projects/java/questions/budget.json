@@ -1,0 +1,17 @@
+{
+  "schema": "itl-support/v1",
+  "title": "Which refutations have every linked setup and measurement receipt?",
+  "operation": "support",
+  "input": "receipts",
+  "group": "budget",
+  "rule": {
+    "type": "all",
+    "missing": "missing or unfulfilled worker receipt {id}"
+  },
+  "examples": [
+    "apache/commons-codec/pull/455@7ab7a26bde60a0de8ab8b67a51844247ad321fed..1b087286f8b755a8c9776670d424f693b2e21e4e#uniform",
+    "apache/commons-codec/pull/455@7ab7a26bde60a0de8ab8b67a51844247ad321fed..1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1#uniform",
+    "apache/commons-codec/pull/455@7ab7a26bde60a0de8ab8b67a51844247ad321fed..1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1#formal"
+  ],
+  "assumptions": "Use the frozen budget registration. Every linked worker receipt must match its pin and show fulfillment. An unregistered question is excluded. Coverage leaves the historical JVM verdict unchanged."
+}

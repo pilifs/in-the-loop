@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e",
+  "title": "Reconstruct Recount handoffs and peer challenges offline",
+  "description": "Use only the 20 public studio projections. Rebuild the pinned history, offline reader and 324 policy settings. Verify the compact reports, independently recompute the crossed comparisons, withhold and restore evidence and apply a late update. Reopen a paired question, compare two independent reviewer drafts, challenge the selection against the real Commons Pool receipts. No model access.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "inference",
+      "replay",
+      "discovery"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-18T17:38:25+00:00",
+    "session": "01a28740-1b77-7650-a1ac-248e4eaa5763"
+  },
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "4G",
+    "duration": "3m",
+    "memoryLimit": "6G",
+    "disk": "1G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/recount-study\no=verification/experiments/recount\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"2ce8f062b1c750fcf3c2d9664381778171a0acd9ca41a7ef3a57164affa81f4e  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,comparisons.json,discussion.json,recount.html} > digests.txt\ncat digests.txt\necho \"d268f6d5564a7d6a1dbd221ef7be293cbdf0e46d27b6ab264a797f723a31b52d  review/recount.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/volume.py\" --repeat 5000 >> \"$o/checks.txt\"\npython3 \"$d/challenge.py\" > \"$o/challenge.txt\"\npython3 \"$d/decisions.py\" > \"$o/decisions.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/recount/digests.txt",
+    "verification/experiments/recount/summary.txt",
+    "verification/experiments/recount/checks.txt",
+    "verification/experiments/recount/challenge.txt",
+    "verification/experiments/recount/decisions.txt",
+    "verification/experiments/recount/answer.json"
+  ]
+}

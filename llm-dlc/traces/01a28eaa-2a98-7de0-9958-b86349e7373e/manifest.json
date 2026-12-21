@@ -1,0 +1,131 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a28eaa-2a98-7de0-9958-b86349e7373e",
+  "status": "open",
+  "title": null,
+  "first_prompt": "I'd like to do a release soon for this project (push to main), which does a bunch of log uploading as well. There are a lot of commits to upload. Last time this took a very long time. I am not worried",
+  "client": {
+    "tool": "codex",
+    "version": "0.179.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-19T14:18:41.220Z",
+  "ended": "2026-12-19T15:18:20.321Z",
+  "duration_seconds": 3579,
+  "stats": {
+    "turns": 3,
+    "api_calls": 192,
+    "tool_calls": 355,
+    "tool_errors": 11,
+    "compactions": 0,
+    "peak_context_tokens": 328284,
+    "usage": {
+      "input_tokens": 309289,
+      "output_tokens": 69490,
+      "cache_read_input_tokens": 43368393,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 172,
+    "Bash": 135,
+    "apply_patch": 29,
+    "wait": 19
+  },
+  "files_touched": [
+    "ARCHITECTURE.md",
+    "itl/changes/2026/12/promotion-trace-custody-e8c01db1074dfb58.md",
+    "llm-dlc/operating-notes.md",
+    "llm-dlc/specification.md",
+    "llm-dlc/tools/promotion.py",
+    "llm-dlc/tools/promotion_records.py",
+    "llm-dlc/tools/rehearsal.py",
+    "llm-dlc/tools/release_delivery.py",
+    "llm-dlc/tools/served_logs.py",
+    "llm-dlc/tools/test_rehearsal.py",
+    "llm-dlc/tools/test_writer_publication.py",
+    "llm-dlc/tools/test_writer_workflows.py",
+    "llm-dlc/tools/trace_store.py",
+    "llm-dlc/tools/trace_uploader.py",
+    "llm-dlc/tools/writer_effects.py",
+    "llm-dlc/tools/writer_publication.py",
+    "verification/experiments/event-driven-commits/rehearse.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-19T14:18:41.220Z",
+      "ended": "2026-12-19T15:18:20.321Z",
+      "turns": 3,
+      "api_calls": 192,
+      "usage": {
+        "input_tokens": 309289,
+        "output_tokens": 69490,
+        "cache_read_input_tokens": 43368393,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 328284
+    }
+  ],
+  "log": {
+    "sha256": "925e8196f6245431dbfd0bcf630c9fb22b2dc939ae2f871a42cbf14c8e67deae",
+    "bytes": 2823526,
+    "lines": 1478,
+    "gzip_bytes": null,
+    "cutId": "9b9a4260226495d86d106092730da78bd8b0f572988f3677602446ef2612dd63",
+    "generation": 1,
+    "stream": "01a28eaa-2a98-7de0-9958-b86349e7373e"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "zvlqyzqlpqsvovnzolnqzrrupryuyplr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for getintheloop-questio...",
+      "body": "Record the watcher’s progress on the single-agent run getintheloop-questions-north-star before landing its work.",
+      "log_sha256": "8d1f8e54ab9f581ff592f76e27fc4a4efde4d3c307694d698469885a45a93656"
+    },
+    {
+      "change_id": "xqnnopqpuxxqtqusppkkxnlpurypvvrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "8d1f8e54ab9f581ff592f76e27fc4a4efde4d3c307694d698469885a45a93656"
+    },
+    {
+      "change_id": "ooqzkwvpvopwykonysxxowkmlkozxnsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover promotions from verified readbacks (verification pending)",
+      "body": "Bind all publishable log identities and their replacements to private receipts, account for empty failed jobs and restore a size-stratified sample before issuing transfers. The initialized writer streams CDN verification, reuses preparation state, retries transient failures and records verified deliveries before projecting their publication facts. It batches those facts for archive verification, reconciles a lost final acknowledgement and takes the checkpoint lock only for the final push and readback.\n\nThe changed run passed 3,083 tests across 182 suites. Thirteen focused checks passed after adding the push lock. An interrupted 32-log rehearsal used 32 conditional writes. All 2,217 trace identities at 13b418005ea0 matched private receipts, and the smallest, median and largest pending objects verified directly from the ordinary store.\n\nJob 20261219-150833-rehearse-2-301-commits-through-the-initi-17e7f70dce26 exercises the 2,301-commit range through an initialized writer on disposable destinations with CPU, memory and I/O limits. Its result and the live publication rate remain unknown.",
+      "log_sha256": "925e8196f6245431dbfd0bcf630c9fb22b2dc939ae2f871a42cbf14c8e67deae"
+    }
+  ],
+  "logs": {
+    "8d1f8e54ab9f581ff592f76e27fc4a4efde4d3c307694d698469885a45a93656": {
+      "url": null,
+      "bytes": 1269312,
+      "lines": 342,
+      "gzip_bytes": null,
+      "cutId": "cfd67badb54b801ebf65d469aa66fdf8874419ce7cfc04cdf6222517e82a051c",
+      "stream": "01a28eaa-2a98-7de0-9958-b86349e7373e",
+      "generation": 1
+    },
+    "925e8196f6245431dbfd0bcf630c9fb22b2dc939ae2f871a42cbf14c8e67deae": {
+      "url": null,
+      "bytes": 2823526,
+      "lines": 1478,
+      "gzip_bytes": null,
+      "cutId": "9b9a4260226495d86d106092730da78bd8b0f572988f3677602446ef2612dd63",
+      "stream": "01a28eaa-2a98-7de0-9958-b86349e7373e",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

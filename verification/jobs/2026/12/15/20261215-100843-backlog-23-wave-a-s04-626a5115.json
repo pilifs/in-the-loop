@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-100843-backlog-23-wave-a-s04-626a5115",
+  "title": "S04 · Check destination aliasing and list isolation",
+  "description": "Bind both pinned deployments. Reproduce the registered public histories, independent positive and false controls, and check the full strict native predicates. Retain raw outputs and every integer counterexample for exact cross-replay. Use the first n and m independent slots. If replacement is identical, complement it. This maps onto every different value. The only empty result has both lengths zero.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-wave-a",
+    "row": "S04",
+    "work": "626a51153c765f031b0ba968ccc236acd6a09f53360a4aac76190edb5a3ba2d2"
+  },
+  "submitted": {
+    "at": "2026-12-15T10:08:43+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "2bddf06ef6f454abdb64c225eb72d9aa8558c2d2acd4f89c9eb76d51be2f3a64"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "26m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Public controls then strict claims and model replay",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S04"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/runs/S04"
+  ]
+}

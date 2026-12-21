@@ -1,0 +1,112 @@
+{
+  "schema": "lean-application-attempt/v1",
+  "planSha256": "64d6d0b4fecfbdc21bd2add5e09f9c72ce4fbc9769bc3040cdb78c4505567514",
+  "work": "b543f35902ea080f89da8a9888dcaf31cf61183ca0cc95fd87fd4521ceabe9f9",
+  "job": "20261221-034200-lean-lucene-word-lem-first-40e0ce06",
+  "attempt": "20261221-034200-lean-lucene-word-lem-first-40e0ce06.001.9f0d8d",
+  "modelSha256": "da6344ce00c5a3347239d3b1523e9c3b1350fa65c1d8b3cf87be4e96c8bcda8e",
+  "sides": {
+    "parent": {
+      "schema": "lean-java-application/v2",
+      "modelId": "f3ee87d1f65ad90ce80c29dd4ffac3fa3c1588aaa85283f7abf67f80d70e51cb",
+      "side": "parent",
+      "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+      "claim": "wire-records",
+      "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+      "binding": {
+        "side": "parent",
+        "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+        "release": "8.11.0",
+        "algorithm": "lucene-wire-records",
+        "claim": "wire-records",
+        "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+        "jarSha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
+        "archiveSha256": "4e7735eb8279a9c19d68ee6428b4556955384c62a750c29806b59706df4fb591",
+        "sequenceArchiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+        "required": [
+          "WireRecords.fourCompositions",
+          "WireRecords.compatible",
+          "WireRecords.palindromeBijection",
+          "WireRecords.wrongIdentity",
+          "WireRecords.finiteRecords"
+        ],
+        "calculusPath": "verification/experiments/boolean-predicates-and-word-lemmas/wire-calculus-v2.json"
+      },
+      "correspondence": "lucene-wire-records/v1",
+      "binderSha256": "bcebb2c2a0456329a6eaa454d8684048292024e4f6791aea9475aae59acfc34c",
+      "status": "open",
+      "firstBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence",
+      "evidence": {
+        "release": "8.11.0",
+        "artifact": "lucene-core-8.11.0.jar",
+        "jarSha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
+        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+        "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+        "members": {
+          "org/apache/lucene/store/ByteArrayDataInput": "182cfde9fa11d3063762e3bd2a1095e442d1e26ef02a27b459ed8747a3193664",
+          "org/apache/lucene/store/ByteArrayDataOutput": "345aee36fd0e36a98191dff65ed3ca2552390821605e51e153be6d918801e7e8",
+          "org/apache/lucene/store/DataInput": "b49d9f9e3188e5377e18fa4d131f031c1b54da6bd4e9a9d145318caf20eb3963",
+          "org/apache/lucene/store/DataOutput": "21c1589146bea5516fb7a9f26e3a755d73b2235fd8e05b88dc74ea47c84a10d6"
+        },
+        "archive": "4e7735eb8279a9c19d68ee6428b4556955384c62a750c29806b59706df4fb591",
+        "sequenceArchive": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+        "scope": "fixed-width bit-vector algebra; arbitrary finite sequences conditional on the single-record suffix law",
+        "bindingVerified": true,
+        "correspondenceBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence"
+      },
+      "applicationId": "2c4f173858c20f87c2995ebe6df8af9b95795b58ad71fbba9081789056a753fc"
+    },
+    "fix": {
+      "schema": "lean-java-application/v2",
+      "modelId": "f3ee87d1f65ad90ce80c29dd4ffac3fa3c1588aaa85283f7abf67f80d70e51cb",
+      "side": "fix",
+      "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+      "claim": "wire-records",
+      "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+      "binding": {
+        "side": "fix",
+        "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+        "release": "9.0.0",
+        "algorithm": "lucene-wire-records",
+        "claim": "wire-records",
+        "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+        "jarSha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
+        "archiveSha256": "4e7735eb8279a9c19d68ee6428b4556955384c62a750c29806b59706df4fb591",
+        "sequenceArchiveSha256": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+        "required": [
+          "WireRecords.fourCompositions",
+          "WireRecords.compatible",
+          "WireRecords.palindromeBijection",
+          "WireRecords.wrongIdentity",
+          "WireRecords.finiteRecords"
+        ],
+        "calculusPath": "verification/experiments/boolean-predicates-and-word-lemmas/wire-calculus-v2.json"
+      },
+      "correspondence": "lucene-wire-records/v1",
+      "binderSha256": "bcebb2c2a0456329a6eaa454d8684048292024e4f6791aea9475aae59acfc34c",
+      "status": "open",
+      "firstBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence",
+      "evidence": {
+        "release": "9.0.0",
+        "artifact": "lucene-core-9.0.0.jar",
+        "jarSha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
+        "member": "org/apache/lucene/store/DataOutput#writeInt(I)V + DataInput#readInt()I",
+        "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+        "members": {
+          "org/apache/lucene/store/ByteArrayDataInput": "ecc4294b2c044e52adb577607855dad3ef3c0f2bff75f8e38f270be85de94943",
+          "org/apache/lucene/store/ByteArrayDataOutput": "5bb17be51a09c9fc604120e8f210dddf803150ebdf28a7de7a6fcae37f034b9f",
+          "org/apache/lucene/store/DataInput": "2adec6a1ddf27fd0767ed04285bbb486b19b4ee3c35cbd959992ae377a7e3bdf",
+          "org/apache/lucene/store/DataOutput": "88a969509ecd78db682ff609684cbde2ceeaca327d3c695b3965016311b51785"
+        },
+        "archive": "4e7735eb8279a9c19d68ee6428b4556955384c62a750c29806b59706df4fb591",
+        "sequenceArchive": "a5538c65dc91a3598fc288fa176ba47b345451b4ff5b493a6faa90aa121f3666",
+        "scope": "fixed-width bit-vector algebra; arbitrary finite sequences conditional on the single-record suffix law",
+        "bindingVerified": true,
+        "correspondenceBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence"
+      },
+      "applicationId": "2b6529e4399437b7b0670c07cf23f0e8f04e52e9a5fcc9707fcc1d7abb2098ab"
+    }
+  }
+}

@@ -46,7 +46,7 @@ def status(entry):
     p = entry.get("preparation") or {}
     return {k: p[k] for k in ("state", "run", "workspace", "generation", "started", "readyAt", "foregroundAt",
                              "consumedAt", "invalidatedAt", "cancelledAt", "blockedAt", "reason", "jobs",
-                             "draining", "attention", "queueReadRetry", "settings", "attempt") if k in p} or None
+                             "draining", "attention", "queueReadRetry", "settings", "attempt", "withheldDecisions") if k in p} or None
 
 
 def head(data):
@@ -80,22 +80,52 @@ def permit(p):
     return {k: p[k] for k in ("run", "family", "generation")}
 
 
+def hold_boundary(data):
+    """A later hold, turn or stop-after decision requires a new selection."""
+    return store.digest([data.get("hold"), families.active(data),
+                         [e["name"] for e in families.live(data) if effective(data, e).get("holdAfter") == "yes"]])
+
+
+def held_selection(data, entry):
+    selection = policy(data).get("whileHeld")
+    if (not selection or not data.get("hold") or selection["name"] != entry["name"]
+            or not enabled(entry) or selection["family"] != families.key_of(entry)
+            or entry.get("state") != "queued" or entry.get("runs") or entry.get("done")
+            or entry.get("deadLetter") or entry.get("intake", {}).get("pending")
+            or not head(data) or head(data) is entry or selection["boundary"] != hold_boundary(data)
+            or not re.fullmatch("[0-9a-f]{32}", selection["generation"])):
+        return None
+    p = entry.get("preparation")
+    if p and p.get("retry") and p["state"] not in ("cancelled", "stale", "blocked"):
+        return None
+    if p and not p.get("retry"):
+        if (p["state"] not in BUSY or p["generation"] != selection["generation"]
+                or p["family"] != selection["family"] or p["input"] != selection["input"]):
+            return None
+    return selection
+
+
 def barrier(data, entry):
     family = families.key_of(entry)
     if entry.get("deadLetter") or entry.get("state") in ("done", "removed"):
         return "entry is set aside or withdrawn"
     if entry.get("intake", {}).get("pending"):
         return "intake is pending"
+    if entry.get("hold") or entry.get("parked") or entry.get("budgetStop"):
+        return "the entry has a hold or stopped budget"
     if family in families.parks(data) or families.excluded(data, family):
         return "family is parked or excluded"
-    if data.get("hold"):
+    selected = held_selection(data, entry)
+    if data.get("hold") and not selected:
         return "queue held"
     if head(data) is entry:
         return None
-    if policy(data)["paused"]:
+    if policy(data)["paused"] and not selected:
         return "advance setup paused"
     if (data.get("assembly") or {}).get("mode", "pipeline") != "pipeline":
         return "assembly is not in pipeline mode"
+    if selected:
+        return None
     if families.keepers(data, queue_settings):
         return "an active brief holds later work"
     for earlier in families.live(data):
@@ -225,6 +255,19 @@ def reconcile(root, data):
                     invalidate(e, "setup inputs changed")
             except (OSError, ValueError, Problem) as exc:
                 invalidate(e, f"setup inputs unavailable: {exc}")
+
+
+    if grant := policy(data).get("whileHeld"):
+        entry = next((e for e in data["entries"] if e["name"] == grant["name"]), None)
+        try:
+            valid = (entry and held_selection(data, entry) and not barrier(data, entry)
+                     and inputs(root, data, entry) == grant["input"])
+        except (OSError, ValueError, Problem):
+            valid = False
+        if not valid:
+            limits = policy(data)
+            del limits["whileHeld"]
+            store.set_preparation_policy(data, limits)
 
 
 def launch_refusal(root, data, entry, name, ticket, workspace=None):

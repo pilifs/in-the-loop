@@ -1,0 +1,468 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261221-034200-lean-word-lemmas-con-controls-fe360d52",
+  "title": "Verify WireRecordsV2 calculus archive and all five Lean negative controls offline",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 0.2s, peak 15.4 MiB (estimated 2m00s, 2.0 GiB); not fulfilled: required output verification/experiments/boolean-predicates-and-word-lemmas/lean-negative-controls.json is not there (missing)",
+  "attention": [
+    "declared output verification/experiments/boolean-predicates-and-word-lemmas/lean-negative-controls.json was not produced",
+    "step 1 (Run offline Lean word-lemmas negative controls) exited 1, expected 0",
+    "required output verification/experiments/boolean-predicates-and-word-lemmas/lean-negative-controls.json is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/21/20261221-034200-lean-word-lemmas-con-controls-fe360d52.json",
+    "sha256": "87f775b094c69732f4f3f3f38e2456aa4d1ab24c7a62efdfd6154d28838983b2",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261221-034200-lean-word-lemmas-con-controls-fe360d52",
+      "title": "Verify WireRecordsV2 calculus archive and all five Lean negative controls offline",
+      "description": "Verify WireRecordsV2.lean against wire-calculus-v2.json on pinned Lean 4.36.0 and verify rejection of reversed byte order, high-bit sign error, stale wire-calculus.json archive, broken import (distinguished from false theorem rejection), and H5 Murmur-on-XXH32.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ]
+      },
+      "case": "lean-word-lemmas-controls",
+      "batch": {
+        "id": "lean-word-lemmas-controls",
+        "row": "controls",
+        "work": "fe360d52d9c32deb189117d5cf07fd4255f05ccf75fe230157822a3a738458bb"
+      },
+      "submitted": {
+        "at": "2026-12-21T03:42:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "2m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Run offline Lean word-lemmas negative controls",
+          "phase": "proof",
+          "run": "python3 verification/experiments/boolean-predicates-and-word-lemmas/lucene_word_lemmas_controls.py"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/boolean-predicates-and-word-lemmas/lean-negative-controls.json"
+      ]
+    }
+  },
+  "sourceCommit": "96f1f56be56023020f0abe8973d13f09a0f7953f",
+  "runnerRoles": {
+    "source": "96f1f56be56023020f0abe8973d13f09a0f7953f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "e56c553b74d41ea818ab2a8a7786352cff84ae01",
+        "digest": "d60213f1a46c5050a5397bbd7b3b5ea902b2b8f9ebd34517c9103279c5277f8f",
+        "formatLevel": 10
+      },
+      "inputs": [
+        {
+          "key": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-060549-resolve-6ccc761fc2f1-lucene-wire-inputs",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "e56c553b74d41ea818ab2a8a7786352cff84ae01",
+        "digest": "d60213f1a46c5050a5397bbd7b3b5ea902b2b8f9ebd34517c9103279c5277f8f",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-21T04:21:38+00:00",
+  "finishedAt": "2026-12-21T04:22:34+00:00",
+  "wallSeconds": 56.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3037661,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "13fba56618f04744bc1e5b750e39f0b9",
+      "sequence": 4,
+      "active": [
+        1,
+        2,
+        3
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 2,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 3,
+          "cpus": 1.0,
+          "memoryBytes": 4294967296
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 4294967296,
+          "availableBytes": 85118455808
+        }
+      ]
+    },
+    "code": {
+      "digest": "d60213f1a46c5050a5397bbd7b3b5ea902b2b8f9ebd34517c9103279c5277f8f",
+      "commit": "e56c553b74d41ea818ab2a8a7786352cff84ae01",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 16183296,
+    "wallSeconds": 0.2,
+    "cpuSeconds": 0.1,
+    "memoryOfEstimate": 0.01,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Run offline Lean word-lemmas negative controls",
+      "run": "python3 verification/experiments/boolean-predicates-and-word-lemmas/lucene_word_lemmas_controls.py",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 0.0019400070887058973,
+        "truncated": false
+      },
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 0.202,
+      "cpuSeconds": 0.083,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 16183296,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-offline-lean-word-lemmas-n.log",
+        "lines": 4,
+        "bytes": 376,
+        "sha256": "2c63f9d5ade2cd840a064478e515b8e79fcce8e0146664c608cedf7caa99466a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/srv/in-the-loop/proof-data/work/20261221-034200-lean-word-lemmas-con-controls-fe360d52/20261221-034200-lean-word-lemmas-con-controls-fe360d52.001.a49033/work/verification/experiments/boolean-predicates-and-word-lemmas/lucene_word_lemmas_controls.py\", line 15, in <module>",
+        "    import lean",
+        "ModuleNotFoundError: No module named 'lean'"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-21T04:35:16+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "c7cd0c5d8b2993780f2bb9a02c97a556c7279e30e2079aa40e93624a2d1a6bca",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 3835031552
+    }
+  },
+  "attempt": {
+    "id": "20261221-034200-lean-word-lemmas-con-controls-fe360d52.001.a49033",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261221-034200-lean-word-lemmas-con-controls-fe360d52/001-a49033",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "6ccc761fc2f1db639e1bebccd4a76aae0230719b4789723cbf354fdc4dad1e64",
+      "view": "/srv/in-the-loop/proof-data/work/20261221-034200-lean-word-lemmas-con-controls-fe360d52/20261221-034200-lean-word-lemmas-con-controls-fe360d52.001.a49033/readiness/6ccc761fc2f1db63",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261221-034200-lean-word-lemmas-con-controls-fe360d52/20261221-034200-lean-word-lemmas-con-controls-fe360d52.001.a49033/readiness/6ccc761fc2f1db63/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261221-034200-lean-word-lemmas-con-controls-fe360d52/20261221-034200-lean-word-lemmas-con-controls-fe360d52.001.a49033/readiness/6ccc761fc2f1db63/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261221-034200-lean-word-lemmas-con-controls-fe360d52/20261221-034200-lean-word-lemmas-con-controls-fe360d52.001.a49033/readiness/6ccc761fc2f1db63/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T06:07:55+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/releases/lucene-core-8.11.0/lib/lucene-core-8.11.0.jar",
+          "verified": true,
+          "sha256": "5069436519426486f74a84a77763895ec9ace807929dc931ab36760893cb8267",
+          "files": 1,
+          "bytes": 3611399
+        },
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/releases/lucene-core-9.0.0/lib/lucene-core-9.0.0.jar",
+          "verified": true,
+          "sha256": "f03aa0afc676ac80d111189c235974e6f4c628182e511aeb7e58b01db577c91a",
+          "files": 1,
+          "bytes": 3452680
+        },
+        {
+          "path": "~/code/in-the-loop/.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+          "verified": true,
+          "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+          "files": 18261,
+          "bytes": 3216410722
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-060549-resolve-6ccc761fc2f1-lucene-wire-inputs",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 56.2,
+  "declared": [
+    {
+      "path": "verification/experiments/boolean-predicates-and-word-lemmas/lean-negative-controls.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261221-034200-lean-word-lemmas-con-controls-fe360d52.001.a49033"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Run offline Lean word-lemmas negative controls",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/boolean-predicates-and-word-lemmas/lean-negative-controls.json",
+        "state": "missing",
+        "why": "required output verification/experiments/boolean-predicates-and-word-lemmas/lean-negative-controls.json is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2378.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 56.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 56.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 0.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-21T04:18:04+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-21T04:21:35+00:00",
+      "admittedAt": "2026-12-21T04:21:38+00:00",
+      "startedAt": "2026-12-21T04:21:38+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 3.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 214.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261221T042234Z-652651bf236de298",
+      "outputs": "20261221T042234Z-680273317cebe196",
+      "workdir": "20261221T042407Z-580302cd6e2ff387"
+    }
+  },
+  "storage": {
+    "allocation": "20261221-034200-lean-word-lemmas-con-controls-fe360d52.001.a49033",
+    "generation": "7fc8e5e29449dc8fa832e641b9b0c147",
+    "access": "ordinary",
+    "review": {
+      "members": 33,
+      "bytes": 1729,
+      "allocation": "8224271cc7edfb6855d491574558da34",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 382994415616,
+    "peakBytes": 3835015168,
+    "endBytes": 3835015168,
+    "retainedBytes": 3835015168,
+    "samples": 7,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3834994688,
+        "bytes": 3834994688,
+        "inodes": 143746
+      }
+    }
+  }
+}

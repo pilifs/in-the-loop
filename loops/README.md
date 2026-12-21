@@ -1,0 +1,88 @@
+# Applications built with itl
+
+A loop owns a question, a way to do the work and a way to check the answer.
+Choose one from the repository root. Both first steps are local and read-only.
+
+| Loop | First question | Try it |
+|---|---|---|
+| [Java formal verification](java-formal-verification/README.md) | Which refutations lose support when we switch reviews? | `python3 loops/java-formal-verification/protection.py` |
+| [Pelican Swarm Benchmark](pelican-swarm-benchmark/README.md) | What needs another pass if we use the runner-up cover? | With [itl installed](../engine/cli/README.md), `PYTHONPATH=engine/python python3 loops/pelican-swarm-benchmark/studio.py` |
+
+For the live Pelican demo, [plan a publishing house](pelican-swarm-benchmark/README.md#produce-a-book) with `python3 loops/pelican-swarm-benchmark/press.py plan --size 1000`.
+Only explicit production and judging commands use model quota.
+
+[Trace a decision and challenge a reviewer](discovery/README.md) across a real Java session and a Pelican rehearsal.
+
+## Review a run
+
+A run is one commissioned effort within a loop. It can span several agents and attempts.
+A report can describe more than one run. An agent may also stop before producing a report.
+
+From the repository root, try these local examples with Python 3.11+ on Linux.
+
+```sh
+python3 loops/java-formal-verification/runs/review.py compare proof-backlog-sweep-2 proof-backlog-sweep-3
+python3 loops/pelican-swarm-benchmark/runs/review.py compare cover-only cover-and-title
+```
+
+[Find Java results](java-formal-verification/runs/README.md) or [inspect the Pelican rehearsals](pelican-swarm-benchmark/runs/README.md).
+Both support `list [QUERY] [--kind KIND]`, `show ID` and `compare LEFT RIGHT`. Append `--json` for agent use.
+An unfiltered text list starts with twelve records. Use `list --all` or `list --json` for all of them.
+Use `browse "$HOME/my-review.html"` to write a new owner-only HTML page outside the project.
+This is a private local snapshot with excerpts and paths. Keep it out of published records and separate from other workers' views.
+The commands read visible files without starting work or contacting a service.
+
+### Add a review adapter
+
+Use the [shared reader](run_review.py) and [optional HTML renderer](run_html.py) from a loop's own `runs/review.py`.
+Supply an explicit catalog and comparison function. They own eligibility, public source selection and domain interpretation.
+A `Card` holds a local key, work category, summary, sources and optional phases.
+A `Comparison` names the supported observations and marks partial coverage when inputs are missing.
+The `loop-review/v1` JSON envelope includes the loop ID. Qualify local keys by loop.
+A source pins bytes at a relative path or line. These readers accept regular files up to 8 MiB and skip symlinks.
+A digest identifies bytes. Original authorship, publication and authority to execute are separate questions.
+
+## Add or remove a loop
+
+Use one folder per application. Put the first runnable example, its inputs or pins, domain rules, checks and their limits together.
+Use the [public client or Rust crates](../engine/guide.md) for replay.
+Keep the dependency one-way. The product builds without this folder and installing it launches no application.
+There is no discovery step that executes code in a newly added folder.
+
+Keep stable identities separate from where records happen to be stored.
+Start with a checked projection over existing evidence. Show what disappears when a required input goes missing.
+Treat a proposal, a launch, an observed outcome and a decision to publish as separate events.
+Keep large, sensitive or organizer-only inputs outside the checkout.
+
+The Java folder is a first entry point over an existing installation.
+The watcher, queue, jobs and publication remain in their current locations.
+[llm-dlc/loops](../llm-dlc/README.md) holds existing run material and records with their historical paths.
+
+## Check a change
+
+On Linux with Python 3.11+, the repository test dependencies and cached Cargo inputs, run `bash loops/check.sh`.
+Add `--history` for the [historical run control](java-formal-verification/runs/README.md#check-a-historical-import) and the [full December comparison](java-formal-verification/README.md#reproduce-the-policy-comparison).
+It checks the scopes, disposable submission and clean receiver, scheduling, readiness writes, canonical inputs,
+experiment recovery, equal-cost plans, both scripted covers and the recorder's request boundary and recovery.
+It runs no proof queue, real agent or network request.
+Repeat before and after each move. Compare actual identities and execution counts before comparing timings.
+
+### Baseline before moving code
+
+The [cohort and controls](java-formal-verification/README.md) refer to the historical revision `ebf94a96`.
+The refactor checks started on `bf6f76676ed52f6f97551e6741ab7f7791531287` with these changes applied.
+The corrected selection is repo2 after a prefix change and repo3 after held polls.
+Invalid and preview submissions leave zero new readiness operations and jobs.
+The equal-cost plan starts A and C. A and B would require a changed input through D.
+One failed comparison plus its explicit successor run summary once, comparison twice and audit once.
+Restoring the original request still shows the failure.
+
+The [recorder probe](../engine/tools/recorder_probe.py) uses one edit, one protected outcome, one attempt and no handoffs.
+With 26,878 unit offers the v1 request occupied 1,048,553 bytes.
+Adding one would take 1,048,592 bytes, which preparation refused.
+In one local release build run eight writers made 64 attempts, all with checked completions and zero missing.
+A separate zero exit with a forced missing completion earned no credit.
+Fresh-process replay took 5.0 ms. A separate pending intent reconciled in 16.9 ms without another launch.
+An independent contender on the journal lock saw a 607 ms p95 wait over 16 samples.
+Twenty cold processes reviewing the same outcome saw 618 ms p95 with OS caches intact.
+These are observations on a busy host. Compare sample counts and workload before drawing a performance conclusion.

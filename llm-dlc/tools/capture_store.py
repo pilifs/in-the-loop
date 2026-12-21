@@ -429,7 +429,8 @@ class CaptureStore:
                 fcntl.flock(lock, fcntl.LOCK_SH)
             yield
 
-    def restore(self, session, sha, cut_id=None):
+    def restore(self, session, sha, cut_id=None, *, return_plain=True):
+        """Verify the whole cut even when a caller only needs its descriptor."""
         where = self.root / "bindings" / key([session, sha])
         if cut_id is not None:
             self.object(cut_id)  # validate before using it as a filename
@@ -446,7 +447,7 @@ class CaptureStore:
                 raw_cut = load(directory / "cuts" / ref["cutId"])
                 if raw_cut is None:
                     raise WriterError("missing capture cut descriptor " + ref["cutId"])
-                return self.verify(raw_cut, ref["cutId"], session, sha, index)
+                return self.verify(raw_cut, ref["cutId"], session, sha, index, return_plain=return_plain)
         except sqlite3.Error as exc:
             raise WriterError(f"capture index unavailable for {session} {sha}: {exc}") from exc
 

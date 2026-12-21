@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261219-150833-rehearse-2-301-commits-through-the-initi-17e7f70dce26",
+  "title": "Rehearse 2,301 commits through the initialized release writer",
+  "description": "Use the host's recorded private custody and Git objects for the December 19 snapshot. Exercise the job's own publication code in a disposable initialized clone with local stand-ins for Git, archive and CDN. Verify the exact served set, matching tag and completed writer command. Return only counts and timings with the rehearsal checks. This exercises publication and recovery paths without publishing to production or running the default test gate.",
+  "purpose": "verify",
+  "labels": {
+    "capability": [
+      "commit-writer:promotion"
+    ]
+  },
+  "case": "event-driven-commits",
+  "submitted": {
+    "at": "2026-12-19T15:08:33+00:00",
+    "session": "01a28eaa-2a98-7de0-9958-b86349e7373e"
+  },
+  "requires": [
+    "python3",
+    "git",
+    "jj",
+    "ionice"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "6G",
+    "duration": "65m",
+    "memoryLimit": "6G",
+    "timeout": "4h",
+    "disk": "90G"
+  },
+  "steps": [
+    {
+      "name": "Rehearse frozen release locally",
+      "run": "ionice -c 2 -n 7 nice -n 10 python3 -B verification/experiments/event-driven-commits/rehearse.py --stock 76d884bd406166511ed44d3416df8898fc43b37b 13b418005ea05e28b644501088aa43280f2a35de --initialized --output verification/experiments/event-driven-commits/initialized-release.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/event-driven-commits/initialized-release.json"
+  ]
+}

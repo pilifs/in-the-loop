@@ -13,35 +13,36 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-11-28T15:45:50.043Z",
-  "ended": "2026-12-15T08:42:18.166Z",
-  "duration_seconds": 1443388,
+  "ended": "2026-12-19T23:37:34.771Z",
+  "duration_seconds": 1842705,
   "stats": {
-    "turns": 113,
-    "api_calls": 5757,
-    "tool_calls": 11237,
-    "tool_errors": 249,
-    "compactions": 13,
+    "turns": 122,
+    "api_calls": 6137,
+    "tool_calls": 11913,
+    "tool_errors": 264,
+    "compactions": 15,
     "peak_context_tokens": 551532,
     "usage": {
-      "input_tokens": 13046402,
-      "output_tokens": 2172458,
-      "cache_read_input_tokens": 1716300906,
+      "input_tokens": 13723380,
+      "output_tokens": 2284150,
+      "cache_read_input_tokens": 1849085095,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5621,
-    "exec": 5281,
-    "wait": 167,
-    "apply_patch": 49,
-    "send_message": 45,
-    "followup_task": 23,
-    "spawn_agent": 20,
-    "request_user_input_async": 11,
-    "send_message_to_user_async": 10,
+    "Bash": 5902,
+    "exec": 5634,
+    "wait": 168,
+    "apply_patch": 76,
+    "send_message": 46,
+    "followup_task": 26,
+    "spawn_agent": 24,
+    "send_message_to_user_async": 15,
+    "request_user_input_async": 12,
     "sleep": 10
   },
   "files_touched": [
+    "llm-dlc/operating-notes.md",
     "llm-dlc/tools/redaction_rules.py",
     "llm-dlc/tools/test_performance.py",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
@@ -49,6 +50,24 @@
     "~/code/in-the-loop-junit6281-contract/verification/findings.md",
     "~/code/in-the-loop-junit6281-contract/verification/projects/junit-team/junit-framework/6281/d5bb51782c9c66addfdecb22b9cd7cdd1609f57b-7d2f611ee153f8cf031ef03093c393c26520ad6d/hints.md",
     "~/code/in-the-loop-proof-retention-findings/verification/findings.md",
+    "~/code/in-the-loop-release-recovery/ARCHITECTURE.md",
+    "~/code/in-the-loop-release-recovery/jobs/README.md",
+    "~/code/in-the-loop-release-recovery/jobs/pipeline.py",
+    "~/code/in-the-loop-release-recovery/jobs/storage.md",
+    "~/code/in-the-loop-release-recovery/jobs/test_release_rehearsal.py",
+    "~/code/in-the-loop-release-recovery/jobs/workloads/release_rehearsal.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/operating-notes.md",
+    "~/code/in-the-loop-release-recovery/llm-dlc/specification.md",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/loop_review/capacity.md",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/loop_review/capacity_versions.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/promotion.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/promotion_records.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/rehearsal.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/test_rehearsal.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/test_release_reads.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/test_writer_publication.py",
+    "~/code/in-the-loop-release-recovery/llm-dlc/tools/writer_publication.py",
+    "~/code/in-the-loop-release-recovery/verification/experiments/event-driven-commits/rehearse.py",
     "~/code/in-the-loop-test-feedback/lib/tests/fixtures/application-core/compile.py",
     "~/code/in-the-loop-test-feedback/lib/tests/support/application_build.rs",
     "~/code/in-the-loop-test-feedback/lib/tools/run_evidence.py",
@@ -267,24 +286,52 @@
     {
       "index": 13,
       "started": "2026-12-15T04:42:14.399Z",
-      "ended": "2026-12-15T08:42:18.166Z",
+      "ended": "2026-12-15T08:46:23.663Z",
       "turns": 6,
-      "api_calls": 514,
+      "api_calls": 523,
       "usage": {
-        "input_tokens": 867126,
-        "output_tokens": 113370,
-        "cache_read_input_tokens": 159910718,
+        "input_tokens": 870690,
+        "output_tokens": 118504,
+        "cache_read_input_tokens": 164321949,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 488466
+      "peak_context_tokens": 491916
+    },
+    {
+      "index": 14,
+      "started": "2026-12-15T08:46:23.676Z",
+      "ended": "2026-12-19T23:35:15.562Z",
+      "turns": 9,
+      "api_calls": 355,
+      "usage": {
+        "input_tokens": 601533,
+        "output_tokens": 101910,
+        "cache_read_input_tokens": 127335425,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 549690
+    },
+    {
+      "index": 15,
+      "started": "2026-12-19T23:35:15.574Z",
+      "ended": "2026-12-19T23:37:34.771Z",
+      "turns": 0,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 71881,
+        "output_tokens": 4648,
+        "cache_read_input_tokens": 1037533,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 77663
     }
   ],
   "log": {
-    "sha256": "35167970291c7f34a6ea9cdc6b4d126e5d629c21ac38e1d7dd257d370f432542",
-    "bytes": 61144792,
-    "lines": 43833,
+    "sha256": "b5422cf73c97080c3be6f61449721c16f82b40d46d93c2d67e1854d027992f63",
+    "bytes": 65520165,
+    "lines": 46743,
     "gzip_bytes": null,
-    "cutId": "feaf5e368866c540403f6c9f2e2d673378472f033c15142499b169d9ea1537a2",
+    "cutId": "f6a9948701a372d51e02fa6f9e1a85297e4abdbac746ea8c39c8e74fcb0b6c9b",
     "generation": 1,
     "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
   },
@@ -7689,6 +7736,38 @@
       "summary": "Merge the setup wait gate into the final domain handoff",
       "body": "Carry the reviewed queue-read repair forward through 13261c5375. Preserve explicit setup revision selection, setup permits and batch settlement checks, job draining and wait summaries. Preserve the private workspace and final controller when review changes return to the author. Classify --force as a one-attempt setup wait override.\n\nVerified early setup and final review selection, eight focused launch and landing checks, 905 replayed queue transitions, and the rendered test-cost inventory. The first changed-test pass caught the missing flag classification. Reran the selected tests with retries disabled after registering it.",
       "log_sha256": "35167970291c7f34a6ea9cdc6b4d126e5d629c21ac38e1d7dd257d370f432542"
+    },
+    {
+      "change_id": "mlxuvswzvnytpmynwvptouqzrpkonovw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the release rehearsal six CPUs and 12 GiB (verification pending)",
+      "body": "Job 20261219-155632-rehearse-2-301-commits-through-the-initi supersedes 20261219-150833-rehearse-2-301-commits-through-the-initi-17e7f70dce26 with a 12 GiB reservation and hard cap. Keep the original writer revision 1c5f4502cfce, the same 2,301-commit range, 90 GiB disk reservation and four-hour timeout. Select the replacement by ID to avoid running the earlier request.\n\nValidated the job schema, compared its steps and outputs with the original and checked that the host scheduler accepts the requested limits. All 881 tests in 38 selected suites passed.",
+      "log_sha256": "17035b03b3e08dbe2578383be0e97a55bb2e08d76caa3df333fe5fba2c49afb5"
+    },
+    {
+      "change_id": "qkpulrrwxvmooqtmkuyymzxzwnqylymy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover release deliveries and run an isolated operator rehearsal (verification pending)",
+      "body": "Verify streamed readbacks through short responses, bound retries per recovery, preserve the lifetime count and distinguish unavailable storage from integrity failures. Archive the selected range's publication records across attempts and reconcile a lost Git acknowledgement against the exact tag. Require verified evidence for each missing output, including a failed job whose source alone is in range.\n\nJob 20261219-162607-rehearse-the-pinned-december-19-release-583192dab27b rehearses 76d884bd4061 through c35673ddba71 at six CPUs and 12 GiB. The operator selects the installed tool in a refreshed integration checkout. Ordinary jobs keep their isolated filesystem. A disposable one-log trial passed through the installed writer with local stand-ins, including the tag and delivery checks.\n\nAll 3,195 tests in 188 selected suites passed without skips or retries. Test cost lint passed. The dry run for c35673ddba71 reported zero blockers after verifying the failed rehearsal's exact archived result. The large rehearsal and live release are separate operator actions.",
+      "log_sha256": "695cb7cc502f326703e368fc791d0f9873e453887844704ad623dbabd896c2bb"
+    },
+    {
+      "change_id": "psuyqrlzlnrkxnmmnmxxkookurzqzmzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Align the release rehearsal with the landed Java writer (verification pending)",
+      "body": "Merge 1ea7f9df71 and 4e591f4dce. Preserve the shared ledger event builder and the public transfer retry budget. The previous rehearsal was pinned before the event builder landed. Replacement job 20261219-165631-rehearse-the-pinned-december-19-release pins the combined writer and exercises the same 2,310 commits through c35673ddba71. The operator selects it from the integration checkout after landing.\n\nAll 188 suites selected from the release branch passed with 3,119 tests and no retries or skips. Test cost lint and the disposable one-log rehearsal passed. A clean default test run covered the pinned release target with 323 of 323 suites passing. The release dry run recognized that receipt and reported no blockers. No real promotion ran.",
+      "log_sha256": "4ad9e383a347c7ce097cae9a8696b858d755f04516287b32ad80af1c10d52f79"
+    },
+    {
+      "change_id": "ttvprykkzvpvwozzvlzxmrzpywmllmzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed, 1 failed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261219-155632-rehearse-2-301-commits-through-the-initi: failed: 1 failed step(s) in 0.4s, peak 43.8 MiB (estimated 1h05m, 12.0 GiB); not fulfilled: required output verification/experiments. 20261219-165631-rehearse-the-pinned-december-19-release: passed, wrote verification/experiments/event-driven-commits/initialized-release.json. Both were run by hand by the user and collected at their request.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "b5422cf73c97080c3be6f61449721c16f82b40d46d93c2d67e1854d027992f63"
     }
   ],
   "logs": {
@@ -10206,6 +10285,42 @@
       "lines": 43833,
       "gzip_bytes": null,
       "cutId": "feaf5e368866c540403f6c9f2e2d673378472f033c15142499b169d9ea1537a2",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "17035b03b3e08dbe2578383be0e97a55bb2e08d76caa3df333fe5fba2c49afb5": {
+      "url": null,
+      "bytes": 62312622,
+      "lines": 44461,
+      "gzip_bytes": null,
+      "cutId": "aa7f48fa093451b44b98663be52fe25e952d1181ff126a73946989cdb9f5b0f1",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "695cb7cc502f326703e368fc791d0f9873e453887844704ad623dbabd896c2bb": {
+      "url": null,
+      "bytes": 64684265,
+      "lines": 45846,
+      "gzip_bytes": null,
+      "cutId": "dc8033986a30c2f9ba45e471afe4d94c93556734935a9c032b9ea62e86b224ad",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "4ad9e383a347c7ce097cae9a8696b858d755f04516287b32ad80af1c10d52f79": {
+      "url": null,
+      "bytes": 65035852,
+      "lines": 46317,
+      "gzip_bytes": null,
+      "cutId": "f30d771f908f7c786d53caf6641ecc21b94278a7702650864e8343bd1c31df71",
+      "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+      "generation": 1
+    },
+    "b5422cf73c97080c3be6f61449721c16f82b40d46d93c2d67e1854d027992f63": {
+      "url": null,
+      "bytes": 65520165,
+      "lines": 46743,
+      "gzip_bytes": null,
+      "cutId": "f6a9948701a372d51e02fa6f9e1a85297e4abdbac746ea8c39c8e74fcb0b6c9b",
       "stream": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
       "generation": 1
     }

@@ -1,0 +1,173 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/apache/commons-io/pull/932",
+  "revisions": {
+    "parent": "841736875c179084964a688753c3857003e709a1",
+    "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+  },
+  "routingSha256": "616e84fab5f1fff8590586774859ceb5ca46419a5fd4093cf169aef180a86b9e",
+  "assessment": "backlog-s03-v1",
+  "brief": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "summary": "S03 \u00b7 A reader positioned partway through a sequence should skip at most the characters still available, even when the request is the largest positive long.",
+  "entry": "Construct a fresh `CharSequenceReader(\"abc\")`, read `a` then `b`, and call `mark(0)`. Record the return from `skip(n)`, the next character or EOF, and the character read after `reset()`.",
+  "priorWork": "verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/review.md supplies the original histories. Only the registered child domain is in scope.",
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "checker": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "21.0.13+9-LTS",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    }
+  },
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/assessments/backlog-s03-v1/public",
+    "setupTask": "landed-tests",
+    "provider": "org.apache.commons.io.input.CharSequenceReader",
+    "runtimeSha256": "b1e6ee06b397bf0212bf61a0a6791d70fcc029499aba0050f976852195ffc2e6",
+    "attestFreshBuild": false
+  },
+  "campaign": "verification/experiments/proof-backlog-stages-2-3/quantified/S03/registration.json",
+  "claims": [
+    {
+      "id": "S03.1",
+      "role": "Intent",
+      "statement": "Parent: \u22121 skipped, then `b`. Landed: 1 skipped, then EOF. Reset yields `c` on both.",
+      "subjectId": "subject-f06d17a5d7fd",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S03.3",
+      "domain": "Use `n = Long.MAX_VALUE` at index 2.",
+      "basis": "Only one character remains. On the parent, adding the request to index 2 wraps and narrowing the result yields index 1.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Reset returns to the post-skip cursor.",
+        "observation": "Use `n = Long.MAX_VALUE` at index 2. Compare the complete registered return or exception.",
+        "independentControl": "S03.3"
+      },
+      "parentQuestions": [
+        "q1"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-1,98,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      }
+    },
+    {
+      "id": "S03.2",
+      "role": "Variation",
+      "statement": "Parent: \u22122 skipped, then `a`. Landed: 1 skipped, then EOF. Reset still yields `c`.",
+      "subjectId": "subject-f06d17a5d7fd",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S03.3",
+      "domain": "Change only the request to `Long.MAX_VALUE - 1`.",
+      "basis": "The overflowing parent sum now narrows to zero. The remaining extent stays one.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Reset returns to the post-skip cursor.",
+        "observation": "Change only the request to `Long.MAX_VALUE - 1`. Compare the complete registered return or exception.",
+        "independentControl": "S03.3"
+      },
+      "parentQuestions": [
+        "q2"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-2,97,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      }
+    },
+    {
+      "id": "S03.3",
+      "role": "Control",
+      "statement": "Both return 1, reach EOF and reset to `c`.",
+      "subjectId": "subject-f06d17a5d7fd",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S03.3",
+      "domain": "From the same mark request exactly 1.",
+      "basis": "The exact remaining distance fits in both arithmetic types.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Reset returns to the post-skip cursor.",
+        "observation": "From the same mark request exactly 1. Compare the complete registered return or exception.",
+        "independentControl": "S03.3"
+      },
+      "parentQuestions": [
+        "q3"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "1,-1,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      }
+    },
+    {
+      "id": "S03.4",
+      "role": "Challenge",
+      "statement": "Both return 0 while the cursor lies beyond the current end. After regrowth the next character is `c`.",
+      "subjectId": "subject-f06d17a5d7fd",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S03.3",
+      "domain": "Back the reader with `StringBuilder(\"abc\")`. After marking at index 2 shrink it to length 1, request the maximum skip, then restore `bc` and read.",
+      "basis": "Changing the backing length does not move the saved cursor. Regrowth makes its position observable.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Reset returns to the post-skip cursor.",
+        "observation": "Back the reader with `StringBuilder(\"abc\")`. After marking at index 2 shrink it to length 1, request the maximum skip, then restore `bc` and read. Compare the complete registered return or exception.",
+        "independentControl": "S03.3"
+      },
+      "parentQuestions": [
+        "q4"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "0,99"
+        },
+        "fix": {
+          "return": "0,99"
+        }
+      }
+    }
+  ]
+}

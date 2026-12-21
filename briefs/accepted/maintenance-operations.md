@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: maintenance-operations
-revision: 2
-definitionSha256: b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910
-predecessor: 357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0
+revision: 3
+definitionSha256: 590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185
+predecessor: b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910
 recordKind: runnable
 ---
 
@@ -216,9 +216,9 @@ Hand the watcher a staged pilot plan. Start with corrected classification and re
     "lineage": {
       "kind": "amendment"
     },
-    "predecessor": "357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0",
+    "predecessor": "b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910",
     "queueName": "maintenance-operations",
-    "revision": 2
+    "revision": 3
   },
   "members": {},
   "prompts": {
@@ -341,7 +341,7 @@ Hand the watcher a staged pilot plan. Start with corrected classification and re
       "aimsToUnblock": [],
       "cycles": "0",
       "earlySetup": "no",
-      "holdAfter": "no",
+      "holdAfter": "yes",
       "kind": "product",
       "memory": "20G",
       "placement": {
@@ -368,7 +368,7 @@ Hand the watcher a staged pilot plan. Start with corrected classification and re
       "generatedBrief": "built-in",
       "handover": "kind product",
       "handoverCompactAt": "review override",
-      "holdAfter": "built-in",
+      "holdAfter": "amended",
       "kind": "front matter",
       "memory": "built-in",
       "model": "front matter",
@@ -451,14 +451,20 @@ Hand the watcher a staged pilot plan. Start with corrected classification and re
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `maintenance-operations` · **Revision:** `2` · **Record kind:** `runnable`
-- **Definition SHA-256:** `b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910` · **Predecessor:** `357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0`
+- **Brief ID:** `maintenance-operations` · **Revision:** `3` · **Record kind:** `runnable`
+- **Definition SHA-256:** `590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185` · **Predecessor:** `b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910`
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `92b5f2a28f47930ce80e7853c120eb7a0c96b458`
 
-Not yet executed.
+Domain run maintenance-operations landed at 92b5f2a28f47930ce80e7853c120eb7a0c96b458.
+
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| domain | 1 | original | established | codex / gpt-6.3-astra (ultra) | `dace6fcc-516` | $49.60 | `92b5f2a28f47` |
+| review | 1 | original | established | agy / gemini-4-neon (xhigh) | `029b5685-639` | $4.50 | `92b5f2a28f47` |
+| final | 1 | original | established | codex / gpt-6.3-astra (ultra) | `dace6fcc-516` | $7.64 | `92b5f2a28f47` |
 
 ### Runtime Bindings
 
@@ -466,8 +472,9 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | deferred | previous | phase-start | `previous` | — |
-| review | deferred | previous | phase-start | `previous` | — |
+| domain | completed | previous | phase-start | `dace6fcc-5162-4f37-90bf-d02a496ffdb1` | — |
+| review | completed | previous | phase-start | `029b5685-639c-4802-9f10-08b49720162b` | — |
+| final | completed | fixed | phase-start | `dace6fcc-5162-4f37-90bf-d02a496ffdb1` | — |
 
 ### Durable Changelog
 
@@ -475,21 +482,165 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-15T16:06:23Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | The user chose Astra 6.3 at ultra for the domain with handover at 550k, two review cycles, and placed it next after proof-backlog-stages-2-3… |
 | 2026-12-15T17:24:08Z | 1 → 2 | settings-change | Codex thread 01a252e4-85e7-7873-b8c8-5e8a76d69744 | body, identity.lineage.kind | Add the December 15 reviewed landing and stale family-turn recovery incident to maintenance validation |
+| 2026-12-15T17:56:52Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.holdAfter, settings.origins.holdAfter | The user asked the queue to hold after maintenance-operations. |
+| 2026-12-15T18:59:21Z | 3 → 3 | review-notes | maintenance-operations-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from maintenance-operations-review |
+| 2026-12-15T19:17:24Z | 3 → 3 | result-recorded | brief_queue.py | result-recorded | Landed maintenance-operations at 92b5f2a28f47930ce80e7853c120eb7a0c96b458 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-15T18:59:21Z",
+      "causalOrder": [
+        "2026-12-15T18:59:21Z",
+        "review-notes-maintenance-operations-review-5b064453f1c3"
+      ],
+      "eventId": "review-notes-maintenance-operations-review-5b064453f1c3",
+      "kind": "review-notes",
+      "reviewRun": "maintenance-operations-review",
+      "sha256": "5b064453f1c37cbd061b056c95935c8516c37629ceb7695a353bccf8b97d65dd",
+      "text": "## Review & Fixer Notes\n\nReviewed commits `2620fdbdf2a7..bd7a878f1080` (`wvywoxqs..ttszwzqp`, 7 commits, 48 files) against `briefs/accepted/maintenance-operations.md`.\n\n- **Fixes applied:**\n  - `zvosxvxluwsv` (`b5fb7d233107`) — *Harden delegated keeper subsetting, recovery, mail, and open setup ownership*:\n    1. `llm-dlc/tools/queue_keeping.py` (`delegated`): kept non-`_local_finish` jobs in `selected[\"jobs\"]` and checked `assembly-staging` for `allowed` IDs so an out-of-scope urgent finish neither hides waiting dependents (`batch_settling`) nor falsely triggers `closing_phase` when an authorized stopped run still has active siblings.\n    2. `llm-dlc/tools/queue_keeping.py` (`keep`, `_owner_allowed`): distinguished reconcilable `submission`/`spawning` pending markers from pre-submission crash markers (clearing stale markers when no plan remains and allowing `delegated()` subsetting on mixed authorized/unauthorized work), re-read `queue(root)` under the workspace lock if pre-lock `status` was `None`, and guarded `rows.get(job)` in `_owner_allowed`.\n    3. `llm-dlc/tools/queue_keeping.py` (`keep`): retained `state[\"mail\"][run.name]` when `collectionError` or `queueError` occurs so `collect(run)` raising `Problem` does not discard earlier service-collected job deliveries.\n    4. `llm-dlc/tools/upcoming_work.py` (`queue_rows`, `job_rows`): populated `owners` for all `early_setup.OPEN` states (`ready` and `blocked` in addition to `BUSY`) so open early-setup jobs retain brief/phase/generation linkage, and checked `scopeGeneration is not None` instead of `or`.\n    5. Added unit regression tests in `llm-dlc/tools/test_queue_keeping.py` and `llm-dlc/tools/test_writer_upcoming.py` (removing a duplicate `cost_tier` import in the latter) and updated `lib/tests/costs.json`.\n  - **Verification run:** 81/81 passed across `test_queue_keeping.py`, `test_writer_upcoming.py`, `test_writer_maintenance.py`, `test_writer_private.py`, `test_writer_review.py`, `test_writer_backlog.py`, `test_writer_workflows.py`, and `test_writer_gates.py`; 52/52 passed across `jobs/test_view.py` and `llm-dlc/tools/test_capture_store.py`; `python3 -B llm-dlc/tools/rehearse_keeper.py` and `python3 -B llm-dlc/tools/maintenance_replay.py` passed; `python3 lib/tools/test_costs.py lint`, `python3 jobs/test_script_inventory.py` (9/9), `python3 llm-dlc/tools/retired.py check`, `python3 llm-dlc/tools/finding_numbers.py check`, and `python3 llm-dlc/tools/agent_client.py instructions --client codex` all passed.\n\n- **Notes / follow-ups:**\n  1. **Append-only change note digest** (`itl/changes/2026/12/maintenance-operations-f2acf92c040cb183.md`): Records the SHA-256 of `llm-dlc/tools/queue_keeping.py` from `bd7a878f1080` (`fca32ef4...`) before fix `b5fb7d233107` (`c06b78b0...`); left untouched because `itl/changes/` notes are append-only.\n  2. **Backlog preview cache key** (`llm-dlc/tools/writer_upcoming.py:167-172`): Module-global `_preview` caches the 30-minute operator backlog summary by `boundary[\"base\"]` without `writer.directory`; benign for a single integration service process, worth keying by repository if shared across multiple writers in one process.\n  3. **Deeply nested caller files** (`llm-dlc/tools/writer_review_inputs.py:70`): Across all 252 `public/comparison.json` and `first-registration/comparison.json` files at HEAD, 250 classify as `support` and 2 nested `assessments/routing-1/callers/<name>/public/comparison.json` files (Kafka #24425 and Guava #8921) classify as `ambiguous` because their immediate parent lacks `comparison.json`; left as safe conservative behavior.\n  4. **Minor cleanups deferred:** `llm-dlc/tools/test_writer_maintenance.py:22-25` has a harmless duplicate `cost_tier` import, and `llm-dlc/tools/writer_service.py:236` retains `self.report[\"intervention\"]` if a checkout reverts to `self.loaded` and later encounters a different restart reason. Both are minor and left untouched.\n  5. **Operator rollout gates** (`llm-dlc/loops/maintenance-operations-results.md`): Live verification remains `watcher`-only by default, historical `--non-cases` repair remains preview-only, and live enablement/rollback stay with the operator after landing."
+    }
+  ],
   "appliedEvents": {
     "ev-43c47b9db1100376": {
       "at": "2026-12-15T16:06:23Z",
       "kind": "created"
     },
+    "ev-a566b401d1436249": {
+      "at": "2026-12-15T17:56:52Z",
+      "kind": "settings-change"
+    },
     "ev-deb7a262454ab1ec": {
       "at": "2026-12-15T17:24:08Z",
       "kind": "settings-change"
+    },
+    "land-bind-566e9c60e2aa40": {
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "566e9c60e2aa40"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-74bbea1deb562c": {
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "74bbea1deb562c"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-fc2d178ff1c95b": {
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "fc2d178ff1c95b"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-74bbea1deb562c": {
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-566e9c60e2aa40": {
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "566e9c60e2aa40"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-74bbea1deb562c": {
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "74bbea1deb562c"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-fc2d178ff1c95b": {
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "fc2d178ff1c95b"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-bind-1bbb14202a19b0": {
+      "at": "2026-12-15T19:01:47Z",
+      "causalOrder": [
+        "2026-12-15T19:01:47Z",
+        "0-launch",
+        "1bbb14202a19b0"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-bind-4cca14e7041854": {
+      "at": "2026-12-15T18:03:16Z",
+      "causalOrder": [
+        "2026-12-15T18:03:16Z",
+        "0-launch",
+        "4cca14e7041854"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-bind-6a207953b1bfea": {
+      "at": "2026-12-15T18:48:33Z",
+      "causalOrder": [
+        "2026-12-15T18:48:33Z",
+        "0-launch",
+        "6a207953b1bfea"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-1bbb14202a19b0": {
+      "at": "2026-12-15T19:01:47Z",
+      "causalOrder": [
+        "2026-12-15T19:01:47Z",
+        "0-launch",
+        "1bbb14202a19b0"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-run-4cca14e7041854": {
+      "at": "2026-12-15T18:03:16Z",
+      "causalOrder": [
+        "2026-12-15T18:03:16Z",
+        "0-launch",
+        "4cca14e7041854"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-run-6a207953b1bfea": {
+      "at": "2026-12-15T18:48:33Z",
+      "causalOrder": [
+        "2026-12-15T18:48:33Z",
+        "0-launch",
+        "6a207953b1bfea"
+      ],
+      "kind": "run-recorded"
+    },
+    "review-notes-maintenance-operations-review-5b064453f1c3": {
+      "at": "2026-12-15T18:59:21Z",
+      "causalOrder": [
+        "2026-12-15T18:59:21Z",
+        "review-notes-maintenance-operations-review-5b064453f1c3"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "maintenance-operations",
@@ -550,23 +701,208 @@ Not yet executed.
       "priorDefinitionSha256": "357a08a04181b31ca096d16717dad5b1b322707d7d1cb3b090cd8801fdb2d3c0",
       "priorRevision": 1,
       "reason": "Add the December 15 reviewed landing and stale family-turn recovery incident to maintenance validation"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "settings.execution.holdAfter",
+        "settings.origins.holdAfter"
+      ],
+      "at": "2026-12-15T17:56:52Z",
+      "changes": [
+        {
+          "after": "yes",
+          "before": "no",
+          "field": "settings.execution.holdAfter"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.holdAfter"
+        }
+      ],
+      "eventId": "ev-a566b401d1436249",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "newRevision": 3,
+      "priorDefinitionSha256": "b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910",
+      "priorRevision": 2,
+      "reason": "The user asked the queue to hold after maintenance-operations."
+    },
+    {
+      "actor": "maintenance-operations-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-15T18:59:21Z",
+      "causalOrder": [
+        "2026-12-15T18:59:21Z",
+        "review-notes-maintenance-operations-review-5b064453f1c3"
+      ],
+      "changes": [],
+      "eventId": "review-notes-maintenance-operations-review-5b064453f1c3",
+      "eventRef": "maintenance-operations-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "newRevision": 3,
+      "priorDefinitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "priorRevision": 3,
+      "reason": "Recorded pre-landing review & fixer notes from maintenance-operations-review"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-15T19:17:24Z",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ],
+      "changes": [],
+      "eventId": "land-res-74bbea1deb562c",
+      "eventRef": "land-res-74bbea1deb562c",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "newRevision": 3,
+      "priorDefinitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "priorRevision": 3,
+      "reason": "Landed maintenance-operations at 92b5f2a28f47930ce80e7853c120eb7a0c96b458"
     }
   ],
-  "definitionSha256": "b963ea0f4f1e6fa48378533cd7ffb67ad5e2e01ec328490d10ac8e8705662910",
+  "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ],
+      "consumedRevision": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ],
+      "publicationState": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ],
+      "resultRevision": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ],
+      "status": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ],
+      "summary": [
+        "2026-12-15T19:17:24Z",
+        "land-res-74bbea1deb562c"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+    "consumedRevision": 3,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "92b5f2a28f47930ce80e7853c120eb7a0c96b458",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run maintenance-operations landed at 92b5f2a28f47930ce80e7853c120eb7a0c96b458."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-15T19:17:24Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "yypzmopqptqvztuqruvutsnpmstvurks",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "74bbea1deb562c"
+      ],
+      "client": "codex",
+      "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "effort": "ultra",
+      "endedAt": "2026-12-15T18:47:59Z",
+      "eventId": "land-run-74bbea1deb562c",
+      "landedRevision": "92b5f2a28f47930ce80e7853c120eb7a0c96b458",
+      "model": "gpt-6.3-astra",
+      "phase": "domain",
+      "runId": "maintenance-operations",
+      "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+      "startedAt": "2026-12-15T18:03:16Z",
+      "status": "established",
+      "usage": {
+        "source": "single-maintenance-operations/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 49.601
+      },
+      "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-15T19:17:24Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "ttszwzqpuxlwvyxkowotkkqzzkvkyyru",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "566e9c60e2aa40"
+      ],
+      "client": "agy",
+      "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "effort": "xhigh",
+      "endedAt": "2026-12-15T19:01:06Z",
+      "eventId": "land-run-566e9c60e2aa40",
+      "landedRevision": "92b5f2a28f47930ce80e7853c120eb7a0c96b458",
+      "model": "gemini-4-neon",
+      "phase": "review",
+      "runId": "maintenance-operations-review",
+      "session": "029b5685-639c-4802-9f10-08b49720162b",
+      "startedAt": "2026-12-15T18:48:33Z",
+      "status": "established",
+      "usage": {
+        "source": "single-maintenance-operations-review/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 4.5034
+      },
+      "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-15T19:17:24Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "rtyslutwqrzzmpkmmtmkypzuyxruuxyy",
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "fc2d178ff1c95b"
+      ],
+      "client": "codex",
+      "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "effort": "ultra",
+      "endedAt": "2026-12-15T19:16:12Z",
+      "eventId": "land-run-fc2d178ff1c95b",
+      "landedRevision": "92b5f2a28f47930ce80e7853c120eb7a0c96b458",
+      "model": "gpt-6.3-astra",
+      "phase": "final",
+      "runId": "maintenance-operations-final",
+      "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+      "startedAt": "2026-12-15T19:01:47Z",
+      "status": "established",
+      "usage": {
+        "source": "single-maintenance-operations-final/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 7.6435
+      },
+      "workspace": "foundation-domain-streams"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -581,24 +917,159 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-15T19:17:24Z",
+      "attempt": 1,
+      "baseRevision": "yypzmopqptqvztuqruvutsnpmstvurks",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "74bbea1deb562c"
+      ],
       "client": "codex",
+      "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
       "effort": "ultra",
+      "eventId": "land-bind-74bbea1deb562c",
+      "handover": {
+        "basis": "the usage of its last model call",
+        "contextTokens": 52037,
+        "did": "nothing",
+        "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+        "setting": "compact",
+        "threshold": 550000,
+        "why": "52,037 tokens of context, under the 550,000 of handoverCompactAt"
+      },
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
+      "landedRevision": "92b5f2a28f47930ce80e7853c120eb7a0c96b458",
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "requestedSession": "previous",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "bindingFile": "llm-dlc/loop-summaries/agent-sessions/dace6fcc-5162-4f37-90bf-d02a496ffdb1.json",
+        "client": "codex",
+        "parent": {
+          "client": "claude",
+          "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+        },
+        "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+        "threadOrConversationId": "01a2759c-22eb-7a80-8083-c8ea647f06e3"
+      },
+      "revision": 3,
+      "run": "maintenance-operations",
       "selectionRule": "previous",
-      "state": "deferred"
+      "state": "completed",
+      "workspace": "foundation-domain-streams"
     },
     {
+      "at": "2026-12-15T19:17:24Z",
+      "attempt": 1,
+      "baseRevision": "ttszwzqpuxlwvyxkowotkkqzzkvkyyru",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "566e9c60e2aa40"
+      ],
       "client": "agy",
+      "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
       "effort": "xhigh",
+      "eventId": "land-bind-566e9c60e2aa40",
+      "handover": {
+        "basis": "the usage of its last model call",
+        "contextTokens": 105323,
+        "did": "nothing",
+        "session": "029b5685-639c-4802-9f10-08b49720162b",
+        "setting": "compact",
+        "threshold": 450000,
+        "why": "105,323 tokens of context, under the 450,000 of handoverCompactAt"
+      },
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 2,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "2",
+          "memory": "20G"
+        }
+      },
+      "landedRevision": "92b5f2a28f47930ce80e7853c120eb7a0c96b458",
       "model": "gemini-4-neon",
       "phase": "review",
       "requestedSession": "previous",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "bindingFile": "llm-dlc/loop-summaries/agent-sessions/029b5685-639c-4802-9f10-08b49720162b.json",
+        "client": "agy",
+        "parent": {
+          "client": "claude",
+          "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+        },
+        "session": "029b5685-639c-4802-9f10-08b49720162b",
+        "threadOrConversationId": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
+      },
+      "revision": 3,
+      "run": "maintenance-operations-review",
       "selectionRule": "previous",
-      "state": "deferred"
+      "state": "completed",
+      "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-15T19:17:24Z",
+      "attempt": 1,
+      "baseRevision": "rtyslutwqrzzmpkmmtmkypzuyxruuxyy",
+      "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-15T19:17:24Z",
+        "1-land",
+        "fc2d178ff1c95b"
+      ],
+      "client": "codex",
+      "definitionSha256": "590bc183f894db10f4cebb1283367c904b0e2a532afb2ff6f9d7069c15c38185",
+      "effort": "ultra",
+      "eventId": "land-bind-fc2d178ff1c95b",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 1,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "1",
+          "memory": "20G"
+        }
+      },
+      "landedRevision": "92b5f2a28f47930ce80e7853c120eb7a0c96b458",
+      "model": "gpt-6.3-astra",
+      "phase": "final",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "bindingFile": "llm-dlc/loop-summaries/agent-sessions/dace6fcc-5162-4f37-90bf-d02a496ffdb1.json",
+        "client": "codex",
+        "parent": {
+          "client": "claude",
+          "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+        },
+        "session": "dace6fcc-5162-4f37-90bf-d02a496ffdb1",
+        "threadOrConversationId": "01a2759c-22eb-7a80-8083-c8ea647f06e3"
+      },
+      "revision": 3,
+      "run": "maintenance-operations-final",
+      "selectionRule": "fixed",
+      "state": "completed",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "schema": "durable-brief-delivery/v1"

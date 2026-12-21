@@ -1,0 +1,382 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261218-052836-replay-eight-pelican-ballot-policies-on-ae164b618576",
+  "title": "Replay eight Pelican ballot policies on 10,240,000 simulated turns",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 8m22s, peak 10.6 GiB (estimated 10m00s, 14.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/18/20261218-052836-replay-eight-pelican-ballot-policies-on-ae164b618576.json",
+    "sha256": "b30538966df05336286666836ee5de04704b48c3f7dfd1c0279624d4aac773a6",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261218-052836-replay-eight-pelican-ballot-policies-on-ae164b618576",
+      "title": "Replay eight Pelican ballot policies on 10,240,000 simulated turns",
+      "description": "Trace a 10,000-seat studio through 1,024 stochastic rounds in one history. Compare the incremental query with a fresh graph and the two endpoint policies with independent rescans, then export the compact evidence to replay all eight settings offline. No model clients.",
+      "purpose": "verify",
+      "labels": {
+        "kind": [
+          "other"
+        ],
+        "capability": [
+          "inference",
+          "replay",
+          "lineage"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-18T05:28:36+00:00",
+        "session": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+        "run": "single-getintheloop-discovery-north-star",
+        "turn": {
+          "leg": 1,
+          "cycle": 4
+        }
+      },
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "14G",
+        "duration": "10m",
+        "memoryLimit": "24G",
+        "disk": "1G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "studio",
+          "run": "python3 loops/pelican-swarm-benchmark/dialogue.py --seed 833721 --size 10000 --rounds 1024 --out verification/experiments/pelican-jury-scale",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/pelican-jury-scale/results.json"
+      ],
+      "format": 10
+    }
+  },
+  "sourceCommit": "b6d89f9d2e9578840c7a6a5550a6512b41e46b09",
+  "runnerRoles": {
+    "source": "b6d89f9d2e9578840c7a6a5550a6512b41e46b09",
+    "requiredLevel": 10,
+    "capabilities": [
+      "resources.disk",
+      "submitted.turn"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "1b3aacfe0f286e13fdf57048a9c20b678ffd01f1",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "1b3aacfe0f286e13fdf57048a9c20b678ffd01f1",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-18T05:35:19+00:00",
+  "finishedAt": "2026-12-18T05:44:03+00:00",
+  "wallSeconds": 524.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 911012,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "cc11cfc8ca6f4ab4b165b2b48bd64dad",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 25769803776,
+          "availableBytes": 74537037824
+        }
+      ]
+    },
+    "code": {
+      "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+      "commit": "1b3aacfe0f286e13fdf57048a9c20b678ffd01f1",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 25769803776,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 15032385536,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 11329650688,
+    "wallSeconds": 502.5,
+    "cpuSeconds": 501.8,
+    "memoryOfEstimate": 0.75,
+    "durationOfEstimate": 0.84
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "studio",
+      "run": "python3 loops/pelican-swarm-benchmark/dialogue.py --seed 833721 --size 10000 --rounds 1024 --out verification/experiments/pelican-jury-scale",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 502.27866678207647,
+        "truncated": false
+      },
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 502.484,
+      "cpuSeconds": 501.835,
+      "cpuThrottledSeconds": 0.053,
+      "peakMemoryBytes": 11329650688,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-studio.log",
+        "lines": 4,
+        "bytes": 306,
+        "sha256": "6f7354bba1c09895e8c142b1a5f24ec2cacd4f2e6fc715af9f2c6dc7a9e1d1be",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Pelican rehearsal · seed 833721 · 10,240,000 simulated turns · zero model calls",
+        "Adopted a peer draft 1,200,063 times · 319,753 missing replies",
+        "Pages with a different prop under the second policy [1, 2, 3, 4, 6, 7, 11]",
+        "Verified inventory 2496c8f7fa0d08a51c55b8885c53c50b975861e1baf165acb8d6c6d291d06a92"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/pelican-jury-scale/results.json",
+      "change": "added",
+      "bytes": 119393,
+      "sha256": "aecfecb1fbdfa2a908ee1dee27651c6a812431c8b80793902d71621175625758",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-18T06:14:13+00:00",
+    "applied": [
+      "verification/experiments/pelican-jury-scale/results.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "5ba260084906918141bac0494c1877f010ad5bc4126add5f3f4ff76ada7fa627",
+    "disk": {
+      "resultBytes": 151552,
+      "retainedBytes": 3810492416
+    }
+  },
+  "attempt": {
+    "id": "20261218-052836-replay-eight-pelican-ballot-policies-on-ae164b618576.001.846383",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261218-052836-replay-eight-pelican-ballot-policies-on-ae164b618576/001-846383",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 21.0,
+  "declared": [
+    {
+      "path": "verification/experiments/pelican-jury-scale/results.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-052836-replay-eight-pelican-ballot-policies-on-ae164b618576.001.846383"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 403.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 524.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 21.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 502.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 501.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 502.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-18T05:28:37+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-18T05:35:15+00:00",
+      "admittedAt": "2026-12-18T05:35:19+00:00",
+      "startedAt": "2026-12-18T05:35:19+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 4.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 402.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261218T054403Z-60850378905f78e4",
+      "outputs": "20261218T054403Z-68448353fd150a1d",
+      "diff": "20261218T054403Z-745676064b62c5e6"
+    }
+  },
+  "storage": {
+    "allocation": "20261218-052836-replay-eight-pelican-ballot-policies-on-ae164b618576.001.846383",
+    "generation": "5d4fdf7934c2b458f4a13d2747665560",
+    "access": "ordinary",
+    "review": {
+      "members": 39,
+      "bytes": 7668951,
+      "allocation": "7eec3cec5170694f4082041bafce530e",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 1073741824,
+    "freeAtStartBytes": 144030654464,
+    "peakBytes": 3810480128,
+    "endBytes": 3810480128,
+    "retainedBytes": 3810480128,
+    "samples": 34,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 16384,
+        "bytes": 16384,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3810463744,
+        "bytes": 3810463744,
+        "inodes": 142177
+      }
+    }
+  }
+}

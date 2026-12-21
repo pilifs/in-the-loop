@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-100843-backlog-23-wave-b-s10-bb3face1",
+  "title": "S10 · Check UTF-16 boundaries and endpoint retention separately",
+  "description": "Bind both pinned deployments. Reproduce the registered public histories, independent positive and false controls, and check the full strict native predicates. Retain raw outputs and every integer counterexample for exact cross-replay. Map each isolated surrogate to a question mark. Every legal UTF-16 sequence is unchanged. Enumerate all ordered cuts with intact boundaries, including empty sides for cuts.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-wave-b",
+    "row": "S10",
+    "work": "bb3face18653f4206ebd923e6e6a90b900a2dcd445ec807b5db0049df60593ca"
+  },
+  "submitted": {
+    "at": "2026-12-15T10:08:43+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "528322a734553683b4dff9df49b88f7215a84befa9892fe4d3c55e1d74908fdd"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "26m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Public controls then strict claims and model replay",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S10"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/runs/S10"
+  ]
+}

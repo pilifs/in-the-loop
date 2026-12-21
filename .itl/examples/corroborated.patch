@@ -1,0 +1,72 @@
+--- /dev/null
++++ b/.itl/projects/pelican/questions/corroborated.json
+@@ -0,0 +1,17 @@
++{
++  "schema": "itl-support/v1",
++  "operation": "support",
++  "title": "Do two reader models agree on the condition?",
++  "input": "jury-sample",
++  "group": "condition",
++  "rule": {
++    "minimum": 2,
++    "type": "agreement"
++  },
++  "examples": [
++    "pitch-001",
++    "pitch-017",
++    "pitch-002"
++  ],
++  "assumptions": "Require two distinct reader models and no contradiction among legible marks. Real and duplicate refer to the same text. A second reading from one model cannot replace the other model. Y and N concern retention of the condition. X means no condition seen. A question mark supplies no value."
++}
+--- /dev/null
++++ b/.itl/projects/pelican/checks/corroborated.json
+@@ -0,0 +1,49 @@
++{
++  "question": "pelican/corroborated",
++  "project": "pelican",
++  "input": "jury-sample",
++  "examples": {
++    "schema": "itl-case-examples/v1",
++    "inventory_sha256": "6ab6b2cf93327aad4f4e03d0790cc550457609fd799a6446be6c1e2dc120ae16",
++    "operation": "support",
++    "view": {},
++    "cases": {
++      "pitch-001": {
++        "state": "determined",
++        "value": "Y",
++        "inputs": [
++          "pitch-001/Haiku.real",
++          "pitch-001/Haiku.duplicate",
++          "pitch-001/Luna.real",
++          "pitch-001/Luna.duplicate"
++        ],
++        "gaps": {}
++      },
++      "pitch-017": {
++        "state": "unresolved",
++        "reason": "1 independent source, need 2",
++        "inputs": [
++          "pitch-017/Haiku.real",
++          "pitch-017/Haiku.duplicate",
++          "pitch-017/Luna.real",
++          "pitch-017/Luna.duplicate"
++        ],
++        "gaps": {
++          "pitch-017/Haiku.real": "condition unknown",
++          "pitch-017/Haiku.duplicate": "condition unknown"
++        }
++      },
++      "pitch-002": {
++        "state": "unresolved",
++        "reason": "conflicting observations",
++        "inputs": [
++          "pitch-002/Haiku.real",
++          "pitch-002/Haiku.duplicate",
++          "pitch-002/Luna.real",
++          "pitch-002/Luna.duplicate"
++        ],
++        "gaps": {}
++      }
++    }
++  }
++}

@@ -23,6 +23,7 @@ import dead_letter
 import families
 import proving
 import rounds
+import project_pr
 import project_routing
 import run_common
 import worker_view
@@ -206,7 +207,25 @@ def cases_in_flight(data, member=None):
 
 
 def group(directory):
-    return "/".join(directory.split("/")[2:4])
+    """Older replays have only a case path. Locate the project root even under a loop prefix."""
+    parts = Path(directory).parts
+    for i, part in enumerate(parts[:-2]):
+        if part == "projects" and i and parts[i - 1] in ("verification", "java-verification", "java-formal-verification"):
+            return "/".join(parts[i + 1:i + 3]).lower()
+    return str(directory)  # An opaque case or whole-brief phase is its own group.
+
+
+def project_id(root, directory, pair=None):
+    """Share generation slots across all PRs and assessments of the pinned upstream repository."""
+    try:
+        if pair is None:
+            pair = json.loads((root / directory / "comparison.json").read_bytes())
+        owner, repo, _ = project_pr.identity(pair["url"])
+        return f"{owner}/{repo}"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        # Legacy rows and incomplete comparisons still participate in scheduling. The existing gates
+        # decide whether an actual comparison can launch.
+        return group(directory)
 
 
 def prefix(entries, member=None):
@@ -261,6 +280,9 @@ def choose(rows, policy, ledger, held=False, usage=None, in_flight=None):
     """Select one boundary at a time. Counts active controllers once, including starters awaiting recovery. USAGE
     gives the starts and cents that count against the limits (for a row's batch when the limits are per batch);
     IN_FLIGHT is how many cases are open, for the cap on them."""
+    if held:
+        # Observing a held queue must not change which side of the high/low watermark it resumes on.
+        return None, "queue held"
     usage = usage or (lambda row=None: (ledger.get("starts", 0), sum(ledger.get("charges", {}).values())))
     live = [r for r in rows if r.get("active")]
     active = Counter(r["stage"] for r in live)
@@ -274,8 +296,6 @@ def choose(rows, policy, ledger, held=False, usage=None, in_flight=None):
     elif depth <= policy["low"]:
         paused = False
     ledger.update(paused=paused, ready=len(ready), ahead=depth)
-    if held:
-        return None, "queue held"
     if len(live) >= policy["sessions"]:
         return None, "session capacity"
     per_batch = policy.get("limitScope") == "batch"
@@ -298,7 +318,10 @@ def choose(rows, policy, ledger, held=False, usage=None, in_flight=None):
         mode = "serial"
     if mode == "serial" and live:
         return None, "serial controller in use"
-    share = Counter(group(r["case"]) for r in ahead)
+    def project(row):
+        return row.get("projectId") or group(row["case"])
+
+    share = Counter(project(r) for r in ahead)
     candidates, capped, spent_out = [], False, None
     for r in rows:
         stage = r["stage"]
@@ -322,7 +345,7 @@ def choose(rows, policy, ledger, held=False, usage=None, in_flight=None):
                 continue
         if mode == "serial" and r["case"] != rows[0]["case"]:
             continue
-        if stage == "generate" and (paused or share[group(r["case"])] >= policy["projectShare"]):
+        if stage == "generate" and (paused or share[project(r)] >= policy["projectShare"]):
             continue
         if stage == "setup" and not r.get("unblocks") and len(ready) >= policy["high"]:
             continue
@@ -494,6 +517,7 @@ def snapshot(root, rows, run_state, steps, settings, now, awaited=None, phase=No
         if edge == "start" and not why and awaited:
             # Not a slot it holds and not a start: the entries behind it stay eligible (choose skips a row with a reason).
             why = awaited(entry)
+        pair = None
         if stage == "generate" and edge == "start" and not why and entry.get("project"):
             pair_path = root / entry["project"] / "comparison.json"
             if pair_path.is_file():
@@ -519,6 +543,7 @@ def snapshot(root, rows, run_state, steps, settings, now, awaited=None, phase=No
             except (KeyError, OSError, ValueError) as exc:
                 why, blocker = f"intake {stage} effort decision withheld: {exc}", "handoff"
         work.append(dict(case=entry["project"], name=entry["name"], stage=stage, age=entry.get("readySince") or entry.get("added") or str(i),
+                         projectId=project_id(root, entry["project"], pair),
                          active=active, why=why, run=run, state=current, due=due, blocker=blocker,
                          waiting=stands == "waiting", resume=stands in ("resume", "owner-continue"),
                          ownerContinue=stands == "owner-continue", attention=stands == "attention",
@@ -552,6 +577,40 @@ def marker(entry, root, kind):
     return scope
 
 
+def phase_plan(root, entry, stage):
+    """Observe the registered plan before the controller can edit the comparison."""
+    if stage == "generate":
+        return None
+    try:
+        return immutable.digest((root / entry["project"] / "plan.json").read_bytes())
+    except OSError:
+        return None
+
+
+def launch_choice(entry, kind, run, settings, out, plan_sha):
+    """Only the acknowledged queue settings. Never publish a session, prompt, path or defaults inferred later."""
+    import agent_client
+
+    record = out.get("ranWith") or {}
+    if (out.get("started") != run or record.get("entry") != entry["name"] or record.get("phase") != kind
+            or record.get("kind") != "proof-" + kind):
+        return None
+    names = ("client", "model", "effort")
+    keys = names if kind == "domain" else (kind + "Client", kind, kind + "Effort")
+    given = record.get("settings") or {}
+    requested = {name: given.get(k) for name, k in zip(names, keys, strict=True)}
+    if (any(given.get(k) != settings.get(k) for k in keys)
+            or any(not isinstance(v, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}", v)
+                   for v in requested.values()) or out.get("model") != requested["model"]):
+        return None
+    try:
+        selected = agent_client.plan(**requested)
+    except agent_client.Problem:
+        return None
+    return dict(schema="proof-launch-choice/v1", requested=requested, selectedInvocation=selected,
+                planSha256=plan_sha)
+
+
 def event(root, entry, action, stage, run, **fields):
     import immutable
     # A single generation may park on several distinct readiness operations.
@@ -562,6 +621,15 @@ def event(root, entry, action, stage, run, **fields):
                "stage": stage, "action": action, **fields}
     key = digest([run, stage, action, fields.get("operation")])
     path = root / entry["project"] / "assembly" / entry["generation"] / (key + ".json")
+    # After a lost queue write a second pass can find a running controller without
+    # a new acknowledgement. Compare the common event bytes, keeping only its original
+    # observation. Never invent a choice for an already recorded launch.
+    if action == "start" and path.is_file() and "launchChoice" not in payload:
+        previous = json.loads(path.read_bytes())
+        if "reusedSetup" not in previous:
+            payload.pop("reusedSetup", None)
+        if "launchChoice" in previous:
+            payload["launchChoice"] = previous["launchChoice"]
     immutable.publish(path, immutable.encoded(payload))
     return str(path.relative_to(root))
 
@@ -1063,6 +1131,7 @@ class _Admission:
             immutable.publish(self.root / decision_path, immutable.encoded(decision))
             self.api.commit(self.root, [str(decision_path)], "Freeze the intake effort and its evidence before the phase", run)
             events = {**events, "intakeEffortReceipt": str(decision_path), "intakeEffortSha256": digest(decision)}
+        plan_sha = phase_plan(self.root, entry, kind) if not events.get("intakeEffortReceipt") else None
         with queue_state.preserve_session_history(self.data):
             out = self.api.step(self.root, self.data, entry, starts_with, row["due"], False) or {}
             if kind == "domain" and (key := proving.key_of(entry)):
@@ -1075,6 +1144,13 @@ class _Admission:
                 proving.began(self.data, key, entry, run, session, client=starts_with.get("client"), family=families.key_of(entry),
                               at=self.clock(), workspace=starts_with.get("workspace"), origin=origin)
         queue_state.transition(entry, "step-finished", "queue", "project phase started", step=row["due"])
+        if not events.get("intakeEffortReceipt"):
+            choice = launch_choice(entry, kind, run, starts_with, out, plan_sha)
+            if choice:
+                events = dict(events, launchChoice=choice)
+        if (kind == "domain" and not entry.get("runs", {}).get("setup")
+                and {"setup-start", "setup-land", "notes"} <= set(entry.get("done", ()))):
+            events = dict(events, reusedSetup=True)
         recorded = event(self.root, entry, "start", kind, run, **events)
         self.api.commit(self.root, [recorded], "Record the admitted project phase",
                    f"{run} owns the {kind} phase of its pinned comparison.")
@@ -1465,6 +1541,12 @@ class HostBudget:
     # A job that is blocked, held, unschedulable or invalid will not start as things are, and one that is collected
     # or recorded on another head has returned: for the phase both are something to read, not something to wait for.
     OUTSTANDING = ("waiting", "deferred", "queued", "running", "finished")
+
+    def observed_view(self):
+        """The exact queue view from the last jobs() decision, including readiness and resolver identities."""
+        if not getattr(self, "_view", None):
+            raise QueueReadError("no verification queue observation")
+        return self._view[1]
 
     def jobs(self, run, ended=None):
         """The jobs a phase's run submitted (their `proof-producer` label is the run): those still outstanding, and

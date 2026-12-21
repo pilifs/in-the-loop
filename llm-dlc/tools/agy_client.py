@@ -313,7 +313,7 @@ def _handle_step_update(ac, su: dict, session: str, turn, text_buf: dict[int, li
     elif stype == "checkpoint" and state == "DONE":
         u = su.get("usage") or {}
         ac.emit({"type": "system", "subtype": "compact_boundary", "session_id": session,
-                 "compact_metadata": {"trigger": "auto", "pre_tokens": u.get("input_tokens")}})
+                 "compact_metadata": {"trigger": "auto", "reported_input_tokens": u.get("input_tokens")}})
 
 
 def _bind_conv(ac, conv: str, session: str, cwd: Path, model: str, effort: str, n: int,
@@ -329,7 +329,7 @@ def _bind_conv(ac, conv: str, session: str, cwd: Path, model: str, effort: str, 
 
 
 def _read_agy_stream(ac, child, attempt: Path, session: str, cwd: Path, model: str, effort: str, n: int,
-                     before: dict | None, parent: dict | None, turn) -> tuple[str | None, str, list[str], dict | None]:
+                     before: dict | None, parent: dict | None, turn, observe) -> tuple[str | None, str, list[str], dict | None]:
     mismatch, final_response, tokens_total = None, "", None
     text_buf: dict[int, list[str]] = {}
     started_tools: set[int] = set()
@@ -353,16 +353,32 @@ def _read_agy_stream(ac, child, attempt: Path, session: str, cwd: Path, model: s
                     if mismatch:
                         child.terminate()
                         break
+                    if isinstance(ev.get("init"), dict) and ev["init"].get("conversation_id"):
+                        observe("check_conversation", ev["init"]["conversation_id"], "init")
+                    observe("binding", turn.thread)
                     ac.emit({"type": "system", "subtype": "init", "session_id": session, "client": "agy",
                              "thread_id": turn.thread, "model": model, "cwd": str(cwd)})
             elif kind == "step_update":
-                _handle_step_update(ac, ev.get("step_update") or {}, session, turn, text_buf, started_tools, committed, denied)
+                step = ev.get("step_update") or {}
+                # The display can synthesize a tool use for a terminal update.
+                # Observe the provider step before display translation.
+                observe("step", step, ev.get("conversation_id"))
+                _handle_step_update(ac, step, session, turn, text_buf, started_tools, committed, denied)
             elif kind == "result":
                 res = ev.get("result") or {}
-                if not turn.thread and res.get("conversation_id"):
+                bind_result = not turn.thread and res.get("conversation_id")
+                if bind_result:
                     mismatch = _bind_conv(ac, res["conversation_id"], session, cwd, model, effort, n, attempt, before, parent, turn)
                     if mismatch:
                         break
+                # Check both positions before observing a late binding. An
+                # envelope ID alone cannot establish the client's binding.
+                if ev.get("conversation_id"):
+                    observe("check_conversation", ev["conversation_id"], "result")
+                if bind_result:
+                    observe("binding", turn.thread, "result")
+                elif res.get("conversation_id"):
+                    observe("check_conversation", res["conversation_id"], "result")
                 own, tokens_total = agy_turn_tokens(res.get("usage") or {}, (before or {}).get("tokens"))
                 turn.usage = agy_usage_of(own)
                 turn.ended = True
@@ -386,17 +402,21 @@ def _read_agy_stream(ac, child, attempt: Path, session: str, cwd: Path, model: s
 
 
 def _finish_agy_turn(ac, turn, attempt: Path, model: str, final: str, mismatch: str | None,
-                     cancelled: list[int], code: int) -> int:
+                     cancelled: list[int], code: int, observe) -> int:
+    def deliver(subtype, text):
+        ac.emit(turn.result(subtype, text, model))
+        observe("finished", code, subtype)
+
     if mismatch:
-        ac.emit(turn.result("error_mismatched_thread", mismatch, model))
+        deliver("error_mismatched_thread", mismatch)
         print(f"agent_client.py: {mismatch}", file=sys.stderr)
         return 1
     if cancelled:
-        ac.emit(turn.result("error_cancelled", final or "the turn was cancelled before it ended", model))
+        deliver("error_cancelled", final or "the turn was cancelled before it ended")
         return 128 + cancelled[0]
     if turn.error:
         subtype = ac.SIGN_IN_SUBTYPE if ac.sign_in_words(turn.error) else "error_during_execution"
-        ac.emit(turn.result(subtype, turn.error, model))
+        deliver(subtype, turn.error)
         print(f"agent_client.py: the turn failed: {turn.error} (attempt: {attempt})", file=sys.stderr)
         return code or 1
     if not turn.ended:
@@ -406,14 +426,14 @@ def _finish_agy_turn(ac, turn, attempt: Path, model: str, final: str, mismatch: 
         except OSError:
             said = None
         if said:
-            ac.emit(turn.result(ac.SIGN_IN_SUBTYPE, said, model))
+            deliver(ac.SIGN_IN_SUBTYPE, said)
             print(f"agent_client.py: the client is not signed in: {said} (attempt: {attempt})", file=sys.stderr)
             return code or 1
         why = f"the client exited with status {code} and no result: its events and stderr are in {attempt.parent}"
-        ac.emit(turn.result("error_no_result", why, model))
+        deliver("error_no_result", why)
         print(f"agent_client.py: {why}", file=sys.stderr)
         return code or 1
-    ac.emit(turn.result("success", final, model))
+    deliver("success", final)
     return 0
 
 
@@ -432,22 +452,29 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
         raise ac.Problem(f"session {session} is bound to {before.get('client')}: a session keeps its client")
     n = int((before or {}).get("attempts") or 0) + 1
     attempt = ac.attempt_path(session, cwd, n)
-    turn = ac.Turn(session, cwd, attempt, client="agy")
+    turn = ac.Turn(session, cwd, attempt, client="agy", resumed=(before or {}).get("thread"))
     env, parent = ac.child_env(session)
     if compact_at:
         env["AGY_CLI_AUTO_COMPACT_OVERRIDE"] = str(compact_at)
-    argv = agy_argv(model, effort, (before or {}).get("thread"), cwd, session, sandbox, prompt,
-                    root_of=ac.root_of, trace_state=ac.TRACE_STATE, tmp_of=ac.tmp_of,
-                    extra_write_dirs=ac.cargo_writable_dirs())
+
+    def command(journal):
+        extra = ac.cargo_writable_dirs()
+        if journal is not None:
+            extra.append(journal)
+        return agy_argv(model, effort, (before or {}).get("thread"), cwd, session, sandbox, prompt,
+                        root_of=ac.root_of, trace_state=ac.TRACE_STATE, tmp_of=ac.tmp_of, extra_write_dirs=extra)
+
     given = {"prompt": {"sha256": hashlib.sha256(prompt.encode()).hexdigest(), "chars": len(prompt)},
              "client": "agy", "model": model, "effort": effort,
              **({"compactAt": compact_at} if compact_at else {}),
              "resumed": (before or {}).get("thread"), "started": ac.now()}
     attempt.with_suffix(".given.json").write_text(json.dumps(given, indent=1) + "\n")
+    argv, observe = ac.observed_launch(env, turn, n, given, sandbox, command)
     try:
         child = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                  stderr=open(attempt.with_suffix(".stderr"), "w"), text=True)
     except OSError as e:
+        observe("failed")
         raise ac.Problem(f"could not start {argv[0]}: {e.strerror}")
     cancelled: list[int] = []
 
@@ -460,8 +487,9 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
+    observe("supplied")
     mismatch, final_response, committed, tokens_total = _read_agy_stream(
-        ac, child, attempt, session, cwd, model, effort, n, before, parent, turn)
+        ac, child, attempt, session, cwd, model, effort, n, before, parent, turn, observe)
     code = child.wait()
     if turn.ended and not turn.error and not final_response and not (turn.last_text or "").strip():
         try:
@@ -477,7 +505,8 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
                 **({"tokens": tokens_total} if tokens_total else {}))
     if turn.thread and not mismatch and not cancelled:
         after_turn_agy(ac, cwd, turn.thread, model, committed, attempt.with_suffix(".hooks.log"))
-    return _finish_agy_turn(ac, turn, attempt, model, final_response or (turn.last_text or "").strip(), mismatch, cancelled, code)
+    return _finish_agy_turn(ac, turn, attempt, model, final_response or (turn.last_text or "").strip(),
+                            mismatch, cancelled, code, observe)
 
 
 class AgyAcpServer:
@@ -609,7 +638,7 @@ def cmd_compact_agy(ac, session: str, cwd: Path, timeout: float) -> int:
         raise ac.Problem(f"session {session} has no agy conversation here to compact")
     conv_id = bound["thread"]
     turn = ac.Turn(session, cwd, ac.attempt_path(session, cwd, int(bound.get("attempts") or 0)).with_suffix(".compact.jsonl"),
-                   client="agy")
+                   client="agy", resumed=conv_id, compact=True)
     turn.thread = conv_id
     server = AgyAcpServer(ac, cwd, turn.attempt, timeout)
     try:
@@ -636,8 +665,8 @@ def cmd_compact_agy(ac, session: str, cwd: Path, timeout: float) -> int:
 
 
 def _fork_via_acp(ac, server: AgyAcpServer, parent: str, session: str, of: str, of_cwd: Path, cwd: Path,
-                  model: str | None, effort: str | None, source: dict, compact: bool) -> tuple[str | None, str | None, str | None, str | None]:
-    problem = failed = conv_id = since = None
+                  model: str | None, effort: str | None, source: dict, compact: bool) -> tuple[str | None, str | None, str | None, object | None]:
+    problem = failed = conv_id = compact_log = None
     try:
         problem = server.connect()
         m = None if problem else server.ask("session/fork", {"sessionId": parent, "cwd": str(cwd), "mcpServers": []})
@@ -663,13 +692,13 @@ def _fork_via_acp(ac, server: AgyAcpServer, parent: str, session: str, of: str, 
         except OSError:
             pass
     if compact:
-        since = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())
+        compact_log = ac.TurnLog("agy", conv_id, compact=True)
         try:
             problem = server.compact(conv_id)
         except OSError as e:
             problem = f"agy acp was gone before the compaction ended ({e.strerror or e})"
         failed = "compaction" if problem else None
-    return problem, failed, conv_id, since
+    return problem, failed, conv_id, compact_log
 
 
 def _emit_fork_outcome(ac, session: str, of: str, parent: str, conv_id: str | None, model: str | None,
@@ -727,14 +756,14 @@ def cmd_fork_agy(ac, session: str, of: str, of_cwd: Path, cwd: Path, compact: bo
     parent_log = _agy_log_state(ac, parent)
     server = AgyAcpServer(ac, cwd, attempt, timeout)
     try:
-        problem, failed, conv_id, since = _fork_via_acp(ac, server, parent, session, of, of_cwd, cwd, model, effort, source, compact)
+        problem, failed, conv_id, compact_log = _fork_via_acp(ac, server, parent, session, of, of_cwd, cwd, model, effort, source, compact)
     finally:
         server.close()
     after = _agy_log_state(ac, parent)
     parent_state = "not found" if parent_log is None and after is None else "unchanged" if after == parent_log else "changed"
     wrote = (f"the fork wrote to the log of the session it copied (session {of}, conversation {parent})") if parent_state == "changed" else None
-    cost = ac.priced_turn(ac.agy_log_of(conv_id), since) if (since and not failed and conv_id) else None
-    basis = ("no model was called: the copy was not compacted" if not since
+    cost = compact_log.measure(conv_id)[0] if (compact_log and not failed and conv_id) else None
+    basis = ("no model was called: the copy was not compacted" if not compact_log
              else "unknown: the compaction did not end well" if failed
              else "the calls in the copy's log since its compaction was asked" if cost is not None
              else "unknown: the copy's compaction calls could not be priced")

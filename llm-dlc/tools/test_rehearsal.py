@@ -8,6 +8,7 @@ from __future__ import annotations
 import contextlib
 import gzip
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -224,6 +225,136 @@ class Rehearsal(Promotion):
         self.assertEqual((self.git("rev-parse", "-q", "--verify", tag), self.git("rev-parse", "-q", "--verify", tag, repo=self.remote)), ("", ""))
         self.assertFalse(promotion.releases(sync.services()).exists())
         self.assertEqual(promotion._read(sync.services(), "publications.jsonl"), [])
+
+    @cost("tool")
+    def test_initialized_writer_rehearses_private_sample_delivery_and_acknowledgment(self):
+        from commit_writer import Authority
+        base = self.remote_ref("main")
+        self.traced("Writer rehearsal", {"lib/b.txt": "two\n"})
+        with contextlib.closing(artifacts.Archive()) as archive:
+            archive.seal_log(sync.log_path(SESSION, LOG), LOG, "traces/rehearsal/log", session=SESSION)
+        head = self.checkpointed()
+        sync.log_path(SESSION, LOG).unlink()  # force recovery through the fixture archive
+        Authority(self.root).initialize(self.tools(), "fixture")
+        status, out, err = self.rehearse("--rev", head, "--keep")
+        self.assertEqual(status, 0, err + out + "".join(self.outputs))
+        record = self.record()
+        self.assertTrue(record["stand_ins"]["initialized_writer"])
+        self.assertEqual(record["work"]["published"], 1)
+        self.assertTrue(all(record["checks"].values()))
+        self.assertEqual(len(record["checks"]), 6)
+        root = Path(record["kept"])
+        self.assertFalse(list((root / "seed").rglob("*.gz")))
+        self.assertEqual(record["seeded"]["logs"], {"the private archive": 1})
+        self.assertIn("rehearsal progress seeding 1/1", out)
+        self.assertIn("rehearsal progress verifying 1/1", out)
+        self.assertEqual(subprocess.check_output(["git", "--git-dir", str(root / "remote.git"), "rev-parse", "main"],
+                                                  text=True).strip(), head)
+        self.untouched(base, head, head)
+
+    @cost("tool")
+    def test_initialized_rehearsal_can_publish_a_corrected_capture_without_importing_host_streams(self):
+        from capture_store import CaptureStore
+        from commit_writer import Authority
+
+        base = self.remote_ref("main")
+        value = "198.51." + "100.46"
+        source = self.root.parent / "made-up.jsonl"
+        source.write_text(json.dumps({"type": "user", "message": {"role": "user", "content": value}}) + "\n")
+
+        def initial_policy():
+            decisions = {sync.ALLOWLIST.name: {"fixture": {"kind": "public-ip", "value": value}}}
+            with mock.patch.object(sync, "decisions_at", return_value=decisions):
+                return sync.Redactor(at=base)
+
+        original = CaptureStore(self.root.parent / "fixture-cuts").capture(source, SESSION, SESSION, initial_policy())[2]
+        named = hashlib.sha256(original).hexdigest()
+        self.assertIn(value.encode(), original)
+        with mock.patch.multiple("test_promotion_records", LOG=named, LOG_BYTES=original):
+            self.traced("A policy change", {"lib/b.txt": "two\n"})
+        with contextlib.closing(artifacts.Archive()) as archive:
+            archive.seal_log(sync.log_path(SESSION, named), named, "traces/rehearsal/log", session=SESSION)
+        head = self.checkpointed()
+        Authority(self.root).initialize(self.tools(), "fixture")
+        corrected = {}
+
+        def synthetic_stream(s, checkout, target, env, log):
+            cuts = CaptureStore(Path(env["ITL_ORIGINALS_HOME"]) / "trace-cuts")
+            with mock.patch.object(sync, "STATE", Path(env["XDG_STATE_HOME"]) / "llm-traces"):
+                cuts.capture(source, SESSION, SESSION, initial_policy())
+                current = sync.Redactor(at=head)
+                corrected["bytes"] = cuts.capture(source, SESSION, SESSION, current)[2]
+                corrected["cut"] = cuts.rendition(SESSION, named, current)["cutId"]
+            return self.writer(s, checkout, target, env, log)
+
+        with mock.patch.object(rehearsal, "run_writer", synthetic_stream):
+            status, out, err = self.rehearse("--rev", head, "--keep")
+        self.assertEqual(status, 0, err + out + "".join(self.outputs))
+        record = self.record()
+        self.assertTrue(all(record["checks"].values()))
+        root = Path(record["kept"])
+        with Authority(root / "checkout").ledger() as ledger:
+            row, = ledger.db.execute("SELECT payload FROM events WHERE kind='TracePublished'")
+            self.assertEqual(json.loads(row[0])["cutId"], corrected["cut"])
+        cdn = root / "cdn" / "raw-traces" / SESSION
+        self.assertFalse((cdn / f"{named}.jsonl.gz").exists())
+        served, = cdn.glob("*.jsonl.gz")
+        self.assertEqual(gzip.decompress(served.read_bytes()), corrected["bytes"])
+        self.assertNotIn(value.encode(), corrected["bytes"])
+        self.untouched(base, head, head)
+
+    @cost("tool")
+    def test_rehearsal_job_checks_tools_before_launch_and_afterward_and_forwards_progress(self):
+        location = Path(__file__).resolve().parents[2] / "verification/experiments/event-driven-commits/rehearse.py"
+        spec = importlib.util.spec_from_file_location("rehearse_job", location)
+        job = importlib.util.module_from_spec(spec)
+        with mock.patch.object(sys, "path", sys.path.copy()):
+            spec.loader.exec_module(job)
+        job.ROOT = self.root.parent / "export"
+        job.WRITER_TOOLS = ("sync",)
+        result = sync.STATE / "rehearsals" / "receipt.json"
+        result.parent.mkdir(parents=True)
+        rel = "llm-dlc/tools/sync.py"
+        script = (
+            "from pathlib import Path\nimport os\n"
+            "Path('started').write_text(os.environ['LLM_TRACES_PROCESSES'])\n"
+            "print('rehearsal progress seeding 1/1')\n"
+            "print('  | a long review ' + 'x' * 50000)\n"
+            "print('  | {\"verified\":1,\"total\":2,\"expandedBytes\":3,\"remainingBytes\":2,"
+            "\"retries\":0,\"expandedBytesPerSecond\":1,\"etaSeconds\":2}')\n"
+            f"print('  record: ' + {str(result)!r})\n"
+        )
+        (job.ROOT / rel).parent.mkdir(parents=True)
+        (job.ROOT / rel).write_text(script)
+        older = self.commit("Earlier writer", {rel: "raise SystemExit(1)\n"})
+        current = self.commit("Matching tools", {rel: script})
+        log, started = io.StringIO(), self.root / "started"
+        receipt = {"stand_ins": {"initialized_writer": True, "tools": current, "commit_is_on_the_remote_develop": True},
+                   "base": "base", "commit": "head", "result": rehearsal.REHEARSED, "checks": {"readback": True},
+                   "work": {"to_publish": 2}, "seeded": {"pending": 2}}
+        with mock.patch.dict(os.environ, VERIFY_RUNNER_ROOT=str(self.root), VERIFY_CPUS="6"), contextlib.redirect_stderr(log):
+            os.environ["VERIFY_SOURCE_COMMIT"] = older
+            with self.assertRaisesRegex(RuntimeError, "writer differs"):
+                job.stock("base", "head", initialized=True)
+            self.assertFalse(started.exists())
+            os.environ["VERIFY_SOURCE_COMMIT"] = current
+            (self.root / rel).write_text(script + "print('dirty')\n")
+            with self.assertRaisesRegex(RuntimeError, "writer differs"):
+                job.stock("base", "head", initialized=True)
+            self.assertFalse(started.exists())
+            (self.root / rel).write_text(script)
+            result.write_text(json.dumps(receipt))
+            self.assertEqual(job.stock("base", "head", initialized=True)["tools"], current)
+            self.assertEqual(started.read_text(), "6")
+            self.assertIn("seeding 1/1", log.getvalue())
+            self.assertIn('"etaSeconds": 2', log.getvalue())
+            self.assertNotIn("a long review", log.getvalue())
+            del os.environ["VERIFY_CPUS"]
+            receipt["stand_ins"]["tools"] = older
+            result.write_text(json.dumps(receipt))
+            with self.assertRaisesRegex(RuntimeError, "writer differs"):
+                job.stock("base", "head", initialized=True)
+            self.assertEqual(started.read_text(), "2")
 
     @cost("tool")
     def test_a_rehearsal_promotes_on_stand_ins_from_a_clean_clone_and_leaves_the_repository_as_it_was(self):

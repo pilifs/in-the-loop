@@ -45,6 +45,35 @@ class CollectorAncestry(unittest.TestCase):
                 pipeline.live_claims(directory)
 
 
+    def test_wait_for_collection_requires_admission_even_after_a_successful_finish(self):
+        import pipeline
+        import io
+        from contextlib import redirect_stdout
+        from types import SimpleNamespace
+        args = SimpleNamespace(collected=["one"], timeout=0, json=True)
+        def observe(state, idle=False, **result):
+            view = dict(idle=idle, jobs=[dict(id="one", state=state, result=result)])
+            with (mock.patch.object(pipeline, "view_of", return_value=view),
+                  mock.patch.object(pipeline, "request_collection", return_value=True) as ask,
+                  redirect_stdout(io.StringIO()) as text):
+                code = pipeline.wait_for_collection(args)
+            self.assertEqual(ask.called, state == "finished" and idle is not None)
+            return code, json.loads(text.getvalue())
+        for where in ("staged", "staged-elsewhere"):
+            code, doc = observe("finished", where=where, status="passed", finishedAt=pipeline.iso(pipeline.now()))
+            self.assertEqual((code, doc["outcome"]), (3, "timeout"))
+            self.assertTrue(doc["jobs"][0]["windowEndsBy"])
+        self.assertEqual(observe("held")[0], 5)
+        self.assertEqual(observe("finished", idle=None)[0], 4)
+        self.assertEqual(observe("recorded-elsewhere", admission="pending-collection")[0], 3)
+        self.assertEqual(observe("recorded-elsewhere", admission="canonical", status="failed")[0], 0)
+        with mock.patch.object(pipeline.layout, "find_result", return_value=Path("fixture")):
+            with mock.patch.object(pipeline, "admitted_receipts", return_value={}):
+                self.assertEqual(observe("collected", status="passed")[0], 3)
+            with mock.patch.object(pipeline, "admitted_receipts", return_value={"one": b'{"id":"one","status":"passed"}'}):
+                self.assertEqual(observe("collected", status="passed")[0], 0)
+                self.assertEqual(observe("collected", status="failed")[0], 4)
+
     def test_reversing_scratch_heads_cannot_replace_the_admitted_receipt(self):
         import pipeline
         job = "20261209-010203-fixture"
@@ -103,6 +132,136 @@ class CollectorAncestry(unittest.TestCase):
             "parents(working_copies()) ~ root()",
             "visible_heads() ~ root()",
         ])
+
+
+class ResultsTreeCache(unittest.TestCase):
+    def setUp(self):
+        import pipeline
+        self.p = pipeline
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.state = self.root / "verification/.state"
+        (self.state / "results").mkdir(parents=True)
+        self.enterContext(mock.patch.object(pipeline, "ROOT", self.root))
+        self.enterContext(mock.patch.object(pipeline, "repo_store", return_value=None))
+        self.enterContext(mock.patch.object(pipeline, "workspace_elsewhere", return_value=None))
+        for name in ("_RECORDED", "_CHANGE_OF", "_RESULT_TREE"):
+            self.enterContext(mock.patch.object(pipeline, name, {}, create=True))
+        self.canonical = "f" * 40
+        self.other = "b" * 40
+        self.jobs = ["20261220-001122-flat", "20261220-001123-sharded"]
+        self.trees = {self.canonical: "1"*40, self.other: "1"*40}
+        self.visible = [self.other]
+        self.enterContext(mock.patch.object(pipeline, "canonical_result_tip", side_effect=lambda: self.canonical))
+        self.enterContext(mock.patch.object(pipeline, "run_quiet", side_effect=lambda *a, **k:
+                          subprocess.CompletedProcess([], 0, "\n".join(self.visible), "")))
+        self.listings = []
+        self.enterContext(mock.patch.object(pipeline, "git", side_effect=self.list_tree))
+        self.lookup = self.enterContext(mock.patch.object(pipeline.subprocess, "run", side_effect=self.tree_ids))
+
+    def list_tree(self, *args, **kwargs):
+        self.assertEqual(args[0], "ls-tree")
+        self.listings.append(args[3])
+        paths = [self.p.layout.result_rel(job, shape) + "/result.json"
+                 for job, shape in zip(self.jobs, ("flat", "shards"))]
+        return subprocess.CompletedProcess([], 0, "\n".join(paths), "")
+
+    def tree_ids(self, cmd, **kwargs):
+        self.assertEqual(cmd[:2], ["git", "cat-file"])
+        result = "".join(f"tree {self.trees[line.split(':')[0]]}\n" for line in kwargs["input"].splitlines())
+        return subprocess.CompletedProcess(cmd, 0, result, "")
+
+    def cold_process(self):
+        self.p._RECORDED.clear()
+        self.p._RESULT_TREE.clear()
+
+    def test_runner_recognises_both_layouts_and_recomputes_ownership_on_each_scan(self):
+        old = self.state / "recorded-heads-cache.json"
+        old.write_bytes(b"old cache")
+        runner = mock.Mock(state=self.state, told_elsewhere=set(self.jobs))
+        self.assertEqual(self.p.Runner.done_ids(runner), set(self.jobs))
+        self.assertEqual(self.listings, [self.canonical])
+        self.assertEqual(self.p.recorded_on_heads(), dict.fromkeys(self.jobs, self.canonical))
+        self.canonical, self.visible = self.other, [self.canonical]
+        self.cold_process()
+        self.assertEqual(self.p.recorded_on_heads(), dict.fromkeys(self.jobs, self.other))
+        self.assertEqual(len(self.listings), 1)
+        self.assertEqual(old.read_bytes(), b"old cache")
+        self.assertEqual(json.loads(self.p._recorded_cache_path().read_text()), {"1"*40: self.jobs})
+        for i in range(20):
+            head = f"{i + 10:040x}"
+            self.visible = [head]
+            self.trees[head] = "1"*40
+            self.assertEqual(self.p.Runner.done_ids(runner), set(self.jobs))
+        self.assertEqual(len(self.listings), 1)
+        self.assertEqual(set(self.p._RECORDED), {head, self.canonical})
+        self.assertEqual(set(self.p._RESULT_TREE), {head, self.canonical})
+
+    def test_keep_visible_trees_at_capacity_without_rewriting_on_the_next_warm_read(self):
+        cache = self.p._recorded_cache_path()
+        cache.write_text(json.dumps({"1"*40: self.jobs, "2"*40: [], "3"*40: []}))
+        self.trees[self.other] = "4"*40
+        with mock.patch.object(self.p, "_RECORDED_CACHE_LIMIT", 3):
+            self.p.recorded_on_heads()
+            saved = json.loads(cache.read_text())
+            self.assertEqual(len(saved), 3)
+            self.assertIn("1"*40, saved)
+            self.assertIn("4"*40, saved)
+            self.cold_process()
+            with mock.patch.object(self.p, "_save_recorded_cache") as save:
+                self.assertEqual(self.p.recorded_on_heads(), dict.fromkeys(self.jobs, self.canonical))
+                save.assert_not_called()
+            self.assertEqual(self.listings, [self.other])
+            self.visible += ["c"*40, "d"*40]
+            self.trees.update({"c"*40: "5"*40, "d"*40: "6"*40})
+            self.assertEqual(self.p.recorded_on_heads(), dict.fromkeys(self.jobs, self.canonical))
+            self.assertEqual(len(json.loads(cache.read_text())), 3)
+            self.assertIn("d"*40, self.p._RECORDED)
+
+    def test_successive_evictions_keep_the_last_visible_tree_and_then_reuse_it(self):
+        cache = self.p._recorded_cache_path()
+        cache.write_text(json.dumps({"1"*40: self.jobs, "2"*40: [], "3"*40: []}))
+        with mock.patch.object(self.p, "_RECORDED_CACHE_LIMIT", 3):
+            for tree, retained in (("4", "2"), ("5", "4"), ("6", "5")):
+                self.cold_process()
+                self.trees[self.other] = tree*40
+                self.p.recorded_on_heads()
+                self.assertEqual(list(json.loads(cache.read_text())), ["1"*40, tree*40, retained*40])
+
+            # A returning tree needs neither a fresh listing nor a rewrite.
+            self.cold_process()
+            self.listings.clear()
+            self.trees[self.other] = "5"*40
+            with mock.patch.object(self.p, "_save_recorded_cache") as save:
+                self.assertEqual(self.p.recorded_on_heads(), dict.fromkeys(self.jobs, self.canonical))
+                save.assert_not_called()
+            self.assertEqual(self.listings, [])
+
+    def test_failed_cache_save_preserves_the_previous_cache_and_unrelated_files(self):
+        cache = self.p._recorded_cache_path()
+        cache.write_bytes(b"previous")
+        other = cache.with_name(f".{cache.name}.{os.getpid()}.tmp")
+        other.write_bytes(b"another save")
+        with mock.patch.object(self.p.os, "replace", side_effect=OSError("disk full")) as replace:
+            self.p._save_recorded_cache(cache, {"1"*40: self.jobs})
+        replace.assert_called_once()
+        self.assertEqual(cache.read_bytes(), b"previous")
+        self.assertEqual(other.read_bytes(), b"another save")
+        self.assertEqual(list(cache.parent.glob("*.tmp")), [other])
+
+    def test_unavailable_or_partial_tree_lookup_falls_back_and_failed_listings_are_retried(self):
+        self.lookup.side_effect = [OSError("unavailable"), subprocess.CompletedProcess([], 0, "bad\n", "")]
+        self.visible = []
+        self.p.git.side_effect = [subprocess.CompletedProcess([], 1, "", "missing")]
+        self.assertEqual(self.p.recorded_on_heads(), {})
+        self.assertNotIn(self.canonical, self.p._RECORDED)
+        self.p.git.side_effect = self.list_tree
+        self.assertEqual(self.p.recorded_on_heads(), dict.fromkeys(self.jobs, self.canonical))
+        self.assertFalse(self.p._recorded_cache_path().exists())
+        self.cold_process()
+        self.lookup.side_effect = self.tree_ids
+        self.p._recorded_cache_path().write_text(json.dumps({"1"*40: [{}]}))
+        self.assertEqual(self.p.recorded_on_heads(), dict.fromkeys(self.jobs, self.canonical))
+        self.assertEqual(self.listings, [self.canonical, self.canonical])
 
 
 class View(unittest.TestCase):
@@ -645,6 +804,10 @@ class HeldWork(View):
         self.assertTrue((Path(env["VERIFY_REPO_STORE"]) / "verification-collect-through").is_file())
         self.assertIn(f"  pin: {pin} has finished and is not collected yet (staged in {root})", waited.stdout)
         self.assertIn("not collected yet: its outputs are in no commit", repo.pipeline("batch", "replays", "--rev", "HEAD", env=env).stdout)
+        receipt = repo.pipeline("wait", "--collected", pin, "--rev", "HEAD", "--timeout", "0",
+                                "--json", env=env, check=False)
+        self.assertEqual(receipt.returncode, 3, receipt.stderr)
+        self.assertEqual(json.loads(receipt.stdout)["jobs"][0]["state"], "finished")
         # Staged in this workspace's own state, its outputs can be read here, and the batch is settled.
         results = repo.dir / "verification/.state/results" / pin
         results.mkdir(parents=True)
@@ -818,6 +981,11 @@ class ARunnersCode(View):
             self.assertEqual(later, sorted(k for k in table["introduced"] if "." not in k), f"{path.name}: a top-level word with no level in jobs/schema/job-format.json")
             more = sorted(f"resources.{k}" for k in set(schema["properties"]["resources"]["properties"]) - set(known["resources"]))
             self.assertEqual(more, sorted(k for k in table["introduced"] if k.startswith("resources.")), f"{path.name}: a word of resources with no level")
+            turn = schema["properties"]["submitted"]["properties"]["turn"]
+            self.assertEqual(set(turn["required"]), {"leg", "cycle"})
+            self.assertFalse(turn["additionalProperties"])
+        self.assertEqual(pipeline.format_needed({"submitted": {"turn": {"leg": 1, "cycle": 2}}}),
+                         (10, ["submitted.turn"]))
         self.assertEqual(table["level"], max([*table["introduced"].values(), *table["operation"].values()]))
         # A job on a readiness is of the level its operation's words need: the runner makes the view and the door its
         # steps run behind (gRPC #13083's and Jackson Dataformats Binary #905's task jobs failed on a runner of the
@@ -838,7 +1006,7 @@ class ARunnersCode(View):
             from unittest import mock
             with mock.patch.object(pipeline, "ROOT", Path(d)):
                 self.assertEqual((pipeline.stamp_format({"needs": [{"readiness": "bb"}]}).get("format"), pipeline.stamp_format({"needs": [{"readiness": "aa"}]}).get("format")), (4, None))
-        self.assertEqual(sorted(table["levels"]), [str(n) for n in range(1, table["level"] + 1)])
+        self.assertEqual(sorted(table["levels"], key=int), [str(n) for n in range(1, table["level"] + 1)])
         # A job states a level only when it needs one above the first, so that every runner reads a job of the first.
         self.assertEqual((pipeline.format_needed({"resources": {"cpus": 1}}), pipeline.format_needed({"resources": {"disk": "1G"}}), pipeline.format_needed({"format": 9})),
                          ((1, []), (2, ["resources.disk"]), (9, [])))
@@ -856,6 +1024,43 @@ class ARunnersCode(View):
             (Path(d) / "jobs/schema").mkdir(parents=True)
             (Path(d) / "jobs/schema/job.schema.json").write_text(json.dumps({"properties": {"resources": {"properties": {"disk": {}}}}}))
             self.assertEqual(pipeline.job_format(d)["level"], 2)
+
+    @cost("tool")
+    def test_keeper_inventory_excludes_deletions_unrelated_edits_and_other_attempts(self):
+        repo = self.repo()
+        (repo.dir / "files").mkdir()
+        original = repo.dir / "files/original.txt"
+        original.write_text("source")
+        first = repo.submit2("Directory output", "build", "--output", "files",
+                             "--run", "mv files/original.txt files/moved.txt")
+        second = repo.submit2("Unrelated", "build", "--run", "true")
+        repo.commit("two pending jobs")
+        pinned = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo.dir)
+        repo.pipeline("run", "--rev", "HEAD")
+        self.assertEqual(subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo.dir), pinned)
+        args = ("collect", "--json", "--keep-staged", "--keeper")
+        self.assertNotEqual(repo.pipeline(*args, check=False).returncode, 0)
+        index = repo.dir / "verification/results/index.json"
+        index.parent.mkdir(parents=True, exist_ok=True)
+        index.write_text("uncommitted index")
+        self.assertNotEqual(repo.pipeline(*args, first, check=False).returncode, 0)
+        self.assertEqual(index.read_text(), "uncommitted index")
+        index.unlink()
+        unrelated = repo.dir / "verification/jobs/unrelated.json"
+        unrelated.write_text("{}")
+        taken = json.loads(repo.pipeline(*args, first).stdout)
+        self.assertEqual(taken["stagedKept"], [first])
+        paths = taken["inventory"]
+        self.assertIn("files/moved.txt", paths)
+        self.assertIn("verification/results/index.json", paths)
+        self.assertNotIn("files/original.txt", paths)
+        self.assertNotIn("verification/jobs/unrelated.json", paths)
+        self.assertEqual(original.read_text(), "source")
+        self.assertTrue(all((repo.dir / name).is_file() for name in paths))
+        self.assertNotEqual(repo.pipeline(*args, second, check=False).returncode, 0)
+        recovered = json.loads(repo.pipeline(*args, first, second).stdout)
+        self.assertIn(first, [row["id"] for row in recovered["uncommitted"]])
+        self.assertIn(second, [row["id"] for row in recovered["collected"]])
 
     @cost("tool")
     def test_keep_staged_defers_release_until_release_staged_and_batched_sources_match(self):
@@ -915,19 +1120,22 @@ class ARunnersCode(View):
         self.assertFalse((staged_dir / j1).exists())
         self.assertFalse((staged_dir / j2).exists())
 
-        # recorded_on_heads persists its immutable per-head cache and reloads cleanly across cleared memory.
+        # recorded_on_heads persists its immutable per-tree cache and reloads cleanly across cleared memory.
         with mock.patch.object(pipeline, "ROOT", repo.dir):
             pipeline._RECORDED.clear()
+            pipeline._RESULT_TREE.clear()
             first_heads = pipeline.recorded_on_heads()
             self.assertIn(j1, first_heads)
             cache = pipeline._recorded_cache_path()
             self.assertIsNotNone(cache)
             self.assertTrue(cache.is_file())
             pipeline._RECORDED.clear()
+            pipeline._RESULT_TREE.clear()
             second_heads = pipeline.recorded_on_heads()
             self.assertEqual(first_heads, second_heads)
-            cache.write_text(json.dumps({admitted: [{}]}))
+            cache.write_text(json.dumps({pipeline._RESULT_TREE[admitted]: [{}]}))
             pipeline._RECORDED.clear()
+            pipeline._RESULT_TREE.clear()
             self.assertIn(j1, pipeline.recorded_on_heads())
 
         # Directory history without merge diffs reported one of the parents as

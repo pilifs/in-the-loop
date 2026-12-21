@@ -476,6 +476,66 @@ class RunningATier(unittest.TestCase):
 class Changed(unittest.TestCase):
     """run --changed: the tests a change asks for, chosen statically from the files alone."""
 
+    def test_engine_members_have_their_own_cargo_run_and_required_targets(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for path in ("engine/Cargo.toml", "engine/src/lib.rs", "engine/tests/event_engine.rs",
+                     "engine/cli/Cargo.toml", "engine/cli/src/main.rs", "engine/cli/tests/commands.rs",
+                     "engine/target/Cargo.toml", "engine/target/tests/ignore.rs", "lib/tests/a.rs"):
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            (root / path).touch()
+
+        def manifests(changed=None, tests=()):
+            runs = tc.selected_runs("default", {"python": []}, root, "rust", tests, None, changed)
+            return {args[3]: args[4:] for _, args, _, _ in runs}
+
+        engine = {"engine/Cargo.toml": ["--workspace", "--locked"]}
+        self.assertEqual(manifests(["engine/cli/src/main.rs"]), engine)
+        self.assertEqual(manifests(["engine/README.md"]), {})
+        self.assertEqual(manifests(["lib/tests/a.rs", "engine/Cargo.lock"]),
+                         {**engine, "lib/Cargo.toml": ["--profile", "test-fast", "--test", "a"]})
+        self.assertEqual(manifests(tests=["commands"]), {"engine/Cargo.toml": ["--workspace", "--locked", "--test", "commands"]})
+        self.assertEqual(set(manifests()), {"lib/Cargo.toml", "engine/Cargo.toml"})
+        missing = tc.rust_test_run.missing_targets(root, [("engine/src/lib.rs",)], set(), engine=True)
+        self.assertEqual(missing, {"engine/tests/event_engine.rs", "engine/cli/src/main.rs", "engine/cli/tests/commands.rs"})
+        (root / "lib/tests/commands.rs").touch()
+        self.assertEqual(set(manifests(tests=["commands"])), {"lib/Cargo.toml", "engine/Cargo.toml"})
+        self.assertEqual(set(manifests(["lib/tests/commands.rs"])), {"lib/Cargo.toml"})
+
+    def test_bridge_only_change_builds_and_exercises_both_readers(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        suites = tc.BRIDGE_SUITES
+        for name in (*suites, "engine/Cargo.toml", "engine/bridge/Cargo.toml", "engine/bridge/src/lib.rs"):
+            target = root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.touch()
+        doc = {"python": [dict(file=f, name="check", tier="unit") for f in suites]}
+
+        def select(change, tier="default", only=None):
+            return tc.selected_runs(tier, doc, root, only, (), None, [change])
+
+        for path in ("engine/bridge/src/lib.rs", "engine/bridge/src/replica.rs", "engine/bridge/build.rs",
+                     "engine/src/journal.rs", "engine/Cargo.lock", "llm-dlc/tools/loop_review/native.py"):
+            runs = select(path)
+            self.assertEqual(len(runs), 1 + 2 * len(suites))
+            self.assertEqual(runs[0][0], tc.ENGINE_RUN)
+            build, env, cwd = tc.bridge_build(runs, 2)
+            self.assertIn("--locked", build)
+            self.assertIn("--release", build)
+            self.assertIn("itl-bridge", build)
+            self.assertEqual(build[-1], "2")
+            self.assertEqual(cwd, root)
+            for label in suites:
+                pair = [r for r in runs if r[0].startswith(label)]
+                self.assertEqual([r[2]["ITL_ENGINE"] for r in pair], ["python", "rust"])
+                self.assertEqual(pair[0][1], pair[1][1])
+                self.assertEqual(pair[1][2]["CARGO_TARGET_DIR"], env["CARGO_TARGET_DIR"])
+                self.assertIn(env["CARGO_TARGET_DIR"], build)
+        for other in (select("engine/cli/src/main.rs"), select("engine/bridge/src/lib.rs", "unit"),
+                      select("engine/bridge/src/lib.rs", only="python")):
+            self.assertIsNone(tc.bridge_build(other, 1))
+        with self.assertRaisesRegex(ValueError, "missing reader contracts"):
+            list(tc.bridge_runs([], root))
+
     def test_a_test_is_chosen_by_changing_by_importing_what_changed_or_by_naming_it_in_code(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -587,9 +647,15 @@ class Watching(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / "test_demo.py"
             f.write_text(
-                "import subprocess, unittest\n"
+                "import os, subprocess, unittest\n"
+                "assert not any(k.startswith('ITL_EVENT_') for k in os.environ)\n"
+                "assert os.environ['ITL_UNDER_TEST'] == os.environ['ITL_ORIGINALS_OFF'] == '1'\n"
+                "assert not os.environ['VERIFY_MACHINE_CONFIG']\n"
+                "assert 'AGENT_CLIENT_ITL_JOURNAL_WRITE' not in os.environ\n"
+                "assert 'itl-tests-own-' in os.environ['XDG_STATE_HOME']\n"
                 "class T(unittest.TestCase):\n"
                 "    def test_spawns(self):\n"
+                "        self.assertFalse(any(k.startswith('ITL_EVENT_') for k in os.environ))\n"
                 "        subprocess.run(['sleep', '0.2'], check=True)\n"
                 "    def test_fails(self):\n"
                 "        self.fail('made up')\n"
@@ -597,8 +663,12 @@ class Watching(unittest.TestCase):
                 "    def test_skipped(self):\n"
                 "        pass\n")
             out = Path(tmp) / "out.jsonl"
+            env = dict(os.environ, ITL_EVENT_CLI="/unavailable", ITL_EVENT_INPUT="other-turn",
+                       ITL_EVENT_START="foreign", ITL_EVENT_FUTURE="ambient", VERIFY_MACHINE_CONFIG="outer",
+                       AGENT_CLIENT_ITL_JOURNAL_WRITE="/unavailable",
+                       ITL_UNDER_TEST="0", ITL_ORIGINALS_OFF="0", XDG_STATE_HOME=tmp)
             code = subprocess.run([sys.executable, str(HERE / "test_costs.py"), "python", str(f), "--out", str(out)],
-                                  capture_output=True).returncode
+                                  env=env, capture_output=True).returncode
             self.assertEqual(code, 1)
             records = {r["name"]: r for r in map(json.loads, out.read_text().splitlines())}
             self.assertEqual({n: r["status"] for n, r in records.items()},

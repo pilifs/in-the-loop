@@ -12,31 +12,31 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-15T08:42:51Z",
-  "duration_seconds": 467142,
+  "ended": "2026-12-21T04:44:53Z",
+  "duration_seconds": 971264,
   "stats": {
-    "turns": 33,
-    "api_calls": 1077,
-    "tool_calls": 2100,
-    "tool_errors": 125,
-    "compactions": 9,
-    "peak_context_tokens": 511158,
+    "turns": 56,
+    "api_calls": 2327,
+    "tool_calls": 4243,
+    "tool_errors": 154,
+    "compactions": 27,
+    "peak_context_tokens": 513739,
     "usage": {
-      "input_tokens": 8995508,
-      "output_tokens": 1212799,
-      "cache_read_input_tokens": 312646285,
+      "input_tokens": 23648215,
+      "output_tokens": 4110176,
+      "cache_read_input_tokens": 636336545,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 902,
-    "Bash": 782,
-    "Edit": 260,
-    "update_steps": 73,
-    "manage_task": 60,
-    "Write": 9,
+    "Bash": 2096,
+    "Read": 1483,
+    "Edit": 471,
+    "update_steps": 74,
+    "manage_task": 70,
+    "Write": 26,
+    "schedule": 13,
     "Agent": 6,
-    "schedule": 4,
     "AskUserQuestion": 3,
     "send_message": 1
   },
@@ -44,6 +44,17 @@
     "~/.cache/in-the-loop/migrate-cache-bind-mounts.sh",
     "~/.cargo/bin/rustc-cached",
     "~/.cargo/config.toml.pending",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/boolean-predicates-itl-pilot-review-log.md",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/causal-graph-north-star-review-log.md",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/discovery-north-star-cleanup-notes.md",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/discovery-north-star-review-log.md",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/events-north-star-cleanup-notes.md",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/events-north-star-review-log.md",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/north-star-2-review-log.md",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/north-star-cleanup-brief.md",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/north-star-review-log.md",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/questions-north-star-cleanup-notes.md",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/questions-north-star-review-log.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/scratch/clean_findings.py",
     "~/code/in-the-loop-brief-intake/.claude/skills/orchestrate-run/SKILL.md",
     "~/code/in-the-loop-brief-intake/llm-dlc/tools/brief_artifacts.py",
@@ -346,24 +357,276 @@
     {
       "index": 9,
       "started": "2026-12-15T07:09:19Z",
-      "ended": "2026-12-15T08:42:51Z",
-      "turns": 4,
-      "api_calls": 99,
+      "ended": "2026-12-15T08:45:49Z",
+      "turns": 5,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 861151,
-        "output_tokens": 106027,
-        "cache_read_input_tokens": 27545131,
+        "input_tokens": 865756,
+        "output_tokens": 107049,
+        "cache_read_input_tokens": 28377780,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 416866
+      "peak_context_tokens": 418815
+    },
+    {
+      "index": 10,
+      "started": "2026-12-15T08:45:49Z",
+      "ended": "2026-12-16T00:45:13Z",
+      "turns": 2,
+      "api_calls": 68,
+      "usage": {
+        "input_tokens": 528565,
+        "output_tokens": 106815,
+        "cache_read_input_tokens": 18610065,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 507083
+    },
+    {
+      "index": 11,
+      "started": "2026-12-16T00:45:13Z",
+      "ended": "2026-12-16T05:16:20Z",
+      "turns": 0,
+      "api_calls": 57,
+      "usage": {
+        "input_tokens": 945983,
+        "output_tokens": 146813,
+        "cache_read_input_tokens": 14573864,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 507433
+    },
+    {
+      "index": 12,
+      "started": "2026-12-16T05:16:20Z",
+      "ended": "2026-12-16T09:15:12Z",
+      "turns": 0,
+      "api_calls": 45,
+      "usage": {
+        "input_tokens": 584919,
+        "output_tokens": 110801,
+        "cache_read_input_tokens": 11614176,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 513739
+    },
+    {
+      "index": 13,
+      "started": "2026-12-16T09:15:13Z",
+      "ended": "2026-12-16T13:14:54Z",
+      "turns": 0,
+      "api_calls": 55,
+      "usage": {
+        "input_tokens": 1044609,
+        "output_tokens": 136349,
+        "cache_read_input_tokens": 13878384,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 508040
+    },
+    {
+      "index": 14,
+      "started": "2026-12-16T13:14:54Z",
+      "ended": "2026-12-16T17:26:39Z",
+      "turns": 3,
+      "api_calls": 55,
+      "usage": {
+        "input_tokens": 532446,
+        "output_tokens": 137511,
+        "cache_read_input_tokens": 14838980,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 504678
+    },
+    {
+      "index": 15,
+      "started": "2026-12-16T17:26:39Z",
+      "ended": "2026-12-16T21:26:31Z",
+      "turns": 0,
+      "api_calls": 48,
+      "usage": {
+        "input_tokens": 523480,
+        "output_tokens": 116260,
+        "cache_read_input_tokens": 12341998,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 504990
+    },
+    {
+      "index": 16,
+      "started": "2026-12-16T21:26:31Z",
+      "ended": "2026-12-17T01:56:08Z",
+      "turns": 0,
+      "api_calls": 48,
+      "usage": {
+        "input_tokens": 1236203,
+        "output_tokens": 135070,
+        "cache_read_input_tokens": 11461236,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 496403
+    },
+    {
+      "index": 17,
+      "started": "2026-12-17T01:56:08Z",
+      "ended": "2026-12-17T06:26:12Z",
+      "turns": 0,
+      "api_calls": 47,
+      "usage": {
+        "input_tokens": 527867,
+        "output_tokens": 143641,
+        "cache_read_input_tokens": 12414372,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 509379
+    },
+    {
+      "index": 18,
+      "started": "2026-12-17T06:26:12Z",
+      "ended": "2026-12-17T10:26:06Z",
+      "turns": 0,
+      "api_calls": 44,
+      "usage": {
+        "input_tokens": 520427,
+        "output_tokens": 137552,
+        "cache_read_input_tokens": 11149051,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 499895
+    },
+    {
+      "index": 19,
+      "started": "2026-12-17T10:26:06Z",
+      "ended": "2026-12-17T14:55:44Z",
+      "turns": 1,
+      "api_calls": 40,
+      "usage": {
+        "input_tokens": 1006029,
+        "output_tokens": 156751,
+        "cache_read_input_tokens": 10205075,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 498694
+    },
+    {
+      "index": 20,
+      "started": "2026-12-17T14:55:44Z",
+      "ended": "2026-12-17T19:44:55Z",
+      "turns": 3,
+      "api_calls": 64,
+      "usage": {
+        "input_tokens": 539597,
+        "output_tokens": 128311,
+        "cache_read_input_tokens": 17599909,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 501722
+    },
+    {
+      "index": 21,
+      "started": "2026-12-17T19:44:55Z",
+      "ended": "2026-12-18T08:07:18Z",
+      "turns": 5,
+      "api_calls": 96,
+      "usage": {
+        "input_tokens": 1189044,
+        "output_tokens": 183240,
+        "cache_read_input_tokens": 25527908,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 506161
+    },
+    {
+      "index": 22,
+      "started": "2026-12-18T08:07:18Z",
+      "ended": "2026-12-18T19:07:26Z",
+      "turns": 0,
+      "api_calls": 102,
+      "usage": {
+        "input_tokens": 1738936,
+        "output_tokens": 262402,
+        "cache_read_input_tokens": 26975132,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 511221
+    },
+    {
+      "index": 23,
+      "started": "2026-12-18T19:07:26Z",
+      "ended": "2026-12-19T05:45:24Z",
+      "turns": 4,
+      "api_calls": 90,
+      "usage": {
+        "input_tokens": 1116879,
+        "output_tokens": 237998,
+        "cache_read_input_tokens": 24235585,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 508590
+    },
+    {
+      "index": 24,
+      "started": "2026-12-19T05:45:24Z",
+      "ended": "2026-12-19T12:44:39Z",
+      "turns": 0,
+      "api_calls": 71,
+      "usage": {
+        "input_tokens": 550667,
+        "output_tokens": 161433,
+        "cache_read_input_tokens": 18608065,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 510921
+    },
+    {
+      "index": 25,
+      "started": "2026-12-19T12:44:39Z",
+      "ended": "2026-12-20T07:05:21Z",
+      "turns": 2,
+      "api_calls": 113,
+      "usage": {
+        "input_tokens": 753415,
+        "output_tokens": 232739,
+        "cache_read_input_tokens": 30286885,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 505557
+    },
+    {
+      "index": 26,
+      "started": "2026-12-20T07:05:21Z",
+      "ended": "2026-12-20T19:34:20Z",
+      "turns": 0,
+      "api_calls": 140,
+      "usage": {
+        "input_tokens": 799454,
+        "output_tokens": 241961,
+        "cache_read_input_tokens": 37010730,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 510221
+    },
+    {
+      "index": 27,
+      "started": "2026-12-20T19:34:20Z",
+      "ended": "2026-12-21T04:44:53Z",
+      "turns": 2,
+      "api_calls": 65,
+      "usage": {
+        "input_tokens": 509582,
+        "output_tokens": 120708,
+        "cache_read_input_tokens": 11526196,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 324370
     }
   ],
   "log": {
-    "sha256": "4dceb24cbf799b010163ca4485ea0db5ab5234b88f2a1c42c38746122b8991f1",
-    "bytes": 13083227,
-    "lines": 3373,
+    "sha256": "a19495f0ca0a700c213985ac3f67b1148a752f473e828689500699d16848511f",
+    "bytes": 37697781,
+    "lines": 7022,
     "gzip_bytes": null,
-    "cutId": "3b526e2919efd67bb0a623c6ae5dc667e5465cb464c832cdf8cd08f650593457",
+    "cutId": "bbccf1aabae18a628d80cedf4544b0ddd5654cce6baa90aa8c60a1872623c47b",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -1719,6 +1982,134 @@
       "summary": "Record advance setup activity",
       "body": "Record only the selected preparations. The ordinary queue retains its turn.",
       "log_sha256": "4dceb24cbf799b010163ca4485ea0db5ab5234b88f2a1c42c38746122b8991f1"
+    },
+    {
+      "change_id": "tovlxkrumyqwtmyyvyvynwuvmtxllosw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3: passed: 1 passed step(s) in 1.0s, peak 40.8 MiB (estimated 30.0s, 512.0 MiB) Collected by the watcher of the getintheloop-north-star run.",
+      "log_sha256": "704091cfecf77ec63b34245ddd95d1231429fd56926ffe96c627e5bc92cd4363"
+    },
+    {
+      "change_id": "rpsqxqrklzukzmpkvuzpypunrpluwoqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build a single-writer Rust engine for replay and inference forks",
+      "body": "Apply typed inputs in dense, partition-local state and return ordered effects. Commit groups to a local hash-linked journal, verify decisions and state on recovery, and branch from a checked prefix. The Python factory remains authoritative. Shadow its timeout decisions and its rules for reusing signed turn observations.\n\nOn a shared host, one pinned CPU replayed 10 million decoded lease events in 256 to 506 ms across five-trial medians. Independent partitions matched every scalar decision and final state. The separate local storage measurement reached 231 to 244 thousand events per second with 1,024 inputs per full group.\n\nAll 2,548 selected tests passed. Debug and release engine tests covered rollback, failed writes, replay drift, restart and skewed ownership. Rust matched Python across 2,873 timeout events and the eight-turn prompt fork. An independent Python read checked the frame hashes.",
+      "log_sha256": "c14c84e676456ecd3e2f36a72693d32f6b96e7481fa36eb3596c9b45c12390d5"
+    },
+    {
+      "change_id": "rwnyowvlxoytywlxqzrwrkstltosvkun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "c14c84e676456ecd3e2f36a72693d32f6b96e7481fa36eb3596c9b45c12390d5"
+    },
+    {
+      "change_id": "pluypkyymrnwkzkrqkvrmlosuouytnsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "1f5df4caa2ab6b8f1a88adc50face6f2656cbc3a7d01b9a355358e5dc95514dd"
+    },
+    {
+      "change_id": "pzpwqvonpvqlovovlyunuvqqpsnwtmtr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "pelican-dialogue-64 · 4 passed",
+      "body": "Outputs applied for 4 of the 4 job(s). 20261218-035700-pelican-dialogue-64-17-11626fcf: passed: 1 passed step(s) in 19.9s, peak 982.9 MiB (estimated 1m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261218-035700-pelican-dialogue-64-29-5e0a6e81: passed: 1 passed step(s) in 20.4s, peak 984.7 MiB (estimated 1m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261218-035700-pelican-dialogue-64-41-74e219b5: passed: 1 passed step(s) in 20.2s, peak 984.4 MiB (estimated 1m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261218-035700-pelican-dialogue-64-53-61e13950: passed: 1 passed step(s) in 18.8s, peak 983.1 MiB (estimated 1m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the getintheloop-discovery-north-star run.",
+      "log_sha256": "d48f2fe444087069d12dbdc75a00a19417a99a7219e910003c74407cd0062d34"
+    },
+    {
+      "change_id": "sxrzstvvvppyzwvwmzoowzssulvosssl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261218-052836-replay-eight-pelican-ballot-policies-on-ae164b618576: passed: 1 passed step(s) in 8m22s, peak 10.6 GiB (estimated 10m00s, 14.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the getintheloop-discovery-north-star run.",
+      "log_sha256": "ac0e934e78d7e90067b668c652e509c7f48d912882bbcacc9ea632d6f60f269a"
+    },
+    {
+      "change_id": "mosswwulpqozxwsqypxkuptyrqzyyrvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261218-153612-rebuild-the-quorum-worker-debates-and-co-2d4bf023c282: passed: 1 passed step(s) in 1m49s, peak 3.1 GiB (estimated 3m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the watcher of the getintheloop-discovery-north-star run.",
+      "log_sha256": "14732e75d37fcf79cf3e1b28ed397c2ea391eba89c1187be47c11adab1beac06"
+    },
+    {
+      "change_id": "mvpzpwvxomzxqksvrqnqymksxnurslkr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e: passed: 1 passed step(s) in 1m41s, peak 3.0 GiB (estimated 3m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the getintheloop-discovery-north-star run.",
+      "log_sha256": "eb430fefaa332cbc9cc05353a462688b6f8e5cef72bc8f4b45abb15acc0fc412"
+    },
+    {
+      "change_id": "qnwouptnnyuuktutryvtqpxpzutxomtx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261218-190325-reconstruct-inquest-handoffs-and-peer-ch-718e13032316: passed: 1 passed step(s) in 2m12s, peak 3.2 GiB (estimated 6m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the getintheloop-discovery-north-star run.",
+      "log_sha256": "d5ad4bda1f1d7f4e355478ab34b071a3cb661a8ebd378175d7c98ef888f70172"
+    },
+    {
+      "change_id": "kurnxkmuvvtnlwmmlrrlrxqqvvpqqutk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261218-203735-check-the-rivals-shortlist-and-replay-54-89a991991422: passed: 1 passed step(s) in 3m39s, peak 3.6 GiB (estimated 6m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the getintheloop-discovery-north-star run.",
+      "log_sha256": "a014297ea9e1066f46ce954865a4df1464572ce4336c0deadd66052f0653bd01"
+    },
+    {
+      "change_id": "vlkuoovszwmmztrrrnvyzmnqztkryxqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261218-213316-check-the-reserve-shortlist-and-replay-5-7cedf3dd0055: passed: 1 passed step(s) in 1m21s, peak 3.9 GiB (estimated 5m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the getintheloop-discovery-north-star run.",
+      "log_sha256": "40303c58abbe995fe9c5708544457b8c4dd749461af7b24dbc7ee69fa0077b80"
+    },
+    {
+      "change_id": "xprqnxqwlronzwyrznkukppnxoxqusqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "1 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261218-221314-reopen-17-early-agreements-and-count-2-0-ee184a8374c2. The first commit was refused as stale because the discovery run's landing moved the line while it was being made.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "301bdf2d53eff2183512e0c9f6e45ccee201029a296c09906c152941cfc293ec"
+    },
+    {
+      "change_id": "zvlqyzqlpqsvovnzolnqzrrupryuyplr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for getintheloop-questio...",
+      "body": "Record the watcher’s progress on the single-agent run getintheloop-questions-north-star before landing its work.",
+      "log_sha256": "d075de681704dde2f3d474ee165e8ab2c60decb7eb1acc04c904322dc2c260db"
+    },
+    {
+      "change_id": "xqnnopqpuxxqtqusppkkxnlpurypvvrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "d075de681704dde2f3d474ee165e8ab2c60decb7eb1acc04c904322dc2c260db"
+    },
+    {
+      "change_id": "ttvprykkzvpvwozzvlzxmrzpywmllmzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed, 1 failed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261219-155632-rehearse-2-301-commits-through-the-initi: failed: 1 failed step(s) in 0.4s, peak 43.8 MiB (estimated 1h05m, 12.0 GiB); not fulfilled: required output verification/experiments. 20261219-165631-rehearse-the-pinned-december-19-release: passed, wrote verification/experiments/event-driven-commits/initialized-release.json. Both were run by hand by the user and collected at their request.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "399e7d0f9c8225cf9e135ad7f4bfaea1c70a219cb23fcd32df1018668822907c"
+    },
+    {
+      "change_id": "pqyyvwlqqxtksxrysuszttvmxpmmnknp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "a19495f0ca0a700c213985ac3f67b1148a752f473e828689500699d16848511f"
     }
   ],
   "logs": {
@@ -2483,6 +2874,132 @@
       "lines": 587,
       "gzip_bytes": 748631,
       "url": "https://terminalvalue.net/raw-traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/ff62521533e623fe5387d27609518f6b48262d31754b2b28325168e7c1ca2dbd.jsonl.gz"
+    },
+    "704091cfecf77ec63b34245ddd95d1231429fd56926ffe96c627e5bc92cd4363": {
+      "url": null,
+      "bytes": 14327062,
+      "lines": 3611,
+      "gzip_bytes": null,
+      "cutId": "ffd958d46f1425df303d583d58e8d7dcbf3f8b3628ee9e2af8a1b16ecc115735",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "c14c84e676456ecd3e2f36a72693d32f6b96e7481fa36eb3596c9b45c12390d5": {
+      "url": null,
+      "bytes": 19442502,
+      "lines": 4305,
+      "gzip_bytes": null,
+      "cutId": "e018ad3e9636fa0a1a55580aec9f7cb59a2867ee3785db5fd87106d73c3f8a17",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "1f5df4caa2ab6b8f1a88adc50face6f2656cbc3a7d01b9a355358e5dc95514dd": {
+      "url": null,
+      "bytes": 29030164,
+      "lines": 5569,
+      "gzip_bytes": null,
+      "cutId": "4680a26f9dc2bd3c1b31e3dab79b6e13d5f651614c722a5a6cf4e2d756da359f",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "d48f2fe444087069d12dbdc75a00a19417a99a7219e910003c74407cd0062d34": {
+      "url": null,
+      "bytes": 29114528,
+      "lines": 5584,
+      "gzip_bytes": null,
+      "cutId": "e0ea414c8903c469165cae1e28c11568e2ae6be3db612f24b43c4176966be57a",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "ac0e934e78d7e90067b668c652e509c7f48d912882bbcacc9ea632d6f60f269a": {
+      "url": null,
+      "bytes": 29393655,
+      "lines": 5633,
+      "gzip_bytes": null,
+      "cutId": "3ac0cefda370e2007190bf8afd48dde0f9b2206f6f871bc91e4178a3d81e822a",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "14732e75d37fcf79cf3e1b28ed397c2ea391eba89c1187be47c11adab1beac06": {
+      "url": null,
+      "bytes": 30753495,
+      "lines": 5855,
+      "gzip_bytes": null,
+      "cutId": "8f27b762a54e008d3b8009b82a98f725cd58e9cda86e59ba2972eb8c5f1b8c6e",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "eb430fefaa332cbc9cc05353a462688b6f8e5cef72bc8f4b45abb15acc0fc412": {
+      "url": null,
+      "bytes": 30978187,
+      "lines": 5892,
+      "gzip_bytes": null,
+      "cutId": "fc946fd99c82d2d00df54286c0871d4aed980c52c8e06be39db9413e9b4efa63",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "d5ad4bda1f1d7f4e355478ab34b071a3cb661a8ebd378175d7c98ef888f70172": {
+      "url": null,
+      "bytes": 31278659,
+      "lines": 5933,
+      "gzip_bytes": null,
+      "cutId": "6df59c35e6050520c54060d0147260e977d7ce9b123d95d2c850780f9267771b",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "a014297ea9e1066f46ce954865a4df1464572ce4336c0deadd66052f0653bd01": {
+      "url": null,
+      "bytes": 31507215,
+      "lines": 5969,
+      "gzip_bytes": null,
+      "cutId": "5181227717bcb08fc98d857ee3f87e92907ac500d0f84266bdc9d298c0907f44",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "40303c58abbe995fe9c5708544457b8c4dd749461af7b24dbc7ee69fa0077b80": {
+      "url": null,
+      "bytes": 31643608,
+      "lines": 5987,
+      "gzip_bytes": null,
+      "cutId": "c4e3c0476f6e74d89dbd9606fbd984cddcacba472a586460d99659b88eb712ed",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "301bdf2d53eff2183512e0c9f6e45ccee201029a296c09906c152941cfc293ec": {
+      "url": null,
+      "bytes": 31716797,
+      "lines": 5998,
+      "gzip_bytes": null,
+      "cutId": "721d52e8a81c6555cddd85cd8a5ae63042dcab463076c6fbc223926f41773878",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "d075de681704dde2f3d474ee165e8ab2c60decb7eb1acc04c904322dc2c260db": {
+      "url": null,
+      "bytes": 34325127,
+      "lines": 6348,
+      "gzip_bytes": null,
+      "cutId": "2632a9396bd51bc4aad8354851480997244ddf38810fd594c86e8978440f9354",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "399e7d0f9c8225cf9e135ad7f4bfaea1c70a219cb23fcd32df1018668822907c": {
+      "url": null,
+      "bytes": 34405002,
+      "lines": 6365,
+      "gzip_bytes": null,
+      "cutId": "fc108d687a9ad97e5e905fc67f5155e877d1d78744649af8d40f452b00dc9fbb",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "a19495f0ca0a700c213985ac3f67b1148a752f473e828689500699d16848511f": {
+      "url": null,
+      "bytes": 37697781,
+      "lines": 7022,
+      "gzip_bytes": null,
+      "cutId": "bbccf1aabae18a628d80cedf4544b0ddd5654cce6baa90aa8c60a1872623c47b",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
     }
   },
   "redaction_policy": 11,

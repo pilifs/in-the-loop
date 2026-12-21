@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-100400-backlog-23-mirrors-g01-8e74b915",
+  "title": "G01 · Reopen the pinned Maven pair and check the confined change with the regression and both fix properties.",
+  "description": "Reopen the pinned Maven pair and check the confined change with the regression and both fix properties. Preserve original controls and record first blockers by task.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-mirrors",
+    "row": "G01",
+    "work": "8e74b9154366e853dde468077a0fe950443c65b13e8ff9c412a60266e4fbe093"
+  },
+  "submitted": {
+    "at": "2026-12-15T10:04:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "8c0a475677a59ba5980c9fdc42e8b6e9175d42662ef5724383258606e650b3dc"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract",
+    "git",
+    "maven"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "55m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Original controls and frozen strict tasks",
+      "phase": "proof",
+      "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/numbered.py G01"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/runs/G01"
+  ]
+}

@@ -204,6 +204,8 @@ class LeanReview(unittest.TestCase):
         cat = {r["id"]: ROOT / r["path"] for r in catalog["recipes"]}
         expected = {
             "lucene-wire-records/v1": ROOT / "lib/benchmark/beyond-jbmc/wire/wire-records.lean-recipe.json",
+            "lucene-wire-records/v2": ROOT / "lib/benchmark/beyond-jbmc/wire/wire-records-v2.lean-recipe.json",
+            "murmur3-x86-32-chunks/v2": ROOT / "lib/benchmark/beyond-jbmc/extended/murmur-stream-v2.lean-recipe.json",
             "lucene-frame-induction/v1": ROOT / "lib/benchmark/beyond-jbmc/wire/frame-induction.lean-recipe.json",
             "codec-seed-128/v1": ROOT / "lib/benchmark/beyond-jbmc/extended/seed-128.lean-recipe.json",
         }
@@ -214,6 +216,8 @@ class LeanReview(unittest.TestCase):
             for mod in recipe["modules"]:
                 raw = kernel.module_bytes(ROOT, mod)
                 self.assertEqual(kernel.immutable.digest(raw), mod["sha256"])
+                if rid == "murmur3-x86-32-chunks/v2" and mod["name"] == "Bridge":
+                    self.assertNotIn(b"bv_decide", raw)
 
         frame = kernel.load(expected["lucene-frame-induction/v1"])
         seed = kernel.load(expected["codec-seed-128/v1"])
@@ -512,3 +516,87 @@ class LeanReview(unittest.TestCase):
                     project_lean.validate_attempt(ROOT, pair, plan, reader)
         self.assertIn("WireRecords.lean", retained)
         self.assertEqual(retained["WireRecords.lean"], wire_bytes)
+
+    def test_word_lemmas_murmur_v2_and_stale_wire_calculus_refusals(self):
+        import re
+        import lean
+        import lean_application as app
+        import lean_kernel as kernel
+
+        v1 = kernel.load(ROOT / "lib/benchmark/beyond-jbmc/extended/murmur-stream.lean-recipe.json")
+        v2 = kernel.load(ROOT / "lib/benchmark/beyond-jbmc/extended/murmur-stream-v2.lean-recipe.json")
+        kernel.validate(v2)
+        # StreamHash.lean remains byte-identical in modules[0].
+        self.assertEqual(v2["modules"][0], v1["modules"][0])
+        self.assertEqual(v2["modules"][1]["name"], "WordLemmas")
+        self.assertEqual(v2["modules"][1]["source"], "lib/lean/WordLemmas.lean")
+        self.assertEqual(v2["declarations"], v1["declarations"])
+        self.assertEqual(v2["control"], v1["control"])
+        wl_code = re.sub(r"/-.*?-/", "", (ROOT / "lib/lean/WordLemmas.lean").read_text(), flags=re.S)
+        wl_code = re.sub(r"--[^\n]*", "", wl_code)
+        self.assertNotIn("bv_decide", wl_code)
+        self.assertNotIn("BVDecide", wl_code)
+        self.assertNotIn("ofReduceBool", wl_code)
+
+        # H5 wrong-consumer XXH32 refusal against murmur3-x86-32-chunks/v2 at submission and worker.
+        fake_v2_model = {
+            "modelId": "7" * 64,
+            "run": "completed",
+            "control": {"status": "false proposition rejected"},
+            "declarations": [{**d, "status": "checked", "dependencies": {"propext": "foundational"}} for d in v2["declarations"]],
+            "firstBlocker": None,
+        }
+        xxh_side = {
+            "side": "parent",
+            "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+            "algorithm": "xxh32",
+            "member": "net/jpountz/xxhash/StreamingXXHash32#update([BII)V",
+            "claim": "xxh32-stream",
+            "domain": "lz4-java 1.7.1 streaming XXH32 updates",
+            "required": [d["name"] for d in v2["declarations"]],
+        }
+        res_xxh = app.apply(ROOT, v2, fake_v2_model, xxh_side)
+        self.assertEqual(res_xxh["status"], "inapplicable")
+        self.assertIn("murmur3-x86-32", res_xxh["firstBlocker"])
+
+        codec_v2 = ROOT / "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/plan.json"
+        lean.plan_at(codec_v2)
+        bad_plan = kernel.load(codec_v2)
+        bad_plan["route"]["lean"]["algorithm"] = "xxh32"
+        real_load = kernel.load
+        with patch.object(kernel, "load", side_effect=lambda p: bad_plan if Path(p) == codec_v2 else real_load(p)):
+            with self.assertRaisesRegex(ValueError, r"inapplicable: xxh32 requires its own registered model"):
+                lean.plan_at(codec_v2)
+
+        # Multi-module WireRecords recipe [WordLemmas, WireRecords] rejects stale wire-calculus.json archive
+        # and keeps Java correspondence open when offered matching calculusPath evidence.
+        lucene_v1_case, = ROOT.glob("verification/projects/apache/lucene/releases/*/assessments/h3-lucene-wire-records")
+        lucene_plan = kernel.load(lucene_v1_case / "plan.json")
+        wire_v1 = kernel.load(ROOT / lucene_plan["route"]["lean"]["recipe"])
+        _, reg, multi_wire = lean.plan_at(lucene_v1_case.parent / "lean-lucene-word-lemmas/plan.json")
+        self.assertEqual(multi_wire["modules"][0], v2["modules"][1])
+        self.assertEqual(multi_wire["declarations"], wire_v1["declarations"])
+        self.assertEqual(multi_wire["control"], wire_v1["control"])
+        stale_side = copy.deepcopy(lucene_plan["route"]["lean"]["sides"]["parent"])
+        fake_wire_model = {
+            "modelId": "8" * 64,
+            "run": "completed",
+            "control": {"status": "false proposition rejected"},
+            "declarations": [{**d, "status": "checked", "dependencies": {"propext": "foundational"}} for d in multi_wire["declarations"]],
+            "firstBlocker": None,
+        }
+        stale_out = app.apply(ROOT, multi_wire, fake_wire_model, stale_side)
+        self.assertEqual(stale_out["status"], "open")
+        self.assertIn("WireRecords source digest differs from archive", stale_out["firstBlocker"])
+
+        fresh_side = reg["sides"]["parent"]
+        with patch.object(app, "_verify_lucene_release", return_value=("lucene-core-8.11.0.jar", {})):
+            self.assertTrue(app.wire_records_binding(ROOT, stale_side, wire_v1)["bindingVerified"])
+            changed = copy.deepcopy(multi_wire)
+            changed["modules"][0]["sha256"] = "9" * 64
+            with self.assertRaisesRegex(ValueError, "WordLemmas source digest differs"):
+                app.wire_records_binding(ROOT, fresh_side, changed)
+            fresh_out = app.apply(ROOT, multi_wire, fake_wire_model, fresh_side)
+            self.assertEqual(fresh_out["status"], "open")
+            self.assertTrue(fresh_out["evidence"]["bindingVerified"])
+            self.assertIn("single-record suffix premise and arbitrary-sequence Java correspondence remain open", fresh_out["firstBlocker"])

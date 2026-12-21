@@ -1,0 +1,202 @@
+{
+  "card": "S08",
+  "key": "backlog-s08-v1",
+  "prior": "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d",
+  "pins": {
+    "parent": "c3e09d34864d434ad671944d693d67ee07206cfc",
+    "fix": "aafee70bfdfc7617ed509b54e3971441a3a5f57d"
+  },
+  "sourceCard": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "wave": "B",
+  "questions": [
+    "project:verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/review.json#q1",
+    "project:verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/review.json#q2",
+    "project:verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/review.json#q3",
+    "project:verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/review.json#q4",
+    "project:verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/review.json#general"
+  ],
+  "deployment": "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1/public/runtime.json",
+  "runtimeSha256": "0acb371171f7fbe4f91685695d71c949e32a27d69bd9994a37e9fca218daefac",
+  "points": "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1/public/comparison.json",
+  "pointsSha256": "c930216b894204c84a21a1653b19667f1b090366caae88135a7e48ef92bcc727",
+  "callerSha256": "0976ddb4801672a7c898e06bbe25e1529b380de363f81de592e431dc8fe81c65",
+  "study": "verification/experiments/proof-backlog-stages-2-3/quantified/S08/Study.java",
+  "studySha256": "6e406346183d720e82c61761efd051070a76d7728b1732d8f0dec9196b2c7a64",
+  "domain": "On the original project JARs call both `NumberUtils.max` and `min` for `double[]` and `float[]` separately. Cover all 84 sequences of lengths 1\u20133 per precision over {\u22121, \u22120, +0, +1}. Rank those four encodings in that order and compare raw output bits. Record all four method results. [Example 313][e313] calibrates the double maximum only. Its earlier proof cannot substitute for this binding. An exhaustive JVM grid is valuable independent evidence and receives its own grade.",
+  "encoding": "Selectors 0\u20133, 4\u201319 and 20\u201383 have one, two and three little-endian base-four digits. Rank minus one, negative zero, positive zero, one.",
+  "independentControl": "S08.3",
+  "alternative": "Keep the first tied zero regardless of sign.",
+  "startup": "Fresh default JVM per public replay with only the registered module openings. Native default initialization, no added premises or substitutions.",
+  "checks": [
+    {
+      "id": "maxD",
+      "method": "maxD",
+      "role": "primary",
+      "guard": "code >= 0 && code < 84",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#maxD(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "code",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "minD",
+      "method": "minD",
+      "role": "primary",
+      "guard": "code >= 0 && code < 84",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#minD(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "code",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "maxF",
+      "method": "maxF",
+      "role": "primary",
+      "guard": "code >= 0 && code < 84",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#maxF(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "code",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "minF",
+      "method": "minF",
+      "role": "primary",
+      "guard": "code >= 0 && code < 84",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#minF(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "code",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "method": "control",
+      "role": "positive",
+      "guard": "code == 16",
+      "point": [
+        16
+      ],
+      "expected": {
+        "parent": true,
+        "fix": true
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#control(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "code",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "method": "wrong",
+      "role": "negative",
+      "guard": "code == 13",
+      "point": [
+        13
+      ],
+      "expected": {
+        "parent": true,
+        "fix": false
+      },
+      "post": {
+        "parent": "!result",
+        "fix": "result"
+      },
+      "entry": "Study#wrong(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "code",
+          "type": "int"
+        }
+      ]
+    }
+  ],
+  "options": {
+    "engine": "native",
+    "gaps": "strict",
+    "unwind": 32,
+    "array": 96,
+    "seconds": 60
+  },
+  "product": "67dc6527157245a14a41cd4c30fe36ca45af3f581fe22d6415bcfdbf651eca47",
+  "roles": [
+    "observation",
+    "checker"
+  ],
+  "deploymentNames": [
+    "pins"
+  ],
+  "decision": "A strict complete non-vacuous proof or a model reproduced independently on both pins. Require agreement with the point histories and both checker controls per deployment. Leave the remainder of general open.",
+  "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S08",
+  "project": "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1",
+  "subjectId": "subject-8adc474d8f76",
+  "routingSha256": "f17610937ed6d40037e451546fdaca31aede71b595a95fda73629c4d38bfcc5e",
+  "witnessReader": "ea72337b7131879331f6c349134fb1ef983f1e3c3a5bc570c21a8b10e76dcc83",
+  "companions": {
+    "Grid.java": "5eb8d01ae53483dcc2ef485134d19dea01b6be10a1d30bd0b3ca5c5738d02b33"
+  },
+  "limits": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "26m",
+    "disk": "3G"
+  },
+  "replay": "Replay METHOD ARG... on each original classpath in a fresh JVM, decimal signed slots in declaration order. The unmodified observation and independent predicate include the registered history and post-state. Check both sides in summary.json."
+}

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+import fcntl
 import json
 from pathlib import Path
 import re
@@ -196,7 +197,16 @@ class UploadRecord:
 
     def mark(self, sid: str, sha: str, state: str | None) -> None:
         """Record a log's new state (None: forget it, as after `unpublish`), durably, before returning."""
-        with self.lock:
+        self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with self.lock, self.path.with_suffix(".lock").open("ab") as lock:
+            # Independent delivery processes and take-downs share this file. Merge under a stable lock inode.
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            try:
+                self.entries = json.loads(self.path.read_bytes())
+            except FileNotFoundError:
+                self.entries = {}
+            if not isinstance(self.entries, dict):
+                raise TraceInputError("invalid upload receipt file")
             key = f"{sid}/{sha}"
             if state is None and key not in self.entries:
                 return

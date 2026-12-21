@@ -1,0 +1,45 @@
+{
+  "schema": "lean-word-lemmas-controls/v1",
+  "job": "20261221-034200-lean-word-lemmas-con-controls-6f57b3ab",
+  "wordLemmasSha256": "13db574e131a3d7d19f852b5f219989818c678d6d158e3c059edec24488720cd",
+  "wireRecordsV2Sha256": "262a610fdd48de27b5cdb70ee80324d323cc617b17ac88c23df758b627524a9a",
+  "wireCalculusV2Verified": true,
+  "controls": {
+    "reversedByteOrder": {
+      "rejected": true,
+      "exit": 1,
+      "diagnostic": "/tmp/lean-wave2-controls-fzedfe3j/ReversedByteOrder.lean:2:257: error: Tactic `decide` proved that the proposition\n  BitVec.signExtend 32 1 &&& 255 ||| (BitVec.signExtend 32 2 &&& 255) <<< 8 = BitVec.zeroExtend 32 (1 ++ 2)\nis false"
+    },
+    "highBitSignError": {
+      "rejected": true,
+      "exit": 1,
+      "diagnostic": "/tmp/lean-wave2-controls-fzedfe3j/HighBitSignError.lean:2:116: error: Tactic `decide` proved that the proposition\n  BitVec.signExtend 32 128 = BitVec.zeroExtend 32 128\nis false"
+    },
+    "staleArchive": {
+      "rejected": true,
+      "status": "open",
+      "firstBlocker": "WireRecords source digest differs from archive"
+    },
+    "brokenImportVsFalseTheorem": {
+      "falseTheoremControlStatus": "false proposition rejected",
+      "falseTheoremCheckedDeclarations": 5,
+      "brokenImportControlStatus": "missing import",
+      "brokenImportCheckedDeclarations": 0,
+      "brokenImportFirstBlocker": "negative control failed on missing import, not falsification; see control.stdout",
+      "distinguished": true
+    },
+    "murmurOnXxh32": {
+      "submissionRefusal": "inapplicable: xxh32 requires its own registered model",
+      "workerSides": {
+        "parent": {
+          "status": "inapplicable",
+          "firstBlocker": "inapplicable: side requests algorithm 'xxh32' (net/jpountz/xxhash/StreamingXXHash32#update([BII)V) against registered recipe murmur3-x86-32-chunks/v2 (murmur3-x86-32); typed proposition, algorithm, implementation and transition bridge do not match"
+        },
+        "fix": {
+          "status": "inapplicable",
+          "firstBlocker": "inapplicable: side requests algorithm 'xxh32' (net/jpountz/xxhash/StreamingXXHash32#update([BII)V) against registered recipe murmur3-x86-32-chunks/v2 (murmur3-x86-32); typed proposition, algorithm, implementation and transition bridge do not match"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "itl-inference-study/v2",
+  "title": "Did monolith tasks meet the ten-minute limit in both trials?",
+  "operation": "patterns",
+  "input": "default",
+  "question": {
+    "kind": "job",
+    "by": ["task"],
+    "where": {"arm": "monolith"},
+    "arm": "trial",
+    "arms": ["first", "whole-job"],
+    "measure": "withinWhole"
+  },
+  "measures": ["withinWhole", "withinStep", "withinCommand"],
+  "compare": [["first", "whole-job"]],
+  "assumptions": "Compare an inclusive 600-second limit on one clock at a time. The whole job includes preparation and excludes queue time. Keep tasks seen in either trial. A missing partner or missing time leaves the comparison open.",
+  "examples": ["eof-bom", "chunks-1-14"]
+}

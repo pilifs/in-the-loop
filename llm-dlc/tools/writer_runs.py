@@ -385,6 +385,16 @@ def check_review_workspace(authority, folder, selection):
         raise WriterError("review workspace changed since the domain head was selected")
 
 
+def _parked_restart(data, entry, run, phase):
+    """A suspended domain must wait for its family before reusing the shared checkout."""
+    if (phase == "domain" and entry and not entry.get("project")
+            and entry.get("runs", {}).get("domain") == run.name and run.read().get("stopAsked")):
+        import families
+        if families.key_of(entry) in families.parks(data):
+            return f"{run.name} is explicitly parked until its family is released"
+        return families.refusal(data, entry, "continuing the stopped domain")
+
+
 def register(authority, services, run, args, *, extra=None, generation=None, dependency=None):
     record = run.read()
     data = queue_state.read(run.root)
@@ -392,6 +402,8 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     if (record.get("queue") or {}).get("phase") == "final" and record.get("session") and queue != record["queue"]:
         raise WriterError("the final review must keep its original handover")
     entry = next((row for row in data.get("entries", []) if row.get("name") == queue.get("entry")), {})
+    if why := _parked_restart(data, entry, run, queue.get("phase")):
+        raise WriterError(why)
     final = queue.get("phase") == "final"
     if final and not entry:
         raise WriterError("a final review needs the active brief")
@@ -412,8 +424,10 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
             raise WriterError(why)
     review = None
     reusable_qual = None
+    import families
+    returning = queue.get("phase") == "domain" and families.deferred_domain(data, entry, record)
     always_private_continue = (
-        queue.get("phase") not in ("review", "final")
+        not returning and queue.get("phase") not in ("review", "final")
         and bool(record.get("session"))
         and not record.get("landed")
         and bool(record.get("startRevision"))
@@ -434,7 +448,7 @@ def register(authority, services, run, args, *, extra=None, generation=None, dep
     )
     private_continue = always_private_continue
     if (
-        not private_continue
+        not returning and not private_continue
         and queue.get("phase") not in ("review", "final")
         and bool(record.get("session"))
         and not record.get("landed")
@@ -669,18 +683,20 @@ def blocked(authority, ledger, run, command):
             return "member generation or selected parent changed"
     data = queue_state.read(run.root)
     entry = next((r for r in data.get("entries", []) if r["name"] == payload.get("entry")), None)
-    if (
-        data.get("hold")
-        or entry
-        and (entry.get("hold") or entry.get("parked") or entry.get("state") in ("removed", "dead-letter"))
-    ):
+    if why := _parked_restart(data, entry, run, payload.get("phase")):
+        return why
+    if entry and (entry.get("hold") or entry.get("parked") or entry.get("state") in ("removed", "dead-letter")):
         return "queue held or prerequisite not met"
+    # Recheck the exact preparation, generation, hold and workspace at
+    # reservation time. A setup-shaped payload alone grants nothing.
     if ticket := payload.get("earlySetup"):
         import early_setup
         if payload.get("phase") != "setup" or not payload.get("workspace"):
             return "invalid preparation launch"
         if why := early_setup.launch_refusal(run.root, data, entry, run.name, ticket, payload["workspace"]):
             return why
+    elif data.get("hold"):
+        return "queue held or prerequisite not met"
     if entry and entry.get("intake", {}).get("pending"):
         return "brief admission still needs the matching commit receipt"
     if entry and entry.get("budgetStop"):
@@ -928,12 +944,10 @@ def _live_controller_pid(run, cmd):
     observation = run.read()
     loop = observation.get("loop") or {}
     pid = loop.get("pid")
-    if (
-        loop.get("launchIntent") == cmd["id"]
-        and loop.get("processIdentity")
-        and loop["processIdentity"] == process_identity(pid)
-    ):
-        return pid
+    if loop.get("processIdentity"):
+        if loop.get("launchIntent") == cmd["id"] and loop["processIdentity"] == process_identity(pid):
+            return pid
+        return None  # Never confirm a reused PID through the legacy fallback.
     if run.running() and observation.get("launchIntent") == cmd["id"]:
         return pid
     return None
@@ -950,6 +964,34 @@ def _started_leg_alive(run, cmd):
         return False
     pid = (cmd.get("answer") or {}).get("pid")
     return bool(isinstance(pid, int) and pid > 0 and run_common.alive(pid))
+
+
+def confirmed_stop(authority, run, entry):
+    """Require the selected leg's explicit interruption, its durable end and an idle controller."""
+    data = run.read()
+    intent, loop = data.get("launchIntent"), data.get("loop") or {}
+    stop, leg = data.get("stopAsked") or {}, len(data.get("legs") or [])
+    generation = entry.get("generation") or 0
+    if (not intent or not leg or not stop.get("now") or stop.get("leg") != leg
+            or loop.get("launchIntent") != intent or not loop.get("ended") or loop.get("status") != 130
+            or not data.get("endedLegReceipt") or data.get("memberGeneration") != generation
+            or run.running() or _loop_lock_held(run)):
+        return False
+    with authority.ledger() as ledger:
+        if ledger.selected("run/" + run.name)["command"] != intent:
+            return False
+        command = ledger.command(intent)
+    if not command or command["kind"] != "ContinueRun" or command["state"] != "completed":
+        return False
+    payload, end = command["payload"], command["answer"] or {}
+    return (payload.get("phase") == "domain" and payload.get("entry") == entry["name"]
+            and payload.get("run") == end.get("run") == run.name
+            and payload.get("parent") == data.get("startRevision")
+            and payload.get("memberGeneration") == end.get("memberGeneration") == generation
+            and payload.get("leg") == end.get("leg") == str(leg)
+            and end.get("kind") == "AgentLegEnded" and end.get("cause") == intent
+            and end.get("id") == data["endedLegReceipt"] and end.get("outcome") == "stopped"
+            and end.get("status") == 130 and not _live_controller_pid(run, command))
 
 
 def reconcile_domain(authority, run, entry):
@@ -994,7 +1036,7 @@ def _recover_final_exit(authority, run, cmd, loop):
     run.update(loop={**loop, "ended": ended, "status": 137, "finalHead": choice["head"]}, legs=legs)
 
 
-def stop(authority, run, *, expected_dead=None):
+def stop(authority, run, *, expected_dead=None, expected_launch=None):
     aggregate = "run/" + identifier(run.name)
     folder = authority.directory / "run-locks"
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -1004,6 +1046,8 @@ def stop(authority, run, *, expected_dead=None):
         fcntl.flock(lock, fcntl.LOCK_EX)
         with authority.lock(), authority.ledger() as ledger:
             current = ledger.selected(aggregate)
+            if expected_launch is not None and current["command"] != expected_launch:
+                raise WriterError("the launch changed before the stop could be sent")
             if not current["command"]:
                 return None
             cmd = ledger.command(current["command"])

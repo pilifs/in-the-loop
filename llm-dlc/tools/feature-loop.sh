@@ -70,12 +70,15 @@
 # the script as it was), and their names are refused below.
 
 set -uo pipefail
+unset ITL_JOB_TURN  # a nested invocation must never inherit an earlier cycle
 
 # Run from a private copy. bash reads a script as it runs it, and between two cycles a watcher may land a
 # workspace into this checkout, which can rewrite this file under the loop.
 if [[ "${FEATURE_LOOP_COPY:-}" != "$0" ]]; then
   FEATURE_LOOP_SELF=$(realpath "${BASH_SOURCE[0]}") || exit 1
-  FEATURE_LOOP_COPY=$(mktemp "${TMPDIR:-/tmp}/feature-loop.XXXXXX") || exit 1
+  LOOP_TMP=${TMPDIR:-$HOME/.cache/in-the-loop}
+  mkdir -p -m 700 -- "$LOOP_TMP" || exit 1
+  FEATURE_LOOP_COPY=$(mktemp "$LOOP_TMP/feature-loop.XXXXXX") || exit 1
   cp -- "$FEATURE_LOOP_SELF" "$FEATURE_LOOP_COPY" || exit 1
   export FEATURE_LOOP_SELF FEATURE_LOOP_COPY
   exec "$BASH" "$FEATURE_LOOP_COPY" "$@"
@@ -105,6 +108,10 @@ case "$1" in
     exit 2 ;;
 esac
 ROOT=$(cd "$(dirname "$FEATURE_LOOP_SELF")/../.." && pwd) || exit 1
+
+# A direct start, fork and compaction also need a clean event context.
+# Only the wrapper selected for this turn can supply a new invocation.
+unset "${!ITL_EVENT_@}"
 
 # The run is the caller's: single_run.py names it and keeps its texts, and the session is new unless it names one.
 for v in FEATURE_LOOP_RECORD_AS FEATURE_LOOP_FIRST FEATURE_LOOP_CONTINUE LOOP_CONDUCTOR; do
@@ -351,7 +358,9 @@ HELP='while it runs, type a command and Enter:
 
 # The loop and the terminal reader share "cycle remaining" in a state file:
 # the cycle under way, and how many cycles start after it ("inf" for no limit).
-STATE=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/feature-loop.XXXXXX") || exit 1
+LOOP_RUNTIME_TMP=${XDG_RUNTIME_DIR:-${TMPDIR:-$HOME/.cache/in-the-loop}}
+mkdir -p -m 700 -- "$LOOP_RUNTIME_TMP" || exit 1
+STATE=$(mktemp "$LOOP_RUNTIME_TMP/feature-loop.XXXXXX") || exit 1
 LOCK=$STATE.lock
 echo "0 $CYCLES" >"$STATE"
 
@@ -359,10 +368,10 @@ echo "0 $CYCLES" >"$STATE"
 # and write them back afterwards.
 with_state() {
   {
-    flock 9
-    read -r cycle remaining <"$STATE"
+    flock 9 || exit 1
+    read -r cycle remaining <"$STATE" || exit 1
     "$@"
-    echo "$cycle $remaining" >"$STATE"
+    echo "$cycle $remaining" >"$STATE" || exit 1
   } 9>"$LOCK"
 }
 
@@ -440,6 +449,7 @@ trap cleanup EXIT
 # $cycle had no value then, the trap itself failed (`cycle: unbound variable`), and the loop ended with status 1 and
 # a record with no last line.
 cycle=0
+loop_event_session=
 interrupted() {
   note
   if (( cycle > 0 )); then note "Interrupted $(stamp) during cycle $cycle."; else note "Interrupted $(stamp) before cycle 1."; fi
@@ -462,6 +472,32 @@ run_claude() {
   [[ -n "$COMPACT_AT" ]] && compact=(--autocompact "$COMPACT_AT")
   local codex_compact=()
   [[ -n "$COMPACT_AT" ]] && codex_compact=(--compact-at "$COMPACT_AT")
+  local observe=${FEATURE_LOOP_TURN_RECEIPTS:-} leg=${FEATURE_LOOP_LEG:-0}
+  local event_cli=${FEATURE_LOOP_EVENT_CLI:-} binding=${FEATURE_LOOP_EVENT_BINDING:-} wrapper=()
+  local record_attempts=${FEATURE_LOOP_EVENT_ATTEMPTS:-} attempt_roster=${FEATURE_LOOP_EVENT_ROSTER:-}
+  local invocation= marker= observer=$ROOT/llm-dlc/tools/claude_events.py options
+  local signal_file= label_base=${FEATURE_LOOP_EVENT_LABEL:-} label session_args=()
+  # One leg, one ITL session. Only a confirmed launch may supply the next session.
+  [[ $label_base =~ ^[a-zA-Z0-9._[:blank:]-]{1,146}$ ]] || label_base="leg $leg"
+  label="$label_base · ${CLIENT^} ${3:-turn} · cycle $cycle"
+  if [[ "$event_cli" == /* && -n "$binding" ]]; then
+    if [[ ${loop_event_session:-} =~ ^[0-9a-f]{32}$ ]]; then session_args=(--session "$loop_event_session"); fi
+    # An older recorder would reject the flag before dispatch. Decide once,
+    # before starting anything. A client exit can never authorize a retry.
+    if ! options=$(timeout --kill-after=1s 5s "$event_cli" help 2>/dev/null) || [[ "$options" != *"--events-if-available"* ]]; then
+      log "ITL optional recording unavailable, continuing client"
+    elif [[ "$CLIENT" != claude ]]; then
+      wrapper=("$event_cli" run --events-if-available "${session_args[@]}" --label "$label" --)
+    elif [[ -r "$observer" ]] && marker=$(mktemp "$LOOP_RUNTIME_TMP/feature-loop-invocation.XXXXXX"); then
+      wrapper=("$event_cli" run --events-if-available --tools claude "${session_args[@]}" --label "$label" --
+               python3 -I "$observer" launch "$cycle" "${3:-turn}" --notify "$marker")
+    else
+      log "Claude observation unavailable, continuing client"
+    fi
+  fi
+  if (( ${#wrapper[@]} )); then
+    signal_file=$(mktemp "$LOOP_RUNTIME_TMP/feature-loop-observation.XXXXXX") || signal_file=
+  fi
   local agent_options=() expected_thread=${FEATURE_LOOP_REQUIRE_RESUME:-}
   if [[ -n "${FEATURE_LOOP_SINGLE_PARENT:-}" || -n "${FEATURE_LOOP_REQUIRE_RESUME:-}" ]]; then
     case "$CLIENT" in
@@ -483,21 +519,63 @@ run_claude() {
     # (2026-11-17). The first and the last prefix are those of two retired workflows, whose variables an old
     # shell may still hold.
     unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" "${!ITL_VIEWER_LIVE_@}" LOOP_CONDUCTOR
+    if (( ${#wrapper[@]} )); then
+      export ITL_EVENT_LEG="$binding"
+      if [[ -n "$signal_file" ]]; then
+        export ITL_EVENT_LOOP_MARKER="$signal_file" ITL_EVENT_LOOP_CYCLE="$cycle" ITL_EVENT_LOOP_KIND="${3:-turn}"
+      fi
+      if [[ "$record_attempts" == 1 ]]; then
+        export ITL_EVENT_ATTEMPTS=1
+        if [[ "$attempt_roster" == /* ]]; then export ITL_EVENT_ATTEMPT_ROSTER="$attempt_roster"; fi
+      fi
+    fi
+    # Passive attribution only. The job writer requires the same systemd
+    # scope and checkout. No watcher address, setting or session is passed.
+    if [[ ${3:-turn} == cycle && $leg =~ ^[1-9][0-9]{0,8}$ && $cycle =~ ^[1-9][0-9]{0,8}$ ]]; then
+      local scope_pin
+      if scope_pin=$(printf '%s\0%s' "$PROMPT" "$ROOT" | sha256sum); then
+        export ITL_JOB_TURN="${scope_pin%% *}:$leg:$cycle"
+      fi
+    fi
     if [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
       # The wrapper rechecks the selected binding for every turn and strips this variable from the child.
       [[ -z "$expected_thread" ]] || export FEATURE_LOOP_REQUIRE_RESUME="$expected_thread"
       # The same instruction, through the other client: agent_client.py prints the stream this pipe reads.
       # Compacting is an operation of the client's, not a text the model is sent.
       if [[ "$1" == /compact ]]; then
-        exec python3 "$AGENT_CLIENT" compact --client "$CLIENT" --session "$SESSION_ID" --cwd "$ROOT"
+        exec "${wrapper[@]}" python3 "$AGENT_CLIENT" compact --client "$CLIENT" --session "$SESSION_ID" --cwd "$ROOT"
       fi
-      exec python3 "$AGENT_CLIENT" run --client "$CLIENT" --session "$SESSION_ID" --model "$MODEL" --effort "$EFFORT" \
+      # Private observation belongs to the wrapper. Its child receives none of these variables.
+      if [[ "$CLIENT" == codex && "$observe" == 1 ]]; then
+        export FEATURE_LOOP_TURN_RECEIPTS=1 FEATURE_LOOP_TURN_RUN="$PROMPT" FEATURE_LOOP_TURN_LEG="$leg"
+        export FEATURE_LOOP_TURN_CYCLE="${cycle:-0}" FEATURE_LOOP_TURN_KIND="${3:-turn}"
+      fi
+      exec "${wrapper[@]}" python3 "$AGENT_CLIENT" run --client "$CLIENT" --session "$SESSION_ID" --model "$MODEL" --effort "$EFFORT" \
         --cwd "$ROOT" "${codex_compact[@]}" "${agent_options[@]}" "$1"
     fi
+    unset AGENT_CLIENT_ITL_JOURNAL_WRITE
     unset CODEX_THREAD_ID CODEX_SESSION_ID "${!ANTIGRAVITY_@}"  # a Codex or agy session that started this loop is not this session
-    exec claude -p "$1" "${session[@]}" --model "$MODEL" --effort "$EFFORT" "${compact[@]}" \
+    exec "${wrapper[@]}" claude -p "$1" "${session[@]}" --model "$MODEL" --effort "$EFFORT" "${compact[@]}" \
       "${agent_options[@]}" --permission-mode auto --output-format stream-json --verbose </dev/null
-  ) | tee ${2:+"$2"} | LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=${3:-turn} LOOP_TURN_FRESH=$fresh show_progress
+  ) | tee ${2:+"$2"} | LOOP_EVENT_MARKER=$signal_file LOOP_EVENT_CLI=$event_cli LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=${3:-turn} LOOP_TURN_FRESH=$fresh show_progress
+  local pipeline_status=$? client_status=${PIPESTATUS[0]}
+  if [[ -n "$signal_file" ]]; then
+    local next_session
+    if read -r next_session _ < "$signal_file" && [[ $next_session =~ ^[0-9a-f]{32}$ ]]; then
+      loop_event_session=$next_session
+    fi
+    rm -f "$signal_file"
+  fi
+  if [[ -n "$marker" ]]; then
+    # Only the selection for this turn may identify its observed stream.
+    invocation=$(<"$marker")
+    rm -f "$marker"
+  fi
+  if [[ "$invocation" =~ ^[0-9a-f]{32}$ ]]; then
+    python3 -I "$observer" confirm "$event_cli" "$invocation" "$client_status" "$2" ||
+      log "Claude session confirmation unavailable for invocation $invocation"
+  fi
+  return "$pipeline_status"
 }
 
 # Compact the session now, as after every cycle: the client's own operation (run_claude sends Claude Code /compact
@@ -624,7 +702,7 @@ stop_for_sign_in() {
 # It is only a report: it changes nothing, so it can't affect what a push publishes.
 summarize() {
   local stream
-  stream=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/feature-loop-summary.XXXXXX") || return 1
+  stream=$(mktemp "$LOOP_RUNTIME_TMP/feature-loop-summary.XXXXXX") || return 1
   log "summarizing the run into $SUMMARY"
   run_claude "The feature loop is ending after $cycle cycle(s). Summarize the work this run committed, the revisions that \`jj log -r '$START..@-'\` lists, for the user, who was not watching and will read it later. For each commit say what it adds and how it was verified; then list the verification jobs still pending or failed (\`python3 verification/pipeline.py status\` and \`report\`), the warnings \`python3 llm-dlc/tools/sync.py check\` reports that they must judge before pushing, the work deferred because it needs their input, such as credentials or a decision, with what each item needs, and anything else that needs their attention. Reply with the summary in Markdown and nothing else. This turn only reports: don't edit files, commit, push or submit jobs." "$stream" summary ||
     log "summary: claude exited with status $?"
@@ -671,11 +749,26 @@ judge_run() {
 }
 
 # The conductor's command lines (conductor.py command), applied as if typed in the terminal.
-apply_commands() {
+apply_batch() {
   local line
   while IFS= read -r line; do
-    [[ -n "$line" ]] && with_state apply "$line"
-  done < <(python3 llm-dlc/tools/conductor.py commands "$LOOP_CONDUCTOR" 2>/dev/null)
+    if [[ -n "$line" ]]; then apply "$line"; fi
+  done
+}
+
+apply_commands() {
+  local batch token leg=${FEATURE_LOOP_LEG:-0}
+  # Do not start more work after a failed read, a lost batch or an
+  # uncertain acknowledgement. The saved lines belong to this leg only.
+  batch=$(python3 llm-dlc/tools/conductor.py commands "$LOOP_CONDUCTOR" --leg "$leg") || exit 1
+  [[ -n "$batch" ]] || return 0
+  {
+    read -r token || exit 1
+    # Apply the whole ordered batch under one lock. Even an old empty
+    # batch acknowledges the count read from that same state.
+    with_state apply_batch || exit 1
+  } <<<"$batch"
+  python3 llm-dlc/tools/conductor.py commands "$LOOP_CONDUCTOR" --leg "$leg" --ack "$token" "$remaining" || exit 1
 }
 
 # Tell whoever watches where the loop is (conductor.py note): an event that asks nothing.

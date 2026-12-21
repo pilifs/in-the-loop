@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """What each test costs: its time, CPU, peak memory, and the tools it spawns.
 
-`measure` runs the whole Rust suite, ignored tests included, and every Python suite: past jobs put that at about
+`measure` runs lib/'s Rust suite, ignored tests included, and every Python suite. Past jobs put that at about
 3 hours, so it is queued as a pipeline job (lib/README.md's Tests section has the command), never run inline.
+`run` and `estimate` also cover the independent engine/ workspace.
 
-    python3 lib/tools/test_costs.py measure --out DIR      # everything; writes DIR's raw files and lib/tests/costs.json
+    python3 lib/tools/test_costs.py measure --out DIR      # writes DIR's raw files and DIR/inventory.json
     python3 lib/tools/test_costs.py inventory DIR          # rewrite lib/tests/costs.json from DIR's raw files
     python3 lib/tools/test_costs.py estimate               # write lib/tests/costs.json from past runs, running nothing
     python3 lib/tools/test_costs.py tag FILE ...           # give FILE's tests the tier tag their row asks for
@@ -12,7 +13,7 @@
     python3 lib/tools/test_costs.py run --tier proof       # the proof tier: a pipeline job, never inline
     python3 lib/tools/test_costs.py lint                   # the tier tags, the sources and the inventory agree
     python3 lib/tools/test_costs.py watch -- CMD ...       # nextest's wrapper: run one test, record what it cost
-    python3 lib/tools/test_costs.py python FILE --out F    # run one Python test file, recording each test
+    python3 lib/tools/test_costs.py python FILE [--out F]  # run an isolated file, optionally recording each test
 
 How it measures:
 - Rust, under cargo-nextest (lib/tools/install-nextest.sh), one process per test. The tests without `#[ignore]` run in
@@ -167,7 +168,7 @@ def watch(argv, out_dir=None):
     """Run one test's command, wait for it with wait4, and write what it cost to $TEST_COSTS_DIR/PID.json."""
     out_dir = out_dir or os.environ.get("TEST_COSTS_DIR")
     start = time.monotonic()
-    pid = os.posix_spawnp(argv[0], argv, os.environ)
+    pid = os.posix_spawnp(argv[0], argv, _without_observer())
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(sig, lambda s, _f: os.kill(pid, s))
     tree = Tree(pid, include_root=True)
@@ -249,7 +250,18 @@ class _Recorder(unittest_evidence.CaseResult):
 
 
 def run_python_file(path, out):
-    """Run one Python test file as `python3 FILE` would, recording each test as a JSON line in OUT."""
+    """Isolate the file before importing it, including its fixtures and any child processes."""
+    from unittest.mock import patch
+
+    with tempfile.TemporaryDirectory(prefix="itl-tests-own-") as own:
+        env = _without_observer()
+        env.update(tests_own(own, env), VERIFY_MACHINE_CONFIG="", ITL_ORIGINALS_OFF="1")
+        with patch.dict(os.environ, env, clear=True):
+            return _run_python_file(path, out)
+
+
+def _run_python_file(path, out):
+    """Record each test as a JSON line in OUT."""
     path = Path(path)
     top, here, module = _module_for(path)
     sys.path[:0] = [str(here)] if top == here else [str(top), str(here)]
@@ -500,7 +512,7 @@ def _listed(rows, previous, listed):
             r["unlisted"] = ", ".join(unlisted) + ": for a person to decide (estimate --list), or tag it"
 
 
-def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, listed=()):
+def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, listed=(), *, timings=None):
     """costs.json's content, from the tests' sources, past sessions' logs and past jobs: nothing is run. PREVIOUS is
     the inventory it replaces, whose `retier: pending` and `proxy: none yet` lists only LISTED tests may join."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -510,8 +522,17 @@ def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, list
     historical = (root / cost_observations.BASELINE).is_file()
     tests = {"rust": rust_tests, "python": py_tests}
     if historical and not fetch and tuple(exclude) == ("test-cost",):
+        # A renderer started before the workspace split supplies only lib's
+        # Rust files, neither manifest, and the prior inventory at this exact
+        # revision. Recover static inputs for the omitted workspace only.
+        # Recompute tiers, timings and authorizations from the usual evidence.
+        if previous and not (root / "lib/Cargo.toml").exists() and not (root / "engine/Cargo.toml").exists():
+            rust_tests.extend(
+                {"file": r["file"], "name": r["name"], "calls": r["calls"], "ignore": r.get("ignored")}
+                for r in previous["rust"] if r["file"].startswith("engine/")
+            )
         frozen = cost_observations.baseline(root)
-        samples = cost_observations.project(root, frozen, tests, ci.cost)
+        samples = cost_observations.project(root, frozen, tests, ci.cost, timings=timings)
         previous = cost_observations.decisions(root, frozen)
         read = {k: frozen["read"][k] for k in ("session_logs", "jobs", "sessions_without_a_log_here", "left_out_loops")
                 if k in frozen["read"]}
@@ -522,7 +543,7 @@ def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, list
         py_ev = ci.python_evidence(py_tests, py_runs)
         fetched = {"rust": {t["file"] + "::" + t["name"]: rust_ev[(t["binary"], t["name"])] for t in rust_tests},
                    "python": {file + "::" + name: e for (file, name), e in py_ev.items()}}
-        samples = cost_observations.project(root, {"evidence": fetched}, tests, ci.cost)
+        samples = cost_observations.project(root, {"evidence": fetched}, tests, ci.cost, timings=timings)
         if historical:
             previous = cost_observations.decisions(root, cost_observations.baseline(root))
         read = {"session_logs": len({e["source"] for e in cargo + py_runs}), "jobs": len({e["source"] for e in jobs}),
@@ -581,6 +602,35 @@ def estimate(root=ROOT, fetch=False, exclude=("test-cost",), previous=None, list
     }
 
 
+def write_estimate(root, dest, fetch=False, exclude=("test-cost",), listed=()):
+    """Refresh the inventory without running tests. CLI and programmatic writes share this path."""
+    token = None
+    if os.environ.get("ITL_EVENT_CLI"):
+        try:
+            import cost_events
+            history = cost_events.destination(root)
+            token = cost_events.request(history)
+        except Exception as exc:
+            print(f"ITL estimate request gap ({type(exc).__name__}). Continuing the estimate.", file=sys.stderr)
+    timings = [] if token else None
+    dest = Path(dest)
+    previous = json.loads(dest.read_bytes()) if dest.exists() else None
+    doc = estimate(root, fetch, exclude, previous, listed, timings=timings)
+    if listed and (root / cost_observations.BASELINE).is_file():
+        cost_observations.authorize(root, doc, listed)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    partial = dest.with_name(dest.name + f".{os.getpid()}.partial")
+    content = dumps(doc).encode()
+    partial.write_bytes(content)
+    partial.replace(dest)
+    if token:
+        try:
+            cost_events.completed(history, token, timings, doc, content)
+        except Exception as exc:
+            print(f"ITL estimate result gap ({type(exc).__name__}). The inventory was written.", file=sys.stderr)
+    return doc
+
+
 def dumps(doc):
     """The inventory as JSON with one test per line, so that a regeneration's diff shows the tests that changed."""
     head = {k: v for k, v in doc.items() if k not in ("rust", "python", "summary")}
@@ -627,7 +677,8 @@ def _binaries(env, flags, ignored):
 def measure(out, threads, source):
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, "TEST_COSTS_DIR": str(out / "watch")}
+    env = _without_observer()
+    env["TEST_COSTS_DIR"] = str(out / "watch")
     env.pop("JVMCONTRACT_SKIP_MISSING_TOOLS", None)
     meta = {"started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "cpus": os.cpu_count(), "test_threads": threads,
             "nextest": subprocess.run(["cargo", "nextest", "--version"], cwd=LIB, capture_output=True,
@@ -684,6 +735,14 @@ PY_OUTCOME_LINE = re.compile(r"^(?:OK|FAILED|NO TESTS RAN)\b.*$", re.M)
 GUARDS = Path(__file__).resolve().parent / "test_guards"
 
 
+def _observer_key(name):
+    return name.startswith("ITL_EVENT_") or name == "AGENT_CLIENT_ITL_JOURNAL_WRITE"
+
+
+def _without_observer():
+    return {k: v for k, v in os.environ.items() if not _observer_key(k)}
+
+
 def tests_own(folder, environ=os.environ):
     """The part of a test's environment that keeps it off what is this machine's and not the tests': FOLDER holds
     what the tools would otherwise keep for the user.
@@ -698,14 +757,19 @@ def tests_own(folder, environ=os.environ):
       mistake has no login.
     - `PATH`: GUARDS first, so a test that reaches `claude` or `codex` without a stand-in fails with the reason."""
     folder = Path(folder)
-    return {"ITL_UNDER_TEST": "1", "XDG_STATE_HOME": str(folder / "state"), "CODEX_HOME": str(folder / "codex"),
+    return {**{k: "" for k in environ if _observer_key(k)},
+            "ITL_UNDER_TEST": "1", "XDG_STATE_HOME": str(folder / "state"), "CODEX_HOME": str(folder / "codex"),
             "CLAUDE_CONFIG_DIR": str(folder/"claude"), "ITL_TEST_RUNS": str(folder/"run-evidence"),
             "ITL_TRANSFERS_HOME": str(folder/"transfers"),
             "PATH": os.pathsep.join([str(GUARDS)] + ([environ["PATH"]] if environ.get("PATH") else []))}
 
 
+ENGINE_RUN = "cargo test (engine)"
+CARGO_RUNS = {"cargo test", ENGINE_RUN}
+
+
 def tier_runs(tier, doc, root=ROOT, only=None, tests=(), test_threads=None, own=None):
-    """The commands that run TIER, as (label, argv, env, cwd): `cargo test` in lib/, then each Python test file the
+    """The commands that run TIER, as (label, argv, env, cwd): each Cargo workspace, then each Python test file the
     inventory DOC lists, in its own process. `default` is what runs inline: the unit and tool tiers and the
     `retier: pending` tests. `unit` is the unit tier alone. `proof` is the ignored Rust tests in release and the
     Python tests tagged `@cost("proof")`: a pipeline job, never run inline. ONLY ("rust" or "python") keeps one
@@ -726,12 +790,23 @@ def tier_runs(tier, doc, root=ROOT, only=None, tests=(), test_threads=None, own=
            **tests_own(own or os.path.join(tempfile.gettempdir(), "itl-tests-own"))}
     runs = []
     if only in (None, "rust"):
-        # The default and unit tiers in the test-fast profile (lib/Cargo.toml: dev, lightly optimised), the proof
-        # tier in release.
-        argv = ["cargo", "test", "--manifest-path", "lib/Cargo.toml"] + (["--release"] if tier == "proof" else ["--profile", "test-fast"])
-        argv += [a for t in tests for a in ("--test", t)]
+        # Keep the two dependency graphs and build profiles independent. Unknown --test names still reach Cargo.
+        packages = list(rust_test_run.engine_packages(root))
+        names = {p.stem for package in packages for p in (package / "tests").glob("*.rs")}
+        lib_tests = [t for t in tests if t not in names or (root / "lib/tests" / f"{t}.rs").is_file()]
+        engine_tests = [t for t in tests if t in names]
         after = (["--ignored"] if tier == "proof" else []) + (["--test-threads", str(test_threads)] if test_threads else [])
-        runs.append(("cargo test", argv + (["--"] + after if after else []), env, root))
+        lib_flags = ["--release"] if tier == "proof" else ["--profile", "test-fast"]
+        engine_flags = ["--workspace", "--locked"] + (["--release"] if tier == "proof" else [])
+        commands = [("cargo test", "lib/Cargo.toml", lib_flags, lib_tests)]
+        if packages:
+            commands.append((ENGINE_RUN, "engine/Cargo.toml", engine_flags, engine_tests))
+        for label, manifest, flags, selected in commands:
+            if tests and not selected:
+                continue
+            argv = ["cargo", "test", "--manifest-path", manifest, *flags]
+            argv += [a for t in selected for a in ("--test", t)]
+            runs.append((label, argv + (["--"] + after if after else []), env, root))
     if only in (None, "python"):
         rows = {}
         for r in doc["python"]:
@@ -1045,6 +1120,40 @@ def unregistered_suite(root, rel):
     return rel != "lib/tools/test_costs.py" and Path(rel).match("test_*.py") and (root/rel).is_file()
 
 
+# Mirror the release fingerprint in engine/bridge/build.rs. Neither CLI-only
+# work nor changes to unrelated Python adapters need a second Rust build.
+BRIDGE_INPUT = re.compile(r"engine/(?:(?:bridge/)?src/.+\.rs|(?:bridge/)?Cargo\.toml|Cargo\.lock|bridge/build\.rs)"
+                          r"|llm-dlc/tools/loop_review/native\.py")
+BRIDGE_SUITES = frozenset("llm-dlc/tools/test_loop_" + name + ".py"
+                          for name in ("engine", "reservations", "recorder", "inventory"))
+
+
+def bridge_runs(runs, root):
+    """Give the same reader contracts separate processes and evidence records."""
+    base = Path(root).resolve() / (os.environ.get("CARGO_TARGET_DIR") or "engine/target")
+    target = str(base / "reader-tests")
+    selected = set()
+    for label, argv, env, cwd in runs:
+        if label not in BRIDGE_SUITES:
+            yield label, argv, env, cwd
+            continue
+        selected.add(label)
+        for reader in ("python", "rust"):
+            settings = dict(env, ITL_ENGINE=reader)
+            if reader == "rust":
+                settings["CARGO_TARGET_DIR"] = target
+            yield f"{label} [{reader}]", argv, settings, cwd
+    if selected != BRIDGE_SUITES:
+        raise ValueError(f"missing reader contracts: {sorted(BRIDGE_SUITES - selected)}")
+
+
+def bridge_build(runs, jobs):
+    for _, _, env, cwd in runs:
+        if env.get("ITL_ENGINE") == "rust":
+            return (["cargo", "build", "--manifest-path", "engine/Cargo.toml", "--locked", "--release",
+                     "-p", "itl-bridge", "--target-dir", env["CARGO_TARGET_DIR"], "-j", str(max(1, jobs))], env, cwd)
+
+
 def changed_selection(root, doc, changed):
     """What the change in CHANGED (repository paths) asks to run: (`cargo test` arguments or None, the Python test
     files with why each). A Python file is chosen when it changed, when a module it imports (transitively) changed,
@@ -1078,6 +1187,7 @@ def changed_selection(root, doc, changed):
         rust = sorted({"tiers" if TIERS_READS.fullmatch(c) else Path(c).stem for c in rust_changed
                        if TIERS_READS.fullmatch(c) or (root / c).is_file()}) if only_tests else []
     modules, cache, chosen, real = _python_modules(root), {}, {}, root.resolve()
+    bridge = next((c for c in changed if BRIDGE_INPUT.fullmatch(c)), None)
     changed_abs = {(root / c).resolve(): c for c in changed}
     named = [(c, Path(c).name, CASE_LOCAL.match(c)) for c in changed if not NOT_BY_NAME.search(c)]
     cases = {m[1]: c for c, _, m in reversed(named) if m}  # each case with a changed file: the first one, to say why
@@ -1093,6 +1203,8 @@ def changed_selection(root, doc, changed):
         why = None
         if test in changed_abs:
             why = "it changed"
+        elif bridge and rel in BRIDGE_SUITES:
+            why = f"it checks the reader boundary of {bridge}"
         elif deleted:
             why = f"shared module {deleted} was deleted"
         elif hit := next((c for f, c in changed_abs.items() if f in files), None):  # the first, as CHANGED lists them
@@ -1200,9 +1312,12 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed):
     runs = tier_runs(tier, doc, root, only, tests, test_threads)
     if changed is not None:  # only the tests of what changed (CHANGED: repository paths)
         rust, chosen = changed_selection(root, doc, changed)
+        both = tier == "default" and not only and not tests and any(BRIDGE_INPUT.fullmatch(c) for c in changed)
+        engine = both or any(c.startswith("engine/") and not c.endswith(".md") for c in changed)
         print(
             f"{len(changed)} changed file(s): "
-            + (f"cargo test{' --test ' + ' --test '.join(rust) if rust else ''}" if rust is not None else "no cargo test")
+            + (f"cargo test{' --test ' + ' --test '.join(rust) if rust else ''}" if rust is not None else "no lib cargo test")
+            + (", engine workspace" if engine else "")
             + f", {len(chosen)} Python test file(s)"
         )
         for rel, why in chosen.items():
@@ -1210,14 +1325,18 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed):
         for line in case_lines(changed, chosen):
             print(line)
         if rust and only != "python":
-            runs = [r for r in runs if r[0] != "cargo test"] + tier_runs(tier, doc, root, "rust", rust, test_threads)
-        runs = [r for r in runs if (r[0] == "cargo test" and rust is not None) or r[0] in chosen]
+            selected = tier_runs(tier, doc, root, "rust", rust, test_threads)
+            runs = [r for r in runs if r[0] != "cargo test"] + [r for r in selected if r[0] == "cargo test"]
+        runs = [r for r in runs if (r[0] == "cargo test" and rust is not None)
+                or (r[0] == ENGINE_RUN and engine) or r[0] in chosen]
+        if both:
+            runs = list(bridge_runs(runs, root))
     return runs
 
 
 def python_results(runs, journal, retry, python_jobs, root, keep_times):
     failed, flaky, suites = [], [], []
-    python = [r for r in runs if r[0] != "cargo test"]
+    python = [r for r in runs if r[0] not in CARGO_RUNS]
     kept = PYTHON_SECONDS if Path(root).resolve() == ROOT.resolve() else None  # this repository's files' times only
     if python_jobs > 1 and len(python) > 1:
         # The longest first, by what each file took the last time here: the last files to start then end with the
@@ -1330,11 +1449,15 @@ def run_tier(
                 )
                 empty.doc["selectionSeconds"] = empty.begin - selection_start
                 empty.finish([], [], [])
+                if evidence is not None:
+                    evidence.update(empty.doc)
             print(f"{tier} tier: nothing to run for what changed")
             return 0
-    if tier == "proof" and not any(label != "cargo test" for label, *_ in runs) and only != "rust":
+    if tier == "proof" and not any(label not in CARGO_RUNS for label, *_ in runs) and only != "rust":
         print("python: no proof-tier tests")
     if dry_run:
+        if build := bridge_build(runs, 1 if serial else rust_jobs):
+            print(_shown(build[0], build[1]))
         for label, argv, env, cwd in runs:
             print(_shown(argv, env))
         return 0
@@ -1345,7 +1468,7 @@ def run_tier(
         own = tempfile.mkdtemp(prefix="itl-tests-own-")
         atexit.register(shutil.rmtree, own, True)
     runs = [(label, argv, {**env, **tests_own(own)}, cwd) for label, argv, env, cwd in runs]
-    cargo = next((r for r in runs if r[0] == "cargo test"), None)
+    cargo = [r for r in runs if r[0] in CARGO_RUNS]
     from concurrent.futures import ThreadPoolExecutor
     import default_run
 
@@ -1370,30 +1493,34 @@ def run_tier(
     journal.doc["sourceCommit"] = os.environ.get("VERIFY_SOURCE_COMMIT")
 
     def rust():
-        return rust_test_run.run(
-            cargo[1],
-            cargo[2],
-            cargo[3],
-            1 if serial or tier == "proof" else rust_jobs,
-            rust_seconds(doc),
-            root,
-            journal,
-            retry,
-            BINARY_SECONDS,
-        )
+        # Build and test one workspace at a time within the same Rust worker budget.
+        jobs = 1 if serial or tier == "proof" else rust_jobs
+        return [(label, rust_test_run.run(argv, env, cwd, jobs, rust_seconds(doc), root, journal, retry, BINARY_SECONDS))
+                for label, argv, env, cwd in cargo]
 
+    if build := bridge_build(runs, 1 if serial else rust_jobs):
+        argv, env, cwd = build
+        label = "release bridge"
+        attempt, output = journal.attempt(label, argv, env, cwd, build=True)
+        if attempt["exit"] != 0:
+            print(f"FAIL {label}\n{output}")
+            journal.finish([run_evidence.suite(label, attempt, "failed/incomplete")], [label], [])
+            if evidence is not None:
+                evidence.update(journal.doc)
+            return 1
+        print("Built locked release bridge for the Rust and Python comparison", flush=True)
     background = ThreadPoolExecutor(max_workers=1) if cargo and not serial else None
     future = background.submit(rust) if background else None
     keep_times = only != "rust" and changed is None and tier == "default"
     failed, flaky, suites = python_results(runs, journal, retry, python_jobs, root, keep_times)
     if cargo:
         try:
-            ok, retried, records = future.result() if future else rust()
-            suites.extend(records)
-            if not ok:
-                failed.insert(0, "cargo test")
-            elif retried:
-                flaky.append("cargo test")
+            for label, (ok, retried, records) in (future.result() if future else rust()):
+                suites.extend(records)
+                if not ok:
+                    failed.insert(0, label)
+                elif retried:
+                    flaky.append(label)
         finally:
             if background:
                 background.shutdown()
@@ -1567,6 +1694,11 @@ def main(argv=None):
     inv.add_argument("--replay",required=True)
     inv.add_argument("--reason",required=True)
     sub.add_parser("feedback", help="summarize recorded attempts and agent wait times")
+    history = sub.add_parser("history", help="inspect recorded estimates and test timings without running tests")
+    history.add_argument("--itl", default="itl")
+    history.add_argument("--offline", type=Path)
+    history.add_argument("--at", metavar="HEAD", help="read through this ITL revision in the local journal or snapshot")
+    history.add_argument("--json", action="store_true")
     m = sub.add_parser("measure", help="run everything and write the raw files and the inventory")
     m.add_argument("--out", required=True)
     m.add_argument("--test-threads", type=int,
@@ -1610,7 +1742,7 @@ def main(argv=None):
                    help=f"Python test files at a time (default {PYTHON_JOBS}); 1 is one after another")
     r.add_argument("--no-retry", action="store_true", help="what fails is not run a second time")
     r.add_argument("--changed", action="store_true", help="only the tests of what changed in @ (jj diff): the files that "
-                   "changed, import what changed, or name a changed file; cargo test when lib/ changed. A case's own "
+                   "changed, import what changed, or name a changed file; cargo test when lib/ or engine/ changed. A case's own "
                    "file (verification/projects/OWNER/REPO/NUMBER/...) chooses the tests of its case alone. When @ is "
                    "a merge, what differs from any of its parents, not only the conflict resolution")
     r.add_argument("--from", dest="since", metavar="REV", help="with --changed: what changed since REV, not only in @")
@@ -1620,7 +1752,7 @@ def main(argv=None):
     lt.add_argument("--path", default=str(INVENTORY))
     py = sub.add_parser("python", help="run one Python test file, test by test")
     py.add_argument("file")
-    py.add_argument("--out", required=True)
+    py.add_argument("--out", default=os.devnull, help="append per-test measurements as JSON lines")
     a = p.parse_args(argv)
     local = ROOT / "verification/.state/assembly-costs.json"
     if (getattr(a, "path", None) == str(INVENTORY) and (local.parent / "assembly-worker").is_file()
@@ -1635,16 +1767,24 @@ def main(argv=None):
         import cost_inventory as ci
         print(f"{cost_observations.collect_raw(ROOT, a.raw, a.attempt, a.tree, a.source, ci)} measured test records")
         return 0
+    if a.command == "history":
+        if a.itl == "":
+            p.error("--itl must not be empty")
+        import cost_events
+        try:
+            pages = cost_events.Events(ROOT, a.itl).pages(
+                offline=a.offline, at=a.at, sources=(cost_events.SOURCE, cost_events.TIMING))
+            rows = cost_events.observations(row for page in pages for row in page["events"])
+        except (OSError, ValueError) as exc:
+            print(f"test_costs.py history: {exc}", file=sys.stderr)
+            return 1
+        if a.json:
+            print(json.dumps(rows))
+        else:
+            cost_events.describe(rows)
+        return 0
     if a.command == "estimate":
-        previous = json.loads(Path(a.path).read_text()) if Path(a.path).exists() else None
-        doc = estimate(ROOT, a.fetch, tuple(a.exclude) if a.exclude is not None else ("test-cost",), previous, a.list)
-        if a.list and (ROOT / cost_observations.BASELINE).is_file():
-            cost_observations.authorize(ROOT, doc, a.list)
-        dest = Path(a.path)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        partial = dest.with_name(dest.name + f".{os.getpid()}.partial")
-        partial.write_text(dumps(doc))
-        partial.replace(dest)
+        doc = write_estimate(ROOT, a.path, a.fetch, tuple(a.exclude) if a.exclude is not None else ("test-cost",), a.list)
         for key in ("rust", "python"):
             rows = doc[key]
             tiers = {t: sum(r["tier"] == t for r in rows) for t in TIERS}
@@ -1672,6 +1812,14 @@ def main(argv=None):
                             changed, a.rust_jobs, a.python_jobs)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import default_run  # the lock, one run at a time, and the record a push's gate reads
+        observation = None
+        if (os.environ.get("ITL_EVENT_CLI") and os.environ.get("ITL_EVENT_ATTEMPTS") == "1"
+                and not os.environ.get("ITL_UNDER_TEST")):
+            try:
+                import cost_events
+                observation = cost_events.run_request(ROOT, tier=a.tier, changed=changed is not None, only=a.only)
+            except Exception as exc:
+                print(f"ITL test request gap ({type(exc).__name__}).", file=sys.stderr)
         before_lock=time.monotonic()
         held = default_run.lock(ROOT)
         wait=time.monotonic()-before_lock
@@ -1686,6 +1834,11 @@ def main(argv=None):
         if whole:
             default_run.attempted(ROOT, code == 0)  # what `default_run.py after-merge` asks: when, and how it ended
         held.close()
+        if observation is not None:
+            try:
+                cost_events.run_result(observation, record)
+            except Exception as exc:
+                print(f"ITL test result gap ({type(exc).__name__}).", file=sys.stderr)
         return code
     if a.command == "lint":
         problems = lint(a.path, ROOT, a.only)

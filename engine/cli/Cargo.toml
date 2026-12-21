@@ -1,0 +1,27 @@
+[package]
+name = "itl"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Private, local evidence for agent sessions and commits"
+license = "Apache-2.0"
+publish = false
+
+[features]
+default = ["jj", "swarm"]
+jj = ["itl-adapters/jj"]
+swarm = ["dep:itl-swarm"]
+
+[dependencies]
+itl-adapters = { path = "../adapters", default-features = false, features = ["git", "harness"] }
+itl-engine = { path = "..", default-features = false, features = ["journal", "graph"] }
+itl-standard = { path = "../standard" }
+itl-swarm = { path = "../swarm", optional = true }
+itl-local = { path = "../local" }
+libc = "0.2"
+
+serde_json = { version = "1", features = ["raw_value"] }
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+tempfile = "3"

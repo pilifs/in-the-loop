@@ -1,0 +1,168 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/vigna/fastutil/pull/325",
+  "revisions": {
+    "parent": "faa22ac0b26ec1af680ada5eabf94bdedf9c824f",
+    "fix": "a1840bcc81f0fe2fb495856dded719125d869242"
+  },
+  "entry": "IntImmutableList.toArray",
+  "questions": [
+    {
+      "id": "S04.1",
+      "role": "Intent",
+      "args": [
+        "intent"
+      ],
+      "history": "Pass the five-element array to the four-element immutable list.",
+      "prediction": "The PR reports ArrayIndexOutOfBoundsException before. Afterward the result is the destination and begins [0,1,2,3].",
+      "basis": "Four source elements fit into five slots. The primitive driver returns its chosen array.",
+      "refutation": "An exception, a different returned reference, or the wrong prefix on the merge.",
+      "expected": {
+        "parent": {
+          "throws": "java.lang.ArrayIndexOutOfBoundsException"
+        },
+        "fix": {
+          "return": "true/[0, 1, 2, 3, 77]/0"
+        }
+      },
+      "parentQuestions": [
+        "vigna/fastutil#325.1"
+      ],
+      "control": "S04.3",
+      "domain": "Pass the five-element array to the four-element immutable list.",
+      "statement": "The PR reports ArrayIndexOutOfBoundsException before. Afterward the result is the destination and begins [0,1,2,3].",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "The oversized tail is zero filled. On the parent, record rejection before the tail separately.",
+        "observation": "Pass the five-element array to the four-element immutable list. Compare the complete registered return or exception.",
+        "independentControl": "S04.3"
+      }
+    },
+    {
+      "id": "S04.3",
+      "role": "Control",
+      "args": [
+        "control"
+      ],
+      "history": "Pass a two-element array filled with 77.",
+      "prediction": "Both should return a separate four-element [0,1,2,3] and leave the short destination intact.",
+      "basis": "The existing branch allocates when the supplied array cannot hold the list.",
+      "refutation": "A truncated list, reuse of the short array or a changed caller sentinel.",
+      "expected": {
+        "parent": {
+          "return": "false/[0, 1, 2, 3]/[77, 77]"
+        },
+        "fix": {
+          "return": "false/[0, 1, 2, 3]/[77, 77]"
+        }
+      },
+      "parentQuestions": [
+        "vigna/fastutil#325.2"
+      ],
+      "control": "S04.3",
+      "domain": "Pass a two-element array filled with 77.",
+      "statement": "Both should return a separate four-element [0,1,2,3] and leave the short destination intact.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "The oversized tail is zero filled. On the parent, record rejection before the tail separately.",
+        "observation": "Pass a two-element array filled with 77. Compare the complete registered return or exception.",
+        "independentControl": "S04.3"
+      }
+    },
+    {
+      "id": "S04.4",
+      "role": "Challenge",
+      "args": [
+        "challenge"
+      ],
+      "history": "On the merge compare five- and seven-element destinations with different nonzero suffixes. Mutate destination[0] after each copy.",
+      "prediction": "Each suffix retains its original values under the pinned copy implementation. The list still returns 0 at index 0.",
+      "basis": "The copied interval is [0,4). Later writes to a caller-owned copy cannot mutate immutable list storage.",
+      "refutation": "A zeroed or overwritten spare cell, or getInt(0) follows the caller's write.",
+      "expected": {
+        "fix": {
+          "return": "true/[0, 1, 2, 3, 77]/0 / true/[0, 1, 2, 3, 88, 88, 88]/0"
+        },
+        "parent": {
+          "throws": "java.lang.ArrayIndexOutOfBoundsException"
+        }
+      },
+      "parentQuestions": [
+        "vigna/fastutil#325.3"
+      ],
+      "control": "S04.3",
+      "domain": "On the merge compare five- and seven-element destinations with different nonzero suffixes. Mutate destination[0] after each copy.",
+      "statement": "Each suffix retains its original values under the pinned copy implementation. The list still returns 0 at index 0.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "The oversized tail is zero filled. On the parent, record rejection before the tail separately.",
+        "observation": "On the merge compare five- and seven-element destinations with different nonzero suffixes. Mutate destination[0] after each copy. Compare the complete registered return or exception.",
+        "independentControl": "S04.3"
+      }
+    },
+    {
+      "id": "S04.2",
+      "role": "Variation",
+      "args": [
+        "seven"
+      ],
+      "history": "Change only the destination capacity.",
+      "expected": {
+        "parent": {
+          "throws": "java.lang.ArrayIndexOutOfBoundsException"
+        },
+        "fix": {
+          "return": "true/[0, 1, 2, 3, 77, 77, 77]/0"
+        }
+      },
+      "prediction": "!java.lang.ArrayIndexOutOfBoundsException to true/[0, 1, 2, 3, 77, 77, 77]/0",
+      "basis": "Change only the destination capacity. The expected readback is computed from the card's independent model.",
+      "refutation": "Different return, exception or post-state.",
+      "parentQuestions": [
+        "vigna/fastutil#325.1",
+        "vigna/fastutil#325.2"
+      ],
+      "control": "S04.3",
+      "domain": "Change only the destination capacity.",
+      "statement": "!java.lang.ArrayIndexOutOfBoundsException to true/[0, 1, 2, 3, 77, 77, 77]/0",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "The oversized tail is zero filled. On the parent, record rejection before the tail separately.",
+        "observation": "Change only the destination capacity. Compare the complete registered return or exception.",
+        "independentControl": "S04.3"
+      }
+    },
+    {
+      "id": "S04.4b",
+      "role": "Challenge",
+      "args": [
+        "shortWrite"
+      ],
+      "history": "Write to the short-copy result before rereading the destination and list.",
+      "expected": {
+        "parent": {
+          "return": "[77, 77]/0"
+        },
+        "fix": {
+          "return": "[77, 77]/0"
+        }
+      },
+      "prediction": "[77, 77]/0 to [77, 77]/0",
+      "basis": "Write to the short-copy result before rereading the destination and list. The expected readback is computed from the card's independent model.",
+      "refutation": "Different return, exception or post-state.",
+      "parentQuestions": [
+        "vigna/fastutil#325.1",
+        "vigna/fastutil#325.2"
+      ],
+      "control": "S04.3",
+      "domain": "Write to the short-copy result before rereading the destination and list.",
+      "statement": "[77, 77]/0 to [77, 77]/0",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "The oversized tail is zero filled. On the parent, record rejection before the tail separately.",
+        "observation": "Write to the short-copy result before rereading the destination and list. Compare the complete registered return or exception.",
+        "independentControl": "S04.3"
+      }
+    }
+  ]
+}

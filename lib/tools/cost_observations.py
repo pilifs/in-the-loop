@@ -7,6 +7,7 @@ import math
 import os
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
@@ -70,8 +71,10 @@ def authorize(root, doc, listed):
             immutable.publish(root / FOLDER / "decisions" / (immutable.digest(data) + ".json"), data)
 
 
-def events(root):
-    for path in sorted((root / FOLDER / "observations").glob("*/*.json")):
+def events(root, paths=None):
+    if paths is None:
+        paths = sorted((root / FOLDER / "observations").glob("*/*.json"))
+    for path in paths:
         record = json.loads(path.read_bytes())
         checksum = record.pop("sha256")
         identity = record["identity"]
@@ -83,9 +86,10 @@ def events(root):
 
 
 def apply(sample, record, source):
+    """Return whether the estimator considered this timing for the test."""
     scope, val = record["scope"], record["value"]
     if record["outcome"] == "skipped" or scope == "unknown":
-        return
+        return False
     if scope == "run alone":
         sample["single"].append((val, source))
     elif scope == "over 60 s":
@@ -96,9 +100,10 @@ def apply(sample, record, source):
             sample["bound"] = candidate
     else:
         raise ValueError(f"unknown measurement scope {scope}")
+    return True
 
 
-def project(root, frozen, tests, aggregate):
+def project(root, frozen, tests, aggregate, *, timings=None):
     """Use the existing single/over-60/bound precedence and median for combined evidence."""
     rows = {}
     for language, items in tests.items():
@@ -116,30 +121,38 @@ def project(root, frozen, tests, aggregate):
         sample = {"single": list(history.get("single", [])), "over_60": list(history.get("over_60", [])),
                   "bound": history.get("bound")}
         for record, source in new:
-            apply(sample, record, source)
+            if apply(sample, record, source) and timings is not None:
+                timings.append((record, source))
         result[key] = aggregate(sample)
     return result
 
 
 def collect_raw(root, raw, attempt, tree, source, ci):
     """Use actual nextest attempts, including failures before success, and measured unittest cases."""
-    rust = {}
+    rust, packages = {}, {}
     for t in ci.rust_tests(root):
         binary = t["binary"]
-        target = ("jvmcontract::" + Path(binary).stem if binary.startswith("tests/") else
-                  "jvmcontract::bin/jvmcontract" if binary == "src/main.rs" else "jvmcontract")
+        name = "jvmcontract"
+        if binary.startswith("engine/"):
+            crate = Path(binary).parents[1]
+            if crate not in packages:
+                packages[crate] = tomllib.loads((root / crate / "Cargo.toml").read_text())["package"]["name"]
+            name = packages[crate]
+            binary = Path(binary).relative_to(crate).as_posix()
+        target = (name + "::" + Path(binary).stem if binary.startswith("tests/") else
+                  name + "::bin/" + name if binary == "src/main.rs" else name)
         rust[(target, t["name"])] = t["file"]
-    count = 0
+    published = []
     for path in sorted((raw / "watch").glob("*.json")):
         row = json.loads(path.read_text())
         key = (row["binary"], row["name"])
         if key not in rust:
             raise ValueError(f"nextest measurement cannot be bound to a source test: {key}")
-        observation(root, attempt=f"{attempt}.{row.get('attempt') or 1}", tree=tree,
-                    profile=row.get("build_profile") or row.get("profile") or "nextest", language="rust",
-                    file=rust[key], name=key[1], scope="run alone", seconds=row["wall_s"],
-                    outcome="passed" if row["exit"] == 0 else "failed", producer=source)
-        count += 1
+        published.append(observation(
+            root, attempt=f"{attempt}.{row.get('attempt') or 1}", tree=tree,
+            profile=row.get("build_profile") or row.get("profile") or "nextest", language="rust",
+            file=rust[key], name=key[1], scope="run alone", seconds=row["wall_s"],
+            outcome="passed" if row["exit"] == 0 else "failed", producer=source))
     python = raw / "python.jsonl"
     if python.is_file():
         for line in python.read_text().splitlines():
@@ -154,7 +167,13 @@ def collect_raw(root, raw, attempt, tree, source, ci):
                     immutable.publish(root/FOLDER/"file-errors"/key[:2]/(key+".json"), immutable.encoded(report))
                 continue
             name = ".".join(row["name"].split(".")[-2:])
-            observation(root, attempt=attempt, tree=tree, profile="unittest", language="python", file=row["file"],
-                        name=name, scope="run alone", seconds=row["wall_s"], outcome=row["status"], producer=source)
-            count += 1
-    return count
+            published.append(observation(
+                root, attempt=attempt, tree=tree, profile="unittest", language="python", file=row["file"],
+                name=name, scope="run alone", seconds=row["wall_s"], outcome=row["status"], producer=source))
+    if published and os.environ.get("ITL_EVENT_CLI"):
+        try:
+            import cost_events
+            cost_events.timings(cost_events.destination(root), events(root, dict.fromkeys(published)))
+        except Exception as exc:
+            print(f"ITL timing gap ({type(exc).__name__}). The immutable observations remain available.", file=sys.stderr)
+    return len(published)

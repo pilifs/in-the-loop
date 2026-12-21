@@ -14,6 +14,7 @@ What a turn cost is not here: session_costs.py records it, under one meaning for
 """
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import re
@@ -116,10 +117,14 @@ class Run:
 
     def update(self, **fields) -> dict:
         self.dir.mkdir(parents=True, exist_ok=True)
-        data = {**self.read(), **fields}
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data, indent=1) + "\n")
-        os.replace(tmp, self.path)
+        # A watcher and a controller can update different fields at once.
+        # Guard the read as well as the replacement to retain both updates.
+        with self.path.with_suffix(".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            data = {**self.read(), **fields}
+            tmp = self.path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(data, indent=1) + "\n")
+            os.replace(tmp, self.path)
         return data
 
     def run_json(self) -> dict:
@@ -162,9 +167,9 @@ def store(directory: str | Path) -> str | None:
         return None
 
 
-def detached(command: list[str], root: Path, log: Path) -> int:
+def detached(command: list[str], root: Path, log: Path, *, env=None) -> int:
     with open(log, "a") as out:
-        p = subprocess.Popen(command, cwd=root, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
+        p = subprocess.Popen(command, cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
                              start_new_session=True)
     return p.pid
 
@@ -191,8 +196,19 @@ def working_parents(where: Path) -> list[str]:
     return parents
 
 
+WORKSPACE_FOLDERS = 'name ++ "\\0" ++ root ++ "\\0"'   # for `jj workspace list -T`: a folder is empty when none is recorded
+
+
 def workspaces(root: Path) -> dict[str, Path | None]:
-    """Each jj workspace of the repository, with its folder when jj knows it."""
+    """Each jj workspace of the repository, with its folder when jj knows it. One call lists both. Asking jj for
+    each folder in a call of its own, as this did, is a process a workspace: half a second for a repository's
+    three dozen, in every command that looks a workspace up, where the one call takes 30 ms. A jj whose listing
+    cannot name the folder refuses the template, and only then is each workspace asked for."""
+    listed = jj(root, "workspace", "list", "-T", WORKSPACE_FOLDERS, snapshot=False)
+    if listed.returncode == 0:
+        fields = listed.stdout.split("\0")
+        return {name: Path(folder.strip()) if folder.strip() else None
+                for name, folder in zip(fields[::2], fields[1::2]) if re.fullmatch(r"[^\s:]+", name)}
     out = {}
     for m in re.finditer(r"^([^\s:]+)(?: \(current\))?:", jj(root, "workspace", "list", snapshot=False).stdout, re.M):
         r = jj(root, "workspace", "root", "--name", m[1], snapshot=False)
@@ -278,7 +294,8 @@ def view(root: Path) -> dict | None:
         document = json.loads(r.stdout)
     except ValueError:
         return None
-    if not isinstance(document, dict) or document.get("schema") != VIEW or document.get("idle") is None:
+    if (r.returncode or not isinstance(document, dict) or document.get("schema") != VIEW
+            or document.get("idle") is None or not isinstance(document.get("jobs"), list)):
         return None
     return document
 

@@ -8,6 +8,7 @@ commits, or it compacts and waits to be told to go on. No model is called and no
 ~/.claude. test_single_run.py tests the same script through single_run.py, the tool that starts it."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -41,6 +42,8 @@ import json, os, re, subprocess, sys, time
 from pathlib import Path
 
 args = sys.argv[1:]
+if os.environ.get("STANDIN_CHECK_EVENTS"):
+    assert not any(k.startswith("ITL_EVENT_") for k in os.environ)
 prompt, mode = args[args.index("-p") + 1], os.environ.get("STANDIN_MODE", "commit")
 emit = lambda event: print(json.dumps(event), flush=True)
 if "--fork-session" in args:  # a fork makes the new session, which the loop then looks for
@@ -76,7 +79,8 @@ if prompt.startswith(("Do the made-up work", "Go on with the made-up work")):
         if Path(os.environ["STANDIN_GO"]).exists():
             commit()
 with open(os.environ["STANDIN_LOG"], "a") as f:
-    f.write(json.dumps({"args": args, "cwd": os.getcwd()}) + "\n")
+    f.write(json.dumps({"args": args, "cwd": os.getcwd(), "turn": os.environ.get("ITL_JOB_TURN"),
+                        "watcher": any(k.startswith("FEATURE_LOOP_") for k in os.environ)}) + "\n")
 emit({"type": "result", "subtype": "success", "result": "the stand-in's reply", "num_turns": 1, "duration_ms": 1,
       "total_cost_usd": 0})
 '''
@@ -181,6 +185,9 @@ class TheLoop(unittest.TestCase):
         result = self.loop("single-agent", "2", FEATURE_LOOP_LEG="1", FEATURE_LOOP_JUDGE_WAIT="15")
         thread.join(5)
         self.assertEqual(result.returncode, 0, result.stderr)
+        mark = hashlib.sha256(b"single-made-up\0" + os.fsencode(self.root.resolve())).hexdigest()
+        self.assertEqual(self.calls()[0]["turn"], mark + ":1:1")
+        self.assertFalse(self.calls()[0]["watcher"])
         report = self.record()
         for expected in ("## Summary", plan["decision"], "Ready to test", "order--original", "/pull/8",
                          "Do a piece of the made-up work", "order-brief-results.md", "results are pending"):
@@ -200,6 +207,97 @@ class TheLoop(unittest.TestCase):
         self.assertIsNone(single_run.handoff_summary(run, 1, start))
         single_run.record_handoff(run, "stop", "Finished.")
         self.assertIsNone(single_run.handoff_summary(run, 1, start))
+
+    @cost("tool")
+    def test_a_lost_acknowledgement_never_replays_a_relative_count(self):
+        # The process taking commands exits normally. Only the separate
+        # acknowledgement fails, after the shell has changed its count.
+        tool = self.root / "llm-dlc/tools/conductor.py"
+        source = tool.read_text()
+        tool.write_text(source.replace("    args = p.parse_args(argv)",
+                                       '    if "--ack" in argv: return 1\n    args = p.parse_args(argv)'))
+        conductor.cmd_command(self.run_dir, "stop")
+        conductor.cmd_command(self.run_dir, "+1")
+        first = self.loop()
+        self.assertEqual(first.returncode, 1, first.stdout)
+        self.assertIn("1 cycle(s) to run", first.stdout)
+        self.assertFalse(self.calls())
+        pending, = self.run_dir.glob("commands.0.*.pending")
+        self.assertEqual(pending.read_text(), "stop\n+1\n")
+        tool.write_text(source)
+        again = self.loop()
+        self.assertEqual(again.returncode, 1)
+        self.assertIn("no acknowledgement", again.stderr)
+        self.assertFalse(self.calls())
+
+    @cost("tool")
+    def test_whitespace_only_command_batch_acknowledges_remaining_count_before_cycle_one(self):
+        # A whitespace-only commands file before cycle 1 must still acknowledge
+        # the initialized cycle count rather than failing --ack with empty remaining.
+        (self.run_dir / "commands").write_text("\n")
+        result = self.loop("single-agent", "1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        applied, = self.run_dir.glob("commands.0.*.applied-1")
+        self.assertEqual(applied.read_text(), "\n")
+
+    @cost("tool")
+    def test_a_fresh_home_supplies_loop_scratch_without_runtime_settings(self):
+        home = self.tmp / "fresh"
+        home.mkdir()
+        result = self.loop(without=("TMPDIR", "XDG_RUNTIME_DIR"), HOME=str(home))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.texts(), [FIRST])
+        self.assertEqual(len(self.calls()), 3)
+        scratch = home / ".cache/in-the-loop"
+        self.assertTrue(scratch.is_dir())
+        self.assertFalse(list(scratch.glob("feature-loop*")))
+
+    @cost("tool")
+    def test_unwrapped_fork_cycle_compaction_and_summary_have_no_parent_observer(self):
+        parent = self.tmp / "claude-config/projects/-somewhere-else" / f"{PARENT}.jsonl"
+        parent.parent.mkdir(parents=True)
+        parent.write_text("{}\n")
+        result = self.loop(FEATURE_LOOP_FORK=PARENT, ITL_EVENT_CLI="/ignored", ITL_EVENT_LEGS="",
+                           ITL_EVENT_LEG="old", ITL_EVENT_INVOCATION="old", STANDIN_CHECK_EVENTS="1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.texts(), [FIRST])
+        self.assertEqual(len(self.calls()), 4)
+
+    @cost("tool")
+    def test_optional_recording_can_drop_out_before_a_turn_or_its_summary(self):
+        # On the cycle the recorder cannot write a start. By the summary
+        # the binary itself is gone. Neither failure may stop the client.
+        tools = self.root / "llm-dlc/tools"
+        (tools / "claude_events.py").symlink_to(TOOLS / "claude_events.py")
+        cli = self.tmp / "itl"
+        cli.write_text('''#!/usr/bin/env python3
+import os, sys
+if sys.argv[1] == "help":
+    print("--events-if-available")
+    sys.exit(0)
+assert sys.argv[1:5] == ["run", "--events-if-available", "--tools", "claude"]
+assert os.environ["ITL_EVENT_LEG"] == "binding"
+assert os.environ["ITL_EVENT_ATTEMPTS"] == "1"
+assert os.environ["ITL_EVENT_ATTEMPT_ROSTER"] == "/chosen"
+os.unlink(sys.argv[0])
+args = sys.argv[sys.argv.index("--") + 1:]
+os.execvpe(args[0], args, {k:v for k,v in os.environ.items() if not k.startswith("ITL_EVENT_")})
+''')
+        cli.chmod(0o700)
+        standin = self.tmp / "bin/claude"
+        standin.write_text(STANDIN.replace('args = sys.argv[1:]', '''
+assert not any(k.startswith("ITL_EVENT_") for k in os.environ)
+args = sys.argv[1:]
+'''))
+        r = self.loop(FEATURE_LOOP_EVENT_CLI=str(cli), FEATURE_LOOP_EVENT_BINDING="binding",
+                      FEATURE_LOOP_EVENT_ATTEMPTS="1", FEATURE_LOOP_EVENT_ROSTER="/chosen",
+                      ITL_EVENT_INVOCATION="watcher", ITL_EVENT_CLI="watcher")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse(cli.exists())
+        self.assertEqual(self.texts(), [FIRST])
+        self.assertEqual(len(self.calls()), 3)
+        self.assertIn("the stand-in's reply", self.record())
+        self.assertFalse(list(self.tmp.glob("feature-loop-invocation.*")))
 
     @cost("tool")
     def test_a_compaction_with_no_commit_goes_on_when_the_watcher_says_so(self):

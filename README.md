@@ -1,10 +1,17 @@
 # in-the-loop
 
+Explore [applications built with itl](loops/README.md), from Java review evidence to the Pelican Swarm Benchmark.
+[Review past runs](loops/README.md#review-a-run) locally without starting an agent.
+
 **What a change to Java code does to its callers, stated as claims and answered by a checker or the original JVM.**
 
 Maintainers can submit a public Java PR URL, check its pinned revisions and reopen its review from the same checkout. [Proof Workflow quickstart](llm-dlc/project-proof.md)
 
 To see how the factory commissions work, [follow a brief from submission through review and execution](briefs/README.md).
+
+To track local agent sessions or simulate thousands of workers, [try the Rust product](engine/cli/README.md) or [use just the event engine](engine/guide.md).
+
+To review the factory itself, [change a runner policy and inspect its consequences on recorded jobs](llm-dlc/tools/loop_review/README.md).
 
 Given two revisions of a Java application or library, in-the-loop checks what a caller should see change and what
 it should still be able to rely on. A domain agent states the claims. A checker can establish one within its
@@ -59,6 +66,7 @@ follow the links from these pages instead of remembered paths.
 | Where | What it is | Its layout |
 |---|---|---|
 | [`examples/`](examples/README.md) | More than 500 changes run through a formal verifier, each with its verdict and the input or trace behind it. More than half are changes to published libraries, such as Spring Boot, Spring Framework and Kafka; the rest were written for small systems built to be provable. The [router](examples/README.md#all-examples) lists them all, with current counts | [Find an example](examples/README.md#find-an-example), [Layout](examples/README.md#layout) |
+| [`engine/`](engine/README.md) | Rust event engine for replaying and forking agent histories on one writer per partition | [Port a decision](engine/README.md#port-one-decision), [Measure replay](engine/README.md#measure-replay) |
 | [`lib/`](lib/README.md) | `jvmcontract`, the verifier, in Rust: a class-file reader, a bytecode interpreter and its own bounded model checker, with JBMC as a second engine. It derives contracts without a JVM and proves without `javac` | [Layout](lib/README.md#layout) |
 | [`jobs/`](jobs/README.md) | The job pipeline: builds, tests, setup and proofs are queued as jobs, not run inside a session, and run under memory and CPU caps, each with a recorded result. `python3 jobs/pipeline.py view` gives every job one state and its reason | [What it owns](jobs/README.md#what-the-pipeline-owns-and-what-a-workload-owns) |
 | [`verification/`](verification/README.md) | The verification workload on that pipeline (preparing and interpreting proof jobs), its artifacts, and the historical jobs and results | [Layout](verification/README.md#layout) |

@@ -1,0 +1,197 @@
+{
+  "schema": "project-pr-review/v1",
+  "evidenceKind": "lean-kernel/v1",
+  "kind": "release",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/lucene/compare/e912fdd5b632267a9088507a2a6bcbc75108f381...0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+  "assessment": "lean-lucene-word-lemmas",
+  "revisions": {
+    "parent": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+    "fix": "0b18b3b965cedaf5eb129aa41243a44c83ca826d"
+  },
+  "recipe": "lucene-wire-records/v2",
+  "attempts": [
+    {
+      "job": "20261221-034200-lean-lucene-word-lem-first-40e0ce06",
+      "attempt": "20261221-034200-lean-lucene-word-lem-first-40e0ce06.001.9f0d8d",
+      "source": "96f1f56be56023020f0abe8973d13f09a0f7953f",
+      "collectorSha256": "e105b2cea1670483ad3e73441e57997525288a2aa7cdde320b17563205fce14d",
+      "collector": "verification/results/2026/12/21/20261221-034200-lean-lucene-word-lem-first-40e0ce06/result.json",
+      "startedAt": "2026-12-21T04:21:37+00:00",
+      "finishedAt": "2026-12-21T04:22:41+00:00",
+      "run": "completed",
+      "firstBlocker": null,
+      "receipts": {
+        "model": {
+          "path": "proofs/models/a9b15890601dab0cfdd0d961c15b39eda9070dc369d64111d17f29bdeddf8e37.json",
+          "sha256": "a9b15890601dab0cfdd0d961c15b39eda9070dc369d64111d17f29bdeddf8e37"
+        },
+        "parent": {
+          "path": "proofs/applications/dbfcc6836396e496c61f1148ef0572a89dea160144e56305f2749b3325046ba2.json",
+          "sha256": "dbfcc6836396e496c61f1148ef0572a89dea160144e56305f2749b3325046ba2"
+        },
+        "fix": {
+          "path": "proofs/applications/00cd6920fabae66a8895e3aeafef8111e54f1f11c9512884ddf6f76a33bab475.json",
+          "sha256": "00cd6920fabae66a8895e3aeafef8111e54f1f11c9512884ddf6f76a33bab475"
+        }
+      },
+      "raw": "runs/20261221-034200-lean-lucene-word-lem-first-40e0ce06/model.json"
+    }
+  ],
+  "state": "reported",
+  "metrics": {
+    "attempts": 1,
+    "declarations": 5,
+    "checked": 5,
+    "qualifiedSides": 0
+  },
+  "previous": {
+    "path": "verification/projects/apache/lucene/releases/e912fdd5b632267a9088507a2a6bcbc75108f381-0b18b3b965cedaf5eb129aa41243a44c83ca826d/assessments/h3-lucene-wire-records/review.json",
+    "sha256": "c433d4181fa9d0d70e92d48d447325b5dbb6d79c1bad5e3124a87955db77485c"
+  },
+  "run": "completed",
+  "model": {
+    "path": "proofs/models/a9b15890601dab0cfdd0d961c15b39eda9070dc369d64111d17f29bdeddf8e37.json",
+    "sha256": "a9b15890601dab0cfdd0d961c15b39eda9070dc369d64111d17f29bdeddf8e37",
+    "id": "f3ee87d1f65ad90ce80c29dd4ffac3fa3c1588aaa85283f7abf67f80d70e51cb"
+  },
+  "declarations": [
+    {
+      "name": "WireRecords.fourCompositions",
+      "module": "WireRecords",
+      "type": "∀ (v : BitVec 32), readBig (big v) = v ∧ readLittle (little v) = v ∧ readBig (little v) = reverseWord v ∧ readLittle (big v) = reverseWord v",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "WireRecords.compatible",
+      "module": "WireRecords",
+      "type": "∀ (v : BitVec 32), reverseWord v = v ↔ (big v).b0 = (big v).b3 ∧ (big v).b1 = (big v).b2",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "WireRecords.palindromeBijection",
+      "module": "WireRecords",
+      "type": "∀ (high : BitVec 16) (v : BitVec 32), (palindrome high).extractLsb' 16 16 = high ∧ reverseWord (palindrome high) = palindrome high ∧ (reverseWord v = v → palindrome (v.extractLsb' 16 16) = v)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "WireRecords.wrongIdentity",
+      "module": "WireRecords",
+      "type": "reverseWord (0x01020304 : BitVec 32) ≠ 0x01020304",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "WireRecords.finiteRecords",
+      "module": "WireRecords",
+      "type": "∀ {α : Type u_1} {β : Type u_2} (write : α → List UInt8) (read : List UInt8 → Option (β × List UInt8)) (transform : α → β) (_record : ∀ v tail, read (write v ++ tail) = some (transform v, tail)) (xs : List α) (suffix : List UInt8), readN read xs.length (xs.flatMap write ++ suffix) = some (xs.map transform, suffix)",
+      "status": "checked",
+      "dependencies": {
+        "propext": "foundational"
+      }
+    }
+  ],
+  "control": {
+    "module": "WireRecords",
+    "proposition": "WireRecords.reverseWord (0x01020304 : BitVec 32) = 0x01020304",
+    "status": "false proposition rejected"
+  },
+  "sides": {
+    "parent": {
+      "path": "proofs/applications/dbfcc6836396e496c61f1148ef0572a89dea160144e56305f2749b3325046ba2.json",
+      "sha256": "dbfcc6836396e496c61f1148ef0572a89dea160144e56305f2749b3325046ba2",
+      "applicationId": "2c4f173858c20f87c2995ebe6df8af9b95795b58ad71fbba9081789056a753fc",
+      "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+      "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+      "status": "open",
+      "firstBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence"
+    },
+    "fix": {
+      "path": "proofs/applications/00cd6920fabae66a8895e3aeafef8111e54f1f11c9512884ddf6f76a33bab475.json",
+      "sha256": "00cd6920fabae66a8895e3aeafef8111e54f1f11c9512884ddf6f76a33bab475",
+      "applicationId": "2b6529e4399437b7b0670c07cf23f0e8f04e52e9a5fcc9707fcc1d7abb2098ab",
+      "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+      "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+      "status": "open",
+      "firstBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence"
+    }
+  },
+  "firstBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence",
+  "claims": [
+    {
+      "id": "wire-records",
+      "role": "Preservation",
+      "statement": "Check all five mathematical WireRecords exports (fourCompositions, compatible, palindromeBijection, wrongIdentity, finiteRecords) under foundational-v1 via frozen WordLemmas, verify Lucene 8.11.0 and 9.0.0 store class bindings against matching wire-calculus-v2.json evidence, and keep single-record suffix and arbitrary-sequence Java correspondence open.",
+      "basis": "verification/experiments/boolean-predicates-and-word-lemmas/wire-calculus-v2.json",
+      "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+      "falsifier": "WireRecords.reverseWord (0x01020304#32) = 0x01020304#32",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/dbfcc6836396e496c61f1148ef0572a89dea160144e56305f2749b3325046ba2.json",
+          "sha256": "dbfcc6836396e496c61f1148ef0572a89dea160144e56305f2749b3325046ba2",
+          "applicationId": "2c4f173858c20f87c2995ebe6df8af9b95795b58ad71fbba9081789056a753fc",
+          "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+          "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+          "status": "open",
+          "firstBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence"
+        },
+        "fix": {
+          "path": "proofs/applications/00cd6920fabae66a8895e3aeafef8111e54f1f11c9512884ddf6f76a33bab475.json",
+          "sha256": "00cd6920fabae66a8895e3aeafef8111e54f1f11c9512884ddf6f76a33bab475",
+          "applicationId": "2b6529e4399437b7b0670c07cf23f0e8f04e52e9a5fcc9707fcc1d7abb2098ab",
+          "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+          "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+          "status": "open",
+          "firstBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence"
+        }
+      }
+    }
+  ],
+  "qualifiedQuestions": [
+    {
+      "id": "wire-records",
+      "role": "Preservation",
+      "statement": "Check all five mathematical WireRecords exports (fourCompositions, compatible, palindromeBijection, wrongIdentity, finiteRecords) under foundational-v1 via frozen WordLemmas, verify Lucene 8.11.0 and 9.0.0 store class bindings against matching wire-calculus-v2.json evidence, and keep single-record suffix and arbitrary-sequence Java correspondence open.",
+      "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/dbfcc6836396e496c61f1148ef0572a89dea160144e56305f2749b3325046ba2.json",
+          "sha256": "dbfcc6836396e496c61f1148ef0572a89dea160144e56305f2749b3325046ba2",
+          "applicationId": "2c4f173858c20f87c2995ebe6df8af9b95795b58ad71fbba9081789056a753fc",
+          "revision": "e912fdd5b632267a9088507a2a6bcbc75108f381",
+          "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+          "status": "open",
+          "firstBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence"
+        },
+        "fix": {
+          "path": "proofs/applications/00cd6920fabae66a8895e3aeafef8111e54f1f11c9512884ddf6f76a33bab475.json",
+          "sha256": "00cd6920fabae66a8895e3aeafef8111e54f1f11c9512884ddf6f76a33bab475",
+          "applicationId": "2b6529e4399437b7b0670c07cf23f0e8f04e52e9a5fcc9707fcc1d7abb2098ab",
+          "revision": "0b18b3b965cedaf5eb129aa41243a44c83ca826d",
+          "domain": "All 32-bit wire words and arbitrary finite record lists under single-record suffix premise",
+          "status": "open",
+          "firstBlocker": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence"
+        }
+      },
+      "verdict": "open",
+      "firstOperation": "single-record suffix premise and arbitrary-sequence Java correspondence remain open beyond separately measured finite caller evidence"
+    }
+  ],
+  "primaryOutcome": "open",
+  "findings": []
+}

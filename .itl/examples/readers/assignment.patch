@@ -1,0 +1,31 @@
+--- /dev/null
++++ b/.itl/projects/readers/questions/assignment.json
+@@ -0,0 +1,28 @@
++{
++  "schema": "itl-frequency/v1",
++  "title": "Did the chair record name the pitch selected at its desk?",
++  "operation": "frequency",
++  "input": "default",
++  "question": {
++    "kind": "chair",
++    "by": "observation",
++    "where": {},
++    "measure": "case",
++    "matches": {
++      "relation": "uses",
++      "label": "panel assignment",
++      "field": "case"
++    }
++  },
++  "expected": [
++    true
++  ],
++  "assumptions": "Count each recorded chair once. Compare pitch IDs only with a unique panel assignment. A candidate can help select the case without being selected. The two IDs come from the same projection.",
++  "examples": ["chair/pitch-782"],
++  "context": [
++    "model"
++  ],
++  "group_by": [
++    "model"
++  ]
++}

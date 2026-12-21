@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE_HASH__'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>Author requests · Pelican Workshop</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#162f3a;--sea:#00655f;--water:#d9efeb;--coral:#9e361c;--peach:#ffdfcd;--soft:#536671;--rule:#cdd8d6;--sheet:#fffef8;--back:#f4f2e9}
+body{max-width:1500px;padding:0 clamp(12px,3.5vw,60px) 36px;margin:auto;background:var(--back);color:var(--ink);
+  font:15px/1.45 system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+h1,h2,h3,.brand{font:normal 28px/1.15 Georgia,serif;letter-spacing:-.03em;margin:0}
+h1{font-size:clamp(34px,3.8vw,54px)}
+h2{font-size:24px}h3{font-size:21px}p{margin:6px 0}
+small,.small,footer{font-size:13px;color:var(--soft)}
+label,.tag{font-size:12px;font-weight:650;color:var(--soft)}
+.tag{letter-spacing:.085em;text-transform:uppercase;color:var(--sea);font-size:11px}
+button,select,input,textarea{font:inherit;color:inherit;max-width:100%;min-width:0;background:var(--sheet);
+  border:1px solid #b5c5c4;border-radius:6px;padding:8px 10px}
+input,select,textarea{display:block;width:100%;margin-top:4px;color:var(--ink);font-size:14px}
+input,textarea{font-weight:400}textarea{resize:vertical}
+button,select,summary{cursor:pointer;font-size:14px;font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+.primary{color:white;background:var(--ink);border-color:var(--ink)}
+.link{color:var(--sea);border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:5px}
+select:hover,button:enabled:hover{background:var(--water);border-color:var(--sea);color:var(--sea)}
+:focus-visible{outline:3px solid #196cac;outline-offset:2px}
+summary{color:var(--sea)}details p{max-width:95ch}
+.row,.bar,header{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.row>*,.bar>*,header>*{min-width:0}
+.bar,header{justify-content:space-between}
+header{padding:10px 0;border-bottom:1px solid var(--rule)}
+.brand{font-size:22px;font-weight:bold}
+#warning,#sensitive,.miss{color:var(--coral)}
+.pass{color:var(--sea)}
+#lead{display:grid;gap:18px;grid-template-columns:1.3fr 1fr;align-items:center;margin:20px 0}
+#lead p{margin:6px 0;max-width:72ch}
+
+#controls,#branches,#votes,#metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+#overview{border-block:1px solid var(--rule);padding:14px 0;display:grid;gap:clamp(14px,3vw,46px);grid-template-columns:1fr 1fr}
+#overview h2{font-size:21px}
+#overview select{width:auto;font-size:13px;padding:5px;margin-top:0}
+#overview .small{margin-bottom:0}
+.counts svg{width:100%;height:5px;overflow:hidden;border-radius:3px;background:#1739441a;margin-top:2px}
+#echoStats,#voteStats{font-weight:600;color:var(--ink)}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.counts button,#branches button,#votes button{text-align:left;line-height:1.3;font-size:13px;padding:9px;display:flex;flex-direction:column;gap:3px}
+.counts button{border-color:transparent;justify-content:space-between}
+.counts strong{font-size:24px;font-weight:650}
+.counts button:first-child{background:var(--water);color:var(--sea)}
+.counts button:nth-child(2){background:var(--peach);color:var(--coral)}
+button[aria-pressed=true],.counts button:enabled:hover{box-shadow:inset 0 0 0 2px currentColor}
+#depth{padding:9px 0;border-bottom:1px solid var(--rule)}
+#depth button{font-size:13px;padding:5px 8px}
+#depth strong{color:var(--sea);margin-left:6px}
+#app{display:grid;grid-template-columns:minmax(260px,23%) minmax(0,1fr);gap:clamp(14px,2.5vw,38px);align-items:start;margin:20px 0}
+#filters{display:grid;gap:7px;margin:8px 0}
+#results,#timeline{padding:4px;margin:4px -4px;overflow:auto;max-height:54vh}
+#results button,#timeline button{display:block;width:100%;background:none;border-radius:0;border-color:transparent;
+  border-bottom-color:var(--rule);text-align:left;padding:8px;line-height:1.4}
+#results span,#timeline span{float:right;font-size:12px}
+#results small,#timeline small{display:block;font-size:12px;font-weight:450;margin-top:2px}
+#results button[aria-current=true],#results button:hover,#timeline button[aria-current=true],#timeline button:hover{
+  background:var(--water);border-color:transparent;border-radius:6px;color:var(--sea)}
+#results button[aria-current=true],#timeline button[aria-current=true]{box-shadow:inset 3px 0 var(--sea)}
+article,dialog{background:var(--sheet);padding:clamp(12px,1.6vw,24px);border:1px solid var(--rule);border-radius:9px;min-width:0}
+article{border-top:4px solid var(--sea);scroll-margin:12px}
+
+#requestLine{margin:8px 0}
+#branches,#votes{margin:9px 0}
+#branches strong,#votes strong{display:flex;justify-content:space-between;gap:2px 5px;width:100%;flex-wrap:wrap}
+#branches small,#votes small{font-size:12px;font-weight:450}
+#branches button[aria-pressed=true],#votes button[aria-pressed=true]{color:var(--sea);background:var(--water)}
+#debate{display:grid;grid-template-columns:minmax(200px,28%) minmax(0,1fr);gap:clamp(12px,1.8vw,28px);
+  border-top:1px solid var(--rule);padding-top:16px}
+#timeline{max-height:65vh}
+#timeline p{margin:12px 0 0 8px}
+#timeline p:first-child{margin-top:0}
+#timeline button{padding:6px 8px;font-size:13px}
+#turn{min-width:0;scroll-margin:10px}
+#turn>div,#turn>details{margin:10px 0}
+#turn>div:first-child{margin-top:0}
+#turn h3{font-size:23px}
+#turn p{max-width:78ch}
+#metrics{background:#f5f1e6;gap:6px;padding:12px;border-radius:6px}
+#metrics strong{font-size:19px;display:block}
+#metrics small{display:block}
+#metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+#metrics>p{grid-column:1/-1;margin:0 0 6px;font-size:14px}
+#reading{white-space:pre-wrap}
+#reading blockquote{font:18px/1.45 Georgia,serif;margin:6px 0;padding-left:12px;border-left:3px solid #f49b68}
+#reading ol{margin:6px 0;padding-left:26px;font:18px/1.52 Georgia,serif}
+#reading li::marker{font:12px system-ui;color:var(--soft)}
+#reading li{padding:2px 0}
+#proposal{font-size:16px;color:var(--sea);font-weight:600}
+.sources{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+.sources button{padding:5px 8px;font-size:12px}
+#inputs,#later,#schedule,footer{padding-top:12px;border-top:1px solid var(--rule)}
+#return{margin-bottom:8px}
+code,#fragment{font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;display:block;background:var(--back);padding:8px;border-radius:5px;margin:8px 0}
+footer code{background:var(--sheet)}
+dialog{width:570px;max-width:94vw;color:var(--ink)}
+dialog::backdrop{background:#172e3b80}
+dialog label{display:block;margin:12px 0}
+.mobile{display:none}
+@media(max-width:1150px){
+  #lead{grid-template-columns:1fr}#lead p{max-width:none}
+
+  #controls{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #overview .bar{align-items:start;flex-direction:column}
+  .counts button{font-size:12px;padding:7px}
+  #debate{grid-template-columns:minmax(172px,28%) minmax(0,1fr)}
+}
+@media(max-width:925px){
+  #app,#overview{grid-template-columns:1fr}
+  #results{max-height:25vh}#filters{grid-template-columns:1fr 1fr}
+  .mobile{display:inline-block}
+  #overview .bar{align-items:center;flex-direction:row}
+  .counts button{font-size:14px}
+}
+@media(max-width:690px){
+  #mode{display:none}.brand{font-size:17px;gap:4px}.brand svg{width:38px}
+  header button{padding:7px;font-size:13px}
+  #controls,.counts{grid-template-columns:1fr 1fr}
+  .counts svg{display:none}
+  .counts button{flex-direction:row;align-items:center;font-size:13px}
+  .counts strong{font-size:19px}
+  #filters{grid-template-columns:1fr}
+  #depth{gap:4px}#depth button{padding:5px;font-size:12px}
+  #branches,#votes{gap:4px}
+  #branches button,#votes button{padding:6px}
+  #debate{grid-template-columns:1fr}#timeline{max-height:27vh}
+  #metrics small{font-size:12px}#metrics{padding:8px}
+}
+@media(max-width:440px){
+  #controls{grid-template-columns:1fr}#metrics{grid-template-columns:1fr 1fr}
+  #branches strong,#votes strong{flex-direction:column}
+}
+#policy{margin:10px 0;padding:9px 14px;background:#e2ede7;border-radius:6px}
+#policy summary{font-size:15px}
+#policy summary small{font-weight:450;margin-left:8px}
+#policy .bar{gap:8px}
+#policy p{max-width:none}
+#rules,#recount{display:grid;gap:10px;margin:10px 0}
+#rules{grid-template-columns:repeat(3,minmax(0,1fr))}
+#recount{grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid #b6cfc4;padding-top:12px}
+#recount table{border-collapse:collapse;width:100%;font-size:14px}
+#recount th,#recount td{text-align:right;padding:5px 4px}
+#recount th:first-child{text-align:left}
+#recount thead{border-bottom:1px solid #bdd2c7;color:var(--soft)}
+#recount thead th{font-weight:500}
+#example{background:var(--sheet);border-radius:6px;padding:12px;font-size:14px}
+#policy button{font-size:13px;padding:5px 8px}
+@media(max-width:925px){#recount{grid-template-columns:1fr}}
+@media(max-width:690px){
+  #rules{grid-template-columns:1fr}
+  #policy summary small{display:block;margin:4px 0 0}
+  #recount table{font-size:12px}#recount th,#recount td{padding:5px 2px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand row">
+    <svg aria-hidden="true" width="55" height="42" viewBox="0 0 68 52">
+      <g fill="none" stroke="#00655f" stroke-width="2.7">
+        <circle cx="14" cy="39" r="11"/><circle cx="52" cy="39" r="11"/>
+        <path d="M14 39 27 22 33 39H14M33 39 46 21H27M52 39 45 17H40"/>
+      </g>
+      <path fill="#162f3a" d="M4 10Q22 20 29 9C36 -4 49 0 47 10L40 13Q34 25 22 26Q10 25 4 10"/>
+      <path fill="#fffef8" d="M10 15Q27 22 33 10Q26 28 10 15"/>
+      <path fill="#e66a32" d="M42 8 67 12Q50 24 42 8"/>
+      <circle cx="40" cy="5" r="1.7" fill="white"/>
+    </svg>Pelican Workshop
+  </div>
+  <div class="row"><span id="mode" class="tag"></span><button id="ask" class="primary">Ask a reviewer</button></div>
+</header>
+<p id="sensitive" hidden>This file contains private replies. Share only with permitted readers.</p>
+<noscript>Enable JavaScript to inspect these saved results locally.</noscript>
+<p id="warning" role="alert" hidden>This link does not match the inventory or filters. Showing the initial view.</p>
+<div id="lead">
+  <div>
+    <h1>Did looking back help the writer?</h1>
+    <p>After two rounds of debate, each author can ask to see an earlier objection and reply. <b>Recall</b> adds those messages to the chosen story if requested. <b>Bare</b> leaves them out. <b>Copy</b> repeats Bare’s starting prompt to see what can vary on its own.</p>
+    <details>
+      <summary>How did the writers and readers work?</summary>
+      <p>Each story follows a pelican on a bicycle. Its echo word must appear in the first and last spreads only. The new edition changes the word for half the stories in each room and forbids their previous word. The author chooses whether to reopen an argument about plot or rhythm before seeing the new rules. An unclear request or a skip gives Recall the same starting prompt as Bare.</p>
+      <p>The same worker chooses between Bare and Recall three times, reading only the story texts. The first ballot order is random. A second ballot reverses it, and a third repeats the first order. The studio shuffles when these calls run. Only the original ballot advances a story to a worker election. Copy stays outside the vote.</p>
+      <p>Winners get at least two more debates before a supervisor questions a participant. A vote to continue can lead to nine rounds in total. Follow the replies and votes through the story ledger below.</p>
+      <p>Everyone works from prepared inputs. We can compare handoffs and check words. Provider delivery, the writer’s motives and what a family would enjoy remain open questions.</p>
+    </details>
+  </div>
+  <div>
+    <div id="controls">
+      <label>Room<select id="room"><option value="">All rooms</option></select></label>
+      <label>Author<select id="model"><option value="">Both models</option></select></label>
+      <label>Author’s request<select id="request">
+        <option value="">All requests</option><option value="LOGIC">Story logic</option><option value="RHYTHM">Rhythm</option>
+        <option value="SKIP">Skipped</option><option value="?">Unclear</option>
+      </select></label>
+      <label>Echo word<select id="swapped"><option value="">All stories</option>
+        <option value="true">Changed</option><option value="false">Unchanged</option>
+      </select></label>
+    </div>
+    <div class="bar"><span class="small" id="scope"></span><button class="link" id="reset">Reset all</button></div>
+  </div>
+</div>
+<div id="overview">
+  <section>
+    <div class="bar">
+      <h2>Did the echo survive?</h2>
+      <select id="pair" aria-label="Compare edits">
+        <option value="recall-bare">Recall vs Bare</option>
+        <option value="copy-bare">Copy vs Bare</option>
+        <option value="recall-copy">Recall vs Copy</option>
+      </select>
+    </div>
+    <div id="pairs" class="counts"></div>
+    <p class="small" id="echoStats"></p>
+    <p class="small">A pass needs twelve nonempty spreads with the echo at both ends only and any forbidden word absent. Select any count to explore.</p>
+  </section>
+  <section>
+    <div class="bar">
+      <h2>Did the reader switch?</h2>
+      <select id="order" aria-label="Compare ballots">
+        <option value="reverse">Reverse the order</option>
+        <option value="same">Repeat the order</option>
+      </select>
+    </div>
+    <div id="ballots" class="counts"></div>
+    <p class="small" id="voteStats"></p>
+    <p class="small">A switch means the worker picked a different text from the original vote. The switch rates exclude identical texts first, then unclear votes.</p>
+  </section>
+</div>
+<div id="depth" class="row"></div>
+<details id="policy">
+  <summary>Try another voting rule <small>Replay the worker picks before the election</small></summary>
+  <p>Use all <b id="population"></b> stories, regardless of filters. Choose which edits to send to each election. The recorded rule uses the original vote in both groups and leaves misses alone.</p>
+  <div id="rules">
+    <label>When the echo stays the same<select id="unchanged"></select></label>
+    <label>When the echo changes<select id="changed"></select></label>
+    <label>When the chosen edit misses<select id="guard">
+      <option value="true">Switch if the other edit passes</option>
+      <option value="false">Keep the chosen edit</option>
+    </select></label>
+  </div>
+  <p class="small">An unclear vote defaults to Bare. Unanimity requires three votes for Recall and otherwise uses Bare. The final check can override either choice.</p>
+  <div id="recount">
+    <section>
+      <table aria-label="Comparison with the recorded picks">
+        <thead><tr><th>All stories</th><th>Recorded</th><th>Replay</th><th>Change</th></tr></thead>
+        <tbody id="tallies"></tbody>
+      </table>
+      <p class="small">A different pick can have identical text. Only a text change affects the next election. Count each affected election once and stop there. No new votes are simulated.</p>
+    </section>
+    <section id="example" aria-live="polite">
+      <strong id="effect"></strong>
+      <p id="caseChange"></p>
+      <div class="row"><button id="inspect" class="primary">Inspect edit</button><button id="inspectVote">Recorded election</button><button id="another">Next example →</button></div>
+    </section>
+  </div>
+  <div class="bar"><button id="original">Use recorded rule</button><button id="saveChoices">Save selected replay as JSON</button></div>
+</details>
+<main id="app">
+  <aside id="index">
+    <div class="bar"><h2>Find a story</h2><button id="clear" class="link">Clear list filters</button></div>
+    <div id="filters">
+      <label>Look for<select id="filter"></select></label>
+      <label>Story, echo or turn<input type="search" id="find" autocomplete="off" placeholder="Try a word or number" spellcheck="false"></label>
+    </div>
+    <p class="small" id="count" role="status"></p>
+    <div id="results"></div>
+    <div class="bar small"><button id="prev">← Back</button><span id="page"></span><button id="next">More →</button></div>
+  </aside>
+  <article id="story" tabindex="-1" aria-label="Story and debate">
+    <button id="return" class="link" hidden>← Return to previous story</button>
+    <div class="bar">
+      <h2 id="storyTitle"></h2>
+      <div class="row"><button id="list" class="link mobile">↑ List</button><button id="cite">Ask about this turn</button></div>
+    </div>
+    <p id="meta" class="small"></p>
+    <div id="requestLine" class="row"></div>
+    <div id="branches"></div>
+    <div id="votes"></div>
+    <p id="decision" class="small"></p>
+    <div id="debate">
+      <section>
+        <h3>Story ledger</h3>
+        <p class="small">Select a turn to see its inputs. Pass and Miss refer to the echo check.</p>
+        <div id="timeline"></div>
+      </section>
+      <section id="turn" tabindex="-1" aria-label="Selected turn">
+        <div class="bar">
+          <h3 id="turnTitle"></h3>
+          <div class="row"><button id="earlier" aria-label="Earlier turn">←</button><button id="laterTurn" aria-label="Next turn">→</button></div>
+        </div>
+        <p id="agent" class="small"></p>
+        <p id="task"></p>
+        <p id="proposal"></p>
+        <div id="metrics"></div>
+        <div id="reading"></div>
+        <div id="inputs"></div>
+        <div id="schedule"></div>
+        <details id="later"><summary id="laterTitle"></summary><div id="uses" class="sources"></div></details>
+        <details><summary>Ledger references</summary><code id="source"></code></details>
+      </section>
+    </div>
+  </article>
+  <p id="empty" hidden>No stories match these filters. Try clearing the list filters or changing the scope above.</p>
+</main>
+<footer>Saved observations · This file runs offline. Verifying the words and handoffs requires the private production files.
+  <details><summary>Inventory and seed</summary><code id="head"></code></details>
+</footer>
+<dialog id="question" aria-labelledby="title">
+  <div class="bar"><h2 id="title">Ask a reviewer</h2><button id="close">Close</button></div>
+  <p id="about"></p>
+  <label>What should they challenge?<textarea id="note" rows="3" spellcheck="false" placeholder="Which other story might change your reading?"></textarea></label>
+  <p class="small">Append this fragment to the address of the same offline file. It restores the comparison and selected turn. Your question and text search stay out of the address.</p>
+  <textarea id="fragment" aria-label="Link fragment" rows="4" readonly></textarea>
+  <div class="row"><button id="copy">Copy fragment</button><button id="save" class="primary">Save question as text</button></div>
+  <details id="draft">
+    <summary>Prepare an assessment for Python</summary>
+    <p class="small">The draft compares echo checks for the two edits in the scope above. It cites this story’s results and the selected turn. List filters only narrow the examples.</p>
+    <label>Reviewer<input id="reviewer" autocomplete="off"></label>
+    <label>How do you read the evidence?<textarea id="interpretation" rows="2"></textarea></label>
+    <label>What would you test next?<textarea id="experiment" rows="2"></textarea></label>
+    <code id="command"></code>
+    <button id="export">Save draft.json</button>
+  </details>
+  <p id="message" role="status"></p>
+</dialog>
+<script type="application/json" id="data">__COUNCIL_DATA__</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const val=id=>el(id).value;
+const say=(id,text)=>el(id).textContent=text;
+const fmt=n=>n.toLocaleString("en-US");
+const {revision,seed,cases,events}=JSON.parse(el("data").textContent);
+const label=id=>el(id).selectedOptions[0].text;
+const title=c=>"Story "+c.id.split("-").at(-1);
+const pair=()=>val("pair").split("-");
+const result=ok=>ok?"Pass":"Miss";
+const movement=n=>n+(n===1?" position changed":" positions changed");
+const edits={bare:"Bare",copy:"Copy",recall:"Recall"};
+const votes={forward:"Original",reverse:"Reversed",same:"Repeat"};
+const requests={LOGIC:"Story logic",RHYTHM:"Rhythm",SKIP:"Skipped","?":"Unclear"};
+const stages={
+  draft:"First draft",object:"Objection",reply:"Rebuttal",edit:"First edit",full:"Full edit",
+  short:"Short edit",repeat:"Repeat edit",blind:"First blind ballot",request:"Author’s request",
+  ...edits,forward:"Original ballot",reverse:"Reversed ballot",same:"Repeat ballot",shortlist:"Worker election",
+  dispute:"Challenge",answer:"Response",write:"Revision",decide:"Continue debate?",clarify:"Clarification",
+  query:"Supervisor’s question",respond:"Worker’s answer",ready:"Readiness",nominate:"Nomination",
+  select:"Department vote",criticize:"Challenge",justify:"Defense",recommend:"Recommendation"
+};
+const caption=e=>stages[e.stage.replace(/\d+$/,"")];
+const section=stage=>{
+  if(stage==="draft"||/^(object|reply|edit)1$/.test(stage))return "1 · First debate";
+  if(/^(object2|reply2|full|short|repeat|blind)$/.test(stage))return "2 · Previous edits";
+  if(stage==="request"||edits[stage])return "3 · Three new edits";
+  if(votes[stage]||stage==="shortlist")return "Worker ballots";
+  if(/\d$/.test(stage))return stage.at(-1)+" · Further debate";
+  if(["query","respond","ready","nominate"].includes(stage))return "Supervisors";
+  return "Leadership";
+};
+const storyById=new Map(cases.map(c=>[c.id,c]));
+const owners=new Map(),children=new Map(),rows=new Map();
+for(const c of cases){
+  const posts=c.events.map(id=>events[id]);
+  rows.set(c,posts);
+  for(const e of posts){
+    if(owners.has(e.id))continue;
+    owners.set(e.id,c);
+    for(const id of new Set(e.parents)){
+      if(!children.has(id))children.set(id,[]);
+      children.get(id).push(e.id);
+    }
+  }
+}
+const turn=(c,stage)=>rows.get(c).find(e=>e.stage===stage);
+const passed=(c,stage)=>turn(c,stage).check.passed;
+const identical=c=>c.identities[0]===c.identities[2];
+const vote=e=>e.code==="?" ? "?" : events[e.parents[Number(e.code)-1]].stage;
+function decision(c,stage){
+  if(identical(c))return "identical";
+  const first=vote(turn(c,"forward")),other=vote(turn(c,stage));
+  if(first==="?"||other==="?")return "unclear";
+  return first===other ? "kept" : "switched";
+}
+const swapped=c=>c.old!==c.word;
+const privateText=Object.values(events).some(e=>typeof e.choice==="string");
+el("sensitive").hidden=!privateText;
+for(const room of [...new Set(cases.map(c=>c.room))].sort((a,b)=>a-b)) el("room").add(new Option("Room "+room,room));
+for(const model of [...new Set(cases.map(c=>c.model))].sort()) el("model").add(new Option(model));
+say("mode",privateText ? "Private text · offline" : "Counts and votes · offline");
+say("head","SHA-256  "+revision+"\nSeed "+seed);
+say("command","python3 engine/python/itl_inference.py history.jsonl --pin "+revision+" --review draft.json assessment.json");
+if(privateText) el("find").placeholder="Try a word, number or phrase";
+const pageSize=12,controls=["room","model","request","swapped","pair","order","filter"];
+let cohort=[],visible=[],chosen,active,page=0,back=[];
+function add(parent,tag,text="",cls=""){
+  const child=document.createElement(tag);
+  child.textContent=text;
+  child.className=cls;
+  parent.append(child);
+  return child;
+}
+function button(parent,text,action){
+  const b=add(parent,"button",text);
+  b.onclick=action;
+  return b;
+}
+function focus(id){
+  el(id).focus({preventScroll:true});
+  el(id).scrollIntoView({block:"nearest"});
+}
+function reveal(id){
+  const list=el(id),row=list.querySelector("[aria-current=true]");
+  if(!row)return;
+  const a=list.getBoundingClientRect(),b=row.getBoundingClientRect();
+  if(b.top<a.top || b.bottom>a.bottom)list.scrollTop+=b.top-a.top-(a.height-b.height)/2;
+}
+// A list filter returns the turn to open as evidence. It never changes the paired population.
+const filters=new Map();
+function facet(key,text,find,region){
+  filters.set(key,find);
+  el("filter").add(new Option(text,key));
+  if(region){
+    const n=cohort.filter(find).length;
+    const b=button(el(region),text,()=>{
+      el("filter").value=val("filter")===key ? "" : key;
+      el("find").value="";
+      refresh();
+      if(matchMedia("(max-width:925px)").matches)el("index").scrollIntoView();
+    });
+    b.value=key;
+    b.disabled=n===0;
+    add(b,"strong",fmt(n));
+    if(region==="depth")return;
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("aria-hidden","true");
+    const bar=document.createElementNS(svg.namespaceURI,"rect");
+    bar.setAttribute("fill","currentColor");
+    bar.setAttribute("width",(cohort.length?100*n/cohort.length:0)+"%");
+    bar.setAttribute("height","100%");
+    svg.append(bar);
+    b.append(svg);
+  }
+}
+function scope(){
+  const where={};
+  for(const id of ["model","request"])if(val(id))where[id]=val(id);
+  if(val("room"))where.room=Number(val("room"));
+  if(val("swapped"))where.swapped=val("swapped")==="true";
+  return where;
+}
+function overview(){
+  const where=scope();
+  cohort=cases.filter(c=>Object.keys(where).every(k=>(k==="swapped"?swapped(c):c[k])===where[k]));
+  const count=fn=>fmt(cohort.filter(fn).length);
+  say("scope",fmt(cohort.length)+" of "+fmt(cases.length)+" stories · "+fmt(cases.length-cohort.length)+" outside scope");
+  filters.clear();
+  for(const id of ["filter","pairs","ballots","depth"])say(id,"");
+  const [x,y]=pair();
+  facet("","All stories in scope",c=>turn(c,x));
+  for(const [key,text,a,b] of [["left","Only "+edits[x],true,false],["right","Only "+edits[y],false,true],
+       ["both","Both pass",true,true],["neither","Both miss",false,false]]){
+    facet(key,text,c=>passed(c,x)===a&&passed(c,y)===b&&turn(c,b&&!a?y:x),"pairs");
+  }
+  say("echoStats","Passes · "+["recall","bare","copy"].map(k=>edits[k]+" "+count(c=>passed(c,k))).join(" · ")+
+    " · Bare and Copy differ on "+count(c=>passed(c,"bare")!==passed(c,"copy")));
+  const order=val("order");
+  for(const [key,name] of Object.entries({kept:"Kept pick",switched:"Switched",identical:"Identical texts",unclear:"Unclear"})){
+    facet(key,name,c=>decision(c,order)===key&&turn(c,order),"ballots");
+  }
+  const switches=k=>count(c=>decision(c,k)==="switched")+" of "+count(c=>["switched","kept"].includes(decision(c,k)));
+  say("voteStats","Switches · Reversed "+switches("reverse")+" · Repeated "+switches("same"));
+  add(el("depth"),"span","Follow the debate","tag");
+  facet("outside","Stopped at election",c=>!c.selected&&turn(c,"shortlist"),"depth");
+  facet("further","Further debate",c=>turn(c,"dispute4"),"depth");
+  facet("clarify","Asked to clarify",c=>rows.get(c).find(e=>e.stage.startsWith("clarify")),"depth");
+  facet("long","Nine rounds",c=>turn(c,"decide9"),"depth");
+  facet("supervisor","Supervisor",c=>turn(c,"query"),"depth");
+  facet("department","Department",c=>turn(c,"select"),"depth");
+  facet("executive","Executive",c=>turn(c,"recommend"),"depth");
+  facet("extra","Clarification led to another round",c=>rows.get(c).find(e=>e.stage.startsWith("clarify")&&e.code==="AGAIN"));
+  facet("send","Clarification led to SEND",c=>rows.get(c).find(e=>e.stage.startsWith("clarify")&&e.code==="SEND"));
+  facet("stale","Recall kept a forbidden word",c=>turn(c,"recall").check.stale&&turn(c,"recall"));
+  facet("same","Bare and Copy check differently",c=>passed(c,"bare")!==passed(c,"copy")&&turn(c,"copy"));
+  facet("reversal","Switched only on reversal",c=>decision(c,"reverse")==="switched"&&decision(c,"same")==="kept"&&turn(c,"reverse"));
+  facet("missed","Worker chose a miss over a pass",c=>vote(turn(c,"forward"))!=="?"&&!passed(c,c.pick)&&
+    (passed(c,"bare")||passed(c,"recall"))&&turn(c,"forward"));
+  facet("lost","Lost a pass in further debate",c=>c.selected&&passed(c,c.pick)&&!events[c.last].check.passed&&events[c.last]);
+  facet("fixed","Gained a pass in further debate",c=>c.selected&&!passed(c,c.pick)&&events[c.last].check.passed&&events[c.last]);
+  facet("ready","Supervisor said YES on a miss",c=>turn(c,"ready")?.code==="YES"&&!events[c.last].check.passed&&turn(c,"ready"));
+  facet("retry","Retried a turn",c=>rows.get(c).find(e=>e.attempts>1));
+}
+const matches=c=>filters.get(val("filter"))(c);
+const matchingTurn=(c,q)=>rows.get(c).find(e=>[e.id,e.agent,e.choice,e.reason].some(s=>s?.toLowerCase().includes(q)));
+function refresh(preferred,id){
+  const q=val("find").trim().toLowerCase();
+  visible=cohort.filter(c=>matches(c)&&(!q||[c.id,c.old,c.word,c.theme].some(s=>s.toLowerCase().includes(q))||matchingTurn(c,q)));
+  for(const b of document.querySelectorAll(".counts button,#depth button"))b.setAttribute("aria-pressed",b.value===val("filter"));
+  say("count",fmt(visible.length)+" shown · "+fmt(cohort.length-visible.length)+" hidden by list filters");
+  choose(visible.includes(preferred) ? preferred : visible[0],id);
+}
+function choose(c,id){
+  chosen=c;
+  const q=val("find").trim().toLowerCase();
+  active=c&&(c.events.includes(id)?events[id]:(q&&matchingTurn(c,q))||matches(c));
+  for(const id of ["story","results","page"])el(id).hidden=!c;
+  el("empty").hidden=Boolean(c);
+  el("ask").disabled=!c;
+  const lastPage=page;
+  page=Math.floor(visible.indexOf(c)/pageSize);
+  el("prev").disabled=page<=0;
+  el("next").disabled=(page+1)*pageSize>=visible.length;
+  if(!c)return;
+  say("page",fmt(page+1)+" / "+fmt(Math.ceil(visible.length/pageSize)));
+  const scroll=lastPage===page ? el("results").scrollTop : 0;
+  say("results","");
+  for(const row of visible.slice(page*pageSize,(page+1)*pageSize)){
+    const b=button(el("results"),title(row),()=>{
+      choose(row);
+      if(matchMedia("(max-width:925px)").matches)focus("story");
+      else el("results").querySelector("[aria-current=true]").focus({preventScroll:true});
+    });
+    b.setAttribute("aria-current",row===c);
+    add(b,"span",row.rounds+" rounds");
+    add(b,"small",row.model+" · "+row.word+" · "+pair().map(k=>edits[k]+" "+result(passed(row,k)).toLowerCase()).join(" / "));
+  }
+  el("results").scrollTop=scroll;
+  reveal("results");
+  say("storyTitle",title(c)+" · “"+c.word+"”");
+  say("meta","Room "+c.room+" · "+c.theme+" · "+c.model+" · "+c.rounds+" rounds · "+
+    (swapped(c)?"Previous echo “"+c.old+"” now forbidden":"Echo unchanged"));
+  el("return").hidden=!back.length;
+  say("requestLine","");
+  const line=el("requestLine");
+  button(line,"Starting edit · "+caption(events[c.base]),()=>select(c.base)).className="link";
+  button(line,"Request · "+requests[c.request],()=>select(turn(c,"request").id)).className="link";
+  const recalled=turn(c,"recall").parents.length>1;
+  add(line,"small",(recalled?"Two earlier messages added to Recall":"Same starting prompt for all three edits")+
+    " · Matching numbers mean identical texts");
+  function card(region,e,name,value,info,color=""){
+    const b=button(el(region),"",()=>select(e.id));
+    b.value=e.id;
+    const heading=add(b,"strong",name);
+    add(heading,"span",value,color);
+    add(b,"small",info);
+  }
+  say("branches","");
+  for(const [i,k] of Object.keys(edits).entries()){
+    const e=turn(c,k);
+    card("branches",e,edits[k],result(e.check.passed),"Text "+c.identities[i]+" · "+movement(e.check.changed),
+      e.check.passed?"pass":"miss");
+  }
+  say("votes","");
+  for(const [k,name] of Object.entries(votes)){
+    const e=turn(c,k);
+    card("votes",e,name,edits[vote(e)]||"Unclear",e.parents.map(id=>edits[events[id].stage]).join(" → ")+
+      (e.code==="?"?"":" · #"+e.code));
+  }
+  const reading=identical(c)?"The ballot offered identical manuscripts. ":
+    decision(c,"reverse")==="switched"&&decision(c,"same")==="kept"?
+      "The reader switched texts on reversal and kept the original when the order repeated. ":
+    decision(c,"same")==="switched"?"The reader switched texts even when the order repeated. ":"";
+  say("decision",reading+
+    (turn(c,"forward").code==="?"?"Bare advanced by default. ":"The original vote advanced "+edits[c.pick]+". ")+
+    (c.selected?"This story won its worker election.":"This story stopped at the election."));
+  say("timeline","");
+  let previous="";
+  for(const e of rows.get(c)){
+    const label=section(e.stage);
+    if(label!==previous)add(el("timeline"),"p",label,"tag");
+    previous=label;
+    const b=button(el("timeline"),caption(e),()=>select(e.id));
+    b.value=e.id;
+    b.setAttribute("aria-label",[label,caption(e),e.model,e.agent,e.id,e.check?result(e.check.passed):e.code].join(" "));
+    if(e.check)add(b,"span",result(e.check.passed),e.check.passed?"pass":"miss");
+    else if(e.code!=="-")add(b,"span",e.code);
+    add(b,"small",e.model+" · "+e.agent);
+  }
+  select(active.id,false);
+}
+function task(e){
+  const k=e.stage,n=Number(k.at(-1));
+  const topics=["the cost of the winning edit","cause and effect","a moment a child could act out",
+    "a risk of an unearned ending","surprise and predictability","a remaining reader objection"];
+  if(k.startsWith("dispute"))return "Challenge the author on "+topics[n-4]+". Cite an earlier argument.";
+  if(k.startsWith("answer"))return "Answer the critic’s question, defend the latest draft and suggest a compromise.";
+  if(k.startsWith("write"))return "Revise the whole story in light of the latest objection and rebuttal.";
+  if(k.startsWith("decide"))return "Has the author resolved the most serious objection? Vote AGAIN or SEND.";
+  if(k.startsWith("clarify"))return "Clarify the last vote. Do the workers need another debate?";
+  if(votes[k])return "Choose the story a family would most like to read again. Only the two texts are shown.";
+  return {
+    draft:"Write a story about "+chosen.theme+" with a problem, turn and payoff.",
+    object1:"Challenge the story logic and motivation.",reply1:"Answer the challenge about story logic.",
+    edit1:"Revise the whole story after the first debate.",
+    object2:"Challenge the read-aloud rhythm and surprise.",reply2:"Answer the challenge about rhythm.",
+    full:"Revise the whole story using both debates.",short:"Revise from the first edit and latest exchange.",
+    repeat:"Start with the same two debates as Full.",blind:"Choose a second edit in a blind reading.",
+    request:"Choose a debate to reopen before revising this story. The new echo rule has yet to be supplied.",
+    bare:"Revise the latest story without reopening an earlier debate.",
+    copy:"Repeat the original Bare prompt. Any variation here happened with the same starting input.",
+    recall:"Revise the latest story with any requested objection and reply. The author judges their relevance.",
+    shortlist:"Choose one manuscript for further worker debate.",
+    query:"Challenge a compromise. Choose the participant who should answer.",
+    respond:"Describe two conflicting positions and explain what the final draft preserved or lost.",
+    ready:"Is this version ready? Did the participant answer the objection?",
+    nominate:"Pick one story. Manuscripts come first, then readiness judgments in the same order.",
+    select:"Pick one story for executive consideration.",
+    criticize:"Read the department vote, supervisory judgment and worker answer. Ask for reconsideration.",
+    justify:"Answer the challenge. Defend or retract the choice with a specific concession.",
+    recommend:"Recommend one story. Manuscripts come first, then pairs of challenges and defenses."
+  }[k];
+}
+function verdict(e){
+  const {stage:k,code}=e;
+  if(k==="blind")return (code==="?"?"Unclear ballot · Fallback to ":"The worker chose ")+caption(events[chosen.base]);
+  if(k==="request")return turn(chosen,"recall").parents.length>1 ?
+    requests[code]+" debate reopened" : requests[code]+" · No earlier exchange supplied to Recall";
+  if(votes[k])return code==="?"?"Unclear vote":"Option "+code+" · "+edits[vote(e)]+
+    (identical(chosen)?" · Both texts identical":"");
+  if(k.startsWith("decide")||k.startsWith("clarify")){
+    const n=Number(k.at(-1));
+    const next=n===4?"Round five is mandatory":n===9?"Round limit reached":
+      k.startsWith("decide")&&code==="?"?"Clarification requested":code==="AGAIN"?"Another debate":"Sent to supervisor";
+    return (code==="?"?"Unclear":code)+" · "+next;
+  }
+  if(k==="query")return code==="?"?"Unclear choice · Author answered by default":"Question for the "+code.toLowerCase();
+  if(k==="ready")return {YES:"Ready",NO:"Not ready","?":"Unresolved"}[code];
+  if(["shortlist","nominate","select","recommend"].includes(k)){
+    if(code==="?"&&k==="recommend")return "Unresolved recommendation";
+    const candidate=e.parents[code==="?"?0:Number(code)-1];
+    return (code==="?"?"First option by default":"Option "+code)+" · "+title(owners.get(candidate));
+  }
+  return "";
+}
+// Following an alternative can leave the comparison. Save the precise return point locally.
+function linkTo(id){
+  if(chosen?.events.includes(id)){
+    select(id);
+    return;
+  }
+  if(chosen)back.push({ref:fragment(),query:val("find")});
+  const c=owners.get(id);
+  if(!visible.includes(c)){
+    el("find").value="";
+    if(!matches(c))el("filter").value="";
+    if(!cohort.includes(c)){
+      for(const k of ["room","model","swapped","request"])el(k).value="";
+      overview();
+    }
+  }
+  refresh(c,id);
+  focus("turn");
+}
+function sources(node,ids,fields){
+  ids.forEach((id,i)=>{
+    const item=events[id];
+    const story=storyById.get(item.story);
+    const label=[fields ? (i+1)+"." : "",caption(item),story && story!==chosen ? title(story) : "",id];
+    if(item.check)label.push("· "+result(item.check.passed));
+    if(fields)label.push(fields[i]==="review" ? "· with reason" : "· choice only");
+    const b=button(node,label.filter(Boolean).join(" "),()=>linkTo(id));
+    if(item.check)b.className=item.check.passed ? "pass" : "miss";
+  });
+}
+function showInputs(e){
+  say("inputs","");
+  const inputs=el("inputs");
+  add(inputs,"strong","Earlier messages in this input");
+  add(inputs,"p",e.parents.length ? fmt(e.parents.length)+" in prepared order. Select any source to follow it." :
+    "No earlier messages supplied.","small");
+  if(e.parents.length)sources(add(inputs,"div","","sources"),e.parents,e.fields);
+  if(e.stage==="bare"||e.stage==="copy"){
+    const omitted=turn(chosen,"recall").parents.slice(0,-1);
+    if(omitted.length){
+      add(inputs,"p","Only Recall gets these two messages among the three edits","small");
+      sources(add(inputs,"div","","sources"),omitted);
+    }
+  }
+  say("schedule","");
+  el("schedule").hidden=!e.controls?.length;
+  if(e.controls?.length){
+    add(el("schedule"),"strong","Routing decisions");
+    add(el("schedule"),"p","These choices affected scheduling. Check the input list separately for what was sent.","small");
+    sources(add(el("schedule"),"div","","sources"),e.controls);
+  }
+  const later=children.get(e.id)||[];
+  say("uses","");
+  el("later").open=false;
+  say("laterTitle",later.length ? "Used in "+fmt(later.length)+" later "+(later.length===1?"input":"inputs")+" on this branch" : "No later input on this branch");
+  sources(el("uses"),later);
+  say("source",[e.id,"post/"+e.id,"prompt/"+e.id,"Inputs  "+(e.parents.join(", ")||"none"),
+    "Routing  "+(e.controls?.join(", ")||"none"),"SHA-256  "+revision].join("\n"));
+}
+function select(id,move=true){
+  const e=active=events[id];
+  for(const b of document.querySelectorAll("#branches button,#votes button"))b.setAttribute("aria-pressed",b.value===id);
+  for(const b of el("timeline").querySelectorAll("button"))b.setAttribute("aria-current",b.value===id);
+  reveal("timeline");
+  const i=chosen.events.indexOf(id);
+  el("earlier").disabled=i===0;
+  el("laterTurn").disabled=i===chosen.events.length-1;
+  el("earlier").onclick=()=>select(chosen.events[i-1]);
+  el("laterTurn").onclick=()=>select(chosen.events[i+1]);
+  say("turnTitle",caption(e));
+  say("agent",e.model+" · "+e.agent+" · "+e.id+" · "+e.attempts+(e.attempts===1?" attempt":" attempts"));
+  say("task",task(e));
+  say("proposal",verdict(e));
+  const stats=el("metrics");
+  stats.hidden=!e.check;
+  say("metrics","");
+  if(e.check){
+    const {beats,open,middle,close,stale,passed,changed}=e.check;
+    const earlier=stale===undefined;
+    const headline=add(stats,"p");
+    add(headline,"strong",(earlier?"Previous echo":"Echo")+" · "+result(passed)+" · "+beats+" of 12 spreads",passed?"pass":"miss");
+    add(headline,"small","Whole-word counts for “"+(earlier?chosen.old:chosen.word)+"”");
+    const counts=[["Opening",open,true],["Middle",middle,false],["Ending",close,true]];
+    if(!earlier&&swapped(chosen))counts.push(["Old “"+chosen.old+"”",stale,false]);
+    for(const [name,n,required] of counts){
+      const item=add(stats,"div");
+      add(item,"small",name);
+      add(item,"strong",n,(required?n>0:n===0)?"pass":"miss");
+      add(item,"small",required?"Need ≥ 1":"Need zero");
+    }
+    if(changed!==undefined)add(stats,"p",movement(changed)+" from the source manuscript.","small");
+  }
+  say("reading","");
+  const reading=el("reading");
+  if(typeof e.choice==="string"){
+    if(e.check){
+      const list=add(reading,"ol");
+      for(const text of e.choice.split("|"))add(list,"li",text.trim()||"—");
+    }else add(reading,"blockquote",e.choice);
+    if(e.reason)add(reading,"p",e.reason);
+  }else add(reading,"p","Creative text and arguments are private.","small");
+  showInputs(e);
+  if(move)focus("turn");
+}
+function reset(){
+  for(const id of controls)el(id).selectedIndex=0;
+  el("find").value="";
+  el("warning").hidden=true;
+  overview();
+  back=[];
+  const split=cohort.filter(c=>passed(c,"recall")!==passed(c,"bare")&&turn(c,"recall").parents.length>1);
+  const pool=split.length ? split : cohort;
+  refresh(pool.reduce((a,b)=>a&&a.events.length>=b.events.length?a:b,undefined));
+}
+for(const id of controls.slice(0,-1))el(id).onchange=()=>{
+  el("find").value="";
+  overview();
+  refresh();
+};
+el("filter").onchange=()=>refresh();
+el("find").oninput=()=>refresh(chosen);
+el("reset").onclick=reset;
+el("clear").onclick=()=>{
+  el("filter").value=el("find").value="";
+  refresh(chosen,active?.id);
+};
+el("prev").onclick=()=>choose(visible[(page-1)*pageSize]);
+el("next").onclick=()=>choose(visible[(page+1)*pageSize]);
+el("list").onclick=()=>focus("filter");
+// Search can contain private phrases. Keep only validated controls and IDs in a shared link.
+function fragment(){
+  const q=new URLSearchParams({council1:revision,story:chosen.id,turn:active.id});
+  for(const id of controls)q.set(id,val(id));
+  return "#"+q;
+}
+function restore(hash,query=""){
+  const q=new URLSearchParams(hash.slice(1));
+  if(q.get("council1")!==revision)return false;
+  for(const id of controls.slice(0,-1)){
+    el(id).value=q.get(id);
+    if(el(id).selectedIndex<0)return false;
+  }
+  overview();
+  el("filter").value=q.get("filter");
+  el("find").value=query;
+  const c=storyById.get(q.get("story"));
+  if(el("filter").selectedIndex<0||!c||!c.events.includes(q.get("turn")))return false;
+  refresh(c,q.get("turn"));
+  if(!chosen || hash!==fragment())return false;
+  el("warning").hidden=true;
+  focus("turn");
+  return true;
+}
+el("return").onclick=()=>{
+  const saved=back.pop();
+  if(saved)restore(saved.ref,saved.query);
+};
+function openLink(){
+  el("question").close();
+  back=[];
+  if(!location.hash || !restore(location.hash)){
+    reset();
+    el("warning").hidden=!location.hash;
+  }
+}
+function citations(){
+  return [...pair().map(k=>[turn(chosen,k).id,"passed"]),[active.id,"stage"]];
+}
+el("ask").onclick=el("cite").onclick=()=>{
+  const key=fragment();
+  if(key!==val("fragment"))for(const id of ["note","interpretation","experiment"])el(id).value="";
+  el("fragment").value=key;
+  say("about",[title(chosen),caption(active)+" ("+active.id+")",
+    ...pair().map(k=>edits[k]+" "+result(passed(chosen,k)).toLowerCase()),
+    ...controls.slice(0,4).map(label)].join(" · "));
+  say("message","");
+  el("question").showModal();
+};
+el("close").onclick=()=>el("question").close();
+el("copy").onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(val("fragment"));
+    say("message","Fragment copied.");
+  }catch{
+    el("fragment").select();
+    say("message","Copy the selected fragment with your keyboard.");
+  }
+};
+function download(name,type,body){
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([body],{type}));
+  link.download=name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+el("save").onclick=()=>{
+  const text=["Pelican Workshop · Author requests",el("about").textContent,
+    "Ballots  "+label("order"),"List filter  "+label("filter"),val("note").trim(),"",
+    "Append this fragment to the address of the same offline file",fragment(),"",
+    "Inventory SHA-256  "+revision,...citations().map(([id,field])=>id+"  "+field),""];
+  download("council-question.txt","text/plain",text.join("\n"));
+};
+el("export").onclick=()=>{
+  const draft={revision,challenge:val("note").trim()};
+  for(const k of ["reviewer","interpretation","experiment"])draft[k]=val(k).trim();
+  if(!Object.values(draft).every(Boolean)){
+    say("message","Add a question, reviewer, interpretation and next experiment.");
+    return;
+  }
+  const [left,right]=pair();
+  draft.question={kind:"revision",by:["story"],arm:"stage",left,right,measure:"passed",where:scope()};
+  draft.cites=citations();
+  download("draft.json","application/json",JSON.stringify(draft,null,2)+"\n");
+  say("message","Run the command above with the matching inventory to verify the draft.");
+};
+// Mirror council_policy.tally over the fixed replies. Copy stays outside the election.
+function votingRules(){
+  const names={forward:"Original vote",reverse:"Reversed vote",same:"Repeat vote",
+               agreement:"Unanimity for Recall",bare:"Always Bare",recall:"Always Recall"};
+  for(const id of ["unchanged","changed"]){
+    for(const [k,name] of Object.entries(names))el(id).add(new Option(name,k));
+  }
+  el("changed").value="agreement";
+  say("population",fmt(cases.length));
+  const ballot=cases.map(c=>({
+    c,election:turn(c,"shortlist").id,
+    votes:Object.fromEntries(Object.keys(votes).map(k=>[k,vote(turn(c,k))]))
+  }));
+  function tally(unchanged,changed,guard){
+    const selected={unchanged,changed,guard,new_ballots:0,passed:0,protected:0,moved:0,text_changed:0};
+    const unsupported={};
+    const stories=ballot.map(({c,election,votes})=>{
+      const rule=swapped(c)?changed:unchanged;
+      const side=rule==="agreement" ? (Object.values(votes).every(v=>v==="recall")?"recall":"bare") :
+        edits[rule]?rule:votes[rule];
+      const pick=side==="?"?"bare":side;
+      const other=pick==="bare"?"recall":"bare";
+      const protect=guard&&!passed(c,pick)&&passed(c,other);
+      const source=turn(c,protect?other:pick);
+      const moved=source.stage!==c.pick;
+      const row={story:c.id,source:source.id,recorded:turn(c,c.pick).id,passed:source.check.passed,
+                 protected:protect,moved,text_changed:moved&&!identical(c),election};
+      if(row.text_changed)(unsupported[election]??=[]).push(c.id);
+      for(const k of ["passed","protected","moved","text_changed"])selected[k]+=Number(row[k]);
+      return row;
+    });
+    selected.new_ballots=Object.keys(unsupported).length;
+    return {revision,selected,stories,unsupported};
+  }
+  const recorded=tally("forward","forward",false).selected;
+  let current;
+  function update(){
+    current=tally(val("unchanged"),val("changed"),val("guard")==="true");
+    const labels={passed:"Passes",protected:"Check overrides",moved:"Different picks",
+                  text_changed:"Different texts",new_ballots:"New elections needed"};
+    say("tallies","");
+    for(const [key,label] of Object.entries(labels)){
+      const row=add(el("tallies"),"tr");
+      row.dataset.key=key;
+      const n=current.selected[key],delta=n-recorded[key];
+      add(row,"th",label);
+      for(const value of [fmt(recorded[key]),fmt(n),(delta>0?"+":"")+fmt(delta)])add(row,"td",value);
+    }
+    // Prioritize changed election inputs. A different source may still give identical text.
+    const examples=current.stories.filter(r=>r.text_changed);
+    if(!examples.length)examples.push(...current.stories.filter(r=>r.moved));
+    for(const id of ["inspect","inspectVote","another"])el(id).hidden=!examples.length;
+    if(!examples.length){
+      say("effect","No picks changed");
+      say("caseChange","Every recorded election keeps its inputs.");
+      return;
+    }
+    let index=0;
+    function show(){
+      const r=examples[index],c=storyById.get(r.story);
+      const before=events[r.recorded],after=events[r.source];
+      say("effect",title(c)+" · "+(swapped(c)?"Echo changed":"Echo unchanged")+" · "+r.election);
+      say("caseChange","Recorded "+caption(before)+" ("+result(before.check.passed)+") → "+
+        caption(after)+" ("+result(r.passed)+"). "+(r.protected?"The check overrode the rule. ":"")+
+        (r.text_changed?"This election needs a new vote.":"The election receives identical text."));
+      el("inspect").onclick=()=>linkTo(r.source);
+      el("inspectVote").onclick=()=>{
+        linkTo(r.source);
+        select(r.election);
+      };
+      el("another").disabled=examples.length===1;
+    }
+    el("another").onclick=()=>{index=(index+1)%examples.length;show();};
+    show();
+  }
+  for(const id of ["unchanged","changed","guard"])el(id).onchange=update;
+  el("original").onclick=()=>{
+    el("unchanged").value=el("changed").value="forward";
+    el("guard").value="false";
+    update();
+  };
+  el("saveChoices").onclick=()=>download("replay.json","application/json",JSON.stringify(current,null,2)+"\n");
+  update();
+}
+el("policy").ontoggle=()=>{
+  if(!el("policy").open)return;
+  el("policy").ontoggle=null;
+  votingRules();
+};
+window.onhashchange=openLink;
+openLink();
+</script>
+</body>
+</html>

@@ -125,10 +125,23 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
   - Rehearse a cut before the first promotions with this writer, and after a change to it: `sync.py release
     rehearse --rev REV` promotes `REV` on a bare repository, a folder for the CDN and a folder for the private
     store, from a clean clone on the commit your checkout is on, and says what it published, scanned and took
-    from where. It needs about 3 GB under `~/.cache/in-the-loop/rehearsals/` for a minute and removes it;
+    from where. It removes its folder under `~/.cache/in-the-loop/rehearsals/` when the check finishes.
     `--keep` leaves the stand-ins to look at, and they are then yours to remove. `--base REV` rehearses a range
     that was already promoted. It runs the tools as committed (`@-`), never what is uncommitted, and no default
-    run. A rehearsal that is blocked is telling you what the promotion would say.
+    run. Budget disk for the checkout, copies of pending compressed logs, the stand-in CDN and any
+    replacement logs. A large rehearsal belongs in the job queue. An ordinary job's filesystem view
+    hides the host checkout. For the [2,310-commit December 19 rehearsal](../verification/jobs/2026/12/19/20261219-165631-rehearse-the-pinned-december-19-release.json),
+    the operator runs the following from a terminal in the refreshed integration checkout after landing
+    the tools. The job reserves 90 GiB of disk and uses six CPUs with a 12 GiB memory limit.
+
+    ```sh
+    python3 jobs/pipeline.py run --release-rehearsal 20261219-165631-rehearse-the-pinned-december-19-release
+    ```
+
+    The runner starts only the installed [rehearsal tool](../verification/experiments/event-driven-commits/rehearse.py).
+    It checks tool versions before launch and against the clone afterward. The log gives progress and
+    counts. A pass covers the selected range on stand-ins. The live transfer rate, any host-specific
+    corrected cuts and the default test gate remain separate checks.
   - `LLM_TRACES_CDN=dir:PATH` is the rehearsal's, not a switch for ordinary use: `sync.py` takes it only as
     a rehearsal sets it (with `ITL_REHEARSAL` naming the rehearsal whose own folder holds the stand-in and the
     state folder) and refuses it any other way. Don't set it, or `ITL_ORIGINALS_STORE=dir:`, by hand to "try an
@@ -150,6 +163,32 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
     it at, which sends nothing and could change nothing if it did. That is the tool's question, not a push, and
     no licence to run `git push` by hand, with or without `--dry-run`: a loop's agent still pushes nothing. A
     remote that says no, or that lets no push be prepared (no right to write), blocks before a log is published.
+  - For an operator-authorized release on the shared Linux host, use the scope below. This limits publication
+    to two CPUs, constrains memory and gives competing I/O priority. The existing shared
+    transfer limits still apply. Set the redactor worker count explicitly because a CPU quota does
+    not change the process's CPU affinity. The default test gate has its own scope. Set `REV` to the
+    exact reviewed commit. `--queue` authorizes a release too. Only the dry run and the rehearsal are previews.
+    Look for a covering default run in the dry run. Without one, the writer uploads before running
+    the tests. To test first, in a clean checkout on that revision run
+    `python3 lib/tools/default_run.py after-merge --final` and check `python3 lib/tools/default_run.py gate --rev "$REV"`.
+
+    ```sh
+    systemd-run --user --scope -q -p CPUQuota=200% -p IOWeight=20 \
+      -p MemoryHigh=4G -p MemoryMax=6G -p MemorySwapMax=0 -- \
+      env LLM_TRACES_PROCESSES=2 ionice -c 2 -n 7 nice -n 10 python3 llm-dlc/tools/sync.py release --rev "$REV"
+    ```
+
+    Save the promotion request ID. Progress reports include remaining expanded bytes, retries and an
+    ETA based on bytes verified during this invocation. Inspect a stop with `sync.py writer status --command ID`.
+    After fixing the cause of a blocked delivery, use `sync.py writer retry EVENT public-transfer` for
+    that delivery and resume the same revision with the original test selection. The retry restores
+    the full allowance of seven attempts. Leave an active lease alone. A hard crash can leave a
+    synchronous lease outstanding for up to two minutes. No release requires pausing ordinary landings.
+  - A withdrawal after the request was frozen stops that request. Confirm the withdrawal, including
+    deletion and purge readback for served copies. Leave the delivery blocked. Checkpoint a new
+    revision carrying the withdrawal and review its dry run before requesting the release. A new
+    revision gets its own selection and reuses the other verified publications. Never remove a fence
+    to resume the old request.
   - A promotion that stopped is continued by the same command, and so is one that was killed: what it published
     and verified are facts and are not done again, and a push the remote took is finished from what the remote
     holds. Its state is in `~/.local/state/llm-traces/releases/`; nothing there is edited by hand, and neither
@@ -513,6 +552,11 @@ user had already settled the matter (VF-036, "nothing to change now").
 **Why:** the fix was work the user had decided against, in shared code other streams were using.
 
 ## A fresh jj workspace
+
+Use `run_common.workspaces(root)` or the sync tool's `workspace_roots()` for workspace paths.
+They read all recorded roots in one call and fall back to a lookup per name on older jj versions.
+On a repository with 36 workspaces, separate calls took about half a second per lookup.
+A recorded path may no longer exist on disk.
 
 A worker inherits trace references from its parent. The trace payload work starts when a check or a rendering needs an input. Inspect the run's workspace timing, the queue's handover timing and `sync.py perf` together. A cold host can spend time recovering a required historical input at the first check.
 
@@ -893,6 +937,10 @@ The comparison takes about 0.1 s on this repository. The render reads every trac
 (both measured 2026-12-03), while the landing holds the line's locks, so it runs only when a script was added or
 removed, which is what the test fails on.
 
+## Maintenance during watcher absences
+
+The operator can use the [staged pilot](loops/maintenance-operations-results.md#pilot-and-rollback) after admission. Inspect `python3 llm-dlc/tools/sync.py writer verification status` and `python3 llm-dlc/tools/sync.py writer upcoming --attention`. A disabled grant leaves watcher tending available. With delegation, check the job's current attempt and canonical receipt before any manual intervention. If a runner start is uncertain, inspect existing claims and the runner before considering a replacement. A new service invocation cannot clear it. If code drift stops the service, inspect the integration checkout for edits, preserve them and refresh to the admitted implementation. Restart maintenance there only after ownership is clear.
+
 ## Where a landing spent its time
 
 On a line with a local commit writer, an accepted submission has already advanced the canonical ref. If the
@@ -1008,6 +1056,14 @@ What the agent finds past the stopping point goes into the page or a finding, fo
 **Why:** both runs of 2026-12-02 were continued for four cycles because their agents reported "the cycle is done"
 and a list of what was not built, which is never empty, while each round of reviews found more (11, 8, 40, then 17
 defects) and two briefs waited behind them.
+
+## A simulated queue needs its own pipeline
+
+A temporary queue root alone does not isolate a test. The pipeline and queue view in
+`jobs/setup.py` can still read the checkout that supplied the tools. In a test with no jobs,
+follow `test_queue_kinds.World` and supply an empty view and a guard against calling the
+host pipeline. When the result depends on jobs, supply a populated fixture for that view.
+This keeps the answer independent of the host queue and avoids scanning its history.
 
 ## A test of the trace tools writes nowhere in the checkout
 

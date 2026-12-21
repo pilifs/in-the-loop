@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261219-165631-rehearse-the-pinned-december-19-release",
+  "title": "Rehearse the pinned December 19 release",
+  "description": "Exercise the installed promotion writer on the 2,310 commits through c35673ddba71 using disposable Git, archive and CDN destinations. Verify the ledger acknowledgement, release tag, exact served set and tool versions. The operator selects this job explicitly. No live publication or default test run.",
+  "purpose": "verify",
+  "workload": "release_rehearsal",
+  "labels": {
+    "capability": [
+      "commit-writer:promotion"
+    ]
+  },
+  "case": "event-driven-commits",
+  "submitted": {
+    "at": "2026-12-19T16:56:31+00:00",
+    "session": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec"
+  },
+  "requires": [
+    "python3",
+    "git",
+    "jj",
+    "ionice"
+  ],
+  "resources": {
+    "cpus": 6.0,
+    "memory": "12G",
+    "duration": "65m",
+    "memoryLimit": "12G",
+    "timeout": "4h",
+    "disk": "90G"
+  },
+  "steps": [
+    {
+      "name": "Rehearse frozen release locally",
+      "run": "ionice -c 2 -n 7 nice -n 10 python3 -B verification/experiments/event-driven-commits/rehearse.py --stock 76d884bd406166511ed44d3416df8898fc43b37b c35673ddba7171b07ab15552044026c3f02862d7 --initialized --output verification/experiments/event-driven-commits/initialized-release.json",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "verification/experiments/event-driven-commits/initialized-release.json"
+  ],
+  "supersedes": "20261219-162607-rehearse-the-pinned-december-19-release-583192dab27b"
+}

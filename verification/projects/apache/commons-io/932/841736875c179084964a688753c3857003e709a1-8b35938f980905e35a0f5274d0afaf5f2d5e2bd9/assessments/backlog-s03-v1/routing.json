@@ -1,0 +1,105 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/apache/commons-io/pull/932",
+  "revisions": {
+    "parent": "841736875c179084964a688753c3857003e709a1",
+    "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+  },
+  "trees": {
+    "parent": "3876d5d4eabc9d96a110c74674fc8f841bb99299",
+    "fix": "3fd3bec53125865614f1cf00d17946222dd72d3a"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-f06d17a5d7fd",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/main/java/org/apache/commons/io/input/CharSequenceReader.java",
+          "blob": "ffa1e987cf1d8bf235eed4c59c7295f4dd206d31",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-io",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "76892cd0f10b8a7a19e00557fac4581a9a3a8f6d"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/main/java/org/apache/commons/io/input/CharSequenceReader.java",
+          "blob": "e81e8622973235868ab352b27320f34ca2aff556",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-io",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "76892cd0f10b8a7a19e00557fac4581a9a3a8f6d"
+          }
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-38c92dcfc159",
+      "subject": "published-test-tooling",
+      "consumer": "downstream consumers of the attached test JAR",
+      "relation": "intent",
+      "method": "artifact-check",
+      "decision": "focused",
+      "minimumInput": "the commons-io:tests test JAR, its member inventory and a consumer",
+      "rationale": [
+        "The declaring POM binds the test-jar goal to package test classes and resources."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/test/java/org/apache/commons/io/input/CharSequenceReaderTest.java",
+          "blob": "133a1108afeb87cf3691da7106f4ad5769f18bbb",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-io",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "76892cd0f10b8a7a19e00557fac4581a9a3a8f6d",
+            "testArchive": "tests"
+          }
+        },
+        {
+          "side": "fix",
+          "path": "src/test/java/org/apache/commons/io/input/CharSequenceReaderTest.java",
+          "blob": "425755ce78f78e58653ef41da1c3d8fccad664be",
+          "mode": "100644",
+          "change": "M",
+          "module": {
+            "id": "commons-io",
+            "type": "jar",
+            "path": "pom.xml",
+            "blob": "76892cd0f10b8a7a19e00557fac4581a9a3a8f6d",
+            "testArchive": "tests"
+          }
+        }
+      ],
+      "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "itl-support/v1",
+  "title": "Which refutations retain the cited outputs of the multi-attempt review?",
+  "operation": "support",
+  "input": "receipts",
+  "group": "attempt",
+  "rule": {
+    "type": "all",
+    "missing": "missing cited attempt, output or control"
+  },
+  "examples": [
+    "apache/commons-codec/pull/455@7ab7a26bde60a0de8ab8b67a51844247ad321fed..1b087286f8b755a8c9776670d424f693b2e21e4e#uniform",
+    "apache/commons-codec/pull/455@7ab7a26bde60a0de8ab8b67a51844247ad321fed..1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1#uniform",
+    "apache/commons-codec/pull/455@7ab7a26bde60a0de8ab8b67a51844247ad321fed..1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1#formal"
+  ],
+  "assumptions": "Use the frozen multi-attempt review. Require every job behind the checked paired, parent, fix, control and target citations where applicable. Cases outside that review are excluded. Coverage leaves the historical JVM verdict unchanged."
+}

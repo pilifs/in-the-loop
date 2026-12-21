@@ -1,0 +1,13 @@
+schema = "itl-project/v1"
+
+[projects.timing]
+title = "Verification job clocks"
+fixture = "jobs.jsonl"
+sha256 = "14f58e16c8190102646334ccddeb44030fc9bca03e56b3192f813f694f9a41be"
+
+[projects.timing.field_notes.job]
+arm = "Method used for this job. Pair by task when comparing two methods in the same trial."
+trial = "Trial label from the registration. Use first for the initial comparison."
+withinWhole = "Whole job took at most 600 seconds including preparation, excluding queue time. Available even when command timing is missing."
+withinStep = "The recorded step alone took at most 600 seconds."
+withinCommand = "The timed command took at most 600 seconds. A missing measurement leaves this field unresolved."

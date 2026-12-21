@@ -191,5 +191,101 @@ class Helpers(unittest.TestCase):
             wire.helper_decisions(row(helpers="none"))
 
 
+class BatchAndReplay(unittest.TestCase):
+    def test_read_batch_validates_envelope_ids_bindings_and_aggregate_exit(self):
+        payload = {
+            "schema": "jvmcontract-batch-result/v1",
+            "deployment": "sha256:" + "e" * 64,
+            "workers": 2,
+            "items": [
+                {"id": "property", "exit": 0, "seconds": 0.25, "outcome": row("verified", target="FieldLaw#reciprocal(int)", assume="c >= 0 && c <= 1", **{"assert": "result"})},
+                {"id": "false-control", "exit": 1, "seconds": 0.12, "outcome": row("violation", target="FieldLaw#reciprocal(int)", assume="c >= 0 && c <= 1", **{"assert": "false"})},
+            ],
+        }
+        claims = [
+            {"id": "property", "target": "FieldLaw#reciprocal(int)", "assume": "c >= 0 && c <= 1", "assert": "result"},
+            {"id": "false-control", "target": "FieldLaw#reciprocal(int)", "assume": "c >= 0 && c <= 1", "assert": "false"},
+        ]
+        dec, comp = wire.read_batch(
+            json.dumps(payload),
+            1,
+            expected_claims=claims,
+        )
+        self.assertTrue(comp.ok, comp)
+        self.assertEqual([i.id for i in dec.items], ["property", "false-control"])
+        # Mismatched aggregate exit is rejected.
+        _, bad_exit = wire.read_batch(json.dumps(payload), 0, expected_ids=["property", "false-control"])
+        self.assertEqual(bad_exit.status, "contradictory-exit")
+        # Substituted guard is rejected.
+        _, bad_guard = wire.read_batch(
+            json.dumps(payload),
+            1,
+            expected_claims=[{**claims[0], "assume": "c >= 0 && c <= 2"}, claims[1]],
+        )
+        self.assertEqual(bad_guard.status, "invalid-output")
+        for field, value in (("target", "Other#check(int)"), ("assert", "true")):
+            replaced = json.loads(json.dumps(payload))
+            replaced["items"][0]["outcome"][field] = value
+            self.assertFalse(wire.read_batch(json.dumps(replaced), 1, expected_claims=claims)[1].ok)
+        for value in (float("nan"), float("inf"), 10**400):
+            altered = json.loads(json.dumps(payload))
+            altered["items"][0]["seconds"] = value
+            self.assertFalse(wire.decode_batch(json.dumps(altered)).ok)
+        del payload["items"][0]["outcome"]["wire_version"]
+        self.assertEqual(wire.decode_batch(json.dumps(payload)).status, "unsupported-version")
+
+    def test_read_replay_validates_signed_selectors_and_rejects_exceptions_or_wrong_descriptor(self):
+        payload = {
+            "schema": "jvmcontract-predicate-replay/v1",
+            "wire_version": 1,
+            "status": "completed",
+            "target": "FieldLaw#reciprocal(int)",
+            "class": "FieldLaw",
+            "method": "reciprocal",
+            "descriptor": "(I)Z",
+            "interfaceMethod": False,
+            "jdk": {"release": "21.0.13", "javaHomeReleaseSha256": "a" * 64},
+            "callerClasses": {"FieldLaw.class": "c" * 64},
+            "orderedArchives": [{"file": "module.jar", "sha256": "d" * 64}],
+            "calls": [
+                {"argument": -3, "status": "returned", "returned": False, "exception": None, "problem": None, "loadedClassOrigin": "/tmp/caller",
+                 "loadedOrigins": {"FieldLaw": ["/tmp/caller"]}},
+                {"argument": 5, "status": "returned", "returned": True, "exception": None, "problem": None, "loadedClassOrigin": "/tmp/caller",
+                 "loadedOrigins": {"FieldLaw": ["/tmp/caller"]}},
+            ],
+            "problem": None,
+        }
+        dec, comp = wire.read_replay(json.dumps(payload), 0, target="FieldLaw#reciprocal(int)", expected_inputs=[-3, 5])
+        self.assertTrue(comp.ok, comp)
+        self.assertEqual([c["returned"] for c in dec.calls], [False, True])
+        for change in ({"class": "AnotherLaw"}, {"method": "other"}, {"jdk": {}},
+                       {"callerClasses": {"Other.class": "c" * 64}}, {"problem": "noisy JVM"}):
+            with self.subTest(change=change):
+                self.assertFalse(wire.read_replay(json.dumps({**payload, **change}), 0)[1].ok)
+        for wrong in (None, {}, {"FieldLaw": ["/other"]}, {"FieldLaw": ["/tmp/caller", "/other"]}):
+            altered = json.loads(json.dumps(payload))
+            altered["calls"][0]["loadedOrigins"] = wrong
+            self.assertFalse(wire.read_replay(json.dumps(altered), 0)[1].ok)
+        # Thrown exception cannot count as a successful readback even if exit code were 1 or 0.
+        thrown = json.loads(json.dumps(payload))
+        thrown["status"] = "failed"
+        thrown["problem"] = "call threw java.lang.IllegalStateException"
+        thrown["calls"][0] = {
+            "argument": -3,
+            "status": "threw",
+            "returned": None,
+            "exception": {"class": "java.lang.IllegalStateException", "message": "boom"},
+            "problem": "threw java.lang.IllegalStateException",
+            "loadedClassOrigin": "/tmp/caller",
+        }
+        _, comp_thrown = wire.read_replay(json.dumps(thrown), 1, target="FieldLaw#reciprocal(int)", expected_inputs=[-3, 5])
+        self.assertFalse(comp_thrown.ok)
+        self.assertEqual(comp_thrown.status, "replay-failed")
+        # Claiming aggregate status "completed" when a call threw is rejected at decode time.
+        contradictory = json.loads(json.dumps(thrown))
+        contradictory["status"] = "completed"
+        self.assertEqual(wire.decode_replay(json.dumps(contradictory)).status, "not-outcome")
+
+
 if __name__ == "__main__":
     unittest.main()

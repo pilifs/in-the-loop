@@ -1,0 +1,40 @@
+--- /dev/null
++++ b/.itl/projects/suite/questions/pending-ignore.json
+@@ -0,0 +1,37 @@
++{
++  "schema": "itl-inference-study/v2",
++  "operation": "patterns",
++  "input": "default",
++  "title": "Did ignored differ between before and after?",
++  "assumptions": "Require every case condition on a unique reading of its named arm. Count only eligible cases. Missing or duplicate partners stay unresolved.",
++  "question": {
++    "kind": "test",
++    "by": [
++      "file",
++      "test"
++    ],
++    "where": {},
++    "measure": "ignored",
++    "arm": "snapshot",
++    "arms": [
++      "before",
++      "after"
++    ]
++  },
++  "measures": [
++    "ignored",
++    "tier"
++  ],
++  "compare": [
++    [
++      "before",
++      "after"
++    ]
++  ],
++  "examples": [],
++  "when": {
++    "before": {
++      "pending": true
++    }
++  }
++}

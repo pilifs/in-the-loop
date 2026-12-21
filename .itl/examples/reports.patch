@@ -1,0 +1,26 @@
+--- /dev/null
++++ b/.itl/projects/java/questions/reports.json
+@@ -0,0 +1,23 @@
++{
++  "schema": "itl-inference-study/v1",
++  "title": "For which Commons Pool lookups did reports of a violation differ across readings?",
++  "operation": "patterns",
++  "question": {
++    "kind": "reading",
++    "by": ["lookup"],
++    "arm": "arm",
++    "arms": ["selected", "repeat", "status"],
++    "measure": "seen"
++  },
++  "measures": ["parent", "seen"],
++  "compare": [["selected", "repeat"], ["selected", "status"], ["repeat", "status"]],
++  "roster": [
++    "0-0-ask", "0-1-ask", "0-2-ask", "0-3-ask", "0-4-ask", "0-5-ask",
++    "1-0-ask", "1-1-ask", "1-2-ask", "1-3-ask", "1-4-ask", "1-5-ask",
++    "2-0-ask", "2-1-ask", "2-2-ask", "2-3-ask", "2-4-ask", "2-5-ask",
++    "3-0-ask", "3-1-ask", "3-2-ask", "3-3-ask", "3-4-ask", "3-5-ask",
++    "4-0-ask", "4-1-ask", "4-2-ask", "4-3-ask", "4-4-ask", "4-5-ask",
++    "5-0-ask", "5-1-ask", "5-2-ask", "5-3-ask", "5-4-ask", "5-5-ask"
++  ],
++  "examples": ["0-1-ask", "1-3-ask", "0-3-ask", "0-5-ask"]
++}

@@ -96,6 +96,142 @@ class FirstEvidence(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"did not distinguish"):
                 qualification.challenge(challenge,observed)
 
+    def test_formal_predicate_registration_rejects_self_confirmation_and_incomplete_selectors(self):
+        import hashlib
+        import tempfile
+        import project_formal_predicate
+        from project_pr import Problem
+
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            asset = root / "case/public"
+            (asset / "caller").mkdir(parents=True)
+            (asset / "controls").mkdir(parents=True)
+            caller_src = b"public final class FieldLaw { public static boolean reciprocal(int q) { return q == 5; } }\n"
+            ctrl_src = (
+                b"public final class FieldControl { public static void main(String[] a) { "
+                b"System.out.println(\"{\\\"selector\\\":1,\\\"predicate\\\":false,\\\"lookupAgree\\\":false,\\\"control\\\":true}\"); } }\n"
+            )
+            (asset / "caller/FieldLaw.java").write_bytes(caller_src)
+            (asset / "controls/FieldControl.java").write_bytes(ctrl_src)
+            ctrl_sha = hashlib.sha256(ctrl_src).hexdigest()
+            plan = {
+                "claims": [{"id": "C.law", "role": "Formal obligation"}],
+                "route": {
+                    "kind": "public-comparison",
+                    "asset": "case/public",
+                    "formalAttempt": {
+                        "claim": "C.law",
+                        "entry": "FieldLaw#reciprocal(int)",
+                        "parameter": "q",
+                        "assume": "q == 1 || q == 5",
+                        "assert": "result",
+                        "selectors": [1, 5],
+                        "expected": {"parent": [False, True], "fix": [True, True]},
+                        "unwind": 32,
+                        "maxArrayLength": 96,
+                        "providers": [
+                            {"role": "caller", "class": "FieldLaw"},
+                            {"role": "control", "class": "FieldControl"},
+                            {"role": "module", "class": "org.example.Field"},
+                        ],
+                        "independentControl": {
+                            "class": "FieldControl",
+                            "source": "controls/FieldControl.java",
+                            "sourceSha256": ctrl_sha,
+                            "agreeField": "lookupAgree",
+                            "summary": "Independent map lookup check.",
+                        },
+                    },
+                },
+            }
+            valid = project_formal_predicate.validate_registration(root, plan)
+            self.assertEqual((valid["selectors"], valid["envelope"]), ([1, 5], [1, 5]))
+
+            # 1. Partial/sampled selector list rejected.
+            partial = copy.deepcopy(plan)
+            partial["route"]["formalAttempt"]["selectors"] = [1]
+            partial["route"]["formalAttempt"]["expected"] = {"parent": [False], "fix": [True]}
+            with self.assertRaisesRegex(Problem, "admitted guard set"):
+                project_formal_predicate.validate_registration(root, partial)
+
+            # 2. Self-confirming control class rejected.
+            same_cls = copy.deepcopy(plan)
+            same_cls["route"]["formalAttempt"]["independentControl"]["class"] = "FieldLaw"
+            with self.assertRaisesRegex(Problem, "never the predicate"):
+                project_formal_predicate.validate_registration(root, same_cls)
+
+            # 3. `agreeField == 'predicate'` self-agreement rejected.
+            self_field = copy.deepcopy(plan)
+            self_field["route"]["formalAttempt"]["independentControl"]["agreeField"] = "predicate"
+            with self.assertRaisesRegex(Problem, "agreeField"):
+                project_formal_predicate.validate_registration(root, self_field)
+
+            # Supplying a separate display field cannot make predicate its own oracle.
+            self_field["route"]["formalAttempt"]["independentControl"]["field"] = "property"
+            with self.assertRaisesRegex(Problem, "agreeField"):
+                project_formal_predicate.validate_registration(root, self_field)
+
+            # 4. Control source referencing generated `verificationselectors` wrapper rejected.
+            wrapper_bytes = b"public final class FieldControl { Object x = verificationselectors.Calls.class; }\n"
+            (asset / "controls/WrapperControl.java").write_bytes(wrapper_bytes)
+            wrapper_plan = copy.deepcopy(plan)
+            wrapper_plan["route"]["formalAttempt"]["independentControl"].update(
+                source="controls/WrapperControl.java",
+                sourceSha256=hashlib.sha256(wrapper_bytes).hexdigest(),
+            )
+            with self.assertRaisesRegex(Problem, "generated specialization"):
+                project_formal_predicate.validate_registration(root, wrapper_plan)
+
+    def test_predicate_control_and_replay_must_load_the_registered_module(self):
+        from project_formal_predicate import _check_provider_origins
+        from project_pr import Problem
+
+        spec = {"providers": [{"role": "module", "class": "Field"}]}
+        pins = [{"file": "parent/app.jar", "sha256": "a" * 64}, {"file": "dep.jar", "sha256": "b" * 64}]
+        archives = [{**pin, "file": "/work/" + pin["file"]} for pin in pins]
+        argv = ["prove", "--classes", "/caller", "--classpath", "/work/parent/app.jar", "--classpath", "/work/dep.jar"]
+        formal = {"classpath": pins, "native": {"argv": argv}}
+        replay = {"orderedArchives": archives, "calls": [
+            {"loadedClassOrigin": "/caller", "loadedOrigins": {"Field": ["/work/parent/app.jar"]}},
+        ]}
+        ctrl = {"providerOrigins": {"Field": [{"kind": "archive", **pins[0]}]}}
+
+        def check():
+            _check_provider_origins(spec, formal, ctrl, replay, {"Field": 0}, {"app.jar"})
+
+        check()
+        # Both files and both digests exist, but only one pairing and position is correct.
+        for pin in (pins[1], {**pins[0], "sha256": pins[1]["sha256"]}):
+            ctrl["providerOrigins"]["Field"] = [{"kind": "archive", **pin}]
+            with self.assertRaisesRegex(Problem, "wrong archive"):
+                check()
+        ctrl["providerOrigins"]["Field"] = [{"kind": "archive", **pins[0]}]
+        for loaded in ({}, {"Field": ["/work/dep.jar"]}, {"Field": ["/work/parent/app.jar", "/work/dep.jar"]}):
+            replay["calls"][0]["loadedOrigins"] = loaded
+            with self.assertRaisesRegex(Problem, "direct replay"):
+                check()
+
+    def test_predicate_statement_binds_the_declared_int_and_admitted_witness(self):
+        from project_formal_predicate import _strict_statement_ok
+
+        spec = {"entry": "Law#holds(int)", "assume": "q == -1", "parameter": "q", "selectors": [-1],
+                "bounds": {"unwind": 32, "maxArrayLength": 96}}
+        value = {"name": "q", "type": "int", "value": -1}
+        row = {
+            "target": spec["entry"], "assert": "false", "assume": spec["assume"], "verdict": "violation",
+            "stated": {"gap_mode": "strict", "checker": {"engine": "native"}, "bounds": {"unwind": 32},
+                       "domain": {"parameters": [{"name": "q", "type": "int", "kind": "primitive", "null": False}]},
+                       "observations": {"exceptions": "none may be thrown"}},
+            "search": {"properties": 1, "max_array_length": 96}, "counterexample": {"inputs": [value]},
+        }
+        self.assertTrue(_strict_statement_ok(row, spec, "false"))
+        for change in ({"name": "other"}, {"type": "long"}, {"value": "-1"}, {"value": 1}):
+            bad = {**row, "counterexample": {"inputs": [{**value, **change}]}}
+            self.assertFalse(_strict_statement_ok(bad, spec, "false"))
+        row["stated"]["domain"]["parameters"] = []
+        self.assertFalse(_strict_statement_ok(row, spec, "false"))
+
 
 if __name__ == "__main__":
     unittest.main()

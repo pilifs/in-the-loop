@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-100400-backlog-23-mirrors-r03-be5a4cc6",
+  "title": "R03 · Check outcome preservation, both finite label properties and the 200 mutation with real class initialization.",
+  "description": "Check outcome preservation, both finite label properties and the 200 mutation with real class initialization. Preserve original controls and record first blockers by task.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-backlog-stages-2-3",
+  "batch": {
+    "id": "backlog-23-mirrors",
+    "row": "R03",
+    "work": "be5a4cc66bef8c4123f2f64260ef1b7a2f6a5ed6ecd4f1496a926e890815c5d9"
+  },
+  "submitted": {
+    "at": "2026-12-15T10:04:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "1e5a2c1b249105f6f2631edabe6f94ba7682748073d77ab6ef5788d2735aae5a"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract",
+    "git"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "5m",
+    "timeout": "55m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Original controls and frozen strict tasks",
+      "phase": "proof",
+      "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/numbered.py R03"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-backlog-stages-2-3/runs/R03"
+  ]
+}

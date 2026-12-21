@@ -53,6 +53,7 @@ import argparse
 import json
 import os
 import sys
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -335,9 +336,47 @@ def renamed(plan: dict, pairs: dict[str, str]) -> dict:
     return out
 
 
+def observe_plan(root, directory, pin, action):
+    """Optional history after checking or revising a plan. Reading a plan has no effects."""
+    if os.environ.get("ITL_EVENT_CLI"):
+        try:
+            import claim_events
+            claim_events.record(root, directory, pin, action)
+        except Exception as exc:
+            print(f"ITL plan history gap ({type(exc).__name__}). Recover with import-java CASE --plan-only.", file=sys.stderr)
+
+
+@contextmanager
+def _operation(root, operation, dry_run=False):
+    """Observe only physical requests. Never repeat a command after an uncertain append."""
+    attempt = None
+    if (operation in ("check", "revise") and not dry_run and os.environ.get("ITL_EVENT_CLI")
+            and os.environ.get("ITL_EVENT_ATTEMPTS") == "1"):
+        try:
+            from plan_attempts import Attempt
+            attempt = Attempt(root, operation)
+        except Exception:
+            print("ITL plan attempt gap. Observation unconfirmed.", file=sys.stderr)
+    try:
+        yield attempt
+    except (ValueError, OSError) as exc:
+        if attempt is not None:
+            attempt.finish("failed" if isinstance(exc, OSError) else "rejected")
+        raise
+    else:
+        # A command whose result could not be written also exits unsuccessfully.
+        if attempt is not None and attempt.result is not None:
+            attempt.finish(*attempt.result)
+
+
 def revise(root: Path, pair: dict, successor: dict, *, phase: str, run: str, what: str, why: str, at: str | None = None, dry_run: bool = False) -> dict:
     """Record SUCCESSOR as the next revision of the comparison's plan and make it the plan in force. Returns the
     record. The successor is checked as a plan is; a revision that changes nothing is refused."""
+    with _operation(root, "revise", dry_run) as attempt:
+        return _revise(root, pair, successor, phase=phase, run=run, what=what, why=why, at=at, dry_run=dry_run, attempt=attempt)
+
+
+def _revise(root, pair, successor, *, phase, run, what, why, dry_run, attempt, at=None):
     import project_evidence
     if phase not in PHASES or not str(run).strip() or not str(what).strip() or not str(why).strip():
         raise project_pr.Problem(f"a revision says which phase made it ({', '.join(PHASES)}), in which run, what it changes and why")
@@ -353,6 +392,7 @@ def revise(root: Path, pair: dict, successor: dict, *, phase: str, run: str, wha
         if found[-1]["previousSha256"] == digest(current) and digest(data) == found[-1]["planSha256"]:
             if not dry_run:
                 project_pr.atomic_text(path, data.decode())
+                _applied(root, directory, found[-1], attempt)
             return found[-1]
         raise project_pr.Problem(f"plan.json is not the plan its revision {len(found)} left: restore it from {FOLDER}/{len(found)}.plan.json first")
     kinds = changes(json.loads(current), successor)
@@ -380,7 +420,14 @@ def revise(root: Path, pair: dict, successor: dict, *, phase: str, run: str, wha
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     tmp.write_bytes(data)
     os.replace(tmp, path)
+    _applied(root, directory, record, attempt)
     return record
+
+
+def _applied(root, directory, record, attempt):
+    observe_plan(root, directory, record["planSha256"], "PlanRevisionApplied")
+    if attempt is not None:
+        attempt.result = ("applied", directory, record["planSha256"], record["revision"])
 
 
 def shown(state: dict) -> str:
@@ -412,34 +459,45 @@ def main(argv=None, root: Path = ROOT) -> int:
             p.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     try:
-        pair = project_pr.lookup(root, args.url, args.revision, args.assessment)
-        directory = root / project_pr.folder(pair)
-        if args.command == "check":
-            from proof_line import registered_questions
-            if not (directory / "plan.json").is_file():
-                raise project_pr.Problem(f"missing registered plan at {directory.relative_to(root)}/plan.json")
-            result = registered_questions(root, {"project": str(directory.relative_to(root))}, "")
-            print(json.dumps(result, indent=2))
-            return 0
-        if args.command == "show":
-            state = in_force(directory)
-            print(json.dumps(state, indent=1) if args.json else shown(state))
-            return 0
-        if bool(args.plan) == bool(args.rename_task):
-            raise project_pr.Problem("give the successor whole (--plan FILE) or the tasks to rename (--rename-task OLD=NEW), one of the two")
-        if args.plan:
-            successor = json.loads(Path(args.plan).read_text())
-        else:
-            if any("=" not in pair_ or not all(pair_.split("=", 1)) for pair_ in args.rename_task):
-                raise project_pr.Problem("--rename-task takes OLD=NEW")
-            successor = renamed(json.loads((directory / "plan.json").read_bytes()), dict(p.split("=", 1) for p in args.rename_task))
-        record = revise(root, pair, successor, phase=args.phase, run=args.run, what=args.what, why=args.why, dry_run=args.dry_run)
-        print(json.dumps({"plan": str(project_pr.folder(pair) / "plan.json"), "dryRun": args.dry_run, **summary(record),
-                          "record": str(project_pr.folder(pair) / FOLDER / f"{record['revision']}.json")}, indent=1))
-        return 0
+        with _operation(root, args.command, getattr(args, "dry_run", False)) as attempt:
+            return _execute(root, args, attempt)
     except (project_pr.Problem, OSError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
+
+
+def _execute(root, args, attempt):
+    pair = project_pr.lookup(root, args.url, args.revision, args.assessment)
+    directory = root / project_pr.folder(pair)
+    if args.command == "check":
+        from proof_line import registered_questions
+        if not (directory / "plan.json").is_file():
+            raise project_pr.Problem(f"missing registered plan at {directory.relative_to(root)}/plan.json")
+        pin = digest((directory / "plan.json").read_bytes()) if os.environ.get("ITL_EVENT_CLI") else None
+        result = registered_questions(root, {"project": str(directory.relative_to(root))}, "")
+        if pin and result["questions"]:
+            observe_plan(root, directory, pin, "PlanCheckBlocked" if "firstBlocker" in result else "PlanChecked")
+        if attempt is not None:
+            attempt.result = ("blocked" if "firstBlocker" in result else "checked", directory, pin if result["questions"] else None)
+        print(json.dumps(result, indent=2))
+        return 0
+    if args.command == "show":
+        state = in_force(directory)
+        print(json.dumps(state, indent=1) if args.json else shown(state))
+        return 0
+    if bool(args.plan) == bool(args.rename_task):
+        raise project_pr.Problem("give the successor whole (--plan FILE) or the tasks to rename (--rename-task OLD=NEW), one of the two")
+    if args.plan:
+        successor = json.loads(Path(args.plan).read_text())
+    else:
+        if any("=" not in pair_ or not all(pair_.split("=", 1)) for pair_ in args.rename_task):
+            raise project_pr.Problem("--rename-task takes OLD=NEW")
+        successor = renamed(json.loads((directory / "plan.json").read_bytes()), dict(p.split("=", 1) for p in args.rename_task))
+    record = _revise(root, pair, successor, phase=args.phase, run=args.run, what=args.what, why=args.why,
+                     dry_run=args.dry_run, attempt=attempt)
+    print(json.dumps({"plan": str(project_pr.folder(pair) / "plan.json"), "dryRun": args.dry_run, **summary(record),
+                      "record": str(project_pr.folder(pair) / FOLDER / f"{record['revision']}.json")}, indent=1))
+    return 0
 
 
 if __name__ == "__main__":

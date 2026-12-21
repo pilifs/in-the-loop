@@ -54,6 +54,7 @@ def generated_subject(verb, detail):
 
 def review_owner(root, workspace):
     """Resolve ownership from the watcher's active run, never a shared client session."""
+    import families
     import queue_state
     from run_record import Run
 
@@ -66,6 +67,8 @@ def review_owner(root, workspace):
             continue
         record = Run(watcher, domain).read()
         if record.get("workspace") != workspace or record.get("landed"):
+            continue
+        if families.deferred_domain(data, entry, record) and families.active(data) != families.key_of(entry):
             continue
         if (not entry["runs"].get("review") and not (record.get("queue") or {}).get("watcherLanding")
                 and queue_state.effective(data, entry).get("review", "none") == "none"):

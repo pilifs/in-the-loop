@@ -1,0 +1,15 @@
+{
+  "schema": "itl-support/v1",
+  "operation": "support",
+  "title": "Can we still tell who won the opening ballot?",
+  "input": "votes",
+  "group": "votes",
+  "rule": {
+    "type": "threshold",
+    "choices": ["KEEP", "TAKE"],
+    "outcomes": ["critic", "defender"],
+    "minimum": 2
+  },
+  "examples": ["story-0423/repeat"],
+  "assumptions": "Hold the nominees fixed. Two KEEP votes elect the critic. Otherwise the defender wins. Each missing vote could be KEEP or TAKE. This says nothing about later debate."
+}

@@ -13,26 +13,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-07T23:44:58.683Z",
-  "ended": "2026-12-15T17:25:56.755Z",
-  "duration_seconds": 668458,
+  "ended": "2026-12-16T14:39:06.720Z",
+  "duration_seconds": 744848,
   "stats": {
-    "turns": 74,
-    "api_calls": 3527,
-    "tool_calls": 6987,
-    "tool_errors": 121,
+    "turns": 76,
+    "api_calls": 3616,
+    "tool_calls": 7163,
+    "tool_errors": 122,
     "compactions": 11,
     "peak_context_tokens": 550152,
     "usage": {
-      "input_tokens": 7383082,
-      "output_tokens": 1254529,
-      "cache_read_input_tokens": 1010853909,
+      "input_tokens": 7870558,
+      "output_tokens": 1293026,
+      "cache_read_input_tokens": 1041562761,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3559,
-    "exec": 3229,
-    "apply_patch": 69,
+    "Bash": 3635,
+    "exec": 3317,
+    "apply_patch": 81,
     "send_message": 63,
     "followup_task": 26,
     "wait": 19,
@@ -56,6 +56,20 @@
     "~/code/in-the-loop-brief-record-merge/llm-dlc/tools/durable_brief.py",
     "~/code/in-the-loop-brief-record-merge/llm-dlc/tools/test_durable_brief.py",
     "~/code/in-the-loop-brief-record-merge/llm-dlc/tools/writer_workspace.py",
+    "~/code/in-the-loop-parked-domain/.claude/skills/orchestrate-run/queue.md",
+    "~/code/in-the-loop-parked-domain/ARCHITECTURE.md",
+    "~/code/in-the-loop-parked-domain/llm-dlc/specification.md",
+    "~/code/in-the-loop-parked-domain/llm-dlc/tools/brief_queue.py",
+    "~/code/in-the-loop-parked-domain/llm-dlc/tools/families.py",
+    "~/code/in-the-loop-parked-domain/llm-dlc/tools/test_writer_gates.py",
+    "~/code/in-the-loop-parked-domain/llm-dlc/tools/writer_runs.py",
+    "~/code/in-the-loop-parked-domain/llm-dlc/tools/writer_workspace.py",
+    "~/code/in-the-loop-queue-start-recovery/.claude/skills/orchestrate-run/queue.md",
+    "~/code/in-the-loop-queue-start-recovery/llm-dlc/tools/brief_queue.py",
+    "~/code/in-the-loop-queue-start-recovery/llm-dlc/tools/families.py",
+    "~/code/in-the-loop-queue-start-recovery/llm-dlc/tools/landing.py",
+    "~/code/in-the-loop-queue-start-recovery/llm-dlc/tools/test_writer_gates.py",
+    "~/code/in-the-loop-queue-start-recovery/llm-dlc/tools/writer_runs.py",
     "~/code/in-the-loop-viewer-contract-pin/llm-dlc/tools/test_viewer_export_protocol.py",
     "~/code/in-the-loop-viewer-export/llm-dlc/tools/test_viewer_export_integration.py",
     "~/code/in-the-loop-viewer-export/llm-dlc/tools/viewer_export/cli.py",
@@ -271,24 +285,24 @@
     {
       "index": 11,
       "started": "2026-12-15T08:46:13.343Z",
-      "ended": "2026-12-15T17:25:56.755Z",
-      "turns": 3,
-      "api_calls": 155,
+      "ended": "2026-12-16T14:39:06.720Z",
+      "turns": 5,
+      "api_calls": 244,
       "usage": {
-        "input_tokens": 260246,
-        "output_tokens": 60911,
-        "cache_read_input_tokens": 26954485,
+        "input_tokens": 747722,
+        "output_tokens": 99408,
+        "cache_read_input_tokens": 57663337,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 268345
+      "peak_context_tokens": 416827
     }
   ],
   "log": {
-    "sha256": "8a351e62d2011d4583903fa13702018643113c841d17260df62510142e7c5ad7",
-    "bytes": 44751015,
-    "lines": 27977,
+    "sha256": "39cf1ab34210d37a0e68a2a7f924e1474a1891e7d0f211fe8ef10d465153c909",
+    "bytes": 46113524,
+    "lines": 28729,
     "gzip_bytes": null,
-    "cutId": "a383b3ca3e2f3da9975c0cde0edeb8738bbdb8bbf12abce5852a7a613868ad94",
+    "cutId": "091fb8382e1bfad913b53c6c42027a3c15af97af014f83c025cbed952f10958a",
     "generation": 1,
     "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744"
   },
@@ -2693,6 +2707,94 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "8a351e62d2011d4583903fa13702018643113c841d17260df62510142e7c5ad7"
+    },
+    {
+      "change_id": "vxzoxyoolzvmxnpywsrkzupyvwqxzsvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "8a351e62d2011d4583903fa13702018643113c841d17260df62510142e7c5ad7"
+    },
+    {
+      "change_id": "opkrxntssxytqzsoyqsotpuvryvysrpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for prep-boot-u11-u15-me...",
+      "body": "Record the watcher’s progress on the single-agent run prep-boot-u11-u15-messages-dc5f614eb111 before landing its work.",
+      "log_sha256": "8a351e62d2011d4583903fa13702018643113c841d17260df62510142e7c5ad7"
+    },
+    {
+      "change_id": "zlrpnxqzrtwnxnmunmmnwsszolyoyzvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of boot-u11-u15-messages into its brief",
+      "body": "The setup run prep-boot-u11-u15-messages-dc5f614eb111 left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into briefs/accepted/boot-u11-u15-messages.md and ~/code/in-the-loop/briefs/accepted/boot-u11-u15-messages.md, for the domain agent.",
+      "log_sha256": "8a351e62d2011d4583903fa13702018643113c841d17260df62510142e7c5ad7"
+    },
+    {
+      "change_id": "qtqopqolrlvuvwyvvyuvlmrxwkuupryr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "8a351e62d2011d4583903fa13702018643113c841d17260df62510142e7c5ad7"
+    },
+    {
+      "change_id": "rywnwklkkrunvtqoyvstxxylnxkxlqxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family boot-u11-u15-messages",
+      "body": "`brief_queue.py families park`: the family boot-u11-u15-messages is given no turn until the queue entry boot-u06-u10-json-conversion is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Restore the user's order (maintenance-operations, then boot-u06, then boot-u11). u11 took the turn only because the two briefs ahead carried stale start problems; its first run was interrupted after 10 read-only steps.",
+      "log_sha256": "8a351e62d2011d4583903fa13702018643113c841d17260df62510142e7c5ad7"
+    },
+    {
+      "change_id": "pkzqqpznkpwqnykruuzovmoqsprymxzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the next turn for the family maintenance-operations",
+      "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
+      "log_sha256": "8a351e62d2011d4583903fa13702018643113c841d17260df62510142e7c5ad7"
+    },
+    {
+      "change_id": "txnpqnukptupvmomskutsllnwpsvtolx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a parked, interrupted domain yield its clean workspace",
+      "body": "A stopped run with no private work was counted as a landing, while earlier briefs still carried a start refusal after the shared head landed. Recheck that specific ancestry failure. Let a parked ordinary domain without review yield only after its explicit stop, matching selected completion, inactive controller and clean original parent are verified. Keep the run open and guard its restart until the family returns.\n\nAn in-memory replay of the live queue selected maintenance-operations alone while keeping the interrupted run pending. Five focused tests covered the handoff and its guards, including dirty work, live controllers, stale generations and queue holds. The test inventory lint passed.",
+      "log_sha256": "c1867eb6aae156c9909fde24b1977224008e107b4f85bc433d2fe6f7b6eab065"
+    },
+    {
+      "change_id": "zywuzswvlrsutnmnxvzyspwvormrlrop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "c3125c2bdfe3f73e186a238e90332e8c5798f78b3825680964ec3a9b65d9088e"
+    },
+    {
+      "change_id": "uonztnnosxvzsxmwwmuovpmwprlmzmxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 failed",
+      "body": "Outputs applied for 0 of the 2 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261215-175019-resolve-46a2faa50008-u18-build-the-jars: failed: 1 failed step(s) in 5m07s, peak 6.4 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed 20261215-175019-resolve-d5a1e525ea6e-u16-build-the-jars: failed: 1 failed step(s) in 5m10s, peak 6.3 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the prep-boot-u16-u20-logging-3ac20591b10b run, which keeps the queue while the run is under way.",
+      "log_sha256": "c3125c2bdfe3f73e186a238e90332e8c5798f78b3825680964ec3a9b65d9088e"
+    },
+    {
+      "change_id": "nkuzyoolxwnvvwvlnovouzysylwvzslr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261215-175019-resolve-6bdf15d08c8d-u19-build-the-jars: passed: 1 passed step(s) in 10m30s, peak 6.6 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-175019-resolve-9bc6671892fa-u17-build-the-jars: passed: 1 passed step(s) in 10m25s, peak 6.4 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-175019-resolve-d2ec156261c7-u20-build-the-jars: passed: 1 passed step(s) in 10m35s, peak 6.9 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the maintenance-operations run, which keeps the queue while the run is under way.",
+      "log_sha256": "c3125c2bdfe3f73e186a238e90332e8c5798f78b3825680964ec3a9b65d9088e"
+    },
+    {
+      "change_id": "ovwumskruptnnvsqlsvrsqryyxqyxmxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let an untouched domain yield after shared workspace reuse",
+      "body": "Before a review starts, allow an explicitly parked domain with a confirmed interruption to wait while another family takes the turn. Require a clean admitted descendant of the original parent and check the line and pinned preparations for work attributed to the session. Bind the deferral to the exact stop receipt so the next brief can own the workspace. Resume the original session on the current line before review or landing.\n\nA read-only replay selected getintheloop-north-star-2 alone and preserved the pending boot-u06 run. Four focused tests passed, including active review, private commits, controller identity, deferred ownership and continuation. Updated and linted the test inventory.",
+      "log_sha256": "39cf1ab34210d37a0e68a2a7f924e1474a1891e7d0f211fe8ef10d465153c909"
     }
   ],
   "logs": {
@@ -3845,6 +3947,33 @@
       "lines": 27977,
       "gzip_bytes": null,
       "cutId": "a383b3ca3e2f3da9975c0cde0edeb8738bbdb8bbf12abce5852a7a613868ad94",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "c1867eb6aae156c9909fde24b1977224008e107b4f85bc433d2fe6f7b6eab065": {
+      "url": null,
+      "bytes": 45560023,
+      "lines": 28370,
+      "gzip_bytes": null,
+      "cutId": "888e9cd4f5212148ba7bc56d10c2757991759029db06988acd64c561921c2fcc",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "c3125c2bdfe3f73e186a238e90332e8c5798f78b3825680964ec3a9b65d9088e": {
+      "url": null,
+      "bytes": 45576640,
+      "lines": 28392,
+      "gzip_bytes": null,
+      "cutId": "d6f0ebfacbb62f7d43d3f5cdcfc9760d7615669bd3339c12df9205fece721d63",
+      "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
+      "generation": 1
+    },
+    "39cf1ab34210d37a0e68a2a7f924e1474a1891e7d0f211fe8ef10d465153c909": {
+      "url": null,
+      "bytes": 46113524,
+      "lines": 28729,
+      "gzip_bytes": null,
+      "cutId": "091fb8382e1bfad913b53c6c42027a3c15af97af014f83c025cbed952f10958a",
       "stream": "01a252e4-85e7-7873-b8c8-5e8a76d69744",
       "generation": 1
     }

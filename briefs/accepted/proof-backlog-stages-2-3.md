@@ -718,15 +718,16 @@ Use the normal project reviews, numbered receipts and collector records. Add **o
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `bee17daaf8af9f5aa7dc8ea60622863fd6197fab`
 
-Not yet executed.
+Domain run proof-backlog-stages-2-3 landed at bee17daaf8af9f5aa7dc8ea60622863fd6197fab.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | setup | 1 | original | established | claude / claude-opus-5-5 (high) | `ab8f60ab-1f8` | $7.79 | `0aefd61a8ecc` |
 | domain | 1 | original | running | codex / gpt-6.3-astra (max) | `dace6fcc-516` | unknown | `vxkslkyqlvmn` |
-| review | 1 | original | running | agy / gemini-4-neon (xhigh) | `029b5685-639` | unknown | `xozsvpurkkpp` |
+| review | 1 | original | established | agy / gemini-4-neon (xhigh) | `029b5685-639` | $3.70 | `bee17daaf8af` |
+| domain | 2 | original | established | ? / ? (?) | `—` | $152.15 | `bee17daaf8af` |
 
 ### Runtime Bindings
 
@@ -735,7 +736,8 @@ Not yet executed.
 | generate | inactive | disabled | admission | `—` | — |
 | setup | completed | new | phase-start | `ab8f60ab-1f88-41b9-86b0-9e5bc360bc96` | — |
 | domain | running | previous | phase-start | `dace6fcc-5162-4f37-90bf-d02a496ffdb1` | — |
-| review | running | previous | phase-start | `029b5685-639c-4802-9f10-08b49720162b` | — |
+| domain | completed | — | — | `—` | — |
+| review | completed | previous | phase-start | `029b5685-639c-4802-9f10-08b49720162b` | — |
 
 ### Durable Changelog
 
@@ -743,6 +745,8 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-15T04:49:57Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Authored two-stage proof backlog campaign that follows the landed stage 1 inventory; single-parent Codex domain with an opposing-family revi… |
 | 2026-12-15T09:16:45Z | 1 → 1 | setup-handoff | prep-proof-backlog-stages-2-3-6bb6aa6bfba6 | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/proof-backlog-stages-2-3-setup.md |
+| 2026-12-15T16:15:49Z | 1 → 1 | review-notes | proof-backlog-stages-2-3-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from proof-backlog-stages-2-3-review |
+| 2026-12-15T17:30:56Z | 1 → 1 | result-recorded | brief_queue.py | result-recorded | Landed proof-backlog-stages-2-3 at bee17daaf8af9f5aa7dc8ea60622863fd6197fab |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -761,12 +765,42 @@ Not yet executed.
       "kind": "setup-annotation",
       "record": "llm-dlc/loops/proof-backlog-stages-2-3-setup.md",
       "setupRun": "prep-proof-backlog-stages-2-3-6bb6aa6bfba6"
+    },
+    {
+      "at": "2026-12-15T16:15:49Z",
+      "causalOrder": [
+        "2026-12-15T16:15:49Z",
+        "review-notes-proof-backlog-stages-2-3-review-5093c0b8dc9d"
+      ],
+      "eventId": "review-notes-proof-backlog-stages-2-3-review-5093c0b8dc9d",
+      "kind": "review-notes",
+      "reviewRun": "proof-backlog-stages-2-3-review",
+      "sha256": "5093c0b8dc9d00f1b100142cc02a5b9c41d1cca8f50fde5419a7882f45319f22",
+      "text": "## Review & Fixer Notes\n\nReviewed commits `96e431841095..b1667b57ad1a` (`oqpsvnlr..xozsvpur`, 20 commits, 322 files) against `briefs/accepted/proof-backlog-stages-2-3.md`.\n\n- **Fixes applied:** None. All 322 changed files stay strictly within the campaign boundary (zero changes to `lib/`, `jobs/`, `llm-dlc/tools/`, `examples/`, `ARCHITECTURE.md`, or `verification/findings.md`). Audited all campaign Python scripts, all twelve `quantified/S01..S12/Study.java` predicates and `registration.json` files, all readback/replay drivers, all 10 new `backlog-[rs]*-v1` assessments, `llm-dlc/loops/proof-backlog-stages-2-3-results.md`, `llm-dlc/loops/proof-backlog-stages-2-3-roster.json`, and `verification/setups/backlog-23-numbered/setup-record.md`. Verified:\n  - `python3 verification/experiments/proof-backlog-stages-2-3/backlog23_reopen.py` (exit 0; re-checks all 55 job receipts against canonical commits, output digests, counterexample models and JVM replays, guard membership, Stage 2 -> Wave A -> Wave B sequencing, totals, costs, and blockers)\n  - `python3 verification/experiments/proof-backlog-stages-2-3/decoder/reopen_eof.py` (exit 0; 3,530 inherited selectors, first residual 3530)\n  - `python3 jobs/setup.py check verification/setups/backlog-23-numbered/request.json` (exit 0; 7 cases, 8 tasks)\n  - `python3 llm-dlc/tools/project_plan.py check` across all 10 new `backlog-[rs]*-v1` assessments (10/10 exit 0, all `previousReport` paths present)\n  - `python3 jobs/test_script_inventory.py` (9/9 OK), `python3 lib/tools/test_costs.py lint` (OK), `python3 llm-dlc/tools/retired.py check` (0 problems), `python3 llm-dlc/tools/finding_numbers.py check` (0 errors), and full Markdown link/anchor and numerical cross-check between `proof-backlog-stages-2-3-results.md` and `proof-backlog-stages-2-3-roster.json` (0 mismatches).\n\n- **Notes / follow-ups:**\n  1. **Staged project reviews and local `collate_backlog23.py` difference** (`llm-dlc/loops/proof-backlog-stages-2-3-roster.json`, `llm-dlc/loops/proof-backlog-stages-2-3-results.md`, `verification/experiments/proof-backlog-stages-2-3/collate_backlog23.py`): Only `backlog-r01-v1` and `backlog-r02-v1` were staged before `xozsvpur` (`b1667b57ad1a`); `S01`–`S03` and `S08`–`S12` remain listed in `reviewStagingPending` (8 entries). A local gitignored receipt for `backlog-s11-v1` (`verification/.state/staged-reviews/3efd5345a070da5d3ee5f261bbea55cf78f458f66d766dc0d3bd08fce07ac1f1/receipt.json`, `prepared = b1667b57ad1a`, `canonicalCommit = 95ab717317cf`) was staged after sealing `xozsvpur`, so re-running `collate_backlog23.py` locally populates `S11.publisher` relative to the committed `roster.json`. Post-landing `review-intake` -> `review` owns publication of all 10 assessments, and `backlog23_reopen.py` verifies cleanly from committed records alone.\n  2. **Stage 2 regression and mutant-replay blockers handed off** (`llm-dlc/loops/proof-backlog-stages-2-3-results.md`, `verification/experiments/proof-backlog-stages-2-3/wildcard-models.json`): Left unchanged per brief boundary for later verifier/harness work:\n     - **G01:** `confined-change` and `regression` exited 2 (`jvmcontract: Not a directory (os error 20)`) when `examples/tools/targets/runtime.py:2144` passed direct Maven JARs to `jvmcontract equivalence --before/--after`; `fix-property-before` and `fix-property` passed.\n     - **R03 & R04 mutant replay:** R03 `mutant-preservation` found status 200 but `lib/src/equivalence.rs:2199` compared `<io.micrometer.core.instrument.ImmutableTag>` strings without tag fields; R04 `mutant-preservation` found a violation but `examples/tools/targets/qualification.py:36` rejected the typed UTF-16 string as an array alias (independently confirmed on JDK 21 and 25 via `wildcard_readback.py`).\n     - **Recurring native-checker blockers:** `SoftReference` / `Object.hashCode` in `ConcurrentHashMap` (R01), `Long.numberOfTrailingZeros` (S01), `TreeMap()` init (S02), `FilterReader(Reader)` (S07), NaN double subtraction encoding on parent tolerance (S09), `System.getProperty` / `BufferUtil` init (S11), and `ChronoUnit.MICROS` / `Pattern.compile` (S12).\n  3. **Supplemental setup provenance limits** (`verification/setups/backlog-23-numbered/setup-record.md`): Pin `20261215-094000-backlog-23-numbered-pin-181cb0e2` records host source `https://github.com/vigna/` (no human host-source grant recorded) and unsigned/unpinned-wrapper historical revisions, properly documented under *May not rely on*; S04–S07 also retain their 2026-11-26 shell-build digest-only provenance limit.\n  4. **Local `TMPDIR` handling in campaign scripts** (`verification/experiments/proof-backlog-stages-2-3/{pilot,stage2,backlog23_reopen,collate_backlog23,wildcard_readback}.py`, `verification/experiments/proof-backlog-stages-2-3/decoder/readback.py`): These scripts use `tempfile.TemporaryDirectory()` without explicit `~/.cache/in-the-loop/` routing; runner jobs set `TMPDIR` off `/tmp`, while local invocations need `TMPDIR` set under `~/.cache/in-the-loop/` to avoid `/tmp`.\n  5. **Pre-existing `sync.py check` errors outside `96e431841095..b1667b57ad1a`:** `python3 llm-dlc/tools/sync.py check` reports 4 errors for pre-existing landed sessions `05b41e69-ecbc-452b-a523-ee1d8fdb9e02` and `ab8f60ab-1f88-41b9-86b0-9e5bc360bc96` (early setup landed at `0aefd61a8ecc`) missing post-landing `summary.md` and `metrics.json`; this campaign's session (`01a2759c-22eb-7a80-8083-c8ea647f06e3`) reports zero errors or warnings."
     }
   ],
   "appliedEvents": {
     "ev-4708787a42863839": {
       "at": "2026-12-15T04:49:57Z",
       "kind": "created"
+    },
+    "land-bind-54540346de65d3": {
+      "at": "2026-12-15T17:30:56Z",
+      "causalOrder": [
+        "2026-12-15T17:30:56Z",
+        "1-land",
+        "54540346de65d3"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-bind-8d5164d30d4760": {
+      "at": "2026-12-15T17:30:56Z",
+      "causalOrder": [
+        "2026-12-15T17:30:56Z",
+        "1-land",
+        "8d5164d30d4760"
+      ],
+      "kind": "runtime-binding"
     },
     "land-bind-dcf1ee0704717b": {
       "at": "2026-12-15T09:16:45Z",
@@ -776,6 +810,32 @@ Not yet executed.
         "dcf1ee0704717b"
       ],
       "kind": "runtime-binding"
+    },
+    "land-res-54540346de65d3": {
+      "at": "2026-12-15T17:30:56Z",
+      "causalOrder": [
+        "2026-12-15T17:30:56Z",
+        "land-res-54540346de65d3"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-54540346de65d3": {
+      "at": "2026-12-15T17:30:56Z",
+      "causalOrder": [
+        "2026-12-15T17:30:56Z",
+        "1-land",
+        "54540346de65d3"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-8d5164d30d4760": {
+      "at": "2026-12-15T17:30:56Z",
+      "causalOrder": [
+        "2026-12-15T17:30:56Z",
+        "1-land",
+        "8d5164d30d4760"
+      ],
+      "kind": "run-recorded"
     },
     "land-run-dcf1ee0704717b": {
       "at": "2026-12-15T09:16:45Z",
@@ -840,6 +900,14 @@ Not yet executed.
       ],
       "kind": "run-recorded"
     },
+    "review-notes-proof-backlog-stages-2-3-review-5093c0b8dc9d": {
+      "at": "2026-12-15T16:15:49Z",
+      "causalOrder": [
+        "2026-12-15T16:15:49Z",
+        "review-notes-proof-backlog-stages-2-3-review-5093c0b8dc9d"
+      ],
+      "kind": "annotation"
+    },
     "setup-ann-4942670fd40d2c08": {
       "at": "2026-12-15T09:16:45Z",
       "causalOrder": [
@@ -887,21 +955,87 @@ Not yet executed.
       "priorDefinitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
       "priorRevision": 1,
       "reason": "Attached setup record annotation from llm-dlc/loops/proof-backlog-stages-2-3-setup.md"
+    },
+    {
+      "actor": "proof-backlog-stages-2-3-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-15T16:15:49Z",
+      "causalOrder": [
+        "2026-12-15T16:15:49Z",
+        "review-notes-proof-backlog-stages-2-3-review-5093c0b8dc9d"
+      ],
+      "changes": [],
+      "eventId": "review-notes-proof-backlog-stages-2-3-review-5093c0b8dc9d",
+      "eventRef": "proof-backlog-stages-2-3-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
+      "newRevision": 1,
+      "priorDefinitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
+      "priorRevision": 1,
+      "reason": "Recorded pre-landing review & fixer notes from proof-backlog-stages-2-3-review"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-15T17:30:56Z",
+      "causalOrder": [
+        "2026-12-15T17:30:56Z",
+        "land-res-54540346de65d3"
+      ],
+      "changes": [],
+      "eventId": "land-res-54540346de65d3",
+      "eventRef": "land-res-54540346de65d3",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
+      "newRevision": 1,
+      "priorDefinitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
+      "priorRevision": 1,
+      "reason": "Landed proof-backlog-stages-2-3 at bee17daaf8af9f5aa7dc8ea60622863fd6197fab"
     }
   ],
   "definitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-15T17:30:56Z",
+        "land-res-54540346de65d3"
+      ],
+      "consumedRevision": [
+        "2026-12-15T17:30:56Z",
+        "land-res-54540346de65d3"
+      ],
+      "publicationState": [
+        "2026-12-15T17:30:56Z",
+        "land-res-54540346de65d3"
+      ],
+      "resultRevision": [
+        "2026-12-15T17:30:56Z",
+        "land-res-54540346de65d3"
+      ],
+      "status": [
+        "2026-12-15T17:30:56Z",
+        "land-res-54540346de65d3"
+      ],
+      "summary": [
+        "2026-12-15T17:30:56Z",
+        "land-res-54540346de65d3"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
+    "consumedRevision": 1,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "bee17daaf8af9f5aa7dc8ea60622863fd6197fab",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run proof-backlog-stages-2-3 landed at bee17daaf8af9f5aa7dc8ea60622863fd6197fab."
   },
   "runs": [
     {
@@ -958,27 +1092,56 @@ Not yet executed.
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-15T16:08:27Z",
+      "at": "2026-12-15T17:30:56Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "xozsvpurkkppnlpxkpnyzyolmsmwnmpx",
       "briefRevision": 1,
       "causalOrder": [
-        "2026-12-15T16:08:27Z",
-        "0-launch",
-        "d9e865c749cd9c"
+        "2026-12-15T17:30:56Z",
+        "1-land",
+        "8d5164d30d4760"
       ],
       "client": "agy",
       "definitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
       "effort": "xhigh",
-      "eventId": "launch-run-d9e865c749cd9c",
+      "endedAt": "2026-12-15T16:17:37Z",
+      "eventId": "land-run-8d5164d30d4760",
+      "landedRevision": "bee17daaf8af9f5aa7dc8ea60622863fd6197fab",
       "model": "gemini-4-neon",
       "phase": "review",
       "runId": "proof-backlog-stages-2-3-review",
       "session": "029b5685-639c-4802-9f10-08b49720162b",
       "startedAt": "2026-12-15T16:08:27Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-proof-backlog-stages-2-3-review/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 3.6997
+      },
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-15T17:30:56Z",
+      "attempt": 2,
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-15T17:30:56Z",
+        "1-land",
+        "54540346de65d3"
+      ],
+      "definitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
+      "endedAt": "2026-12-15T15:05:26Z",
+      "eventId": "land-run-54540346de65d3",
+      "landedRevision": "bee17daaf8af9f5aa7dc8ea60622863fd6197fab",
+      "phase": "domain",
+      "runId": "proof-backlog-stages-2-3",
+      "status": "established",
+      "usage": {
+        "source": "single-proof-backlog-stages-2-3/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 152.1527
+      }
     }
   ],
   "runtimeBindings": [
@@ -1083,19 +1246,35 @@ Not yet executed.
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-15T16:08:27Z",
+      "at": "2026-12-15T17:30:56Z",
+      "attempt": 2,
+      "causalOrder": [
+        "2026-12-15T17:30:56Z",
+        "1-land",
+        "54540346de65d3"
+      ],
+      "definitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
+      "eventId": "land-bind-54540346de65d3",
+      "landedRevision": "bee17daaf8af9f5aa7dc8ea60622863fd6197fab",
+      "phase": "domain",
+      "revision": 1,
+      "run": "proof-backlog-stages-2-3",
+      "state": "completed"
+    },
+    {
+      "at": "2026-12-15T17:30:56Z",
       "attempt": 1,
       "baseRevision": "xozsvpurkkppnlpxkpnyzyolmsmwnmpx",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-15T16:08:27Z",
-        "0-launch",
-        "d9e865c749cd9c"
+        "2026-12-15T17:30:56Z",
+        "1-land",
+        "8d5164d30d4760"
       ],
       "client": "agy",
       "definitionSha256": "25b59b53a488df8b81bb53a10678a30df766b751289de8f340df0900d60f1bf8",
       "effort": "xhigh",
-      "eventId": "launch-bind-d9e865c749cd9c",
+      "eventId": "land-bind-8d5164d30d4760",
       "handover": {
         "basis": "the usage of its last model call",
         "contextTokens": 302283,
@@ -1116,6 +1295,7 @@ Not yet executed.
           "memory": "20G"
         }
       },
+      "landedRevision": "bee17daaf8af9f5aa7dc8ea60622863fd6197fab",
       "model": "gemini-4-neon",
       "phase": "review",
       "requestedSession": "previous",
@@ -1133,7 +1313,7 @@ Not yet executed.
       "revision": 1,
       "run": "proof-backlog-stages-2-3-review",
       "selectionRule": "previous",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     }
   ],

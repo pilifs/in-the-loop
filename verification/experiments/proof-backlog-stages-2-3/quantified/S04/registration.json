@@ -1,0 +1,189 @@
+{
+  "card": "S04",
+  "key": "backlog-s04-v1",
+  "prior": "examples/541-fastutil-list-copy",
+  "pins": {
+    "fix": "a1840bcc81f0fe2fb495856dded719125d869242",
+    "parent": "faa22ac0b26ec1af680ada5eabf94bdedf9c824f"
+  },
+  "sourceCard": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "wave": "A",
+  "questions": [
+    "observation:541:vigna/fastutil#325.1",
+    "observation:541:vigna/fastutil#325.2",
+    "observation:541:vigna/fastutil#325.3"
+  ],
+  "deployment": "verification/experiments/proof-backlog-stages-2-3/quantified/S04/public/runtime.json",
+  "runtimeSha256": "2383918d345baac9c71fd6e3d94a269d3b51aa01d46c547b029fa5fe668398a4",
+  "points": "verification/experiments/proof-backlog-stages-2-3/quantified/S04/public/comparison.json",
+  "pointsSha256": "5b447c5579c94e02c44b0c63b732b4aeaaedefc872c3fb07d2b164942fb4abc0",
+  "callerSha256": "bd85c5eb043138edd0dcbdfe9f0880af5b1371a1bb40be1a1764ca0c1550f168",
+  "study": "verification/experiments/proof-backlog-stages-2-3/quantified/S04/Study.java",
+  "studySha256": "313a71a7102246bbfba2d8696666f479b38e8bc774b2a8ce2da0072fa5d86cfb",
+  "domain": "Create `IntImmutableList.of(values)` with 0\u20135 arbitrary ints and a separate destination with 0\u20137 arbitrary ints. Snapshot both. For `toArray(dest)`, if capacity covers the list, require the same destination, exact ordered prefix and untouched tail. Otherwise require a distinct exact-length result and an unchanged destination. Mutate any one legal result cell to a different value and reread every list cell via `getInt`. Split out the empty-result case without losing it.",
+  "encoding": "Use the first n and m independent slots. If replacement is identical, complement it. This maps onto every different value. The only empty result has both lengths zero.",
+  "independentControl": "S04.3",
+  "alternative": "The oversized tail is zero filled. On the parent, record rejection before the tail separately.",
+  "startup": "Fresh default JVM per public replay with only the registered module openings. Native default initialization, no added premises or substitutions.",
+  "checks": [
+    {
+      "id": "copy",
+      "method": "copy",
+      "role": "primary",
+      "guard": "n >= 0 && n <= 5 && m >= 0 && m <= 7 && at >= 0 && (at < n || at < m || (m == 0 && n == 0 && at == 0))",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#copy(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int)",
+      "descriptor": "(IIIIIIIIIIIIIIII)Z",
+      "slots": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "m",
+          "type": "int"
+        },
+        {
+          "name": "at",
+          "type": "int"
+        },
+        {
+          "name": "replacement",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "d",
+          "type": "int"
+        },
+        {
+          "name": "e",
+          "type": "int"
+        },
+        {
+          "name": "s",
+          "type": "int"
+        },
+        {
+          "name": "t",
+          "type": "int"
+        },
+        {
+          "name": "u",
+          "type": "int"
+        },
+        {
+          "name": "v",
+          "type": "int"
+        },
+        {
+          "name": "w",
+          "type": "int"
+        },
+        {
+          "name": "x",
+          "type": "int"
+        },
+        {
+          "name": "y",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "method": "control",
+      "role": "positive",
+      "guard": "pad == 77",
+      "point": [
+        77
+      ],
+      "expected": {
+        "parent": true,
+        "fix": true
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#control(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "pad",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "method": "wrong",
+      "role": "negative",
+      "guard": "pad == 77",
+      "point": [
+        77
+      ],
+      "expected": {
+        "parent": false,
+        "fix": false
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#wrong(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "pad",
+          "type": "int"
+        }
+      ]
+    }
+  ],
+  "options": {
+    "engine": "native",
+    "gaps": "strict",
+    "unwind": 32,
+    "array": 96,
+    "seconds": 60
+  },
+  "product": "67dc6527157245a14a41cd4c30fe36ca45af3f581fe22d6415bcfdbf651eca47",
+  "roles": [
+    "observation",
+    "checker"
+  ],
+  "deploymentNames": [
+    "pins"
+  ],
+  "decision": "A strict complete non-vacuous proof or a model reproduced independently on both pins. Require agreement with the point histories and both checker controls per deployment. Leave the remainder of general open.",
+  "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S04",
+  "witnessReader": "ea72337b7131879331f6c349134fb1ef983f1e3c3a5bc570c21a8b10e76dcc83",
+  "companions": {},
+  "limits": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "26m",
+    "disk": "3G"
+  },
+  "replay": "Replay METHOD ARG... on each original classpath in a fresh JVM, decimal signed slots in declaration order. The unmodified observation and independent predicate include the registered history and post-state. Check both sides in summary.json."
+}

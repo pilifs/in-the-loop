@@ -10,12 +10,15 @@ runs tests is held to evidence of them; a required output that is missing leaves
 exited with; and a verification job that ran exactly as expected may have refuted its claim.
 """
 
+import contextlib
+import io
 import json
 import os
 import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -125,9 +128,14 @@ sys.exit(0 if result.wasSuccessful() else 1)
 
     def test_a_non_java_job_is_submitted_scheduled_kept_reported_and_retried_where_no_checker_is_installed(self):
         bare = self.bare_path()
+        group = self.repo.dir / "group"
+        group.write_text("0::/feature-loop-single-example.scope/sub\n")
+        scope = pipeline.sha256(b"single-example\0" + os.fsencode(self.repo.dir.resolve()))
+        bare.update(VERIFY_CGROUP_FILE=str(group), ITL_JOB_TURN=scope + ":3:21")
         (self.repo.dir / "README.md").write_text("what the artifact is made from\n")
         job_id = self.repo.submit2("Pack the manifest", "build", "--label", "project:docs", "--capability", "packing",
                                    "--case", "D01", "--phase", "build", "--output", "out/manifest.txt",
+                                   "--session", "pack-author", "--by", "packager",
                                    "--run", "mkdir -p out && sha256sum README.md > out/manifest.txt", env=bare)
         job = self.repo.job(job_id)
         self.assertEqual((job["schema"], job["purpose"], job["case"], job["labels"]),
@@ -160,6 +168,8 @@ sys.exit(0 if result.wasSuccessful() else 1)
         self.assertIn(f"{job_id}: passed: applied 1", self.repo.pipeline("collect", env=bare).stdout)
         self.assertTrue((self.repo.dir / "out/manifest.txt").exists())
         collected = self.repo.result(job_id)
+        self.assertEqual(collected["job"]["spec"]["submitted"], job["submitted"])
+        self.assertEqual(job["submitted"]["turn"], {"leg": 3, "cycle": 21})
         self.assertEqual((self.repo.collected(job_id) / collected["$schema"]).resolve(), self.repo.dir.resolve() / "jobs/schema/result.schema.json")
         self.assertEqual(pipeline.validate(collected, "result.schema.json"), [])
         self.assertEqual(self.repo.pipeline("validate", env=bare).returncode, 0)
@@ -256,6 +266,52 @@ class AVerificationJobOfTheSecondFormat(SecondFormat):
         self.assertFalse((self.repo.dir / "verification/.state/results" / job_id).exists())
         status = self.repo.pipeline("status", "--rev", "HEAD").stdout
         self.assertIn("its workload 'no_such_adapter' has no adapter in this checkout", status)
+
+
+class Submission(unittest.TestCase):
+    def test_readiness_is_published_only_after_the_entire_submission_is_accepted(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(pipeline, "ROOT", root))
+        self.enterContext(patch.object(pipeline, "offline", return_value={"enforced": True}))
+        self.enterContext(patch.dict(os.environ, {"VERIFY_MACHINE_CONFIG": ""}, clear=True))
+        self.enterContext(contextlib.redirect_stdout(io.StringIO()))
+        request = {"schema": pipeline.readiness.OPERATION, "describes": {"project": "org/repo"},
+                   "level": "builds", "base": {"path": str(root)}, "task": {"steps": [{"run": "true"}]}}
+        op = root / "operation.json"
+        op.write_text(json.dumps(request))
+        later = root / "another.json"
+        later.write_text("{}")
+        args = ["submit", "--title", "Prepared task", "--description", DESCRIPTION, "--purpose", "build",
+                "--needs-readiness", str(op)]
+        folder = root / pipeline.readiness.FOLDER
+        for invalid, reason in [(["--run", "true", "--network", "host"], "prepared inputs alone"),
+                                (["--tests", "1"], "there are none"),
+                                (["--run", "true", "--needs-readiness", str(later)], "not an operation")]:
+            for mode in ([], ["--dry-run"]):
+                with self.assertRaisesRegex(SystemExit, reason):
+                    pipeline.main(args + invalid + mode)
+                self.assertEqual(list(folder.glob("*.json")), [])
+                self.assertEqual(pipeline.layout.jobs(root), {})
+
+        # The same operation can be requested twice with different descriptive metadata.
+        later.write_text(json.dumps({**request, "consumer": "another"}))
+        valid = args + ["--run", "true", "--needs-readiness", str(later)]
+        self.assertEqual(pipeline.main(valid + ["--dry-run"]), 0)
+        self.assertFalse(folder.exists())
+        self.assertEqual(pipeline.layout.jobs(root), {})
+        self.assertEqual(pipeline.main(valid), 0)
+        [saved] = folder.glob("*.json")
+        self.assertEqual(json.loads(saved.read_text()), request)
+        [job] = pipeline.layout.jobs(root).values()
+        self.assertEqual(json.loads(job.read_text())["needs"], [{"readiness": saved.stem}])
+        # A valid new operation must also wait for the existing job ID check.
+        later.write_text(json.dumps({**request, "describes": {"project": "org/other"}}))
+        original = job.read_bytes()
+        for mode in ([], ["--dry-run"]):
+            with self.assertRaisesRegex(SystemExit, "exists"):
+                pipeline.main(["submit", "--from-file", str(job), "--needs-readiness", str(later), *mode])
+            self.assertEqual(list(folder.glob("*.json")), [saved])
+            self.assertEqual(job.read_bytes(), original)
 
 
 class Prerequisites(SecondFormat):
@@ -375,17 +431,40 @@ class WhoSubmitted(SecondFormat):
 
     def test_a_job_carries_the_run_its_submitter_works_in_read_from_the_loops_scope(self):
         inside = self.cgroup("0::/user.slice/user-1000.slice/user@1000.service/app.slice/feature-loop-single-made-up-run.scope/sub\n")
-        new = self.repo.job(self.repo.submit2("Submitted in a run", "build", "--run", "true", "--run-phase", "domain", env=inside))
-        self.assertEqual((new["submitted"]["run"], new["submitted"]["phase"]), ("single-made-up-run", "domain"))
+        scope = pipeline.sha256(b"single-made-up-run\0" + os.fsencode(self.repo.dir.resolve()))
+        inside.update(ITL_JOB_TURN=scope + ":2:7", ANTIGRAVITY_CONVERSATION_ID="", CODEX_THREAD_ID="client", CLAUDE_CODE_SESSION_ID="")
+        new = self.repo.job(self.repo.submit2("Submitted in a run", "build", "--run", "true", "--run-phase", "domain",
+                                             "--session", "author", "--by", "planner", env=inside))
+        submitted = new["submitted"]
+        self.assertEqual((submitted["run"], submitted["phase"], submitted["session"], submitted["by"]),
+                         ("single-made-up-run", "domain", "author", "planner"))
         old = self.repo.job(self.repo.submit("Submitted in a run, first format", "--run", "true", env=inside))
         self.assertEqual(old["submitted"]["run"], "single-made-up-run")
+        self.assertEqual(old["submitted"]["session"], "client")
+        for job in (new, old):
+            self.assertEqual(job["submitted"]["turn"], {"leg": 2, "cycle": 7})
+            self.assertEqual(job["format"], 10)
+            self.assertIn("submitted.turn", pipeline.format_needed(job)[1])
         self.assertEqual(pipeline.validate(old, "job.schema.json"), [])
         alone = self.cgroup("0::/user.slice/user-1000.slice/session-3.scope\n")
-        job = self.repo.job(self.repo.submit2("Submitted by hand", "build", "--run", "true", env=alone))
-        self.assertNotIn("run", job["submitted"])
-        # A resubmission is its own submitter's: the run of the job it was made from is not carried over.
+        alone.update(ANTIGRAVITY_CONVERSATION_ID="", CODEX_THREAD_ID="", CLAUDE_CODE_SESSION_ID="")
+        # A full job used as a template and a retry can both be submitted outside the original session.
+        template = {key: value for key, value in new.items() if key != "id"}
+        (self.repo.dir / "template.json").write_text(json.dumps(template))
+        job = self.repo.job(self.repo.submit2("Submitted by hand", "build", "--from-file", "template.json", env=alone))
+        self.assertEqual(set(job["submitted"]), {"at"})
         again = self.repo.pipeline("resubmit", new["id"], env=alone).stdout
-        self.assertNotIn("run", self.repo.job(again.split("verification/jobs/")[1].split(".json")[0])["submitted"])
+        retry = self.repo.job(again.split("verification/jobs/")[1].split(".json")[0])
+        self.assertEqual(set(retry["submitted"]), {"at"})
+        self.assertEqual(self.repo.job(new["id"]), new)
+        here = pipeline.sha256(b"single-made-up-run\0" + os.fsencode(pipeline.ROOT.resolve()))
+        self.assertEqual(pipeline.submission_turn("single-made-up-run", here + ":2:1"), {"leg": 2, "cycle": 1})
+        for marker in (here + ":1:0", here + ":1:01", here + ":2:1000000000", "bad", None):
+            self.assertIsNone(pipeline.submission_turn("single-made-up-run", marker))
+        elsewhere = dict(inside, ITL_JOB_TURN=here + ":4:9")
+        other = self.repo.job(self.repo.submit2("Different checkout", "test", "--run", "true", env=elsewhere))
+        self.assertNotIn("turn", other["submitted"])
+        self.assertNotIn("format", other)
 
     def test_what_only_the_second_format_says_is_refused_for_a_job_of_the_first(self):
         refused = self.repo.pipeline("submit", "--title", "Promises tests", "--description", DESCRIPTION, "--capability", "test",

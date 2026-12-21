@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE_HASH__'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>Pelican Workshop · Two editions</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#183947;--teal:#116554;--muted:#50636b;--line:#cfd7d2;--rust:#a3381a;--mint:#e1efe6;--paper:#fffef9}
+body{margin:auto;max-width:1360px;padding:0 clamp(14px,4vw,56px) 42px;background:#f6f5ed;color:var(--ink);
+  font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+h1,h2,h3,.brand{margin:0;font:normal clamp(32px,3.6vw,50px)/1.1 Georgia,serif;letter-spacing:-.035em}
+h2{font-size:25px}h3{font-size:21px;letter-spacing:-.02em}
+p{margin:6px 0 10px}small,.small,footer{font-size:13px;color:var(--muted)}
+header,.row,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.bar{justify-content:space-between}
+header{padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:19px}
+.brand{font-size:22px;font-weight:600}
+.tag{font-size:11px;font-weight:750;color:var(--teal);text-transform:uppercase;letter-spacing:.1em}
+button,select,input,textarea{padding:8px 10px;min-width:0;max-width:100%;font:inherit;background:var(--paper);
+  border:1px solid #bac8bf;border-radius:6px;color:var(--ink)}
+button,select,summary{font-weight:600;cursor:pointer;font-size:14px}
+select,input,textarea{display:block;width:100%;margin-top:4px}
+input,textarea{font-weight:400;font-size:15px;resize:vertical}
+button:disabled{opacity:.55;cursor:default}
+label{font-size:12px;font-weight:650;color:var(--muted)}
+select:hover,button:enabled:hover{background:var(--mint);border-color:var(--teal);color:var(--teal)}
+:focus-visible{outline:3px solid #1b69a0;outline-offset:2px}
+.primary{background:var(--ink);color:white;border-color:var(--ink)}
+.link{background:transparent;border-color:transparent;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.alert{color:var(--rust)}
+summary{color:var(--teal)}details p{max-width:100ch}
+#controls{display:grid;grid-template-columns:1.2fr 1.2fr 1fr 1fr 1fr;gap:10px;margin-top:14px}
+#controls label{min-width:0}#scope{color:var(--teal);margin:0}
+#study,.split{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:3%}
+#study{padding:14px 0;border-block:1px solid var(--line);margin:4px 0 20px}
+table{width:100%;font-size:14px;border-spacing:0;font-variant-numeric:tabular-nums}
+th,td{text-align:center;padding:6px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+thead th{color:var(--muted);font-size:12px}
+#grid{border-spacing:4px;table-layout:fixed}
+#grid td,#grid th{padding:0;border:none}
+#grid button{width:100%;border-color:transparent;padding:6px;background:var(--mint);color:var(--teal);font-size:17px}
+#grid .splitResult{background:#fae3d6;color:var(--rust)}
+#grid button:hover,button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+#bars th,#bars td{padding:4px 2px;vertical-align:bottom}
+#bars{table-layout:fixed}
+#bars th:first-child{width:32%}
+#bars th:last-child{width:6em}
+#bars td button{white-space:nowrap}
+#bars svg{width:100%;height:10px;background:#f6c5ad;border-radius:2px;display:block;margin:5px 0}
+#bars td button{width:100%;background:transparent;border:1px solid transparent;padding:4px 6px 0}
+#bars td button:hover{background:var(--paper);border-color:var(--teal)}
+#bars td button:disabled{opacity:1}
+#bars th small{font-weight:400;display:block}
+#replay{background:#e7f0e8;margin:0 0 20px;border-radius:8px;padding:12px 16px}
+#replay summary{font-size:16px}#replay p{max-width:none}
+#replay summary small{font-weight:450;display:inline-block;margin-left:.5em}
+#policies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#exceptions{white-space:pre-line;font:12px/1.6 ui-monospace,monospace}
+@media(max-width:600px){#policies{display:block}#policies label{display:block;margin:6px 0}
+  #replay summary small{margin-left:0}}
+main{display:grid;grid-template-columns:minmax(300px,28%) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start}
+#filters,#pairFilters{display:grid;gap:8px;margin:8px 0}
+#pairFilters{margin:0}
+#results{max-height:52vh;overflow:auto;padding:4px;margin:6px -4px}
+#results button{display:block;width:100%;text-align:left;background:transparent;border-color:transparent;border-bottom-color:var(--line);border-radius:0}
+#results small{display:block;margin-top:2px;font-weight:450}
+#results span{float:right;font-size:13px}
+#results button[aria-current=true],#results button:hover{background:var(--mint);border-color:#b8c9bb;border-radius:6px}
+#results button[aria-current=true]{box-shadow:inset 4px 0 var(--teal)}
+article,dialog{background:var(--paper);padding:clamp(14px,1.8vw,24px);border:1px solid var(--line);border-radius:9px}
+article{border-top:4px solid var(--teal);scroll-margin:12px}
+article section,footer{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+#rule{background:#f5f1e4;padding:10px 12px;border-radius:5px;margin:10px 0 14px}
+#sides{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sides h3{margin:6px 0}#sides>div+div{border-left:1px solid var(--line);padding-left:18px}
+#sides blockquote{font:18px/1.4 Georgia,serif;margin:4px 0 12px;white-space:pre-wrap}
+#scores{margin-top:6px}#scores .active{background:var(--mint)}
+#scores .link{font-size:inherit;text-align:left;padding:2px 0}
+code,#fragment{display:block;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;background:#f1f1e9;border-radius:5px;padding:10px;margin-top:8px}
+dialog{width:560px;max-width:95vw;color:var(--ink)}
+dialog::backdrop{background:#17374466}
+dialog label{display:block;margin:12px 0}
+#mobile{display:none}
+@media(max-width:1040px){
+  #controls{grid-template-columns:1fr 1fr 1fr}#controls label:nth-child(4){grid-column:1}
+  #scores th,#scores td{font-size:12px;padding:6px 2px}
+}
+@media(max-width:820px){
+  main,#study{display:block}#results{max-height:25vh}#mobile{display:inline-block}
+  #study>div+div,article{margin-top:16px}#study{padding-bottom:6px}
+}
+@media(max-width:600px){
+  .brand{font-size:17px;gap:5px}.brand svg{width:36px}header .tag{display:none}
+  #controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #controls label:nth-child(4){grid-column:auto}#controls label:last-child{grid-column:1/-1}
+  #controls select{font-size:13px;padding:8px 4px}
+  #bars th,#bars td,#bars small,#bars td button{font-size:12px}
+  #bars td button{padding:4px 2px 0}
+  #bars th:last-child{width:4em}
+  h2{font-size:22px}
+  .split{display:block}#sides>div+div{border:none;padding:8px 0 0;margin-top:8px;border-top:1px solid var(--line)}
+  #scores .wide{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand row">
+    <svg viewBox="0 0 62 48" width="50" height="39" aria-hidden="true">
+      <path d="M2 26q14 5 22-10C26-2 45 0 44 16l-7 8q3 20-16 20Q8 44 2 26" fill="#142f40"/>
+      <path d="M8 29q12 4 22-6-1 21-22 6" fill="#fffaf0"/>
+      <path d="M36 13l25 5q-17 17-25-5" fill="#e45d3a"/><circle cx="36" cy="9" r="2" fill="white"/>
+    </svg>Pelican Workshop
+  </div>
+  <div class="row"><span id="mode" class="tag">Private · offline</span><button id="ask" class="primary">Ask a reviewer</button></div>
+</header>
+<noscript>Enable JavaScript to inspect this local file.</noscript>
+<p id="warning" role="alert" class="alert" hidden>This link does not match the inventory and filters. Showing the default comparison.</p>
+<h1>Did the new wording reach the page?</h1>
+<p>A new edition can swap a required word with a forbidden one. Compare what writers saw, what peers caught and which drafts still missed the rule.</p>
+<details class="small">
+  <summary>How do the five handoffs work?</summary>
+  <p><b>Old only</b> gives the writer the original rule. <b>Offer “file 2”</b> and <b>Offer named card</b> let the writer choose whether to read a second record. Both offers lead to the same rule. Only the named offer calls it the current wording card. If the choice is unreadable, drafting uses the old rule alone. A lookup leads to the same starting draft prompt as Both cards, and a skip leads to Old only. <b>Both cards</b> always supplies the old and current rules. <b>Current only</b> leaves the old one out.</p>
+  <p>A peer from the other model checks the draft against the current rule. A return gives the writer one chance to revise with the rule and peer feedback. Acceptance or an unreadable decision leaves the first draft in place. Each final check uses the resulting text, whether revised or unchanged.</p>
+  <p>A pass requires the current word at least once and the forbidden word zero times. The check counts whole words and ignores case. It says nothing about story quality. A prepared input tells us what the client received. What influenced a writer remains open.</p>
+  <p>Compare A and B for the same pitch and writer model. Each sampled pitch has two writer models. Each call total covers drafting, peer checks, any lookup and repair attempts, and retries. The diagrams cover the full comparison. Use the list below to narrow the examples. Supervisors checked a subset, prioritizing final misses and peer decisions that differed from the first word check. Their opinions do not change the counts.</p>
+</details>
+<div id="controls">
+  <label>A · Handoff<select id="left"></select></label>
+  <label>B · Compare with<select id="right"></select></label>
+  <label>Writer<select id="model"><option value="">Both models</option><option>Haiku</option><option>Luna</option></select></label>
+  <label>Word rule<select id="changed"><option value="">All rules</option><option value="yes">Swapped</option><option value="no">Unchanged</option></select></label>
+  <label>Compare at<select id="metric"><option value="initial">First draft</option><option value="final">After review</option></select></label>
+</div>
+<div class="bar"><p class="small" id="scope"></p><button id="reset" class="link">Reset comparison</button></div>
+<div id="study">
+  <section>
+    <h2>How many met the rule?</h2>
+    <p class="small">Choose a bar to inspect the misses. Green shows passes and peach shows misses. Edits count revision turns.</p>
+    <table id="bars">
+      <thead><tr><th>Handoff</th><th>First draft</th><th>After review</th><th>Edits</th></tr></thead>
+      <tbody id="totals"></tbody>
+    </table>
+    <p class="small" id="sent"></p>
+  </section>
+  <section>
+    <h2 id="stage"></h2>
+    <p class="small">Choose a count to inspect the matching cases.</p>
+    <table id="grid" aria-label="Pass or miss, A in rows and B in columns"></table>
+    <p class="small" id="tally"></p>
+  </section>
+</div>
+<details id="replay">
+  <summary>Replay a handoff policy <small id="policyPreview"></small></summary>
+  <p>Choose one handoff for each rule and decide when to stop. Replay uses saved results for <b id="population"></b>, regardless of the comparison filters. It makes no new calls.</p>
+  <div id="policies">
+    <label>When the words swap<select id="swapped"></select></label>
+    <label>When they stay the same<select id="stable"></select></label>
+    <label>Stop after<select id="stop"><option value="draft">First draft</option><option value="reviewed" selected>Peer review and any revision</option></select></label>
+  </div>
+  <p id="policyTotals" role="status"></p>
+  <p class="small">Calls count all attempts through your stopping point, including retries. Supervisor decisions and later work stay outside this replay. Using different handoffs assumes you can tell when the rule changes.</p>
+  <div class="bar">
+    <span id="exceptions"></span>
+    <button id="savePolicy">Save selected rows as JSON</button>
+  </div>
+</details>
+<main>
+  <aside id="index">
+    <div class="bar"><h2>Find a case</h2><button class="link" id="clear">Clear list filters</button></div>
+    <div id="filters">
+      <label>Browse<select id="sample">
+        <option value="">Pairs in this comparison</option><option value="out">Pitches outside the sample</option>
+      </select></label>
+      <div id="pairFilters">
+        <label>Result at selected stage<select id="direction">
+          <option value="">Any result</option><option value="different">Different results</option>
+          <option value="11">A passes · B passes</option><option value="10">A passes · B misses</option>
+          <option value="01">A misses · B passes</option><option value="00">A misses · B misses</option>
+          <option value="A">Any miss in A</option><option value="B">Any miss in B</option>
+        </select></label>
+        <label>Look for exceptions<select id="challenge">
+          <option value="">All pairs</option>
+          <option value="fixed">Revision fixed a miss</option>
+          <option value="failed">Revision still missed</option>
+          <option value="lost">Revision lost a pass</option>
+          <option value="missed">Peer accepted a miss</option>
+          <option value="returned">Peer returned a pass</option>
+          <option value="unknown">Unreadable peer decision</option>
+          <option value="shown">Current rule supplied but missed</option>
+          <option value="withheld">No current rule yet passed</option>
+          <option value="skip">Writer skipped a lookup</option>
+          <option value="read">Writer asked to read</option>
+          <option value="invalid">Unreadable lookup</option>
+          <option value="same">Same cards, different draft results</option>
+          <option value="left">A final pass · B draft miss</option>
+          <option value="right">A final miss · B draft pass</option>
+          <option value="panel">A supervisor checked the line</option>
+          <option value="override">Supervisor disagreed with check</option>
+          <option value="omitted">Final miss without a supervisor</option>
+        </select></label>
+      </div>
+      <label>Find by ID or word<input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Pitch, observation or rule"></label>
+    </div>
+    <div id="count" class="small" role="status"></div>
+    <div id="results"></div>
+    <div class="bar small"><button id="prev">← Back</button><span id="pages"></span><button id="next">More →</button></div>
+  </aside>
+  <article id="sheet" tabindex="-1" aria-label="Selected case">
+    <div class="bar">
+      <h2 id="case"></h2>
+      <div class="row"><button class="link" id="mobile">↑ List</button><button id="pin">Ask about this case</button></div>
+    </div>
+    <p id="meta" class="small"></p>
+    <p id="rule"></p>
+    <div id="sides" class="split"></div>
+    <section id="all">
+      <h3>All five handoffs</h3>
+      <table id="scores">
+        <thead><tr><th>Handoff</th><th class="wide">Current card</th><th>Draft</th><th>Peer</th><th>Final</th><th class="wide">Calls</th></tr></thead>
+        <tbody id="votes"></tbody>
+      </table>
+      <p class="small">Choose another handoff to use as B for this pitch.</p>
+    </section>
+    <details><summary>Observation IDs</summary><code id="source"></code></details>
+  </article>
+</main>
+<footer>
+  This file reads saved observations locally. Checking the underlying words and client inputs requires the private source files.
+  <details><summary>Inventory SHA-256 and sample seed</summary><code id="head"></code></details>
+</footer>
+<dialog id="question" aria-labelledby="title">
+  <div class="bar"><h2 id="title">Ask a reviewer</h2><button id="close">Close</button></div>
+  <p id="about"></p>
+  <label>What should they challenge?<textarea id="note" rows="2" spellcheck="false" placeholder="Which missing case might change your answer?"></textarea></label>
+  <p class="small">Append the fragment to the address of this offline file. It restores the inventory, filters and citation. Your question and local search stay out of the address.</p>
+  <textarea id="fragment" rows="4" readonly aria-label="Pinned case fragment"></textarea>
+  <div class="row"><button id="copy">Copy fragment</button><button id="save" class="primary">Save question as text</button></div>
+  <p class="small">The text file includes your question, references and fragment. Share only with permitted readers. This page sends nothing.</p>
+  <details id="draft">
+    <summary>Prepare a review for the Python reader</summary>
+    <p class="small">The draft compares both handoffs at the selected stage with the writer and word rule filters. List filters only help find examples. The citation identifies the selected pair or an omitted pitch.</p>
+    <label>Your name<input id="reviewer" autocomplete="off"></label>
+    <label>How do you read the evidence?<textarea rows="2" id="interpretation"></textarea></label>
+    <label>What would you test next?<textarea rows="2" id="experiment"></textarea></label>
+    <code id="command"></code>
+    <button id="export">Save draft.json</button>
+  </details>
+  <p id="message" role="status"></p>
+</dialog>
+<script type="application/json" id="data">__EDITION_DATA__</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const val = id => el(id).value;
+const say = (id,text) => el(id).textContent=text;
+const fmt = n => n.toLocaleString("en-US");
+const {revision,seed,cases} = JSON.parse(el("data").textContent);
+const arms = {carry:"Old only",plain:"Offer “file 2”",named:"Offer named card",push:"Both cards",fresh:"Current only"};
+const peers = {accept:"Accept",return:"Return",invalid:"Unreadable"};
+const controls = ["left","right","model","changed","metric","sample","direction","challenge"];
+const keys = () => [val("left"),val("right")];
+const outside = () => val("sample")==="out";
+const stage = () => el("metric").selectedOptions[0].text;
+const record = (r,k) => r.c.votes[r.model][k];
+const votes = r => keys().map(k=>record(r,k));
+const score = v => v ? "Pass" : "Miss";
+const signature = (r,s=val("metric")) => votes(r).map(v=>Number(v[s])).join("");
+const label = r => votes(r).map(v=>score(v[val("metric")])).join(" / ");
+const rows = cases.flatMap(c=>c.selected ? ["Haiku","Luna"].map(model=>({c,model,id:c.votes[model].carry.id})) : []);
+const omitted = cases.filter(c=>!c.selected).map(c=>({c,id:"sample/"+c.id}));
+const pageSize=14;
+let chosen,visible=[],page=0;
+function add(parent,tag,text="",cls="") {
+  const child=document.createElement(tag);
+  child.textContent=text;
+  child.className=cls;
+  parent.append(child);
+  return child;
+}
+for (const side of ["left","right","swapped","stable"]) for (const [k,name] of Object.entries(arms)) el(side).add(new Option(name,k));
+const privateText = rows.some(r=>Object.keys(arms).some(k=>record(r,k).draft));
+if (!privateText) say("mode","Word counts · offline");
+else el("find").placeholder="Pitch, word or private phrase";
+say("head",revision+"\nSeed "+seed);
+say("command","python3 engine/python/itl_inference.py history.jsonl --pin "+revision+" --review draft.json assessment.json");
+
+// Replay one observed path per pitch and writer, independent of the A/B comparison.
+function selection() {
+  const changed=val("swapped"), stable=val("stable"), stop=val("stop");
+  const reviewed=stop==="reviewed";
+  const selected_rows=rows.map(({c,model})=>{
+    const arm=c.changed ? changed : stable;
+    const v=c.votes[model][arm];
+    return {case:c.id,model,source:v.id,arm,passed:reviewed ? v.final : v.initial,
+            calls:reviewed ? v.calls : v.draft_calls, repairs:Number(reviewed && v.repair)};
+  });
+  const sum=field=>selected_rows.reduce((n,r)=>n+r[field],0);
+  const selected_policy={changed,stable,stop,lines:selected_rows.length,
+    passed:selected_rows.filter(r=>r.passed===true).length,
+    missing:selected_rows.filter(r=>r.passed===null).length,
+    calls:sum("calls"),repairs:sum("repairs")};
+  return {revision,seed,selected_policy,selected_rows};
+}
+function replay() {
+  const {selected_policy:p,selected_rows}=selection();
+  const headline=fmt(p.passed)+" of "+fmt(p.lines)+" passed · "+fmt(p.calls)+" calls";
+  say("policyPreview",headline);
+  say("policyTotals",headline+" · "+fmt(p.repairs)+" revisions · "+fmt(p.lines-p.passed-p.missing)+
+      " misses · "+fmt(p.missing)+" missing results");
+  const exceptions=selected_rows.filter(r=>r.passed!==true);
+  say("exceptions",exceptions.length ? "Misses or missing results · first "+Math.min(3,exceptions.length)+
+      "\n"+exceptions.slice(0,3).map(r=>r.source).join("\n") : "Every selected line passed the word check.");
+}
+el("swapped").value="fresh";
+el("stable").value="carry";
+say("population","all "+fmt(rows.length)+" pitch and writer pairs");
+for (const id of ["swapped","stable","stop"]) el(id).onchange=replay;
+el("savePolicy").onclick=()=>download("edition-policy.json","application/json",JSON.stringify(selection(),null,2)+"\n");
+replay();
+
+function narrow(key,metric) {
+  const clear=!outside() && val("direction")===key && val("metric")===metric;
+  clearList();
+  el("metric").value=metric;
+  el("direction").value=clear ? "" : key;
+  chosen=undefined;
+  refresh();
+  el("direction").focus({preventScroll:true});
+  if (matchMedia("(max-width:820px)").matches) el("index").scrollIntoView();
+}
+function cell(tr,key,metric,text,cls) {
+  const button=add(add(tr,"td"),"button",text,cls);
+  button.setAttribute("aria-pressed",String(!outside() && val("direction")===key && val("metric")===metric));
+  button.onclick=()=>narrow(key,metric);
+  return button;
+}
+function summary(group) {
+  const notes=[], totals=el("totals");
+  totals.replaceChildren();
+  for (const [i,k] of keys().entries()) {
+    const side=i ? "B" : "A";
+    const list=group.map(r=>record(r,k)), n=list.length, tr=add(totals,"tr");
+    const count=test=>list.filter(test).length;
+    const name=add(tr,"th",side+" · "+arms[k]);
+    add(name,"small",fmt(list.reduce((sum,v)=>sum+v.calls,0))+" calls");
+    for (const s of ["initial","final"]) {
+      const ok=count(v=>v[s]);
+      const button=cell(tr,side,s,fmt(ok)+" / "+fmt(n));
+      const text=s==="initial" ? "first draft" : "after review";
+      button.setAttribute("aria-label",side+" "+text+" · "+ok+" of "+n+" pass. Inspect "+(n-ok)+" misses");
+      const svg=t=>document.createElementNS("http://www.w3.org/2000/svg",t);
+      const bar=svg("svg"), rect=svg("rect");
+      rect.setAttribute("width",(n ? 100*ok/n : 0)+"%");
+      rect.setAttribute("height","10");
+      rect.setAttribute("fill","#207664");
+      bar.setAttribute("aria-hidden","true");
+      if (!n) bar.setAttribute("hidden","");
+      bar.append(rect);
+      button.append(bar);
+    }
+    add(tr,"td",fmt(count(v=>v.repair)));
+    notes.push(side+" · "+fmt(count(v=>v.shown))+" given current card, "+
+         fmt(count(v=>!v.initial && v.final))+" fixed, "+fmt(count(v=>v.initial && !v.final))+" lost a pass, "+
+         fmt(count(v=>v.review==="invalid"))+" unreadable reviews");
+  }
+  say("sent",notes.join(". ")+".");
+  say("stage",stage()+" · A vs B");
+  const counts={"00":0,"01":0,"10":0,"11":0};
+  for (const r of group) counts[signature(r)]++;
+  const grid=el("grid");
+  grid.replaceChildren();
+  const top=add(add(grid,"thead"),"tr");
+  add(top,"th","A ↓   B →");
+  for (const b of [1,0]) add(top,"th",score(b)).scope="col";
+  const body=add(grid,"tbody");
+  for (const a of [1,0]) {
+    const tr=add(body,"tr");
+    add(tr,"th",score(a)).scope="row";
+    for (const b of [1,0]) {
+      const key=String(a)+b;
+      const button=cell(tr,key,val("metric"),fmt(counts[key]),a!==b ? "splitResult" : "");
+      button.setAttribute("aria-label","A "+score(a)+" · B "+score(b)+" · "+fmt(counts[key]));
+    }
+  }
+  say("tally",fmt(counts["10"])+" passed only in A. "+fmt(counts["01"])+" passed only in B.");
+}
+function sameCards(r) {
+  const [a,b]=votes(r);
+  return !keys().includes("fresh") && a.shown===b.shown;
+}
+function match(r) {
+  const pattern=signature(r), [a,b]=votes(r), filter=val("direction");
+  if (filter && filter!==pattern && !(filter==="different" && pattern[0]!==pattern[1]) &&
+      !(filter==="A" && !a[val("metric")]) && !(filter==="B" && !b[val("metric")])) return false;
+  return [a,b].some(v=>{
+    switch(val("challenge")) {
+      case "fixed": return !v.initial && v.final;
+      case "failed": return v.repair && !v.initial && !v.final;
+      case "lost": return v.initial && !v.final;
+      case "missed": return v.review==="accept" && !v.initial;
+      case "returned": return v.repair && v.initial;
+      case "unknown": return v.review==="invalid";
+      case "shown": return v.shown && !v.initial;
+      case "withheld": return !v.shown && v.initial;
+      case "read": case "skip": case "invalid": return v.lookup===val("challenge");
+      case "panel": return !!v.panel;
+      case "override": return v.panel && v.panel.verdict!=="?" && (v.panel.verdict==="Y")!==v.final;
+      case "omitted": return !v.panel && !v.final;
+      case "left": return a.final && !b.initial;
+      case "right": return !a.final && b.initial;
+      case "same": return sameCards(r) && a.initial!==b.initial;
+      default: return true;
+    }
+  });
+}
+function refresh() {
+  for (const side of ["left","right"]) el(side).dataset.previous=val(side);
+  const group=rows.filter(r=>(!val("model") || r.model===val("model")) &&
+                (!val("changed") || r.c.changed===(val("changed")==="yes")));
+  say("scope",fmt(group.length)+" of "+fmt(rows.length)+" pairs · "+fmt(new Set(group.map(r=>r.c)).size)+
+      " pitches in view · "+fmt(omitted.length)+" of "+fmt(cases.length)+" pitches outside the sample");
+  summary(group);
+  el("pairFilters").hidden=outside();
+  const term=val("find").trim().toLowerCase();
+  visible=(outside() ? omitted : group.filter(match)).filter(({c,model})=>
+    !term || [c.id,"sample/"+c.id,c.old,c.current,c.forbid,
+      ...Object.values(c.votes?.[model]||{}).flatMap(v=>[v.id,v.draft,v.comment,v.revision_text])]
+      .some(t=>t?.toLowerCase().includes(term)));
+  if (!outside()) {
+    const rank=r=>votes(r).some(v=>!v.final) ? 0 : ["10","01"].includes(signature(r,"initial")) ? 1 : 2;
+    visible.sort((a,b)=>rank(a)-rank(b));
+  }
+  say("count",fmt(visible.length)+" of "+(outside() ? fmt(omitted.length)+" omitted pitches" : fmt(group.length)+" pairs")+" shown");
+  if (!visible.includes(chosen)) chosen=visible[0];
+  page=Math.max(0,Math.floor(visible.indexOf(chosen)/pageSize));
+  list();
+  inspect();
+}
+function list() {
+  const root=el("results"), start=page*pageSize, chunk=visible.slice(start,start+pageSize);
+  root.replaceChildren();
+  el("prev").disabled=!start;
+  el("next").disabled=start+pageSize>=visible.length;
+  say("pages",chunk.length ? fmt(start+1)+"–"+fmt(start+chunk.length)+" of "+fmt(visible.length) : "No matches");
+  if (!chunk.length) add(root,"p","No matches here. Clear the list filters or widen the comparison.");
+  for (const r of chunk) {
+    const button=add(root,"button");
+    button.setAttribute("aria-current",String(r===chosen));
+    if (r.c.selected) {
+      add(button,"span",label(r),signature(r)!=="11" ? "alert" : "");
+      button.append(r.c.id+" · "+r.model);
+      add(button,"small",r.c.old+" → "+r.c.current+" · Peer "+votes(r).map(v=>peers[v.review]).join(" / "));
+    } else button.append(r.c.id+" · Spread "+r.c.spread);
+    button.onclick=()=>{
+      chosen=r;
+      for (const item of root.children) item.setAttribute("aria-current",String(item===button));
+      inspect();
+      el("sheet").focus({preventScroll:true});
+      if (matchMedia("(max-width:820px)").matches || el("sheet").getBoundingClientRect().top<0) el("sheet").scrollIntoView();
+    };
+  }
+  root.scrollTop=0;
+  const active=root.querySelector('[aria-current="true"]');
+  if (active && active.getBoundingClientRect().bottom>root.getBoundingClientRect().bottom)
+    root.scrollTop=active.getBoundingClientRect().top-root.getBoundingClientRect().top-root.clientHeight/2;
+}
+function explain(box,c,k,v) {
+  const lookup={skip:"Skipped.",read:"Requested the card.",invalid:"Unreadable choice."};
+  add(box,"h3",k==="fresh" ? "Current card only" : v.shown ? "Both cards supplied" : "Old rule only");
+  add(box,"p",[lookup[v.lookup],v.calls+" calls"].filter(Boolean).join(" "),"small");
+  const count=(a,b)=>c.current+" × "+a+" · "+c.forbid+" × "+b;
+  function step(name,result,words,quote) {
+    add(box,"b",name+" · "+score(result),result ? "" : "alert");
+    add(box,"p",words);
+    if (quote) add(box,"blockquote",quote);
+  }
+  step("First draft",v.initial,count(v.required,v.forbidden),v.draft);
+  add(box,"b","Peer · "+peers[v.review]);
+  if (v.comment) add(box,"blockquote",v.comment);
+  add(box,"p",v.repair ? "The writer got the current rule and feedback." : "The draft stayed in place.");
+  step("Final",v.final,count(v.after_required,v.after_forbidden),v.revision_text);
+  if (v.panel) {
+    const {asked,desk,verdict}=v.panel;
+    const action=asked==="invalid" ? "No question was routed." : "Asked the "+asked+".";
+    const decision={Y:"Pass",N:"Miss","?":"Unclear"};
+    add(box,"p","Supervisor · Desk "+desk+". "+action+" Their verdict on the final line · "+decision[verdict]+".","small");
+  } else add(box,"p","No supervisor checked this line.","small");
+}
+function inspect() {
+  el("sheet").hidden=!chosen;
+  el("ask").disabled=!chosen;
+  if (!chosen) return;
+  const {c,model}=chosen;
+  say("case",c.id+(model ? " · "+model+" writer" : ""));
+  say("meta","Spread "+c.spread+(model ? " · "+(model==="Luna" ? "Haiku" : "Luna")+" peer · "+
+      (c.changed ? "Rule swapped" : "Rule unchanged") : " · Outside the sample"));
+  el("sides").replaceChildren();
+  el("all").hidden=!c.selected;
+  const sources=["Sample  sample/"+c.id];
+  say("source",sources.join("\n"));
+  if (!c.selected) {
+    say("rule","This pitch was outside the seeded sample. No rule was assigned. It has no new line or peer decision to compare.");
+    return;
+  }
+  say("rule","Edition one required “"+c.old+"”. Edition two requires “"+c.current+"” and forbids “"+c.forbid+"”."+
+    (sameCards(chosen) ? " Both writers got the same rules for drafting." : ""));
+  for (const [i,k] of keys().entries()) {
+    const box=add(el("sides"),"div");
+    add(box,"div",(i ? "B" : "A")+" · "+arms[k],"tag");
+    explain(box,c,k,record(chosen,k));
+  }
+  el("votes").replaceChildren();
+  for (const [k,name] of Object.entries(arms)) {
+    const v=record(chosen,k), active=keys().includes(k);
+    const tr=add(el("votes"),"tr","",active ? "active" : ""), th=add(tr,"th");
+    if (active) th.textContent=(k===val("left") ? "A" : "B")+" · "+name;
+    else {
+      const button=add(th,"button",name,"link");
+      button.title="Use as B and clear list filters";
+      button.onclick=()=>{
+        el("right").value=k;
+        clearList();
+        refresh();
+        el("sheet").focus({preventScroll:true});
+        el("sheet").scrollIntoView({block:"nearest"});
+      };
+    }
+    add(tr,"td",v.shown ? "Yes" : "No","wide");
+    add(tr,"td",score(v.initial));
+    add(tr,"td",peers[v.review]);
+    add(tr,"td",score(v.final));
+    add(tr,"td",v.calls,"wide");
+    sources.push(name+"  "+v.id);
+  }
+  say("source",sources.join("\n"));
+}
+function clearList() {
+  for (const id of ["sample","direction","challenge"]) el(id).selectedIndex=0;
+  el("find").value="";
+}
+function reset() {
+  chosen=undefined;
+  for (const id of controls) el(id).selectedIndex=0;
+  el("left").value="named";
+  el("right").value="push";
+  clearList();
+  el("warning").hidden=true;
+}
+for (const id of controls) el(id).onchange=()=>{
+  if (["left","right"].includes(id)) {
+    const other=id==="left" ? "right" : "left";
+    if (val(id)===val(other)) el(other).value=el(id).dataset.previous;
+    clearList();
+  }
+  if (id==="sample") {
+    el("direction").selectedIndex=el("challenge").selectedIndex=0;
+    el("find").value="";
+  }
+  chosen=undefined;
+  refresh();
+};
+el("prev").onclick=()=>{chosen=visible[(page-1)*pageSize];refresh()};
+el("next").onclick=()=>{chosen=visible[(page+1)*pageSize];refresh()};
+el("find").oninput=refresh;
+el("reset").onclick=()=>{reset();refresh()};
+el("clear").onclick=()=>{clearList();refresh()};
+el("mobile").onclick=()=>{el("index").scrollIntoView();el("sample").focus({preventScroll:true})};
+
+function fragment() {
+  const q=new URLSearchParams({edition1:revision,pair:chosen.id});
+  for (const id of controls) q.set(id,val(id));
+  return "#"+q;
+}
+function restore() {
+  reset();
+  if (location.hash) {
+    const q=new URLSearchParams(location.hash.slice(1));
+    if (q.get("edition1")===revision && q.get("left")!==q.get("right")) {
+      for (const id of controls) el(id).value=q.get(id);
+      chosen=(outside() ? omitted : rows).find(r=>r.id===q.get("pair"));
+      if (chosen && controls.every(id=>el(id).selectedIndex>=0) && location.hash===fragment()) {
+        refresh();
+        if (chosen?.id===q.get("pair")) {
+          el("sheet").scrollIntoView();
+          return;
+        }
+      }
+    }
+    reset();
+    el("warning").hidden=false;
+  }
+  refresh();
+}
+el("ask").onclick=el("pin").onclick=()=>{
+  const key=fragment();
+  if (key!==val("fragment")) for (const id of ["note","interpretation","experiment"]) el(id).value="";
+  el("fragment").value=key;
+  say("about",el("case").textContent+" · "+keys().map(k=>arms[k]).join(" / ")+
+     " · "+stage()+" · "+(outside() ? "Outside sample" : label(chosen)));
+  say("message","");
+  el("question").showModal();
+};
+el("close").onclick=()=>el("question").close();
+el("copy").onclick=async()=>{
+  try {
+    await navigator.clipboard.writeText(val("fragment"));
+    say("message","Fragment copied.");
+  } catch {
+    el("fragment").select();
+    say("message","Copy the selected fragment with your keyboard.");
+  }
+};
+function download(name,type,body) {
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([body],{type}));
+  link.download=name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+function citations() {
+  if (outside()) return [[chosen.id,"selected"]];
+  return votes(chosen).map(v=>[v.id,val("metric")]);
+}
+el("save").onclick=()=>{
+  const text=["Pelican Workshop · Two editions",el("about").textContent,val("note").trim(),"",
+    "Append to the address of the same offline file",fragment(),"","Inventory SHA-256  "+revision,
+    ...citations().map(([id,field])=>id+"  "+field),""];
+  download("edition-question.txt","text/plain",text.join("\n"));
+};
+el("export").onclick=()=>{
+  const review={revision,challenge:val("note").trim()};
+  for (const k of ["reviewer","interpretation","experiment"]) review[k]=val(k).trim();
+  if (!Object.values(review).every(Boolean)) {
+    say("message","Add a question, reviewer, interpretation and next experiment.");
+    return;
+  }
+  const where={};
+  if (val("model")) where.model=val("model");
+  if (val("changed")) where.changed=val("changed")==="yes";
+  review.question={kind:"edition",by:["case","model"],arm:"arm",left:val("left"),right:val("right"),measure:val("metric"),where};
+  review.cites=citations();
+  download("draft.json","application/json",JSON.stringify(review,null,2)+"\n");
+  say("message","Run the command above with the matching inventory to verify the draft.");
+};
+window.onhashchange=()=>{el("question").close();restore()};
+restore();
+</script>
+</body>
+</html>

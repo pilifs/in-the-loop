@@ -53,6 +53,38 @@ class JobHistory(unittest.TestCase):
         self.assertIsNone(row["conclusion"])
         self.assertEqual(len(audit.provenance["job"][name]), 3)
 
+    def test_turns_stay_in_private_metadata_and_require_exact_receipt_types(self):
+        from loop_review import capture, turn_protocol
+        from viewer_export import wire
+        submitted = dict(session="submitter", run="single-owner", turn=dict(leg=2, cycle=1))
+        tree = fixture(spec=dict(submitted=submitted))
+        rows, details, audit = read(tree)
+        self.assertEqual(audit.coverage["job"], "complete")
+        expected = dict(leg=2, cycle=1, sessionSha256=wire.logical_hash(["job-session/v1", "submitter"]))
+        self.assertEqual(details["submissionTurns"], {"one": expected})
+        self.assertNotIn("turn", rows["one"])
+        key = "verification/jobs/one.json"
+        job = json.loads(tree[key])
+        fact = capture.project(job, None, {}, [])
+        self.assertEqual(fact["submissionTurn"], expected)
+        self.assertEqual(fact["submissionThreadSha256"], turn_protocol.identity("thread", "submitter"))
+        self.assertNotIn("submissionThreadSha256", rows["one"])
+        self.assertNotIn("submissionThreadSha256",
+                         capture.project(dict(job, submitted=dict(submitted, session=None)), None, {}, []))
+        self.assertNotIn("submitter", json.dumps(fact))
+        self.assertNotIn("submissionTurn", capture.project({"id": "old"}, None, {}, []))
+        path = "verification/results/one/result.json"
+        receipt = json.loads(tree[path])
+        for retyped in (True, 1.0):
+            receipt["job"]["spec"]["submitted"]["turn"]["cycle"] = retyped
+            tree.add(path, receipt)
+            self.assertFalse(read(tree)[0])
+        for bad in (True, 0, -1, 1.0, 10**9, "1"):
+            submitted["turn"]["cycle"] = bad
+            _, details, audit = read(fixture(spec=dict(submitted=submitted)))
+            self.assertNotIn("submissionTurns", details)
+            self.assertEqual(audit.coverage["job"], "partial")
+
     def test_equal_copies_merge_but_conflicts_or_other_jobs_never_win(self):
         receipt = "verification/results/one/result.json"
         duplicate = "verification/results/undated/one/result.json"

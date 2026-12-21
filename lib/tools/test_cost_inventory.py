@@ -198,6 +198,61 @@ class Calls(unittest.TestCase):
         self.assertEqual(tests["uses_the_fixture"]["calls"], ["jvmcontract", "process"])
         self.assertEqual(tests["uses_the_fixture"]["binary"], "tests/made_up.rs")
 
+    def test_engine_tests_keep_their_package_identity_and_have_no_jvm_dependency(self):
+        for crate in ("engine", "engine/cli", "engine/target"):
+            package = self.root / crate
+            (package / "tests").mkdir(parents=True)
+            (package / "src").mkdir()
+            (package / "Cargo.toml").write_text(f'[package]\nname = "itl-{package.name}"\n')
+            (package / "src/lib.rs").write_text("#[test]\nfn inline() {}\n")
+            (package / "tests/events.rs").write_text('#[test]\nfn events() {\n    Command::new("cli");\n}\n')
+        tests = [t for t in ci.rust_tests(self.root) if t["file"].startswith("engine/")]
+        self.assertEqual([t["binary"] for t in tests], [
+            "engine/src/lib.rs", "engine/tests/events.rs", "engine/cli/src/lib.rs", "engine/cli/tests/events.rs",
+        ])
+        self.assertEqual(tests[-1]["calls"], ["process"])
+        rel = "engine/cli/tests/events.rs"
+        rows = {"events": {"tier": "tool"}}
+        original = (self.root / rel).read_text()
+        tagged, count = ci.tier_calls(original, rel, rows)
+        self.assertEqual(count, 1)
+        self.assertIn('std::env::var("TEST_COST")', tagged)
+        self.assertNotIn("jvmcontract", tagged)
+        self.assertEqual(ci.tier_calls(tagged, rel, rows), (tagged, 0))
+        self.assertEqual(ci.tier_calls(tagged, rel, {}), (original, 1))
+        watch = self.root / "watch"
+        watch.mkdir()
+        (watch / "one.json").write_text(json.dumps({
+            "binary": "itl-cli::events", "name": "events", "wall_s": 0.1, "exit": 0, "profile": "debug",
+        }))
+        tc.cost_observations.collect_raw(self.root, self.root, "trial", "a" * 40, "local", ci)
+        [(event, _)] = tc.cost_observations.events(self.root)
+        self.assertEqual(event["identity"]["file"], rel)
+
+    def test_sparse_renderer_preserves_engine_inputs_until_it_supplies_the_workspace(self):
+        import gzip
+        baseline = self.root / tc.cost_observations.BASELINE
+        baseline.parent.mkdir(parents=True)
+        with gzip.open(baseline, "wt") as f:
+            json.dump({"evidence": {"rust": {}, "python": {}}, "read": {},
+                       "exceptions": {"rust": [], "python": []}}, f)
+        old = {"rust": [{"file": "engine/cli/tests/events.rs", "name": "events",
+                         "calls": ["process"], "tier": "unit"}]}
+        def rows():
+            return [(r["name"], r["tier"]) for r in tc.estimate(self.root, previous=old)["rust"]
+                    if r["file"].startswith("engine/")]
+        # Even the earlier projection copies Python files from every workspace.
+        (self.root / "engine").mkdir()
+        (self.root / "engine/reader.py").touch()
+        self.assertEqual(rows(), [("events", "tool")])
+        # A complete input can really remove the engine or replace a test.
+        (self.root / "lib/Cargo.toml").touch()
+        self.assertEqual(rows(), [])
+        (self.root / "engine/tests").mkdir(parents=True)
+        (self.root / "engine/Cargo.toml").touch()
+        (self.root / "engine/tests/core.rs").write_text("#[test]\nfn current() {}\n")
+        self.assertEqual(rows(), [("current", "unit")])
+
     def test_what_each_python_test_calls(self):
         tests = {t["name"]: t for t in ci.python_tests(self.root, [self.root / "examples/tools/test_made_up.py"])}
         self.assertEqual(sorted(tests), ["Base.test_inherited", "Spawning.test_a_mocked_process_is_not_a_call",

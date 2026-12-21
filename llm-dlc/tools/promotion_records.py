@@ -12,6 +12,8 @@ import git_objects
 import zlib
 from functools import partial
 
+import gzip
+import hashlib
 import json
 import os
 import re
@@ -136,6 +138,18 @@ class WorkspaceLogs:
         self.trace_dir = s.traces.TRACES.relative_to(s.repo.REPO)
         self.checks = s.state.CheckCache(s.state.Redactor(), trusted=not s.state.full_audit([]))
         self.states = {}
+        self._verified_objects = None
+
+    def verified_objects(self):
+        """Read the ordinary store's verified gzip names once per preview of an older inventory."""
+        if self._verified_objects is None:
+            archive = artifacts.Archive()
+            try:
+                self._verified_objects = {row[0] for row in archive.db.execute(
+                    "SELECT digest FROM objects WHERE access='ordinary' AND encoding='gzip' AND state='remote_verified'")}
+            finally:
+                archive.close()
+        return self._verified_objects
 
     def state(self, root, sid, sha):
         path = root / self.trace_dir / sid / "logs" / (sha + ".jsonl.gz")
@@ -181,7 +195,117 @@ class WorkspaceLogs:
         return detail
 
 
-def originals(s: Services, commits: list[dict], rev: str, settle: bool = False) -> dict:
+def _archive_rows(archive, jobs, sessions, commits, pairs):
+    """Select metadata only. Do not materialize the entire journal's receipt bodies."""
+    archive._hold_withdrawals()
+    rows = []
+    verified = set()
+    if pairs:
+        verified = {tuple(row) for row in archive.db.execute("""
+            SELECT n.occurrence,n.digest FROM needs n JOIN objects b
+            ON b.digest=n.digest AND b.encoding=n.encoding
+            JOIN occurrences o ON o.id=n.occurrence AND o.access=b.access
+            WHERE o.kind='trace-log' AND b.access='ordinary' AND b.encoding='gzip'
+              AND b.state='remote_verified' AND b.raw_bytes=o.raw_bytes""")}
+    for oid, access, kind, state, job, sid, source, size, digest, lost in archive.db.execute("""
+            SELECT id,access,kind,state,job,session,source,raw_bytes,
+                CASE WHEN kind='trace-log' AND access='ordinary' THEN json_extract(record,'$.raw.sha256') END,
+                CASE WHEN state='missing_input' THEN json_extract(record,'$.gap.lost') END
+            FROM occurrences WHERE kind NOT LIKE 'promotion-%' AND kind NOT LIKE 'release-%'"""):
+        if job in jobs or sid in sessions or source in commits or (sid, digest) in pairs:
+            if (sid, digest) in pairs and state == "remote_verified" and (oid, digest) not in verified:
+                state = "unverified trace object"
+            rows.append({"id": oid, "kind": kind, "access": access, "job": job, "session": sid,
+                         "raw": {"bytes": size, "sha256": digest}, "gap": {"lost": lost},
+                         "custody": {"state": "pending" if state == "locally_sealed" else state}})
+    return rows
+
+
+def trace_pairs(traces):
+    for trace in traces:
+        if trace["disposition"] != "withdrawn":
+            for field in ("digest", "resealed"):
+                if trace.get(field):
+                    yield trace, field, (trace["session"], trace[field].removeprefix("sha256:"))
+
+
+def missing_trace_receipt(sid, digest):
+    return f"trace {sid}/{digest} has no verified private trace-log receipt"
+
+
+def bind_custody(traces, rows, problems):
+    """Bind both names to verified ordinary occurrences, even for manifest-only sessions."""
+    held = {(r["session"], r["raw"]["sha256"]): r for r in rows
+            if r["kind"] == "trace-log" and r["access"] == "ordinary" and r["custody"]["state"] == "remote_verified"}
+    for trace, field, pair in trace_pairs(traces):
+        if record := held.get(pair):
+            trace.setdefault("private", {})[field] = {"occurrence": record["id"], "bytes": record["raw"]["bytes"]}
+        else:
+            problems.append(missing_trace_receipt(*pair))
+
+
+def restore_sample(traces):
+    """Read back ordinary objects directly from the private store, bypassing cached payloads."""
+    pending = sorted((t["private"]["digest"]["bytes"], t["digest"].removeprefix("sha256:"))
+                     for t in traces if t["disposition"] == "pending")
+    if not pending:
+        return []
+    reader = artifacts.Reader()
+    checked = []
+    for length, sha in sorted({pending[0], pending[len(pending) // 2], pending[-1]}):
+        try:
+            if reader.closed(sha) or artifacts.read_verified(reader.store("ordinary"), artifacts.object_key(sha, "gzip"),
+                                                            sha, "gzip", length) != "ok":
+                raise Blocked(f"private restore failed for trace {sha}")
+        except (artifacts.Unavailable, artifacts.StoreError, OSError) as exc:
+            raise Blocked(f"private restore unavailable for trace {sha} ({type(exc).__name__})") from exc
+        checked.append(sha)
+    return checked
+
+
+def _failed_attempt(archive, missing, seed_spool=None):
+    """A later job can run on a commit of this range with no result yet in Git.
+
+    Only a verified, ordinary result from that exact attempt can explain the gap.
+    A preview never fetches. A rehearsal takes a private copy of the same small input.
+    """
+    rows = archive.db.execute("""
+        SELECT r.id, r.job, r.attempt, r.source, r.raw_bytes, o.digest, json_extract(m.record,'$.notes.attemptId')
+        FROM occurrences m JOIN occurrences r
+          ON r.job=m.job AND r.attempt=m.attempt AND r.source=m.source
+        JOIN needs n ON n.occurrence=r.id AND n.digest=json_extract(r.record,'$.raw.sha256')
+        JOIN objects o ON o.access=r.access AND o.digest=n.digest AND o.encoding=n.encoding
+        WHERE m.id=? AND m.kind='job-outputs' AND m.state='missing_input' AND m.access='ordinary'
+          AND r.kind='job-result' AND r.status='complete' AND r.access='ordinary' AND r.state='remote_verified'
+          AND o.state='remote_verified' AND o.encoding='gzip' AND o.raw_bytes=r.raw_bytes
+    """, (missing,)).fetchall()
+    if len(rows) != 1:
+        return None
+    oid, job, attempt, source, size, digest, token = rows[0]
+    if not token or not re.fullmatch("[0-9a-f]{64}", digest) or archive.closed("ordinary", digest, "gzip"):
+        return None
+    try:
+        with gzip.open(archive.object_path("ordinary", digest, "gzip"), "rb") as stream:
+            raw = stream.read(size + 1)
+        if len(raw) != size or hashlib.sha256(raw).hexdigest() != digest:
+            return None
+        receipt = json.loads(raw)
+        originals = receipt["originals"]
+        if (receipt["id"] != job or receipt["sourceCommit"] != source or receipt["attempt"]["id"] != token
+                or originals["attempt"] != attempt or originals["occurrences"]["outputs"] != missing
+                or receipt["status"] not in ("failed", "out-of-memory") or receipt["outputs"] != []):
+            return None
+    except (OSError, EOFError, zlib.error, ValueError, KeyError, TypeError):
+        return None
+    if seed_spool is not None:
+        dest = seed_spool / digest[:2] / (digest + ".gz")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if not dest.exists():
+            dest.write_bytes(gzip.compress(raw, mtime=0))
+    return oid
+
+
+def originals(s: Services, commits: list[dict], rev: str, settle: bool = False, *, traces=None, seed_spool=None) -> dict:
     """What the private archive holds of the frozen set: the occurrences of its jobs, its sessions and its commits,
     by kind and state; those not yet verified off this machine; and the jobs it has nothing of (a gap: collected
     before capture began, or on a machine whose archive this one cannot see). With `settle`, one upload pass is
@@ -199,27 +323,35 @@ def originals(s: Services, commits: list[dict], rev: str, settle: bool = False) 
         out["note"] = f"the private archive could not be read: {type(e).__name__}"
         return out
     try:
-        wanted = set(jobs)
-        # A promotion's own records, and the release inventory's facts about the range, are not its evidence.
-        relevant = lambda r: not str(r.get("kind")).startswith(("promotion-", "release-")) and (
-            r.get("job") in wanted or r.get("session") in sessions or (r.get("source") or {}).get("commit") in shas)
-        rows = [r for r in archive.rows() if relevant(r)]
-        if settle and (waiting := [r["id"] for r in rows if r["custody"]["state"] not in VERIFIED]):
+        pairs = {pair for _, _, pair in trace_pairs(traces or ())}
+        rows = _archive_rows(archive, set(jobs), sessions, shas, pairs)
+        if settle and (waiting := [r["id"] for r in rows if r["custody"]["state"] not in (*VERIFIED, "unverified trace object")]):
             # Its own occurrences first, through the spool's one uploader and the host's transfer budget: no pool
             # of its own, and no other transfer's backoff forgotten (until 2026-12-02 it reset every one and ran
             # five passes of eight workers beside whatever else was uploading).
             archive.settle(waiting)
-            rows = [r for r in archive.rows() if relevant(r)]
+            rows = _archive_rows(archive, set(jobs), sessions, shas, pairs)
+        bind_custody(traces or (), rows, out["unverified"])
+        # Do not substitute archive evidence for a result included in the frozen Git range.
+        if traces is not None:
+            for r in rows:
+                if (r["kind"] == "job-outputs" and r["job"] not in jobs and r["custody"]["state"] == "missing_input"
+                        and r["gap"]["lost"] in (False, 0)):
+                    r["absenceReceipt"] = _failed_attempt(archive, r["id"], seed_spool)
     finally:
         archive.close()
     known = {r["id"]: r for r in rows}
     held = {r.get("job") for r in rows}
     results = s.repo.tree_files([(rev, f"{layout.result_rel(j, how)}/result.json") for j in jobs for how in ("flat", "shards")]) if jobs else {}
     reader = None
+    empty_failures = set()
     for job in jobs:
         raw = next((r for how in ("flat", "shards") if (r := results.get((rev, f"{layout.result_rel(job, how)}/result.json")))), None)
         try:
-            named = ((json.loads(raw) if raw else {}).get("originals") or {}).get("occurrences") or []
+            result = json.loads(raw) if raw else {}
+            named = (result.get("originals") or {}).get("occurrences") or []
+            if result.get("status") in ("failed", "out-of-memory") and result.get("outputs") == [] and isinstance(named, dict):
+                empty_failures.add((job, named.get("outputs")))
         except ValueError:
             named = []
         named = list(named.values()) if isinstance(named, dict) else list(named)
@@ -238,7 +370,15 @@ def originals(s: Services, commits: list[dict], rev: str, settle: bool = False) 
         kinds[state] = kinds.get(state, 0) + 1
         out["occurrences"].append({"id": r["id"], "kind": r.get("kind"), "job": r.get("job"), "session": r.get("session"),
                                    "state": state, "access": r.get("access"), "bytes": (r.get("raw") or {}).get("bytes")})
-        if state not in VERIFIED:
+        if traces is not None and state == "missing_input":
+            if (r.get("kind") == "job-outputs" and ((r.get("job"), r["id"]) in empty_failures or r.get("absenceReceipt"))
+                    and (r.get("gap") or {}).get("lost") in (False, 0)):
+                out["occurrences"][-1]["absence"] = "failed job reported no outputs"
+                if r.get("absenceReceipt"):
+                    out["occurrences"][-1]["absenceReceipt"] = r["absenceReceipt"]
+            else:
+                out["unverified"].append(f"{r['id']} ({r.get('kind')}, unexplained missing input)")
+        elif state not in VERIFIED:
             out["unverified"].append(f"{r['id']} ({r.get('kind')}, {state})")
     return out
 

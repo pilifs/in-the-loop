@@ -277,6 +277,13 @@ def prepare(services, authority, snapshot, parents, paths, message, *, only=None
         if len(parents) > 1 and jj(folder, "log", "--no-graph", "-r", "@", "-T", "conflict") == "true":
             raise WriterError("private merge still has unresolved conflicts")
         candidate = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=True)
+        # With --only, an evidence file can still have its parent's bytes even
+        # when the producer's checkout matches the note. Check the frozen tree.
+        if extra or any(path.startswith(change_log.ROOT) for path in paths):
+            try:
+                change_log.validate(authority.call, parents[0], candidate)
+            except (ValueError, TypeError, KeyError) as exc:
+                raise WriterError(f"invalid change record ({exc}). Check the selected evidence and regenerate the note.") from exc
         # Pin the completed candidate before forgetting the sparse workspace.
         name = "refs/itl/writer/v1/prepared/" + key([candidate, change])
         with authority.lock():
@@ -365,6 +372,12 @@ def commit(services, authority, only, message, explicit=None):
             continue
         changed = jj(root, "diff", "--name-only", "-r", snapshot).splitlines()
         own = selected(changed, only)
+        if explicit and explicit["submission"].startswith("keeper/"):
+            from keeper_receipts import verify_tree
+
+            if not only or not integration or any(path not in only for path in own):
+                raise WriterError("keeper admission needs individual files in the default workspace")
+            verify_tree(authority, snapshot, only, explicit["submission"].split("/")[-1])
         if only is not None and not own:
             raise WriterError("no path named after --only has a change that a commit could take")
         candidate, change, traced = prepare(services, authority, snapshot, parents[:1] if only else parents, own, message, only=only)

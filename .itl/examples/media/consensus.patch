@@ -1,0 +1,61 @@
+--- /dev/null
++++ b/.itl/projects/labels/questions/consensus.json
+@@ -0,0 +1,13 @@
++{
++  "schema": "itl-support/v1",
++  "operation": "support",
++  "input": "default",
++  "group": "labels",
++  "rule": {
++    "type": "agreement",
++    "minimum": 2
++  },
++  "title": "Which extensions have an uncontested label from both registries?",
++  "assumptions": "Require the same exact type text in media-types and Python. Count both Python tables together as one origin. Any competing declaration blocks agreement. This checks the tables alone and does not identify a file.",
++  "examples": [".apk", ".jpg", ".rtf"]
++}
+--- /dev/null
++++ b/.itl/projects/labels/checks/consensus.json
+@@ -0,0 +1,42 @@
++{
++  "question": "labels/consensus",
++  "project": "labels",
++  "input": "default",
++  "examples": {
++    "schema": "itl-case-examples/v1",
++    "inventory_sha256": "c863539f8b18c9bf48a1ed121a3efdc55f74edaec20c83bdfd257060dbc535c5",
++    "operation": "support",
++    "view": {},
++    "cases": {
++      ".apk": {
++        "state": "determined",
++        "value": "application/vnd.android.package-archive",
++        "inputs": [
++          "media/664/.apk",
++          "common_types/.apk"
++        ],
++        "gaps": {}
++      },
++      ".jpg": {
++        "state": "unresolved",
++        "reason": "conflicting observations",
++        "inputs": [
++          "media/2038/.jpg",
++          "types_map/.jpg",
++          "common_types/.jpg"
++        ],
++        "gaps": {}
++      },
++      ".rtf": {
++        "state": "unresolved",
++        "reason": "conflicting observations",
++        "inputs": [
++          "media/425/.rtf",
++          "types_map/.rtf",
++          "common_types/.rtf"
++        ],
++        "gaps": {}
++      }
++    }
++  }
++}

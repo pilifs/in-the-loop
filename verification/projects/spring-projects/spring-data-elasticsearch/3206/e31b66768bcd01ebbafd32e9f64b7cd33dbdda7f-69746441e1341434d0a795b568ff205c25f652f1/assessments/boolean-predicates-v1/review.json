@@ -1,0 +1,899 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3206",
+  "kind": "landed",
+  "summary": "Spring Data Elasticsearch #3206 · Direct (I)Z predicate replay, independent control and claims batch",
+  "revisions": {
+    "parent": "e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f",
+    "fix": "69746441e1341434d0a795b568ff205c25f652f1"
+  },
+  "compare": "https://github.com/spring-projects/spring-data-elasticsearch/compare/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f...69746441e1341434d0a795b568ff205c25f652f1",
+  "submittedHead": null,
+  "targetTip": null,
+  "previousReport": "verification/projects/spring-projects/spring-data-elasticsearch/3206/e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f-69746441e1341434d0a795b568ff205c25f652f1/assessments/selector-controls/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "D07.1",
+      "role": "Intent",
+      "basis": "A stored action needs a stable identifier, with no inline source or document.",
+      "deployment": "pins",
+      "control": "D07.3",
+      "expected": {
+        "parent": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        },
+        "fix": {
+          "return": "[doc-7, inc, null, null]"
+        }
+      },
+      "domain": "Stored name `inc` only. Commons 4.1.0-20260609.081930-180 from setup.",
+      "statement": "`IllegalArgumentException` → `[doc-7,inc,null,null]`.",
+      "falsifier": "The merge rejects the action or stores the name in the source slot.",
+      "observerChallenge": {
+        "alternative": "The merge rejects the action or stores the name in the source slot.",
+        "observation": "Stored name `inc` only. `IllegalArgumentException` → `[doc-7,inc,null,null]`.",
+        "independentControl": "D07.3 · Omit the name as well, leaving only the id. An identifier alone specifies no update action."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "D07.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "build threw java.lang.IllegalArgumentException, cause=null"
+          },
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "D07.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[doc-7, inc, null, null]"
+          },
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "D07.2",
+      "role": "Variation",
+      "basis": "Stored references distinguish names exactly.",
+      "deployment": "pins",
+      "control": "D07.3",
+      "expected": {
+        "parent": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        },
+        "fix": {
+          "return": "[doc-7, decrement, null, null]"
+        }
+      },
+      "domain": "Change only the stored name to `decrement`. Commons 4.1.0-20260609.081930-180 from setup.",
+      "statement": "`IllegalArgumentException` → `[doc-7,decrement,null,null]`.",
+      "falsifier": "The merged result keeps the first name or loses the document identifier.",
+      "observerChallenge": {
+        "alternative": "The merged result keeps the first name or loses the document identifier.",
+        "observation": "Change only the stored name to `decrement`. `IllegalArgumentException` → `[doc-7,decrement,null,null]`.",
+        "independentControl": "D07.3 · Omit the name as well, leaving only the id. An identifier alone specifies no update action."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "D07.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "build threw java.lang.IllegalArgumentException, cause=null"
+          },
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "D07.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[doc-7, decrement, null, null]"
+          },
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "D07.3",
+      "role": "Control",
+      "basis": "An identifier alone specifies no update action.",
+      "deployment": "pins",
+      "control": "D07.3",
+      "expected": {
+        "parent": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        },
+        "fix": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        }
+      },
+      "domain": "Omit the name as well, leaving only the id. Commons 4.1.0-20260609.081930-180 from setup.",
+      "statement": "Both throw `IllegalArgumentException` at build time. Message wording may differ.",
+      "falsifier": "Either revision constructs an actionless update.",
+      "observerChallenge": {
+        "alternative": "Either revision constructs an actionless update.",
+        "observation": "Omit the name as well, leaving only the id. Both throw `IllegalArgumentException` at build time. Message wording may differ.",
+        "independentControl": "D07.3 · Omit the name as well, leaving only the id. An identifier alone specifies no update action."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "D07.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "build threw java.lang.IllegalArgumentException, cause=null"
+          },
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "D07.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "build threw java.lang.IllegalArgumentException, cause=null"
+          },
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "D07.4",
+      "role": "Challenge",
+      "basis": "A named, parameterized action must carry both the reference and its arguments.",
+      "deployment": "pins",
+      "control": "D07.3",
+      "expected": {
+        "parent": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        },
+        "fix": {
+          "return": "[doc-7, inc, null, null], nested=inc, size=1, step=2, integer=true"
+        }
+      },
+      "domain": "Keep `inc` and add `withParams(Map.of(\"step\",2))`. Read `getScriptData().scriptName()` and `getParams()` as well. Commons 4.1.0-20260609.081930-180 from setup.",
+      "statement": "`IllegalArgumentException` → the intent tuple, nested name `inc`, and exactly one `step` value of integer 2.",
+      "falsifier": "Construction succeeds but the nested name or argument is lost.",
+      "observerChallenge": {
+        "alternative": "Construction succeeds but the nested name or argument is lost.",
+        "observation": "Keep `inc` and add `withParams(Map.of(\"step\",2))`. Read `getScriptData().scriptName()` and `getParams()` as well. `IllegalArgumentException` → the intent tuple, nested name `inc`, and exactly one `step` value of integer 2.",
+        "independentControl": "D07.3 · Omit the name as well, leaving only the id. An identifier alone specifies no update action."
+      },
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "D07.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "build threw java.lang.IllegalArgumentException, cause=null"
+          },
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "D07.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "[doc-7, inc, null, null], nested=inc, size=1, step=2, integer=true"
+          },
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "D07.law",
+      "role": "Formal obligation",
+      "subjectId": "subject-15b69ce20579",
+      "method": "original-jvm",
+      "formalRelation": "same-property",
+      "requiresRoles": [
+        "compile",
+        "observation",
+        "checker"
+      ],
+      "control": "D07.3",
+      "basis": "An id selects a document and a name supplies the action. Neither inline source nor a body is needed for that reference.",
+      "statement": "The builder must reject an id alone and preserve the id and either stored name without inline source or a document.",
+      "domain": "Choice 0 supplies only doc-7. Choices 1 and 2 add inc and decrement respectively. Expect [true,false,false] on the parent and [true,true,true] on the landing. Strict native check at unwind 32 and maximum array length 96. Commons 4.1.0-20260609.081930-180 from setup.",
+      "falsifier": "Any admitted selector returning false refutes the property on that revision.",
+      "observerChallenge": {
+        "alternative": "Accepting the guard allows an actionless update or loses the stored name.",
+        "observation": "Choice 0 supplies only doc-7. Choices 1 and 2 add inc and decrement respectively. Expect [true,false,false] on the parent and [true,true,true] on the landing.",
+        "independentControl": "D07.3 · An identifier alone specifies no update action."
+      },
+      "sides": {
+        "parent": {
+          "claim": "D07.law",
+          "side": "parent",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/formal-parent.json",
+          "bytecode": [
+            "57b3cbd0a0a63d9b8711ba91fe3219af9301ab84da5bd49f513443abf3fc414b"
+          ],
+          "checkedEntry": "StoredAction#named(int)",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "choice >= 0 && choice <= 2",
+          "assert": "result",
+          "jdk": "21.0.13+9-LTS",
+          "engine": "native",
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "1"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "2"
+              ],
+              "value": false
+            }
+          ],
+          "witnesses": [
+            [
+              "1"
+            ],
+            [
+              "2"
+            ]
+          ],
+          "selectorQualification": {
+            "qualifier": "first-attempt-evidence/v1",
+            "batchMode": "claims",
+            "selectorCount": 3,
+            "census": [
+              {
+                "selector": "0",
+                "property": true
+              },
+              {
+                "selector": "1",
+                "property": false
+              },
+              {
+                "selector": "2",
+                "property": false
+              }
+            ],
+            "falseAt": [
+              1,
+              2
+            ],
+            "nativeGrade": "original JVM refutation",
+            "falseControlWitness": "0",
+            "reportedWitness": "1",
+            "summary": "All 3 registered selector(s) observed on fresh original JVMs; property false at 1, 2.",
+            "independentControl": {
+              "class": "ScriptControl",
+              "source": "controls/ScriptControl.java",
+              "field": "property",
+              "summary": "Nested UpdateQuery.getScriptData().scriptName() and script() check plus id-only rejection on both revisions."
+            },
+            "replayReceipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/replay-parent.json",
+            "controlReceipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/control-parent.json",
+            "nativeReceipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/native-parent.json"
+          },
+          "kind": "qualified counterexample",
+          "conclusion": "refuted",
+          "formalConclusion": "refuted",
+          "witness": [
+            {
+              "input": "1",
+              "actual": false
+            }
+          ]
+        },
+        "fix": {
+          "claim": "D07.law",
+          "side": "fix",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/formal-fix.json",
+          "bytecode": [
+            "63aca2a73851661df5b0dabb51837fe8ff42e29079ee81fed53e9b80d7e2065b"
+          ],
+          "checkedEntry": "StoredAction#named(int)",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "choice >= 0 && choice <= 2",
+          "assert": "result",
+          "jdk": "21.0.13+9-LTS",
+          "engine": "native",
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "1"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "2"
+              ],
+              "value": true
+            }
+          ],
+          "witnesses": [],
+          "selectorQualification": {
+            "qualifier": "first-attempt-evidence/v1",
+            "batchMode": "claims",
+            "selectorCount": 3,
+            "census": [
+              {
+                "selector": "0",
+                "property": true
+              },
+              {
+                "selector": "1",
+                "property": true
+              },
+              {
+                "selector": "2",
+                "property": true
+              }
+            ],
+            "falseAt": [],
+            "nativeGrade": "qualified bounded proof",
+            "falseControlWitness": "0",
+            "reportedWitness": null,
+            "summary": "All 3 registered selector(s) observed on fresh original JVMs; property held at each selector.",
+            "independentControl": {
+              "class": "ScriptControl",
+              "source": "controls/ScriptControl.java",
+              "field": "property",
+              "summary": "Nested UpdateQuery.getScriptData().scriptName() and script() check plus id-only rejection on both revisions."
+            },
+            "replayReceipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/replay-fix.json",
+            "controlReceipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/control-fix.json",
+            "nativeReceipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/native-fix.json"
+          },
+          "kind": "formal proof",
+          "conclusion": "established",
+          "formalConclusion": "established"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "96f1f56be56023020f0abe8973d13f09a0f7953f",
+      "finishedAt": "2026-12-21T04:27:51+00:00",
+      "receiptSha256": "5a8a7eb9740180703c80c6df4aab6121d45a48df32cd837d4b71b768360a5d52",
+      "specification": "../../../../../../../jobs/2026/12/21/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb.json",
+      "wallSeconds": 103.6,
+      "evidence": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/fresh-builds.json": [
+      "fix spring-data-elasticsearch-6.1.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-data-elasticsearch-6.1.0-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/spring-05-data/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21.0.13-9-LTS",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/c256ac187dfed9625cbc1c59b1f7c48ff936efb9f4b3ea57780d2aa026d93f35.json",
+        "job": "20261215-005647-spring-05-data-d07-landed-tests-dfd2f54b",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "D07.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8,
+      "qualified counterexample": 1,
+      "formal proof": 1
+    },
+    "timeToFirstUsefulSeconds": 2871.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "Second consumer on frozen Priority 1 shared code: replaces StoredAction.main(String[]) and verification/experiments/spring-05-data/execute.py with direct jvmcontract replay, preregistered ScriptControl.java (ffed9f8d2ed5), and claims native batch.",
+  "planSha256": "68e020617947c8a4e17700152be8101af7370db07047c515d5ed504eaf206c70",
+  "assessment": "boolean-predicates-v1",
+  "previousAssessment": "../selector-controls/review.md",
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-data-elasticsearch/pull/3206",
+    "revisions": {
+      "parent": "e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f",
+      "fix": "69746441e1341434d0a795b568ff205c25f652f1"
+    },
+    "trees": {
+      "parent": "f7c888c99747f62f19798d558916837f388dffbd",
+      "fix": "4b7b78ebdab9e345665541687446c661e82c3ec5"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-15b69ce20579",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/springframework/data/elasticsearch/core/query/UpdateQuery.java",
+            "blob": "e3e0db622088b279ebd66c215202cada7dae363e",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-data-elasticsearch",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "cc7d103fb7adf04518b7a6a9879129f4da5e9e1f"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/springframework/data/elasticsearch/core/query/UpdateQuery.java",
+            "blob": "7e2dcfdab98d19b4016839166fb62a6c945acc4a",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "spring-data-elasticsearch",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "cc7d103fb7adf04518b7a6a9879129f4da5e9e1f"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-8350ce5561cb",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "fix",
+            "path": "src/test/java/org/springframework/data/elasticsearch/core/query/UpdateQueryTest.java",
+            "blob": "2f4a780d13fc698297174e9eacd339c9b13a0944",
+            "mode": "100644",
+            "change": "A",
+            "module": {
+              "id": "spring-data-elasticsearch",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "cc7d103fb7adf04518b7a6a9879129f4da5e9e1f"
+            }
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "D07.1",
+      "domain": "Stored name `inc` only. Commons 4.1.0-20260609.081930-180 from setup.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "`IllegalArgumentException` → `[doc-7,inc,null,null]`.",
+      "basis": "A stored action needs a stable identifier, with no inline source or document.",
+      "falsifier": "The merge rejects the action or stores the name in the source slot.",
+      "control": "D07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        },
+        "fix": {
+          "return": "[doc-7, inc, null, null]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "observed": {
+            "return": "build threw java.lang.IllegalArgumentException, cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "observed": {
+            "return": "[doc-7, inc, null, null]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "D07.2",
+      "domain": "Change only the stored name to `decrement`. Commons 4.1.0-20260609.081930-180 from setup.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "`IllegalArgumentException` → `[doc-7,decrement,null,null]`.",
+      "basis": "Stored references distinguish names exactly.",
+      "falsifier": "The merged result keeps the first name or loses the document identifier.",
+      "control": "D07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        },
+        "fix": {
+          "return": "[doc-7, decrement, null, null]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "observed": {
+            "return": "build threw java.lang.IllegalArgumentException, cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "observed": {
+            "return": "[doc-7, decrement, null, null]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "D07.3",
+      "domain": "Omit the name as well, leaving only the id. Commons 4.1.0-20260609.081930-180 from setup.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both throw `IllegalArgumentException` at build time. Message wording may differ.",
+      "basis": "An identifier alone specifies no update action.",
+      "falsifier": "Either revision constructs an actionless update.",
+      "control": "D07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        },
+        "fix": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "observed": {
+            "return": "build threw java.lang.IllegalArgumentException, cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "observed": {
+            "return": "build threw java.lang.IllegalArgumentException, cause=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "D07.4",
+      "domain": "Keep `inc` and add `withParams(Map.of(\"step\",2))`. Read `getScriptData().scriptName()` and `getParams()` as well. Commons 4.1.0-20260609.081930-180 from setup.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "`IllegalArgumentException` → the intent tuple, nested name `inc`, and exactly one `step` value of integer 2.",
+      "basis": "A named, parameterized action must carry both the reference and its arguments.",
+      "falsifier": "Construction succeeds but the nested name or argument is lost.",
+      "control": "D07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "build threw java.lang.IllegalArgumentException, cause=null"
+        },
+        "fix": {
+          "return": "[doc-7, inc, null, null], nested=inc, size=1, step=2, integer=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "observed": {
+            "return": "build threw java.lang.IllegalArgumentException, cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/observations.json",
+          "observed": {
+            "return": "[doc-7, inc, null, null], nested=inc, size=1, step=2, integer=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "D07.law",
+      "domain": "Choice 0 supplies only doc-7. Choices 1 and 2 add inc and decrement respectively. Expect [true,false,false] on the parent and [true,true,true] on the landing. Strict native check at unwind 32 and maximum array length 96. Commons 4.1.0-20260609.081930-180 from setup.",
+      "role": "Formal obligation",
+      "population": "new",
+      "statement": "The builder must reject an id alone and preserve the id and either stored name without inline source or a document.",
+      "basis": "An id selects a document and a name supplies the action. Neither inline source nor a body is needed for that reference.",
+      "falsifier": "Any admitted selector returning false refutes the property on that revision.",
+      "control": "D07.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "strict bounded bytecode with JVM controls",
+      "expectedRelation": "same property on both revisions",
+      "adverseBehavior": "not asserted",
+      "expected": null,
+      "sides": {
+        "parent": {
+          "outcome": "refuted",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/formal-parent.json"
+        },
+        "fix": {
+          "outcome": "established",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/formal-fix.json"
+        }
+      },
+      "verdict": "refuted",
+      "pairedReceipt": null,
+      "formal": {
+        "parent": {
+          "status": "refuted",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "choice >= 0 && choice <= 2",
+          "assert": "result",
+          "checkedEntry": "StoredAction#named(int)",
+          "jdk": "21.0.13+9-LTS",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/formal-parent.json"
+        },
+        "fix": {
+          "status": "established",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "choice >= 0 && choice <= 2",
+          "assert": "result",
+          "checkedEntry": "StoredAction#named(int)",
+          "jdk": "21.0.13+9-LTS",
+          "receipt": "runs/20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb/formal-fix.json"
+        }
+      },
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4,
+    "strict bounded bytecode with JVM controls": 1
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "D07.1",
+      "D07.2",
+      "D07.3",
+      "D07.4",
+      "D07.law"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "c256ac187dfed9625cbc1c59b1f7c48ff936efb9f4b3ea57780d2aa026d93f35",
+        "jobReceiptSha256": "ef593912d4dc280e55e53f9855bb92e7542c74af3d70ed917d35cbfcc501f187",
+        "revisions": {
+          "parent": "e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f",
+          "fix": "69746441e1341434d0a795b568ff205c25f652f1"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "c256ac187dfed9625cbc1c59b1f7c48ff936efb9f4b3ea57780d2aa026d93f35",
+        "jobReceiptSha256": "ef593912d4dc280e55e53f9855bb92e7542c74af3d70ed917d35cbfcc501f187",
+        "revisions": {
+          "parent": "e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f",
+          "fix": "69746441e1341434d0a795b568ff205c25f652f1"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "c256ac187dfed9625cbc1c59b1f7c48ff936efb9f4b3ea57780d2aa026d93f35",
+        "jobReceiptSha256": "ef593912d4dc280e55e53f9855bb92e7542c74af3d70ed917d35cbfcc501f187",
+        "revisions": {
+          "parent": "e31b66768bcd01ebbafd32e9f64b7cd33dbdda7f",
+          "fix": "69746441e1341434d0a795b568ff205c25f652f1"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Read the constructed model at build time. Distinguish rejected builds from failures in any getter. No script store, transport or execution. Commons 4.1.0-20260609.081930-180 from setup. No server execution or later revision is covered.",
+  "findings": []
+}

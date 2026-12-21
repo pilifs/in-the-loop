@@ -72,3 +72,39 @@ def poll(root: Path):
     if not isinstance(report, dict) or call.returncode and not ("busy" in report or "refused" in report):
         raise run_common.Problem(f"queue poll failed with status {call.returncode}")
     return report
+
+
+def acknowledged_start(record, expected, workspace, *, generation=0, command=None):
+    """Recognize the first controller acknowledgement for this exact ordinary queue start.
+
+    A session and a leg are written *before* detach. Neither establishes that the
+    controller started. A stored PID acknowledges spawn even if it has since exited.
+    A writer also owns the selection, generation and leg identity.
+    """
+    phase = expected["phase"]
+    fields = ("client", "model", "effort") if phase == "domain" else (phase + "Client", phase, phase + "Effort")
+    settings = expected["settings"]
+    legs, loop = record.get("legs") or [], record.get("loop") or {}
+    queued = record.get("queue") or {}
+    if (not record.get("session") or record.get("workspace") != workspace
+            or {k: v for k, v in queued.items() if k != "launchHandover"} != expected
+            or any(record.get(k) != settings[f] for k, f in zip(("client", "model", "effort"), fields))
+            or len(legs) != 1 or not legs[0].get("started") or loop.get("started") != legs[0]["started"]
+            or legs[0].get("definitionSha256") != expected.get("definitionSha256")
+            or legs[0].get("briefRevision") != expected.get("briefRevision")
+            or type(loop.get("pid")) is not int or loop["pid"] <= 0):
+        return False
+    intent = record.get("launchIntent")
+    if command is None:
+        return not intent and not loop.get("launchIntent")
+    payload, answer = command["payload"], command.get("answer") or {}
+    return bool(intent and command["id"] == intent == loop.get("launchIntent")
+                and command["kind"] == "ContinueRun" and command["state"] in ("started", "completed")
+                and payload.get("run") == answer.get("run") == record["name"]
+                and payload.get("leg") == answer.get("leg") == "1"
+                and payload.get("entry") == expected["entry"] and payload.get("phase") == phase
+                and payload.get("parent") == record.get("startRevision")
+                and payload.get("memberGeneration") == record.get("memberGeneration") == generation
+                and (answer.get("pid") == loop["pid"] and answer.get("reservation") == intent
+                     if command["state"] == "started" else
+                     answer.get("kind") == "AgentLegEnded" and answer.get("cause") == intent))

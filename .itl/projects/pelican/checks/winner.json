@@ -1,0 +1,49 @@
+{
+  "question": "pelican/winner",
+  "project": "pelican",
+  "input": "votes",
+  "examples": {
+    "schema": "itl-case-examples/v1",
+    "inventory_sha256": "3c6e09c0668344b84a040d5c196fe3fbd78753b3b2fde60312feca997057d4dc",
+    "operation": "support",
+    "view": {
+      "without": [
+        "1323",
+        "1326"
+      ]
+    },
+    "cases": {
+      "story-0423/plain": {
+        "state": "determined",
+        "value": "defender",
+        "possible": [
+          "defender"
+        ],
+        "inputs": [
+          "1323",
+          "1324",
+          "1563"
+        ],
+        "gaps": {
+          "1323": "withheld"
+        }
+      },
+      "story-0423/repeat": {
+        "state": "unresolved",
+        "possible": [
+          "critic",
+          "defender"
+        ],
+        "reason": "both outcomes remain possible",
+        "inputs": [
+          "1325",
+          "1326",
+          "1564"
+        ],
+        "gaps": {
+          "1326": "withheld"
+        }
+      }
+    }
+  }
+}

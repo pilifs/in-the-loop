@@ -1,0 +1,103 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "backlog-23-supplement",
+  "created": "2026-12-15T13:49:00Z",
+  "title": "G01 prepared dependencies and independent R04 model replay",
+  "template": {},
+  "rows": [
+    {
+      "row": "wildcard-readback",
+      "override": {
+        "title": "R04 \u00b7 Read both typed string witnesses on the JVM",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "description": "The normal replay treated a typed string as an alias before Java ran. Observe the two exact UTF-16 models from the frozen checker on the same release and mutant on JDK 21 and 25. The original qualification and receipt stand.",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract",
+          "git"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "5G",
+          "duration": "5m",
+          "timeout": "27m",
+          "disk": "3G"
+        },
+        "steps": [
+          {
+            "name": "Read 306 witnesses",
+            "phase": "proof",
+            "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/wildcard_readback.py"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/wildcard-readback"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "1c1a72dd7907f39e3f6e941e489b7c40d02cd94a33f7bacaa1f4021947d8ad68"
+          }
+        ]
+      }
+    },
+    {
+      "row": "G01",
+      "override": {
+        "title": "G01 \u00b7 Reopen the pinned Maven pair and check the confined change with the regression and both fix properties.",
+        "purpose": "verify",
+        "workload": "verification",
+        "case": "proof-backlog-stages-2-3",
+        "description": "No checker ran in 20261215-100400-backlog-23-mirrors-g01-8e74b915. Supply the missing Maven Central artifacts through the closed setup door for both pinned builds. Keep the same strict target registrations, JDKs and controls.",
+        "labels": {
+          "capability": [
+            "jvmcontract:prove",
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac",
+          "jvmcontract",
+          "git",
+          "maven"
+        ],
+        "resources": {
+          "cpus": 2,
+          "memory": "6G",
+          "duration": "8m",
+          "timeout": "55m",
+          "disk": "3G"
+        },
+        "steps": [
+          {
+            "name": "Original controls and frozen strict tasks",
+            "phase": "proof",
+            "run": "export JAVA_HOME=\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\"; python3 verification/experiments/proof-backlog-stages-2-3/numbered.py G01 --prepared-central"
+          }
+        ],
+        "outputs": [
+          "verification/experiments/proof-backlog-stages-2-3/runs/G01"
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "needs": [
+          {
+            "readiness": "42ac06bf21b4da268f4c910e26d27b2edd48437af451c57c890c6f28eb0a0b2e"
+          }
+        ]
+      }
+    }
+  ]
+}

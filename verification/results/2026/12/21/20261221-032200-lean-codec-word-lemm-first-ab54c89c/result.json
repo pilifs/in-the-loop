@@ -1,0 +1,636 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261221-032200-lean-codec-word-lemm-first-ab54c89c",
+  "title": "Commons Codec 1.14 → 1.15 · MurmurHash3 stream partitions via shared WordLemmas (17/17 declarations)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 10.0s, peak 214.8 MiB (estimated 3m00s, 2.0 GiB); 21 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/21/20261221-032200-lean-codec-word-lemm-first-ab54c89c.json",
+    "sha256": "46780ec58b92cf696e5c1d2d17c180e2039a46c44cdd2167300428bb50c51b1d",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261221-032200-lean-codec-word-lemm-first-ab54c89c",
+      "title": "Commons Codec 1.14 → 1.15 · MurmurHash3 stream partitions via shared WordLemmas (17/17 declarations)",
+      "description": "For every non-null byte array of length at most eight, valid offset and length, every admitted split and int seed, two updates agree with one-shot on both end calls and preserve the whole input. Invalid slice or split returns true as in the caller. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ],
+        "proof-case": [
+          "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas"
+        ]
+      },
+      "case": "lean-codec-word-lemmas",
+      "batch": {
+        "id": "lean-codec-word-lemmas",
+        "row": "first",
+        "work": "ab54c89c8767d3dcd148fe56dc1c73b75fd54c06f69b23bfb0f39bc850285bc2"
+      },
+      "submitted": {
+        "at": "2026-12-21T03:22:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check the registered model and original deployments",
+          "phase": "proof",
+          "run": "python3 jobs/lean.py worker verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/plan.json f357bd943d7b7df02ba8be6826a212b336095419de0384d8341d1756467b3672 first"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs"
+      ]
+    }
+  },
+  "sourceCommit": "1c90d9db7116faf769c50d0eef8c3870ff8d6b7d",
+  "runnerRoles": {
+    "source": "1c90d9db7116faf769c50d0eef8c3870ff8d6b7d",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "e56c553b74d41ea818ab2a8a7786352cff84ae01",
+        "digest": "d60213f1a46c5050a5397bbd7b3b5ea902b2b8f9ebd34517c9103279c5277f8f",
+        "formatLevel": 10
+      },
+      "inputs": [
+        {
+          "key": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
+          "bundleDigest": "dc9b76f31fbb1f1f74473b2174e1bf1122c4dc1216f8bf15b149a2f6206f0431",
+          "resolvedBy": {
+            "job": "20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "e56c553b74d41ea818ab2a8a7786352cff84ae01",
+        "digest": "d60213f1a46c5050a5397bbd7b3b5ea902b2b8f9ebd34517c9103279c5277f8f",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-21T03:51:36+00:00",
+  "finishedAt": "2026-12-21T03:52:06+00:00",
+  "wallSeconds": 30.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2529910,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "93b60b79ac8744409b2944cc5e79e32b",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 4294967296,
+          "availableBytes": 85230764032
+        }
+      ]
+    },
+    "code": {
+      "digest": "d60213f1a46c5050a5397bbd7b3b5ea902b2b8f9ebd34517c9103279c5277f8f",
+      "commit": "e56c553b74d41ea818ab2a8a7786352cff84ae01",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 225202176,
+    "wallSeconds": 10.0,
+    "cpuSeconds": 10.0,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check the registered model and original deployments",
+      "run": "python3 jobs/lean.py worker verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/plan.json f357bd943d7b7df02ba8be6826a212b336095419de0384d8341d1756467b3672 first",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 9.835199624998495,
+        "truncated": false
+      },
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 10.035,
+      "cpuSeconds": 9.975,
+      "cpuThrottledSeconds": 1.459,
+      "peakMemoryBytes": 225202176,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-the-registered-model-and.log",
+        "lines": 9,
+        "bytes": 132,
+        "sha256": "8b527dd1e9ce20b0b104173a77c3ab77b7b0b5c0c6ffc09f88bbb79eae7f02d1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{",
+        "  \"run\": \"completed\",",
+        "  \"checked\": 17,",
+        "  \"declarations\": 17,",
+        "  \"sides\": {",
+        "    \"parent\": \"qualified\",",
+        "    \"fix\": \"qualified\"",
+        "  }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/Bridge.lean",
+      "change": "added",
+      "bytes": 13121,
+      "sha256": "c61b749ea58a6993837784b68204170fefddd41c268694d5c523916720931075",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/StreamHash.lean",
+      "change": "added",
+      "bytes": 3332,
+      "sha256": "4f743a3a26626bb9a14fb512be488103bba07e0d54c360e6b223218634fa0936",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/WordLemmas.lean",
+      "change": "added",
+      "bytes": 10168,
+      "sha256": "13db574e131a3d7d19f852b5f219989818c678d6d158e3c059edec24488720cd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/applications.json",
+      "change": "added",
+      "bytes": 18670,
+      "sha256": "1ec3dfe142a197c9b603b8184ae75aa7ca18860e199e77f0955a98b570ffc5b0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/compile-Bridge.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/compile-Bridge.stdout",
+      "change": "added",
+      "bytes": 441,
+      "sha256": "044a86797c97b743e3c9dbcf8ba618b65a9b120994cf7cad1c274ab89a05e090",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/compile-StreamHash.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/compile-StreamHash.stdout",
+      "change": "added",
+      "bytes": 347,
+      "sha256": "bd7256ddbb2b4ea6a53b3e3bb75898d7e95290176ebb294af43aac1243289b94",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/compile-WordLemmas.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/compile-WordLemmas.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/control.stdout",
+      "change": "added",
+      "bytes": 121,
+      "sha256": "a43d52f5fe4c230049c7bc2d1cce747acf95c4c2121254cd7d2b8e4ee040cfb7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/inspect-Bridge.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/inspect-Bridge.stdout",
+      "change": "added",
+      "bytes": 1196,
+      "sha256": "3e793669b45630d5775725946f554ef1aec8170f61a4d2dc5936d470e690e1d3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/inspect-StreamHash.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/inspect-StreamHash.stdout",
+      "change": "added",
+      "bytes": 527,
+      "sha256": "3c2ecedacdb803369f5855e83331b04e3332de537a57ab761c2110b470cb7851",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/model.json",
+      "change": "added",
+      "bytes": 37690,
+      "sha256": "ef75dec92591c02dc4d776ced13a0d04be65bffcac237eb883ddb3ba31386e0d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/query-Bridge.lean",
+      "change": "added",
+      "bytes": 12966,
+      "sha256": "a480b083600e0273d7966bb32265cc4e9e5588c4f1f22d85cd81fff3f38fec8c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/query-StreamHash.lean",
+      "change": "added",
+      "bytes": 744,
+      "sha256": "63347e99a5d590e66305323bc88bde40e1326a516c52412d45632ce912679c4e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-21T04:35:12+00:00",
+    "applied": [
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/Bridge.lean",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/StreamHash.lean",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/WordLemmas.lean",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/applications.json",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/compile-Bridge.stderr",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/compile-Bridge.stdout",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/compile-StreamHash.stderr",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/compile-StreamHash.stdout",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/compile-WordLemmas.stderr",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/compile-WordLemmas.stdout",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/control.stderr",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/control.stdout",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/inspect-Bridge.stderr",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/inspect-Bridge.stdout",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/inspect-StreamHash.stderr",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/inspect-StreamHash.stdout",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/inspector.stderr",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/inspector.stdout",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/model.json",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/query-Bridge.lean",
+      "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs/20261221-032200-lean-codec-word-lemm-first-ab54c89c/query-StreamHash.lean"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "d104fa23544b2372f82b7b8fe68699e6aaa85a11e2f72976008035bd832ffc56",
+    "disk": {
+      "resultBytes": 151552,
+      "retainedBytes": 3844743168
+    }
+  },
+  "attempt": {
+    "id": "20261221-032200-lean-codec-word-lemm-first-ab54c89c.001.b2db97",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261221-032200-lean-codec-word-lemm-first-ab54c89c/001-b2db97",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "aa0973f61cbb2fb0b0e051078bc5996ff88e3d256f998b6b1c13cdd6e5ec47b5",
+      "view": "/srv/in-the-loop/proof-data/work/20261221-032200-lean-codec-word-lemm-first-ab54c89c/20261221-032200-lean-codec-word-lemm-first-ab54c89c.001.b2db97/readiness/aa0973f61cbb2fb0",
+      "env": "FVO_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261221-032200-lean-codec-word-lemm-first-ab54c89c/20261221-032200-lean-codec-word-lemm-first-ab54c89c.001.b2db97/readiness/aa0973f61cbb2fb0/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261221-032200-lean-codec-word-lemm-first-ab54c89c/20261221-032200-lean-codec-word-lemm-first-ab54c89c.001.b2db97/readiness/aa0973f61cbb2fb0/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261221-032200-lean-codec-word-lemm-first-ab54c89c/20261221-032200-lean-codec-word-lemm-first-ab54c89c.001.b2db97/readiness/aa0973f61cbb2fb0/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "dc9b76f31fbb1f1f74473b2174e1bf1122c4dc1216f8bf15b149a2f6206f0431",
+      "receiptAt": "2026-12-05T06:18:39+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/gnupg/pubring.kbx",
+          "verified": true,
+          "sha256": "7c2ce87bc5adb7bf5f369b22f2af152de9be735957b0dd87eb7db04a04897ff6",
+          "files": 1,
+          "bytes": 38570
+        },
+        {
+          "path": "~/.cache/in-the-loop/beyond-jbmc/keys/central/commons-codec",
+          "verified": true,
+          "sha256": "ad5c34cf0ccf9e4d7ca6a6f3a7684159459b7f346000c82275255dfb126b625c",
+          "files": 12,
+          "bytes": 3874
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-codec-full.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        },
+        {
+          "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+          "verified": true,
+          "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+          "files": 18261,
+          "bytes": 3216410722
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261205-061634-resolve-aa0973f61cbb-codec-stream-both-s",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 19.7,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-codec/releases/af7b94750e2178b8437d9812b28e36ac87a455f2-c89d2af770f05457fbefa5fb4713c888bf177fb2/assessments/lean-codec-word-lemmas/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 21
+      },
+      "producer": "20261221-032200-lean-codec-word-lemm-first-ab54c89c.001.b2db97"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1776.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 30.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 10.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 10.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 10.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-21T03:51:34+00:00",
+      "admittedAt": "2026-12-21T03:51:36+00:00",
+      "startedAt": "2026-12-21T03:51:36+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261221T035206Z-1534048497e5013a",
+      "outputs": "20261221T035206Z-205730daecdc51ef",
+      "diff": "20261221T035206Z-238863b64fb23400"
+    }
+  },
+  "storage": {
+    "allocation": "20261221-032200-lean-codec-word-lemm-first-ab54c89c.001.b2db97",
+    "generation": "6f70a718e7c1eac50026f249d4b10cdb",
+    "access": "ordinary",
+    "review": {
+      "members": 110,
+      "bytes": 2994889,
+      "allocation": "6032e31753647e1ca474c49fefebc61f",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 383081443328,
+    "peakBytes": 3844718592,
+    "endBytes": 3844718592,
+    "retainedBytes": 3844718592,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3844698112,
+        "bytes": 3844698112,
+        "inodes": 145569
+      }
+    }
+  }
+}

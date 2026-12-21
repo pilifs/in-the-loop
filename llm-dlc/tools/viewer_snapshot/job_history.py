@@ -44,14 +44,31 @@ def _indexes(git, audit, paths):
     return rows
 
 
+def submission_turn(job):
+    """Optional launcher claim for private audits. Never infer a turn from the queue."""
+    submitted = job.get("submitted")
+    if not isinstance(submitted, dict) or "turn" not in submitted:
+        return None
+    turn = submitted["turn"]
+    session = submitted.get("session")
+    if (type(turn) is not dict or set(turn) != {"leg", "cycle"}
+            or any(type(n) is not int or not 1 <= n <= 999999999 for n in turn.values())
+            or not isinstance(submitted.get("run"), str) or not submitted["run"]
+            or session is not None and not isinstance(session, str)):
+        raise ValueError("invalid submission turn")
+    return dict(turn, sessionSha256=wire.logical_hash(["job-session/v1", session]) if session else None)
+
+
 def _identity(job, result):
     """The pipeline hashes sorted JSON, independently of source layout and indentation."""
     binding = result.get("job", {})
     if not isinstance(binding, dict) or not isinstance(binding.get("path"), str) or not job.get("id"):
         return False
+    # Dict equality would allow a leg or cycle of 1 to become true or 1.0.
+    encoded = json.dumps(job, sort_keys=True)
     return (job.get("id") == result.get("id") == layout.job_id_of(binding.get("path", ""))
-            and binding.get("spec") == job
-            and binding.get("sha256") == wire.sha256_hex(json.dumps(job, sort_keys=True).encode()))
+            and json.dumps(binding.get("spec"), sort_keys=True) == encoded
+            and binding.get("sha256") == wire.sha256_hex(encoded.encode()))
 
 
 def _attempts(audit, key, groups, blobs, summary, job, result):
@@ -70,7 +87,7 @@ def _attempts(audit, key, groups, blobs, summary, job, result):
                  and receipt["attempt"].get("id") == attempt
                  and receipt["attempt"].get("number") == manifest.get("number")
                  and _identity(spec, receipt)
-                 and spec == job
+                 and json.dumps(spec, sort_keys=True) == json.dumps(job, sort_keys=True)
                  and manifest.get("specSha256") == wire.sha256_hex(blobs[files["spec"]])
                  and manifest.get("receiptSha256") == wire.sha256_hex(blobs[files["receipt"]]))
         current = (result.get("attempt") or {}).get("id") == attempt
@@ -190,7 +207,12 @@ def _investigate(git, audit, summary, needs, resolvers):
                    unknownReasons=dict(Counter(reasons.values())))
 
 
-def collect(git, audit, *, only=None, include_dev_only=False, home_dir=None):
+def reconciled(git, audit, *, only=None):
+    """Yield bounded batches of checked source records before any viewer projection.
+
+    Exhaust the iterator for the coverage account, including excluded identities.
+    """
+
     specs, results, attempts = defaultdict(list), defaultdict(list), defaultdict(dict)
     index_paths = []
     paths = set(git.list_paths(layout.JOBS, layout.RESULTS, "verification/assembly/attempts"))
@@ -228,6 +250,13 @@ def collect(git, audit, *, only=None, include_dev_only=False, home_dir=None):
             sources.extend(_attempts(audit, key, attempts[key], blobs, summary, job, result))
             if not pair:
                 continue
+            try:
+                turn = submission_turn(job)
+            except ValueError:
+                audit.partial("job", f"invalid submission turn for {key}")
+            else:
+                if turn:
+                    summary.setdefault("submissionTurns", {})[key] = turn
             refs[key] = sources
             verified[key] = (job, result or None)
             if not result:
@@ -251,10 +280,15 @@ def collect(git, audit, *, only=None, include_dev_only=False, home_dir=None):
                         if candidate in paths:
                             location = candidate
                 resolvers[readiness].append((key, result["status"], location, (output or {}).get("sha256")))
-        rows = readers.project_verified_jobs(verified, include_dev_only, home_dir)
-        for key, row in rows:
-            summary["derived"] += int(row["derived"])
-            audit.row("job", key, row, refs[key])
+        yield verified, refs
     _investigate(git, audit, summary, needs, resolvers)
     summary["flatCounts"] = dict(Counter(summary["flatMatches"].values()))
     audit.detail("jobs", summary)
+
+def collect(git, audit, *, only=None, include_dev_only=False, home_dir=None):
+    derived = 0
+    for verified, refs in reconciled(git, audit, only=only):
+        for key, row in readers.project_verified_jobs(verified, include_dev_only, home_dir):
+            derived += int(row["derived"])
+            audit.row("job", key, row, refs[key])
+    audit.details["jobs"]["derived"] = derived

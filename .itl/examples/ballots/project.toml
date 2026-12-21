@@ -1,0 +1,23 @@
+schema = "itl-project/v1"
+
+[projects.audit]
+title = "Can a reviewer trust a repeated vote count?"
+source = "first"
+sha256 = "f948bab7d32b2a5d4dc1edfc1a13417e5061ac093e8e4cd9ac5a2b0335734b39"
+
+[projects.audit.inputs.second]
+source = "second"
+sha256 = "74ca50f9d2b230e09c6647725ded2a418c4af7974e58a9dac251f47f747fffb9"
+
+[projects.audit.field_notes.report]
+story = "Each story has two peers and two displays. Match the same story, peer and display across samples."
+peer = "The critic and defender each report on eight ballots."
+display = "Early includes the checked total. Late omits it until after the opening report."
+copy = "The default input contains copy 1 and second contains copy 2. Copies are numbered, scheduling was shuffled."
+sameInput = "The published comparison marks the final client inputs for these two copies equal. A retry can change one."
+labels = "Eight reported choices in ballot order. B means Brief and F means File. Compare with panel.labels."
+total = "Number of B labels reported. Compare with panel.total."
+
+[projects.audit.field_notes.panel]
+labels = "Duet reader votes in ballot order, mapped to B or F after accounting for display order."
+total = "Number of Brief votes among the eight Duet votes."

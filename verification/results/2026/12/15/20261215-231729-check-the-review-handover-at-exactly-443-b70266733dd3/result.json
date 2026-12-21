@@ -1,0 +1,347 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3",
+  "title": "Check the review handover at exactly 443240 tokens",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.0s, peak 40.8 MiB (estimated 30.0s, 512.0 MiB)",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3.json",
+    "sha256": "6b0353be16b507384b394ba95aa9b9c2e9d588d58b90cd75546113e18d93cce5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3",
+      "title": "Check the review handover at exactly 443240 tokens",
+      "description": "Replay the recorded queue prefix in a clean source export with networking disabled. Verify the actual watcher rule and the saved fork from the offline session review. The control changes the equality decision and must expose nine affected starts.",
+      "purpose": "test",
+      "labels": {
+        "capability": [
+          "loop-replay"
+        ],
+        "project": [
+          "factory"
+        ]
+      },
+      "expected": "All 74 handovers reproduce. The proposed threshold affects event 2099 and eight dependent starts. A strict comparison must be detected and the regression test must execute.",
+      "submitted": {
+        "at": "2026-12-15T23:17:29+00:00",
+        "session": "01a27b98-0b89-7d01-8b6b-68756fae76f6",
+        "run": "single-getintheloop-north-star"
+      },
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "512M",
+        "duration": "30s"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Reproduce the handover and challenge its boundary",
+          "run": "python3 -B -S llm-dlc/tools/loop.py check-sessions llm-dlc/tools/loop_review/examples/review-at-boundary.json --expect b295ca15a4c2c6ed051994871baa752d3f2df765b16d4880962eba2b25503de0 --json && python3 -B -S llm-dlc/tools/test_loop_review.py Review.test_review_at_443240_tokens -v",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  "sourceCommit": "a4c111657087cf1c5b580f75657c45167d31ad43",
+  "runnerRoles": {
+    "source": "a4c111657087cf1c5b580f75657c45167d31ad43",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "291737d5a275dff187b295f98d994e1f0fb9cc93",
+        "digest": "80e3500ea970b50f43b5bffe1354d1398f4499aeec48e5f7d560f2cf5d2b6435",
+        "formatLevel": 9
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "291737d5a275dff187b295f98d994e1f0fb9cc93",
+        "digest": "80e3500ea970b50f43b5bffe1354d1398f4499aeec48e5f7d560f2cf5d2b6435",
+        "formatLevel": 9
+      }
+    }
+  },
+  "startedAt": "2026-12-15T23:21:09+00:00",
+  "finishedAt": "2026-12-15T23:21:26+00:00",
+  "wallSeconds": 17.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3393930,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "code": {
+      "digest": "80e3500ea970b50f43b5bffe1354d1398f4499aeec48e5f7d560f2cf5d2b6435",
+      "commit": "291737d5a275dff187b295f98d994e1f0fb9cc93",
+      "formatLevel": 9
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 805306368,
+    "timeoutSeconds": 300
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 536870912,
+    "durationSeconds": 30.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 42803200,
+    "wallSeconds": 1.0,
+    "cpuSeconds": 0.8,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Reproduce the handover and challenge its boundary",
+      "run": "python3 -B -S llm-dlc/tools/loop.py check-sessions llm-dlc/tools/loop_review/examples/review-at-boundary.json --expect b295ca15a4c2c6ed051994871baa752d3f2df765b16d4880962eba2b25503de0 --json && python3 -B -S llm-dlc/tools/test_loop_review.py Review.test_review_at_443240_tokens -v",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutSeconds": 300,
+      "cancelled": false,
+      "wallSeconds": 1.004,
+      "cpuSeconds": 0.82,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 42803200,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-reproduce-the-handover-and-cha.log",
+        "lines": 7,
+        "bytes": 1003,
+        "sha256": "67ad924d73389fbef3cd9d660a5f1f2f470e2679eeebd08e05d9bd0b6aa24310",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{\"caseSha256\":\"b295ca15a4c2c6ed051994871baa752d3f2df765b16d4880962eba2b25503de0\",\"differences\":[],\"matched\":true,\"origin\":\"73efcaffb19e9e7c4bdada73914ec6077f4510e9\",\"originalCode\":{\"engine\":\"ddf874c993ed3160cca73d1e7989787ff4a80ee02bf8b1ecece2be58f258d347\",\"rule\":\"5ae3b2a567f9010c3847ef06deded0a2ec2",
+        "test_review_at_443240_tokens (__main__.Review.test_review_at_443240_tokens) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 1 test in 0.130s",
+        "",
+        "OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-15T23:52:02+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "afecb99ae7019c2ea8c06c82333029ed694d34cf2fc6bcf1d21d29bd81a29c8c",
+    "disk": {
+      "resultBytes": 24576,
+      "retainedBytes": 3786178560
+    }
+  },
+  "attempt": {
+    "id": "20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3.001.f4dec8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3/001-f4dec8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 15.8,
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 220.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 17.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 15.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 1.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-15T23:17:30+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-15T23:21:08+00:00",
+      "admittedAt": "2026-12-15T23:21:09+00:00",
+      "startedAt": "2026-12-15T23:21:09+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 219.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261215T232126Z-8367497e88d91626"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3.001.f4dec8",
+    "generation": "2a8a28fa8513a7fbb3fa0f31499e9a6f",
+    "access": "ordinary",
+    "review": {
+      "members": 33,
+      "bytes": 1729,
+      "allocation": "83bc4dbace59efa83f8e6df004a691f4",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 182466813952,
+    "peakBytes": 3786166272,
+    "endBytes": 3786166272,
+    "retainedBytes": 3786166272,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 16384,
+        "bytes": 16384,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3786149888,
+        "bytes": 3786149888,
+        "inodes": 141106
+      }
+    }
+  }
+}

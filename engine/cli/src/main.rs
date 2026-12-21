@@ -1,0 +1,400 @@
+//! The product composition root. None of these commands are factory commands.
+mod capture;
+mod events;
+mod catalog;
+mod impact;
+mod inference;
+mod pick;
+mod report;
+mod sessions;
+
+use itl_adapters::{git, Commit};
+use itl_standard::{Fact, Id, Oid, Record, Source};
+use std::{env, ffi::OsString, path::{Path, PathBuf}};
+use itl_local::{fresh, Store};
+
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+fn help() {
+    println!("itl  ·  local agent history
+
+  itl demo DIRECTORY                Try an offline review in a new folder, no project needed
+  itl init                         Create a guide and manifest in the Git root's .itl/
+  itl init --history               Add shared questions about your recorded runs and picks
+  itl ask global/outcomes --local  Count unexpected results in this worktree's journal
+  itl questions list [--json]      Discover shared and project questions
+  itl questions inspect            Locate definitions, bindings and private directories
+  itl questions private            Find drafts and saved answers in this worktree
+  itl questions verify NAME --export FILE
+                                   Copy a replayed answer for review. Keep its inventory separate
+  itl questions verify --file ANSWER --pin SHA256 --inventory FILE [--show | --case ID]
+                                   Replay a received answer and inspect one case or the whole question
+  itl ask SCOPE/NAME --answer NAME Ask another question on a saved answer's input
+  itl questions resume NAME --draft TRIAL
+                                   Replay a study and edit its question again
+  itl questions fields --project NAME [--input NAME]
+                                   Explore recorded fields and draft a first question
+  itl questions diff SCOPE/NAME TRIAL [--check CASE]
+                                   Propose a question and optional fixture checks
+  itl questions check SCOPE/NAME   Test reviewed examples against their pinned fixture
+  itl questions where ID --local   Find the decisions that reference an invocation
+  itl questions where ID --project NAME [--input NAME]
+                                   Find the studies that reference a project record
+  itl ask SCOPE/NAME [--json]      Answer from pinned evidence, see itl ask --help
+  itl questions challenge --help   Try a new rule on one saved or received answer
+  itl questions impact NAME        Test one further loss at a time on a saved support view
+  itl questions recovery NAME      Find the fewest withheld records needed per conclusion
+  itl questions --help             Copy, compare and verify private questions
+  itl events [--json] [--from ID | --session NUMBER_OR_ID | --commit REV]
+                                   Follow application inputs and results
+      [--source NAME] [--source-prefix TEXT] [--kind NAME]  Show matching steps along the trace
+      [--at HEAD] [--offline DIR]   Keep event, session and commit links at this revision
+  itl events inspect ID [--json] [--at HEAD] [--offline DIRECTORY]
+                                   Open one event's recorded data and direct inputs
+  itl events inputs ID [--at HEAD] [--offline DIRECTORY]
+                                   List typed input references as JSON at one journal revision
+  itl events reactions [--from ID | --session NUMBER_OR_ID | --commit REV] [--json] [--at HEAD] [--offline DIR]
+                                   Find handler requests and their recorded outcomes
+  itl events lookup [--at HEAD] [--offline DIRECTORY]
+                                   Read a JSON array of IDs from stdin and return recorded events
+  itl events changes [--stream] [--after HEAD] [--at HEAD] [--groups N] [--offline DIRECTORY]
+                                   Read a JSON page or stream one page per line to a fixed head
+      [--source NAME] [--source-prefix TEXT] [--kind NAME]  Repeat to include more sources or kinds
+  itl events import-codex INVOCATION
+                                   Read one declared Codex exec JSON stream from standard input
+  itl events import-claude INVOCATION
+                                   Read one declared Claude Code stream-json turn from standard input
+  itl events import-agy INVOCATION
+                                   Read one declared agy print-mode JSON stream from standard input
+  itl events append [--launch INVOCATION HEAD]
+                                   Record a JSON array from stdin, optionally checking its launch
+                                   Use [] to reconcile an interrupted write without adding work
+  itl python --events DIRECTORY    Export the application events client
+  itl sessions [--json] [--at HEAD] [--offline DIR]  List sessions by most recent start
+  itl show [NUMBER | SESSION | INVOCATION] [--tools [--json]] [--at HEAD] [--offline DIR]
+                                   Reopen a session (default latest) or one invocation
+                                   --tools --json returns recorded calls and outcomes
+  itl log                           Look for sessions linked to recent Git commits
+  itl id                            Print a fresh handle for a planned invocation or pick
+  itl run -- PROGRAM [ARGS...]      Record one foreground invocation
+      [--tools codex|claude|agy]   Mirror one JSON turn on stdout and record tool metadata
+      [--events]                    Supply the child with this binary, invocation ID and start revision
+      [--events-if-available]       Allow launch without events or tool capture if recording cannot start
+      [--label TEXT]                Save a short private description of this step
+      [--once ID]                   Before --, launch only on a new recorded start
+      [--request FILE SHA256]       Check a planned experiment and its inputs before launch
+      [--file-names]                Save base names beside successful file fingerprints
+      [--instructions FILE]         Before --, fingerprint one file for comparison
+      [--agent ID | --session ID]   Before --, reuse a participant or session
+      [--context-from ID]           Declare a previous turn, require recording before launch
+      [--uses ID]                   Depend on an invocation or selection value
+      [--input ID FILE]             Depend only on the producer's observed bytes
+      [--output FILE]               Fingerprint one output after success
+  itl pick ID...                    Record the earliest committed success, return pick ID
+      [--order earliest|listed]     Or prefer the first success in the supplied list
+      [--id ID] [--json]            Retry by stable ID or inspect the visible candidates
+  itl impact --protect ID           Trace recorded support for one result
+  itl impact --instructions FILE    What if we changed these instruction bytes?
+  itl impact --instructions-of ID   Ask about the bytes recorded for one invocation
+  itl impact --order listed         Review choosing by list priority across recorded picks
+  itl impact --wait PICK ID         What if this choice waited for that candidate?
+  itl impact --wait-all             Wait for every listed candidate in every choice
+  itl impact ID... [--replace ID]   Review an edit or substitute observed output
+      [--match PRODUCER OTHER]      Check an affected file against another run
+      [--fresh TURN ATTEMPT]        Check a fresh start and its output with --since
+      [--handoff TURN PRODUCER]     Require an earlier file in that fresh start
+      [--protect ID]                Explain one outcome and look for matching files
+      [--file-budget N]             What could N more matching files protect?
+      [--since PARENT]              Apply a later replacement to the original outcomes
+      [--prepare FILE]              Save a fresh request for the edit and --protect IDs
+  itl impact --request FILE SHA256  Check the selected starts against their original request
+  itl impact --request-stdin SHA256  Read the same request from standard input
+      [--status]                    Show recorded attempts and outstanding prerequisites
+      [--successor FILE]            Prepare replacements after a confirmed failed prerequisite
+      [--budget N]                  Price the next experiments with N remaining units
+      [--html FILE]                 Save a private interactive budget review
+      [--labels FILE]               Add display names from a JSON object keyed by ID
+      [--choice FILE]               Check a returned choice against this budget and head
+      [--at HEAD]                   Stop at a verified revision of this journal
+      [--offline DIRECTORY]         Read a private copy without Git
+      [--json]                      Return affected and incomplete outcomes
+  itl impact --export               Export the local dependency graph as JSON
+  itl impact --head                 Save this journal revision before an experiment
+  itl python DIRECTORY              Write the matching itl.py client beside a script
+  itl python --inference DIRECTORY  Add itl_inference.py for offline investigations
+  itl python --support DIRECTORY   Add itl_support.py for use with itl_inference.py
+  itl python --questions DIRECTORY Add itl_questions.py for use with itl_inference.py
+  itl python --share DIRECTORY      Add itl_share.py for limited disclosure
+  itl inference [FROM TO]           What changed in the last two attempts?
+  itl inference --source ID         Which later attempts list this input directly?
+  itl inference --bypass SOURCE HANDOFF TARGET
+                                    How can this source arrive through or around the handoff?
+      [--offline DIR] [--at HEAD]   Inspect at a verified journal revision
+      [--json]                      Export all visible observations for review
+      [--json --questions]          Include the journal origin and alternate pick decisions
+  itl compare [FROM TO]             Compare two invocation IDs or the latest two
+  itl link --invocation ID [--invocation ID ...] [REV]
+                                   Confirm selected steps together (default HEAD)
+  itl link SESSION [REV]            Assert a contribution to a commit (default HEAD)
+  itl withdraw ASSERTION            Correct an operator link, retaining its history
+  itl why [REV] [--tools] [--json]  Show contributions, optionally with tool outcomes
+  itl why [REV] --changed           Look for outputs matching files changed since each parent
+  itl why [REV] --file PATH         Find possible contributions by committed file bytes
+  itl why COMMIT [--tools] [--json] [--at HEAD] [--offline DIR]  Inspect a full commit ID in recorded history
+  itl replay [DIRECTORY]            Verify and rebuild history without running commands
+  itl snapshot DIRECTORY [--at HEAD]  Copy the full current history for private replay
+  itl path                          Locate this worktree's private history");
+    #[cfg(feature = "jj")]
+    println!("  Use jj:@- or jj:ID for a saved revision in a colocated checkout.");
+    #[cfg(feature = "swarm")]
+    println!("  itl swarm [AGENTS [PARTITIONS]]   Simulate workers and verify restart locally");
+}
+
+fn observed(store: &Store, rows: &mut Vec<Record>, value: Commit, source: Source) -> Result<Oid> {
+    let commit = Oid::try_from(value.id)?;
+    let parents = value.parents.into_iter().map(Oid::try_from).collect::<std::result::Result<Vec<_>, _>>()?;
+    match store.view().parents(&commit) {
+        Some(previous) if previous != parents => return Err("conflicting commit ancestry".into()),
+        None => rows.push(Record::new(fresh()?, source, Fact::Observed { commit: commit.clone(), parents })),
+        _ => {}
+    }
+    Ok(commit)
+}
+
+fn resolve(root: &Path, rev: &str) -> Result<(Commit, Source)> {
+    #[cfg(feature = "jj")]
+    if let Some(jj) = rev.strip_prefix("jj:") {
+        return Ok((itl_adapters::jj::resolve(root, jj)?, Source::Jj));
+    }
+    Ok((git::resolve(root, rev)?, Source::Git))
+}
+
+fn link(root: &Path, session: Id, rev: &str) -> Result<()> {
+    let (value, source) = resolve(root, rev)?;
+    let store = Store::writer(root)?;
+    store.view().session(session).ok_or("unknown session")?;
+    let mut rows = vec![];
+    let commit = observed(&store, &mut rows, value, source)?;
+    if let Some(existing) = store.view().contributors(&commit)
+        .find(|c| c.source == Source::Operator && c.session == session)
+    {
+        println!("existing assertion {}", existing.id);
+        return Ok(());
+    }
+    let id = fresh()?;
+    rows.push(Record::new(id, Source::Operator, Fact::Linked { session, commit: commit.clone() }));
+    store.append(rows)?;
+    println!("assertion {id}  session {session}  commit {commit}");
+    Ok(())
+}
+
+fn withdraw(root: &Path, assertion: Id) -> Result<()> {
+    let store = Store::writer(root)?;
+    if let Some(Fact::Extension { topic: itl_local::DETAIL, cause, .. }) =
+        store.view().record(assertion).map(|r| &r.fact)
+    {
+        let details = sessions::Details::invocation(&store, *cause)?;
+        let link = details.links.get(&assertion).ok_or("unknown operator assertion")?;
+        if link.withdrawn_by.is_none() {
+            let bytes = serde_json::to_vec(&sessions::Detail::Withdraw(assertion))?;
+            let row = store.attachment(itl_local::DETAIL, fresh()?, link.invocation, &bytes)?;
+            store.append(vec![row])?;
+        }
+        println!("withdrawn assertion {assertion}");
+        return Ok(());
+    }
+    let claim = store.view().claims().find(|c| c.id == assertion && c.source == Source::Operator)
+        .ok_or("unknown operator assertion")?;
+    if claim.withdrawn_by.is_none() {
+        store.append(vec![Record::new(fresh()?, Source::Operator, Fact::Withdrawn { assertion })])?;
+    }
+    println!("withdrawn assertion {assertion}");
+    Ok(())
+}
+
+fn dispatch(args: &[OsString]) -> Result<i32> {
+    if args.first().is_some_and(|a| a == "run") { return capture::run(&args[1..]); }
+    if args.first().is_some_and(|a| a == "init" || a == "questions" || a == "ask") {
+        return catalog::run(args);
+    }
+    if args.first().is_some_and(|a| a == "python") {
+        use std::io::{ErrorKind, Write};
+        let (directory, name, bytes): (_, _, &[u8]) = match args {
+            [_, dir] => (dir, "itl.py", include_bytes!("../../python/itl.py")),
+            [_, flag, dir] if flag == "--events" => (dir, "itl_events.py", include_bytes!("../../python/itl_events.py")),
+            [_, flag, dir] if flag == "--share" => (dir, "itl_share.py", include_bytes!("../../python/itl_share.py")),
+            [_, flag, dir] if flag == "--support" => (dir, "itl_support.py", include_bytes!("../../python/itl_support.py")),
+            [_, flag, dir] if flag == "--questions" => (dir, "itl_questions.py", include_bytes!("../../python/itl_questions.py")),
+            [_, flag, dir] if flag == "--inference" => (dir, "itl_inference.py", include_bytes!("../../python/itl_inference.py")),
+            _ => return Err("expected itl python [--events | --share | --inference | --questions | --support] DIRECTORY".into()),
+        };
+        let path = Path::new(directory).join(name);
+        let mut file = match std::fs::File::create_new(&path) {
+            Ok(file) => file,
+            Err(e) if e.kind() == ErrorKind::AlreadyExists =>
+                return Err(format!("{name} already exists, choose a different directory").into()),
+            Err(e) => return Err(format!("cannot create {} ({e})", path.display()).into()),
+        };
+        file.write_all(bytes)?;
+        let hint = match name {
+            "itl_events.py" => "from itl_events import Events, event",
+            "itl.py" => "from itl import History",
+            "itl_inference.py" => "from itl_inference import Ledger",
+            "itl_support.py" => "from itl_support import Projection, Study · also export --inference",
+            "itl_questions.py" => "from itl_questions import evaluate, validate · also export --inference",
+            _ => "use with itl.py · from itl_share import Review",
+        };
+        println!("Wrote {} · Python 3.11+ · {hint}", path.display());
+        return Ok(0);
+    }
+    if let [cmd, directory] = args {
+        if cmd == "demo" {
+            impact::request::generate_demo(Path::new(directory))?;
+            return Ok(0);
+        }
+        if cmd == "replay" {
+            let (store, history) = Store::offline_with_history(PathBuf::from(directory))?;
+            report::print(store, true, |s, suffix, out| report::replay(s, history, suffix, out))?;
+            return Ok(0);
+        }
+    }
+    let words = args.iter().map(|s| s.to_str().ok_or("expected a UTF-8 command or identifier"))
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    match words.as_slice() {
+        [] | ["help" | "--help" | "-h"] => help(),
+        #[cfg(feature = "swarm")]
+        ["swarm", params @ ..] if params.len() <= 2 => {
+            let agents = params.first().map(|s| s.parse()).transpose()?.unwrap_or(itl_swarm::DEFAULT_AGENTS);
+            let parts = params.get(1).map(|s| s.parse()).transpose()?.unwrap_or(itl_swarm::DEFAULT_PARTITIONS.min(agents));
+            println!("local simulation  {}", itl_swarm::demo(agents, parts)?);
+        }
+        ["replay" | "compare" | "path" | "snapshot", ..] => {
+            let cwd = env::current_dir()?;
+            let root = cwd.ancestors().find(|p| p.join(".git").exists()).ok_or("no Git worktree")?;
+            match words.as_slice() {
+                ["compare", ids @ ..] => report::print(Store::read(root)?, false, |s, _, out| report::compare(s.view(), ids, out))?,
+                ["replay"] => {
+                    let (store, history) = Store::read_with_history(root)?;
+                    report::print(store, false, |s, suffix, out| report::replay(s, history, suffix, out))?;
+                }
+                ["path"] => println!("{}", Store::location(root)?.display()),
+                ["snapshot", directory] | ["snapshot", directory, "--at", _] => {
+                    let (path, head) = Store::snapshot(root, Path::new(directory), words.get(3).copied())?;
+                    eprintln!("Full private history · keep this head separately · {}", head.sha256);
+                    println!("{}", path.display());
+                }
+                _ => return Err("unexpected argument".into()),
+            }
+        }
+        ["events", rest @ ..] => events::run(rest)?,
+        ["id"] => println!("{}", fresh()?),
+        ["pick", rest @ ..] => return pick::run(rest),
+        ["impact", rest @ ..] => impact::run(rest)?,
+        ["inference", rest @ ..] => inference::run(rest)?,
+        [cmd @ ("sessions" | "show"), args @ ..] => {
+            let (selection, args) = report::Selection::parse(args)?;
+            use sessions::Display;
+            let (selector, display) = match (*cmd, args.as_slice()) {
+                ("sessions", []) => (None, Display::List),
+                ("sessions", ["--json"]) => (None, Display::ListJson),
+                ("show", []) => (None, Display::Preview),
+                ("show", ["--tools"]) => (None, Display::Tools),
+                ("show", ["--tools", "--json"] | ["--json", "--tools"]) => (None, Display::ToolsJson),
+                ("show", [id]) => (Some(*id), Display::Preview),
+                ("show", [id, "--tools"]) => (Some(*id), Display::Tools),
+                ("show", [id, "--tools", "--json"] | [id, "--json", "--tools"]) =>
+                    (Some(*id), Display::ToolsJson),
+                _ => return Err("expected sessions [--json] or show [NUMBER | SESSION | INVOCATION] [--tools [--json]] [--at HEAD] [--offline DIR]".into()),
+            };
+            selection.print(|s, history, suffix, out|
+                sessions::show(s, history, selector, display, suffix, out))?;
+        }
+        ["log"] => {
+            let root = git::root(&env::current_dir()?)?;
+            let commits = git::log(&root, "HEAD", 10)?;
+            let store = Store::read(&root)?;
+            report::print(store, false, |store, _, out| {
+                let details = sessions::Details::display(store, out)?;
+                use std::io::Write;
+                for value in commits {
+                    let oid = Oid::try_from(value.id)?;
+                    let mut seen = std::collections::HashSet::new();
+                    let sessions = store.view().contributors(&oid).map(|c| c.session)
+                        .chain(details.links.values().filter(|l| l.withdrawn_by.is_none() && l.commit == oid).map(|l| l.session))
+                        .filter(|id| seen.insert(*id)).map(|id| id.to_string()).collect::<Vec<_>>();
+                    let label = if !sessions.is_empty() { sessions.join(" ") }
+                        else if details.complete() { "no session evidence".to_owned() }
+                        else { "no visible session evidence".to_owned() };
+                    writeln!(out, "{oid}  {label}")?;
+                }
+                report::issues(out, store.view(), false, "")?;
+                Ok(())
+            })?;
+        }
+        ["why", rest @ ..] => {
+            // A literal path (even "--json" or "--at") belongs to --file.
+            let (selection, args) = match rest {
+                ["--file", _] | [_, "--file", _] => (report::Selection::default(), rest.to_vec()),
+                _ => report::Selection::parse(rest)?,
+            };
+            use sessions::{Search, Why};
+            let (rev, search) = match args.as_slice() {
+                ["--changed"] => ("HEAD", Search::Changed),
+                [rev, "--changed"] if !rev.starts_with('-') => (*rev, Search::Changed),
+                ["--file", path] => ("HEAD", Search::File(path)),
+                [rev, "--file", path] if !rev.starts_with('-') => (*rev, Search::File(path)),
+                _ => {
+                    let (mut rev, mut tools, mut json) = (None, false, false);
+                    for arg in args {
+                        match arg {
+                            "--tools" if !tools => tools = true,
+                            "--json" if !json => json = true,
+                            word if !word.starts_with('-') && rev.is_none() => rev = Some(word),
+                            _ => return Err("expected why [REV] [--tools] [--json] or why [REV] (--changed | --file PATH)".into()),
+                        }
+                    }
+                    selection.commit(rev.unwrap_or("HEAD"), |s, history, commit, suffix, out|
+                        sessions::why(s, history, commit, Why::Contributions { json, tools }, suffix, out))?;
+                    return Ok(0);
+                }
+            };
+            if selection.historical() { return Err("file lookup requires the live checkout".into()); }
+            // Read immutable Git objects before taking the journal lock.
+            let root = git::root(&env::current_dir()?)?;
+            let (commit, _) = resolve(&root, rev)?;
+            let lookup = search.lookup(&root, &commit)?;
+            let (store, history) = Store::read_with_history(&root)?;
+            report::print(store, false, |s, suffix, out|
+                sessions::why(s, history, &Oid::try_from(commit.id)?, Why::Suggestions(lookup), suffix, out))?;
+        }
+        ["link", "--invocation", ..] => {
+            sessions::link(&git::root(&env::current_dir()?)?, &words[1..])?;
+        }
+        ["link", session, rest @ ..] if rest.len() <= 1 => {
+            link(&git::root(&env::current_dir()?)?, session.parse()?, rest.first().copied().unwrap_or("HEAD"))?;
+        }
+        ["withdraw", assertion] => withdraw(&git::root(&env::current_dir()?)?, assertion.parse()?)?,
+        _ => return Err("unknown command or arguments, see itl help".into()),
+    }
+    Ok(0)
+}
+
+fn main() {
+    let args = env::args_os().skip(1).collect::<Vec<_>>();
+    match dispatch(&args) {
+        Ok(code) => std::process::exit(code),
+        // A short reader such as head has already taken everything it needs.
+        // Never apply this to recording commands or to child exit statuses.
+        Err(error) if matches!(args.first().and_then(|arg| arg.to_str()),
+                Some("log" | "show" | "sessions" | "why" | "replay" | "compare" | "events"))
+            && !args.get(1).is_some_and(|arg| arg == "append" || arg.as_encoded_bytes().starts_with(b"import-"))
+            && error.downcast_ref::<std::io::Error>().is_some_and(|e| e.kind() == std::io::ErrorKind::BrokenPipe) => {}
+        Err(error) => {
+            eprintln!("itl: {error}");
+            std::process::exit(if error.is::<events::InvalidPayload>() { 3 }
+                else if error.is::<events::LaunchUnavailable>() { 4 }
+                else if error.is::<events::OccurrenceConflict>() && args.get(1).is_some_and(|a| a == "append") { 5 }
+                else { 2 });
+        }
+    }
+}

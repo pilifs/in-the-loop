@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Experiment review · In the Loop</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172d30;--deep:#123c3b;--teal:#086958;--mint:#d7efe5;--sub:#4c6261;--line:#d4ded9;--sand:#f6f6f0;--warn:#91441e;--peach:#ffebd9}
+body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header>div{width:min(1120px,92%);margin:auto}
+header{background:var(--deep);color:white;padding:20px 0 32px}
+.top,.line,.buttons{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.top{padding-bottom:20px;border-bottom:1px solid #ffffff45}
+.brand{font-weight:740;display:flex;align-items:center;gap:9px}
+.brand svg{width:29px;fill:none;stroke:#91e0c5;stroke-width:2}
+.eyebrow{font-size:.75rem;font-weight:720;letter-spacing:.11em;text-transform:uppercase}
+header .eyebrow{color:#a1e7ce}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.75rem,4.2vw,2.8rem);letter-spacing:-.04em;line-height:1.14;margin:22px 0 12px;max-width:25em}
+h2{letter-spacing:-.03em;font-size:1.35rem;line-height:1.25}
+header p{color:#d3e8e2}
+header strong{color:#fff}
+#edit{font-size:.92rem;margin-top:12px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0 10px}
+nav a{font-size:.86rem;font-weight:660;color:white;text-decoration:none;border:1px solid #ffffff66;border-radius:7px;padding:7px 13px}
+nav a[aria-current],nav a:hover{background:var(--mint);color:var(--deep)}
+nav a:focus-visible{outline:3px solid #ffcb7d;outline-offset:3px}
+#story{max-width:76ch}
+.counts{display:flex;flex-wrap:wrap;gap:14px 32px;margin:20px 0 0;font-size:.93rem}
+.counts b{font-size:1.55rem;margin-right:6px;vertical-align:middle;font-variant-numeric:tabular-nums}
+main{padding:26px 0 45px}
+.grid{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:28px;align-items:start}
+button{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:9px 15px;background:white;color:var(--deep);font:inherit;font-weight:650;font-size:.87rem}
+button:hover{border-color:var(--teal);background:#eff7f2}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #de8e12;outline-offset:4px}
+button:disabled{opacity:.58;cursor:default}
+.buttons{gap:8px;justify-content:flex-start}
+.note,small,code{color:var(--sub);font-size:.86rem}
+.note{margin:8px 0 16px}
+code{font: .79rem ui-monospace,monospace}
+.row{padding:14px 16px;background:white;border:1px solid var(--line);border-radius:11px;margin-bottom:9px}
+.row:has(:checked){border-color:#3e9680;box-shadow:inset 4px 0 var(--teal)}
+.row label,.row .fixed{display:flex;align-items:flex-start;gap:12px;font-weight:670;flex:1;min-width:min(100%,195px)}
+.row label{cursor:pointer}
+.row .detail{padding-left:31px;font-size:.84rem;color:var(--sub);margin-top:4px}
+.fixed:before{content:'·';text-align:center;min-width:19px}
+input{min-width:19px;height:19px;accent-color:var(--teal);margin:3px 0 0}
+.badge{display:inline-block;padding:4px 9px;font-size:.75rem;border-radius:6px;font-weight:650;color:var(--sub);background:#eef2ef}
+.good{background:var(--mint);color:#145446}
+.warn{background:var(--peach);color:var(--warn)}
+aside{position:sticky;top:12px;background:white;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 5px 18px #18383009}
+aside .eyebrow{color:var(--teal)}
+aside h2{margin:10px 0}
+#meter{height:8px;background:#e8ede9;overflow:hidden;border-radius:6px;margin:12px 0 7px}
+#meter b{display:block;height:100%;background:var(--teal)}
+#cost{font-variant-numeric:tabular-nums;font-weight:710}
+#work{list-style:none;padding:0;margin:12px 0}
+#work li{padding:12px 0;border-top:1px solid var(--line)}
+#work strong{font-size:.94rem}
+#work small,code{display:block}
+#save{display:block;width:100%;background:var(--teal);color:white;font-size:.96rem;padding:12px}
+#save:enabled:hover{background:var(--deep)}
+aside > .note:last-child{margin-bottom:0}
+details{margin-top:15px;border-top:1px solid var(--line);padding:15px 0 0}
+summary{cursor:pointer;font-weight:650}
+details p{margin:12px 0;color:var(--sub);font-size:.9rem}
+details .line{margin-top:10px}
+#curve{margin:12px 0;display:grid;grid-template-columns:auto 1fr auto;gap:8px 14px;align-items:center;font-size:.88rem}
+#curve div{background:#e7eeea;border-radius:3px}
+#curve i{display:block;height:10px;background:#34937c;border-radius:3px}
+#pins{margin-top:25px}
+@media(max-width:800px){.grid{grid-template-columns:1fr;gap:15px}aside{position:static}header{padding:16px 0 22px}.top{padding-bottom:15px}.counts{gap:5px 14px;font-size:.8rem}.counts b{font-size:1.23rem}main{padding-top:20px}.row{padding:13px}.row .detail{padding-left:0}.line{gap:6px}.row .badge{margin-left:30px}.row:has(.fixed) .badge{margin-left:0}}
+</style>
+<header><div>
+<div class="top"><span class="brand"><svg aria-hidden="true" viewBox="0 0 32 28"><circle cx="11" cy="14" r="9"/><circle cx="21" cy="14" r="9"/></svg>In the Loop</span><span class="eyebrow">Experiment review · Offline</span></div>
+<p id="edit"></p>
+<h1 id="headline">What could we restore?</h1>
+<p id="lead"></p>
+<div class="counts" id="counts"></div>
+</div></header>
+<main>
+<noscript>This private review needs JavaScript for local calculations. Use the original request with itl impact --budget instead.</noscript>
+<div class="grid"><section>
+<div class="line"><h2>Protected outcomes</h2><div class="buttons"><button id="reset">Best fit</button><button id="clear">Clear</button></div></div>
+<p class="note">Choose the outcomes you care about. Each shared attempt counts once.</p>
+<div id="checks"></div>
+<details><summary>Compare spending levels</summary><p>Best possible additional outcomes at each improvement up to the budget, assuming all required matches. Different budgets can favor different sets.</p><div id="curve"></div></details>
+</section>
+<aside>
+<div class="eyebrow">Your proposal</div>
+<div aria-live="polite" aria-atomic="true">
+<h2 id="gain"></h2><div class="line"><span id="cost"></span><span class="badge" id="limit"></span></div>
+<div id="meter"><b></b></div>
+<p class="note" id="compare"></p>
+</div>
+<ul id="work"></ul>
+<button id="save">Save proposal</button>
+<p class="note">Return the JSON to the author for replay. It contains IDs and counts. This page never launches work. A proposal grants no permission.</p>
+</aside>
+</div>
+<details id="pins"><summary>Check the evidence and scope</summary>
+<p id="scope"></p><div id="identity"></div>
+<p>Support refers to declared inputs and recorded local outcomes. File matches can support file consumers. They cannot establish a provider’s behavior or what a command read. Display names are annotations. Use the IDs and the original journal for verification.</p>
+<div id="catalog"></div>
+</details>
+</main>
+<script type="application/json" id="facts">__FACTS__</script>
+<script>
+'use strict';
+const data = JSON.parse(document.getElementById('facts').textContent);
+const {needs,actions,labels} = data;
+const id = key => document.getElementById(key);
+const visible=new Set([...Object.keys(needs),...actions.map(a=>a.turn),...data.edits]);
+const titles=new Map(),repeated=new Set();
+for(const k of visible){
+  const title=labels[k] || k.slice(0,10);
+  if(titles.has(title))repeated.add(title);
+  titles.set(title,k);
+}
+const nameOf = k => {
+  const title=labels[k] || k.slice(0,10);
+  return repeated.has(title)?title+' · '+k:title;
+};
+const list = keys => keys.map(nameOf).join(' · ');
+const add = (root,tag,text,cls) => {
+  const el = document.createElement(tag);
+  if (cls) el.className=cls;
+  if (text!=null) el.textContent=text;
+  root.append(el);
+  return el;
+};
+const checks = Object.entries(needs), count=checks.length;
+const recovered=new Set(data.recovered);
+if(Number.isInteger(data.lesson)){
+  const steps=[
+    ['review','1 · Plan','A shorter review could affect the report, its citation audit and the chart. Try Clear, then select Check citations. Why do two tasks appear when only one file needs to match?'],
+    ['draft','2 · Draft','The new draft says “Average 14 s [1,2].” The old one said “Mean time was 14 seconds [1,2].” Same number, different bytes. One unit remains. Try the citation audit or the chart.'],
+    ['audit','3 · Audit','The audit read the new draft and returned exactly the same file, “Two trials cited.” That restores the citation check. Defending the original reasoning still requires the original drafting turn.']
+  ];
+  const top=document.querySelector('.top');
+  top.querySelector('.eyebrow').textContent='Synthetic example · Offline';
+  const nav=document.createElement('nav');
+  nav.setAttribute('aria-label','Demo stages');
+  top.after(nav);
+  steps.forEach(([file,title],i)=>{
+    const a=add(nav,'a',title);a.href=file+'.html';
+    if(i===data.lesson)a.setAttribute('aria-current','page');
+  });
+  const story=document.createElement('p');
+  story.id='story';story.textContent=steps[data.lesson][2];nav.after(story);
+  document.title=steps[data.lesson][1]+' · In the Loop demo';
+  document.querySelector('aside > .note:last-child').textContent='Your choices stay on this page. The stages above follow a recorded example. No commands will run.';
+  if(data.budget!=='0'){
+    const help=add(document.querySelector('aside'),'details');
+    add(help,'summary','Verify your proposal');
+    add(help,'p','Move the saved JSON to the demo folder. From that folder, run the following command with the name of your downloaded file.');
+    add(help,'code','itl impact --offline history --at '+data.revision+' --request request.json '+data.request+' --budget '+data.budget+' --choice experiment-choice.json');
+  }
+}
+const already = n => !n.starts.length && !n.blocked.length;
+const kept = checks.filter(([,n])=>already(n)).length;
+const available = checks.filter(([,n])=>n.starts.length && !n.blocked.length);
+const canGain = data.best.length;
+const plural = n => n===1?'outcome':'outcomes';
+const units = n => n+(String(n)==='1'?' unit':' units');
+id('edit').textContent='Proposed change · '+list(data.edits.slice(0,3))+(data.edits.length>3?' and '+(data.edits.length-3)+' more':'');
+id('headline').textContent=kept+' of '+count+' protected '+plural(count)+' supported';
+id('lead').textContent = canGain ? 'Matching files could restore '+canGain+' more for '+data.cost+' of '+units(data.budget)+'.' :
+  data.minimum ? 'The first possible gain costs '+units(data.minimum)+'. The budget is '+data.budget+'.' :
+  kept===count ? 'All protected outcomes have support at this revision.' : 'No remaining attempt can restore another protected outcome at this revision.';
+for(const [num,text] of [[data.restored,'restored'],[available.length,'could recover'],[count-kept-available.length,'blocked']]){
+  const box=add(id('counts'),'span');
+  add(box,'b',num); box.append(text);
+}
+const items = new Map();
+for (const [k,n] of checks) {
+  const row=add(id('checks'),'div',null,'row');
+  const line=add(row,'div',null,'line');
+  const live=!already(n)&&!n.blocked.length;
+  const title=add(line,live?'label':'span',null,live?'':'fixed');
+  if(live){
+    const box=add(title,'input');
+    box.type='checkbox'; box.value=k; box.onchange=update;
+  }
+  add(title,'span',nameOf(k)).title=k;
+  const badge=add(line,'span','','badge');
+  const detail=add(row,'div',null,'detail');
+  if(recovered.has(k))detail.textContent='Returned evidence supports this outcome again.';
+  else if(already(n))detail.textContent='Evidence available at the selected revision.';
+  else if(n.blocked.length)detail.textContent=n.blocked.map(([a,why])=>nameOf(a)+' · '+why).join(' / ');
+  else {
+    detail.textContent='Match '+list(n.matches);
+    const required=new Set(n.matches), other=n.starts.filter(a=>!required.has(a));
+    if(other.length)detail.append(' · Also run '+list(other));
+  }
+  items.set(k,{box:row.querySelector('input'),badge});
+}
+let draft;
+const cap=BigInt(data.budget);
+function update(){
+  const goals=[],required=new Set(),take=new Set();
+  for(const [k,n] of available)if(items.get(k).box.checked){
+    goals.push(k);
+    n.starts.forEach(a=>take.add(a)); n.matches.forEach(a=>required.add(a));
+  }
+  const work=actions.filter(a=>take.has(a.turn));
+  const cost=work.reduce((s,a)=>s+BigInt(a.price),0n);
+  const within=cost<=cap;
+  const potential=[],extra=[];
+  for(const [k,n] of checks){
+    const {badge,box}=items.get(k);
+    let message='Outside plan',cls='';
+    if(already(n)){message=recovered.has(k)?'Restored':'Supported';cls='good'}
+    else if(n.blocked.length){message='Blocked';cls='warn'}
+    else if(n.matches.every(a=>required.has(a))){
+      message=box.checked?'Requested':'Also covered';cls='good';potential.push(k);
+    } else if(n.starts.every(a=>take.has(a))){message='Needs another match';extra.push(k)}
+    badge.textContent=message;badge.className='badge '+cls;
+  }
+  id('gain').textContent=potential.length ? potential.length+' more if the required files match' :
+    available.length?'Choose an outcome':'No remaining file experiment';
+  id('cost').textContent=cap===0n && cost===0n?'No budget left':cost+' / '+units(cap);
+  id('limit').textContent=within?'Within budget':(cost-cap)+' over budget';
+  id('limit').className='badge '+(within?'good':'warn');
+  const bar=id('meter').firstElementChild;
+  bar.style.width=(cost>cap?100:cap?Number(1000n*cost/cap)/10:0)+'%';
+  bar.style.background=within?'var(--teal)':'var(--warn)';
+  id('compare').textContent=(!within?'Remove an outcome to stay within budget. ':
+    'Best fit could restore '+canGain+'. ')+(extra.length?'If other files also match, check '+list(extra)+'.':'');
+  id('work').replaceChildren();
+  for(const a of work){
+    const li=add(id('work'),'li');
+    const line=add(li,'div',null,'line');
+    add(line,'strong',nameOf(a.turn));
+    add(line,'span','Price '+a.price,'badge');
+    add(li,'small',(a.ready?'Consider next':'After prerequisites')+' · '+(required.has(a.turn)?'File must match':'Prerequisite only'));
+    add(li,'code',a.attempt);
+  }
+  id('save').disabled=!within||goals.length===0;
+  draft={budget:data.budget,cost:String(cost),extra:extra.sort(),goals:goals.sort(),matches:[...required].sort(),
+    potential:potential.sort(),ready:work.filter(a=>a.ready).map(a=>a.turn).sort(),request:data.request,
+    revision:data.revision,schema:'itl-experiment-choice/v1',selected:[...take].sort()};
+}
+function choose(keys){
+  const on=new Set(keys);
+  for(const [k,{box}] of items)if(box)box.checked=on.has(k);
+  update();
+}
+id('reset').onclick=()=>choose(data.best);
+id('clear').onclick=()=>choose([]);
+id('save').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(draft)],{type:'application/json'}));
+  const link=add(document.body,'a');
+  link.href=url;link.download='experiment-choice.json';link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+for(const [price,n] of data.curve){
+  add(id('curve'),'span',units(price));
+  add(add(id('curve'),'div'),'i').style.width=(100*n/Math.max(1,canGain))+'%';
+  add(id('curve'),'span','+'+n);
+}
+id('scope').textContent=data.reopened+' of '+data.total+' original outcomes reopened. '+data.incomplete+' incomplete, possibly overlapping. '+count+' protected. The budget covers new attempts only.';
+for(const [key,value] of [['Request SHA-256',data.request],['Parent',data.parent],['Review head',data.revision]]){
+  add(id('identity'),'strong',key);add(id('identity'),'code',value);
+}
+for(const k of visible){
+  const line=add(id('catalog'),'div',null,'line');
+  add(line,'span',nameOf(k));add(line,'code',k);
+}
+choose(data.best);
+</script>
+</html>

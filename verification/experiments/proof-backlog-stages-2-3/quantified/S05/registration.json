@@ -1,0 +1,224 @@
+{
+  "card": "S05",
+  "key": "backlog-s05-v1",
+  "prior": "examples/542-guava-minimum-rotation",
+  "pins": {
+    "fix": "c0a8a1edc69393e8141424037571d9825f5fc0f4",
+    "parent": "efae76a11d06cff9bd2a9d0865e0e4cfe554804d"
+  },
+  "sourceCard": "briefs/accepted/proof-backlog-stages-2-3.md",
+  "wave": "A",
+  "questions": [
+    "observation:542:google/guava#8811.1",
+    "observation:542:google/guava#8811.2",
+    "observation:542:google/guava#8811.3"
+  ],
+  "deployment": "verification/experiments/proof-backlog-stages-2-3/quantified/S05/public/runtime.json",
+  "runtimeSha256": "c4f5ec62c327850a06ed49978775a6e998fd5549c36833ee0ce53712405d4693",
+  "points": "verification/experiments/proof-backlog-stages-2-3/quantified/S05/public/comparison.json",
+  "pointsSha256": "f4d9e5b5e1b322f7a66cbfa2413ec51e5470e32018f48a4ff76e6b8b3b37aabc",
+  "callerSha256": "192fcaddad5caf2579436c5609682e039d7aea4665afaf7f976103f11ededeb9",
+  "study": "verification/experiments/proof-backlog-stages-2-3/quantified/S05/Study.java",
+  "studySha256": "7928be963e91886174d4df135547ec670c640288cc5ab43580bba672611c2304",
+  "domain": "Bind `Ints.rotate` whole-array and range overloads on **JRE and Android separately**. For lengths 1\u20137, arbitrary int elements, every nonempty valid `[l,h)` and all 2\u00b3\u00b2 signed distances `d`, let `n=h\u2212l` and `r=floorMod(d,n)` in mathematical integers. Check `after[l+((i+r) mod n)] = before[l+i]` for each relative index, plus every outside cell unchanged. There are 84 length/subrange combinations per deployment and seven whole-array lengths. Avoid negating MIN_INT or adding the unbounded distance to the index in Java int arithmetic.",
+  "encoding": "Whole and nonempty subranges on both builds. Independent signed elements and full signed distance. Reduce modulo the small width as long before indexing.",
+  "independentControl": "S05.3",
+  "alternative": "Rotating the whole array moves the outer sentinel.",
+  "startup": "Fresh default JVM per public replay with only the registered module openings. Native default initialization, no added premises or substitutions.",
+  "checks": [
+    {
+      "id": "whole",
+      "method": "whole",
+      "role": "primary",
+      "guard": "n >= 1 && n <= 7",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#whole(int,int,int,int,int,int,int,int,int)",
+      "descriptor": "(IIIIIIIII)Z",
+      "slots": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "distance",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "d",
+          "type": "int"
+        },
+        {
+          "name": "e",
+          "type": "int"
+        },
+        {
+          "name": "f",
+          "type": "int"
+        },
+        {
+          "name": "g",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "range",
+      "method": "range",
+      "role": "primary",
+      "guard": "n >= 1 && n <= 7 && lo >= 0 && lo < hi && hi <= n",
+      "prediction": {
+        "parent": "refute",
+        "fix": "establish"
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#range(int,int,int,int,int,int,int,int,int,int,int)",
+      "descriptor": "(IIIIIIIIIII)Z",
+      "slots": [
+        {
+          "name": "n",
+          "type": "int"
+        },
+        {
+          "name": "lo",
+          "type": "int"
+        },
+        {
+          "name": "hi",
+          "type": "int"
+        },
+        {
+          "name": "distance",
+          "type": "int"
+        },
+        {
+          "name": "a",
+          "type": "int"
+        },
+        {
+          "name": "b",
+          "type": "int"
+        },
+        {
+          "name": "c",
+          "type": "int"
+        },
+        {
+          "name": "d",
+          "type": "int"
+        },
+        {
+          "name": "e",
+          "type": "int"
+        },
+        {
+          "name": "f",
+          "type": "int"
+        },
+        {
+          "name": "g",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "method": "control",
+      "role": "positive",
+      "guard": "d == -1",
+      "point": [
+        -1
+      ],
+      "expected": {
+        "parent": true,
+        "fix": true
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#control(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "d",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "wrong",
+      "method": "wrong",
+      "role": "negative",
+      "guard": "left == 9",
+      "point": [
+        9
+      ],
+      "expected": {
+        "parent": false,
+        "fix": false
+      },
+      "post": {
+        "parent": "result",
+        "fix": "result"
+      },
+      "entry": "Study#wrong(int)",
+      "descriptor": "(I)Z",
+      "slots": [
+        {
+          "name": "left",
+          "type": "int"
+        }
+      ]
+    }
+  ],
+  "options": {
+    "engine": "native",
+    "gaps": "strict",
+    "unwind": 32,
+    "array": 96,
+    "seconds": 60
+  },
+  "product": "67dc6527157245a14a41cd4c30fe36ca45af3f581fe22d6415bcfdbf651eca47",
+  "roles": [
+    "observation",
+    "checker"
+  ],
+  "deploymentNames": [
+    "jre",
+    "android"
+  ],
+  "decision": "A strict complete non-vacuous proof or a model reproduced independently on both pins. Require agreement with the point histories and both checker controls per deployment. Leave the remainder of general open.",
+  "run": "python3 verification/experiments/proof-backlog-stages-2-3/pilot.py S05",
+  "witnessReader": "ea72337b7131879331f6c349134fb1ef983f1e3c3a5bc570c21a8b10e76dcc83",
+  "companions": {},
+  "limits": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "6m",
+    "timeout": "45m",
+    "disk": "3G"
+  },
+  "replay": "Replay METHOD ARG... on each original classpath in a fresh JVM, decimal signed slots in declaration order. The unmodified observation and independent predicate include the registered history and post-state. Check both sides in summary.json."
+}

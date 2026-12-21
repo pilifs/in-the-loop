@@ -19,6 +19,7 @@ import finding_confirmation
 import change_log
 import writer_effects
 import writer_outputs
+import writer_review_inputs
 from writer_workspace import scratch
 
 
@@ -118,6 +119,19 @@ def brief_path(plan):
     return None
 
 
+def selector_version(plan):
+    """Do not reuse a writer command issued before the Boolean qualifier was available."""
+    spec = (plan.get("route") or {}).get("formalAttempt")
+    if not spec:
+        return None
+    import project_formal_predicate as predicate
+    if not predicate.is_qualified_predicate(spec):
+        return None
+    return key(["qualified-formal/v1", HANDLER, predicate.project_first_evidence.IMPLEMENTATION,
+                *(hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
+                  for module in (predicate, predicate.native_selectors, predicate.jvmcontract_io))])
+
+
 def register(authority, pair, view, *, revision=None):
     generation = authority.mode()
     revision = revision or authority.ref(LINE)
@@ -177,6 +191,9 @@ def register(authority, pair, view, *, revision=None):
     if plan.get("route", {}).get("kind") == "lean-kernel":
         import project_lean
         basis["leanQualifierSha256"] = hashlib.sha256(Path(project_lean.__file__).read_bytes()).hexdigest()
+    selector = selector_version(plan)
+    if selector:
+        basis["selectorQualifierSha256"] = selector
     logical = key([aggregate, basis])
     repo = authority.baseline()["repository"]
     with authority.lock(), authority.ledger() as ledger:
@@ -190,7 +207,9 @@ def register(authority, pair, view, *, revision=None):
             if prior["source"] != revision and not authority.ancestor(prior["source"], revision):
                 raise WriterError("a newer assessment already owns this review")
             if prior["plan"] == snap["plan"] and set(prior["receipts"]) - set(snap["receipts"]):
-                raise WriterError("a previously collected receipt is missing from the proposed review")
+                missing = sorted(set(prior["receipts"]) - set(snap["receipts"]))
+                raise WriterError("a previously collected receipt is missing from the proposed review: "
+                                  + ", ".join(missing))
         payload = {
             "source": revision,
             "input": address,
@@ -199,6 +218,7 @@ def register(authority, pair, view, *, revision=None):
             "registration": snap["registration"],
             "receipts": sorted(snap["receipts"]),
             "handler": HANDLER,
+            **({"selectorQualifierSha256": selector} if selector else {}),
             "brief": brief_path(plan),
         }
         return ledger.issue(
@@ -279,9 +299,16 @@ def _prepare(authority, ledger, event, before):
             if read(frozen / "input.json")["inputSha256"] != snap["inputSha256"]:
                 raise WriterError("restored proof inputs differ from the authorized review")
         options = {"runtime_root": runtime} if runtime is not None else {}
-        if plan.get("firstEvidence") or plan.get("finiteDomains") or plan.get("route", {}).get("kind") == "lean-kernel":
+        selector = selector_version(plan)
+        if selector != cmd["payload"].get("selectorQualifierSha256"):
+            raise WriterError("selector implementation changed. Register a fresh review for this plan")
+        if selector or plan.get("firstEvidence") or plan.get("finiteDomains") or plan.get("route", {}).get("kind") == "lean-kernel":
             options["repository"] = authority.root
         review, manifest = preparation.prepare(frozen, stage, **options)
+        if selector and any(isinstance(side, dict) and side.get("kind") == "qualified-formal"
+                            and side.get("conclusion") == "open"
+                            for claim in review["claims"] for side in claim["sides"].values()):
+            raise WriterError("the review handler did not qualify the registered selector batch")
         files = {}
         for name, sha in manifest["files"].items():
             path = stage / case / name
@@ -435,13 +462,20 @@ def intake(authority, event):
     case = event["case"]
     if not case.startswith("verification/projects/") or ".." in Path(case).parts:
         raise WriterError("unexpected case path in collected evidence")
-    for member in ("comparison.json", "plan.json"):
-        if not authority.call("--literal-pathspecs", "ls-tree", revision, "--", case + "/" + member):
-            return {"state": "waiting", "reason": "awaiting canonical case " + case,
-                    "member": member, "revision": revision}
-    pair = json.loads(authority.call("cat-file", "blob", revision + ":" + case + "/comparison.json"))
-    if project_pr.folder(pair).as_posix() != case:
-        raise WriterError("collected result and registered case disagree")
+    found = writer_review_inputs.classify(authority, revision, case)
+    if found["kind"] in ("ambiguous", "support"):
+        # Historical caller triggers require explicit reconciliation. Never repurpose a receipt.
+        return {"state": "waiting", "reason": found.get("reason", "supporting caller needs disposition"),
+                "member": "comparison.json", "revision": revision}
+    missing = ("comparison.json" if found["kind"] == "missing" else
+               "plan.json" if not authority.call("--literal-pathspecs", "ls-tree", "-z", revision,
+                                                  "--", case + "/plan.json") else None)
+    if missing:
+        return {"state": "waiting", "reason": "awaiting canonical case " + case,
+                "member": missing, "revision": revision}
+    if reason := writer_review_inputs.caller_problem(authority, revision, event):
+        return {"state": "waiting", "reason": reason, "member": "comparison.json", "revision": revision}
+    pair = found["pair"]
     jobs = (
         [
             {
@@ -477,6 +511,9 @@ def covers(authority, cmd, evidence, tip):
         return False
     if job := evidence.get("job"):
         if not evidence.get("receipt") or answer["receipts"].get(job, {}).get("receipt") != evidence["receipt"]:
+            return False
+        if "caller" in evidence and any(writer_review_inputs.caller_problem(authority, rev, evidence)
+                                        for rev in {payload["source"], tip}):
             return False
     for revision in {tip} if evidence.get("job") else {tip, evidence["revision"]}:
         for name, field in (("comparison.json", "registration"), ("plan.json", "plan")):

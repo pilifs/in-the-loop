@@ -1,0 +1,124 @@
+--- /dev/null
++++ b/.itl/projects/timing/questions/deadline.json
+@@ -0,0 +1,37 @@
++{
++  "schema": "itl-inference-study/v2",
++  "operation": "patterns",
++  "input": "default",
++  "title": "Did transition meet the deadline on tasks where monolith ran over?",
++  "assumptions": "Use the first trial only. Keep tasks where the whole monolith job exceeded 600 seconds, including preparation and excluding queue time. Check the same limit under transition. A missing transition job leaves the comparison open.",
++  "question": {
++    "kind": "job",
++    "by": [
++      "task"
++    ],
++    "where": {
++      "trial": "first"
++    },
++    "measure": "withinWhole",
++    "arm": "arm",
++    "arms": [
++      "monolith",
++      "transition"
++    ]
++  },
++  "measures": [
++    "withinWhole", "wholeSeconds"
++  ],
++  "compare": [
++    [
++      "monolith",
++      "transition"
++    ]
++  ],
++  "examples": ["chunks-1-14", "eof-bom", "eof-separate"],
++  "when": {
++    "monolith": {
++      "withinWhole": false
++    }
++  }
++}
+--- /dev/null
++++ b/.itl/projects/timing/checks/deadline.json
+@@ -0,0 +1,81 @@
++{
++  "question": "timing/deadline",
++  "project": "timing",
++  "input": "default",
++  "examples": {
++    "schema": "itl-case-examples/v1",
++    "inventory_sha256": "14f58e16c8190102646334ccddeb44030fc9bca03e56b3192f813f694f9a41be",
++    "operation": "patterns",
++    "view": {},
++    "cases": {
++      "chunks-1-14": {
++        "eligibility": "eligible",
++        "arms": {
++          "monolith": [
++            {
++              "id": "20261205-065203-formal-stream-baseli-monolith-chunks-1-14-a63adad4",
++              "value": false,
++              "context": {
++                "withinWhole": false
++              },
++              "context_gaps": {}
++            }
++          ],
++          "transition": [
++            {
++              "id": "20261205-070248-formal-stream-method-transition-chunks-1-cbccc395",
++              "value": true
++            }
++          ]
++        },
++        "pairs": [
++          [
++            "monolith",
++            "transition",
++            "changed"
++          ]
++        ]
++      },
++      "eof-bom": {
++        "eligibility": "eligible",
++        "arms": {
++          "monolith": [
++            {
++              "id": "20261205-065203-formal-stream-baseli-monolith-eof-bom-85692080",
++              "value": false,
++              "context": {
++                "withinWhole": false
++              },
++              "context_gaps": {}
++            }
++          ],
++          "transition": []
++        },
++        "pairs": [
++          [
++            "monolith",
++            "transition",
++            "unresolved"
++          ]
++        ]
++      },
++      "eof-separate": {
++        "eligibility": "excluded",
++        "arms": {
++          "monolith": [
++            {
++              "id": "20261205-065203-formal-stream-baseli-monolith-eof-separat-7fcafcad",
++              "value": true,
++              "context": {
++                "withinWhole": true
++              },
++              "context_gaps": {}
++            }
++          ],
++          "transition": []
++        },
++        "pairs": []
++      }
++    }
++  }
++}

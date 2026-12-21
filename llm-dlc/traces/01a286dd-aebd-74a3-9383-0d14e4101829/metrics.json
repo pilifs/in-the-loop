@@ -1,0 +1,64 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a286dd-aebd-74a3-9383-0d14e4101829",
+  "source": {"log_sha256":"dd57136c884f50bdc7bc1ef7cd276b8b65069205d8c847d9569f66bec9d48a07","log_lines":1088,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":3,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":6,"peak_context_tokens":202818,"api_calls":145,"tool_calls":228,"input_tokens":201397,"output_tokens":36071,"thinking_tokens":4792,"cache_read_tokens":19109310,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":10.69774,"uncached_usd":155.928496,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":1577300,"agent_ms":1577239,"model_ms":1301153,"tool_ms":1061258,"busy_ms":1577239,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.3-astra","api_calls":145,"tool_calls":228,"input_tokens":201397,"output_tokens":36071,"thinking_tokens":4792,"cache_read_tokens":19109310,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":10.69774,"uncached_usd":155.928496,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"ultra","api_calls":145,"tool_calls":228,"input_tokens":201397,"output_tokens":36071,"thinking_tokens":4792,"cache_read_tokens":19109310,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":10.69774,"uncached_usd":155.928496,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"exec","calls":112,"errors":0,"no_result":0,"total_ms":294514,"median_ms":342,"max_ms":26012,"result_chars":513074},
+    {"name":"Bash","calls":90,"errors":6,"no_result":0,"total_ms":1255466,"median_ms":1,"max_ms":315810,"result_chars":541576},
+    {"name":"wait","calls":7,"errors":0,"no_result":0,"total_ms":199,"median_ms":27,"max_ms":55,"result_chars":3054},
+    {"name":"apply_patch","calls":4,"errors":0,"no_result":0,"total_ms":419,"median_ms":113,"max_ms":147,"result_chars":502},
+    {"name":"followup_task","calls":4,"errors":0,"no_result":0,"total_ms":117,"median_ms":28,"max_ms":39,"result_chars":0},
+    {"name":"send_message","calls":4,"errors":0,"no_result":0,"total_ms":132,"median_ms":26,"max_ms":75,"result_chars":0},
+    {"name":"spawn_agent","calls":3,"errors":0,"no_result":0,"total_ms":120,"median_ms":41,"max_ms":42,"result_chars":80},
+    {"name":"list_agents","calls":2,"errors":0,"no_result":0,"total_ms":61,"median_ms":38,"max_ms":38,"result_chars":859},
+    {"name":"request_user_input_async","calls":2,"errors":0,"no_result":0,"total_ms":21,"median_ms":11,"max_ms":11,"result_chars":34}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":37,"errors":3,"no_result":0,"total_ms":115605,"median_ms":1,"max_ms":39418,"result_chars":119272},
+    {"family":"cat","calls":23,"errors":1,"no_result":0,"total_ms":549,"median_ms":0,"max_ms":134,"result_chars":155131},
+    {"family":"sed","calls":5,"errors":1,"no_result":0,"total_ms":72,"median_ms":0,"max_ms":71,"result_chars":39413},
+    {"family":"jj","calls":4,"errors":1,"no_result":0,"total_ms":468628,"median_ms":223292,"max_ms":224609,"result_chars":18000},
+    {"family":"ls","calls":4,"errors":0,"no_result":0,"total_ms":170,"median_ms":59,"max_ms":109,"result_chars":90758},
+    {"family":"rg","calls":3,"errors":0,"no_result":0,"total_ms":68,"median_ms":1,"max_ms":67,"result_chars":45816},
+    {"family":"date","calls":2,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":10219},
+    {"family":"node","calls":2,"errors":0,"no_result":0,"total_ms":2699,"median_ms":2698,"max_ms":2698,"result_chars":2468},
+    {"family":"shell","calls":2,"errors":0,"no_result":0,"total_ms":315740,"median_ms":184473,"max_ms":184473,"result_chars":2066},
+    {"family":"systemd-run","calls":2,"errors":0,"no_result":0,"total_ms":327499,"median_ms":315810,"max_ms":315810,"result_chars":2124},
+    {"family":"agy","calls":1,"errors":0,"no_result":0,"total_ms":23976,"median_ms":23976,"max_ms":23976,"result_chars":898},
+    {"family":"codex","calls":1,"errors":0,"no_result":0,"total_ms":52,"median_ms":52,"max_ms":52,"result_chars":25970},
+    {"family":"find","calls":1,"errors":0,"no_result":0,"total_ms":1,"median_ms":1,"max_ms":1,"result_chars":2448},
+    {"family":"head","calls":1,"errors":0,"no_result":0,"total_ms":265,"median_ms":265,"max_ms":265,"result_chars":2632},
+    {"family":"pwd","calls":1,"errors":0,"no_result":0,"total_ms":142,"median_ms":142,"max_ms":142,"result_chars":20136},
+    {"family":"wc","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":4225}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-18","api_calls":145,"tool_calls":228,"input_tokens":201397,"output_tokens":36071,"thinking_tokens":4792,"cache_read_tokens":19109310,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":10.69774,"uncached_usd":155.928496,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-18T01:57:48.964Z","ended":"2026-12-18T02:24:04.205Z","prompts":3,"peak_context_tokens":202818,"api_calls":145,"tool_calls":228,"input_tokens":201397,"output_tokens":36071,"thinking_tokens":4792,"cache_read_tokens":19109310,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":10.69774,"uncached_usd":155.928496,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"vttvoxqzruuustssuqqtqynpyozrpvnp","summary":"Run the Pelican Swarm Benchmark through three live CLI clients","log_sha256":"dd57136c884f50bdc7bc1ef7cd276b8b65069205d8c847d9569f66bec9d48a07","log_lines":1088,"log_bytes":1602582,"log_gzip_bytes":292622,"ts":"2026-12-18T02:24:06.229Z","api_calls":145,"tool_calls":228,"input_tokens":201397,"output_tokens":36071,"thinking_tokens":4792,"cache_read_tokens":19109310,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":10.69774,"uncached_usd":155.928496,"unpriced_calls":0,"prompts":3,"agent_ms":1577239,"tool_errors":6}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-18T01:57:48.964Z","end":"2026-12-18T02:00:29.957Z","line":14,"window":0,"commit":0,"chars":1445,"text":"Let's work on our second real AI engineering loop: the pelican swarm benchmark. This is a tongue-in-cheek demo, yet could serve as a powerful example for art of the possible, as well as provide us wi…","api_calls":17,"tool_calls":25,"input_tokens":59408,"output_tokens":3485,"thinking_tokens":372,"cache_read_tokens":789040,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.93028,"uncached_usd":6.926984,"unpriced_calls":0,"tool_errors":1,"models":["gpt-6.3-astra"],"agent_ms":160993,"model_ms":134689,"tool_ms":27711,"busy_ms":160993,"peak_context_tokens":67799,"efforts":["ultra"],"by_model":[{"model":"gpt-6.3-astra","api_calls":17,"usd":0.93028}]},
+    {"index":1,"kind":"human","ts":"2026-12-18T02:00:29.968Z","end":"2026-12-18T02:02:26.717Z","line":130,"window":0,"commit":0,"chars":415,"text":"<send_user_message_question_reply> [{\"answer\":\"Also run one 1,000-agent mixed exhibition after smoke tests\",\"question\":\"The plan separates pilot runs from the 1,000-agent exhibition. How large should…","api_calls":13,"tool_calls":18,"input_tokens":25890,"output_tokens":2926,"thinking_tokens":305,"cache_read_tokens":1057396,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.747116,"uncached_usd":8.783328,"unpriced_calls":0,"tool_errors":0,"models":["gpt-6.3-astra"],"agent_ms":116749,"model_ms":105398,"tool_ms":15602,"busy_ms":116749,"peak_context_tokens":92553,"efforts":["ultra"],"by_model":[{"model":"gpt-6.3-astra","api_calls":13,"usd":0.747116}]},
+    {"index":2,"kind":"human","ts":"2026-12-18T02:02:26.730Z","end":"2026-12-18T02:24:06.227Z","line":229,"window":0,"commit":0,"chars":546,"text":"<send_user_message_question_reply> [{\"answer\":\"Yes, run the CLI benchmarks directly with limits\",\"question\":\"The repository routes work over one minute or 1 GB to jobs. This machine’s jobs get an emp…","api_calls":115,"tool_calls":185,"input_tokens":116099,"output_tokens":29660,"thinking_tokens":4115,"cache_read_tokens":17262874,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":9.020344,"uncached_usd":140.218184,"unpriced_calls":0,"tool_errors":5,"models":["gpt-6.3-astra"],"agent_ms":1299497,"model_ms":1061066,"tool_ms":1017945,"busy_ms":1299497,"peak_context_tokens":202818,"efforts":["ultra"],"by_model":[{"model":"gpt-6.3-astra","api_calls":115,"usd":9.020344}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":145,"tools":228,"bytes":142188,"sha256":"2c6f4e137dddc42356648b1007182f09efb51d8cc267b76b08f61419297c6d8d"},
+  "cache_events": []
+}

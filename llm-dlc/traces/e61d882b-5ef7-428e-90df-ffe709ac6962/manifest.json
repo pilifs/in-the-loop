@@ -12,42 +12,45 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-15T17:25:37.195Z",
-  "duration_seconds": 2436474,
+  "ended": "2026-12-21T05:52:57.201Z",
+  "duration_seconds": 2913314,
   "stats": {
-    "turns": 895,
-    "api_calls": 10543,
-    "tool_calls": 9104,
-    "tool_errors": 90,
-    "compactions": 38,
+    "turns": 1001,
+    "api_calls": 11841,
+    "tool_calls": 10252,
+    "tool_errors": 97,
+    "compactions": 46,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 124797,
-      "output_tokens": 7123788,
-      "cache_read_input_tokens": 3341166034,
-      "cache_creation_input_tokens": 20068908
+      "input_tokens": 127993,
+      "output_tokens": 8414384,
+      "cache_read_input_tokens": 3697021787,
+      "cache_creation_input_tokens": 23644582
     }
   },
   "tools": {
-    "Bash": 8255,
+    "Bash": 9333,
     "SendMessage": 290,
-    "Edit": 133,
-    "Read": 115,
-    "Write": 114,
-    "ToolSearch": 54,
+    "Edit": 139,
+    "Read": 124,
+    "Write": 122,
+    "ToolSearch": 67,
     "AskUserQuestion": 29,
     "ListAgents": 23,
-    "TaskStop": 21,
+    "CronCreate": 22,
+    "TaskStop": 22,
+    "CronDelete": 20,
     "Agent": 18,
-    "CronCreate": 13,
     "Monitor": 13,
-    "CronDelete": 11,
-    "CronList": 6,
-    "Skill": 3,
+    "CronList": 12,
+    "Skill": 5,
+    "mcp__claude_ai_Claude_Docs__update": 5,
     "PushNotification": 2,
     "ScheduleWakeup": 2,
     "WebFetch": 1,
-    "WebSearch": 1
+    "WebSearch": 1,
+    "mcp__claude_ai_Claude_Docs__batch": 1,
+    "mcp__claude_ai_Claude_Docs__guide": 1
   },
   "files_touched": [
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/chrome-for-testing.apparmor",
@@ -57,9 +60,15 @@
     "/tmp/claude-1001/s/380260374133/scratchpad/inventory/slice2-notes-801-1600.md",
     "verification/findings.md",
     "~/.cache/in-the-loop/advisor/agent-started-runs-writeup.md",
+    "~/.cache/in-the-loop/advisor/boolean-predicates-progress-2026-12-21.md",
     "~/.cache/in-the-loop/advisor/brief-generation-quality-takeaway.md",
+    "~/.cache/in-the-loop/advisor/brief-progress-2026-12-18.md",
+    "~/.cache/in-the-loop/advisor/causal-graph-north-star-progress-2026-12-17.md",
     "~/.cache/in-the-loop/advisor/domain-prompt-scaffold-first.md",
+    "~/.cache/in-the-loop/advisor/events-north-star-progress-2026-12-19.md",
     "~/.cache/in-the-loop/advisor/handoff-check-cache-merge.md",
+    "~/.cache/in-the-loop/advisor/north-star-cleanup-handoff-2026-12-16.md",
+    "~/.cache/in-the-loop/advisor/north-star-progress-2026-12-15.md",
     "~/.cache/in-the-loop/advisor/product-backlog.md",
     "~/.cache/in-the-loop/advisor/product-notes-2026-12-02.md",
     "~/.cache/in-the-loop/advisor/queued_brief_settings.py",
@@ -105,6 +114,7 @@
     "~/.claude/projects/-home-user-code-in-the-loop/memory/java-pr-project-depth-rationale.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/model-by-brief-type.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/new-brief-admission-rule.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/north-star-progress-watch.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/optimization-backlog-2026-11-27.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/organic-pr-composition-productize.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/post-promotion-architecture-update.md",
@@ -168,6 +178,7 @@
     "~/code/scripts/analysis/13b-proof-backlog-sweep-2.md",
     "~/code/scripts/analysis/14b-transfer-10-round-3-single-parent.md",
     "~/code/scripts/analysis/agy-pilot-watcher-note-2026-12-12.md",
+    "~/code/scripts/analysis/finite-words-and-schedule-checks.intake.md",
     "~/code/scripts/analysis/guided-java-pr-calibration-10-brief.md",
     "~/code/scripts/analysis/in-the-loop-forked-proving-sessions-brief.md",
     "~/code/scripts/analysis/in-the-loop-line-writer-brief.md",
@@ -730,24 +741,136 @@
     {
       "index": 38,
       "started": "2026-12-15T07:41:43.419Z",
-      "ended": "2026-12-15T17:25:37.195Z",
-      "turns": 14,
+      "ended": "2026-12-15T21:25:36.635Z",
+      "turns": 16,
+      "api_calls": 226,
+      "usage": {
+        "input_tokens": 542,
+        "output_tokens": 154297,
+        "cache_read_input_tokens": 57826412,
+        "cache_creation_input_tokens": 380206
+      },
+      "peak_context_tokens": 406083
+    },
+    {
+      "index": 39,
+      "started": "2026-12-15T21:25:36.485Z",
+      "ended": "2026-12-16T11:43:08.265Z",
+      "turns": 9,
+      "api_calls": 203,
+      "usage": {
+        "input_tokens": 494,
+        "output_tokens": 214324,
+        "cache_read_input_tokens": 51124211,
+        "cache_creation_input_tokens": 443377
+      },
+      "peak_context_tokens": 466148
+    },
+    {
+      "index": 40,
+      "started": "2026-12-16T11:43:08.917Z",
+      "ended": "2026-12-17T01:56:28.154Z",
+      "turns": 8,
+      "api_calls": 140,
+      "usage": {
+        "input_tokens": 350,
+        "output_tokens": 164335,
+        "cache_read_input_tokens": 42589432,
+        "cache_creation_input_tokens": 443891
+      },
+      "peak_context_tokens": 466865
+    },
+    {
+      "index": 41,
+      "started": "2026-12-17T01:56:29.001Z",
+      "ended": "2026-12-17T17:49:59.975Z",
+      "turns": 12,
+      "api_calls": 157,
+      "usage": {
+        "input_tokens": 400,
+        "output_tokens": 188045,
+        "cache_read_input_tokens": 47121306,
+        "cache_creation_input_tokens": 441239
+      },
+      "peak_context_tokens": 465284
+    },
+    {
+      "index": 42,
+      "started": "2026-12-17T17:50:01.046Z",
+      "ended": "2026-12-17T23:14:47.654Z",
+      "turns": 7,
+      "api_calls": 71,
+      "usage": {
+        "input_tokens": 178,
+        "output_tokens": 89595,
+        "cache_read_input_tokens": 14114386,
+        "cache_creation_input_tokens": 251309
+      },
+      "peak_context_tokens": 274216
+    },
+    {
+      "index": 43,
+      "started": "2026-12-18T00:09:40.311Z",
+      "ended": "2026-12-18T16:13:47.463Z",
+      "turns": 23,
+      "api_calls": 224,
+      "usage": {
+        "input_tokens": 548,
+        "output_tokens": 200920,
+        "cache_read_input_tokens": 58013167,
+        "cache_creation_input_tokens": 496422
+      },
+      "peak_context_tokens": 465276
+    },
+    {
+      "index": 44,
+      "started": "2026-12-18T16:13:48.305Z",
+      "ended": "2026-12-19T07:51:07.510Z",
+      "turns": 19,
+      "api_calls": 185,
+      "usage": {
+        "input_tokens": 470,
+        "output_tokens": 164597,
+        "cache_read_input_tokens": 54722977,
+        "cache_creation_input_tokens": 406526
+      },
+      "peak_context_tokens": 464304
+    },
+    {
+      "index": 45,
+      "started": "2026-12-19T07:51:08.530Z",
+      "ended": "2026-12-19T15:27:29.107Z",
+      "turns": 7,
+      "api_calls": 92,
+      "usage": {
+        "input_tokens": 226,
+        "output_tokens": 91888,
+        "cache_read_input_tokens": 21488336,
+        "cache_creation_input_tokens": 293531
+      },
+      "peak_context_tokens": 326849
+    },
+    {
+      "index": 46,
+      "started": "2026-12-19T16:22:14.359Z",
+      "ended": "2026-12-21T05:52:57.201Z",
+      "turns": 19,
       "api_calls": 188,
       "usage": {
-        "input_tokens": 448,
-        "output_tokens": 128737,
-        "cache_read_input_tokens": 43256341,
-        "cache_creation_input_tokens": 324349
+        "input_tokens": 436,
+        "output_tokens": 151332,
+        "cache_read_input_tokens": 52111867,
+        "cache_creation_input_tokens": 743522
       },
-      "peak_context_tokens": 349903
+      "peak_context_tokens": 450457
     }
   ],
   "log": {
-    "sha256": "4c25982d8f90a3514da041941fc535a02c23618ad87f248b3c12a57fc4d14f4b",
-    "bytes": 49081187,
-    "lines": 47896,
+    "sha256": "03bb493577cbc1855beea628ddc984102be0b6c26d793e2e5390244d506324ce",
+    "bytes": 57150899,
+    "lines": 54462,
     "gzip_bytes": null,
-    "cutId": "e7075496bc6fa4f3d5da127222f0c28074b61658b5974aeba8b0d466e41eb405",
+    "cutId": "b71093e00722a636149c8fff24689b1d9d2d224b457cfd2a23ad0d767221b803",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -44289,6 +44412,390 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "4c25982d8f90a3514da041941fc535a02c23618ad87f248b3c12a57fc4d14f4b"
+    },
+    {
+      "change_id": "vxzoxyoolzvmxnpywsrkzupyvwqxzsvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "4c25982d8f90a3514da041941fc535a02c23618ad87f248b3c12a57fc4d14f4b"
+    },
+    {
+      "change_id": "opkrxntssxytqzsoyqsotpuvryvysrpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for prep-boot-u11-u15-me...",
+      "body": "Record the watcher’s progress on the single-agent run prep-boot-u11-u15-messages-dc5f614eb111 before landing its work.",
+      "log_sha256": "4c25982d8f90a3514da041941fc535a02c23618ad87f248b3c12a57fc4d14f4b"
+    },
+    {
+      "change_id": "zlrpnxqzrtwnxnmunmmnwsszolyoyzvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the setup record of boot-u11-u15-messages into its brief",
+      "body": "The setup run prep-boot-u11-u15-messages-dc5f614eb111 left a 'Setup record' section in its record (jobs/setup.py writes it, in five fixed sections), and brief_queue.py put it into briefs/accepted/boot-u11-u15-messages.md and ~/code/in-the-loop/briefs/accepted/boot-u11-u15-messages.md, for the domain agent.",
+      "log_sha256": "4c25982d8f90a3514da041941fc535a02c23618ad87f248b3c12a57fc4d14f4b"
+    },
+    {
+      "change_id": "qtqopqolrlvuvwyvvyuvlmrxwkuupryr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "4c25982d8f90a3514da041941fc535a02c23618ad87f248b3c12a57fc4d14f4b"
+    },
+    {
+      "change_id": "rywnwklkkrunvtqoyvstxxylnxkxlqxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family boot-u11-u15-messages",
+      "body": "`brief_queue.py families park`: the family boot-u11-u15-messages is given no turn until the queue entry boot-u06-u10-json-conversion is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: Restore the user's order (maintenance-operations, then boot-u06, then boot-u11). u11 took the turn only because the two briefs ahead carried stale start problems; its first run was interrupted after 10 read-only steps.",
+      "log_sha256": "4c25982d8f90a3514da041941fc535a02c23618ad87f248b3c12a57fc4d14f4b"
+    },
+    {
+      "change_id": "pkzqqpznkpwqnykruuzovmoqsprymxzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the next turn for the family maintenance-operations",
+      "body": "`brief_queue.py families next`: the named family gets the next turn that is given. Nothing at work is interrupted.",
+      "log_sha256": "4c25982d8f90a3514da041941fc535a02c23618ad87f248b3c12a57fc4d14f4b"
+    },
+    {
+      "change_id": "tzoynnuymlywutynsnmoqzpwlzstrksr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "boot-u16-u20-logging-pin pin · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261215-173156-boot-u16-u20-logging-pin-d7ffe8a2: passed: 1 passed step(s) in 1.2s, peak 472.3 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the watcher of the prep-boot-u16-u20-logging-3ac20591b10b run, which keeps the queue while the run is under way.",
+      "log_sha256": "98c34deb07d5fb33e9775a674e262b14d30f2aa3329ac3e71be8519ff29bfca0"
+    },
+    {
+      "change_id": "vyrnomxmlmotzozpznrpqvpylnkkwxpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 5 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261215-175019-resolve-46a2faa50008-u18-build-the-jars, 20261215-175019-resolve-6bdf15d08c8d-u19-build-the-jars, 20261215-175019-resolve-9bc6671892fa-u17-build-the-jars, 20261215-175019-resolve-d2ec156261c7-u20-build-the-jars, 20261215-175019-resolve-d5a1e525ea6e-u16-build-the-jars. Each makes ready, once, what the jobs that wait for it asked for: 46a2faa50008 for 20261215-173156-boot-u16-u20-logging-u18-landed-tests-b329b55c; 6bdf15d08c8d for 20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866; 9bc6671892fa for 20261215-173156-boot-u16-u20-logging-u17-landed-tests-91927bb9; d2ec156261c7 for 20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5; d5a1e525ea6e for 20261215-173156-boot-u16-u20-logging-u16-landed-tests-7cc76b8e. Admitted by the watcher of the prep-boot-u16-u20-logging-3ac20591b10b run, which keeps the queue while the run is under way.",
+      "log_sha256": "98c34deb07d5fb33e9775a674e262b14d30f2aa3329ac3e71be8519ff29bfca0"
+    },
+    {
+      "change_id": "oowmrzuyukwrktwmqrnntywzzrzsqvvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief maintenance-operations",
+      "body": "Admit revision 3 of maintenance-operations with its frozen plan and queue decision.",
+      "log_sha256": "b778a968dcdaf9ef7c2aff0994ef28b2a135e82e66e9bd111a470e762fd1d569"
+    },
+    {
+      "change_id": "mpxluqxnvusovsnwxotwonruplssowtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Update the advance setup policy",
+      "body": "Keep the foreground turn and apply the preparation decision at the next watcher poll.",
+      "log_sha256": "b778a968dcdaf9ef7c2aff0994ef28b2a135e82e66e9bd111a470e762fd1d569"
+    },
+    {
+      "change_id": "yqturtkkpxmlqvpxukmvkmmwumpqwmpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-u21-u25-diagnostics",
+      "body": "Admit revision 4 of boot-u21-u25-diagnostics with its frozen plan and queue decision.",
+      "log_sha256": "b778a968dcdaf9ef7c2aff0994ef28b2a135e82e66e9bd111a470e762fd1d569"
+    },
+    {
+      "change_id": "xlumvwrktmtoxrplqzplyxmrxonvmmwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-u26-u30-transactions",
+      "body": "Admit revision 4 of boot-u26-u30-transactions with its frozen plan and queue decision.",
+      "log_sha256": "b778a968dcdaf9ef7c2aff0994ef28b2a135e82e66e9bd111a470e762fd1d569"
+    },
+    {
+      "change_id": "qvrnwkrwuwqtkruqlpqrknuwqtsnxxsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-u31-u35-actuator",
+      "body": "Admit revision 4 of boot-u31-u35-actuator with its frozen plan and queue decision.",
+      "log_sha256": "b778a968dcdaf9ef7c2aff0994ef28b2a135e82e66e9bd111a470e762fd1d569"
+    },
+    {
+      "change_id": "ymrklmtktwzspwuzwlpqyqxnqorwozwu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-u36-u40-loading-tests",
+      "body": "Admit revision 4 of boot-u36-u40-loading-tests with its frozen plan and queue decision.",
+      "log_sha256": "b778a968dcdaf9ef7c2aff0994ef28b2a135e82e66e9bd111a470e762fd1d569"
+    },
+    {
+      "change_id": "suyuqnooysxpsxtnznortrumrtyonpuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-u41-u45-resources",
+      "body": "Admit revision 4 of boot-u41-u45-resources with its frozen plan and queue decision.",
+      "log_sha256": "b778a968dcdaf9ef7c2aff0994ef28b2a135e82e66e9bd111a470e762fd1d569"
+    },
+    {
+      "change_id": "wupupzvwpqzqpztxqskuuykqtlvprolr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-u46-u50-customization",
+      "body": "Admit revision 4 of boot-u46-u50-customization with its frozen plan and queue decision.",
+      "log_sha256": "b778a968dcdaf9ef7c2aff0994ef28b2a135e82e66e9bd111a470e762fd1d569"
+    },
+    {
+      "change_id": "vrpwutynootkqxvxmyvzpzuvprmszqpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-v01-v10-organic",
+      "body": "Admit revision 4 of boot-v01-v10-organic with its frozen plan and queue decision.",
+      "log_sha256": "b778a968dcdaf9ef7c2aff0994ef28b2a135e82e66e9bd111a470e762fd1d569"
+    },
+    {
+      "change_id": "zywuzswvlrsutnmnxvzyspwvormrlrop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "25ed89f6a0c06ca1368dc9b026b4127fac5730de57c1f5f80a2148586696a6ee"
+    },
+    {
+      "change_id": "uonztnnosxvzsxmwwmuovpmwprlmzmxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 failed",
+      "body": "Outputs applied for 0 of the 2 job(s); 2 kept under outputs/, not applied (the job didn't pass). 20261215-175019-resolve-46a2faa50008-u18-build-the-jars: failed: 1 failed step(s) in 5m07s, peak 6.4 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed 20261215-175019-resolve-d5a1e525ea6e-u16-build-the-jars: failed: 1 failed step(s) in 5m10s, peak 6.3 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Collected by the watcher of the prep-boot-u16-u20-logging-3ac20591b10b run, which keeps the queue while the run is under way.",
+      "log_sha256": "25ed89f6a0c06ca1368dc9b026b4127fac5730de57c1f5f80a2148586696a6ee"
+    },
+    {
+      "change_id": "nkuzyoolxwnvvwvlnovouzysylwvzslr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261215-175019-resolve-6bdf15d08c8d-u19-build-the-jars: passed: 1 passed step(s) in 10m30s, peak 6.6 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-175019-resolve-9bc6671892fa-u17-build-the-jars: passed: 1 passed step(s) in 10m25s, peak 6.4 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261215-175019-resolve-d2ec156261c7-u20-build-the-jars: passed: 1 passed step(s) in 10m35s, peak 6.9 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the maintenance-operations run, which keeps the queue while the run is under way.",
+      "log_sha256": "25ed89f6a0c06ca1368dc9b026b4127fac5730de57c1f5f80a2148586696a6ee"
+    },
+    {
+      "change_id": "mlqyuywrqwnvnkkskpkrrkpwywozqwnv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "a08cc45dd466589295848061af0a03a3eef1ba4d6218840a4e525e135587bf95"
+    },
+    {
+      "change_id": "rtywvrlqqpyskypoyoszztvnsquupxns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261215-222714-loop-test-3987b37db0c948beb66b: failed: 1 failed step(s) in 0.2s, peak 16.7 MiB (estimated 10m00s, 3.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 1 (read from log: unittest) Collected by the watcher of the getintheloop-north-star run.",
+      "log_sha256": "57d8419342aecf8fd7364afe0e475d337437060002552b8e8f2b3a5f9cd5d4c7"
+    },
+    {
+      "change_id": "tovlxkrumyqwtmyyvyvynwuvmtxllosw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261215-231729-check-the-review-handover-at-exactly-443-b70266733dd3: passed: 1 passed step(s) in 1.0s, peak 40.8 MiB (estimated 30.0s, 512.0 MiB) Collected by the watcher of the getintheloop-north-star run.",
+      "log_sha256": "ca36ab46d083a23073b59c23b18e479f5234fe1daf52e9f4e05df01dee49eee9"
+    },
+    {
+      "change_id": "nsqtuqlurtzkvpvvlmlvtxvtrwqpllnv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261216-091031-loop-test-639840d9f8cf3204a5ba: passed: 2 passed step(s) in 2m45s, peak 3.6 GiB (estimated 1h30m, 8.0 GiB) Collected by the watcher of the getintheloop-north-star run.",
+      "log_sha256": "f8a9924f2f053222edef93562cfc427765cc53b0ae11e8885a60f238cf5639d2"
+    },
+    {
+      "change_id": "nqnpxqzzowmkpqxlovkrrovlkkqomxxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261216-103214-loop-test-cfde4d6b663f8d7982bf: passed: 1 passed step(s) in 2m45s, peak 3.4 GiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed Applied 3 output(s). Collected by the watcher of the getintheloop-north-star run.",
+      "log_sha256": "1128bf6af7357e2e45d042d00c3e2ee727ee873cc6ee071afb06b8f8924709ce"
+    },
+    {
+      "change_id": "rpsqxqrklzukzmpkvuzpypunrpluwoqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build a single-writer Rust engine for replay and inference forks",
+      "body": "Apply typed inputs in dense, partition-local state and return ordered effects. Commit groups to a local hash-linked journal, verify decisions and state on recovery, and branch from a checked prefix. The Python factory remains authoritative. Shadow its timeout decisions and its rules for reusing signed turn observations.\n\nOn a shared host, one pinned CPU replayed 10 million decoded lease events in 256 to 506 ms across five-trial medians. Independent partitions matched every scalar decision and final state. The separate local storage measurement reached 231 to 244 thousand events per second with 1,024 inputs per full group.\n\nAll 2,548 selected tests passed. Debug and release engine tests covered rollback, failed writes, replay drift, restart and skewed ownership. Rust matched Python across 2,873 timeout events and the eight-turn prompt fork. An independent Python read checked the frame hashes.",
+      "log_sha256": "7f0de3300866d2d3774de12c465066afea3297af80d04d2ad7e82c64ef5a69f4"
+    },
+    {
+      "change_id": "rwnyowvlxoytywlxqzrwrkstltosvkun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "d6025db3585c6369ba3beb964ad299da27c813866e968a3a336bd1075609e20b"
+    },
+    {
+      "change_id": "xyrltlxptprxyuvvpkyvqkvrlqksrklu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep engine test coverage across sparse inventory renders",
+      "body": "A running pre-split renderer supplied only the verifier Rust files and erased the engine rows after landing. Carry the same revision's engine test names, calls and ignore declarations across that partial input. Complete renders supply the manifests and take removals from source. Both paths now produce identical inventory bytes with all 174 engine tests.\n\nThe inventory lint passed. All 184 selected suites passed, including one verified retry of the Antigravity loop stand-in.",
+      "log_sha256": "20c2a52e1bd6e6182cd7330a1f664c1d7286a198f8b5193e48830b85a2d83169"
+    },
+    {
+      "change_id": "nmkrkkkvvmvkvpqnsmsnwlwyumpxznyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "4563963e890abcb131d3ae84a3b8b9aa9c21e49efc1573c81e78a06ae0beff61"
+    },
+    {
+      "change_id": "pluypkyymrnwkzkrqkvrmlosuouytnsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "4563963e890abcb131d3ae84a3b8b9aa9c21e49efc1573c81e78a06ae0beff61"
+    },
+    {
+      "change_id": "sxrzstvvvppyzwvwmzoowzssulvosssl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261218-052836-replay-eight-pelican-ballot-policies-on-ae164b618576: passed: 1 passed step(s) in 8m22s, peak 10.6 GiB (estimated 10m00s, 14.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the watcher of the getintheloop-discovery-north-star run.",
+      "log_sha256": "dfb16133bf54c6c9c48991e9cc746ec7986a2347eb76a65044a15a0ef7bdbd62"
+    },
+    {
+      "change_id": "nyyymlxnppyrzwkrnnlnxpprtxxyntkl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c: passed: 1 passed step(s) in 1m21s, peak 3.2 GiB (estimated 3m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the getintheloop-discovery-north-star run.",
+      "log_sha256": "25c0a76f3e867c09849408d7fad580505909626af3ffd7a55ef67679fc6869ca"
+    },
+    {
+      "change_id": "mvpzpwvxomzxqksvrqnqymksxnurslkr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261218-173825-reconstruct-recount-handoffs-and-peer-ch-525e4ed6a35e: passed: 1 passed step(s) in 1m41s, peak 3.0 GiB (estimated 3m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the getintheloop-discovery-north-star run.",
+      "log_sha256": "0154fd0e227191a159b77e2af2d74cb9a5ae11c70f24a344134f540e8716a8ca"
+    },
+    {
+      "change_id": "kurnxkmuvvtnlwmmlrrlrxqqvvpqqutk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261218-203735-check-the-rivals-shortlist-and-replay-54-89a991991422: passed: 1 passed step(s) in 3m39s, peak 3.6 GiB (estimated 6m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the watcher of the getintheloop-discovery-north-star run.",
+      "log_sha256": "1325eea86a9a5f4f356170c03a1ffd9b57d677503697efbd7a60493eac73af47"
+    },
+    {
+      "change_id": "xprqnxqwlronzwyrznkukppnxoxqusqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "1 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261218-221314-reopen-17-early-agreements-and-count-2-0-ee184a8374c2. The first commit was refused as stale because the discovery run's landing moved the line while it was being made.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "4b588bdef5139f400c714f94c22c7ae6e8f245fa3c5971206eb5856aeece0475"
+    },
+    {
+      "change_id": "ovoktmxtlwmoqqkwvwozlwxwpzvuomxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Review the study kit and where reusable ITL code belongs",
+      "body": "Trace native and Python query ownership, measure repetition in Pelican and compare two measures on the same public Reserve and Commons Pool populations. Propose an offline starter, project and scratch workflows, promotion criteria and a staged build with independent controls. This is a design review only.\n\nBuilt the current CLI offline and exercised the demo, matching Python export and native comparison outside the checkout. Reproduced the case counts, factor order hazard and repeated citation expansion, ran the documented example and checked the links and evidence digests. The changed-test selector chose no tests for these documents.",
+      "log_sha256": "64ae0bb07a6c675647d5a46320a16cc0b0bf82172129a75ac2821e5b5e14ead7"
+    },
+    {
+      "change_id": "zzkvtlumrkvvvnrknvpprquqykpknmry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check whole choices and support verified private rebinding",
+      "body": "Treat incomplete choice displays as unresolved with their specific reasons. Add explicit replacement of a private evidence binding, verifying the new location against the configured pin before switching it. The old pointer survives a failed verification.\n\nRan 526 selected tests with no skips, reproduced both domains and checked a fresh standalone install against the example. Compared six matching display cases, including the exact cutoff, and tested a rejected replacement followed by a successful move.",
+      "log_sha256": "dfab94f81d7331a9ab09d89f1f83656f1fb76002a5c58dbe0ca02dfba17fe952"
+    },
+    {
+      "change_id": "zvlqyzqlpqsvovnzolnqzrrupryuyplr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for getintheloop-questio...",
+      "body": "Record the watcher’s progress on the single-agent run getintheloop-questions-north-star before landing its work.",
+      "log_sha256": "e7868888df67832c3e80061139fa06328f2dbd683f2ba964513baf349cdc9224"
+    },
+    {
+      "change_id": "xqnnopqpuxxqtqusppkkxnlpurypvvrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "c8427b5c0951eb625595c5f30d9dde68ceb0461834c78e88e5977334d5653549"
+    },
+    {
+      "change_id": "wumlvksrmknzxorzxqxwmxxvqyqutvuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the queue hold after the questions north star",
+      "body": "The questions north star finished at the user's word after 35 cycles. The queue stays held while the user works on publishing to main; this records the hold's refreshed reason in the queue journal, and the decision record of the early-setup preparation run for boot-u16-u20-logging that the finish left uncommitted. Only these three files; another session's edit to llm-dlc/tools/promotion_records.py stays uncommitted.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "02e38aed6a8e7dda71ecf190a63a8484633e65248dd5989068e469a9ebe8ddfa"
+    },
+    {
+      "change_id": "qqsktzszwouyumsryywxpwkllvvvvwlm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief getintheloop-events-north-star",
+      "body": "Admit revision 1 of getintheloop-events-north-star with its frozen plan and queue decision.",
+      "log_sha256": "c863478e35950f779693f6b6fdb620f75e9c55df3bc7da79b4a9a24538de7845"
+    },
+    {
+      "change_id": "qlmomukovwlmnumoqqkokrulszmrwkwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Park the family boot-u06-u10-json-conversion",
+      "body": "`brief_queue.py families park`: the family boot-u06-u10-json-conversion is given no turn until the queue entry getintheloop-events-north-star is done. Its entries keep their places in the queue, and nothing at work is interrupted. Reason: The user queued getintheloop-events-north-star next; u06 waits until it has landed",
+      "log_sha256": "c863478e35950f779693f6b6fdb620f75e9c55df3bc7da79b4a9a24538de7845"
+    },
+    {
+      "change_id": "owkqzztwrwlopyoymynlnzrukqtkslrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the queue hold while the events north star waits for its texts",
+      "body": "getintheloop-events-north-star was admitted next in the queue with the questions run's settings, and boot-u06-u10-json-conversion was parked until it lands. The queue stays held until the user gives the brief's first and continue texts and the word to start; this records the hold's refreshed reason.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "c863478e35950f779693f6b6fdb620f75e9c55df3bc7da79b4a9a24538de7845"
+    },
+    {
+      "change_id": "ttvprykkzvpvwozzvlzxmrzpywmllmzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed, 1 failed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261219-155632-rehearse-2-301-commits-through-the-initi: failed: 1 failed step(s) in 0.4s, peak 43.8 MiB (estimated 1h05m, 12.0 GiB); not fulfilled: required output verification/experiments. 20261219-165631-rehearse-the-pinned-december-19-release: passed, wrote verification/experiments/event-driven-commits/initialized-release.json. Both were run by hand by the user and collected at their request.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "0bd054a13926e8c7c9b7f1f80869c91102a6328601e93fc8feee96e4eb8c9b9f"
+    },
+    {
+      "change_id": "vvpkulvmqxynopqunrsuqlnrlnxpkrvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "942505ab5f89f31a1f3f1a31f991b2a45e6fab39efa85580430015d86e16898f"
+    },
+    {
+      "change_id": "tvksssnotpmyssxslnqynvrxyplwpqnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "7d825e4276a0dade598be2bfc90fb1036bff0f5477c3c376a4b138fc106f20b2"
+    },
+    {
+      "change_id": "okvpkyvowzlymyytuxmxplqlkqtruykl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for boolean-predicates-a...",
+      "body": "Record the watcher’s progress on the single-agent run boolean-predicates-and-word-lemmas and its pre-landing review run boolean-predicates-and-word-lemmas-review and final pass boolean-predicates-and-word-lemmas-final before landing its work.",
+      "log_sha256": "03bb493577cbc1855beea628ddc984102be0b6c26d793e2e5390244d506324ce"
+    },
+    {
+      "change_id": "kymxnmmpwpyxpppxqwnzrnvnmturrszm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "03bb493577cbc1855beea628ddc984102be0b6c26d793e2e5390244d506324ce"
     }
   ],
   "logs": {
@@ -55266,6 +55773,249 @@
       "lines": 47896,
       "gzip_bytes": null,
       "cutId": "e7075496bc6fa4f3d5da127222f0c28074b61658b5974aeba8b0d466e41eb405",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "98c34deb07d5fb33e9775a674e262b14d30f2aa3329ac3e71be8519ff29bfca0": {
+      "url": null,
+      "bytes": 49158432,
+      "lines": 47941,
+      "gzip_bytes": null,
+      "cutId": "a3cd842ff1e3c56c789a90accdb49892301840c86c0c10b332d17ac75c06f93f",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "b778a968dcdaf9ef7c2aff0994ef28b2a135e82e66e9bd111a470e762fd1d569": {
+      "url": null,
+      "bytes": 49164673,
+      "lines": 47949,
+      "gzip_bytes": null,
+      "cutId": "9817adf3bad5bfe0f9ade604a2eb19c14c8deff5d03af4ffe5773ca0825d6357",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "25ed89f6a0c06ca1368dc9b026b4127fac5730de57c1f5f80a2148586696a6ee": {
+      "url": null,
+      "bytes": 49189022,
+      "lines": 47971,
+      "gzip_bytes": null,
+      "cutId": "094193838a4c3bb793333c2229d6c71d9e57c494b1917875bc16358ec6586d54",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "a08cc45dd466589295848061af0a03a3eef1ba4d6218840a4e525e135587bf95": {
+      "url": null,
+      "bytes": 49223607,
+      "lines": 48005,
+      "gzip_bytes": null,
+      "cutId": "5df6d48882ae417bda5214af708fa06cd70abbdcf9708af6a93c247ee319151c",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "57d8419342aecf8fd7364afe0e475d337437060002552b8e8f2b3a5f9cd5d4c7": {
+      "url": null,
+      "bytes": 49717964,
+      "lines": 48448,
+      "gzip_bytes": null,
+      "cutId": "759fad10eaec8bfada1ed6378f382c00e822a9cc01d481c3c5438321e72af829",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "ca36ab46d083a23073b59c23b18e479f5234fe1daf52e9f4e05df01dee49eee9": {
+      "url": null,
+      "bytes": 49893741,
+      "lines": 48606,
+      "gzip_bytes": null,
+      "cutId": "8c804348284b09b64e205b90d00073adf5efd8d34c5f6fc43557b6eab6a608c3",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "f8a9924f2f053222edef93562cfc427765cc53b0ae11e8885a60f238cf5639d2": {
+      "url": null,
+      "bytes": 50433396,
+      "lines": 48981,
+      "gzip_bytes": null,
+      "cutId": "79cf6f0d5a9c8ef35a6b26db0620ad762dc7b7f2593d37641a87d36c8daf13c0",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "1128bf6af7357e2e45d042d00c3e2ee727ee873cc6ee071afb06b8f8924709ce": {
+      "url": null,
+      "bytes": 50501389,
+      "lines": 49030,
+      "gzip_bytes": null,
+      "cutId": "5aab6e5e4acd609185d75b1b0c392286829f47959957380d63a5ec9a8cc30c74",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "7f0de3300866d2d3774de12c465066afea3297af80d04d2ad7e82c64ef5a69f4": {
+      "url": null,
+      "bytes": 50931083,
+      "lines": 49282,
+      "gzip_bytes": null,
+      "cutId": "2d39281d71ac1f5a3d748f08f34ed798d0dd243e90b13833fe3ec0975023a0ab",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "d6025db3585c6369ba3beb964ad299da27c813866e968a3a336bd1075609e20b": {
+      "url": null,
+      "bytes": 50949587,
+      "lines": 49302,
+      "gzip_bytes": null,
+      "cutId": "f1fd5b0222d38b8e24843f8a20c80eb45186a257038e73504a6230fed28b12f1",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "20c2a52e1bd6e6182cd7330a1f664c1d7286a198f8b5193e48830b85a2d83169": {
+      "url": null,
+      "bytes": 52368777,
+      "lines": 50422,
+      "gzip_bytes": null,
+      "cutId": "d2a5a7abdb52ea9cb808c94ec4d85ae4c7690db84380d0ae872fe6f0a2b534e6",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "4563963e890abcb131d3ae84a3b8b9aa9c21e49efc1573c81e78a06ae0beff61": {
+      "url": null,
+      "bytes": 53254703,
+      "lines": 51151,
+      "gzip_bytes": null,
+      "cutId": "fcdc3038ede897c442479a733f747c18d3aebeb11c41697161406d1dda83304b",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "dfb16133bf54c6c9c48991e9cc746ec7986a2347eb76a65044a15a0ef7bdbd62": {
+      "url": null,
+      "bytes": 53767983,
+      "lines": 51617,
+      "gzip_bytes": null,
+      "cutId": "2aa8b11014b4f1e5b861ccabfc92af0362e3ceef715e9162ac817b3036f17888",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "25c0a76f3e867c09849408d7fad580505909626af3ffd7a55ef67679fc6869ca": {
+      "url": null,
+      "bytes": 54436867,
+      "lines": 52186,
+      "gzip_bytes": null,
+      "cutId": "ce6f58960eb7c294b0f47a162b296fc79c685120cbf3661409cd5b69f680b920",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "0154fd0e227191a159b77e2af2d74cb9a5ae11c70f24a344134f540e8716a8ca": {
+      "url": null,
+      "bytes": 54504017,
+      "lines": 52232,
+      "gzip_bytes": null,
+      "cutId": "d98f45952d85d8581286f770c1993c010e13a759f4196cd0972ae5d43b844567",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "1325eea86a9a5f4f356170c03a1ffd9b57d677503697efbd7a60493eac73af47": {
+      "url": null,
+      "bytes": 54685847,
+      "lines": 52372,
+      "gzip_bytes": null,
+      "cutId": "4e03837cef08b0f1f552ab10ed91d402ed95d34a154d2f48e1da5e674ee0e651",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "4b588bdef5139f400c714f94c22c7ae6e8f245fa3c5971206eb5856aeece0475": {
+      "url": null,
+      "bytes": 54826027,
+      "lines": 52496,
+      "gzip_bytes": null,
+      "cutId": "59207e273b66e8ea7a1b3e2f8e7cf1e3f4459fa83c4a3db38da8ab7dfc5fa308",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "64ae0bb07a6c675647d5a46320a16cc0b0bf82172129a75ac2821e5b5e14ead7": {
+      "url": null,
+      "bytes": 54915768,
+      "lines": 52600,
+      "gzip_bytes": null,
+      "cutId": "701c550168a3cf4d1fc1bc0ddcff3ff3e1efe6121545d20e1e178b946c9c19a8",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "dfab94f81d7331a9ab09d89f1f83656f1fb76002a5c58dbe0ca02dfba17fe952": {
+      "url": null,
+      "bytes": 54965188,
+      "lines": 52663,
+      "gzip_bytes": null,
+      "cutId": "aed4ce4944f87d98b9a8787cb7c3bd78977276a1ab6f58ffb5da2c09e1d42327",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "e7868888df67832c3e80061139fa06328f2dbd683f2ba964513baf349cdc9224": {
+      "url": null,
+      "bytes": 55867500,
+      "lines": 53416,
+      "gzip_bytes": null,
+      "cutId": "6d600e3cef0d04ef34a825f9d3293e832b45a77ce02fd3731218cbe855ac4e0b",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "c8427b5c0951eb625595c5f30d9dde68ceb0461834c78e88e5977334d5653549": {
+      "url": null,
+      "bytes": 55870079,
+      "lines": 53418,
+      "gzip_bytes": null,
+      "cutId": "2a70effc3d4ff9ed338e69a1fba0b1d7f0c8aef726a44f5c8785281e2a0f37fb",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "02e38aed6a8e7dda71ecf190a63a8484633e65248dd5989068e469a9ebe8ddfa": {
+      "url": null,
+      "bytes": 55953601,
+      "lines": 53489,
+      "gzip_bytes": null,
+      "cutId": "77b2dbf89200c6211a627d84e46d2a2f5c8f72bab5bccd1f8caf0e655f3f8d83",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "c863478e35950f779693f6b6fdb620f75e9c55df3bc7da79b4a9a24538de7845": {
+      "url": null,
+      "bytes": 56207416,
+      "lines": 53668,
+      "gzip_bytes": null,
+      "cutId": "79c21f0f50a0982705fc491e999faf2afabbddc84ee568e87512b506a49f4a38",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "0bd054a13926e8c7c9b7f1f80869c91102a6328601e93fc8feee96e4eb8c9b9f": {
+      "url": null,
+      "bytes": 56393572,
+      "lines": 53803,
+      "gzip_bytes": null,
+      "cutId": "48ba5233c82030ab96294fc6060bd26d7bff9cc067a2d8d4474c1f6c1cb3cbd4",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "942505ab5f89f31a1f3f1a31f991b2a45e6fab39efa85580430015d86e16898f": {
+      "url": null,
+      "bytes": 56468774,
+      "lines": 53878,
+      "gzip_bytes": null,
+      "cutId": "880dd51a007b5e09921be04572709934b312eeb795e559cbfa66cf8bf6f610c4",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "7d825e4276a0dade598be2bfc90fb1036bff0f5477c3c376a4b138fc106f20b2": {
+      "url": null,
+      "bytes": 57107436,
+      "lines": 54408,
+      "gzip_bytes": null,
+      "cutId": "0fe5d0f012356225e20e2f4727740be542d8284c1ec37a8946a88056378512c9",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "03bb493577cbc1855beea628ddc984102be0b6c26d793e2e5390244d506324ce": {
+      "url": null,
+      "bytes": 57150899,
+      "lines": 54462,
+      "gzip_bytes": null,
+      "cutId": "b71093e00722a636149c8fff24689b1d9d2d224b457cfd2a23ad0d767221b803",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

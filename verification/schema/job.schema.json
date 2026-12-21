@@ -44,6 +44,16 @@
       "properties": {
         "at": {"type": "string", "format": "date-time"},
         "by": {"type": "string"},
+        "turn": {
+          "description": "Launcher-reported position within the submitting run. Both numbers start at one.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["leg", "cycle"],
+          "properties": {
+            "leg": {"type": "integer", "minimum": 1, "maximum": 999999999},
+            "cycle": {"type": "integer", "minimum": 1, "maximum": 999999999}
+          }
+        },
         "session": {"description": "The submitting Claude Code session, to find the conversation behind the job.", "type": "string"}
       }
     },

@@ -1,0 +1,471 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c",
+  "title": "Rebuild the Crossing handoffs and competing readings offline",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m21s, peak 3.2 GiB (estimated 3m00s, 4.0 GiB); 6 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/18/20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c.json",
+    "sha256": "666d036a623dc4cf6ecb6035919badd242f4953a482b84002d0726525ddfb626",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c",
+      "title": "Rebuild the Crossing handoffs and competing readings offline",
+      "description": "Reconstruct 18 Pelican stages from public projections. Require the pinned inventory digest, generate the offline page and all 72 policy scenarios, verify the compact votes and rejected spread matches, withhold and restore evidence, answer the two-view question and apply the independent selection to real Commons Pool receipts. No model clients, private inputs or network.",
+      "purpose": "verify",
+      "labels": {
+        "capability": [
+          "inference",
+          "replay",
+          "discovery"
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-18T16:16:20+00:00",
+        "session": "01a28740-1b77-7650-a1ac-248e4eaa5763",
+        "run": "single-getintheloop-discovery-north-star",
+        "turn": {
+          "leg": 2,
+          "cycle": 1
+        }
+      },
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "4G",
+        "duration": "3m",
+        "memoryLimit": "6G",
+        "disk": "1G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "reconstruct",
+          "run": "set -eu\nd=loops/pelican-swarm-benchmark/crossing-study\no=verification/experiments/crossing\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"98d93abee48b1baa2aa7a1bf3fe3d99c47e37f93be50f2fe8be10f1eb5e84e0a  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,discussion.json,crossing.html} > digests.txt\ncat digests.txt\necho \"8fbe4300d4f891593eb60eb75d6fd6e3c73bd421c6c73e2ebc2c51f666c1c8a6  review/crossing.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" > \"$o/challenge.txt\"\npython3 \"$d/persistence.py\" --story 530 > \"$o/persistence.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"",
+          "cwd": "."
+        }
+      ],
+      "outputs": [
+        "verification/experiments/crossing/digests.txt",
+        "verification/experiments/crossing/summary.txt",
+        "verification/experiments/crossing/checks.txt",
+        "verification/experiments/crossing/challenge.txt",
+        "verification/experiments/crossing/persistence.txt",
+        "verification/experiments/crossing/answer.json"
+      ],
+      "format": 10
+    }
+  },
+  "sourceCommit": "03fa99d9a536b9948672006adc820924807745f9",
+  "runnerRoles": {
+    "source": "03fa99d9a536b9948672006adc820924807745f9",
+    "requiredLevel": 10,
+    "capabilities": [
+      "resources.disk",
+      "submitted.turn"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "232dca0cc1b4e163fd7dfdd0c44c2c0858ff9cb3",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "232dca0cc1b4e163fd7dfdd0c44c2c0858ff9cb3",
+        "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-18T16:18:17+00:00",
+  "finishedAt": "2026-12-18T16:19:56+00:00",
+  "wallSeconds": 99.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3788330,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "c30c29993e724140bdf1b5598a74f5c1",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 81363582976
+        }
+      ]
+    },
+    "code": {
+      "digest": "f79fb2285f96b6f35231ef575ddf694540427e4cb965a44560f3c48257c9397b",
+      "commit": "232dca0cc1b4e163fd7dfdd0c44c2c0858ff9cb3",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3432038400,
+    "wallSeconds": 81.9,
+    "cpuSeconds": 81.8,
+    "memoryOfEstimate": 0.8,
+    "durationOfEstimate": 0.46
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "reconstruct",
+      "run": "set -eu\nd=loops/pelican-swarm-benchmark/crossing-study\no=verification/experiments/crossing\nmkdir -p \"$o\"\npython3 \"$d/review.py\" --out \"$o/review\" > \"$o/summary.txt\"\ncd \"$o\"\necho \"98d93abee48b1baa2aa7a1bf3fe3d99c47e37f93be50f2fe8be10f1eb5e84e0a  review/history.jsonl\" | sha256sum -c -\nsha256sum review/{history.jsonl,policies.json,discussion.json,crossing.html} > digests.txt\ncat digests.txt\necho \"8fbe4300d4f891593eb60eb75d6fd6e3c73bd421c6c73e2ebc2c51f666c1c8a6  review/crossing.html\" | sha256sum -c -\ncd - >/dev/null\npython3 \"$d/check.py\" > \"$o/checks.txt\"\npython3 \"$d/challenge.py\" > \"$o/challenge.txt\"\npython3 \"$d/persistence.py\" --story 530 > \"$o/persistence.txt\"\npython3 \"$d/review.py\" --question \"$d/question.json\" > \"$o/answer.json\"",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 81.70194139610976,
+        "truncated": false
+      },
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 81.905,
+      "cpuSeconds": 81.76,
+      "cpuThrottledSeconds": 0.017,
+      "peakMemoryBytes": 3432038400,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-reconstruct.log",
+        "lines": 6,
+        "bytes": 400,
+        "sha256": "6a17b56dfdbccebe96c434d73060a8d13632d561e9fd8a13c630835cb788a017",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "review/history.jsonl: OK",
+        "98d93abee48b1baa2aa7a1bf3fe3d99c47e37f93be50f2fe8be10f1eb5e84e0a  review/history.jsonl",
+        "53db4cb40030a211f0fc18fe67af5b7c1f28ba351051efc9785a55c36269dee7  review/policies.json",
+        "ed3d752a81f7e1cd3cc91b25c71133262f81343c459a1f226c9eb56fd47cbde0  review/discussion.json",
+        "8fbe4300d4f891593eb60eb75d6fd6e3c73bd421c6c73e2ebc2c51f666c1c8a6  review/crossing.html",
+        "review/crossing.html: OK"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/crossing/digests.txt",
+      "change": "added",
+      "bytes": 350,
+      "sha256": "0f6fa46193eaa4ab406aa0e8861de0056a62e4972d050b0dafea66e440851c7e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/crossing/summary.txt",
+      "change": "added",
+      "bytes": 5525,
+      "sha256": "5447ed98dd649668c1794b1c3d1d6b5e81780e63fe4c0a537e2b12a51feb6b21",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/crossing/checks.txt",
+      "change": "added",
+      "bytes": 595,
+      "sha256": "291ac3828b46a3de2b1a0aa46f560258943109ccfacaa736c0bd819afcaef4ad",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/crossing/challenge.txt",
+      "change": "added",
+      "bytes": 3862,
+      "sha256": "90cc62e477b404931ff8b6432a18feb37dbce82fdcb32aaf32f00cedb5b4517e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/crossing/persistence.txt",
+      "change": "added",
+      "bytes": 1419,
+      "sha256": "9b7ff9aed7b1a9ca44d5d3b73c71b38e9b78fea2d4ce0af763f29302dfc3e3b3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/crossing/answer.json",
+      "change": "added",
+      "bytes": 7093,
+      "sha256": "0a5ee3eb590c2f884e365aafac7cd72ceb215207c5e41f44365eef4725430b0d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-18T16:50:07+00:00",
+    "applied": [
+      "verification/experiments/crossing/digests.txt",
+      "verification/experiments/crossing/summary.txt",
+      "verification/experiments/crossing/checks.txt",
+      "verification/experiments/crossing/challenge.txt",
+      "verification/experiments/crossing/persistence.txt",
+      "verification/experiments/crossing/answer.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "b54e1b2e7b66e7535b2059bc3095d6d7bec130812fc021752b4656a28a6beb5a",
+    "disk": {
+      "resultBytes": 49152,
+      "retainedBytes": 4480258048
+    }
+  },
+  "attempt": {
+    "id": "20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c.001.02026a",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c/001-02026a",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.7,
+  "declared": [
+    {
+      "path": "verification/experiments/crossing/digests.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c.001.02026a"
+    },
+    {
+      "path": "verification/experiments/crossing/summary.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c.001.02026a"
+    },
+    {
+      "path": "verification/experiments/crossing/checks.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c.001.02026a"
+    },
+    {
+      "path": "verification/experiments/crossing/challenge.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c.001.02026a"
+    },
+    {
+      "path": "verification/experiments/crossing/persistence.txt",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c.001.02026a"
+    },
+    {
+      "path": "verification/experiments/crossing/answer.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c.001.02026a"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 117.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 99.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 81.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 81.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 81.9
+    },
+    "queue": {
+      "writtenAt": "2026-12-18T16:16:20+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-18T16:18:15+00:00",
+      "admittedAt": "2026-12-18T16:18:17+00:00",
+      "startedAt": "2026-12-18T16:18:17+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 117.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261218T161956Z-09580335936a8a14",
+      "outputs": "20261218T161956Z-1678038ff58b315a",
+      "diff": "20261218T161956Z-2246234b776954f4"
+    }
+  },
+  "storage": {
+    "allocation": "20261218-161620-rebuild-the-crossing-handoffs-and-compet-33b7feb5fb6c.001.02026a",
+    "generation": "87a26705f1b1328dcaa85c8efbcbc0d5",
+    "access": "ordinary",
+    "review": {
+      "members": 113,
+      "bytes": 666042953,
+      "allocation": "f7adfdc2a483049642ed79f33eb4c294",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 1073741824,
+    "freeAtStartBytes": 99216654336,
+    "peakBytes": 4480241664,
+    "endBytes": 4480241664,
+    "retainedBytes": 4480241664,
+    "samples": 8,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4480221184,
+        "bytes": 4480221184,
+        "inodes": 142688
+      }
+    }
+  }
+}

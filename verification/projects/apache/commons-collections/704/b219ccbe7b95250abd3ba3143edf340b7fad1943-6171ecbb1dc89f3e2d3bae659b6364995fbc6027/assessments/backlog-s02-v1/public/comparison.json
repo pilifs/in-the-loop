@@ -1,0 +1,202 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/apache/commons-collections/pull/704",
+  "revisions": {
+    "parent": "b219ccbe7b95250abd3ba3143edf340b7fad1943",
+    "fix": "6171ecbb1dc89f3e2d3bae659b6364995fbc6027"
+  },
+  "entry": "org.apache.commons.collections4.MapUtils",
+  "questions": [
+    {
+      "id": "S02.1",
+      "role": "Intent",
+      "args": [
+        "1"
+      ],
+      "history": "Use one mapping k \u2192 1000.",
+      "prediction": "Parent returns \u221224; merge returns 1000. The callback log is empty on both.",
+      "basis": "1000 modulo 256 is 232, which sign-extends from byte to \u221224. The entry already supplies the int.",
+      "refutation": "A truncated merged return, or any call to the default function.",
+      "control": "S02.3",
+      "expected": {
+        "parent": {
+          "return": "-24,[]"
+        },
+        "fix": {
+          "return": "1000,[]"
+        }
+      },
+      "parentQuestions": [
+        "q1"
+      ],
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "domain": "Use one mapping k \u2192 1000.",
+      "statement": "Parent returns \u221224; merge returns 1000. The callback log is empty on both.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "An eager callback contributes one log entry even for an equal stored value.",
+        "observation": "Use one mapping k \u2192 1000. Compare the complete registered return or exception.",
+        "independentControl": "S02.3"
+      }
+    },
+    {
+      "id": "S02.2",
+      "role": "Variation",
+      "args": [
+        "2"
+      ],
+      "history": "Change only the map value to \u22121000.",
+      "prediction": "Parent returns 24; merge returns \u22121000. Neither invokes the callback.",
+      "basis": "The low eight bits of \u22121000 denote signed byte 24.",
+      "refutation": "A merged positive result or a callback invocation.",
+      "control": "S02.3",
+      "expected": {
+        "parent": {
+          "return": "24,[]"
+        },
+        "fix": {
+          "return": "-1000,[]"
+        }
+      },
+      "parentQuestions": [
+        "q2"
+      ],
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "domain": "Change only the map value to \u22121000.",
+      "statement": "Parent returns 24; merge returns \u22121000. Neither invokes the callback.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "An eager callback contributes one log entry even for an equal stored value.",
+        "observation": "Change only the map value to \u22121000. Compare the complete registered return or exception.",
+        "independentControl": "S02.3"
+      }
+    },
+    {
+      "id": "S02.3",
+      "role": "Control",
+      "args": [
+        "3"
+      ],
+      "history": "Use 127 as the map value.",
+      "prediction": "Both return 127 with an empty callback log.",
+      "basis": "127 fits both byte and int unchanged.",
+      "refutation": "Either loses the value or requests a default.",
+      "control": "S02.3",
+      "expected": {
+        "parent": {
+          "return": "127,[]"
+        },
+        "fix": {
+          "return": "127,[]"
+        }
+      },
+      "parentQuestions": [
+        "q3"
+      ],
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "domain": "Use 127 as the map value.",
+      "statement": "Both return 127 with an empty callback log.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "An eager callback contributes one log entry even for an equal stored value.",
+        "observation": "Use 127 as the map value. Compare the complete registered return or exception.",
+        "independentControl": "S02.3"
+      }
+    },
+    {
+      "id": "S02.4",
+      "role": "Challenge",
+      "args": [
+        "4"
+      ],
+      "history": "Remove the entry. Retain the recording function returning Integer.MAX_VALUE.",
+      "prediction": "Parent returns \u22121; merge returns 2147483647. Both log exactly [k].",
+      "basis": "The callback value has low byte FF and is an already-valid full int. Its key is independently visible.",
+      "refutation": "A repeated or wrong key, or truncation of the default on the merge.",
+      "control": "S02.3",
+      "expected": {
+        "parent": {
+          "return": "-1,[k]"
+        },
+        "fix": {
+          "return": "2147483647,[k]"
+        }
+      },
+      "parentQuestions": [
+        "q4"
+      ],
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "domain": "Remove the entry. Retain the recording function returning Integer.MAX_VALUE.",
+      "statement": "Parent returns \u22121; merge returns 2147483647. Both log exactly [k].",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "An eager callback contributes one log entry even for an equal stored value.",
+        "observation": "Remove the entry. Retain the recording function returning Integer.MAX_VALUE. Compare the complete registered return or exception.",
+        "independentControl": "S02.3"
+      }
+    },
+    {
+      "id": "S02.5",
+      "role": "Challenge",
+      "args": [
+        "equal"
+      ],
+      "history": "Set the stored value equal to the fallback, keeping the key.",
+      "expected": {
+        "parent": {
+          "return": "127,[]"
+        },
+        "fix": {
+          "return": "127,[]"
+        }
+      },
+      "prediction": "127,[] to 127,[]",
+      "basis": "Set the stored value equal to the fallback, keeping the key. The expected readback is computed from the card's independent model.",
+      "refutation": "Different return, exception or post-state.",
+      "parentQuestions": [
+        "q1",
+        "q3"
+      ],
+      "control": "S02.3",
+      "subjectId": "subject-723e8c871630",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "deployment": "pins",
+      "domain": "Set the stored value equal to the fallback, keeping the key.",
+      "statement": "127,[] to 127,[]",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "An eager callback contributes one log entry even for an equal stored value.",
+        "observation": "Set the stored value equal to the fallback, keeping the key. Compare the complete registered return or exception.",
+        "independentControl": "S02.3"
+      }
+    }
+  ]
+}
