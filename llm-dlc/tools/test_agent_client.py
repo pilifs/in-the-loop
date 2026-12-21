@@ -470,7 +470,7 @@ class ManagedJournal(unittest.TestCase):
                         ITL_EVENT_CLI=self.cli, ITL_EVENT_LEG="leg", ITL_EVENT_INVOCATION="inv", ITL_EVENT_START="pin")
 
     def test_launch_policy_reports_final_configuration_and_no_arguments(self):
-        from client_events import launch_policy
+        from client_events import launch_policy, journal_access
         def policy(settings):
             with mock.patch.dict(os.environ, AGENT_CLIENT_CODEX_SETTINGS=settings):
                 argv = agent_client.codex_argv("fixture", "high", self.root, None, self.root, "auto",
@@ -479,9 +479,12 @@ class ManagedJournal(unittest.TestCase):
         self.assertEqual(policy(""), dict(requested="auto", sandbox="workspace-write", approval="on-request",
                                           journalRequested=True, journalGranted=True))
         self.assertFalse(policy("sandbox_workspace_write.writable_roots=[]")["journalGranted"])
+        self.assertEqual(journal_access(policy("sandbox_workspace_write.writable_roots=[]")), "missing")
+        self.assertEqual(journal_access(policy("")), "granted")
         result = policy('sandbox_mode="danger-full-access"\napproval_policy="never"\nother="private"')
         self.assertEqual((result["sandbox"], result["approval"], result["journalGranted"]),
                          ("danger-full-access", "never", False))
+        self.assertEqual(journal_access(result), "not-needed")
         self.assertEqual(policy('approval_policy="private"')["approval"], "unknown")
         self.assertNotIn("private", json.dumps(result))
         agy = ["agy", "-p", "--settings", "--settings", json.dumps(dict(enableTerminalSandbox=True,

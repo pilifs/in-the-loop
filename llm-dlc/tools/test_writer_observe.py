@@ -59,7 +59,15 @@ class Parity(unittest.TestCase):
                 verify.assert_called_once()
             reads.assert_called_once()
         self.assertEqual(prior, list(self.writer.db.iterdump()))
-        self.assertEqual(observer.read(self.history)["consumers"], self.writer.consumer_progress())
+        current = observer.read(self.history)
+        self.assertEqual(current["consumers"], self.writer.consumer_progress())
+        # A failed supplemental sample leaves the verified writer cut available.
+        with patch("queue_events.observe", side_effect=TimeoutError("private")):
+            sample = observer.observe(self.authority, self.history, queue=True, queue_cache={})
+            self.assertEqual(sample["scan"], current["scan"])
+            self.assertEqual(sample["queue"], {"gap": "TimeoutError"})
+            with self.assertRaises(TimeoutError):
+                observer.observe(self.authority, self.history, queue=True)
         self.writer.observe_attempt(self.request, "stale", {"reason": "private"})
         result = self.capture()
         self.assertGreater(result["added"], 0)
@@ -73,6 +81,66 @@ class Parity(unittest.TestCase):
         self.assertEqual(states[0]["individualTransition"], "unconfirmed")
         self.assertNotIn("DevelopCheckpointPublished", json.dumps(self.history.rows))
         self.assertNotIn("private", json.dumps(self.history.rows))
+
+    @patch.object(observer, "PAGE", 3)
+    def test_new_early_ids_reuse_full_pages_and_old_status_order(self):
+        def pages(scan):
+            record = self.history.rows[scan]
+            return [ref for ref in record["inputs"] if self.history.rows[ref]["kind"] == "WriterStatePage"]
+
+        # Previous samplers grouped commands, attempts and deliveries into
+        # pages in SQL display order. Upgrade alone must add no events.
+        with patch.object(observer, "_state_page_order", side_effect=lambda records, states, refs: refs):
+            original = self.capture()["scan"]
+        before = observer.read(self.history)
+        # A damaged SQL-ordered scan cannot look like a switch to the
+        # new page order. No appends are allowed to cover up that gap.
+        for damage in ("empty", "short", "missing", "reordered"):
+            with self.subTest(damage=damage), patch.object(self.history, "rows", deepcopy(self.history.rows)):
+                refs = self.history.rows[original]["inputs"]
+                if damage == "empty":
+                    refs.clear()
+                elif damage == "short":
+                    refs.pop()
+                elif damage == "missing":
+                    del self.history.rows[refs[1]]
+                else:
+                    self.history.rows[refs[1]]["inputs"].reverse()
+                damaged = deepcopy(self.history.rows)
+                with self.assertRaises(ValueError):
+                    self.capture()
+                self.assertEqual(damaged, self.history.rows)
+        self.assertEqual(self.capture()["added"], 0)
+        self.assertEqual(self.capture()["scan"], original)
+
+        self.writer.issue("fixture", "b"*64, "RequestCheckpoint", "earlier", {},
+                          ["notify", "checkpoint"], select=False)
+        first = self.capture()["scan"]
+        self.assertEqual(len(pages(first)), 2)
+        request = dict(self.request, id="d"*64, attempt="first")
+        self.writer.insert_event(request, [])
+        self.writer.observe_attempt(request, "recorded", {})
+        second = self.capture()["scan"]
+        self.assertEqual(pages(second)[:2], pages(first))
+        self.assertEqual(len(pages(second)), 3)
+        self.assertEqual(self.capture()["added"], 0)
+
+        latest = observer.read(self.history)
+        states = latest["states"]
+        self.assertEqual([self.history.rows[row["writerEvent"]]["data"]["payload"]["command"]
+                          for row in states[:2]], ["b"*64, self.command])
+        self.assertEqual([row["native"] for row in states[2:4]], [request["id"], self.request["id"]])
+        self.assertEqual([row["consumer"] for row in states[4:]], ["checkpoint", "checkpoint", "notify"])
+        self.assertEqual(observer.read(self.history, scan=original), before)
+
+        # A rollback can create another SQL-ordered scan. Both remain
+        # readable and changing samplers again leaves that cut intact.
+        with patch.object(observer, "_state_page_order", side_effect=lambda records, states, refs: refs):
+            rollback = self.capture()["scan"]
+        self.assertNotEqual(rollback, second)
+        self.assertEqual(self.capture()["added"], 0)
+        self.assertEqual(observer.read(self.history)["states"], states)
+        self.assertEqual(observer.read(self.history, scan=second), latest)
 
     def test_completed_scan_accepts_only_missing_details(self):
         with patch.object(observer.writer_details, "details", return_value=0):

@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-20T21:54:07Z",
-  "ended": "2026-12-21T13:30:19Z",
-  "duration_seconds": 56172,
+  "ended": "2026-12-21T13:31:12Z",
+  "duration_seconds": 56225,
   "stats": {
     "turns": 21,
-    "api_calls": 547,
-    "tool_calls": 1164,
-    "tool_errors": 52,
+    "api_calls": 551,
+    "tool_calls": 1168,
+    "tool_errors": 54,
     "compactions": 6,
     "peak_context_tokens": 509987,
     "usage": {
-      "input_tokens": 4729857,
-      "output_tokens": 793280,
-      "cache_read_input_tokens": 161491254,
+      "input_tokens": 4741651,
+      "output_tokens": 794952,
+      "cache_read_input_tokens": 163493845,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 485,
-    "Bash": 475,
+    "Read": 486,
+    "Bash": 478,
     "Edit": 92,
     "manage_task": 48,
     "update_steps": 47,
@@ -184,24 +184,24 @@
     {
       "index": 6,
       "started": "2026-12-21T13:03:03Z",
-      "ended": "2026-12-21T13:30:19Z",
+      "ended": "2026-12-21T13:31:12Z",
       "turns": 2,
-      "api_calls": 69,
+      "api_calls": 73,
       "usage": {
-        "input_tokens": 527802,
-        "output_tokens": 109641,
-        "cache_read_input_tokens": 22528676,
+        "input_tokens": 539596,
+        "output_tokens": 111313,
+        "cache_read_input_tokens": 24531267,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 499201
+      "peak_context_tokens": 505964
     }
   ],
   "log": {
-    "sha256": "60b2e13cad2b5413daf0fd10dceb80baef49299c9c58a0edf95de536a683e13a",
-    "bytes": 8765470,
-    "lines": 1798,
+    "sha256": "4d25edfd590fca024ec407d4b4df1da6864e7501645a36191520d6c04a29ee3d",
+    "bytes": 8779844,
+    "lines": 1808,
     "gzip_bytes": null,
-    "cutId": "dd7a8a3ea5454d73c4334c370c12e1dd7034552cccd1c83883776c34e0e5582b",
+    "cutId": "233e000b8bea40fc296bbaaec416ac513bc752ac32221c825a73d91825ecb3aa",
     "generation": 1,
     "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b"
   },
@@ -358,87 +358,121 @@
       "summary": "Record the reviewed brief boot-v01-v10-organic",
       "body": "Admit revision 6 of boot-v01-v10-organic with its frozen plan and queue decision.",
       "log_sha256": "60b2e13cad2b5413daf0fd10dceb80baef49299c9c58a0edf95de536a683e13a"
+    },
+    {
+      "change_id": "yqslyqrymxtqymntyutywppqvrlpkwmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden post-domain schedule review, keeper fast path, loop observations and writer page checks",
+      "body": "Review follow-ups on top of wtlznqmy (7c4b3573):\n- project_review.py / project_schedule_cover.py: reject unexpected change-plan/result.json when finiteWithheld is present, guard paired_claims() behind non-empty observations so it cannot raise KeyError, and use gate.get('eligible', ()) in all_finite_withheld().\n- queue_keeping.py: extract lock-free _setup_mail_candidates() so keep() only takes the writer lock for mail when run has own mail or a setup handoff actually matches, and tolerate incomplete result dicts inside _accepted_setup_mail().\n- loop_events.py: allow unset LOOP_CONDUCTOR for count/unavailable decisions, validate committed yes/no flag, and validate CycleDecision/CompactionPolicy fields before appending to the journal.\n- writer_observe.py: bound _prior_pages() against short inputs and compare against existing page inputs in memory (eliminating redundant SHA-256 hashing on upgraded and legacy no-op scans), and partition commands/submissions/deliveries in _checked_state() to avoid sorting deliveries or repeating index lookups.\n\nVerified with 216 focused unit/tool tests across test_writer_observe.py, test_queue_keeping.py, test_project_schedule_cover.py, test_feature_loop.py, test_factory_events.py, test_agent_client.py, and test_agy.py (all passing).",
+      "log_sha256": "93947eed3c5ce24c094eda11a17745d11963d187b87e7a1cca0dc41865cf4607"
+    },
+    {
+      "change_id": "kvltkmvnnqxmvnxtzxsntwmrynvpzttn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep brief evidence receipt scratch off /tmp and preserve cycle 0 in coverage summary",
+      "body": "Follow-up polish on top of uxsnqmxk (64b5daf0):\n- brief_evidence.py / recording_archive.py: pass scratch=out.parent into brief_evidence.enrich() so temporary receipt materialization directories stay off /tmp when TMPDIR is unset.\n- evidence_coverage.py: render cycle 0 (e.g. before-first-cycle compactions) as '0' rather than '?' in summary() by checking 'is not None' instead of truthiness.\n\nVerified with 163 focused unit/tool tests across test_evidence_coverage.py, test_managed_recording.py, test_writer_observe.py, test_queue_events.py, test_writer_maintenance.py, test_queue_keeping.py, test_project_schedule_cover.py, test_feature_loop.py, test_loop_inventory.py, test_setup_hardening.py, test_attempt_observer.py, and test_evidence_follow.py (all passing).",
+      "log_sha256": "4d25edfd590fca024ec407d4b4df1da6864e7501645a36191520d6c04a29ee3d"
     }
   ],
   "logs": {
-    "57c54e3e3c8f8f84800ead39d0d15d2ee456a381fb83d3b04e6b63e66415df1d": {
-      "url": null,
-      "bytes": 1290558,
-      "lines": 260,
+    "03a140af319f899f545eb3b7188eeaeb678f201e0f82ab211973cff252e32e14": {
+      "bytes": 7872443,
+      "lines": 1606,
       "gzip_bytes": null,
-      "cutId": "82c455c04c691bca8945b80be8fc819fd51188cf4ec2eaadec965bdd4adae6b8",
-      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
-      "generation": 1
-    },
-    "f7e8b77609dfaa98abb3c56fc9945d89919b234b9ad4e9a3788a8a8c5a5b8a54": {
       "url": null,
-      "bytes": 3205581,
-      "lines": 750,
-      "gzip_bytes": null,
-      "cutId": "1f03248af4124717de5a21dc4d6456bf53f4fbb9a1ace5160a084b796c32e839",
+      "cutId": "d59fc07f8b9efc2757f467f1948bea08ed3e5cd3ca97e9cb9c5c15d884b6dedf",
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     },
     "392f32047bc7468257895633b3222bf4cb894052de57235db4a2c2e77b45e579": {
-      "url": null,
       "bytes": 5514630,
       "lines": 1213,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "5071ed3fe52590012222b72995e6cc9e6be3253a29dc41a032c91963a4a7fc61",
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     },
-    "a74b01a123946848b20c5d731ea53b7db31c2585b1feb43f09d6be15ac985143": {
+    "4d25edfd590fca024ec407d4b4df1da6864e7501645a36191520d6c04a29ee3d": {
+      "bytes": 8779844,
+      "lines": 1808,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "233e000b8bea40fc296bbaaec416ac513bc752ac32221c825a73d91825ecb3aa",
+      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
+      "generation": 1
+    },
+    "57c54e3e3c8f8f84800ead39d0d15d2ee456a381fb83d3b04e6b63e66415df1d": {
+      "bytes": 1290558,
+      "lines": 260,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "82c455c04c691bca8945b80be8fc819fd51188cf4ec2eaadec965bdd4adae6b8",
+      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
+      "generation": 1
+    },
+    "604e7e3b7d601bac31859c9be30a7fae1e106c6ce004afe1ebd5feea379467ca": {
+      "bytes": 7868624,
+      "lines": 1604,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "989afd47e1f1be9b483aca84158fa1d22d58704e863e5312b377b13d411c2c71",
+      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
+      "generation": 1
+    },
+    "60b2e13cad2b5413daf0fd10dceb80baef49299c9c58a0edf95de536a683e13a": {
+      "bytes": 8765470,
+      "lines": 1798,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dd7a8a3ea5454d73c4334c370c12e1dd7034552cccd1c83883776c34e0e5582b",
+      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
+      "generation": 1
+    },
+    "93947eed3c5ce24c094eda11a17745d11963d187b87e7a1cca0dc41865cf4607": {
+      "bytes": 8570808,
+      "lines": 1741,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "11ece4c8bb17b12e03050aa4ad289d36c5b610ea38fdd13205ebb6200db35136",
+      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
+      "generation": 1
+    },
+    "a74b01a123946848b20c5d731ea53b7db31c2585b1feb43f09d6be15ac985143": {
       "bytes": 7281971,
       "lines": 1552,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "e73b5c2dc1eb5450f624fbadf4c07b914bd4f0d15aa07b93b5e2739425c4dd52",
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     },
     "c4a3d5f3fbba5b00be2a907eb325ebeb2ef94a1922423ef6eb2d1cd96484b074": {
-      "url": null,
       "bytes": 7833202,
       "lines": 1599,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "f35fd464614d72914c38243460188f93780a72a9ee69672af95dfc6e90c0e299",
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     },
-    "604e7e3b7d601bac31859c9be30a7fae1e106c6ce004afe1ebd5feea379467ca": {
-      "url": null,
-      "bytes": 7868624,
-      "lines": 1604,
+    "f7e8b77609dfaa98abb3c56fc9945d89919b234b9ad4e9a3788a8a8c5a5b8a54": {
+      "bytes": 3205581,
+      "lines": 750,
       "gzip_bytes": null,
-      "cutId": "989afd47e1f1be9b483aca84158fa1d22d58704e863e5312b377b13d411c2c71",
-      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
-      "generation": 1
-    },
-    "03a140af319f899f545eb3b7188eeaeb678f201e0f82ab211973cff252e32e14": {
       "url": null,
-      "bytes": 7872443,
-      "lines": 1606,
-      "gzip_bytes": null,
-      "cutId": "d59fc07f8b9efc2757f467f1948bea08ed3e5cd3ca97e9cb9c5c15d884b6dedf",
+      "cutId": "1f03248af4124717de5a21dc4d6456bf53f4fbb9a1ace5160a084b796c32e839",
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     },
     "f849d2460786fbe52a07a87285d99228a34fdebf1f9679b25c46900b75587661": {
-      "url": null,
       "bytes": 7876420,
       "lines": 1607,
       "gzip_bytes": null,
-      "cutId": "5eb675464d223d3b79cfd0f610ad4c00031260b96dd695f8815441f139fbdd7f",
-      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
-      "generation": 1
-    },
-    "60b2e13cad2b5413daf0fd10dceb80baef49299c9c58a0edf95de536a683e13a": {
       "url": null,
-      "bytes": 8765470,
-      "lines": 1798,
-      "gzip_bytes": null,
-      "cutId": "dd7a8a3ea5454d73c4334c370c12e1dd7034552cccd1c83883776c34e0e5582b",
+      "cutId": "5eb675464d223d3b79cfd0f610ad4c00031260b96dd695f8815441f139fbdd7f",
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     }

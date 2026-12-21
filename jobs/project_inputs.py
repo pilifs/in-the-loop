@@ -119,6 +119,8 @@ def admission(job, source, show_many, list_files):
     try:
         directory = relative(declared["directory"])
         wanted = declared["key"]
+        if "reader" in declared and declared["reader"] != "schedule-cover/v1":
+            return ["unsupported registered project input reader"]
         command = ["python3", "llm-dlc/tools/project_worker.py", str(directory), wanted]
         if [shlex.split(s["run"]) for s in job["steps"]] != [command]:
             return ["the project worker command differs from its registered directory or work key"]
@@ -138,6 +140,10 @@ def admission(job, source, show_many, list_files):
         have = dict(actual)
         for path, expected in recorded.items():
             if path not in have:
+                # Optional files disappear from the discovered set on deletion.
+                # Distinguish that case from a reader that predates this input.
+                if path in list_files(source, [str(relative(path))]):
+                    return [f"unrecognized registered project input: {path} (check the runner's inventory version)"]
                 return [f"missing registered project input: {path}"]
             if have[path] != expected:
                 return [f"changed registered project input: {path}"]

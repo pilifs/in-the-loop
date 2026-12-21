@@ -97,6 +97,7 @@
       "description": "The frozen project files and ordered work key checked before a generated project job may start.",
       "type": "object", "required": ["directory", "key", "inputs"], "additionalProperties": false,
       "properties": {
+        "reader": {"const": "schedule-cover/v1"},
         "directory": {"type": "string", "minLength": 1},
         "key": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
         "inputs": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}

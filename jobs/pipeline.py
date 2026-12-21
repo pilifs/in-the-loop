@@ -118,6 +118,7 @@ import storage_cli
 import storage_review
 import storage_capacity
 import project_inputs
+import admission_history
 
 assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
 # Which families of the brief queue are parked: a queued job that names one waits (the queue admits one family at a time).
@@ -4016,6 +4017,7 @@ def cmd_run(args):
     # each result repeats it. (A runner used to say nothing of the line it was started on.) Written before the pid
     # is: a view never finds a runner at work with no record of its own.
     runner.code = code_identity()
+    (runner.state / "last-admission.json").unlink(missing_ok=True)
     write_json(runner.state / "runner.json", {"schema": "itl-job-runner/v1", "pid": os.getpid(), "host": socket.gethostname(), "startedAt": iso(now()),
                                               "root": str(ROOT), "code": runner.code, "handover": config["runner"].get("handover", "landed")})
     lock.truncate(0)
@@ -4054,6 +4056,7 @@ def cmd_run(args):
     last_scan, queue, blocked, nudged, last_look = None, [], None, nudge_time(runner.state), False
     landed, since, refused = None, None, None       # the code on disk when it is not this runner's, since when it is that, and one not handed over to
     wants_landed = False                            # a job in the queue needs a level the landed code reads and this runner's does not
+    refusals, observed, observing = {}, set(), True
     while not runner.stopping:
         runner.begin_pass()
         if last_scan is None or nudge_time(runner.state) != nudged or time.monotonic() - last_scan > r["poll_seconds"]:
@@ -4061,6 +4064,11 @@ def cmd_run(args):
             revs = [resolve(args.rev)] if args.rev else queue_revs()
             with runner.lock:
                 queue = runner.pending(revs, wanted, args.min_priority)
+            observing = True  # retry a failed journal append at most once per scan
+            # A capacity stop can leave part of the new scan unevaluated.
+            # Retain only unchanged, unclaimed work until its next decision.
+            refusals = {j["id"]: refusals[j["id"]] for j, _, src in queue
+                        if admission_history.matches(refusals.get(j.get("id")), j, src)}
             for job, path, _ in queue:  # the first look of a runner that found each job: until then nobody could start it
                 runner.moment(job.get("id") or Path(path).stem, "seen")
             last_scan = time.monotonic()
@@ -4096,6 +4104,7 @@ def cmd_run(args):
         foreground_waiting = None
         for position, (job, path, source) in enumerate(ordered_queue):
             job_id = job["id"]
+            refusals.pop(job_id, None)
             needed, fields = format_needed(job)
             if needed > runner.code["formatLevel"]:
                 # A job of a newer line than this runner's code: not invalid, and not this runner's to run. It is
@@ -4107,7 +4116,7 @@ def cmd_run(args):
                 if (job_id, "held") not in told:
                     print(f"{job_id}: held: {why}", flush=True)
                     told.add((job_id, "held"))
-                decisions[job_id] = {"state": "held", "why": why}
+                refusals[job_id] = admission_history.decision(job, source, runner.code["digest"], "held", why)
                 queue.remove((job, path, source))
                 wants_landed = wants_landed or bool(landed and needed <= job_format()["level"])
                 continue
@@ -4132,7 +4141,10 @@ def cmd_run(args):
                     word = "invalid, not run" if state == "invalid" else state
                     print(f"{job_id}: {word}: {why}", flush=True)
                     told.add((job_id, state))
-                decisions[job_id] = {"state": state, "why": why}
+                if state == "invalid":
+                    refusals[job_id] = admission_history.decision(job, source, runner.code["digest"], state, why)
+                else:
+                    decisions[job_id] = {"state": state, "why": why}
                 queue.remove((job, path, source))
                 continue
             if state == "waiting":
@@ -4242,7 +4254,9 @@ def cmd_run(args):
                             **({"earlyReason": "foreground"} if later["id"] in background else {}),
                         })
                     break
-        runner.say(decisions)
+        runner.say({**decisions, **refusals})
+        if observing:
+            observing = admission_history.observe(ROOT, refusals, observed)
         if queue and not runner.running and not args.watch and len(stuck) == len(queue):
             # Every job left waits for a prerequisite, and nothing here is running that could be one: this runner
             # has no more to do for them. (With --watch it stays, for a prerequisite that is collected or resolved.)
@@ -4262,6 +4276,12 @@ def cmd_run(args):
     # its claim, after it has left running. Finish that release too.
     for thread in runner.threads:
         thread.join()
+    # A one-shot runner can exit before a side workspace's first wait poll.
+    # A later runner generation supersedes this record even when it exits abnormally.
+    last = {name: item for name, item in refusals.items()
+            if item["reason"] in admission_history.INPUT_ERRORS}
+    if last:
+        write_json(runner.state / "last-admission.json", dict(runner=runner.code["digest"], jobs=last))
     (runner.state / "scheduling.json").unlink(missing_ok=True)   # nobody is deciding any more
     lock.truncate(0)
     lock.flush()
@@ -4396,6 +4416,14 @@ def lifecycle_view(config, revs, full=()):
             pass
     mine = runner_record(state, pid)
     reads = format_read(pid, mine, runner_away, runner_record(away_state, runner_away["pid"]) if away_state is not None else None)
+    previous = {}
+    if (not pid and not runner_away and there and there.get("root")
+            and (Path(there["root"]) / "verification/.state/last-admission.json").is_file()):
+        # Local validation suffices in the runner's own checkout. A newer worker
+        # must also surface the last refusal from the checkout that would run it.
+        owner = Path(there["root"])
+        if owner.resolve() == starting_checkout().resolve():
+            previous = admission_history.last(owner / "verification/.state", lambda: code_digest(owner))
     drain = drain_mark(state)
     gate = family_gate_now(state)
     priorities = load_priorities(rev) if available["queue"] == "available" else {}
@@ -4487,6 +4515,11 @@ def lifecycle_view(config, revs, full=()):
                 p, problems = None, [str(e)]
             needs = scheduling.prerequisites(job, known, readiness_answer(config, known)) if job.get("needs") and not problems else []
             verdict, why = scheduling.decide(job, problems, p["cannotRun"] if p else [], needs)
+            for published in (decided, decided_away):
+                notice = published.get(job_id, {})
+                if "spec" in notice and (not admission_history.matches(notice, job, source)
+                                         or notice.get("runner") != (reads.get("code") or {}).get("digest")):
+                    del published[job_id]
             needed, fields = format_needed(job)
             row["formatNeeded"] = needed
             # A runner that published a decision about the job read it, whatever a record says of its level: only
@@ -4514,11 +4547,18 @@ def lifecycle_view(config, revs, full=()):
             elif verdict == "queued" and (hold := rehearsal_hold(job)):
                 verdict, why = "held", hold
                 row["heldFor"] = {"kind": "operator-rehearsal"}
-            elif verdict == "queued" and job_id in decided:   # what only a runner at work knows: no room, a priority it leaves
+            elif job_id in decided and (verdict == "queued" or (
+                    verdict == "waiting" and decided[job_id].get("state") in ("held", "invalid"))):
                 verdict, why = decided[job_id].get("state", verdict), decided[job_id].get("why")
-            elif verdict == "queued" and job_id in decided_away:
+            elif job_id in decided_away and (verdict == "queued" or (
+                    verdict == "waiting" and decided_away[job_id].get("state") in ("held", "invalid"))):
                 said = decided_away[job_id]
                 verdict, why = said.get("state", verdict), f"{said.get('why')} (said by the runner of {runner_away['root']}, pid {runner_away['pid']})"
+            elif (verdict in ("queued", "waiting") and job.get("projectWork") and job_id in previous
+                  and admission_history.matches(previous[job_id], job, source)):
+                prior = previous[job_id]
+                verdict, why = "held", f"last runner refused these registered inputs: {prior['why']}"
+                row["lastAdmission"] = prior
             elif verdict == "queued" and drain:
                 # No runner here says so (one at work defers it, above), and it will not start all the same: the reason is the drain's.
                 why = drain_why(drain)

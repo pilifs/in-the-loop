@@ -23,6 +23,7 @@ COMMANDS = {"recorded", "preparing", "launching", "launch_unknown", "started", "
 ATTEMPTS = {"recorded", "blocked", "stale", "superseded", "accepted", "satisfied"}
 DELIVERIES = {"pending", "leased", "waiting", "blocked", "retry", "done"}
 STATE = "writer-state/"
+PAGE = 256
 KINDS = {"CommandStateObserved": COMMANDS, "SubmissionStateObserved": ATTEMPTS,
          "DeliveryStateObserved": DELIVERIES}
 
@@ -193,7 +194,43 @@ def _delivery_cut(existing, progress, cut):
     return cut
 
 
-def _publish(history, existing, group, cut, source, states, pending):
+def _state_page_order(records, states, refs):
+    """Keep a new command or submission from shifting every later page."""
+    sequence = {row["id"]: row["seq"] for row in records}
+
+    def order(item):
+        (owner, kind, data), _ = item
+        return sequence[owner], kind, data.get("consumer", "")
+
+    return [ref for _, ref in sorted(zip(states, refs, strict=True), key=order)]
+
+
+def _scan_pages(index, closing):
+    """Check the previous scan before treating a mismatch as a different page layout."""
+    data, refs, source = closing["data"], closing["inputs"], closing["source"]
+    require(closing["key"] == key("state", data, refs) and closing["version"] == 1
+            and type(data["entries"]) is int and data["entries"] >= 0, "invalid writer scan")
+    count = (data["entries"] + PAGE - 1) // PAGE
+    require(len(refs) in (1 + count, 2 + count), "wrong number of state pages")
+    require(refs[0] in index, "incomplete prior writer projection")
+    if len(refs) == 2 + count:
+        prev = index.get(refs[-1])
+        require(prev and prev["kind"] == "WriterScanCompleted" and prev["source"] == source, "wrong earlier scan")
+    pages = []
+    for ref in refs[1:1 + count]:
+        page = index.get(ref)
+        require(page and page["kind"] == "WriterStatePage" and page["source"] == source
+                and page["version"] == 1, "incomplete prior writer projection")
+        pages.append(page)
+    return pages
+
+
+def _prior_pages(pages, refs):
+    """An unchanged legacy scan keeps its exact page IDs, even on upgrade."""
+    return all(page["inputs"] == refs[i * PAGE:(i + 1) * PAGE] for i, page in enumerate(pages))
+
+
+def _publish(history, existing, group, cut, source, states, pending, records):
     """Only the final pair announces completion. Identical state can return after an intervening change."""
     progress = group.rows.pop()
     writer_source = "writer/" + source[len(STATE):]
@@ -204,17 +241,27 @@ def _publish(history, existing, group, cut, source, states, pending):
         if ref is None:
             ref = writer_refs[owner] = identity(writer_source, owner)
         refs.append(group.add(source, key(kind, ref, data), kind, data, ref))
-    for start in range(0, len(refs), 256):
-        chunk = refs[start:start + 256]
-        pages.append(group.add(source, key("state-page", chunk), "WriterStatePage", {}, *chunk))
     previous = next((row for row in reversed(existing.values()) if row["source"] == source
                      and row["kind"] == "WriterScanCompleted"), None)
     data = dict(through=progress["data"]["through"], journalPending=pending, entries=len(refs))
+    prior = _scan_pages(existing, previous) if previous else []
+    if not (previous and previous["data"] == data and previous["inputs"][0] == cut
+            and _prior_pages(prior, refs)):
+        refs = _state_page_order(records, states, refs)
+    for start in range(0, len(refs), PAGE):
+        chunk = refs[start:start + PAGE]
+        pages.append(group.add(source, key("state-page", chunk), "WriterStatePage", {}, *chunk))
     inputs = [cut, *pages]
     if (previous and previous["data"] == data and previous["inputs"][:len(inputs)] == inputs
             and len(previous["inputs"]) in (len(inputs), len(inputs) + 1)):
         inputs = previous["inputs"]
     elif previous:
+        # Reused pages are compared to their exact regenerated rows below.
+        # Check any displaced page before extending the chain past it.
+        reused = set(pages)
+        for page in prior:
+            if page["id"] not in reused:
+                require(page["key"] == key("state-page", page["inputs"]), "wrong state page")
         inputs.append(previous["id"])
     group.rows.append(progress)
     completed = group.add(source, key("state", data, inputs), "WriterScanCompleted", data, *inputs)
@@ -245,23 +292,16 @@ def _checked_state(index, source, completed=None):
                     and (completed is None or r["id"] == completed)), None)
     require(closing, "missing completed writer scan")
     data, refs = closing["data"], closing["inputs"]
-    require(closing["key"] == key("state", data, refs) and closing["version"] == 1
-            and type(data["entries"]) is int and data["entries"] >= 0, "invalid writer scan")
+    pages = _scan_pages(index, closing)
     cut = index[refs[0]]
     repo = source[len(STATE):]
     require(cut["data"]["source"] == "writer/" + repo and cut["data"]["through"] == data["through"],
             "wrong writer cutoff")
     progress = writer_events.progress(rows, cut=cut["id"])
-    entries = []
-    pages = (data["entries"] + 255) // 256
-    require(len(refs) in (1 + pages, 2 + pages), "wrong number of state pages")
-    if len(refs) == 2 + pages:
-        prev = index[refs[-1]]
-        require(prev["kind"] == "WriterScanCompleted" and prev["source"] == source, "wrong earlier scan")
-    for ref in refs[1:1 + pages]:
-        page = index[ref]
-        require(page["kind"] == "WriterStatePage" and page["source"] == source and page["version"] == 1
-                and page["key"] == key("state-page", page["inputs"]), "wrong state page")
+    commands, submissions, deliveries = [], [], []
+    seen_events = set()
+    for page in pages:
+        require(page["key"] == key("state-page", page["inputs"]), "wrong state page")
         for ident in page["inputs"]:
             row = index[ident]
             parent, = row["inputs"]
@@ -271,12 +311,24 @@ def _checked_state(index, source, completed=None):
                     and detail["state"] in KINDS[kind] and row["key"] == key(kind, parent, detail)
                     and original["source"] == "writer/" + repo and original["data"]["seq"] <= data["through"],
                     "wrong source for observed state")
-            entries.append(dict(event=ident, kind=kind, writerEvent=parent, native=original["key"], **detail))
-    require(len(entries) == data["entries"] == len({r["event"] for r in entries}), "incomplete writer state")
-    actual = [(r["native"], r["consumer"], r["state"], r["tries"]) for r in entries
-              if r["kind"] == "DeliveryStateObserved"]
+            entry = dict(event=ident, kind=kind, writerEvent=parent, native=original["key"], **detail)
+            seen_events.add(ident)
+            if kind == "CommandStateObserved":
+                commands.append((original, entry))
+            elif kind == "SubmissionStateObserved":
+                submissions.append((original, entry))
+            else:
+                deliveries.append(entry)
+    require(len(commands) + len(submissions) + len(deliveries) == data["entries"] == len(seen_events),
+            "incomplete writer state")
+    actual = [(r["native"], r["consumer"], r["state"], r["tries"]) for r in deliveries]
     expected = [(r["event"], r["consumer"], r["state"], r["tries"]) for r in progress["deliveries"]]
     require(actual == expected, "state snapshot and writer deliveries disagree")
+    # Keep the native SQL order in status and the parity check. Delivery
+    # order has already been verified above and must remain untouched.
+    commands.sort(key=lambda item: item[0]["data"]["payload"]["command"])
+    submissions.sort(key=lambda item: item[0]["data"]["payload"]["attempt"])
+    entries = [*(e for _, e in commands), *(e for _, e in submissions), *deliveries]
     return dict(scan=closing["id"], cut=cut["id"], **data, consumers=progress["consumers"], states=entries)
 
 
@@ -289,15 +341,17 @@ def read(history, *, at=None, offline=None, scan=None):
     return _checked_state(_index(rows), sources.pop(), scan)
 
 
-def observe(authority, history, *, reviews=False, queue=False, execution_jobs=()):
+def observe(authority, history, *, reviews=False, queue=False, execution_jobs=(), queue_cache=None):
     if execution_jobs:
         import execution_observer
         execution_jobs = execution_observer.selection(execution_jobs)
     repo, records, deliveries, states, consumers, pending = read_source(authority)
     require(records, "empty writer ledger")
     source = STATE + repo
+    if queue:
+        import queue_events
     prior = history.read(source_prefixes=["writer/", "writer-detail/", STATE, "java/", "collector/"],
-                         sources="writer-progress")
+                         sources=["writer-progress", queue_events.SOURCE] if queue else "writer-progress")
     existing = _index(prior)
     links = writer_events.evidence_links(prior, records, deliveries)
     group = Group(history)
@@ -308,7 +362,7 @@ def observe(authority, history, *, reviews=False, queue=False, execution_jobs=()
     cut = _delivery_cut(existing, progress, cut)
     details = writer_details.details(group, records)
     group.rows.append(progress)
-    scan, added = _publish(history, existing, group, cut, source, states, pending)
+    scan, added = _publish(history, existing, group, cut, source, states, pending, records)
     # The first read verified a single journal head. Reuse it only when
     # it already contained this scan. A concurrent import can also add zero.
     if not added and scan in existing:
@@ -328,8 +382,14 @@ def observe(authority, history, *, reviews=False, queue=False, execution_jobs=()
         import review_observer
         result["reviews"] = review_observer.observe(authority, records, history)
     if queue:
-        import queue_events
-        result["queue"] = queue_events.observe(authority, records, history)
+        try:
+            result["queue"] = queue_events.observe(authority, records, history, recorded=prior, cache=queue_cache)
+        except Exception as exc:
+            if queue_cache is None:
+                raise
+            # Maintenance still has a verified writer cut. Preserve it and
+            # let the next pass retry the supplemental evidence.
+            result["queue"] = {"gap": type(exc).__name__}
     return result
 
 

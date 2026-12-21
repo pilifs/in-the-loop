@@ -20,6 +20,163 @@ def analyze(streams, **extra):
     return reader.analyze(report, streams, dict(dict(calls=[], exhaustive=False), **extra))
 
 
+class BriefEvidence(unittest.TestCase):
+    def test_receipt_history_is_distinct_from_scoped_live_refusals_and_execution(self):
+        import admission_history as admission
+        import brief_evidence
+        from factory_events import job_events
+        spec = dict(id="example", outputs=["verification/experiments/example"])
+        diagnostic = "missing registered project input: private-file"
+        refused = admission.decision(spec, "b"*40, "c"*64, "invalid", diagnostic)
+        pin, data = admission.observation(spec["id"], refused)
+        run = Group(None)
+        run.add("runner-admission/example", pin, "JobAdmissionRefused", data)
+        unrelated = dict(spec, id="another")
+        pin, data = admission.observation("another", admission.decision(
+            unrelated, "b"*40, "c"*64, "invalid", diagnostic))
+        run.add("runner-admission/another", pin, "JobAdmissionRefused", data)
+        receipt = dict(id="example", job=dict(spec=spec, sha256=job_events.spec_digest(spec)),
+                       sourceCommit="b"*40, status="passed", startedAt="then", finishedAt="later",
+                       timing=dict(queue=dict(admittedAt="then", decisions=[dict(state="invalid", why=diagnostic)])))
+        raw = json.dumps(receipt).encode()
+        native = dict(jobs=[], results=[], legs=[])
+        brief_evidence._job(native, "receiver", "example", json.dumps(spec).encode(), raw, ROOT)
+        self.assertNotIn("private-file", json.dumps(native))
+        self.assertEqual(native["results"][0]["ref"], "receipt/example/" + digest(raw))
+        self.assertEqual(native["results"][0]["decisions"][0]["reason"], "missing-or-unrecognized-input")
+        self.assertEqual(native["results"][0]["assessment"], "inapplicable")
+        pending = analyze({"receiver": rows(run)}, legs=[], jobs=native["jobs"])
+        self.assertEqual([r["job"] for r in pending["admissionRefusals"]], ["example"])
+        self.assertEqual(pending["counts"]["executions"], 0)
+        run.rows.extend(job_events.receipt_events("example", raw))
+        report = analyze({"receiver": rows(run)}, **native)
+        self.assertEqual(report["counts"]["executions"], 1)
+        self.assertEqual(report["results"][0]["state"], "matched")
+        self.assertEqual(len(report["admissionRefusals"]), 1)
+        receipt["job"]["sha256"] = "d"*64
+        with self.assertRaises(ValueError):
+            brief_evidence._job(native, "receiver", "example", None, json.dumps(receipt).encode(), ROOT)
+
+    def test_writer_attempt_and_explicit_step_are_independent_even_with_the_same_candidate(self):
+        import brief_evidence
+        from unittest.mock import Mock
+        payload = dict(repository="repo", submission="sub", attempt="try", candidate="a"*40,
+                       before="b"*40, tree="c"*40)
+        worker, receiver = Group(None), Group(None)
+        request = worker.add("writer/repo", "req", "SubmissionRecorded", dict(payload=payload), "inv", "sel")
+        receiver.add("writer/repo", "req", "SubmissionRecorded", dict(payload=payload))
+        wrong = dict(payload, state="accepted", after="a"*40, attempt="another")
+        receiver.add("writer/repo", "other", "CommitLanded", dict(payload=wrong), request)
+        turn = dict(stream="worker", invocation="inv", event="sel",
+                    candidates=[dict(event=request, candidate="a"*40)])
+
+        def joined():
+            return brief_evidence.commits([turn], {"worker": rows(worker), "integration": rows(receiver)}, {})
+
+        self.assertEqual(joined()[0]["writer"], "unconfirmed")
+        receiver.add("writer/repo", "land", "CommitLanded",
+                     dict(payload=dict(payload, state="accepted", after="a"*40)), request)
+        result = joined()
+        self.assertEqual(result[0]["writer"], "CommitLanded")
+        history = Mock()
+        history.contributions.return_value = dict(head="head", commit="a"*40, assertions=[
+            dict(id="ok", scope="invocation", invocation="inv", withdrawn_by=None),
+            dict(id="prior", scope="invocation", invocation="inv", withdrawn_by="withdrawal"),
+            dict(id="other", scope="invocation", invocation="different", withdrawn_by=None),
+            dict(id="broad", scope="session", withdrawn_by=None)])
+        brief_evidence.assertions(dict(commits=result), [("worker", history, "copy", "head")])
+        self.assertEqual(result[0]["assertions"], ["ok"])
+        history.contributions.assert_called_once_with("a"*40, offline="copy", at="head")
+        receiver.add("writer/repo", "sat", "SubmissionSatisfied",
+                     dict(payload=dict(payload, state="satisfied", after="b"*40)), request)
+        self.assertEqual(joined()[0]["writer"], "ambiguous")
+
+    def test_queue_name_and_preparation_cannot_claim_a_global_hold_or_a_foreign_landing(self):
+        import brief_evidence
+        g = Group(None)
+        revision = "a"*40
+        p = dict(repository="repo", state="accepted", after=revision, candidate=revision)
+        landing = g.add("writer/repo", "land", "CommitLanded", dict(payload=p))
+        data = dict(subject=key("wanted"), revision=revision, journalSha256="c"*64)
+        g.add("queue-lifecycle", "initial", "QueueTransitionRecorded",
+              dict(data, before=None, after="queued", operations=[]), landing)
+        g.add("queue-lifecycle", "prep", "QueueObservationRecorded",
+              dict(data, action="preparation", state="ready", generation="d"*64), landing)
+        step = dict(data, before="queued", after="domain", operations=[dict(event="phase-start", actor="queue", phase="domain")])
+        g.add("queue-lifecycle", "phase", "QueueTransitionRecorded", step, landing)
+        g.add("queue-lifecycle", "elsewhere", "QueueTransitionRecorded", dict(step, subject=key("other")), landing)
+        g.add("queue-lifecycle", "hold", "QueueTransitionRecorded", dict(data, subject=None, before="open",
+              after="held", operations=[dict(event="hold", actor="watcher")]), landing)
+        wrong = g.add("queue-lifecycle", "wrong", "QueueTransitionRecorded", dict(step, revision="b"*40), landing)
+        gaps = []
+        events = brief_evidence.queue({"s": rows(g)}, dict(legs=[dict(entry="wanted", repository="repo")]),
+                                      lambda s, r: gaps.append(r["id"]))
+        self.assertEqual([r["scope"] for r in events], ["entry", "preparation", "entry", "global"])
+        self.assertEqual(events[0]["after"], "queued")
+        self.assertEqual(events[2]["operations"][0]["phase"], "domain")
+        self.assertEqual(gaps, [wrong])
+
+    def test_verified_origin_is_scoped_to_its_worktree_and_reuse_is_not_a_write(self):
+        import brief_evidence
+        turns = [dict(stream=s, event="same") for s in ("worker", "foreign")]
+        result = dict(job="job", status="passed", origin="attributed", state="matched", requesters=[
+            dict(action="write", stream="worker", turns=["same"], event="written"),
+            dict(action="reuse", stream="foreign", turns=["same"], event="other")])
+        report = dict(clients=dict(observations=turns), results=[result, dict(result, state="unverified"),
+                      dict(result, origin="ambiguous")])
+        brief_evidence.attach_work(report)
+        self.assertEqual([len(t["work"]) for t in turns], [1, 0])
+        self.assertEqual(turns[0]["work"][0]["resolution"], "written")
+
+    def test_summary_keeps_cycle_zero_and_counts_all_verified_outcomes(self):
+        results = [dict(state="matched", origin="attributed", status=value)
+                   for value in ("passed", "failed", "error", "timeout", "out-of-memory", "cancelled",
+                                 "withheld", None, "unrecognized private status")]
+        results.append(dict(state="unverified", origin="unknown", status="timeout"))
+        results[1]["readinessVerdict"] = "withheld"
+        rendered = "\n".join(reader.summary(dict(
+            status="partial", reasons={}, nativeSessions=[], results=results, reviews=[], queue=[],
+            counts=dict(unconfirmedSubmissions=0, missingCalls=0, totalCalls=0, exhaustive=True,
+                        observedCalls=0, resolutions=0, jobs=0, results=0, executionRetries=0),
+            plans=dict(facts=0, observations=[], operations=[], observedCalls=0),
+            controllers=[dict(stream="worker", binding="b", state="matched", phase="review", selections=2,
+                              results=[], cycleDecisions=[], compactionPolicy=[])],
+            clients=dict(knownCalls=0, matchedFacts=0, observations=[
+                dict(stream="worker", controllerBound=True, legBinding="b", client="claude", purpose="compact",
+                     cycle=0, paired=0, candidates=[], work=[]),
+                dict(stream="worker", controllerBound=True, legBinding="b", client="codex", purpose="cycle",
+                     cycle=None, paired=1, candidates=[], work=[])]))))
+        self.assertIn("claude compact 0 ·", rendered)
+        self.assertIn("codex cycle ? ·", rendered)
+        self.assertIn("9 independently matched receipts", rendered)
+        self.assertIn("1 passed · 1 failed · 1 error · 1 timeout · 1 out-of-memory · 1 cancelled · 1 withheld · 2 unknown", rendered)
+        self.assertIn("Readiness withheld on 1 matched receipt", rendered)
+        self.assertNotIn("unrecognized private status", rendered)
+
+    def test_readiness_is_distinct_from_the_receipt_status(self):
+        import brief_evidence
+        from factory_events import job_events
+        spec = dict(id="resolve", workload="resolution", labels={"readiness": ["d"*64]})
+        conclusion = dict(verdict="withheld", readiness=[dict(key="d"*64, verdict="withheld", why="private")])
+        receipt = dict(id="resolve", status="failed", sourceCommit="a"*40, startedAt="then", finishedAt="later",
+                       job=dict(spec=spec, sha256=job_events.spec_digest(spec)), outputs=[], conclusion=conclusion)
+        native = dict(jobs=[], results=[])
+        raw = json.dumps(receipt).encode()
+        brief_evidence._job(native, "receiver", "resolve", None, raw, ROOT)
+        group = Group(None)
+        group.rows.extend(job_events.receipt_events("resolve", raw))
+        result, = analyze({"receiver": rows(group)}, **native)["results"]
+        self.assertEqual((result["status"], result["readinessVerdict"]), ("failed", "withheld"))
+        self.assertNotIn("private", json.dumps(native))
+        native.update(calls=[], exhaustive=False)
+        reader.validate_native(native, {})
+        with self.assertRaisesRegex(ValueError, "already supplied"):
+            brief_evidence.enrich(ROOT, "receiver", native, {})
+        native["results"][0]["readinessVerdict"] = "bad"
+        with self.assertRaisesRegex(ValueError, "invalid readiness verdict"):
+            reader.validate_native(native, {})
+
+
 class Coverage(unittest.TestCase):
     def test_invocation_only_and_repeated_blocked_plan_facts(self):
         group = Group(None)

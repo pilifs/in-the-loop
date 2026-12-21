@@ -36,6 +36,63 @@ class Hardening(unittest.TestCase):
         context.enter_context(patch.dict(setup.REUSED, clear=True))
         context.enter_context(contextlib.redirect_stdout(io.StringIO()))
 
+    def test_check_and_tasks_validate_effective_specs_before_publishing_any_task(self):
+        args = argparse.Namespace(request=self.root / "request.json")
+        document = request()
+        case, = document["cases"]
+        first, = case["tasks"]
+        data = {"z": 1, "case": "S48"}
+        raw = json.dumps(data, indent=2).encode()
+        (self.root / "spec.json").write_bytes(raw)
+        digest = setup.sha256(json.dumps(data, sort_keys=True).encode())
+        correct = {"path": "spec.json", "sha256": digest}
+        stale = {**correct, "sha256": setup.sha256(raw)}
+        document["operation"]["describes"] = {"template": setup.template.SCRIPT, "spec": stale}
+        first["describes"] = {"spec": correct}
+        second = {"name": "jars", "level": "builds", "steps": [{"run": "true"}]}
+        case["tasks"].append(second)
+        with patch.object(setup, "queue_view", return_value={}) as view, patch.object(setup, "read_lock", return_value=lock()):
+            for script in (setup.template.SCRIPT, setup.template.REBUILD_SCRIPT):
+                second["describes"] = {"template": script}
+                setup.write_json(args.request, document)
+                for command in (setup.cmd_check, setup.cmd_tasks):
+                    with self.assertRaisesRegex(setup.Problem, f"S48.*jars.*spec.json.*{stale['sha256'][:12]}.*{digest[:12]}"):
+                        command(args)
+                self.assertFalse((self.root / readiness.FOLDER).exists())
+                self.assertFalse((self.root / setup.folder_of(document) / "tasks.manifest.json").exists())
+                view.assert_not_called()
+            # The case operation replaces the request's description. The task can replace it again.
+            case["operation"] = {"describes": {"template": setup.template.SCRIPT, "spec": correct}}
+            second["operation"] = {"describes": {"spec": stale}}
+            second["describes"]["spec"] = correct
+            setup.write_json(args.request, document)
+            self.assertEqual(setup.cmd_check(args), 0)
+            self.assertEqual(setup.cmd_tasks(args), 0)
+            self.assertEqual(len(list((self.root / readiness.FOLDER).glob("*.json"))), 2)
+
+    def test_template_specs_are_local_json_objects_with_pins(self):
+        args = argparse.Namespace(request=self.root / "request.json")
+        document = request()
+        task = document["cases"][0]["tasks"][0]
+        other = self.enterContext(tempfile.TemporaryDirectory())
+        outside = Path(other) / "outside"
+        outside.write_text("{}")
+        (self.root / "link").symlink_to(outside)
+        (self.root / "bad").write_text("bad")
+        (self.root / "array").write_text("[]")
+        bad_specs = [{"path": p, "sha256": setup.sha256(b"{}")}
+                     for p in ("../outside", str(outside), "link", "bad", "missing", None)]
+        for spec in [*bad_specs, {"path": "array", "sha256": setup.sha256(b"[]")}, {"path": "bad"}, None]:
+            task["describes"] = {"template": setup.template.SCRIPT, "spec": spec}
+            setup.write_json(args.request, document)
+            # Loading alone must still work so expand can repair the files.
+            setup.load(args.request)
+            with self.assertRaisesRegex(setup.Problem, "S48.*landed-tests.*spec"):
+                setup.cmd_check(args)
+        task["describes"] = {"template": "other", "spec": "opaque"}
+        setup.write_json(args.request, document)
+        self.assertEqual(setup.cmd_check(args), 0)
+
     def test_active_source_survives_resolution_and_resubmission(self):
         op = setup.planned(request(), lock())[0]["operation"]
         key = readiness.key(op)

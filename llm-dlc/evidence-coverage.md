@@ -42,6 +42,61 @@ a versioned `report.json` and, when a stream was readable, `tags.json`. Only the
 output directory changes. An invalid required input fails the command. A successful
 report may still be partial. Read its findings, completeness fields and cutoffs.
 
+## Follow a managed brief through collection
+
+From the integration checkout, supply the absolute path to the trusted recorder and
+a new private output location outside any checkout. The following reads the worker's
+sealed copies and takes a private integration snapshot. It never starts the runner,
+collects a job, writes a contribution assertion or changes an original observation.
+
+```sh
+umask 077
+export TMPDIR="$HOME/.cache/in-the-loop"
+mkdir -p "$TMPDIR"
+trial=$(mktemp -d)
+python3 -IB llm-dlc/tools/recording_archive.py export --brief "$brief" --itl "$itl" \
+  --integration --out "$trial/capture"
+python3 -IB llm-dlc/tools/evidence_coverage.py report --itl "$itl" \
+  --manifest "$trial/capture/manifest.json" --out "$trial/report"
+```
+
+[The exporter](tools/brief_evidence.py) takes job IDs from the scoped requests
+and independent roster. It checks available job specifications and collector receipts
+at one pinned writer revision. A receipt can precede landing of the worker's job file.
+A missing file stays unknown. Only exact receipt bytes and matching work identities
+can yield a verified result. This selection cannot find a call missing from both sources.
+The output contains whole journals, which may include other work. Keep the directory private.
+
+Read `summary.txt` by phase and turn. The following fields in `report.json` distinguish
+what each source can establish.
+
+| Field | Evidence |
+| --- | --- |
+| `controllers[].results` | Top-level provider results and compact turns, with steps, duration and cost when measured. A priced subtotal excludes missing results. |
+| `controllers[].cycleDecisions`, `compactionPolicy` | Decisions consumed by the loop, references to conductor questions, and what happened to requested compactions. |
+| `clients.observations[].work` | Matched receipts attributed to a single write or resubmission on this turn. Reuse and ambiguous requests remain visible in `results[].requesters`. |
+| `results[].status`, `results[].readinessVerdict` | Every matched receipt contributes once to the execution status counts. Missing or unrecognized statuses count as unknown. A resolution job can fail and also withhold readiness. The separate readiness count refers to those same receipts. |
+| `admissionRefusals`, `results[].decisions` | Opt-in live records and historical decisions pinned by the receipt. These may overlap. Older missing-input messages can mean the runner did not recognize a file. |
+| `commits` | Candidate and selection, exact writer attempt outcome when observed, Git ancestry at the admitted line, and active invocation assertion IDs in the worker snapshot. An empty assertion list means checked and unlinked. Null means unchecked. A merge can include the candidate without an individual writer landing. |
+| `queue` | Entry history by the hashed brief name, preparation generations and separately marked global holds or resumes. Name history may span multiple revisions. These records never establish who launched a leg. |
+
+A writer sample can lag a completed collection. Missing observations remain missing
+at that cut. Use a later export and compare the two manifests. The independent
+receipt references use content digests, so an unrelated landing alone cannot add
+a receipt. Receipt scratch uses the export's parent directory. Export checks the
+enriched metadata before publishing the directory and reuses the verified journal reads.
+
+Built-in policy v4 includes `admission-refused` and a loop rules marker (`loop=v1`).
+Cycle tags preserve the decision and its basis, such as `cycle-watcher-continue`,
+`cycle-timeout-stop` and `cycle-not-asked`. Compaction tags distinguish outcomes
+such as `compaction-skipped-auto` and `compaction-failed`. A top-level result
+produces `loop-turn-completed`, `loop-turn-failed` or `loop-turn-unknown`.
+Tags carry no verdict prose and confer no evidence of a controller binding.
+
+For a v3 tag file or an early v4 file without the loop marker, rerun the
+report on the pinned copies in a new directory without `--previous-tags`.
+The new file then supports incremental updates. Earlier files stay untouched.
+
 ## Use independent sources
 
 The fixture's manifest and native JSON are working examples. Use a fresh owner-only folder

@@ -369,6 +369,14 @@ def validate_worker_registration(root: Path, directory: Path, plan: dict) -> tup
     return entries, producers
 
 
+def all_finite_withheld(producers, gate):
+    """Only an independently admitted schedule can proceed without a finite JVM replay."""
+    finite = {claim for (claim, _), kind in producers.items() if kind == "finite"}
+    return bool(finite) and finite.issubset(gate.get("blocked", {})) and any(
+        kind == "schedule-cover" and claim in gate.get("eligible", ()) for (claim, _), kind in producers.items()
+    )
+
+
 def check_execution_completeness(
     rows: list[dict],
     producers: dict[tuple[str, str], str],

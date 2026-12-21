@@ -35,7 +35,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-136: the runner's pinned clock contract no longer matches jobs/pipeline.py, so test_loop_inventory fails
 
-- **Status**: open. For the owner of the loop-review rules: decide whether the change is a contract change, then re-pin or restore it. The default run fails until then, and a promotion needs a passing one.
+- **Status**: open pending a default run of the corrected inventory. The focused clock and reservation controls pass.
 - **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`). The `--changed` selection for `600acb41` (208 of 210 files passed) showed it, and it fails at the base commit `10fe2414` too.
 - **Found**:
   - `test_loop_inventory.RunnerInventory.test_clock_and_reservation_contracts_share_scope_and_keep_exact_identities` raises `KeyError: 'contractSha256'`.
@@ -46,7 +46,9 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
     - `c0f0311c`, `5efa3d78`, `6ce33ef0` (12-20 and 12-21);
     - `64dbcf61`, `b19dc7f7`, `3709590a`, `78e64647` (the 12-21 ITL evidence-coverage line).
   - **The neighbouring failure.** `test_writer_upcoming` failed in the same selection because `78e64647` removed `queue_keeping.COLLECTION_WINDOW`. That one is fixed by `1849c681`, which re-exports the batch's value.
-- **Needs**: find which commit changed the scoped program (run the test at each candidate). If the scope changed on purpose, re-pin `CLOCK_CONTRACT` with a reviewed reason. Otherwise restore the clock and reservation semantics.
+- **Correction**: `6ce33ef0` was recognized. `64dbcf61` introduced the first unrecognized scope. Commit `74a0fff12a` registers the exact reviewed scopes for submission observation, post-release recording, collection waits and keeper inventory. Commit `b66b24fc70` adds the scope that reports admission refusals. They retain the same clock contract. The actual runner digests remain distinct.
+- **Checked**: all 14 loop inventory tests passed, including rejection of altered timeout and submission code. The adjacent script inventory projection landed in `7835be4ea0`.
+- **Needs**: confirm in the next default run before closing.
 - **Closes when**: `test_loop_inventory.py` passes in the default run.
 
 ### VF-135: tests that download their own dependencies at run time cannot be made ready, so their cases fall back to jars alone
@@ -54,7 +56,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Status**: open. For a product brief: setup should provide every dependency a test needs before the test runs. The user's principle (2026-12-21): tests have no side effects, and their dependencies are set up in advance.
 - **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`), from the early setup of `boot-u16-u20-logging` (run `prep-boot-u16-u20-logging-3ac20591b10b`, Claude Opus 5.5).
   - Resolutions `20261215-175019-resolve-d5a1e525ea6e-u16-build-the-jars` and `20261215-175019-resolve-46a2faa50008-u18-build-the-jars` were withheld at the consumer stage.
-  - So were the retries `20261221-081243-resolve-16d87705f484-u16-build-the-jars` and `…-87fcedc0570d-u18-build-the-jars`.
+  - The later resolutions `20261221-081243-resolve-16d87705f484-u16-build-the-jars` and `…-87fcedc0570d-u18-build-the-jars` were for `jars-offline` at level `builds`. They stopped before the build because the request hashed the files as written. Commit `6dc79e9d` corrected both pins to hash sorted JSON. Neither task retried the landed tests.
 - **Found**:
   - **What the tests do.** The landed `Log4J2LoggingSystemTests` of U16 (spring-boot #50779) and U18 (#52434) carry `@ConfigureClasspathToPreferLog4j2`, a `@ClassPathOverrides` of `log4j-core` and `log4j-slf4j-impl` 2.24.3. U16's `LogbackLoggingSystemTests` has two `jbossLogging*` tests with `@ClassPathOverrides` too.
   - **Why setup cannot serve them.** Spring Boot's `ModifiedClassPathClassLoader` resolves those artifacts inside the test JVM, from `~/.m2/repository` and then Maven Central directly. It never asks the build's repository door, so the fetch run cannot see the request and the bundle never holds the artifacts.

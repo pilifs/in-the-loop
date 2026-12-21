@@ -378,7 +378,21 @@ def progress(rows, job=None, *, on_gap=None):
         source, kind, data = row["source"], row["kind"], row["data"]
         if row["version"] != 1:
             continue
-        if ((source.startswith("runner-attempts/") and kind in (
+        if source.startswith("runner-admission/") and kind == "JobAdmissionRefused":
+            import admission_history
+            try:
+                name = data["job"]
+                pin, expected = admission_history.observation(name, data)
+                if (source != "runner-admission/" + name or row["key"] != pin or row["inputs"]
+                        or row["id"] != identity(source, pin) or data != expected):
+                    raise ValueError("admission refusal does not match its pins")
+            except (ValueError, KeyError, TypeError):
+                if on_gap is None:
+                    raise
+                on_gap(row)
+                continue
+            entry(name).setdefault("refusals", []).append(dict(event=row["id"], **expected))
+        elif ((source.startswith("runner-attempts/") and kind in (
                 "RunnerAttemptOpened", "RunnerAttemptSpecified", "RunnerAttemptFinished", "RunnerResultStaged"))
                 or (source.startswith("collector/") and kind == "CollectedStageRecorded")):
             runner.append(row)

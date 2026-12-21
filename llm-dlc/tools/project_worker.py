@@ -208,7 +208,7 @@ def run_targets(plan, handoff, task, asset, out, work, result):
             result["rows"].append(row)
 
 
-def run_public(plan, handoff, task, asset, out, work, result, *, _deployment_context=None):
+def run_public(plan, handoff, task, asset, out, work, result, *, _deployment_context=None, _finite_withheld=False):
     from targets import runtime_jdk
     manifest = pinned_runtime(ROOT, plan)
     runtime = None
@@ -233,7 +233,7 @@ def run_public(plan, handoff, task, asset, out, work, result, *, _deployment_con
     comparison = load(asset / "comparison.json")
     if comparison["revisions"] != handoff["revisions"] or comparison["source"].lower() != handoff["url"]:
         raise Problem("public caller registration belongs to a different comparison")
-    if result.get("roleAdmission",{}).get("blocked"):
+    if not _finite_withheld and result.get("roleAdmission",{}).get("blocked"):
         eligible = set(result["roleAdmission"]["eligible"])
         comparison["questions"] = [q for q in comparison["questions"] if q["id"] in eligible]
         write(out/"selected-comparison.json", comparison)
@@ -316,17 +316,24 @@ def run_public(plan, handoff, task, asset, out, work, result, *, _deployment_con
         write(out / "discovery.json", discovered)
         result["inventory"] = "inventory.json"
     write(out / "runtime.json", runtime)
-    # An earlier attempt's observations stand in for new ones when everything they rest on is unchanged, by the
-    # records themselves (project_reuse.py): a repair of the case's adapter alone runs no JVM readback again.
-    import project_reuse
-    measured, result["measurement"] = project_reuse.observed(
-        ROOT, out.parent.parent, result["job"], case, out,
-        project_reuse.fields(ROOT, result, handoff, release, bound, case),
-        lambda: public_comparison.replay(case, record=True, authored=True),
-        why_fresh=project_reuse.unbound(runtime, plan))
-    result.update(classpath=bound, observations="observations.json", jdk=runtime_jdk.release(jdk)["JAVA_VERSION"])
-    result["rows"] = [{"claim": row["id"], "kind": "finite", "side": row["side"], "outcome": row["outcome"]}
-                      for deployment in measured["deployments"].values() for row in deployment["observations"]]
+    if _finite_withheld:
+        # Keep the original, nonempty comparison for validation. No caller ran or supplied observations.
+        public_comparison.comparison_plan(case)
+        result.update(classpath=bound, jdk=runtime_jdk.release(jdk)["JAVA_VERSION"])
+        result["finiteWithheld"] = {"comparisonSha256": digest((asset / "comparison.json").read_bytes()),
+                                    "runtimeSha256": digest((out / "runtime.json").read_bytes())}
+    else:
+        # An earlier attempt's observations stand in for new ones when everything they rest on is unchanged, by the
+        # records themselves (project_reuse.py): a repair of the case's adapter alone runs no JVM readback again.
+        import project_reuse
+        measured, result["measurement"] = project_reuse.observed(
+            ROOT, out.parent.parent, result["job"], case, out,
+            project_reuse.fields(ROOT, result, handoff, release, bound, case),
+            lambda: public_comparison.replay(case, record=True, authored=True),
+            why_fresh=project_reuse.unbound(runtime, plan))
+        result.update(classpath=bound, observations="observations.json", jdk=runtime_jdk.release(jdk)["JAVA_VERSION"])
+        result["rows"] = [{"claim": row["id"], "kind": "finite", "side": row["side"], "outcome": row["outcome"]}
+                          for deployment in measured["deployments"].values() for row in deployment["observations"]]
     spec = plan["route"].get("formalAttempt")
     if spec and spec["claim"] not in result.get("roleAdmission",{}).get("blocked",{}):
         import project_formal_predicate
@@ -495,7 +502,9 @@ def main(directory):
         with tempfile.TemporaryDirectory(prefix="project-proof-") as tmp:
             if worker_schedules:
                 deployment_context = {}
-                run_public(plan, handoff, task, asset, out, Path(tmp), result, _deployment_context=deployment_context)
+                withheld = project_schedule_cover.all_finite_withheld(schedule_producers, result.get("roleAdmission", {}))
+                run_public(plan, handoff, task, asset, out, Path(tmp), result,
+                           _deployment_context=deployment_context, _finite_withheld=withheld)
                 project_schedule_cover.run_worker_schedules(
                     ROOT, directory, full_plan, eligible_claims, blocked_claims, handoff, deployment_context, out, result
                 )

@@ -827,6 +827,8 @@ def job_manifest(root, pair):
             raise project_pr.Problem(f"register the native predicate separately from the public readback {native['claim']!r}: "
                                      "the publisher needs one verdict per claim and revision")
     if worker_schedules and schedule_opts is not None:
+        # Make the minimum runner capability visible even to a pre-schedule reader.
+        spec["projectWork"]["reader"] = "schedule-cover/v1"
         spec["labels"]["capability"] = list(dict.fromkeys([*spec["labels"]["capability"], "schedule-coverage:schedule-explorer"]))
         spec["resources"] = schedule_opts["resources"]
         spec["steps"][0]["timeout"] = f"{schedule_opts['timeoutSeconds']}s"

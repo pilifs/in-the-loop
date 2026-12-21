@@ -105,10 +105,30 @@ def _matches(rule, row):
             and all(k in data and type(data[k]) is type(v) and data[k] == v for k, v in rule.get("data", {}).items()))
 
 
+def _loop_tag(kind, data):
+    """Use the loop's closed vocabulary. A tag never establishes an event's binding."""
+    import loop_events
+
+    try:
+        if kind == "CycleDecision":
+            basis, decision = data["basis"], data["decision"]
+            loop_events.check_decision(data["cycle"], basis, decision, data["committed"])
+            return "cycle-not-asked" if basis == "count" else f"cycle-{basis}-{decision}"
+        if kind == "CompactionPolicy":
+            loop_events.check_compaction(data["cycle"], data["client"], data["outcome"])
+            return "compaction-" + data["outcome"]
+        if kind == "LoopTurnResult" and data.get("outcome") in ("completed", "failed", "unknown"):
+            return "loop-turn-" + data["outcome"]
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def _default(row):
     source, kind, data = row["source"], row["kind"], row["data"]
     if row["version"] != 1:
         return
+    if source == "feature-loop":
+        return _loop_tag(kind, data)
     if source == "managed-recording" and kind == "ManagedRecordingGap":
         return "recording-gap"
     if source in ("jobs/direct", "jobs/batch") and kind == "JobResolved" and data.get("file_action") == "reuse":
@@ -150,6 +170,8 @@ def _default(row):
             return "review-" + data["projection"]
     if source == "queue-lifecycle" and kind == "QueueTransitionRecorded":
         return "queue-transition"
+    if source.startswith("runner-admission/") and kind == "JobAdmissionRefused":
+        return "admission-refused"
     if source.startswith("runner-attempts/"):
         if kind == "RunnerAttemptInterrupted":
             return "runner-interrupted"
@@ -185,8 +207,9 @@ def _metadata(row, category):
                        "JobSubmissionAttempted", "BatchSubmissionAttempted", "PlanOperationAttempted",
                        "PlanOperationFinished", "TestRunRequested", "TestRunFinished", "WriterScanCompleted",
                        "DeliveryStateObserved", "CommandStateObserved", "SubmissionStateObserved",
-                       "AcceptedReviewChecked", "QueueTransitionRecorded", "RunnerAttemptInterrupted",
-                       "RunnerAttemptFinished", "RunnerAttemptObserved", *NATIVE_TAGS):
+                       "AcceptedReviewChecked", "QueueTransitionRecorded", "JobAdmissionRefused", "RunnerAttemptInterrupted",
+                       "RunnerAttemptFinished", "RunnerAttemptObserved", "CycleDecision", "CompactionPolicy",
+                       "LoopTurnResult", *NATIVE_TAGS):
         result["kind"] = row["kind"]
     for name, choices in (("tool", ("file_read", "command_execution", "file_change", "manage_task", "web_search", "mcp_tool_call")),
                           ("status", ("completed", "cancelled", "failed", "passed"))):
@@ -291,7 +314,8 @@ def update(path, histories, *, rules=None, callback=None, callback_version=None,
     for func, version in ((callback, callback_version), (agent, agent_version)):
         _require((func is None and version is None) or (callable(func) and _label(version)),
                  "each supplied tagger requires a version")
-    policy = dict(builtin="v3", rules=digest, callback=callback_version, agent=agent_version)
+    # A prerelease v4 file could already have advanced past loop events.
+    policy = dict(builtin="v4", loop="v1", rules=digest, callback=callback_version, agent=agent_version)
     directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         info = os.fstat(directory)

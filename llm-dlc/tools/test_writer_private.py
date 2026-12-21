@@ -156,6 +156,39 @@ class Private(unittest.TestCase):
             self.assertIsNotNone(ledger.claim("metrics", now=1930))
 
     @cost("tool")
+    def test_rebased_producer_needs_the_same_change_and_exact_prepared_manifest(self):
+        import writer_checks
+        import writer_workspace
+        host = Outage(self)
+        folder, _ = host.producer("rebased", host.base, land=False)
+        with contextlib.ExitStack() as stack:
+            for name, value in paths(folder).items():
+                stack.enter_context(mock.patch.object(sync, name, value))
+            def cuts():
+                return writer_checks.prepared_cuts(sync.services())
+            first = cuts()
+            self.assertEqual(len(first), 1)
+            prior = host.fixture.commit("Independent work", {"independent.txt": "second"})
+            original = writer_workspace.jj(folder, "log", "--no-graph", "-r", "@-", "-T", "commit_id")
+            subprocess.check_output(["jj", "rebase", "-s", "@-", "-d", prior], cwd=folder, stderr=subprocess.PIPE)
+            self.assertEqual(cuts(), first)
+            rebased = writer_workspace.jj(folder, "log", "--no-graph", "-r", "@-", "-T", "commit_id")
+            self.assertNotEqual(original, rebased)
+            # A squash can list a different change in the same evolution log.
+            history = f"{rebased} change-one\n{original} change-two"
+            with mock.patch.object(writer_workspace, "jj", return_value=history):
+                self.assertEqual(cuts(), {})
+            # Reject changes to either side of the pinned manifest delta.
+            path = "llm-dlc/traces/evidence-rebased/manifest.json"
+            self.assertTrue(writer_checks._same_manifest(host.authority, rebased, original, path))
+            for at in (rebased, rebased + "^1"):
+                call = host.authority.call
+                def changed(*args):
+                    return b"different" if args[0] == "ls-tree" and args[2] == at else call(*args)
+                with mock.patch.object(host.authority, "call", side_effect=changed):
+                    self.assertFalse(writer_checks._same_manifest(host.authority, rebased, original, path))
+
+    @cost("tool")
     def test_prepared_cuts_are_scanned_without_gzip_and_rechecked_on_damage(self):
         import capture_store
         import writer_checks

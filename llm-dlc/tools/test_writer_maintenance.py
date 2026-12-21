@@ -121,11 +121,21 @@ class Maintenance(unittest.TestCase):
                     cycle()
                 reader.assert_not_called()
                 reader.side_effect = TimeoutError("private")
-                with mock.patch.dict(os.environ, ITL_EVENT_WRITER="/fixture/itl"):
+                with mock.patch.dict(os.environ, ITL_EVENT_WRITER="/fixture/itl", ITL_EVENT_WRITER_QUEUE=""):
                     state = cycle()
                 self.assertEqual(state["health"]["itl"], {"gap": "TimeoutError"})
                 self.assertEqual(state["state"], "complete")
                 reader.assert_called_once()
+                self.assertFalse(reader.call_args.kwargs["queue"])
+                reader.side_effect = None
+                reader.return_value = dict(scan="fixture", through=4, records=4, added=0, journalPending=False,
+                                         queue=dict(checked=2, skipped=1, added=2, gaps=[{"event": "private"}]))
+                with mock.patch.dict(os.environ, ITL_EVENT_WRITER="/fixture/itl", ITL_EVENT_WRITER_QUEUE="1"):
+                    state = cycle()
+                self.assertTrue(reader.call_args.kwargs["queue"])
+                self.assertEqual(reader.call_args.kwargs["queue_cache"], {})
+                self.assertEqual(state["health"]["itl"]["queue"],
+                                 dict(checked=2, skipped=1, added=2, gaps=1, cached=False))
             collect.assert_not_called()
             row["purpose"] = "resolve"
             self.run_record.update(loop={"ended": True})

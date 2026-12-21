@@ -150,6 +150,7 @@ def project(streams, native, on_gap):
     """The caller supplies full per-stream context, including preceding registrations."""
     turns, actions, controllers, results, editions, finishes = [], [], [], [], [], []
     jobs = {item["job"] for group in ("jobs", "results", "history") for item in native.get(group, [])}
+    refusals = []
     roster = {(r["stream"], "jobs/" + r["route"], r["attempt"]) for r in native.get("calls", [])}
     jobs.update(r["job"] for r in native.get("calls", []) if r.get("job"))
     cases = {(r["case"], r["planSha256"]) for group in ("registrations", "plans")
@@ -179,7 +180,8 @@ def project(streams, native, on_gap):
                 continue
             payload = row["data"].get("payload")
             if (not isinstance(payload, dict) or "writer/" + str(payload.get("repository")) != row["source"]
-                    or not re.fullmatch("[0-9a-f]{40}", str(payload.get("candidate", "")))
+                    or not isinstance(payload.get("candidate"), str)
+                    or not re.fullmatch("[0-9a-f]{40}", payload["candidate"])
                     or row["id"] != factory.identity(row["source"], row["key"])):
                 gap(row)
                 continue
@@ -211,7 +213,11 @@ def project(streams, native, on_gap):
                                     expectedEnd=expected.get("ended"), end=leg and leg["end"],
                                     compactions=leg.get("compactions", []) if state == "matched" else [],
                                     recording=leg.get("recording") if state == "matched" else None,
-                                    selections=len(leg["turns"]) if state == "matched" else None))
+                                    run=expected["run"], phase=expected["phase"], leg=expected.get("leg"),
+                                    selections=len(leg["turns"]) if state == "matched" else None,
+                                    **{name: [r for r in leg.get(name, []) if r["event"] not in prior]
+                                       if state == "matched" else []
+                                       for name in ("results", "cycleDecisions", "compactionPolicy")}))
         for turn in clients:
             ident = turn["selection"]
             if scoped and ident not in assigned:
@@ -229,7 +235,7 @@ def project(streams, native, on_gap):
                               interruption=turn.get("interruption"), controllerBound=ident in assigned,
                               controllerEnded=assigned.get(ident), policy=turn.get("policy"),
                               candidates=submitted.get((turn.get("invocation"), ident), []),
-                              **factory.fields(turn, "itlSession cycle purpose"),
+                              **factory.fields(turn, "invocation itlSession cycle purpose legBinding"),
                               toolEvents=[t[k] for t in tools for k in ("start", "finish") if t.get(k)],
                               paired=sum(bool(t.get("start") and t.get("finish")) for t in tools),
                               **{k: turn.get(k) for k in ("client", "session", "promptSha256", "number")}))
@@ -254,6 +260,7 @@ def project(streams, native, on_gap):
         for group in groups:
             if any((stream, r["submission"]) in job_sources for r in group["requests"]):
                 jobs.add(group["job"])
+            refusals.extend(dict(stream=stream, **r) for r in group.get("refusals", []) if r["event"] not in prior)
             results.extend((stream, group["job"], r) for r in group["results"] if r["event"] not in prior)
             for finish in group.get("runnerFinishes", []):
                 if finish["event"] not in prior or (finish.get("stage") and finish["stage"] not in prior):
@@ -294,8 +301,8 @@ def project(streams, native, on_gap):
             def included(row):
                 if row["source"].startswith("native/") or row["source"] == "native-command":
                     return False
-                if row["source"].startswith("collector/"):
-                    return row["source"][10:] in jobs
+                if row["source"].startswith(("collector/", "runner-admission/")):
+                    return row["source"].split("/", 1)[1] in jobs
                 if row["source"] in ("jobs/direct", "jobs/batch", "job-attempts/direct", "job-attempts/batch"):
                     return row["id"] in submissions or (row["kind"] == "JobResolved" and
                                                          any(i in submissions for i in row["inputs"]))
@@ -326,7 +333,11 @@ def project(streams, native, on_gap):
             links = [_ref(origin, result["event"]) for origin, result in collected.get((job, finish.get("stagedSha256")), ())
                      if attempt_observer.matches(finish, result)]
             runner.append(dict(stream=stream, job=job, **{**finish, "receipts": links}))
+    import brief_evidence
     return local, dict(controllers=controllers, clients=attempts, plans=plans, runnerFinishes=runner,
+                       admissionRefusals=[r for r in refusals if not scoped or r["job"] in jobs],
+                       commits=brief_evidence.commits(turns, streams, native),
+                       queue=brief_evidence.queue(streams, native, on_gap),
                        reviews=reviews(selected, editions, native))
 
 

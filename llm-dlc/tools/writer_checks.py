@@ -229,6 +229,26 @@ class Evidence:
         }
 
 
+def _same_manifest(authority, revision, original, path):
+    """A rebase may change the parent but must preserve the exact manifest delta."""
+    for suffix in ("", "^1"):
+        if (authority.call("ls-tree", "-z", revision + suffix, "--", path)
+                != authority.call("ls-tree", "-z", original + suffix, "--", path)):
+            return False
+    return True
+
+
+def _prepared_predecessors(authority, revision, pins):
+    from writer_workspace import jj
+
+    # The evolution log also follows squashes. Do not borrow another
+    # change's pin, even if it introduced the same session.
+    history = jj(authority.root, "evolog", "--no-graph", "-r", revision,
+                 "-T", 'commit.commit_id() ++ " " ++ commit.change_id() ++ "\n"')
+    changes = dict(line.split() for line in history.splitlines())
+    return [old for old, change in changes.items() if old in pins and change == changes.get(revision)]
+
+
 def prepared_cuts(services):
     """Unadmitted cuts from pinned producers reachable in this private working copy."""
     import queue_state
@@ -245,16 +265,25 @@ def prepared_cuts(services):
     private = set(authority.call("rev-list", *parents, "--not", tip).decode().split())
     if not private:
         return {}
-    pins = authority.call("for-each-ref", "--format=%(objectname)", PREFIX + "prepared/").decode().split()
-    selected = sorted(private.intersection(pins))
-    if not selected:
-        return {}
+    pins = set(authority.call("for-each-ref", "--format=%(objectname)", PREFIX + "prepared/").decode().split())
+    selected = private & pins
+    if pins and private - pins:
+        # Check only simple rewrites that touch trace files. A merge is
+        # responsible for resolving its manifests through the normal writer.
+        selected.update(authority.call("rev-list", "--min-parents=1", "--max-parents=1", *parents,
+                                       "--not", tip, "--", "llm-dlc/traces").decode().split())
     evidence = Evidence(authority, services)
     found = {}
-    for revision in selected:
+    for revision in sorted(selected):
+        predecessors = None
         before = authority.call("rev-parse", revision + "^1").decode().strip()
         for path in authority.changes(before, revision):
             if match := MANIFEST.fullmatch(path):
+                if revision not in pins:
+                    if predecessors is None:
+                        predecessors = _prepared_predecessors(authority, revision, pins)
+                    if not any(_same_manifest(authority, revision, old, path) for old in predecessors):
+                        continue
                 session = match[1]
                 current = evidence.manifest(revision, session).get("logs", {})
                 prior = evidence.manifest(before, session).get("logs", {})

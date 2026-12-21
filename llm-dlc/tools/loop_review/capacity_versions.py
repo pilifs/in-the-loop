@@ -196,6 +196,16 @@ _CLOCK_SCOPES = {
     "b004493be156f16d12bdfad970da6b54b536d66de7969adafca1ef92f46cc425",
     # Keep visible results trees first across saves and isolate each temporary. Admission and clocks are unchanged.
     "2ca29b03f0fee455ad6e32dadcd3d5ca80f7ed351a565e6b9ce03088eed3532a",
+    # 64dbcf61 observes submissions before publication. No runner admission changes.
+    "9372d1e88e5412180ba8a385c1ff9db8b57388dd280348cd2db9ff885c621ab1",
+    # 3709590a observes completion after the runner has released the claim and reservations.
+    "c2b7f109345b2ee9e16fb85753e48f4ec91e3cd232420dc6341cb6403e96330e",
+    # 78e64647 adds collection waits and advisory wakes outside admission and execution.
+    "33cbbde57e2ba4ce09ee26dbb1f71c81b32f2ea4dbc18656a6e3ba2724b2f374",
+    # 600acb41 limits keeper inventory to tracked and non-ignored artifacts after execution.
+    "aabca5452f4f73e96909eafcde7f89439e7e59c87c007a3872d235c51f444039",
+    # Report pinned refusals between worker polls and on exit. No change to resource charges or timeout clocks.
+    "19a47de33dfbb23565f47676d67c19533c3a8e1b18d552d5e29cbf7595f85d7d",
 }
 
 

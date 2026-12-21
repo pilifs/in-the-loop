@@ -236,8 +236,9 @@ def collect(run: Run, *, automatic=False, pending: set[str] | None = None) -> di
             result = json.loads(((layout.find_result(root, job) or root / layout.result_rel(job)) / "result.json").read_text())
         except (OSError, ValueError):
             result = {}
-        owners = result.get("job", {}).get("spec", {}).get("labels", {}).get("proof-producer") or []
-        if owners and run.name not in owners:
+        spec = result.get("job", {}).get("spec", {})
+        owner, _ = _identity(spec)
+        if (owner or spec.get("labels", {}).get("proof-producer")) and owner != run.name:
             continue
         row = {"id": job, "status": result.get("status", "?"), "summary": result.get("summary")}
         flags = list(result.get("attention") or []) + [f"output not applied: {f}" for f in
@@ -371,6 +372,11 @@ def ensure_runner(root: Path, status: dict, *, run=None, operation=None) -> dict
         if run and data.get("nudged") != waiting:
             run.update(nudged=waiting)
         return None
+    # One watcher can start the shared runner on behalf of several runs.
+    import run_record
+    selected_jobs = set(waiting)
+    owners = {row["id"]: owner for row in status["jobs"] if row["id"] in selected_jobs
+              and (owner := _identity(row)[0]) and run_record.NAME.fullmatch(owner)}
     log_path = run.dir / "runner.log" if run else root / WATCH_RUNNER_LOG
     log_path.parent.mkdir(parents=True, exist_ok=True)
     if operation:
@@ -382,10 +388,12 @@ def ensure_runner(root: Path, status: dict, *, run=None, operation=None) -> dict
     pid = detached([sys.executable, str(pipeline_path(root)), "run", *selected], root, log_path,
                    env=managed_recording.keeper_env(root))
     started = {"pid": pid, "started": conductor.now(), "jobs": waiting, "restricted": bool(selected)}
+    if owners:
+        started["owners"] = owners
     _write_watch_runner(root, {**started, "nudged": waiting})
     if run:
         run.update(runner=started, nudged=waiting)
-    return {"kind": "verification", "pid": pid, "jobs": waiting,
+    return {"kind": "verification", "pid": pid, "jobs": waiting, **({"owners": owners} if owners else {}),
             "note": f"{len(waiting)} job(s) waited and no runner was at work: started the runner (pipeline.py run, output in {log_path})."}
 
 
@@ -656,7 +664,8 @@ def _perform(operation, status, *, run, service):
     else:
         operation.begin()
         if action == "collect":
-            said, ids, failure = commit_collection(operation.root, f"Collected by {operation.owner}.", operation=operation)
+            collector = operation.owner if service else "the shared verification keeper"
+            said, ids, failure = commit_collection(operation.root, f"Collected by {collector}.", operation=operation)
             if ids:
                 done["collected"] = ids
             if said.get("admitted"):
@@ -700,6 +709,12 @@ def _handle(root, operation, status, service, run):
         outcome = _outcome(plan, state, reason)
         if done.get("collected"):
             _mail(operation.state, status, done["collected"], run)
+            if done.get("commit") and not issues:
+                try:
+                    _retire_marker(operation, status, done["commit"])
+                except ERRORS:
+                    # Advisory only. A later collect can recheck the marker.
+                    pass
         operation.state["pending"].pop(action, None)
     except ERRORS as exc:
         done = {ERROR_FIELDS[action]: str(exc)}
@@ -730,6 +745,106 @@ def _mail(state, status, jobs, run):
             address[ident] = batch
 
 
+def _retire_marker(operation, status, tip):
+    """After accepted inventory and release, remove only a wholly acknowledged note."""
+    root, pending = operation.root, operation.pending
+    spool = root / "verification/.state"
+    path = spool / "collected-not-committed.json"
+    if (not pending or not pending.get("canonical") or not path.is_file() or path.resolve() != path
+            or (status.get("snapshot") or {}).get("stateDir") != str(spool)):
+        return
+    # Direct collectors use this lock too. Another pass might have replaced
+    # the note or staged a different attempt while the keeper was committing.
+    with job_batch.assembly_records.collector_lock(spool):
+        jobs = json.loads(path.read_bytes())
+        if (not isinstance(jobs, list) or not jobs or not all(job_batch.assembly_records.safe(j) for j in jobs)
+                or not set(jobs) <= set(pending["effects"])):
+            return
+        files = {}
+        for job in jobs:
+            folder = layout.find_result(root, job)
+            if not folder or (spool / "results" / job / "result.json").exists():
+                return
+            receipt = folder / "result.json"
+            name = receipt.relative_to(root).as_posix()
+            if name not in pending["paths"] or receipt.resolve() != receipt:
+                return
+            raw = receipt.read_bytes()
+            if json.loads(raw)["id"] != job:
+                return
+            files[name] = hashlib.sha256(raw).hexdigest()
+        if keeper_receipts.admitted_files(root, files, accepted_at=tip):
+            operation.guard()
+            path.unlink()
+
+
+def _setup_mail_candidates(root, state, status):
+    """Identify setup mail that matches an accepted handoff without taking locks or reading receipts."""
+    import early_setup
+
+    if (state["pending"] or state["issues"] or state.get("notices") or status.get("collectedNotCommitted")
+            or status.get("stagedForRelease")):
+        return []
+    candidates = []
+    for entry in queue_state.read(root)["entries"]:
+        prep = entry.get("preparation") or {}
+        owner = prep.get("run")
+        mail = state["mail"].get(owner)
+        if (not mail or prep.get("state") not in ("ready", "consumed") or prep.get("attention")
+                or prep.get("draining") or prep.get("jobs") or not prep.get("readyAt")):
+            continue
+        # Reconstruct the same attempt roster as HostBudget.jobs at acceptance.
+        rows = {r["id"]: r for r in status["jobs"] if (r.get("labels") or {}).get("proof-producer") == [owner]
+                and r.get("attempts") and not r.get("supersededBy")}
+        attempts = {job: r["attempts"] for job, r in rows.items()}
+        if (prep.get("receipt") or {}).get("attempts") != queue_state.digest(attempts):
+            continue
+        permit = early_setup.permit(prep)
+        for job, batch in mail.items():
+            row = rows.get(job)
+            summary = row.get("result") if row else None
+            if (not row or not batch or row["state"] != "collected" or job_batch.family_gate.owner(row) != permit
+                    or not isinstance(summary, dict) or summary.get("status") != "passed" or summary.get("attention")
+                    or _identity(row) != (owner, batch) or not job_batch.assembly_records.safe(job)):
+                continue
+            candidates.append((owner, batch, permit, job, row))
+    return candidates
+
+
+def _accepted_setup_mail(root, state, status):
+    """Only a watcher's accepted handoff covers unreported successful setup attempts."""
+    matched, files = {}, {}
+    for owner, batch, permit, job, row in _setup_mail_candidates(root, state, status):
+        folder = layout.find_result(root, job)
+        if not folder:
+            continue
+        receipt = folder / "result.json"
+        if receipt.resolve() != receipt:
+            continue
+        try:
+            raw = receipt.read_bytes()
+            result = json.loads(raw)
+            spec = result["job"]["spec"]
+            recorded, collected = result["attempt"], result["collected"]
+            attempt = row["attempts"][-1]
+        except (OSError, ValueError, KeyError, TypeError, IndexError):
+            continue  # Retain this notice without delaying independent receipts.
+        if (not all(isinstance(v, dict) for v in (spec, recorded, collected, attempt))
+                or result.get("id") != job or spec.get("id") != job
+                or not isinstance(spec.get("submitted") or {}, dict)
+                or job_batch.family_gate.owner(spec) != permit or _identity(spec) != (owner, batch)
+                or attempt.get("state") != "finished" or attempt.get("status") != "passed"
+                or result.get("status") != "passed" or result.get("attention") or collected.get("conflicts")
+                or not isinstance(recorded.get("id"), str) or not recorded["id"]
+                or type(recorded.get("number")) is not int or recorded["number"] < 1
+                or type(attempt.get("number")) is not int
+                or recorded["id"] != attempt.get("id") or recorded["number"] != attempt["number"]):
+            continue
+        files[receipt.relative_to(root).as_posix()] = hashlib.sha256(raw).hexdigest()
+        matched.setdefault(owner, []).append(job)
+    return matched if files and keeper_receipts.admitted_files(root, files) else {}
+
+
 def keep(root, *, run=None, automatic=True, service=False, authorize=None, actions=None, status=None):
     """One mechanical pass under the default workspace lock. Only watchers consume notices."""
     actions = set(("collect", "resolve", "runner") if actions is None else actions)
@@ -742,8 +857,15 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
     plans = proposals(root, status, automatic=automatic)
     active = {p["action"] for p in plans}.intersection(actions)
     state = keeper_receipts.read(root)
+    watcher_collects = not service and "collect" in actions
+    retirable_mail = False
+    if status and not active and watcher_collects and state["mail"]:
+        try:
+            retirable_mail = bool(_setup_mail_candidates(root, state, status))
+        except ERRORS:
+            retirable_mail = False
     if status and not active and not (state["issues"] or state["pending"] or state.get("notices") or
-                                       (run and state["mail"].get(run.name))):
+                                       (watcher_collects and run and state["mail"].get(run.name)) or retirable_mail):
         return report
     waiting = time.monotonic()
     with writer(root):
@@ -834,7 +956,18 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
         if run and (report.get("collectionError") or report.get("queueError")):
             return report
         mail = state["mail"].pop(run.name, {}) if run and "collect" in actions else {}
-        if notices or mail:
+        retired = {}
+        if watcher_collects and state["mail"] and not (report.get("queueError") or report.get("collectionError")):
+            try:
+                retired = _accepted_setup_mail(root, state, status)
+            except ERRORS:
+                pass  # Without complete handoff evidence the owner's mail stays.
+            for owner, jobs in retired.items():
+                for job in jobs:
+                    del state["mail"][owner][job]
+                if not state["mail"][owner]:
+                    del state["mail"][owner]
+        if notices or mail or retired:
             if notices:
                 report["keeperIssues"] = list(state.pop("notices").values())
             if mail:

@@ -570,6 +570,7 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
         job_id = "20261221-080000-worker-schedule-1"
         spec, raw = self.run_worker_job(job_id)
 
+        self.assertEqual(spec["projectWork"]["reader"], "schedule-cover/v1")
         inputs = spec["projectWork"]["inputs"]
         self.assertIn(f"{self.CASE_REL}/schedule-cover.json", inputs)
         self.assertIn(f"{self.CASE_REL}/public/scenario/CounterScenario.java", inputs)
@@ -881,6 +882,86 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
         rows_by_key = {(r["claim"], r["side"]): r for r in raw["rows"]}
         self.assertEqual(rows_by_key[("C.2", "parent")]["blocker"], "upstream-test role unavailable")
         self.assertEqual(rows_by_key[("C.3", "fix")]["blocker"], "independent control is blocked: upstream-test role unavailable")
+
+    def test_independent_schedule_when_all_finite_questions_are_withheld(self):
+        from unittest.mock import patch
+        import project_environment
+        import project_review
+
+        self.pair["routingSha256"] = "9" * 64
+        (self.directory / "comparison.json").write_text(json.dumps(self.pair))
+        claims = self.plan["claims"]
+        claims.append({**claims[0], "id": "C.2"})
+        for claim in claims:
+            claim.update(subjectId="s", falsifier="f")
+            claim.setdefault("control", claim["id"])
+        self.question["claims"].append({**self.question["claims"][0], "claim": "C.2"})
+        self.write_registration(claims_override=claims)
+        blocked = project_environment.with_control_stops(claims, {"F.1": "missing upstream tests"})
+        self.assertEqual(set(blocked), {"F.1", "C.1"})
+        gate = {"eligible": ["C.2"], "blocked": blocked, "prepared": {}, "roleStops": {}}
+        self.enterContext(patch("project_routing.checked", return_value={"decision": "build-proof", "rows": [{"id": "s"}]}))
+        self.enterContext(patch("project_environment.admission", return_value=gate))
+        self.enterContext(patch.object(self, "fake_replay", side_effect=AssertionError("ran a withheld caller")))
+        job = "20261221-080201-only-schedules"
+        _, raw = self.run_worker_job(job)
+        out = self.directory / "runs" / job
+        self.assertFalse((out / "observations.json").exists())
+        self.assertNotIn("measurement", raw)
+        self.assertCountEqual([(c["claim"], c["side"]) for c in self.explore_calls], [("C.2", "parent"), ("C.2", "fix")])
+        self.assertEqual({(r["claim"], r["side"]): r["blocker"] for r in raw["rows"] if r["kind"] == "open"},
+                         {(k, s): reason for k, reason in blocked.items() for s in self.REVS})
+
+        batch = self.root / "verification/batches/pr-made-up-452-proof.json"
+        batch.parent.mkdir()
+        batch.write_text(json.dumps({"rows": {"review": {"history": [{"job": job}]}}}))
+        view = {"jobs": [{"id": job, "state": "collected", "result": {"where": "collected"}}]}
+        self.enterContext(patch.object(project_schedule_cover.job_setup, "shown", side_effect=lambda rev, path: (self.root / path).read_bytes()))
+        review = project_review.collect(self.root, self.pair, view)
+        checked = {c["id"]: c["sides"] for c in review["claims"]}
+        for ident in blocked:
+            self.assertEqual([v["conclusion"] for v in checked[ident].values()], ["withheld at admission"] * 2)
+        self.assertEqual([v["scheduleCover"]["verdict"] for v in checked["C.2"].values()], ["refuted", "established"])
+
+        # Re-seal damaged outputs so the registration and deployment checks themselves must reject them.
+        self.assertFalse(project_schedule_cover.all_finite_withheld({("F.1", "parent"): "finite", ("C.2", "parent"): "schedule-cover"}, {"blocked": blocked}))
+        for missing in ("execution.json", "runtime.json"):
+            receipt = self.collect_job(job)
+            doc = json.loads(receipt.read_bytes())
+            doc["outputs"] = [o for o in doc["outputs"] if o["path"] != (out / missing).relative_to(self.root).as_posix()]
+            receipt.write_text(json.dumps(doc))
+            with self.subTest(missing=missing), self.assertRaisesRegex(Problem, "withheld finite questions"):
+                project_review.collect(self.root, self.pair, view)
+        for changes in ({"observations": "observations.json"}, {"measurement": {}}, {"finiteWithheld": None}):
+            (out / "execution.json").write_text(json.dumps({**raw, **changes}))
+            self.collect_job(job)
+            with self.assertRaisesRegex(Problem, "withheld finite questions"):
+                project_review.collect(self.root, self.pair, view)
+        (out / "execution.json").write_text(json.dumps(raw))
+        stale_change = out / "change-plan/result.json"
+        stale_change.parent.mkdir(parents=True)
+        stale_change.write_text("{}")
+        self.collect_job(job)
+        with self.assertRaisesRegex(Problem, "withheld finite questions"):
+            project_review.collect(self.root, self.pair, view)
+        stale_change.unlink()
+        stale_change.parent.rmdir()
+        path = out / "runtime.json"
+        runtime = json.loads(path.read_bytes())
+        runtime["jdk"] = "other"
+        path.write_text(json.dumps(runtime))
+        raw["finiteWithheld"]["runtimeSha256"] = sha(path.read_bytes())
+        (out / "execution.json").write_text(json.dumps(raw))
+        self.collect_job(job)
+        with self.assertRaisesRegex(Problem, "executed JDK"):
+            project_review.collect(self.root, self.pair, view)
+
+        self.public_comparison["questions"][0]["args"] = []
+        (self.public / "comparison.json").write_text(json.dumps(self.public_comparison))
+        self.explore_calls.clear()
+        with self.assertRaisesRegex(ValueError, "incomplete question"):
+            self.run_worker_job("20261221-080202-invalid-comparison")
+        self.assertFalse(self.explore_calls)
 
     def test_input_inventory_admission_and_policy_drift_fail_at_earliest_boundary(self):
         import project_evidence

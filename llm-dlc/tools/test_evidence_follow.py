@@ -126,19 +126,21 @@ class Follow(unittest.TestCase):
                 row(11, "plan-attempts", "PlanOperationFinished", outcome="blocked"),
                 row(12, "queue-lifecycle", "QueueTransitionRecorded"),
                 row(13, "writer-review/r", "AcceptedReviewChecked", projection="java"),
-                row(14, "other", "DeliveryStateObserved", state="retry")]
+                row(14, "other", "DeliveryStateObserved", state="retry"),
+                row(15, "runner-admission/j", "JobAdmissionRefused"),
+                row(16, "other", "JobAdmissionRefused")]
         with patch.object(reader.Events, "pages", return_value=[dict(head="a"*64, through="a"*64, events=rows)]):
             state, = self.follow(polls=1)
         self.assertEqual([tag["tag"] for tag in state["tags"]],
                          ["job-submission-attempted", "batch-submission-attempted",
                           "native-tool-unknown", "native-turn-failed", "native-turn-stopped",
                           "delivery-blocked", "runner-interrupted", "test-run-verified-retry",
-                          "plan-operation-blocked", "queue-transition", "review-java"])
-        self.assertEqual(json.loads(self.output.read_bytes())["policy"]["builtin"], "v3")
-        # Reusing a v2 cursor would miss earlier workflow observations.
+                          "plan-operation-blocked", "queue-transition", "review-java", "admission-refused"])
+        self.assertEqual(json.loads(self.output.read_bytes())["policy"]["builtin"], "v4")
+        # Reusing a v3 cursor would miss earlier workflow observations.
         state.pop("sha256")
         state.pop("liveStores")
-        state["policy"]["builtin"] = "v2"
+        state["policy"]["builtin"] = "v3"
         state["tags"] = []
         state["sha256"] = hashlib.sha256(json.dumps(state, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         self.output.write_text(json.dumps(state))
