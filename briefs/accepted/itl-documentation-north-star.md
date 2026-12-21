@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: itl-documentation-north-star
-revision: 1
-definitionSha256: 12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2
-predecessor: null
+revision: 2
+definitionSha256: 747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4
+predecessor: 12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2
 recordKind: runnable
 ---
 
@@ -19,7 +19,7 @@ This is an implementation brief. Deliver the changed repository, exercised safeg
 
 ## Starting evidence
 
-Read [itl-documentation-renovation.md](../artifacts/itl-documentation-north-star/itl-documentation-renovation.md) for the audit, concrete examples, proposed checks and acceptance exercises. Use [itl-doc-audit.py](../artifacts/itl-documentation-north-star/itl-doc-audit.py) as a read-only diagnostic. These links resolve from the admitted copy. During intake both files are in `itl-documentation-north-star.artifacts/` beside the submission. After admission follow the attached artifact router if needed.
+Read [itl-documentation-renovation.md](/home/filip/code/in-the-loop/briefs/artifacts/itl-documentation-north-star/itl-documentation-renovation.md) for the audit, concrete examples, proposed checks and acceptance exercises. Use [itl-doc-audit.py](/home/filip/code/in-the-loop/briefs/artifacts/itl-documentation-north-star/itl-doc-audit.py) as a read-only diagnostic. These links resolve from the admitted copy. During intake both files are in `/home/filip/code/in-the-loop/briefs/inbox/manual/itl-documentation-north-star.artifacts/` beside the submission. After admission follow the attached artifact router (`/home/filip/code/in-the-loop/briefs/artifacts/itl-documentation-north-star/README.md`) if needed.
 
 The [reviewed snapshot](https://github.com/pilifs/in-the-loop/tree/ef9d3336cb29e6edc1a56293bf7aa5a4d852e3f5) had 106,674 bytes before the principal workflow in the root architecture page. Three shared files could require 642,747 bytes of reading before a tool change. The [existing front-page test](https://github.com/pilifs/in-the-loop/blob/ef9d3336cb29e6edc1a56293bf7aa5a4d852e3f5/llm-dlc/tools/test_architecture.py#L255-L266) requires more than 30 distinct link targets. Recheck the current tree. The plan provides evidence and starting hypotheses. This brief sets the outcome.
 
@@ -93,11 +93,11 @@ Start with itl-documentation-renovation.md (audit, examples, proposed checks, ac
     "family": null,
     "intent": "product",
     "lineage": {
-      "kind": "commissioned"
+      "kind": "amendment"
     },
-    "predecessor": null,
+    "predecessor": "12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2",
     "queueName": "itl-documentation-north-star",
-    "revision": 1
+    "revision": 2
   },
   "members": {},
   "prompts": {
@@ -318,8 +318,8 @@ Start with itl-documentation-renovation.md (audit, examples, proposed checks, ac
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `itl-documentation-north-star` · **Revision:** `1` · **Record kind:** `runnable`
-- **Definition SHA-256:** `12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2`
+- **Brief ID:** `itl-documentation-north-star` · **Revision:** `2` · **Record kind:** `runnable`
+- **Definition SHA-256:** `747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4` · **Predecessor:** `12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2`
 
 ### Runs and Results
 
@@ -341,6 +341,7 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-21T13:59:58Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | The user's documentation north star, queued after Boot u11 with the settings of the earlier long-running north stars. |
+| 2026-12-21T14:18:54Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | body, identity.lineage.kind | The user asked for absolute paths on this machine in place of the brief's relative attachment links. |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -349,6 +350,10 @@ Not yet executed.
 {
   "annotations": [],
   "appliedEvents": {
+    "ev-35765a911bdbafc2": {
+      "at": "2026-12-21T14:18:54Z",
+      "kind": "settings-change"
+    },
     "ev-aa74d982e87414d9": {
       "at": "2026-12-21T13:59:58Z",
       "kind": "created"
@@ -372,9 +377,45 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "The user's documentation north star, queued after Boot u11 with the settings of the earlier long-running north stars."
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "body",
+        "identity.lineage.kind"
+      ],
+      "at": "2026-12-21T14:18:54Z",
+      "bodyDiff": [
+        "--- rev-1",
+        "+++ rev-2",
+        "@@ -10,7 +10,7 @@",
+        " ",
+        " ## Starting evidence",
+        " ",
+        "-Read [itl-documentation-renovation.md](../artifacts/itl-documentation-north-star/itl-documentation-renovation.md) for the audit, concrete examples, proposed checks and acceptance exercises. Use [itl-doc-audit.py](../artifacts/itl-documentation-north-star/itl-doc-audit.py) as a read-only diagnostic. These links resolve from the admitted copy. During intake both files are in `itl-documentation-north-star.artifacts/` beside the submission. After admission follow the attached artifact router if needed.",
+        "+Read [itl-documentation-renovation.md](/home/filip/code/in-the-loop/briefs/artifacts/itl-documentation-north-star/itl-documentation-renovation.md) for the audit, concrete examples, proposed checks and acceptance exercises. Use [itl-doc-audit.py](/home/filip/code/in-the-loop/briefs/artifacts/itl-documentation-north-star/itl-doc-audit.py) as a read-only diagnostic. These links resolve from the admitted copy. During intake both files are in `/home/filip/code/in-the-loop/briefs/inbox/manual/itl-documentation-north-star.artifacts/` beside the submission. After admission follow the attached artifact router (`/home/filip/code/in-the-loop/briefs/artifacts/itl-documentation-north-star/README.md`) if needed.",
+        " ",
+        " The [reviewed snapshot](https://github.com/pilifs/in-the-loop/tree/ef9d3336cb29e6edc1a56293bf7aa5a4d852e3f5) had 106,674 bytes before the principal workflow in the root architecture page. Three shared files could require 642,747 bytes of reading before a tool change. The [existing front-page test](https://github.com/pilifs/in-the-loop/blob/ef9d3336cb29e6edc1a56293bf7aa5a4d852e3f5/llm-dlc/tools/test_architecture.py#L255-L266) requires more than 30 distinct link targets. Recheck the current tree. The plan provides evidence and starting hypotheses. This brief sets the outcome.",
+        " "
+      ],
+      "changes": [
+        {
+          "after": "amendment",
+          "before": "commissioned",
+          "field": "identity.lineage.kind"
+        }
+      ],
+      "eventId": "ev-35765a911bdbafc2",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4",
+      "newRevision": 2,
+      "priorDefinitionSha256": "12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2",
+      "priorRevision": 1,
+      "reason": "The user asked for absolute paths on this machine in place of the brief's relative attachment links."
     }
   ],
-  "definitionSha256": "12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2",
+  "definitionSha256": "747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
