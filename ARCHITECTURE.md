@@ -1287,6 +1287,13 @@ input to that result stays outside the trace unless reached separately.
 The same workflow replay supplies both session membership and printed
 links to the recorded winners of picks.
 `itl events` and `events changes` share the same source and kind filters.
+The [evidence tag reader](llm-dlc/tools/evidence_tags.py) advances a private projection
+over complete verified pages. Applications can declare labels in `data.itlTags`.
+Built-in rules, an explicit rules file and versioned Python callbacks can add
+labels as each observation arrives. An optional classifier receives fixed categories only.
+Each label retains the source stream, occurrence and origin. The tag file pins
+the policy and all cursors together. No label changes the source event,
+confirms an attribution or triggers a handler.
 The trace keeps the edges of hidden rows for traversal in both directions.
 A source or kind filter affects only the output. A matching row keeps its
 original input IDs even when the corresponding events are hidden.
