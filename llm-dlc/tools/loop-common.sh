@@ -271,6 +271,13 @@ def event(e):
                 "the cost of this turn alone" if e.get("client") in ("codex", "agy") or "turn_cost_usd" in e
                 else "the running total of its session, not the cost of this turn"))
 
+def progress(row):
+    if provisional:
+        try:
+            provisional.see(row)
+        except Exception:
+            provisional.failed = True
+
 eof = False
 try:
     for line in sys.stdin:
@@ -278,11 +285,9 @@ try:
             read = json.loads(line)
         except ValueError:
             continue
-        if provisional:
-            try:
-                provisional.see(read)
-            except Exception:
-                provisional.failed = True
+        result = isinstance(read, dict) and read.get("type") == "result"
+        if not result:
+            progress(read)
         if clock is not None:
             try:
                 clock.see(read)  # before the line is shown: a result is recorded with the calls that ended before it
@@ -297,6 +302,11 @@ try:
             event(read)
         except (ValueError, KeyError, TypeError, AttributeError):
             pass
+        finally:
+            # Cost accounting and the result append can outlast the coalescing
+            # window. Start it only when the next read can see EOF.
+            if result:
+                progress(read)
     eof = True
 except KeyboardInterrupt:
     pass

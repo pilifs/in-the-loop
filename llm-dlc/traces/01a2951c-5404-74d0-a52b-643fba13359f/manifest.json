@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T14:37:00.360Z",
-  "duration_seconds": 65818,
+  "ended": "2026-12-21T14:37:59.281Z",
+  "duration_seconds": 65877,
   "stats": {
     "turns": 49,
-    "api_calls": 2576,
-    "tool_calls": 4579,
-    "tool_errors": 66,
+    "api_calls": 2585,
+    "tool_calls": 4593,
+    "tool_errors": 67,
     "compactions": 8,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 5037336,
-      "output_tokens": 1056531,
-      "cache_read_input_tokens": 748694828,
+      "input_tokens": 5046156,
+      "output_tokens": 1058158,
+      "cache_read_input_tokens": 752059362,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2214,
-    "Bash": 2202,
+    "exec": 2221,
+    "Bash": 2209,
     "followup_task": 65,
     "send_message": 40,
     "spawn_agent": 33,
@@ -164,24 +164,24 @@
     {
       "index": 8,
       "started": "2026-12-21T13:54:21.446Z",
-      "ended": "2026-12-21T14:37:00.360Z",
+      "ended": "2026-12-21T14:37:59.281Z",
       "turns": 3,
-      "api_calls": 185,
+      "api_calls": 194,
       "usage": {
-        "input_tokens": 370674,
-        "output_tokens": 58499,
-        "cache_read_input_tokens": 41415310,
+        "input_tokens": 379494,
+        "output_tokens": 60126,
+        "cache_read_input_tokens": 44779844,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 370529
+      "peak_context_tokens": 378626
     }
   ],
   "log": {
-    "sha256": "9bd08f7a803e8c7ad43a8dceb447b3e354e18e60f65c631280f595fb832a8d26",
-    "bytes": 37806370,
-    "lines": 20614,
+    "sha256": "176821c589351a98cf586e6f7b10d1877cdeff0f728e97711ea7bfbea427063b",
+    "bytes": 37888322,
+    "lines": 20682,
     "gzip_bytes": null,
-    "cutId": "73c47367a22b820323da235ba5451d3a98249e191c6a85633b95b0c6f54f58f1",
+    "cutId": "9d72c5a5dad316bb0aa58ccebc39210f37b1b5af895b0612afc847f64aa9b469",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1026,6 +1026,14 @@
       "summary": "Validate Java readback against the scope of each judgment",
       "body": "A paired judgment covers both revisions and has no single side. Accept that exact shape alongside side-specific judgments. Check job and receipt fields before indexing malformed data.\n\nReproduced the rejected readback against the retained Jackson paired assessment. All 20 focused readback and paired review tests passed, including malformed payloads with recomputed references.",
       "log_sha256": "9bd08f7a803e8c7ad43a8dceb447b3e354e18e60f65c631280f595fb832a8d26"
+    },
+    {
+      "change_id": "rqronnmolxkpuzxwxzopromswvrzppyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Coalesce Claude results when the reader can see the stream end",
+      "body": "Start the 60 ms result window after synchronous cost accounting and the result write. End of input still wakes the writer immediately. Tool activity and compaction boundaries retain their earlier timing.\n\nFour focused loop tests and shell syntax passed. In 18 isolated pipe runs all 12 immediate exits coalesced and the six delayed or resumed streams still showed interim progress. Final tool counts matched.",
+      "log_sha256": "176821c589351a98cf586e6f7b10d1877cdeff0f728e97711ea7bfbea427063b"
     }
   ],
   "logs": {
@@ -1971,6 +1979,15 @@
       "lines": 20614,
       "gzip_bytes": null,
       "cutId": "73c47367a22b820323da235ba5451d3a98249e191c6a85633b95b0c6f54f58f1",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "176821c589351a98cf586e6f7b10d1877cdeff0f728e97711ea7bfbea427063b": {
+      "url": null,
+      "bytes": 37888322,
+      "lines": 20682,
+      "gzip_bytes": null,
+      "cutId": "9d72c5a5dad316bb0aa58ccebc39210f37b1b5af895b0612afc847f64aa9b469",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

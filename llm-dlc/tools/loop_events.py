@@ -92,7 +92,9 @@ def _marker(path):
 class ClaudeProgress:
     """One writer, one pending count snapshot. Never put provider bytes on the queue."""
 
-    RESULT_COALESCE = 0.02
+    # Allow the foreground recorder to close its pipe after the final append.
+    # EOF always wakes the writer immediately, including on an empty turn.
+    RESULT_COALESCE = 0.060
 
     def __init__(self, path, cli, manual):
         import threading

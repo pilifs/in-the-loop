@@ -198,6 +198,8 @@ class LoopHistory(unittest.TestCase):
             coalesced = History(None)
             target.return_value = coalesced
             single = loop.ClaudeProgress(marker, "/fixture", True)
+            # Keep this assertion independent of scheduler latency between calls.
+            single.RESULT_COALESCE = 10
             single.see(dict(type="result"))
             single.close(True)
             row, = coalesced.rows.values()
