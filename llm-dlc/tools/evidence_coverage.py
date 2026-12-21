@@ -93,10 +93,17 @@ def load(path, cli):
     require(isinstance(native, dict) and isinstance(native.get("calls"), list)
             and type(native.get("exhaustive")) is bool, "expected a call roster and explicit completeness")
     for section in ("calls", "turns", "plans", "jobs", "results", "legs", "sources", "history",
-                    "editions", "deliveries", "registrations"):
+                    "editions", "deliveries", "registrations", "candidateAncestry"):
         require(isinstance(native.get(section, []), list)
                 and all(isinstance(r, dict) and isinstance(r.get("ref"), str) and r["ref"]
                         for r in native.get(section, [])), "invalid independent evidence")
+    candidates = set()
+    for pin in native.get("candidateAncestry", []):
+        require(isinstance(pin.get("candidate"), str) and re.fullmatch("[0-9a-f]{40}", pin["candidate"])
+                and re.fullmatch("[0-9a-f]{40}", pin["ref"]) and pin["candidate"] not in candidates
+                and "included" in pin and (pin["included"] is None or type(pin["included"]) is bool),
+                "invalid or duplicate candidate ancestry")
+        candidates.add(pin["candidate"])
     for leg in native.get("legs", []):
         require(all(leg["brief"][k] == manifest["scope"][k] for k in ("briefId", "revision", "definitionSha256")),
                 "controller differs from scoped brief")
@@ -224,6 +231,8 @@ def analyze(report, streams, native):
                               for s, info in report["streams"].items() if not streams_used or s in streams_used}
         finding["nativeSha256"] = report.get("nativeSha256")
     report.update(work, **projected, gaps=list(gaps.values()))
+    import brief_evidence
+    brief_evidence.attach_work(report)
     partial = findings or not work["counts"]["exhaustive"] or any(
         s["priorImports"] == "indeterminate" for s in report["streams"].values())
     report["status"] = "partial" if partial else "reconciled"
@@ -245,6 +254,18 @@ def compare(first, later):
                 refs["binding", leg["stream"], leg["binding"]] = leg["expected"]
             if leg.get("end"):
                 refs["controllerEnd", leg["stream"], leg["end"]["event"]] = leg["expected"]
+            for name in ("results", "cycleDecisions", "compactionPolicy"):
+                for item in leg.get(name, []):
+                    refs[name, leg["stream"], item["event"]] = leg["expected"]
+        for name in ("admissionRefusals", "queue"):
+            for item in report.get(name, []):
+                refs[name, item["stream"], item["event"]] = item.get("job") or item.get("subject") or "global"
+        for item in report.get("commits", []):
+            refs["candidate", item["stream"], item["request"]] = item["candidate"]
+            for receipt in item["receipts"]:
+                refs["writer", receipt["stream"], receipt["event"]] = item["candidate"]
+            for assertion in item["assertions"] or ():
+                refs["assertion", item["stream"], assertion] = item["candidate"]
         for row in report["observations"]:
             if row.get("start"):
                 refs["start", row["stream"], row["start"]] = row["attempt"]
@@ -307,6 +328,44 @@ def count(n, unit):
 def summary(report):
     c = report["counts"]
     reasons = report["reasons"]
+    if report.get("controllers"):
+        legs = report["controllers"]
+        import brief_evidence
+        by_leg = brief_evidence.by_leg(report)
+        yield f"Managed legs matched {sum(r['state'] == 'matched' for r in legs)} of {len(legs)}."
+        for leg in legs:
+            if leg["state"] != "matched":
+                continue
+            results = leg["results"]
+            costs = [r["turnUsd"] for r in results if r["turnUsd"] is not None]
+            steps = [r["steps"] for r in results if r["steps"] is not None]
+            billed = f"${sum(costs):.2f} for {count(len(costs), 'priced result')}" if costs else "cost unknown"
+            measured = f"{count(sum(steps), 'step')} for {count(len(steps), 'measured result')}" if steps else "steps unknown"
+            yield (f"  {leg['phase']} · {count(leg['selections'], 'client selection')} · "
+                   f"{count(len(results), 'recorded result')} · {billed} · {measured}.")
+            for t in by_leg[leg["stream"], leg["binding"]]:
+                yield (f"    {t['client']} {t.get('purpose') or 'turn'} {t.get('cycle') or '?'} · "
+                       f"{count(t['paired'], 'paired tool')} · {count(len(t['candidates']), 'candidate')} · "
+                       f"{count(len(t['work']), 'verified receipt')}.")
+            for decision in leg["cycleDecisions"]:
+                yield f"    Cycle {decision['cycle']} · {decision['decision']} ({decision['basis']})."
+            for policy in leg["compactionPolicy"]:
+                yield f"    {policy['requested']} · {policy['outcome']}."
+        if changes := report["queue"]:
+            counts = Counter(row["scope"] for row in changes)
+            yield (f"Queue history for this entry name · {counts['entry']} transitions · "
+                   f"{counts['preparation']} preparation observations. Global transitions {counts['global']}.")
+        else:
+            yield "No accepted queue history for this entry in the selected snapshots."
+    if commits := report.get("commits"):
+        states = Counter(row["writer"] for row in commits)
+        yield (f"{len(commits)} candidate submissions · {states['CommitLanded']} landed directly · "
+               f"{states['SubmissionSatisfied']} satisfied · {states['ambiguous']} ambiguous · "
+               f"{states['unconfirmed']} without a matching writer outcome.")
+        included = sum((row["ancestry"] or {}).get("included") is True for row in commits)
+        linked = sum(bool(row["assertions"]) for row in commits)
+        checked = sum(row["assertions"] is not None for row in commits)
+        yield f"{included} confirmed on the admitted line. Active invocation links on {linked} of {checked} checked."
     if c["unconfirmedSubmissions"]:
         yield f"{count(c['unconfirmedSubmissions'], 'submission attempt')} without a confirmed return."
     if c["missingCalls"]:
@@ -321,8 +380,9 @@ def summary(report):
         import native_session
         yield native_session.counts(report["nativeSessions"])
     clients = report["clients"]
-    yield (f"{count(clients['matchedFacts'], 'matched selection')} from {count(clients['knownCalls'], 'independent attempt')}. "
-           f"{count(sum(t['paired'] for t in clients['observations']), 'paired tool call')}. "
+    roster = (f"{count(clients['matchedFacts'], 'matched selection')} from {count(clients['knownCalls'], 'independent attempt')}."
+              if clients["knownCalls"] else "No independent client attempt roster.")
+    yield (f"{roster} {count(sum(t['paired'] for t in clients['observations']), 'paired tool call')}. "
            f"{count(report['plans']['facts'], 'plan fact')}.")
     if operations := report["plans"].get("operations"):
         outcomes = Counter(row["outcome"] for row in operations)
@@ -331,6 +391,16 @@ def summary(report):
     total = c["totalCalls"] if c["exhaustive"] else "unknown"
     yield (f"Submission total {total}. ITL observed {count(c['observedCalls'], 'call')} and "
            f"{count(c['resolutions'], 'resolution')}. {count(c['jobs'], 'job')}, {count(c['results'], 'result')}.")
+    if report["results"]:
+        verified = [r for r in report["results"] if r["state"] == "matched"]
+        attributed = sum(r["origin"] == "attributed" for r in verified)
+        outcomes = Counter(r.get("status") for r in verified)
+        yield (f"{len(verified)} independently matched receipts · {attributed} with a submitting turn · "
+               f"{outcomes['passed']} passed · {outcomes['failed']} failed · {c['executionRetries']} execution retries.")
+    decisions = sum(len(row.get("decisions", ())) for row in report["results"])
+    if decisions or report.get("admissionRefusals"):
+        yield (f"Admission history · {len(report['admissionRefusals'])} live refusal observations · "
+               f"{decisions} prior decisions in receipts. These counts can overlap.")
     if finishes := report.get("runnerFinishes"):
         matched = sum(bool(row["receipts"]) for row in finishes)
         yield (f"{count(len(finishes), 'runner completion')}. {matched} linked to collected bytes. "
@@ -350,7 +420,11 @@ def build(paths, cli, out, *, rules=None, previous=None):
             and not out.is_relative_to(factory.ROOT), "choose a new private folder outside the checkout")
     for path in paths:
         require(not out.is_relative_to(path.absolute().parent), "keep reports separate from source captures")
-    reports = [analyze(report, rows, native) for report, _, rows, native in inputs]
+    import brief_evidence
+    reports = []
+    for report, histories, rows, native in inputs:
+        reports.append(analyze(report, rows, native))
+        brief_evidence.assertions(report, histories)
     if len(inputs) == 2:
         first = reports[0]["streams"]
         for stream, history, copy, head in inputs[-1][1]:

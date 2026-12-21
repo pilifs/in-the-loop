@@ -949,6 +949,14 @@ workspace view, generated inventory or publication is late, look up its individu
 consumer. After a lost launcher acknowledgement, use `sync.py writer status --run NAME` to find the existing
 reservation and its leg ID. A pending renderer can use its retained proof inputs. [Writer recovery](specification.md#review-and-run-receipts)
 
+After a landing that changes maintenance code, check `sync.py writer verification status`.
+An active heartbeat can accompany a paused operation. Check the loaded and admitted code,
+restart reason, last successful pass, forecast age and any configured ITL sampler.
+If a restart is required, the existing owner resumes maintenance from the refreshed
+integration checkout and reconciles it. Keep the current grant and one maintenance owner.
+Confirm the affected projections, including script inventory, have reached the line.
+A new watcher or runner cannot repair a paused projection worker.
+
 Check blocked deliveries separately from the count of outstanding work. A busy maintenance worker can
 finish later reviews while one earlier event stays blocked. This lists only the consumer, full event ID
 and attempt count, including both review intake and publication.

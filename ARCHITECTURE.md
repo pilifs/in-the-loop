@@ -632,7 +632,11 @@ snapshots and a pinned independent export. Its [projection](llm-dlc/tools/eviden
 selects controller-bound turns, checks plan facts and follows each execution into
 judgments, accepted revisions and separate acknowledgments. The
 [command](llm-dlc/tools/evidence_coverage.py) compares two cuts offline and
-preserves the earlier answer. Tags have no role in evidence matching.
+preserves the earlier answer. A managed export with `--integration` selects the observed
+jobs, reads their files from one admitted tree and pins the independent receipts.
+The [brief reader](llm-dlc/tools/brief_evidence.py) keeps direct writer outcomes, Git
+ancestry and active invocation assertions separate. Only a uniquely attributed write
+or resubmission can attach a matched receipt to a client turn. Tags have no role in evidence matching.
 
 Before publication, the [optional attempt observer](jobs/job_attempt_events.py)
 records a validated direct, resubmission or batch attempt outside the publication lock.

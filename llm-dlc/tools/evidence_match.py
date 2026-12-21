@@ -284,7 +284,7 @@ def _results(native, observed, streams, finding):
         key = row["job"], row["receipt"]
         if key in by_pin:
             raise ValueError("duplicate independent receipt")
-        result = fields(row, "job spec receipt sourceCommit attempt batch status admittedAt collectedAt")
+        result = fields(row, "job spec receipt sourceCommit attempt batch status admittedAt collectedAt decisions")
         by_pin[key] = dict(result, refs=[row["ref"]], observed=[], stream=row.get("stream"),
                            state=_absent(row, streams))
     for row in observed:

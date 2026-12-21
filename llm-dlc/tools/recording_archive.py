@@ -71,11 +71,12 @@ def _verify(cli, folder, head):
     checked_head(Path(cli), folder, head, replay=True)
 
 
-def _capture(root, folder, cli, sha, stream):
+def _capture(root, folder, cli, sha, stream, *, destination=None):
     require(managed.pin(cli) == sha, "ITL executable changed")
     require(attempt_roster.stream_id(folder) == stream, "worker identity changed")
-    base = managed.private(managed.home(root) / "snapshots", create=True)
-    destination = Path(tempfile.mkdtemp(dir=base))
+    if destination is None:
+        base = managed.private(managed.home(root) / "snapshots", create=True)
+        destination = Path(tempfile.mkdtemp(dir=base))
     result = subprocess.run([cli, "snapshot", destination], cwd=folder, text=True, capture_output=True,
                             stdin=subprocess.DEVNULL, check=True, timeout=45)
     copy = Path(result.stdout.strip())
@@ -171,11 +172,8 @@ def export(root, brief, cli, out, *, integration=False):
         if previous:
             Events(root, cli, timeout=30).changes(after=previous["head"], offline=copy, groups=1)
         sources[stream] = dict(row, after=previous["after"] if previous else row["after"])
-    if integration:
-        stream = attempt_roster.stream_id(root)
-        require(stream not in sources, "integration stream already selected")
-        sources[stream] = dict(stream=stream, utc=now(), after=None,
-                               **_capture(root, root, cli, sha, stream))
+    collector = attempt_roster.stream_id(root) if integration else None
+    require(collector not in sources, "integration stream already selected")
     out.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     if out.exists():
         raise ValueError("select a fresh output folder")
@@ -198,10 +196,26 @@ def export(root, brief, cli, out, *, integration=False):
                 for call in attempt_roster.calls(roster, stream):
                     if call.get("utc") and any(lo <= datetime.fromisoformat(call["utc"]) <= hi for lo, hi in ranges):
                         native["calls"].append(call)
-        managed.write(work / "native.json", native)
-        managed.write(work / "manifest.json", dict(schema="itl-evidence/v1", scope=scope, binary=sha, utc=now(),
-                      streams=streams, native="native.json", nativeSha256=hashlib.sha256((work / "native.json").read_bytes()).hexdigest()))
-        evidence_coverage.load(work / "manifest.json", cli)
+        if collector:
+            # The integration copy belongs to this export only. Do not leave
+            # another full journal in the private leg registry on each report.
+            started = now()
+            snapshot = _capture(root, root, cli, sha, collector, destination=work)
+            streams.append(dict(stream=collector, role="integration", status="verified", copy=collector,
+                                priorImports="indeterminate", utc=started, after=None,
+                                head=snapshot["head"], throughUTC=snapshot["throughUTC"]))
+
+        def save():
+            managed.write(work / "native.json", native)
+            managed.write(work / "manifest.json", dict(schema="itl-evidence/v1", scope=scope, binary=sha, utc=now(),
+                          streams=streams, native="native.json", nativeSha256=hashlib.sha256((work / "native.json").read_bytes()).hexdigest()))
+
+        save()
+        _, _, histories, _ = evidence_coverage.load(work / "manifest.json", cli)
+        if collector:
+            import brief_evidence
+            brief_evidence.enrich(root, collector, native, histories)
+            save()
         work.rename(out)
     return out / "manifest.json"
 
