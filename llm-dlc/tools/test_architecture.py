@@ -313,6 +313,35 @@ class TheCheck(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "filename digest"):
             read_result(self.root, str(retained))
 
+    def test_read_an_example_anchor_and_continue_to_the_numbered_page(self):
+        report = "examples/017-trial/README.md"
+        path = "examples/README.md"
+        row = '- <a id="tag-loop"></a>**loop** (2): Repeat. [017](017-trial/README.md), [005](005-early/example.json)'
+        page = self.put(path, "# Guide\n## All\nBefore\n<!-- examples:begin -->\nMany links\n"
+                        "<!-- examples:end -->\nAfter\n## Tags\n" + row + '\n- <a id="approach-b8"></a>Other\n'
+                        '~~~md\n' + row + '\n~~~\n')
+        self.put(report, "# Trial\n## Witness\nFirst call.\n## Output\nMany lines.")
+        table = read_guide(self.root, path + "#all")
+        self.assertIn("Before", table)
+        self.assertIn("After", table)
+        self.assertIn("--id NNN", table)
+        self.assertNotIn("Many links", table)
+        self.assertIn("   9  #tag-loop", read_guide(self.root, path + "#tags"))
+        tag = read_guide(self.root, path + "#tag-loop")
+        self.assertIn("README.md:9", tag)
+        self.assertIn("Repeat. 017, 005", tag)
+        self.assertNotIn("Other", tag)
+        self.assertIn("Other", read_guide(self.root, path + "#approach-b8"))
+        self.assertEqual(read_guide(self.root, report + "#witness"), report + ":2\n## Witness\nFirst call.")
+        self.assertNotIn(self.root / report, guides(self.root))
+        page.write_text(page.read_text() + row)
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            read_guide(self.root, path + "#tag-loop")
+        for name in ("examples/017-trial/private/README.md", "examples/017-trial/notes.md"):
+            self.put(name, "# Other")
+            with self.assertRaises(ValueError):
+                read_guide(self.root, name)
+
     def test_read_one_heading_without_printing_its_children_or_the_session_table(self):
         page = self.put("llm-dlc/README.md", "# Guide\n## Try\nFirst\n## Try\nUse this.\n~~~md\n## Sample\n~~~\n"
                         "### Next\nOmitted\n## End\n" + INDEX_BEGIN + "\n## Generated\n" + INDEX_END)

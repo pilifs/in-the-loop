@@ -14,10 +14,11 @@ For a constructed example awaiting its first run, the index links the definition
 
 ## Find an example
 
-For a specific GitHub PR, give `OWNER/REPO#N` or its pull request URL. This matches the source link
-in [the index](index.json) offline. A number alone also matches words in other reports.
+For a numbered example use `--id NNN`, including leading zeros. For a specific GitHub PR, give `OWNER/REPO#N` or its pull request URL. This matches the source link
+in [the index](index.json) offline. A bare number searches the text and PR fields.
 
 ```bash
+python3 examples/tools/find.py --id 146
 python3 examples/tools/find.py spring-projects/spring-boot#50489
 python3 examples/tools/find.py --tag spring-boot --origin real-world --limit 3
 python3 examples/tools/find.py raft stale reply            # free text, ranked by tags, title, summary and notes
@@ -26,6 +27,10 @@ python3 examples/tools/find.py --system Mica --verdict violation
 python3 examples/tools/find.py --list-tags                 # the vocabulary, with counts
 python3 examples/tools/find.py --json idempotency retry      # for an agent: id, path, tags, summary, notes
 ```
+
+Follow the path in the result. For a long report, pass its `examples/NNN-name/README.md` path
+to [the section reader](../llm-dlc/README.md#reviewing-guidance). An example awaiting a first run can
+lead to its definition instead. For a tag link, try `python3 llm-dlc/tools/doc_links.py --read examples/README.md#tag-vacuous-proof`.
 
 Check the source and [evidence](#follow-the-evidence) in each match. A PR can have a project review
 without a numbered example. Use `python3 llm-dlc/tools/earlier_work.py URL` for related work in
@@ -184,7 +189,7 @@ In [338](338-commons-io-bom-reset/README.md), check what a caller can read after
 
 ## All examples
 
-[Search by PR, topic or tag](#find-an-example) to open a single result.
+[Search by number, PR, topic or tag](#find-an-example) to open a single result.
 
 ### Full list by descending example number
 
@@ -1022,6 +1027,11 @@ changes an operator's contract anyway is a violation whatever TLC found, with th
 `contract-changed` result in the report. TLC's own verdict and label are kept in `modelVerdict` and `modelSummary`.
 A contract that cannot be derived from the patched classes leaves the run without a verdict (`tool-error`). Results
 recorded before 2026-11-05 have no `modelContracts`, and their pages render as before.
+
+When reopening a D1 result, compare `contractDiff` with `coverage.changedRows`.
+A changed row with a null argument contributes to the contract diff. The model excludes it and
+`coverage.nullRows` counts it separately. In [146](146-a-timeout-rule-folded-as-dead-code-in-a-refactor-is-checked-as-built/README.md#why-the-verdict-is-right)
+the unapproved diff and the TLC counterexample each establish a violation.
 
 What a D1 verdict rests on is read from TLC's coverage, and coverage that was not read is unknown, not zero.
 `coverage.status` is `complete` when every configuration that counts coverage finished and TLC's statistics list

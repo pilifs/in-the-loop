@@ -7,13 +7,13 @@
 |---|---|---|---|---|---|
 | **✗ Violation: LeadersNeverCampaign, 4-step trace** | functional | high | cleanup, behaviour change intended | [`RoleMachine#decide`](../../examples/apps/quorum/src/main/java/net/terminalvalue/quorum/raft/RoleMachine.java) | [D1: Protocol model checking](../../examples/apps/quorum/spec/README.md) |
 
-> A follower or candidate whose election timer fires becomes a candidate of the next term; a leader's timer firing is ignored, since a leader holds no elections. A developer folds the two cases into one: every server runs for office when its timer fires, and the leader's case was dead code because the timer is stopped when a server wins. The contract diff is one case and is approved. Every invariant of the election model holds, because a candidate of term 2 is an ordinary state. The action property that a leader never becomes a candidate does not: TLC shows the four-step run in which a leader deposes itself.
+> A cleanup makes every server start an election on timeout. The reviewer approves the contract change, assuming a leader's timer can never fire. A leader can now depose itself. Each state in the four-state trace satisfies the election invariants, but the last transition violates LeadersNeverCampaign.
 
 Tags: [consensus](../README.md#tag-consensus), [leader-election](../README.md#tag-leader-election), [dropped-case](../README.md#tag-dropped-case), [tla-action-property](../README.md#tag-tla-action-property), [generated-operator](../README.md#tag-generated-operator), [multiple-configurations](../README.md#tag-multiple-configurations)
 
 ## The change
 
-Replace the switch on the role in the `ElectionTimeout` case with one transition, `CANDIDATE` with `INCREMENT_TERM`, `VOTE_FOR_SELF` and `REQUEST_VOTES`, for every role. The reasoning in the comment: a leader's election timer is stopped when it wins, so the leader case is unreachable, and one rule is clearer than two. The behavioural contract is regenerated and its diff is the one case `decide(LEADER, ElectionTimeout[])`, unchanged to a transition. The reviewer approves it as dead code made uniform.
+Replace the switch on the role in the `ElectionTimeout` case with a transition to `CANDIDATE` for every role. The server increments its term, votes for itself and requests votes. The reviewer approves the regenerated contract. Two rows change. A leader used to ignore the timeout, and a null role used to throw `NullPointerException`. Both now start a campaign. Only the leader row is in the election model.
 
 **Before** ([`RoleMachine.java`](../../examples/apps/quorum/src/main/java/net/terminalvalue/quorum/raft/RoleMachine.java), line 35):
 

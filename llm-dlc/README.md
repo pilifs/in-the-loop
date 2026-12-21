@@ -433,7 +433,10 @@ text up to the next heading, then lists any subsections to open separately. Foll
 Reading works offline even if the checkout lacks the job and run tools. Checking the live prompts needs their readers.
 The section reader omits the generated session table and refuses this page if its markers are ambiguous.
 Check the markers before rendering. The link scan still examines the whole page when it cannot isolate the table.
-Use the original page for HTML anchors and full procedures. You can also open
+In [the examples index](../examples/README.md#find-an-example), open a tag or approach like a heading.
+The reader lists member numbers. Use `python3 examples/tools/find.py --id NNN` for a single result
+and pass the numbered README to `--read` for its sections. Use the original pages for other
+HTML anchors and full tables. You can also open
 [a run report from a brief](../briefs/README.md#explore-the-result) or read a named report
 with `--read llm-dlc/loops/NAME-results.md`. Historical reports stay outside the live guide scan.
 

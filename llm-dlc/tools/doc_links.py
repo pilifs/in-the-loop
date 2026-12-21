@@ -139,20 +139,39 @@ def guides(root):
     return sorted(p for p in pages if p.is_file() and p.resolve().is_relative_to(root))
 
 
+def example_section(lines: list[str], start: int) -> list[str]:
+    """Keep the surrounding instructions. Offer a lookup instead of hundreds of result links."""
+    output = []
+    table = False
+    for number, line in enumerate(lines, start):
+        if line.startswith("<!-- examples:begin ") and "<!-- examples:end -->" in lines:
+            table = True
+            output.append("Open one numbered row with python3 examples/tools/find.py --id NNN")
+        elif table:
+            if line == "<!-- examples:end -->":
+                table = False
+        elif match := re.match(r'^- <a id="((?:tag|approach)-[a-z0-9-]+)"></a>', line):
+            output.append(f"{number:4}  #{match[1]}")
+        else:
+            output.append(line)
+    return output
+
+
 def read_guide(root: Path, target: str) -> str:
     """Open one heading's own text, showing where to continue into child sections."""
     path, _, fragment = target.partition("#")
     path, fragment = unquote(path), unquote(fragment)
     page = root / path
-    # Briefs and reports can be opened on request. Their historical links
+    # Briefs, reports and numbered examples can be opened on request. Their historical links
     # stay out of guide maintenance. Never expose a brief's delivery ledger.
     report = page.parent == root / "llm-dlc/loops" and page.name.endswith("-results.md")
+    example = re.fullmatch(r"examples/[0-9]{3}-[\w.-]+/README\.md", path)
     if page.parent == root / "briefs/accepted" or page.parent.name == "run-inputs":
         _, text = verified_brief(root, path)
     else:
         if (Path(path).is_absolute() or not page.is_file() or page.resolve() != page
-                or not (report or page in guides(root))):
-            raise ValueError(f"{path}: expected a maintained guide or run report relative to the repository root")
+                or not (example or report or page in guides(root))):
+            raise ValueError(f"{path}: expected a guide, numbered example or run report relative to the repository root")
         text = retired.text_of(page, root)
         if text is None:
             raise ValueError(f"{path}: cannot read guide")
@@ -171,7 +190,10 @@ def read_guide(root: Path, target: str) -> str:
             continue
         lines = text.splitlines()
         end = outline[i + 1][0] - 1 if i + 1 < len(outline) else len(lines)
-        output = [f"{path}:{start}", *lines[start - 1:end]]
+        body = lines[start - 1:end]
+        if page == root / "examples/README.md":
+            body = example_section(body, start)
+        output = [f"{path}:{start}", *body]
         if path == MODEL_HISTORY[0] and any(MODEL_HISTORY[1] in line for line in output):
             output.insert(1, MODEL_ROUTE)
         children = []
@@ -183,6 +205,16 @@ def read_guide(root: Path, target: str) -> str:
             output.extend(["Subsections (open separately)", *children])
         section = "\n".join(output).rstrip()
         return session_table.outside_table(section) if sessions else section
+    if page == root / "examples/README.md":
+        rows = [(n, line) for n, line in prose(text) if fragment in ANCHOR.findall(CODE.sub("", line))]
+        if len(rows) > 1:
+            raise ValueError(f"{target}: ambiguous example anchor")
+        if rows:
+            number, row = rows[0]
+            # Keep every member ID in the order displayed, including runs without a page.
+            summary = re.sub(r"\[([0-9]{3})\]\(\1-[\w.-]+/(?:README\.md|example\.json)\)", r"\1", row)
+            return (f"{path}:{number}\n{summary}\n"
+                    "Open one with python3 examples/tools/find.py --id NNN")
     raise ValueError(f"{target}: no such Markdown heading. List headings with --read {path}")
 
 
@@ -326,7 +358,7 @@ def main():
                       help="check changed pages and incoming links, including source line ranges, against each parent of @")
     mode.add_argument("--from", dest="base", metavar="REV", help="include changes since this jj revision")
     mode.add_argument("--read", metavar="PAGE[#HEADING]",
-                      help="list headings or open a section in a guide, run report or the authored body of an accepted or retained brief")
+                      help="list headings or open a guide section, example tag, approach, numbered page, run report or authored brief section")
     mode.add_argument("--result", metavar="BRIEF[#HEADING]",
                       help="verify a durable brief and open its named report offline. The heading belongs to the report")
     args = parser.parse_args()

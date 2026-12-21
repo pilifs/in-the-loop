@@ -7,7 +7,7 @@
 |---|---|---|---|---|---|
 | **✗ Violation: LeadersNeverCampaign, 4-step trace** | functional | high | refactor, behaviour change not intended | [`RoleMachine#decide`](../../examples/apps/quorum/src/main/java/net/terminalvalue/quorum/raft/RoleMachine.java) | [D1: Protocol model checking](../../examples/apps/quorum/spec/README.md) |
 
-> The change of example 060, made as a refactor: a developer folds the leader's case of the election timeout into the follower's and candidate's, calls the leader's case dead code, and does not regenerate the role machine's contract, since nothing is meant to change. The tests pass. The election model is generated from the role machine's contract, and a runner that generated it from the committed contract unless a behaviour change was intended would check the old rule, and pass whatever the patch did. The runner derives the contract from the patched classes on every run instead: one case differs from the committed contract, which nobody approved, and the model, checked on the rule that was built, shows the leader deposing itself in four steps.
+> Example 060's timeout change is now declared a refactor. The unit tests pass. Deriving the contract from the patched classes reveals two unapproved changes. TLC checks the derived rule and shows a leader deposing itself in four states.
 
 Tags: [consensus](../README.md#tag-consensus), [leader-election](../README.md#tag-leader-election), [dropped-case](../README.md#tag-dropped-case), [tla-action-property](../README.md#tag-tla-action-property), [generated-operator](../README.md#tag-generated-operator), [multiple-configurations](../README.md#tag-multiple-configurations)
 
@@ -276,11 +276,13 @@ A model generated from a contract checks the contract, and the contract is a fil
 
 ## Why the verdict is right
 
-The runner derives the role machine's contract from the patched classes (`jvmcontract derive`) before it generates the operator, whatever the change declares. The derived contract differs from the committed one in one case, `decide(LEADER, ElectionTimeout[])`, from unchanged to a transition to `CANDIDATE`; the change is not meant to alter behaviour, so the difference is not allowed, and `modelContracts` records the operator as `derived`, 1 case changed, not allowed. That alone makes the verdict a violation. The model, generated from the derived contract, fails as well, in the same way as example 060: under three servers TLC reports a four-step run in which s1 times out, wins term 1 with s2's vote, and times out again, and the generated rule makes the leader a candidate of term 2, which violates the action property `LeadersNeverCampaign`. TLC's verdict is the headline, and the contract difference is a second finding beside it. A runner that generated the operator from the committed contract would have checked the old rule, the code before the patch, and its coverage would have found no case changed.
+The runner derives the role machine's contract from the patched classes with `jvmcontract derive`. For an election timeout, a leader used to keep its role and a null role used to throw `NullPointerException`. Both now start a campaign. See `contractDiff` and the RoleMachine entry in `modelContracts` in [the stored result](result.json). It records two changed rows and `allowed: false`. That alone makes this refactor a violation.
+
+The election model excludes the null row. Its counterexample concerns the leader. In the three-server check, s1 times out, wins term 1 with s2's vote and times out again. The derived rule makes the leader a candidate for term 2, violating `LeadersNeverCampaign`. Checking the committed rule would have missed that transition.
 
 ## What to do
 
-Revert, as in example 060: the leader's case is the rule that makes the timer irrelevant to a leader. A developer who believes a case is dead and wants it gone regenerates the contract all the same, so that the reviewer sees the one case that changed and the model checks it; the runner no longer lets a declaration stand in for that.
+Restore the role switch. If the behaviour change is intentional, review both contract rows and check the model against the rule built from the patch. Example 060 shows why approving a contract change alone cannot establish the action property.
 
 ## Notes
 

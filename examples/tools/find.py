@@ -2,6 +2,7 @@
 """Find the examples relevant to a task, from examples/index.json.
 
   python3 examples/tools/find.py raft stale reply                 free text, ranked
+  python3 examples/tools/find.py --id 146                        exact example ID
   python3 examples/tools/find.py spring-projects/spring-boot#50489  exact GitHub PR, also accepts its URL
   python3 examples/tools/find.py --tag liveness --approach D1     filters (all tags, any listed approach)
   python3 examples/tools/find.py --system Mica --verdict violation --limit 5
@@ -72,6 +73,7 @@ def score(e, query):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("query", nargs="*", help="words to rank, or OWNER/REPO#N or a GitHub pull URL for an exact match")
+    p.add_argument("--id", metavar="NNN", help="exact three-digit example ID, including leading zeros")
     p.add_argument("--tag", action="append", default=[], help="a tag from examples/tags.json; repeatable, all must match")
     p.add_argument("--approach", action="append", default=[], help="B8 B9 B10 B11 B12 D1; repeatable, any may match")
     p.add_argument("--system", help="Box Office, Quorum, Crosscut, Mica, or a library's name (substring)")
@@ -90,6 +92,8 @@ def main(argv=None):
     p.add_argument("--json", action="store_true", help="include source URL, notes and target receipts as JSON")
     p.add_argument("--list-tags", action="store_true")
     args = p.parse_args(argv)
+    if args.id is not None and not re.fullmatch(r"[0-9]{3}", args.id):
+        p.error("--id requires three digits, such as 017")
 
     index = json.loads((EXAMPLES / "index.json").read_text())["examples"]
     vocabulary = json.loads((EXAMPLES / "tags.json").read_text())
@@ -110,6 +114,9 @@ def main(argv=None):
     for t in args.tag:
         if t not in known:
             sys.exit(f"unknown tag {t!r}: --list-tags shows the vocabulary")
+
+    if args.id is not None:
+        index = [e for e in index if e["id"] == args.id]
 
     pr = None
     query = set()
@@ -174,7 +181,12 @@ def main(argv=None):
                          indent=2, ensure_ascii=False))
         return 0
     if not hits:
-        if pr:
+        if args.id is not None:
+            if index:
+                print(f"Indexed example {args.id} did not match. Try --id {args.id} on its own.")
+            else:
+                print(f"No example with ID {args.id} is in the index.")
+        elif pr:
             print(f"No indexed example matches {pr[0]}#{pr[1]} with these filters. For related project records, try:")
             print(f"  python3 llm-dlc/tools/earlier_work.py https://github.com/{pr[0]}/pull/{pr[1]}")
         else:
