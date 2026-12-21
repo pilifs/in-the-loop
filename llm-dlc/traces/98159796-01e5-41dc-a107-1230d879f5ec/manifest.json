@@ -146,6 +146,14 @@
       "summary": "Harden the shared journal against failed writes",
       "body": "A full disk during a switch of segments no longer leaves a stray folder for each request, and a long session reads its files again after failed upkeep. A missing journal file counts as damage, and a missing rows folder is made again. One wrong time in the far future no longer keeps every later claim from running out.\n\nA test fails the store at each write in turn and expects the same final digest. 34 deliberate faults in the rules, tables, store and engine were tried. The tests now notice all of them. The client's filter for a command's state has its own name, because it was easy to confuse with the key called command.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "af926d316819b66fcbc6c7935b0c231868ca3362ade85b0a8b64c2a081f2ec82"
+    },
+    {
+      "change_id": "pkqztmnzwuntlstourktkzsxxymonmvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare the shared journal with the real ledger and document it",
+      "body": "ledger_load.py loads a copy of the writer's ledger and compares every event, delivery, command, view and consumer position. All 11,439 events matched. work_probe.py kills commands at random moments and times them on long histories. Of 1,184 kills, 115 came after the change was recorded, and each piece of work was finished once. An append takes about 9 ms at 1,000 and at 100,000 events.\n\nThe guide says when to use the journal, what it guarantees and what it does not cover. The broad default tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "af926d316819b66fcbc6c7935b0c231868ca3362ade85b0a8b64c2a081f2ec82"
     }
   ],
   "logs": {

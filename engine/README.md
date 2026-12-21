@@ -5,6 +5,7 @@
 The [standard library](standard/README.md) describes agents, sessions, invocation outcomes, commits and contribution evidence.
 The [local store](local/README.md) and [adapters](adapters/README.md) compose them into a private foreground tool.
 To record your own events, [try a local reaction](python/events.md).
+To hand out work or keep decisions for every checkout of a repository, [use the shared journal](work/README.md).
 To follow an agent from a job request to a review, [run the factory demo](../llm-dlc/factory-events.md).
 The rest of this page covers execution, the existing factory application, persistence and performance.
 
@@ -2072,6 +2073,11 @@ Use `history(segments::reader(directory, &generation)?, identity, rule, &head)` 
 The reader strips only the segment prologues and streams the original bytes with one file open at a time.
 It can audit the history independently of the snapshots. Keep independent backups of both.
 The engine leaves retention and custody of pins to the host.
+Use `segments::export` for a copy as of one boundary while the writer goes on.
+
+If each input names its own request, a host can save less before a commit.
+Give `segments::follow` the last head it saved and the byte where that ended.
+It returns the groups finished since and removes a final write that never completed. The [shared journal](work/README.md) works this way.
 
 To compare the same 204,544 events and 256 outstanding sample requests with the single-file run above, use the same `bench`, `dir`, `pin` and `cut`.
 The example prints pins to stdout for an isolated experiment. A deployment must store them durably.
