@@ -12,31 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T22:52:30.632Z",
-  "duration_seconds": 95548,
+  "ended": "2026-12-21T23:10:00.035Z",
+  "duration_seconds": 96598,
   "stats": {
-    "turns": 61,
-    "api_calls": 3040,
-    "tool_calls": 5460,
+    "turns": 62,
+    "api_calls": 3074,
+    "tool_calls": 5520,
     "tool_errors": 78,
     "compactions": 10,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 6193788,
-      "output_tokens": 1231795,
-      "cache_read_input_tokens": 876193579,
+      "input_tokens": 6211451,
+      "output_tokens": 1241384,
+      "cache_read_input_tokens": 888766270,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2643,
-    "exec": 2641,
+    "Bash": 2670,
+    "exec": 2669,
     "followup_task": 65,
     "send_message": 42,
     "spawn_agent": 41,
     "request_user_input_async": 12,
+    "sleep": 11,
     "list_agents": 6,
-    "sleep": 6,
     "apply_patch": 2,
     "send_message_to_user_async": 2
   },
@@ -192,24 +192,24 @@
     {
       "index": 10,
       "started": "2026-12-21T20:09:15.123Z",
-      "ended": "2026-12-21T22:52:30.632Z",
-      "turns": 6,
-      "api_calls": 206,
+      "ended": "2026-12-21T23:10:00.035Z",
+      "turns": 7,
+      "api_calls": 240,
       "usage": {
-        "input_tokens": 581335,
-        "output_tokens": 72735,
-        "cache_read_input_tokens": 48114165,
+        "input_tokens": 598998,
+        "output_tokens": 82324,
+        "cache_read_input_tokens": 60686856,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 360960
+      "peak_context_tokens": 378340
     }
   ],
   "log": {
-    "sha256": "9b5b820a115994ff652c868da7ee042ef8c3f6faef2fa9b8343c95d2c1d62c4a",
-    "bytes": 45972647,
-    "lines": 24347,
+    "sha256": "7a4ce21253a6344881e1df12faf3e178af72b679cf7d928d32081811e26f3c04",
+    "bytes": 46161083,
+    "lines": 24604,
     "gzip_bytes": null,
-    "cutId": "30e9126cb8563bdd6193b55ecaf9a07cc43a9c52cb9be48506f76bd0890180ea",
+    "cutId": "5f570efce6eba7aef2c27c3bff662b2e4562659f0e12b4caa13a3dfc1916270f",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1230,6 +1230,14 @@
       "summary": "Check both ownership rules while each Python file is in memory",
       "body": "The architecture checks can share a parse without retaining the entire tool tree. Check both policies on each file and keep only the reader set and violation locations for separate assertions. This bounds the memory needed for broad documentation reviews.\n\nAll 19 architecture tests and 24 focused selector tests passed. Three paired measurements on the same private tree reduced median peak RSS from 455036 to 67088 KiB and median time from 4.66 to 3.76 seconds. Five clean and fault-injected controls produced the same failures. Cost lint and all 221 guide and prompt checks passed.",
       "log_sha256": "9b5b820a115994ff652c868da7ee042ef8c3f6faef2fa9b8343c95d2c1d62c4a"
+    },
+    {
+      "change_id": "koolpozusutwyqkupwxokotzskvrzvyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-u16-u20-logging",
+      "body": "Admit revision 5 of boot-u16-u20-logging with its frozen plan and queue decision.",
+      "log_sha256": "7a4ce21253a6344881e1df12faf3e178af72b679cf7d928d32081811e26f3c04"
     }
   ],
   "logs": {
@@ -2364,6 +2372,15 @@
       "lines": 24347,
       "gzip_bytes": null,
       "cutId": "30e9126cb8563bdd6193b55ecaf9a07cc43a9c52cb9be48506f76bd0890180ea",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "7a4ce21253a6344881e1df12faf3e178af72b679cf7d928d32081811e26f3c04": {
+      "url": null,
+      "bytes": 46161083,
+      "lines": 24604,
+      "gzip_bytes": null,
+      "cutId": "5f570efce6eba7aef2c27c3bff662b2e4562659f0e12b4caa13a3dfc1916270f",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

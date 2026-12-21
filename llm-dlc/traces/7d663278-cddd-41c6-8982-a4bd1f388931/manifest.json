@@ -12,28 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-21T23:13:00.274Z",
-  "duration_seconds": 4951,
+  "ended": "2026-12-21T23:15:41.058Z",
+  "duration_seconds": 5112,
   "stats": {
-    "turns": 9,
-    "api_calls": 204,
-    "tool_calls": 335,
+    "turns": 10,
+    "api_calls": 212,
+    "tool_calls": 341,
     "tool_errors": 1,
     "compactions": 2,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 422,
-      "output_tokens": 403055,
-      "cache_read_input_tokens": 62680127,
-      "cache_creation_input_tokens": 1318197
+      "input_tokens": 442,
+      "output_tokens": 414350,
+      "cache_read_input_tokens": 65077776,
+      "cache_creation_input_tokens": 1332390
     }
   },
   "tools": {
-    "Bash": 323,
+    "Bash": 328,
     "Read": 4,
     "Agent": 3,
     "ToolSearch": 2,
     "ListAgents": 1,
+    "SendMessage": 1,
     "Skill": 1,
     "TaskStop": 1
   },
@@ -70,24 +71,24 @@
     {
       "index": 2,
       "started": "2026-12-21T22:51:00.938Z",
-      "ended": "2026-12-21T23:13:00.274Z",
-      "turns": 2,
-      "api_calls": 50,
+      "ended": "2026-12-21T23:15:41.058Z",
+      "turns": 3,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 97911,
-        "cache_read_input_tokens": 9590485,
-        "cache_creation_input_tokens": 270803
+        "input_tokens": 130,
+        "output_tokens": 109206,
+        "cache_read_input_tokens": 11988134,
+        "cache_creation_input_tokens": 284996
       },
-      "peak_context_tokens": 292354
+      "peak_context_tokens": 306549
     }
   ],
   "log": {
-    "sha256": "e5f02b4362162730f3c4a91038385b2d09cf4637c0b7be94b49a8f31720ab3e8",
-    "bytes": 3185515,
-    "lines": 2434,
+    "sha256": "d699b1a0d3e5e57c0d8a283ce2920dd81db5cea21b40166049d7ead6a0c9bcfb",
+    "bytes": 3238369,
+    "lines": 2495,
     "gzip_bytes": null,
-    "cutId": "c3d91876fce8cf7f3237062fc80f5c2304d90904665370455f75316000f4aaab",
+    "cutId": "e2ec5b0cf980fa07e5348db9d07505dc9e565716ac03c3ddf86ba0b33afbabc4",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -324,6 +325,14 @@
       "summary": "Say how retries, renames and findings edits are treated",
       "body": "A review of the documentation follow-ups asked whether an earlier answer that never qualified should block a later qualified one with the opposite verdict. It does not, and did not before. A first attempt often fails its own controls, and the repaired one is the answer. The guide now says so and the retry test holds it. The first attempt stays listed with its verdict and blocker.\n\nThe selection guide says that a renamed module is found by its old name too, that with --indirect a deleted or renamed module chooses every test file, and that an edit to a finding needs the link check because it no longer chooses a test.\n\nThe five commits below are that review's own fixes, taken unchanged. Their new tests pass with the fixes and fail without them, and the merged ownership check catches the same planted violations as the two it replaces.\n\nEvery test file that the series affects has passed on this code. The review's run covered 213 suites on the commit below this one, and the 22 that this commit reaches or that run left out passed with this one.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e5f02b4362162730f3c4a91038385b2d09cf4637c0b7be94b49a8f31720ab3e8"
+    },
+    {
+      "change_id": "koolpozusutwyqkupwxokotzskvrzvyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-u16-u20-logging",
+      "body": "Admit revision 5 of boot-u16-u20-logging with its frozen plan and queue decision.",
+      "log_sha256": "d699b1a0d3e5e57c0d8a283ce2920dd81db5cea21b40166049d7ead6a0c9bcfb"
     }
   ],
   "logs": {
@@ -441,6 +450,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "c3d91876fce8cf7f3237062fc80f5c2304d90904665370455f75316000f4aaab",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "d699b1a0d3e5e57c0d8a283ce2920dd81db5cea21b40166049d7ead6a0c9bcfb": {
+      "url": null,
+      "bytes": 3238369,
+      "lines": 2495,
+      "gzip_bytes": null,
+      "cutId": "e2ec5b0cf980fa07e5348db9d07505dc9e565716ac03c3ddf86ba0b33afbabc4",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
