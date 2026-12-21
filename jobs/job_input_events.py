@@ -94,7 +94,7 @@ def _path(key):
 
 
 def checked_outputs(report, output):
-    """An explicit import can also check the step output against the collector."""
+    """Check the step output against its collector during import or after collection."""
     data, source = report["data"], report["source"]
     for operation in data["operations"]:
         if "outputSha256" not in operation:

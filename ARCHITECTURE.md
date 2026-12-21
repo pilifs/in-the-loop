@@ -607,12 +607,61 @@ profile. `setupClient` selects the setup provider. Handoff checks are scoped to 
 inputs. The setup planner records equivalent task names as checked mappings. The original pin output
 remains available by job ID and digest. [Setup contract](jobs/README.md#one-setup-across-a-whole-brief)
 
+## Record a native terminal client
+
+The [launcher and passive hooks](llm-dlc/tools/native_session.py) bind an
+interactive client to one guarded invocation. [Native projections](llm-dlc/tools/native_events.py)
+use explicit session, turn and tool identities. Command attribution requires
+a declared marker, a one-use guarded claim and the exact tool reference.
+The [shell opt-in](llm-dlc/tools/native-session.sh) is limited to the selected worktree.
+[Project hooks for Claude](.claude/settings.json), [Codex](.codex/hooks.json) and
+[agy](.agents/hooks.json) leave the existing permission and archive commands in place.
+[Usage and evidence limits](llm-dlc/native-sessions.md) cover client differences
+and the separate native view. Brief-scoped reports omit unrelated sessions.
+
 ## Watch a factory through local ITL events
 
 The [walkthrough](llm-dlc/factory-events.md) uses one private worktree journal.
 [Factory adapters](llm-dlc/tools/factory_events.py) connect discovery, reviewed intake, supplied context,
 the agent binding and sealed capture, collector outputs, plan registrations and Java side conclusions.
 `factory_events.py import-java` checks retained case records and `import-writer` consumes a bounded writer scan and delivery snapshot.
+The [coverage report](llm-dlc/evidence-coverage.md) verifies explicit private
+snapshots and a pinned independent export. Its [projection](llm-dlc/tools/evidence_projection.py)
+selects controller-bound turns, checks plan facts and follows each execution into
+judgments, accepted revisions and separate acknowledgments. The
+[command](llm-dlc/tools/evidence_coverage.py) compares two cuts offline and
+preserves the earlier answer. Tags have no role in evidence matching.
+
+Before publication, the [optional attempt observer](jobs/job_attempt_events.py)
+records a validated direct, resubmission or batch attempt outside the publication lock.
+The [private roster](jobs/attempt_roster.py) can preserve a separate per-call receipt.
+Both stores are optional. A start alone says nothing about publication.
+Confirmed submissions cite their exact start. An uncertain append permits one
+exact readback of the whole group, never a repeat of the side effect.
+
+Readiness resolution uses the same request and return path for actual job writes.
+The [collector adapter](jobs/job_events.py) pins receipt bytes while collecting and
+checks retained outputs against the same bytes after releasing the collection locks.
+The [runner observer](jobs/attempt_observer.py) imports selected local attempt
+records by job ID. An opted-in runner also records completion and the staged
+result digest after it releases the job. The jobs view keeps these finishes
+separate from collector receipts and joins them by job, attempt, source,
+reported outcome and exact staging digest. A reported start, outcome or capture state does not verify
+any individual step or confirm delivery to the archive.
+
+The [plan operation observer](llm-dlc/tools/plan_attempts.py) records individual
+checks and revision requests under the attempt opt-in. The projection joins
+outcomes to their exact starts within a stream. Repeated checks can share a
+recorded plan fact. The independent roster remains the source of known calls.
+
+The [offline reconciliation reader](llm-dlc/tools/evidence_match.py) counts physical
+submission attempts independently of resolutions. It uses the same direct
+specification and batch work keys as [job progress](jobs/job_events.py).
+A verified receipt supports an association with each exact request. Only a unique
+write with an explicit turn input can identify an originating turn. The
+[write and reuse control](llm-dlc/tools/evidence_demo.py) records a separate
+two-call roster and checks repeat imports in a disposable integration checkout.
+
 The factory reports, `test_costs.py history` and the `--history` views of merge discovery,
 rounds, brief intake and writer status all accept the same `--at HEAD`. Each reader
 selects the verified journal prefix before applying its own filters. A discovery or
@@ -912,10 +961,13 @@ append `JobInputsRecorded` alongside the original receipt. The jobs view joins
 each selected job and receipt digest to its producer in either import order.
 Scheduling prerequisites alone establish no such link. For preparation bundles
 the view matches resolver job, operation key and bundle digest against
-`ReadinessReported`. Where the resolver reported no verdict, a retained
-`import-job` can separately verify the step's output through `JobOutput` and add
-`ReadinessReceiptChecked`. Both observations remain visible.
-When a historical retry added a source pin, the retained adapter requires
+`ReadinessReported`. Where the resolver reported no verdict, collection and
+`import-job` separately verify the step's output through `JobOutput` and add
+`ReadinessReceiptChecked`. The collector pins the original receipt bytes under
+both locks and verifies the exact edition and output after release. Both
+observations remain visible. Publishing a new resolver job through
+`pipeline.py resolve` follows the normal submission observer.
+When a historical retry added a source pin, both adapters require
 both job files and their adjacent batch history entries. It keeps the two
 work identities separate and excludes the result from batch request matching.
 Live resubmission and admission still require unchanged work.
@@ -942,6 +994,34 @@ The `history` command requests just the `test-costs` and `test-costs/timing` sou
 from a local or saved journal, checks application kinds and versions, and prints its report only after the last page.
 The ordinary tier runner and the writer's separate cost renderer isolate their children
 from this option. A local estimate cannot settle a writer projection.
+With the attempt opt-in, the outer test runner records a request before waiting
+for the lock and a result after unlocking. The result pins the private run
+document and reports aggregate counts. The single-file Python command isolates
+the environment before importing tests. Its optional `--out` appends measurements
+without enabling application observers inside the suite.
+
+The [writer observer](llm-dlc/tools/writer_observe.py) reads one stable private ledger
+copy, scans every source page and uses the existing importer to preserve
+first-observation inputs. [Writer details](llm-dlc/tools/writer_details.py)
+add checked pins and causal references under a separate source. Command,
+submission and delivery state observations are selected by a complete scan.
+For explicitly selected jobs the [execution observer](llm-dlc/tools/execution_observer.py)
+checks the landed collector bytes and reads the registered Java inputs at the
+recorded job source. It can recover a pre-review execution without assigning
+a judgment or inventing a plan check.
+The [maintenance service](llm-dlc/tools/writer_service.py) can sample writer
+states with a separate worker when the operator opts in. No observation
+takes a lease, reconciles the writer, authorizes a delivery or dispatches a handler.
+The [operator guide](llm-dlc/writer-observation.md) distinguishes recorded
+states from transitions between scans. The optional
+[queue reader](llm-dlc/tools/queue_events.py) validates committed audit shards
+on accepted revisions. The [review reader](llm-dlc/tools/review_observer.py)
+reopens exact accepted editions and their collector receipts, using the Java
+adapter only for supported qualification routes. A Boolean selector judgment
+requires the registered qualifier to reproduce the entire side from the pinned
+sources, setup and collected outputs. Its separate `SelectorQualification`
+links that review to the exact worker row. Missing or disputed evidence
+cannot turn a publication into a verified judgment.
 
 [Writer observations](llm-dlc/tools/writer_events.py) project the outstanding deliveries, select viewer invalidations
 and bind disclosure decisions to local delivery receipts. On a guard-backed scan the adapter
@@ -1289,6 +1369,17 @@ input to that result stays outside the trace unless reached separately.
 The same workflow replay supplies both session membership and printed
 links to the recorded winners of picks.
 `itl events` and `events changes` share the same source and kind filters.
+The [evidence tag reader](llm-dlc/tools/evidence_tags.py) advances a private projection
+over complete verified pages. Applications can declare labels in `data.itlTags`.
+Built-in rules, an explicit rules file and versioned Python callbacks can add
+labels as each observation arrives. An optional classifier receives fixed categories only.
+Each label retains the source stream, occurrence and origin. The tag file pins
+the policy and all cursors together. No label changes the source event,
+confirms an attribution or triggers a handler.
+The [live reader](llm-dlc/tools/evidence_follow.py) polls explicitly selected
+worktrees. File identity and modification times can skip an idle poll. Only
+verified pages advance the cursor. A replacement of the journal, worktree
+or tagging policy stops the reader before it can reuse a stale cursor.
 The trace keeps the edges of hidden rows for traversal in both directions.
 A source or kind filter affects only the output. A matching row keeps its
 original input IDs even when the corresponding events are hidden.
@@ -2376,6 +2467,14 @@ The viewer exporter and snapshot importer default to legacy rows. Both require `
 
 A Proof Workflow wave runs on the watcher's polls alone. `proof_line.py` owns where a stopped phase stands, read from the run's own record and the runner's view of the run's jobs and never from a report: it lands a phase that ended by itself, counts one that waits on its jobs against the cap on open cases (`inFlight`) and not against its stage's running slots, continues it when its jobs are back, and leaves to the watcher a run that did not end by itself. It also owns how often a setup that ended owing something is continued instead of landed (once for each kind, twice in all), and where each continuation is counted: when the dispatcher continues the run, when the notes step sends a landed setup back, and when the run has had a leg since it was found to owe (somebody continued it by hand). A setup that was landed as it stands, by `next --finish`, is on record as that (`asIs`), and the notes step sends no such setup back; nor does it under `autoLand=0`, or for a handoff that is kept because a view pins it, which is judged as it stands. `brief_queue.py` says what a setup owes: before the landing, a record page without its record or a record that says its plan incomplete; at the notes step, a handoff on which the proof stage would admit no claim, which sends the setup back to its agent. The notes step has `jobs/setup.py record` write a record that a landed setup left out, so no brief that delegated a case repairs its setup. It also owns what the spend and start limits are held against (a wave, a batch, a period or the ledger's lifetime; either may be `unlimited`). `dead_letter.py` owns the queue's dead-letter list: an entry with a named blocker leaves the queue with its state, its records and its place, every entry of the list is asked again after each landing, and one the line has unblocked returns with the commit named. A member of a sealed round is not asked again (`closed_with_round`): it stays with its round's record, and neither a landing nor `release` returns it. `brief_queue.pinned_by_views` owns which files the queue does not write again: a handoff that a view which is out names with its digest. `queue_lock.py` owns the queue's two locks and what a command that waits is told; `queue_merge.py` owns how a handover's changes and another command's are brought together. `brief_queue.py` owns the commands and every record of them. [Dispatch and limits](jobs/README.md#concurrent-proof-workflow-jobs) · [The watcher's part](.claude/skills/orchestrate-run/queue.md)
 
+The managed loop reuses the ITL session returned by a confirmed launch for
+the rest of that controller leg. Each turn keeps its own invocation. The
+[loop observer](llm-dlc/tools/loop_events.py) records automatic boundaries,
+conductor questions and decisions, and explicit compaction requests and results.
+It reports the cost of a turn only when session accounting can isolate it.
+Coverage ties writer submissions to matching invocation and selection inputs.
+A submitted candidate alone establishes neither authorship nor landing.
+
 [Turn accounting](llm-dlc/tools/agent_client.py) captures the log boundary before
 dispatch on a resumed Codex or agy conversation. Cost and tool timing use the
 same newly appended records. The adapter checks the earlier prefix, provider
@@ -2631,6 +2730,15 @@ The revision-bound `check --trace-inputs --json` checks inputs independently of 
 projections. Its cached verdicts are scoped to that check. A private check verifies the producer's
 pinned segments and scans their bytes. A missing projection
 for that preparation is pending. The inventory test allows the private line's own script changes.
+A fresh queued run checks for unresolved keeper submissions and runner starts
+before registration. A previous collection note triggers a readback of the
+actual files still owed. The check never acknowledges or deletes anything.
+The keeper suppresses duplicate notifications independently of the run's
+standing collection error. The [pipeline](jobs/pipeline.py) exposes
+`wait --collected ID [ID ...]` for admitted receipts. A runner result alone
+cannot complete that wait. Status and collection use the same [batching
+window](jobs/batch.py).
+
 Both automatic [collection paths](llm-dlc/tools/queue_keeping.py) share one 30-minute window from
 the oldest successful finish. One scoped collector commit covers the available jobs across batches.
 Failures, attention, readiness resolution, job dependencies, drains, interrupted work, a stopped phase’s

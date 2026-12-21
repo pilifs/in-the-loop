@@ -1234,6 +1234,7 @@ A batch of cases is said once, in a manifest: a template of a job and the rows t
 python3 jobs/pipeline.py submit --manifest batch.json --dry-run   # the whole batch is checked, and nothing written
 python3 jobs/pipeline.py submit --manifest batch.json             # one job a row, and verification/batches/NAME.json
 python3 jobs/pipeline.py wait --batch NAME                        # until every row has a result or will not start
+python3 jobs/pipeline.py wait --collected ID [ID ...] --timeout 540 --json
 python3 jobs/pipeline.py batch NAME                               # row by row: job, state, reason, result, earlier jobs
 ```
 
@@ -1262,6 +1263,22 @@ A batch retry keeps the source pin, if any. An explicit `--revision` must match 
 To add, change or remove a pin, edit the row in the manifest and use `submit --manifest FILE`.
 This also applies when an older resubmission already differs from the work recorded in the map.
 `resubmit` checks both the existing job and its replacement against the registered work before writing either a job or a map.
+
+Use `wait --collected ID [ID ...]` when the next action needs **admitted
+receipts**. It waits for the exact job IDs, including a failed job whose result
+needs triage. It never follows a replacement silently. Exit 0 means every
+receipt matched the admitted tree. Exit 3 means timeout, 4 means unknown
+and 5 means a named job cannot start without intervention. `--json` returns
+`itl-job-collection-wait/v1`. Check each result status before using outputs.
+
+Both this wait and a cross-workspace batch wait can request an early flush.
+Only the keeper collects. `status ID` and the exact-ID wait show a batching
+deadline when known. The normal window is at most 30 minutes from the
+oldest eligible finish. A sibling can report only an upper bound. This
+is a scheduling estimate, with no guarantee that admission will succeed.
+An overdue receipt warrants checking the watcher's current collection
+error and `sync.py writer upcoming --attention`. Leave pending operations
+intact until the keeper reconciles their exact effects.
 
 `wait --batch NAME` blocks until every row is **settled**: it has a result this working copy can read, or it will
 not start as things are (blocked, unschedulable, invalid), and each of those is then printed with its reason. It

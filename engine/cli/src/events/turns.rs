@@ -58,7 +58,7 @@ impl Turn {
             name
         } else if matches!(self.source, AGY | agy::IMPORT) {
             let Some(raw) = name.and_then(Value::as_str) else { return };
-            let Some(name) = ["command_execution", "file_read", "file_change"].into_iter().find(|&t| t == raw)
+            let Some(name) = agy::category(raw)
                 else { return };
             name
         } else {

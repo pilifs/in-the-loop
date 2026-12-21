@@ -11,6 +11,53 @@ import test_costs as costs
 
 
 class CostPublication(unittest.TestCase):
+    def test_outer_run_reports_counts_after_unlock_and_never_replays_a_failure(self):
+        from contextlib import redirect_stderr
+        from io import StringIO
+        import os
+        from unittest.mock import Mock, patch
+        import cost_events
+        import default_run
+        from itl_events import identity
+        locked = []
+        history = Mock()
+        written = []
+
+        def hold(root):
+            locked.append(True)
+            return Mock(close=locked.pop)
+
+        def run(*args, evidence=None, **kwargs):
+            self.assertEqual(locked, [True])
+            evidence.update(id="b"*32, scope="unit-selection", result="failed/incomplete", treeVerified=False,
+                            attempts=[dict(number=1), dict(number=2)], host="private", suites=[
+                                dict(target="private", executed=3, failed=1, skipped=2, errors=0)])
+            return 1
+
+        def append(rows):
+            self.assertFalse(locked)
+            written.extend(rows)
+            if len(written) > 1:
+                raise TimeoutError("private")
+
+        env = dict(ITL_EVENT_ATTEMPTS="1", ITL_EVENT_CLI="/unused", ITL_EVENT_INPUT="selection",
+                   ITL_EVENT_INVOCATION="turn", ITL_EVENT_START="", ITL_UNDER_TEST="")
+        history.append.side_effect = append
+        with (patch.dict(os.environ, env), patch.object(cost_events, "destination", return_value=history),
+              patch.object(costs, "run_tier", side_effect=run) as tier, patch.object(costs, "join_kill_order"),
+              patch.object(default_run, "lock", side_effect=hold), redirect_stderr(StringIO()) as err):
+            self.assertEqual(costs.main(["run", "--tier", "unit", "--only", "python"]), 1)
+            tier.assert_called_once()
+            with patch.dict(os.environ, ITL_UNDER_TEST="1"):
+                self.assertEqual(costs.main(["run", "--tier", "unit", "--only", "python"]), 1)
+        start, end = written
+        self.assertEqual(start["inputs"], ["turn", "selection"])
+        self.assertEqual(end["inputs"], [identity(start["source"], start["key"]), "turn", "selection"])
+        self.assertEqual([end["data"][k] for k in ("targets", "executed", "skipped", "retries", "failed")],
+                         [1, 3, 2, 1, 1])
+        self.assertIn("ITL test result gap", err.getvalue())
+        self.assertNotIn("private", json.dumps(written) + err.getvalue())
+
     def test_cost_history_reads_one_revision_without_estimating(self):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO

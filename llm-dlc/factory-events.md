@@ -1,5 +1,7 @@
 # Watch a local factory
 
+[Check what ITL missed](evidence-coverage.md) with an independent call roster, private snapshots and incremental tags.
+
 [Start with a session](../engine/cli/README.md#reopen-a-session) to try recording, file handoffs and bounded commit links without the factory.
 The next example needs a trusted checkout, Linux, Git, Rust 1.89+, Python with the repository's dependencies including cryptography, and no service.
 It creates its own Git repository, agent state, runner, writer and local release destination. Keep the whole directory private.
@@ -232,6 +234,15 @@ Every actual submit call gets its own attempt. Previews do nothing.
 An interrupted observer can lose attribution after the job file is durable. A diagnostic reports recording errors.
 Do not resubmit solely to repair history. A receipt can recover the work and outcome, never an unobserved submitter.
 
+Readiness resolution observes each job it actually writes. The collector pins
+the receipt under its locks. After unlocking, it checks any retained readiness
+output against unchanged receipt bytes, using the same validation as `import-job`.
+The original verdict remains visible when that extra check is unavailable.
+
+See [plan and test observations](evidence-coverage.md#count-plan-operations-and-test-runs)
+and [selected runner attempts](evidence-coverage.md#read-runner-attempts) for
+the evidence available before or independently of collection.
+
 ### When the recorder stops responding
 
 Each optional Python observation gives the ITL command five seconds to
@@ -362,13 +373,48 @@ The launcher checks the active controller binding and turn selection, matches
 owner-only directories. If validation fails the original permissions remain.
 The launcher strips the opt-in from the client environment.
 
+A managed Codex or agy turn reports `LaunchPolicy` with the requested mode,
+the final sandbox and approval options passed to the CLI, and whether the
+journal exception was requested and included. Unknown settings stay unknown.
+These are launch arguments. Host enforcement requires an independent check.
+The observer drops paths, config values outside the allowlist and prompt text.
+
 This grants directory writes, including edits and deletion. Use independent
 evidence when reconciling a run. Unset the variable after the pilot.
 The storage follow-up is to remove this exception once a recorder outside
 the sandbox can accept bounded declarations, verify their provenance and
 identify missing evidence without requiring the worker to write the journal.
 
+## Runner and collector observations
+
+An explicitly configured runner with `ITL_EVENT_CLI` and no enclosing invocation
+records `RunnerAttemptFinished` and `RunnerResultStaged` after releasing the job.
+The runner needs the matching adapter and Python client. No service installation
+is changed by upgrading the foreground CLI. A later attempt scan can recover
+the finish alone. `jobs --json` shows these under `runnerFinishes` separately
+from collector results. A finish can link to `CollectedStageRecorded` only when
+the attempt, source, outcome and staged bytes agree in the same journal.
+No observation grants admission, proof status or authority to collect.
+
+## Managed compaction history
+
+With a session-aware ITL binary, each controller leg continues one ITL session.
+Run, phase, purpose and cycle identify the individual launches. A resumed leg
+starts a fresh session even if the provider thread continues. Older binaries
+without `ITL_EVENT_SESSION` can still record separate invocations.
+
+`legs --json` lists each `ContextCompacted`, with the conductor question number
+and verdict when observed. The question asks whether work is progressing
+after compaction without a commit. No free-form question or reason is copied.
+For agy, checkpoint input is a reported count whose timing is unknown. It
+cannot establish the count before or after compaction. A manual compact
+has its own invocation, `CompactionRequested` and any `CompactionResult`
+records. A missing result leaves the outcome unconfirmed. Null turn cost
+means the price could not be isolated. No replay calls a provider.
+
 ## Follow a client turn
+
+For the ordinary terminal interface outside a managed run, use [native session recording](native-sessions.md).
 
 The demo uses `agent_client.py run --client codex` by default. To try Antigravity
 CLI (agy), use a fresh folder. Both options run the normal adapter with a local stand-in.
@@ -379,6 +425,9 @@ agy_copy=$(find "$lab/agy/copy" -mindepth 1 -maxdepth 1 -type d)
 "$itl" show --tools --offline "$agy_copy"
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$agy_copy"
 ```
+
+Managed agy turns, declared streams and native hooks count `manage_task`
+like other tools. The journal holds the operation and status without task text.
 
 The wrapper reports the process it started. The turn line identifies the
 client, its result and the child exit. Follow the result ID to inspect the
@@ -684,6 +733,10 @@ remain labeled as such. A writer scan alone can report a delivery without its de
 detail. Neither the report nor a replay authorizes a new release.
 
 ## Import other sources
+
+[Record or follow the indexed writer](writer-observation.md) to capture complete
+scans without exporting intermediate files. Select the additional queue and
+accepted-review checks only when those committed source objects are available.
 
 For an existing writer copy, run `factory_events.py --itl "$itl" import-writer FOLDER` from a separate Git worktree
 using the script's absolute path. Supply the [lab](../briefs/artifacts/getintheloop-events-north-star/lab/README.md)
@@ -1182,4 +1235,5 @@ still refers to its own handoff.
 The opt-in path keeps scheduler policy, proof judgment, Git admission and disclosure authority with their original owners.
 The historical status command no longer needs a checkout of the writer line, delivery leases or a reconstructed SQLite database.
 A snapshot describes current delivery state at its cutoff. It cannot recover every earlier lease transition.
-Automatic catch-up, unbounded imports, cross-worktree joins and operational cutover remain outside this path.
+The optional writer reader catches up from the local index. Cross-worktree
+reconciliation uses [separate verified cuts](evidence-coverage.md).

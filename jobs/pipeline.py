@@ -2628,6 +2628,15 @@ class Runner:
         self.release(job_id)
         print(f"{job_id}: {result['summary']}", flush=True)
 
+        # Outside the scheduler lock and after releasing claims and input leases.
+        if os.environ.get("ITL_EVENT_CLI") and not os.environ.get("ITL_EVENT_INVOCATION"):
+            try:
+                import attempt_observer
+                import job_events
+                attempt_observer.finished(attempt, job_events.destination(ROOT))
+            except Exception:
+                print("ITL runner history gap", file=sys.stderr)
+
     def raised(self, e) -> tuple[str, str]:
         """What a job is when the pipeline failed around its preparation or its steps: an error, unless the runner
         was being stopped. Then whatever was raised is the stop's doing as far as anyone can tell (an export or a
@@ -3390,6 +3399,8 @@ def cmd_wait(args):
     (exit 0, naming them), or no runner is at work and nothing waits (exit 0). Exit 3 when neither happened in
     --timeout seconds: the caller waits again. With it, whoever manages a run collects each result as it comes,
     where waiting for the runner to end holds a short job's result back behind the longest one."""
+    if getattr(args, "collected", None):
+        return wait_for_collection(args)
     if args.batch:
         return wait_for_batch(args)
     state = load_config(args)["runner"]["state_dir"]
@@ -3908,10 +3919,13 @@ def cmd_resolve(args):
             continue
         target = layout.new_job(ROOT, job["id"])
         if not args.dry_run:
+            published = ordered({"$schema": schema_ref(target, "job.schema.json", True), **job})
+            attempt = begin_submission(published)
             if not here:
                 write_json(path, operation)
-            write_json(target, ordered({"$schema": schema_ref(target, "job.schema.json", True), **job}))
+            write_json(target, published)
             job_moment(config["runner"]["state_dir"], job["id"], "written", by="resolve")
+            observe_submission(published, "write", attempt=attempt)
         written.append({"key": key, "job": job["id"], "path": target.relative_to(ROOT).as_posix(),
                         "operation": path.relative_to(ROOT).as_posix(), "wantedBy": request["wantedBy"]})
         if keeper and not args.dry_run:
@@ -4840,11 +4854,118 @@ def transfer_cases():
         return unasked(f"{type(e).__name__}: {str(e)[:200]}")
 
 
+def collection_states(view, ids):
+    """Report runner completion separately from admission. A local file or a scratch head is insufficient."""
+    found = {r["id"]: r for r in view["jobs"]}
+    files = {}
+    for ident in ids:
+        row = found.get(ident)
+        if row and row["state"] == "collected" and (folder := layout.find_result(ROOT, ident)):
+            files[ident] = [folder / "result.json"]
+    admitted = admitted_receipts(files) if files else {}
+    deadline = batch.collection_window_end(view)
+    statuses = []
+    for ident in ids:
+        row = found.get(ident) or {"id": ident, "state": "unknown", "why": "no such job in the queue view"}
+        result = row.get("result") or {}
+        state = row["state"]
+        reason = row.get("why") or state
+        end = None
+        if result.get("problem"):
+            state, reason = "unknown", "receipt could not be checked"
+        elif state == "collected" and ident in admitted:
+            receipt = json.loads(admitted[ident])
+            if receipt.get("id") != ident or receipt.get("status") != result.get("status") or not result.get("status"):
+                state, reason = "unknown", "admitted receipt does not identify this result"
+            else:
+                reason = "receipt matches the admitted tree"
+        elif state == "recorded-elsewhere" and result.get("admission") == "canonical" and result.get("status"):
+            state, reason = "collected", "receipt is on the canonical line"
+        elif state in ("collected", "recorded-elsewhere"):
+            state, reason = "pending-admission", "receipt has no matching admission yet"
+        elif state == "finished":
+            reason = "runner finished, awaiting collector"
+            end = deadline
+            if result.get("where") == batch.STAGED_ELSEWHERE:
+                reason = "runner finished in another workspace, awaiting its collector"
+                # At most the ordinary batching window. The remote watcher can flush earlier.
+                end = batch.collection_window_end({"jobs": [dict(row, result=dict(result, where="staged"))],
+                                                    "collectionRequestedAt": view.get("collectionRequestedAt")})
+            if end is not None:
+                reason += ", batching window ends by " + iso(end)
+            else:
+                reason += ", no known batching delay"
+        elif state in ("queued", "waiting", "deferred") and view.get("drain"):
+            state, reason = "held", "queue is draining"
+        statuses.append(dict(id=ident, state=state, status=result.get("status"), why=reason,
+                             windowEndsBy=iso(end)))
+    return statuses
+
+
+def request_collection():
+    """An advisory wake only. No permission to collect or to acknowledge a result."""
+    if store := repo_store():
+        try:
+            (store / COLLECT_THROUGH).touch()
+            return True
+        except OSError:
+            pass
+    return False
+
+
+def wait_for_collection(args):
+    import math
+    if not math.isfinite(args.timeout) or args.timeout < 0:
+        raise SystemExit("collection wait needs a finite non-negative timeout")
+    args.ids = list(dict.fromkeys(args.collected))
+    start = time.monotonic()
+    requested = set()
+    while True:
+        try:
+            view = view_of(args)
+            rows = collection_states(view, args.ids)
+            states = {r["state"] for r in rows}
+            if view["idle"] is None or "unknown" in states:
+                outcome = "unknown"
+            elif states == {"collected"}:
+                outcome = "collected"
+            elif states.intersection(("blocked", "unschedulable", "invalid", "uncommitted", "held")):
+                outcome = "held"
+            else:
+                waiting = {r["id"] for r in rows if r["state"] == "finished"}
+                if waiting - requested and request_collection():
+                    requested.update(waiting)
+                remaining = args.timeout - (time.monotonic() - start)
+                if remaining > 0:
+                    time.sleep(min(5, remaining))
+                    continue
+                outcome = "timeout"
+        except (RuntimeError, ValueError, OSError, subprocess.SubprocessError):
+            rows = [dict(id=i, state="unknown", status=None, why="collection view unavailable",
+                         windowEndsBy=None) for i in args.ids]
+            outcome = "unknown"
+        if args.json:
+            print(json.dumps(dict(schema="itl-job-collection-wait/v1", outcome=outcome, jobs=rows,
+                                  requested=sorted(requested))))
+        else:
+            print("collection", outcome)
+            for row in rows:
+                print(row["id"], row["status"] or row["state"], "·", row["why"])
+        return {"collected": 0, "timeout": 3, "unknown": 4, "held": 5}[outcome]
+
+
 def cmd_status(args):
     view = view_of(args)
     if ids := vars(args).get("ids"):
         found = {r["id"]: r for r in view["jobs"]}
         selected = [found.get(i, {"id": i, "state": "unknown", "why": "no job in this queue view"}) for i in ids]
+        try:
+            collection = collection_states(view, ids)
+        except (RuntimeError, ValueError, OSError, subprocess.SubprocessError):
+            collection = [dict(state="unknown", why="collection view unavailable") for _ in ids]
+        for row, status in zip(selected, collection):
+            if row["state"] in ("finished", "collected", "recorded-elsewhere"):
+                row["collection"] = status
         if args.json:
             print(json.dumps({"jobs": selected}, indent=2))
         else:
@@ -4852,6 +4973,8 @@ def cmd_status(args):
                 result = row.get("result") or {}
                 latest = next(iter(reversed(row.get("attempts", []))), {})
                 print(f"{row['id']}  {row['state']}  {result.get('status') or row.get('why') or ''}")
+                if row.get("collection"):
+                    print("  " + row["collection"]["why"])
                 for observation in row.get("operationalReasons", []):
                     print(f"  {observation['level']}: {observation['reason']} ({observation['source']})")
                 if details := attempts.describe(result.get("runnerRoles") or latest.get("runnerRoles")):
@@ -4996,12 +5119,8 @@ def wait_for_batch(args):
         awaits = tuple(sorted(r["job"] for r in seen["rows"] if r.get("awaitsCollect")))
         if (awaits and awaits != requested and seen["idle"] is not None
                 and all(r["state"] in batch.SETTLED or r.get("held") for r in seen["rows"])
-                and (store := repo_store())):
-            try:
-                (store / COLLECT_THROUGH).touch()
-                requested = awaits
-            except OSError:
-                pass  # the ordinary collection deadline still applies
+                and request_collection()):
+            requested = awaits
         outcome = "unknown" if seen["idle"] is None else "settled" if seen["settled"] else "held" if seen["allHeld"] else \
             "timeout" if time.monotonic() - start >= args.timeout else None
         if outcome:
@@ -5513,21 +5632,23 @@ def cmd_recover(args):
 def cmd_collect(args):
     config = load_config(args)
     state = config["runner"]["state_dir"]
-    observations = []
+    receipts = []
     with batch.assembly_records.collector_lock((repo_store() or state) / "assembly-writer"), batch.assembly_records.collector_lock(state):
         if getattr(args, "keeper", False):
             if not args.keep_staged or not args.ids or args.reindex:
                 raise ValueError("keeper collection requires an exact nonempty selection with --keep-staged")
             keeper_scope(state, set(args.ids))
-        status = collect_locked(args, config, observations)
-    # Pin the receipts under the collection lock. Never wait on another
-    # application's journal while holding either collector lock.
-    if observations:
+        status = collect_locked(args, config, receipts)
+    # Pin the receipts under the collection locks. Verify supplemental
+    # evidence and contact the journal only after releasing both locks.
+    if receipts:
         try:
             import job_events
-            job_events.append_collection(job_events.destination(ROOT), observations)
-        except (ImportError, OSError, ValueError) as exc:
-            print(f"results collected, ITL observation gap: {exc}", file=sys.stderr)
+            rows = list(job_events.collection_events(ROOT, receipts))
+            if rows:
+                job_events.append_collection(job_events.destination(ROOT), rows)
+        except Exception as exc:
+            print(f"results collected, ITL observation gap ({type(exc).__name__})", file=sys.stderr)
     return status
 
 
@@ -5606,7 +5727,7 @@ def keeper_inventory(report, spool):
     return {p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()) for p in sorted(paths)}
 
 
-def collect_locked(args, config, observations):
+def collect_locked(args, config, receipts):
     spool = config["runner"]["state_dir"]
     batch.assembly_records.recover_pending(spool)
     if getattr(args, "reindex", False):
@@ -5859,9 +5980,9 @@ def collect_locked(args, config, observations):
     if os.environ.get("ITL_EVENT_CLI"):
         try:
             import job_events
-            observations.extend(job_events.collection(ROOT, report, layout))
-        except (ImportError, OSError, ValueError) as exc:
-            print(f"results collected, ITL observation gap: {exc}", file=sys.stderr)
+            receipts.extend(job_events.pin_collection(ROOT, report, layout))
+        except Exception as exc:
+            print(f"results collected, ITL observation gap ({type(exc).__name__})", file=sys.stderr)
     return 0
 
 
@@ -6394,14 +6515,27 @@ def register_storage_needs(runner, job):
             print(f"storage waiting for {job['id']}: {exc}", file=sys.stderr)
 
 
-def observe_submission(job, disposition, *, stored=None, followed=None):
+def begin_submission(job, *, resubmit=False):
+    if os.environ.get("ITL_EVENT_CLI") and os.environ.get("ITL_EVENT_ATTEMPTS") == "1":
+        try:
+            import job_events
+            return job_events.prepare(ROOT, job=job, resubmit=resubmit)
+        except Exception:
+            print("ITL submission attempt gap. Observer unavailable.", file=sys.stderr)
+    return None
+
+
+def observe_submission(job, disposition, *, stored=None, followed=None, attempt=None):
     if os.environ.get("ITL_EVENT_CLI"):
         try:
             import job_events
             work = batch.work_identity(job) if job["schema"] == JOB_SCHEMA_V2 else None
-            job_events.direct(ROOT, job, disposition, work, stored=stored, followed=followed)
-        except (ImportError, OSError, ValueError, batch.Problem) as exc:
-            print(f"job recorded locally, ITL observation gap: {exc}", file=sys.stderr)
+            job_events.direct(ROOT, job, disposition, work, stored=stored, followed=followed, attempt=attempt)
+        except (ImportError, OSError, ValueError, TypeError, KeyError, AttributeError, batch.Problem) as exc:
+            if attempt is not None:
+                print("job recorded locally, ITL observation gap. Outcome unconfirmed.", file=sys.stderr)
+            else:
+                print(f"job recorded locally, ITL observation gap: {exc}", file=sys.stderr)
 
 
 def cmd_submit_manifest(args):
@@ -6666,6 +6800,7 @@ def cmd_submit(args):
         # Planning can probe the host. Do that before taking the shared publication lock.
         config = load_config()
         p = plan(job, config)
+    attempt = None if args.dry_run else begin_submission(job)
     # Check for conflicts before publishing any operations. Keep the job last so a visible request has its inputs.
     lock = batch.assembly_records.collector_lock(ROOT / "verification/.state/submission")
     with nullcontext() if args.dry_run else lock:
@@ -6690,12 +6825,12 @@ def cmd_submit(args):
         else:
             write_json(path, job)
     if existing and immutable_id:
-        observe_submission(job, "reuse", stored=old)
+        observe_submission(job, "reuse", stored=old, attempt=attempt)
         print(f"already submitted {job['id']}")
         return 0
     register_storage_needs(config["runner"], job)
     job_moment(config["runner"]["state_dir"], job["id"], "written", by="submit")
-    observe_submission(job, "write")
+    observe_submission(job, "write", attempt=attempt)
     print(f"wrote {path.relative_to(ROOT)}: {len(job['steps'])} step(s), {p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, "
           f"~{fmt_seconds(p['durationEstimate'])} (limit {fmt_bytes(p['memoryLimit'])}, timeout {fmt_seconds(p['timeout'])})")
     for n, word in unfound_commands(job["steps"]):
@@ -6765,6 +6900,7 @@ def cmd_resubmit(args):
     path = layout.new_job(ROOT, job["id"])
     if "$schema" in job:
         job["$schema"] = schema_ref(path, "job.schema.json", is_v2(job))
+    attempt = begin_submission(job, resubmit=True)
     followed = False
     if "batch" in job:
         def publish():
@@ -6780,7 +6916,7 @@ def cmd_resubmit(args):
     else:
         write_json(path, job)
     job_moment(load_config()["runner"]["state_dir"], job["id"], "written", by="resubmit")
-    observe_submission(job, "resubmit", followed=followed if "batch" in job else None)
+    observe_submission(job, "resubmit", followed=followed if "batch" in job else None, attempt=attempt)
     print(f"wrote {path.relative_to(ROOT)}, superseding {args.id}. Commit it to queue it." +
           (f" Row {old['batch']['row']} of batch {old['batch']['id']} is this job now ({batch.FOLDER}/{old['batch']['id']}.json: commit it too)."
            if followed else "")
@@ -6886,10 +7022,13 @@ def main(argv=None):
     p.add_argument("--state-dir")
     p.add_argument("--timeout", type=float, default=540, help="seconds (default 540); exit 3 when nothing happened")
     p.add_argument("--json", action="store_true", help="say it as data (itl-job-wait/v1): outcome finished, no-runner or timeout")
-    p.add_argument("--batch", metavar="NAME", help="wait for this batch instead: until every row has a result or will not start as "
+    wait_mode = p.add_mutually_exclusive_group()
+    wait_mode.add_argument("--collected", nargs="+", metavar="ID",
+                           help="wait for matching admitted receipts for all exact IDs (0), timeout (3), unknown (4), held (5)")
+    wait_mode.add_argument("--batch", metavar="NAME", help="wait for this batch instead: until every row has a result or will not start as "
                    "things are (exit 0), --timeout (exit 3), the queue cannot be read (exit 4), or every row left is held and says what it "
                    "waits for (exit 5: a runner of a newer line, a drain); with --json, itl-job-batch-wait/v1")
-    p.add_argument("--rev", help="with --batch: the commit whose queue to read")
+    p.add_argument("--rev", help="with --batch or --collected: the commit whose queue to read")
     p.set_defaults(func=cmd_wait)
 
     p = sub.add_parser("resolve", help="write a resolution job for each readiness request nothing answers (the watcher admits it by committing)")

@@ -204,6 +204,49 @@ def caller_receipt(output, case, row, raw, *, run=None):
                                   reproduced=(receipt["evidence"].get("replay") or {}).get("reproduced"))
 
 
+def selector_receipt(case, output, row, raw, attempt):
+    """Requalify the collector's exact selector batch. A worker grade alone is insufficient."""
+    import project_evidence
+    try:
+        from project_formal_predicate import qualify_review
+    except ImportError as exc:
+        raise ValueError("selector validator unavailable") from exc
+    job = raw["job"]
+    run = f"runs/{job}/"
+    lock = project_evidence.within(case.root, case.handoff["lock"])
+    if (output.receipt["sourceCommit"] != attempt["sourceCommit"]
+            or digest(lock.read_bytes()) != case.handoff["lockSha256"]):
+        raise ValueError("selector source or setup lock differs")
+    answer = qualify_review(case.root, case.directory, row, case.plan, case.handoff, raw,
+                            output.receipt, case.directory / run)
+    q = answer["selectorQualification"]
+    for path in (run + "runtime.json", answer["receipt"], q["replayReceipt"], q["controlReceipt"], q["nativeReceipt"]):
+        if (not path.startswith(run) or
+                project_evidence.within(case.directory, path).read_bytes() != output.output(case.path + "/" + path)):
+            raise ValueError("selector evidence differs from the collector")
+    return answer
+
+
+def selector_key(data):
+    return key("selector", data["reviewSha256"], data["claim"], data["side"])
+
+
+def selector_qualification(group, case, name, side, answer, matches):
+    if len(matches) != 1 or "selectorQualification" not in answer or "targetQualification" in answer:
+        raise ValueError("missing unique selector qualification")
+    worker, checked = matches[0]
+    # Compare the entire checked answer, including censuses, witness and grade.
+    # A JSON boolean must never compare equal to the integer 1 or 0.
+    if not checked or key(checked) != key(answer):
+        raise ValueError("review disagrees with qualified selector evidence")
+    q = checked["selectorQualification"]
+    data = dict(claim=name, side=side, planSha256=case.force["planSha256"], reviewSha256=case.review_pin,
+                job=Path(checked["receipt"]).parts[1], receipt=checked["receipt"],
+                formalConclusion=checked["formalConclusion"], selectorQualificationSha256=key(q),
+                **fields(q, "qualifier batchMode selectorCount nativeGrade"))
+    return group.add(case.source, selector_key(data), "SelectorQualification", data, worker)
+
+
 def qualification_key(data):
     return key("caller", data["reviewSha256"], data["claim"], data["side"])
 
@@ -346,6 +389,21 @@ def reviewed(row, by_id):
                     any(data[k] != selection[k] for k in ("planSha256", "reviewSha256"))):
                 raise ValueError("retained attempt belongs to a different review")
             result["retained"] = dict(**selection, event=ref)
+    if "selectorQualificationSha256" in data:
+        ref = identity(row["source"], selector_key(data))
+        selector = by_id[ref]
+        info = selector["data"]
+        worker, = selector["inputs"]
+        source = by_id[worker]
+        if (selector["kind"] != "SelectorQualification" or selector["version"] != 1
+                or selector["source"] != row["source"] or row["inputs"][1:] != [worker, ref]
+                or any(info[k] != data[k] for k in ("claim", "side", "reviewSha256", "planSha256",
+                                                   "receipt", "formalConclusion", "selectorQualificationSha256"))
+                or source["source"] != row["source"] or source["kind"] != "WorkerOutput"
+                or source["data"]["kind"] != "qualified-formal"
+                or any(info[k] != source["data"][k] for k in ("claim", "side", "planSha256", "job", "receipt"))):
+            raise ValueError("selector qualification belongs to a different worker or review")
+        result["selectorQualification"] = dict(**info, event=ref, inputs=[worker])
     caller = by_id.get(identity(row["source"], qualification_key(data)))
     if caller:
         info = caller["data"]
@@ -515,7 +573,10 @@ def _plans(by_id, only=None, *, on_gap=None, evidence=None):
                         attempt["measurement"] = dict(**reused["data"], event=reused["id"])
                 claim["attempts"].append(attempt)
     for ident, linked in evidence.plans.items():
-        if only is not None and ident not in only:
+        # The collector also indexes standalone registrations. The full
+        # claims view checks membership only for round-linked plans, just
+        # as when it builds its own index. Selected plans still check both.
+        if (only is None and "origin" not in linked) or (only is not None and ident not in only):
             continue
         plan = groups[ident]
         if [fields(c, "event claim") for c in plan["claims"]] != linked["claims"]:
@@ -528,6 +589,11 @@ def _plans(by_id, only=None, *, on_gap=None, evidence=None):
             if revision["event"] in links:
                 revision["link"] = links[revision["event"]]
     return groups
+
+
+def checked_plans(evidence):
+    """Read plans from the same full-stream evidence as the collector and accepted editions."""
+    return _plans(evidence.rows, evidence=evidence).values()
 
 
 def claims(rows, name=None, *, on_gap=None):
@@ -604,6 +670,9 @@ def describe_side(side):
     if q := side.get("qualification"):
         print("    caller", q["status"], q["job"], q["event"])
         blocker = q.get("firstOperation")
+    elif q := side.get("selectorQualification"):
+        print("    selectors", q["selectorCount"], q["formalConclusion"], q["job"], q["event"])
+        blocker = side.get("checkerBlocker")
     elif side.get("formalConclusion") in ("refuted", "established"):
         print("    no linked caller receipt in this snapshot")
         blocker = None

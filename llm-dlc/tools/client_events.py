@@ -17,6 +17,7 @@ CLIENTS = {SOURCE: "codex", AGY: "agy", CLAUDE: "claude"}
 TOOLS = ("command_execution", "mcp_tool_call", "collab_tool_call", "web_search", "file_change")
 AGY_TOOLS = {
     "run_command": "command_execution",
+    "manage_task": "manage_task",
     "read_file": "file_read", "view_file": "file_read",
     "edit_file": "file_change", "replace_file_content": "file_change",
     "multi_replace_file_content": "file_change", "write_file": "file_change", "write_to_file": "file_change",
@@ -32,6 +33,55 @@ def _conversation_id(value):
         return isinstance(value, str) and str(uuid.UUID(value)) == value
     except ValueError:
         return False
+
+
+_SANDBOXES = ("workspace-write", "read-only", "danger-full-access", "unknown")
+_APPROVALS = ("never", "on-request", "on-failure", "untrusted", "always-proceed", "proceed-in-sandbox", "unknown")
+
+
+def launch_policy(client, argv, requested, opted_in, journal):
+    """Only settings actually passed by this adapter. Never inspect a prompt for flags."""
+    import tomllib
+    if client == "agy":
+        settings = json.loads(argv[argv.index("--settings", 3) + 1])
+        mode = requested if settings["enableTerminalSandbox"] else "danger-full-access"
+        approval = settings["toolPermission"]
+        granted = journal is not None and f"write_file({journal})" in settings["permissions"]["allow"]
+    else:
+        config = {}
+        # In codex_argv all -c pairs are contiguous, after -m MODEL and before -o.
+        i = argv.index("-m") + 2
+        while argv[i] == "-c":
+            name, _, raw = argv[i + 1].partition("=")
+            name = name.strip()
+            if name in ("sandbox_mode", "approval_policy", "sandbox_workspace_write.writable_roots"):
+                try:
+                    config[name] = tomllib.loads("value=" + raw)["value"]
+                except (ValueError, KeyError):
+                    config[name] = raw.strip()
+            i += 2
+        mode, approval = config.get("sandbox_mode"), config.get("approval_policy")
+        roots = config.get("sandbox_workspace_write.writable_roots")
+        granted = journal is not None and isinstance(roots, list) and str(journal) in roots
+    return dict(requested=requested if requested in (*_SANDBOXES, "auto") else "unknown",
+                sandbox=mode if mode in _SANDBOXES else "unknown",
+                approval=approval if approval in _APPROVALS else "unknown",
+                journalRequested=bool(opted_in), journalGranted=bool(granted and mode == "workspace-write"))
+
+
+def active_leg(history, binding, session):
+    from writer_ledger import fact_document
+    link = history.inspect(binding)
+    data = link["data"]
+    if (link["kind"] != "AgentLegBound" or link["version"] != 1
+            or link["source"] != "writer-run/" + data["repository"]
+            or link["key"] != data["command"] or session != data["session"]):
+        raise ValueError("expected this factory session's controller binding")
+    # The factory can continue the same session under another reservation.
+    end = fact_document(data["repository"], "AgentLegEnded", "run/" + data["run"], data["command"], {})
+    if history.lookup([identity("writer/" + data["repository"], end["id"])]):
+        raise ValueError("controller exit already observed")
+    return data
 
 
 class Recording:
@@ -63,18 +113,12 @@ class Recording:
             selected["purpose"] = given["purpose"]
         binding = env.pop("ITL_EVENT_LEG", None)
         if binding:
-            from writer_ledger import fact_document
-            link = self.history.inspect(binding)
-            data = link["data"]
-            if (link["kind"] != "AgentLegBound" or link["version"] != 1
-                    or link["source"] != "writer-run/" + data["repository"]
-                    or link["key"] != data["command"] or session != data["session"]
-                    or any(selected[k] and selected[k] != data.get(k) for k in ("run", "phase"))):
-                raise ValueError("expected this factory session's controller binding")
-            # The factory can continue the same session under another reservation.
-            end = fact_document(data["repository"], "AgentLegEnded", "run/" + data["run"], data["command"], {})
-            if self.history.lookup([identity("writer/" + data["repository"], end["id"])]):
-                raise ValueError("controller exit already observed")
+            data = active_leg(self.history, binding, session)
+            if any(selected[k] and selected[k] != data.get(k) for k in ("run", "phase")):
+                raise ValueError("expected this controller run and phase")
+            if env.get("ITL_EVENT_LOOP_MARKER"):
+                from loop_events import context
+                selected.update(context(env, invocation))
             selected.update(run=data["run"], phase=data.get("phase"), legBinding=binding)
         self.selection = self.add("selection", "ContextSelected", selected,
                                   invocation, env.get("ITL_EVENT_INPUT"), binding, at=given["started"])
@@ -96,6 +140,12 @@ class Recording:
         # Only a durable reference goes to the child. It may submit jobs
         # before we observe the new process or hear a thread ID.
         env["ITL_EVENT_INPUT"] = self.selection
+        if binding and env.get("ITL_EVENT_LOOP_MARKER"):
+            try:
+                from loop_events import notify
+                notify(env, self.history, invocation, binding, CLIENTS[self.source], self.selection)
+            except Exception:
+                print("ITL loop observation unavailable", file=sys.stderr)
 
     def add(self, suffix, kind, data, *inputs, at=None):
         key = self.attempt + "/" + suffix
@@ -106,6 +156,10 @@ class Recording:
     def flush(self):
         self.history.append(self.rows)
         self.rows.clear()
+
+    def policy(self, client, argv, requested, opted_in, journal):
+        # Batch with ContextSupplied or LaunchFailed, without another CLI round trip.
+        self.add("policy", "LaunchPolicy", launch_policy(client, argv, requested, opted_in, journal), self.selection)
 
     def supplied(self):
         self.delivery = self.add("argv", "ContextSupplied", dict(promptSha256=self.prompt, via="argv"), self.selection)
@@ -244,6 +298,13 @@ def _readable(row):
         return valid_selection(row)
     if not row["inputs"] or not _valid_attempt(data):
         return False
+    if kind == "LaunchPolicy":
+        return (row["source"] in (SOURCE, AGY) and len(row["inputs"]) == 1
+                and row["key"] == f'{data["attempt"]}/policy'
+                and data.get("sandbox") in _SANDBOXES and data.get("requested") in (*_SANDBOXES, "auto")
+                and data.get("approval") in _APPROVALS and type(data.get("journalGranted")) is bool
+                and type(data.get("journalRequested")) is bool
+                and (not data["journalGranted"] or (data["journalRequested"] and data["sandbox"] == "workspace-write")))
     if kind == "TurnObservationInterrupted":
         return (row["source"] in (SOURCE, AGY) and len(row["inputs"]) == 1
                 and data.get("reason") == "unconfirmed-identity"
@@ -365,7 +426,7 @@ def turns(rows, *, on_gap=None):
             continue
         if (source not in CLIENTS or kind not in (
                 "ContextSelected", "ContextSupplied", "ThreadBound", "ToolStarted", "ToolFinished",
-                "LaunchFailed", "ClientAttempt", "TurnObservationInterrupted")):
+                "LaunchFailed", "ClientAttempt", "TurnObservationInterrupted", "LaunchPolicy")):
             continue
         if not _readable(row):
             gap(row)
@@ -373,7 +434,7 @@ def turns(rows, *, on_gap=None):
         attempt = data["attempt"]
         if kind == "ContextSelected":
             names = ("attempt", "invocation", "launch", "session", "number", "model", "effort", "resume",
-                     "promptSha256", "run", "phase", "purpose", "legBinding")
+                     "promptSha256", "run", "phase", "purpose", "legBinding", "itlSession", "cycle")
             selected = {k: v for k, v in data.items() if k in names}
             report = dict(selected, client=CLIENTS[source], selection=ident, inputs=row["inputs"][1:],
                           supplied=None, thread=None, result=None, binding=None, tools=[],
@@ -385,6 +446,13 @@ def turns(rows, *, on_gap=None):
         if not report or report.get("client") != CLIENTS[source] or report.get("attempt") != attempt:
             continue
         parent = row["inputs"][0]
+        if kind == "LaunchPolicy":
+            if parent != report["selection"] or report["supplied"] or report["result"] or "policy" in report:
+                gap(row)
+                continue
+            report["policy"] = dict(event=ident, **{k: data[k] for k in (
+                "requested", "sandbox", "approval", "journalRequested", "journalGranted")})
+            continue
         if kind in ("ContextSupplied", "LaunchFailed"):
             if parent != report["selection"]:
                 continue

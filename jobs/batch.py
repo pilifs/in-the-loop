@@ -67,6 +67,46 @@ STAGED_ELSEWHERE = "staged-elsewhere"
 SETTLED = ("finished", "collected", "recorded-elsewhere", "blocked", "unschedulable", "invalid")
 
 
+COLLECTION_WINDOW = 30 * 60
+
+
+def local_finish(row):
+    return row["state"] == "finished" and (row.get("result") or {}).get("where") != STAGED_ELSEWHERE
+
+
+def collection_window_end(status, *, now=None):
+    """A rolling deadline from the first successful finish, including across restarts."""
+    from datetime import datetime, timedelta, timezone
+
+    now = now or datetime.now(timezone.utc)
+    finished = [row for row in status["jobs"] if local_finish(row)]
+    if not finished or status.get("drain") or status.get("collectedNotCommitted") or status.get("stagedForRelease"):
+        return None
+    needed = {
+        need.get("by") or need.get("job")
+        for job in status["jobs"]
+        if not job.get("supersededBy") and job.get("state") in ("waiting", "queued", "deferred", "held")
+        for need in job.get("needs") or [] if need.get("job")
+    }
+    requested = status.get("collectionRequestedAt") or 0
+    first = now
+    for row in finished:
+        result = row.get("result") or {}
+        if (row["id"] in needed or row.get("workload") == "resolution" or row.get("purpose") == "resolve"
+                or result.get("status") != "passed" or result.get("attention") or result.get("pipelineError")):
+            return None
+        try:
+            at = datetime.fromisoformat(result.get("finishedAt"))
+            if not 0 <= (now - at).total_seconds() < COLLECTION_WINDOW:
+                return None
+            first = min(first, at)
+            if at.timestamp() <= requested <= now.timestamp():
+                return None
+        except (TypeError, ValueError, OverflowError):
+            return None
+    return first + timedelta(seconds=COLLECTION_WINDOW)
+
+
 class Problem(Exception):
     """A manifest that cannot be submitted as it is: every reason, found before anything is written."""
 
@@ -314,6 +354,13 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
             print(f"ITL observer unavailable: {exc}", file=sys.stderr)
     if observation is not None:
         observation.begin(manifest, manifest_hash, jobs)
+    attempt = None
+    if recording and os.environ.get("ITL_EVENT_ATTEMPTS") == "1":
+        try:
+            import job_events
+            attempt = job_events.prepare(root, observation=observation)
+        except Exception:
+            print("ITL batch attempt gap. Observer unavailable.", file=sys.stderr)
     lock = None if dry_run else _locked(root, batch)
     try:
         earlier = read_map(root, batch)
@@ -410,9 +457,12 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
             # external call or turn telemetry failure into a submission retry.
             try:
                 import job_events
-                job_events.observe_batch(job_events.destination(root), observation, jobs)
-            except (ImportError, OSError, ValueError) as exc:
-                print(f"batch recorded locally, ITL observation gap: {exc}", file=sys.stderr)
+                job_events.observe_batch(job_events.destination(root), observation, jobs, attempt=attempt)
+            except (ImportError, OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+                if attempt is not None:
+                    print("batch recorded locally, ITL observation gap. Outcome unconfirmed.", file=sys.stderr)
+                else:
+                    print(f"batch recorded locally, ITL observation gap: {exc}", file=sys.stderr)
 
 
 def check_retry(root: Path, old: dict, job: dict):

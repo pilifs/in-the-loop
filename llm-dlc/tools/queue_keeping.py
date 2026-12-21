@@ -28,7 +28,6 @@ from run_common import OUTSTANDING, Problem, Run, alive, detached, in_state, nud
 import run_common
 
 
-COLLECTION_WINDOW = 30 * 60
 QUEUE_LOOK = 30  # seconds between two looks of `wait` at the verification queue
 WATCH_RUNNER_STATE = "verification/.state/watch-runner.json"
 WATCH_RUNNER_LOG = "verification/.state/runner.log"
@@ -114,39 +113,11 @@ def release_staged(root, jobs):
         raise Problem("staged result release needs attention: " + (result.stderr or result.stdout).strip()[-600:])
 
 
-def _local_finish(row):
-    return row["state"] == "finished" and (row.get("result") or {}).get("where") != job_batch.STAGED_ELSEWHERE
+_local_finish = job_batch.local_finish
 
 
 def batch_settling(status, *, now=None):
-    """A rolling deadline from the first successful finish, including across restarts."""
-    from datetime import datetime, timezone
-
-    now = now or datetime.now(timezone.utc)
-    finished = [row for row in status["jobs"] if _local_finish(row)]
-    if not finished or status.get("drain") or status.get("collectedNotCommitted") or status.get("stagedForRelease"):
-        return False
-    needed = {
-        need.get("by") or need.get("job")
-        for job in status["jobs"]
-        if not job.get("supersededBy") and job.get("state") in ("waiting", "queued", "deferred", "held")
-        for need in job.get("needs") or [] if need.get("job")
-    }
-    requested = status.get("collectionRequestedAt") or 0
-    for row in finished:
-        result = row.get("result") or {}
-        if (row["id"] in needed or row.get("workload") == "resolution" or row.get("purpose") == "resolve"
-                or result.get("status") != "passed" or result.get("attention") or result.get("pipelineError")):
-            return False
-        try:
-            at = datetime.fromisoformat(result.get("finishedAt"))
-            if not 0 <= (now - at).total_seconds() < COLLECTION_WINDOW:
-                return False
-            if at.timestamp() <= requested <= now.timestamp():
-                return False
-        except (TypeError, ValueError, OverflowError):
-            return False
-    return True
+    return job_batch.collection_window_end(status, now=now) is not None
 
 
 def closing_phase(root, jobs):
@@ -474,6 +445,28 @@ def proposals(root, status, *, automatic=True):
     return plans
 
 
+def require_clear_keeper(root):
+    """Read-only before a new brief. Reconciliation remains a watcher's operation."""
+    try:
+        state = keeper_receipts.read(root)
+        for action, pending in state["pending"].items():
+            if pending.get("submission") or pending.get("spawning"):
+                jobs = ", ".join(pending["jobs"][:3]) or "verification"
+                raise Problem(f"verification keeper has an unresolved {action} for {jobs}. "
+                              "Inspect sync.py writer upcoming --attention and let the watcher reconcile it before starting")
+        # This advisory note can outlive a successful admission. Ask the pipeline
+        # which exact files are still owed. Never remove the marker on a read.
+        if (root / "verification/.state/collected-not-committed.json").is_file():
+            status = queue(root)
+            if not status:
+                raise Problem("cannot check the previous collection before starting the brief")
+            if owed := status.get("collectedNotCommitted"):
+                raise Problem("verification collection still needs admission for " + ", ".join(owed[:3]) +
+                              ". Let the watcher reconcile it before starting")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise Problem("cannot read the verification keeper record before starting the brief") from exc
+
+
 def keeper_issues(root):
     return list(keeper_receipts.read(root)["issues"].values())
 
@@ -715,7 +708,10 @@ def _handle(root, operation, status, service, run):
     fresh = keeper_receipts.observe(root, operation.state, action, issues, audience=not service)
     if issues and not fresh and not service:
         for field in (ERROR_FIELDS[action], "skipped", "decision", "integrityFailures", "hooks", "commitReported"):
-            done.pop(field, None)
+            # tend() suppresses repeated alerts itself. Losing the condition
+            # here would clear collectFailed and drain undelivered service mail.
+            if not (run and field == "collectionError"):
+                done.pop(field, None)
     return done, [outcome, *[i for i in issues if i is not outcome]]
 
 
@@ -753,7 +749,7 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
             plan = _proposal("view", {}, [])
             issue = _outcome(plan, "failed", "pipeline-unavailable")
             report["outcomes"].append(issue)
-            if keeper_receipts.observe(root, state, "view", [issue], audience=not service):
+            if keeper_receipts.observe(root, state, "view", [issue], audience=not service) or run:
                 report["queueError"] = "Verification queue unavailable. Inspect jobs/pipeline.py status."
             return report
         keeper_receipts.observe(root, state, "view", [], audience=False)
@@ -777,7 +773,7 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
                 if not status:
                     issue = _outcome(_proposal("view", {}, []), "failed", "pipeline-unavailable")
                     report["outcomes"].append(issue)
-                    if keeper_receipts.observe(root, state, "view", [issue], audience=not service):
+                    if keeper_receipts.observe(root, state, "view", [issue], audience=not service) or run:
                         report["queueError"] = "Verification queue unavailable. Inspect jobs/pipeline.py status."
                     break
                 rows = {row["id"]: row for row in status["jobs"]}
@@ -827,6 +823,8 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
             report.update(done)
         # collect(run) raises on these errors, whereas queue watch returns its
         # report including any notices. Acknowledge only what will be returned.
+        if run and "collect" in actions and state["pending"].get("collect", {}).get("submission"):
+            report.setdefault("collectionError", "collection admission is still unconfirmed, awaiting keeper reconciliation")
         if run and (report.get("collectionError") or report.get("queueError")):
             return report
         mail = state["mail"].pop(run.name, {}) if run and "collect" in actions else {}

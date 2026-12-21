@@ -60,9 +60,12 @@ def _check_data(value):
         _check_data(item)
 
 
+_BATCH_ENCODE = json.JSONEncoder(allow_nan=False, ensure_ascii=False, separators=(",", ":")).encode
+
+
 def _encode(batch):
     _check_data(batch)
-    return json.dumps(batch, allow_nan=False, ensure_ascii=False, separators=(",", ":")).encode()
+    return _BATCH_ENCODE(batch).encode()
 
 
 _MAX_ROWS = 4095

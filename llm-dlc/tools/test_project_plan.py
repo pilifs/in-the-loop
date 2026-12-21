@@ -12,6 +12,7 @@ labelled; and the worker finds a rebuilt JAR where the setup's record says it wa
 """
 import hashlib
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -55,6 +56,10 @@ class Checkout(unittest.TestCase):
     """A temporary checkout with one comparison, its plan, its setup's lock and the receipts of two tasks."""
 
     def setUp(self):
+        # A direct unittest invocation may itself be inside a recorded turn.
+        self.enterContext(unittest.mock.patch.dict(os.environ, {
+            k: "" for k in os.environ if k.startswith("ITL_EVENT_")
+        }))
         self.root = Path(tempfile.mkdtemp(prefix="project-plan-test-"))
         self.addCleanup(shutil.rmtree, self.root, True)
         self.directory = self.root / project_pr.folder(PAIR)
@@ -204,7 +209,6 @@ class Revisions(Checkout):
     def test_a_foreign_invocation_cannot_cost_the_worktree_its_registration(self):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
-        import os
         import claim_events
         from test_factory_events import History
 
@@ -228,7 +232,6 @@ class Revisions(Checkout):
     def test_timed_out_plan_action_does_not_attempt_an_unguarded_registration(self):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
-        import os
         import subprocess
         import claim_events
 
@@ -248,7 +251,6 @@ class Revisions(Checkout):
     def test_plan_blocker_survives_import_but_only_a_check_records_the_stop(self):
         from contextlib import redirect_stderr, redirect_stdout
         from io import StringIO
-        import os
         import claim_events
         import client_events
         import factory_events
@@ -296,7 +298,6 @@ class Revisions(Checkout):
     def test_plan_check_and_amendments_precede_setup_and_keep_a_reversion(self):
         from contextlib import redirect_stdout
         from io import StringIO
-        import os
         import claim_events
         import client_events
         import factory_events

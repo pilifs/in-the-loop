@@ -968,6 +968,9 @@ def event_observer(env, turn, n, given, argv):
         print("agent_client.py: ITL selection unavailable, continuing client", file=sys.stderr)
     finally:
         env.pop("ITL_EVENT_LEG", None)
+        for key in list(env):
+            if key.startswith("ITL_EVENT_LOOP_"):
+                del env[key]
 
     def observe(method, *args):
         nonlocal recording
@@ -1014,14 +1017,18 @@ def observed_launch(env, turn, n, given, sandbox, command):
     # Temporary Java pilot exception. An ordinary recording opts into no extra permissions.
     pin = os.environ.get("AGENT_CLIENT_ITL_JOURNAL_WRITE")
     writable = sandbox == "workspace-write" or (turn.client == "codex" and sandbox == "auto")
+    journal = None
     if pin and writable and leg:
         try:
             if (not os.path.isabs(pin) or pin != env.get("ITL_EVENT_CLI")
                     or not all(env.get(k) for k in ("ITL_EVENT_INPUT", "ITL_EVENT_INVOCATION", "ITL_EVENT_START"))):
                 raise ValueError("unconfirmed event selection")
-            argv = command(_managed_journal(turn.cwd, pin, env))
+            directory = _managed_journal(turn.cwd, pin, env)
+            argv = command(directory)
+            journal = directory
         except (KeyError, OSError, RuntimeError, ValueError, subprocess.SubprocessError):
             print("agent_client.py: ITL journal access unavailable, keeping original sandbox", file=sys.stderr)
+    observe("policy", turn.client, argv, sandbox, bool(pin), journal)
     return argv, observe
 
 
@@ -1683,6 +1690,17 @@ def main(argv: list[str] | None = None) -> int:
             bound = binding(a.session, cwd)
             return 0 if bound and bound.get("client") == a.client else 1
         if a.command == "compact":
+            if os.environ.get("ITL_EVENT_LOOP_MARKER"):
+                try:
+                    sys.path.insert(0, str(Path(__file__).resolve().parent))
+                    import loop_events
+                    loop_events.manual(cwd, a.session, a.client)
+                except Exception:
+                    print("ITL compact launch unavailable, continuing client", file=sys.stderr)
+                finally:
+                    for key in list(os.environ):
+                        if key.startswith("ITL_EVENT_"):
+                            del os.environ[key]
             return cmd_compact_agy(a.session, cwd, a.timeout) if a.client == "agy" else cmd_compact(a.session, cwd, a.timeout)
         if a.command == "fork":
             if not SESSION.fullmatch(a.of):

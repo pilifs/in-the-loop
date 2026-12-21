@@ -5,7 +5,7 @@ also use observe_batch with its own Events instance after a successful submit.
 """
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -29,9 +29,34 @@ def configured():
                                   os.environ.get("ITL_EVENT_INVOCATION")))
 
 
-def direct(root, job, disposition, work, *, stored=None, followed=None):
+@dataclass(frozen=True)
+class SubmissionAttempt:
+    invocation: Invocation
+    event: str | None
+
+
+def prepare(root, *, job=None, resubmit=False, observation=None):
+    """Called only for the explicit attempt opt-in, before publication locks."""
+    import job_attempt_events
+    inv = (observation if observation is not None else configured()).invocation
+    ref = job_attempt_events.before(root, inv, job=job, resubmit=resubmit, observation=observation)
+    return SubmissionAttempt(inv, ref)
+
+
+def _submit(history, rows, inv, attempt):
+    if attempt is None:
+        return observe(history, rows, invocation=inv.launcher_ref)
+    import job_attempt_events
+    if attempt.invocation != inv:
+        raise ValueError("different submission attempt")
+    if attempt.event:
+        rows[0]["inputs"].append(attempt.event)
+    return job_attempt_events.send(history, rows, inv)
+
+
+def direct(root, job, disposition, work, *, stored=None, followed=None, attempt=None):
     """Both a new write and reuse are observations of a physical submission."""
-    inv = configured().invocation
+    inv = configured().invocation if attempt is None else attempt.invocation
     source = "jobs/direct"
     data = dict(request=inv.request, attempt=inv.attempt, run=(job.get("submitted") or {}).get("run"),
                 job=job["id"], needs=job.get("needs", []), supersedes=job.get("supersedes"), work=work,
@@ -44,14 +69,14 @@ def direct(root, job, disposition, work, *, stored=None, followed=None):
         result["storedRun"] = (actual.get("submitted") or {}).get("run")
     if followed is not None:
         result.update(batch=job["batch"]["id"], row=job["batch"]["row"], mapAdvanced=followed)
-    observe(destination(root), [
+    _submit(destination(root), [
         event(source, inv.attempt, "JobSubmitted", data,
               occurred=datetime.now(timezone.utc).isoformat()),
         event(source, inv.attempt + "/result", "JobResolved", result,
-              inputs=[identity(source, inv.attempt)])], invocation=inv.launcher_ref)
+              inputs=[identity(source, inv.attempt)])], inv, attempt)
 
 
-def observe_batch(history, seen, jobs):
+def observe_batch(history, seen, jobs, *, attempt=None):
     if seen.map_action is None:
         raise ValueError("batch submission did not complete")
     inv = seen.invocation
@@ -67,7 +92,7 @@ def observe_batch(history, seen, jobs):
                           dict(batch=seen.batch, requested=asdict(seen.requested[result.row]),
                                needs=spec.get("needs", []), **job_input_events.selected(spec), **asdict(result)),
                           inputs=[identity(source, inv.attempt)]))
-    observe(history, rows, invocation=inv.launcher_ref)
+    _submit(history, rows, inv, attempt)
 
 
 def spec_digest(job):
@@ -159,22 +184,58 @@ def receipt_events(job, raw, *, root=None):
     if collected := (receipt.get("collected") or {}).get("at"):
         yield event(source, pin + "/stored", "ReceiptStored", dict(job=job, receiptSha256=pin),
                     inputs=[identity(source, pin)], occurred=collected)
+    staged = (receipt.get("collected") or {}).get("staged")
+    token = attempt.get("id")
+    if (isinstance(staged, str) and re.fullmatch("[a-f0-9]{64}", staged) and isinstance(token, str)
+            and re.fullmatch(re.escape(job) + r"\.[0-9]{3,9}\.[a-f0-9]{6}", token)):
+        yield event(source, pin + "/stage", "CollectedStageRecorded",
+                    dict(job=job, attempt=token, stagedSha256=staged), inputs=[identity(source, pin)])
     yield from job_input_events.observations(receipt, pin)
 
 
-def collection(root, report, layout):
-    """Revisiting a receipt after an interrupted collect is an idempotent import."""
+def pin_collection(root, report, layout):
+    """Capture only the selected result bytes while the collector owns them."""
     jobs = dict.fromkeys(row["id"] for key in ("collected", "already", "uncommitted") for row in report[key])
     for job in jobs:
         try:
             folder = layout.find_result(root, job)
             if not folder:
                 raise ValueError("missing collected receipt")
-            records = list(receipt_events(job, (folder / "result.json").read_bytes()))
+            yield job, (folder / "result.json").read_bytes()
+        except (OSError, ValueError) as exc:
+            print(f"{job}: ITL receipt gap ({type(exc).__name__})", file=sys.stderr)
+
+
+def collection_events(root, receipts):
+    """Apply the retained-import checks after unlocking. Never mix different receipt editions."""
+    for job, raw in receipts:
+        try:
+            records = list(receipt_events(job, raw, root=root))
         except (OSError, KeyError, ValueError, TypeError, AttributeError) as exc:
-            print(f"{job}: ITL receipt gap: {exc}", file=sys.stderr)
+            print(f"{job}: ITL receipt gap ({type(exc).__name__})", file=sys.stderr)
             continue
         yield from records
+        for row in records:
+            if row["kind"] != "ReadinessReported" or not any("outputSha256" in op for op in row["data"]["operations"]):
+                continue
+            try:
+                # A runner-only installation may omit the project evidence
+                # reader. Load it from the tool checkout, never VERIFY_REPO.
+                tools = str(Path(__file__).resolve().parents[1] / "llm-dlc/tools")
+                if tools not in sys.path:
+                    sys.path.insert(0, tools)
+                from project_evidence import JobOutput
+                output = JobOutput(root, job)
+                if output.raw != raw:
+                    raise ValueError("collected receipt changed")
+                yield from job_input_events.checked_outputs(row, output)
+            except Exception as exc:
+                print(f"{job}: ITL readiness output gap ({type(exc).__name__})", file=sys.stderr)
+
+
+def collection(root, report, layout):
+    """Revisiting a receipt after an interrupted collect is an idempotent import."""
+    return collection_events(root, pin_collection(root, report, layout))
 
 
 def keep_request_inputs(history, rows):
@@ -279,6 +340,22 @@ def _resolution(row, submissions):
     return name, item
 
 
+def request_key(name, request, *, batch_request):
+    """A direct resubmit can advance a batch but still returns one exact job file."""
+    if batch_request:
+        return name, "batch", request["batch"], request["row"], request["work"]
+    return name, "spec", request["spec"]
+
+
+def result_keys(name, result):
+    """Exact associations available for a validated specification or receipt."""
+    if result["spec"]:
+        yield name, "spec", result["spec"]
+    batch = result["batch"]
+    if batch and batch.get("work"):
+        yield name, "batch", batch["id"], batch["row"], batch["work"]
+
+
 def progress(rows, job=None, *, on_gap=None):
     """Match returned work across independent streams, including late reuse.
 
@@ -289,6 +366,7 @@ def progress(rows, job=None, *, on_gap=None):
     """
     jobs = {}
     submissions, admitted, stored = {}, {}, {}
+    runner = []
     evidence = []
     sources = {"jobs/batch": "BatchSubmitted", "jobs/direct": "JobSubmitted"}
     matches = {}
@@ -300,7 +378,11 @@ def progress(rows, job=None, *, on_gap=None):
         source, kind, data = row["source"], row["kind"], row["data"]
         if row["version"] != 1:
             continue
-        if source in sources and kind in (sources[source], "JobResolved"):
+        if ((source.startswith("runner-attempts/") and kind in (
+                "RunnerAttemptOpened", "RunnerAttemptSpecified", "RunnerAttemptFinished", "RunnerResultStaged"))
+                or (source.startswith("collector/") and kind == "CollectedStageRecorded")):
+            runner.append(row)
+        elif source in sources and kind in (sources[source], "JobResolved"):
             try:
                 if kind == sources[source]:
                     direct = source == "jobs/direct"
@@ -342,22 +424,18 @@ def progress(rows, job=None, *, on_gap=None):
                 entry(name)["results"].append(item)
                 if "retryRegistration" in data:
                     item["retryRegistration"] = data["retryRegistration"]
-                if item["spec"]:
-                    matches.setdefault((name, "spec", item["spec"]), []).append(row["id"])
-                batch = data["batch"]
-                if batch and batch.get("work"):
-                    matches.setdefault((name, batch["id"], batch["row"], batch["work"]), []).append(row["id"])
+                for key in result_keys(name, item):
+                    matches.setdefault(key, []).append(row["id"])
 
+    if runner:
+        import attempt_observer
+        attempt_observer.project(runner, entry, on_gap)
     for name, group in jobs.items():
         for result in group["results"]:
             result["collectedAt"] = stored.get(result["event"])
         for request in group["requests"]:
-            # A direct resubmit can advance a batch row. It still returned
-            # a specific job file, so require that exact normalized spec.
             submission, _ = submissions[request["submission"]]
-            batch_request = submission["source"] == "jobs/batch"
-            key = ((name, request["batch"], request["row"], request["work"]) if batch_request
-                   else (name, "spec", request["spec"]))
+            key = request_key(name, request, batch_request=submission["source"] == "jobs/batch")
             request["results"] = matches.get(key, [])
     job_input_events.connect(jobs.values(), evidence)
     return [group for name, group in jobs.items() if job is None or job == name]

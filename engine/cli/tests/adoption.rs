@@ -1844,6 +1844,7 @@ fn optional_events_choose_one_launch_before_dispatch() {
         echo called >> calls
         if test -n "$ITL_EVENT_INVOCATION"; then
             test -x "$ITL_EVENT_CLI" || exit 91
+            test "${#ITL_EVENT_SESSION}" = 32 || exit 93
             echo "$ITL_EVENT_INVOCATION" > step
         else
             env | grep -q '^ITL_EVENT_' && exit 92
@@ -2589,6 +2590,8 @@ fn declared_agy_stream_drops_private_fields_and_cannot_replace_a_codex_turn() {
 {"event":"step_update","step_update":{"step_type":"tool","tool_name":"write_file","state":"CANCELED","step_index":2}}
 {"event":"step_update","step_update":{"step_type":"tool","tool_info":{"name":"view_file","parameters":{"Path":"private-file"}},"state":"DONE","step_index":3}}
 {"event":"step_update","step_update":{"step_type":"tool","tool_name":"private-plugin","state":"ACTIVE","step_index":4}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_name":"manage_task","state":"ACTIVE","step_index":5}}
+{"event":"step_update","step_update":{"step_type":"tool","tool_info":{"name":"manage_task","parameters":{"title":"private-task"}},"state":"DONE","step_index":5}}
 {"event":"result","result":{"conversation_id":"private-id","status":"SUCCESS","response":"private-reply"}}
 "#;
     let agy = |text: &str| send("import-agy", step, text);
@@ -2602,7 +2605,7 @@ fn declared_agy_stream_drops_private_fields_and_cannot_replace_a_codex_turn() {
         assert!(!String::from_utf8_lossy(&rejected.stderr).contains("private-"));
     }
     assert_eq!(read(&repo, &["impact", "--head"]), earlier);
-    assert!(good(agy(turn)).contains("7 new events"));
+    assert!(good(agy(turn)).contains("9 new events"));
     let recorded = read(&repo, &["impact", "--head"]);
     assert!(good(agy(turn)).contains("0 new events"));
     assert!(!agy(&turn.replace("private-reply", "different")).status.success());
@@ -2610,7 +2613,7 @@ fn declared_agy_stream_drops_private_fields_and_cannot_replace_a_codex_turn() {
     assert!(!send("import-codex", step, codex).status.success());
     assert_eq!(read(&repo, &["impact", "--head"]), recorded);
     let rows: Vec<serde_json::Value> = serde_json::from_str(&read(&repo, &["events", "--json"])).unwrap();
-    assert_eq!(rows[0]["data"]["lines"], 10);
+    assert_eq!(rows[0]["data"]["lines"], 12);
     assert_eq!(rows[0]["data"]["sha256"], itl_engine::digest_hex(itl_engine::sha256(turn.as_bytes())));
     assert_eq!(rows[3]["inputs"][1], rows[1]["id"]);
     assert_eq!(rows[3]["data"]["line"], 5);
@@ -2628,7 +2631,8 @@ fn declared_agy_stream_drops_private_fields_and_cannot_replace_a_codex_turn() {
         "--offline", copy.trim()]).env("PATH", "").output().unwrap());
     assert!(!show(&earlier).contains("agy turn"));
     let full = show(&recorded);
-    assert!(full.contains("agy turn (declared import)  completed  ·  tool entries 5"));
+    assert!(full.contains("agy turn (declared import)  completed  ·  tool entries 6"));
+    assert!(full.contains("manage_task  completed  →"));
     assert!(full.contains("command_execution  failed  →") && !full.contains("exit 0"));
     assert!(full.contains("command_execution  completed  no recorded start"));
     assert!(full.contains("file_change  no recorded finish"));

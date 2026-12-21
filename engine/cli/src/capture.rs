@@ -57,6 +57,7 @@ struct Capture {
     root: PathBuf,
     stream: PathBuf,
     invocation: Id,
+    session: Id,
     started: itl_engine::journal::Head,
     output: Option<PathBuf>,
 }
@@ -169,7 +170,7 @@ impl Capture {
         let stream = store.path().to_path_buf();
         let started = store.append_with_head(rows)?;
         let _ = writeln!(std::io::stderr(), "itl: session {session}  invocation {invocation}  agent {}", agent.id);
-        Ok(Self { root, stream, invocation, started, output: options.output, file_names: options.file_names })
+        Ok(Self { root, stream, invocation, session, started, output: options.output, file_names: options.file_names })
     }
 
     fn finish(self, outcome: Outcome, tools: Option<Observation>) -> Result<()> {
@@ -318,12 +319,13 @@ pub fn run(args: &[OsString]) -> Result<i32> {
         }
         let _ = writeln!(std::io::stderr(), "itl: capture gap ({e}), continuing without recording");
     }
-    let id;
+    let (id, session);
     let overrides = if let Some(cli) = &events {
         let capture = recording.as_ref().unwrap();
         id = capture.invocation.to_string();
+        session = capture.session.to_string();
         &[("ITL_EVENT_CLI", cli.as_os_str()), ("ITL_EVENT_INVOCATION", id.as_ref()),
-          ("ITL_EVENT_START", capture.started.sha256.as_ref())][..]
+          ("ITL_EVENT_SESSION", session.as_ref()), ("ITL_EVENT_START", capture.started.sha256.as_ref())][..]
     } else { &[] };
     let mut observation = None;
     let result = if let Some(format) = tools {

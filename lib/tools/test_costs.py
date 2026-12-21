@@ -13,7 +13,7 @@
     python3 lib/tools/test_costs.py run --tier proof       # the proof tier: a pipeline job, never inline
     python3 lib/tools/test_costs.py lint                   # the tier tags, the sources and the inventory agree
     python3 lib/tools/test_costs.py watch -- CMD ...       # nextest's wrapper: run one test, record what it cost
-    python3 lib/tools/test_costs.py python FILE --out F    # run one Python test file, recording each test
+    python3 lib/tools/test_costs.py python FILE [--out F]  # run an isolated file, optionally recording each test
 
 How it measures:
 - Rust, under cargo-nextest (lib/tools/install-nextest.sh), one process per test. The tests without `#[ignore]` run in
@@ -168,7 +168,7 @@ def watch(argv, out_dir=None):
     """Run one test's command, wait for it with wait4, and write what it cost to $TEST_COSTS_DIR/PID.json."""
     out_dir = out_dir or os.environ.get("TEST_COSTS_DIR")
     start = time.monotonic()
-    pid = os.posix_spawnp(argv[0], argv, os.environ)
+    pid = os.posix_spawnp(argv[0], argv, _without_observer())
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(sig, lambda s, _f: os.kill(pid, s))
     tree = Tree(pid, include_root=True)
@@ -250,7 +250,18 @@ class _Recorder(unittest_evidence.CaseResult):
 
 
 def run_python_file(path, out):
-    """Run one Python test file as `python3 FILE` would, recording each test as a JSON line in OUT."""
+    """Isolate the file before importing it, including its fixtures and any child processes."""
+    from unittest.mock import patch
+
+    with tempfile.TemporaryDirectory(prefix="itl-tests-own-") as own:
+        env = _without_observer()
+        env.update(tests_own(own, env), VERIFY_MACHINE_CONFIG="", ITL_ORIGINALS_OFF="1")
+        with patch.dict(os.environ, env, clear=True):
+            return _run_python_file(path, out)
+
+
+def _run_python_file(path, out):
+    """Record each test as a JSON line in OUT."""
     path = Path(path)
     top, here, module = _module_for(path)
     sys.path[:0] = [str(here)] if top == here else [str(top), str(here)]
@@ -666,7 +677,7 @@ def _binaries(env, flags, ignored):
 def measure(out, threads, source):
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    env = {k: v for k, v in os.environ.items() if not k.startswith("ITL_EVENT_")}
+    env = _without_observer()
     env["TEST_COSTS_DIR"] = str(out / "watch")
     env.pop("JVMCONTRACT_SKIP_MISSING_TOOLS", None)
     meta = {"started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "cpus": os.cpu_count(), "test_threads": threads,
@@ -724,6 +735,14 @@ PY_OUTCOME_LINE = re.compile(r"^(?:OK|FAILED|NO TESTS RAN)\b.*$", re.M)
 GUARDS = Path(__file__).resolve().parent / "test_guards"
 
 
+def _observer_key(name):
+    return name.startswith("ITL_EVENT_") or name == "AGENT_CLIENT_ITL_JOURNAL_WRITE"
+
+
+def _without_observer():
+    return {k: v for k, v in os.environ.items() if not _observer_key(k)}
+
+
 def tests_own(folder, environ=os.environ):
     """The part of a test's environment that keeps it off what is this machine's and not the tests': FOLDER holds
     what the tools would otherwise keep for the user.
@@ -738,7 +757,7 @@ def tests_own(folder, environ=os.environ):
       mistake has no login.
     - `PATH`: GUARDS first, so a test that reaches `claude` or `codex` without a stand-in fails with the reason."""
     folder = Path(folder)
-    return {**{k: "" for k in environ if k.startswith("ITL_EVENT_")},
+    return {**{k: "" for k in environ if _observer_key(k)},
             "ITL_UNDER_TEST": "1", "XDG_STATE_HOME": str(folder / "state"), "CODEX_HOME": str(folder / "codex"),
             "CLAUDE_CONFIG_DIR": str(folder/"claude"), "ITL_TEST_RUNS": str(folder/"run-evidence"),
             "ITL_TRANSFERS_HOME": str(folder/"transfers"),
@@ -1430,6 +1449,8 @@ def run_tier(
                 )
                 empty.doc["selectionSeconds"] = empty.begin - selection_start
                 empty.finish([], [], [])
+                if evidence is not None:
+                    evidence.update(empty.doc)
             print(f"{tier} tier: nothing to run for what changed")
             return 0
     if tier == "proof" and not any(label not in CARGO_RUNS for label, *_ in runs) and only != "rust":
@@ -1731,7 +1752,7 @@ def main(argv=None):
     lt.add_argument("--path", default=str(INVENTORY))
     py = sub.add_parser("python", help="run one Python test file, test by test")
     py.add_argument("file")
-    py.add_argument("--out", required=True)
+    py.add_argument("--out", default=os.devnull, help="append per-test measurements as JSON lines")
     a = p.parse_args(argv)
     local = ROOT / "verification/.state/assembly-costs.json"
     if (getattr(a, "path", None) == str(INVENTORY) and (local.parent / "assembly-worker").is_file()
@@ -1791,6 +1812,14 @@ def main(argv=None):
                             changed, a.rust_jobs, a.python_jobs)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import default_run  # the lock, one run at a time, and the record a push's gate reads
+        observation = None
+        if (os.environ.get("ITL_EVENT_CLI") and os.environ.get("ITL_EVENT_ATTEMPTS") == "1"
+                and not os.environ.get("ITL_UNDER_TEST")):
+            try:
+                import cost_events
+                observation = cost_events.run_request(ROOT, tier=a.tier, changed=changed is not None, only=a.only)
+            except Exception as exc:
+                print(f"ITL test request gap ({type(exc).__name__}).", file=sys.stderr)
         before_lock=time.monotonic()
         held = default_run.lock(ROOT)
         wait=time.monotonic()-before_lock
@@ -1805,6 +1834,11 @@ def main(argv=None):
         if whole:
             default_run.attempted(ROOT, code == 0)  # what `default_run.py after-merge` asks: when, and how it ended
         held.close()
+        if observation is not None:
+            try:
+                cost_events.run_result(observation, record)
+            except Exception as exc:
+                print(f"ITL test result gap ({type(exc).__name__}).", file=sys.stderr)
         return code
     if a.command == "lint":
         problems = lint(a.path, ROOT, a.only)

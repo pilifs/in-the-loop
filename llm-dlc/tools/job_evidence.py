@@ -138,6 +138,8 @@ def _support(row, by_id, workers):
                     item["formalConclusion"] = observed["formalConclusion"]
                 if caller := observed.get("qualification"):
                     item["qualification"] = caller["event"]
+                if selector := observed.get("selectorQualification"):
+                    item["selectorQualification"] = selector["event"]
                 if census := observed.get("population"):
                     # The aggregate and its control need not be the same
                     # question as any individual selector. Keep their order.
@@ -298,6 +300,8 @@ def describe(result, *, detailed):
             if item["role"] in ("measurement", "inspection"):
                 role += " · reassessed"
             print("     ", item["claim"], role, item["status"] + formal, item["event"])
+            if "selectorQualification" in item:
+                print("        selector qualification", item["selectorQualification"])
             if "qualification" in item:
                 print("        caller qualification", item["qualification"])
             if census := item.get("population"):

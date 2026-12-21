@@ -11,8 +11,11 @@ import time
 import uuid
 
 
+_ENCODED = json.JSONEncoder(ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False).encode
+
+
 def encoded(value):
-    return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return _ENCODED(value)
 
 
 def fact_document(repository, kind, aggregate, cause, fields):

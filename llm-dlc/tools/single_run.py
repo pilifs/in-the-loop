@@ -600,6 +600,8 @@ def _final_session(run, queued, folder, workspace, new, data, a, client, session
 
 def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int:
     from writer_workspace import configured
+    if getattr(a, "queue_record", None) and not run.read().get("session"):
+        queue_keeping.require_clear_keeper(run.root)
     if authority := configured(run.root):
         import sync
         import writer_runs
@@ -1028,6 +1030,17 @@ def _locked_loop(run: Run, observation=None) -> int:
     # Keep the watcher's invocation and journal out of the agent's worktree.
     if observation:
         env["FEATURE_LOOP_EVENT_CLI"], env["FEATURE_LOOP_EVENT_BINDING"] = observation
+        owner = data.get("queue") or {}
+        env["FEATURE_LOOP_EVENT_LABEL"] = " ".join(dict.fromkeys(
+            str(v)[:48] for v in (owner.get("entry"), run.name, owner.get("phase")) if v))
+        # Only the controller can opt the newly bound leg into recording
+        # publication attempts. Never forward a parent turn's destination.
+        if (os.environ.get("ITL_EVENT_LEGS") == observation[0]
+                and os.environ.get("ITL_EVENT_ATTEMPTS") == "1"
+                and not os.environ.get("ITL_EVENT_INVOCATION")):
+            env["FEATURE_LOOP_EVENT_ATTEMPTS"] = "1"
+            if folder_name := os.environ.get("ITL_EVENT_ATTEMPT_ROSTER"):
+                env["FEATURE_LOOP_EVENT_ROSTER"] = folder_name
     env.pop("ITL_SETUP_ROUTING_INDEX",None)
     env.pop("ITL_BRIEF_PHASE", None)
     env.pop("ITL_EARLY_SETUP", None)
