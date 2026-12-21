@@ -68,8 +68,8 @@ pub struct Decision {
     /// None if there is nothing to record.
     pub entry: Option<Entry>,
     pub replies: Vec<Reply>,
-    /// This request was recorded before. Its first effects still stand.
-    pub repeated: bool,
+    /// Where this request was recorded before. Its first effects still stand.
+    pub repeated: Option<u64>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -211,7 +211,7 @@ impl<S: Rows> Draft<S> {
             let replies = request.changes.iter().zip(&entry.changes).enumerate()
                 .map(|(i, (ask, change))| self.reply(ask, change.as_ref(), &request.id, now).map_err(at(i)))
                 .collect::<Result<_, _>>()?;
-            return Ok(Decision { entry: None, replies, repeated: true });
+            return Ok(Decision { entry: None, replies, repeated: Some(past.entry) });
         }
         if request.expect.as_ref().is_some_and(|expect| expect != head) {
             return Err(Fault::Refused(Reason::HeadMoved, format!("the journal is now at {head}")).into());
@@ -232,7 +232,7 @@ impl<S: Rows> Draft<S> {
         let entry = changes.iter().any(Option::is_some).then(|| Entry {
             at: now, request: request.id.clone(), asked, by: request.by.clone(), changes,
         });
-        Ok(Decision { entry, replies, repeated: false })
+        Ok(Decision { entry, replies, repeated: None })
     }
 
     // Later changes of one request see the earlier ones.
@@ -437,10 +437,9 @@ impl<S: Rows> Draft<S> {
             (Ask::Claim(_), _) => Reply::Claim { changed, claim: claim.to_owned(), until: 0, work: vec![] },
             (Ask::Renew(_), Some(Change::Renewed { events, until, .. })) =>
                 Reply::Renewed { changed, events: events.clone(), until: *until },
-            (Ask::Put(ask), _) => {
-                let generation = self.find::<Named>(&keys::named(&ask.name))?.map_or(0, |row| row.generation);
-                Reply::Named { changed, name: ask.name.clone(), generation }
-            }
+            // The generation this write made. After a repeat a later one would
+            // let the caller replace a value it has not read.
+            (Ask::Put(ask), _) => Reply::Named { changed, name: ask.name.clone(), generation: ask.expect + 1 },
             (Ask::Pause {} | Ask::Activate {}, _) => {
                 let Meta { paused, generation, .. } = self.meta()?;
                 Reply::Mode { changed, paused, generation }

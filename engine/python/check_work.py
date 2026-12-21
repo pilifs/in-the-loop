@@ -76,9 +76,11 @@ def check(program, base):
     # Every change, seen from the other checkout. Text and numbers survive as they are.
     data = {"é": ["😀\u2028\0", 1.0, 1, -0.0, 5e-324, 2**63 - 1], "none": None}
     changes = (record("e", "Note", "run/a", data, keys={"run": "a"}, latest=True, consumers=["c", {"name": "late", "after": 3600}]),
-               issue("x", "Run", "run/a", consumers=["launch"], expect=0))
-    first, again = one.apply(*changes, id="first"), two.apply(*changes, id="first")
-    assert again == {**first, "repeated": True} and not first["repeated"]
+               issue("x", "Run", "run/a", consumers=["launch"], expect=0), put("mark", 1, 0))
+    first = one.apply(*changes, id="first")
+    two.apply(put("mark", 2, 1))
+    # A repeat says what the first reply said, also after somebody else's change.
+    assert one.apply(*changes, id="first") == {**first, "repeated": True} and not first["repeated"]
     assert repr(two.show("e")["event"]["data"]) == repr(dict(sorted(data.items())))
     held = two.one(claim("c", 60), id="k")
     assert [w["event"]["id"] for w in held["work"]] == ["e"] and two.one(claim("late", 60))["work"] == []

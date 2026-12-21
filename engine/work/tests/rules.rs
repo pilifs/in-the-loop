@@ -108,6 +108,8 @@ fn a_request_can_depend_on_what_its_caller_read() {
     assert_eq!(j.send("r2", 0, put(0, 7)).unwrap(), json!({"changed": false, "name": "cursor", "generation": 1}));
     refused!(j.send("r3", 0, put(0, 8)), GenerationMoved);
     assert_eq!(j.send("r4", 0, put(1, 8)).unwrap()["generation"], 2);
+    // Whoever repeats the first one is not told of a value that they never read.
+    assert_eq!(j.send("r1", 0, put(0, 7)).unwrap(), json!({"changed": true, "name": "cursor", "generation": 1}));
     let (generation, value) = j.0.named("cursor").unwrap();
     assert_eq!((generation, value.unwrap().value()), (2, json!(8)));
 }

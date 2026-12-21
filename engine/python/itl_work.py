@@ -160,8 +160,8 @@ class Work:
         raise {2: Unavailable, 3: Invalid, 5: Conflict}.get(code, Unrecorded)(message)
 
     def apply(self, *changes, id=None, expect=None):
-        """Make all changes or none. Returns the request's ID, the new head, whether it was
-        `repeated`, and one reply per change."""
+        """Make all changes or none. Returns the request's ID, the head it left behind,
+        whether it was `repeated`, and one reply per change."""
         request = {"id": uuid.uuid4().hex if id is None else id, "changes": list(changes)}
         if self._by is not None:
             request["by"] = self._by

@@ -3,7 +3,7 @@
 //! log of recent rows follow from it. A writer that stops at any point leaves
 //! at most those behind, and the next one catches up.
 use super::{directory_lock, folder, fresh, payload, private};
-use itl_engine::{digest_hex, journal::{segments::{self, Part, Pin}, Head}, sha256, Event};
+use itl_engine::{digest_hex, journal::{segments::{self, Group, Part, Pin}, Head}, sha256, Event};
 use itl_work::{Draft, Entries, Entry, Failed, Fault, Memory, Reply, Request, Row, Rows};
 use serde::{Deserialize, Serialize};
 use serde_json::value::to_raw_value;
@@ -235,6 +235,13 @@ impl View {
         Ok(part)
     }
 
+    /// What was recorded at a position.
+    fn group(&self, at: u64) -> Result<Group<Entry>> {
+        let missing = || Trouble::Rows(format!("no entry at {at}"));
+        let number = self.tip.segments.partition_point(|(start, _)| *start <= at).checked_sub(1).ok_or_else(missing)?;
+        self.part(number)?.group(at)?.ok_or_else(missing)
+    }
+
     /// The digest of the last entry. A caller can require it unchanged.
     pub fn head(&self) -> &str { &self.head.sha256 }
 
@@ -334,10 +341,7 @@ impl Rows for View {
 
     fn entry(&self, at: u64) -> Result<Rc<Entry>> {
         if let Some(entry) = self.read.borrow().get(&at) { return Ok(entry.clone()); }
-        let missing = || Trouble::Rows(format!("no entry at {at}"));
-        let number = self.tip.segments.partition_point(|(start, _)| *start <= at).checked_sub(1).ok_or_else(missing)?;
-        let group = self.part(number)?.group(at)?.ok_or_else(missing)?;
-        let entry = Rc::new(only(group.events)?);
+        let entry = Rc::new(only(self.group(at)?.events)?);
         self.read.borrow_mut().insert(at, entry.clone());
         Ok(entry)
     }
@@ -349,6 +353,8 @@ pub struct Applied {
     pub replies: Vec<Reply>,
     /// The same request was recorded before.
     pub repeated: bool,
+    /// The head this request left behind, also when it is repeated later. Then
+    /// a caller who expects it next is refused if anything came in between.
     pub head: String,
     /// Upkeep that failed. The next request tries it again.
     pub warning: Option<String>,
@@ -572,9 +578,13 @@ impl Session<'_> {
             self.stale = false;
         }
         let decision = Draft::new(&self.view).decide(request, self.view.head(), now)?;
-        let (replies, repeated) = (decision.replies, decision.repeated);
+        let replies = decision.replies;
         let Some(entry) = decision.entry else {
-            return Ok(Applied { replies, repeated, head: self.view.head().to_owned(), warning: None });
+            let head = match decision.repeated {
+                Some(at) => self.view.group(at).map_err(Fault::Storage)?.head.sha256,
+                None => self.view.head().to_owned(),
+            };
+            return Ok(Applied { replies, repeated: decision.repeated.is_some(), head, warning: None });
         };
         let rows = self.view.derive(&entry)?;
         reached("decided").map_err(Fault::Storage)?;
@@ -584,7 +594,7 @@ impl Session<'_> {
         let head = self.view.head().to_owned();
         let warning = self.upkeep().err().map(|e| e.to_string());
         self.stale = warning.is_some();
-        Ok(Applied { replies, repeated, head, warning })
+        Ok(Applied { replies, repeated: false, head, warning })
     }
 
     fn commit(&mut self, entry: Entry, rows: Vec<Pair>) -> Result<()> {

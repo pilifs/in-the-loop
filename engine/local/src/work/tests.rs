@@ -129,6 +129,8 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
     let applied = shared.apply(&script[4], 0).unwrap();
     let after = sizes(&shared);
     let next = shared.apply(&script[5], 0).unwrap().head;
+    // A repeat names the head it left behind, never one its caller has not read.
+    assert_eq!(shared.apply(&script[4], 0).unwrap().head, applied.head);
     let (events, log) = (active(&shared), named(&shared.path().join("rows"), ".log").remove(0));
     let restore = |cut: usize, rows: usize| { fs::write(&events, &after.0[..cut]).unwrap(); fs::write(&log, &after.1[..rows]).unwrap(); };
     // Cut the journal anywhere in the new entry, or the log anywhere in its new line.

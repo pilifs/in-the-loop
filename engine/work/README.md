@@ -34,9 +34,10 @@ How long to wait before a retry, which errors are temporary and who may activate
 ## What a caller can rely on
 
 - All changes of a request happen together, or none do.
-- After exit 7 or a timeout, repeat the same request with the same ID. The Python client retries automatically.
-  A recorded request takes effect once. Its reply can reflect later changes. For example, a repeated claim returns only work it still holds.
-  A request that changed nothing has no journal entry, so repeating it can find new work.
+- After exit 7 or a timeout, repeat the request with the same ID. It takes effect once. The Python client repeats it by itself.
+- A repeat returns the head, event numbers and generations of the first time. A caller who passes one on as `expect` is refused if anything came in between.
+  Three things are told as they are now instead: the work a claim still holds, a command's state and whether work is paused.
+- A request that changed nothing leaves no entry, so a repeat is decided anew. A claim can then find work.
 - A refused request records nothing.
 - A worker whose time ran out cannot finish the work without a new claim.
 - Work claimed before a pause can be given back or retried, but not finished as done.
