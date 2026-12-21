@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261221-091700-finite-words-and-sch-t6-junit-50ea06d4",
+  "title": "Review https://github.com/junit-team/junit-framework/pull/6261 on the pinned landed change",
+  "description": "Does the landed store reject its own creator before it waits in every sequentially consistent schedule, while allowing a different actor to receive the value?",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm",
+      "schedule-coverage:schedule-explorer"
+    ]
+  },
+  "expected": "Fresh original-JVM observations and registered schedule-cover explorations on each eligible side, with receipts, compressed run records, independent schedule_cover.py verification, and any first blocker.",
+  "case": "pr-junit-framework-6261-worker-sc1-v1",
+  "batch": {
+    "id": "finite-words-and-schedule-checks-worker-junit",
+    "row": "t6-junit",
+    "work": "50ea06d429ca31553a81efabd12d3bb93d787976f48988508263671ba4350ca3"
+  },
+  "submitted": {
+    "at": "2026-12-21T09:17:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "35m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1 942433487f825eff2541a9ac116b5ad981b136400989b2c1062eee924c4fdebf",
+      "phase": "other",
+      "timeout": "8400s"
+    }
+  ],
+  "outputs": [
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs"
+  ]
+}

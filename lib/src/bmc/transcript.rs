@@ -310,8 +310,15 @@ pub fn replay(path: &Path, limit: Option<f32>) -> Result<Replay, crate::Error> {
     replay_on(&mut super::sat::Cadical::new(), path, limit)
 }
 
-/// [`replay`] on `solver`, which must hold no clauses yet: any solver behind the engine's interface.
+/// [`replay`] on `solver`, which must hold no clauses yet: any clause solver behind the engine's interface.
 pub fn replay_on(solver: &mut dyn super::sat::Sat, path: &Path, limit: Option<f32>) -> Result<Replay, crate::Error> {
+    if solver.terms().is_some() {
+        return Err(crate::Error::new(format!(
+            "cannot replay the transcript {}: it records clauses, and {} is given the engine's terms",
+            path.display(),
+            solver.signature()
+        )));
+    }
     let started = Instant::now();
     let file = File::open(path).map_err(|e| crate::Error::new(format!("cannot read {}: {e}", path.display())))?;
     let mut header = false;

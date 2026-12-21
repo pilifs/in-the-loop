@@ -1,0 +1,82 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "finite-words-and-schedule-checks-worker-junit",
+  "created": "2026-12-21T09:17:00+00:00",
+  "title": "Review https://github.com/junit-team/junit-framework/pull/6261 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "t6-junit",
+      "override": {
+        "title": "Review https://github.com/junit-team/junit-framework/pull/6261 on the pinned landed change",
+        "description": "Does the landed store reject its own creator before it waits in every sequentially consistent schedule, while allowing a different actor to receive the value?",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-junit-framework-6261-worker-sc1-v1",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "schedule-coverage:schedule-explorer"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1",
+          "key": "942433487f825eff2541a9ac116b5ad981b136400989b2c1062eee924c4fdebf",
+          "inputs": {
+            "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/comparison.json": "9d24fef06dfe8b4494ede091f74bb3dc9c52e5d3c58a1b8180387bae95eb13bb",
+            "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/plan.json": "b6838fd58dd775c1e1e10a6af193469e446065d8f82f612a3134de6935df4b31",
+            "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/handoff.json": "9c32ae3c56d94d15165e665994168e9124a8ef000551a66589f3ad5f2797bfbe",
+            "llm-dlc/tools/project_worker.py": "dd0794c4badce82e71cfcff6b4e013374e4dccd07d32bdd9443d602f3e4be33b",
+            "llm-dlc/tools/project_evidence.py": "f2193158b55a4f0cda95fa43e262c7e820a49e5d9af45ec462f62d109f8cf26b",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "6d675b61fe7bff12a14e5582cb6cbaf3d8e20cb645327eb8fd12d366b8fc4615",
+            "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/schedule-cover.json": "9064299e597962c1b18df206868931fe5d46c724e4e846a307de82a4a4ea14b1",
+            "examples/tools/targets/schedule_explorer.py": "4810bf7d1794d66bb7b042873abbcbe6ef7fe3cca851b99f08dc3f73ce762b86",
+            "examples/tools/targets/java/schedules/ScheduleController.java": "72db6d3f9b140e8228859ccb94dbb820e5187e6f6195d5ed20e35425b0b01206",
+            "examples/tools/targets/java/schedules/ScheduleMain.java": "85b5c2c17f29b21a27dbc02e8b8371b974b102a5ad3ea2186f67900b2dfe63ff",
+            "lib/python/schedule_cover.py": "fa4bc4943527e53b478981ffc607a2c8d34acdd8cb969db0a30dc7b6b3d09133",
+            "llm-dlc/tools/project_schedule_cover.py": "095b2bffa7aaf1dec28d485a6e9feaab2bd9df915f2e9c26ed87b8f3e52413b5",
+            "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/public/scenario/OwnValueRequestRejectedBeforeWaiting.java": "d4869c7274fca98102d3b340e74910892befd56b1b6c92922fe0723effc5ebca",
+            "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/public/scenario/SecondRequesterReceivesTheCreatedValue.java": "457f7e6078c778e495c812c6caaaa7edf3b252f895286de12aade781b9acae64",
+            "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/public/comparison.json": "cbde0997a20cf33decb3a987d26a5eb7f20fc503fdb59236b38122666cf87d54",
+            "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/public/runtime.json": "7b3dcb84b5d1406a5f2cff2ecc6a9467110d1908b5212db845943dd50623429c",
+            "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/public/caller/PendingValueRequests.java": "82a846b6e11f1b2fae2b24999ef2e31b969bcde67d4ed38215fed884070be69e",
+            "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/public/caller/PublicCaller.java": "ad4e9072ce433a9a70558fa29e58bf804146c5b2d62b3293cb0cd6d0b8687492"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 4,
+          "memory": "8G",
+          "duration": "35m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1 942433487f825eff2541a9ac116b5ad981b136400989b2c1062eee924c4fdebf",
+            "phase": "other",
+            "timeout": "8400s"
+          }
+        ],
+        "outputs": [
+          "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs"
+        ],
+        "expected": "Fresh original-JVM observations and registered schedule-cover explorations on each eligible side, with receipts, compressed run records, independent schedule_cover.py verification, and any first blocker."
+      }
+    }
+  ]
+}

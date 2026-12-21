@@ -430,13 +430,40 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-21T04:40:02Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Items 3-4 of registered-schedule-checks split into their own brief to run after boolean-predicates-and-word-lemmas; same settings as that br… |
 | 2026-12-21T07:48:49Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.holdAfter, settings.origins.holdAfter | Operator removed all holds; the queue continues after this brief |
+| 2026-12-21T11:07:03Z | 2 → 2 | review-notes | finite-words-and-schedule-checks-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from finite-words-and-schedule-checks-review |
+| 2026-12-21T11:28:26Z | 2 → 2 | review-notes | finite-words-and-schedule-checks-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from finite-words-and-schedule-checks-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-21T11:07:03Z",
+      "causalOrder": [
+        "2026-12-21T11:07:03Z",
+        "review-notes-finite-words-and-schedule-checks-review-114880db048a"
+      ],
+      "eventId": "review-notes-finite-words-and-schedule-checks-review-114880db048a",
+      "kind": "review-notes",
+      "reviewRun": "finite-words-and-schedule-checks-review",
+      "sha256": "114880db048a012ac06261570b31375ab86e2e65701b3b45ac1f67238e6809ec",
+      "text": "## Review & Fixer Notes\n\nReviewed `3833d92373a6..8d6e964f6429` against prepared revision 2. The [results page](../../llm-dlc/loops/finite-words-and-schedule-checks-results.md) reports measurements from the original jobs. The review checked the saved evidence without submitting jobs or rerunning proofs.\n\n### Fixes applied\n\n- `swmzmpqwomtt` / `3b0baae633c5` fixed an incorrect unsatisfiable answer when a direct SAT caller used variable 1 as a free input. Reconstruction now folds the encoder’s constant only when asserted and counts variables used only in assumptions. All 28 targeted Rust tests passed.\n- `znwwyznnnkpy` / `92db0cac6539` fixed verdicts for observations containing ` | `, checked enabled actors across sibling choices, and tightened refusal, replay and witness checks. All 34 selected non-proof tests passed. The ten historical summaries and separate T1.17 check matched. Six damaged copies were rejected, including three with identical first failures to the baseline.\n- `zqvootpstntw` / `59636ce1dca5` restored original collector paths for retained assessments and the legacy Pool row format. All 70 targeted Python tests passed. Reopened four retained JUnit and ten legacy Pool/JUnit sides against their saved reviews.\n- `opzmuvytyqtp` / `e3107392350e` bound published schedule results to the stage, source revision, runtime, JDK, run and transition limits, file digests and independently checked verdict. Fixed a test that assumed a particular thread start order. All 111 targeted Python tests passed.\n- `kpzkxwpspyrm` / `c11fd3baf8c6` rejected missing and unexpected producers before search, rechecked them at publication, checked the compiled scenario and actual setup member inventories, and enforced the registered step timeout at admission. All 132 targeted tests passed, with one proof-tier JVM sweep skipped. Both original job specifications passed offline input checks and rejected the estimate substituted for the timeout.\n- `ylqqkpuuvmnl` / `152e9a3c08ba` bound the ThreeTen driver to the measured Bitwuzla file, checked strategy and original JVM replay, and tightened same-day validation. Checked 26 saved measurements, six execution pins and three library layouts. All 64 altered copies were rejected.\n- `wymnzyquzrkz` / `a10973437577` corrected timing rows, limits, archive coverage and the documented ThreeTen command. Verified 94 links, six frozen source digests, all measurement and benchmark rows and 116 changed tests.\n\nCost inventory lint passed. Collector `1029a0338ac4` supplied 49 Pool and JUnit outputs. All 58 finite observations and ten schedule sides matched on requalification. Both staged Markdown reviews reproduced byte for byte.\n\n### Notes / follow-ups\n\n- The executed `verification/experiments/finite-words-and-schedule-checks/prelanding_{pool,junit}.manifest.json` jobs kept the generated commands but omitted `projectWork`. The original Pool `60feeefd` and JUnit `0c690d55` jobs remain queued on their prepared revision. Full live runner admission is still unobserved. JUnit’s four-CPU run reported throttling. Leave admission, handover and landing to the watcher.\n- In `jobs/project_inputs.py`, the public comparison and Java observation launcher enter the work key only for explicit claim deployments. The measurement key in `llm-dlc/tools/project_reuse.py` covers them independently. Consider versioning the input inventory to pin all measurement helpers without invalidating queued jobs.\n- `examples/tools/targets/schedule_explorer.py` checks ordinary archive class names. A follow-up should verify effective providers for manifest class paths and version-only entries in multi-release JARs. `llm-dlc/tools/project_schedule_cover.py` still needs a separate policy for partially written outputs, such as a receipt without its compressed records. A failure while decoding such files can interrupt sibling qualification.\n- The ThreeTen conclusions retain the observed Chronology premise. The schedule results remain bounded by the registered actors, initial state, waits and sequential consistency. T1.16 parent, both T6.15 sides and the separate T1.17 empty-pool question remain open."
+    },
+    {
+      "at": "2026-12-21T11:28:26Z",
+      "causalOrder": [
+        "2026-12-21T11:28:26Z",
+        "review-notes-finite-words-and-schedule-checks-review-2b24181d10a8"
+      ],
+      "eventId": "review-notes-finite-words-and-schedule-checks-review-2b24181d10a8",
+      "kind": "review-notes",
+      "reviewRun": "finite-words-and-schedule-checks-review",
+      "sha256": "2b24181d10a871a5da80f4673c21462b02b37974ce991b8506df0b559afb5b16",
+      "text": "## Review & Fixer Notes\n\nReviewed `3833d92373a6..8d6e964f6429` against the frozen revision 2. The first review annotation is in `873d226bc531`. The [results page](../../llm-dlc/loops/finite-words-and-schedule-checks-results.md) reports the original jobs. Both review passes used the saved records. No new proof or deployment jobs were submitted.\n\n### Fixes applied\n\n- `swmzmpqwomtt` / `3b0baae633c5` preserved free DIMACS variable 1 and assumption-only inputs in reconstructed CaDiCaL queries. All 28 focused Rust tests passed.\n- `znwwyznnnkpy` / `92db0cac6539` kept whole observations including ` | `, checked actors across sibling choices and tightened witness and replay checks. All 34 selected tests passed. The archived summaries and T1.17 secondary check matched, and the six damaged copies were rejected.\n- `zqvootpstntw` / `59636ce1dca5` restored retained collector paths and legacy schedule rows. All 70 selected tests passed. Four retained JUnit sides and ten historical Pool and JUnit sides matched the original reviews.\n- `opzmuvytyqtp` / `e3107392350e` verified stages, source commits, deployments, digests, execution limits and verdicts at readback. Removed test dependence on worker thread start order. All 111 selected tests passed.\n- `kpzkxwpspyrm` / `c11fd3baf8c6` checked producers before search and at publication, used the setup member inventory, and enforced the registered step timeout. All 132 selected tests passed, with one proof-tier sweep skipped. The original job specifications passed offline admission and rejected a changed timeout.\n- `ylqqkpuuvmnl` / `152e9a3c08ba` checked the measured Bitwuzla library, strategy identity, JVM replay and same-day evidence in the ThreeTen driver. Validated 26 measurements, six pins and three library layouts. All 64 altered copies were rejected.\n- `wymnzyquzrkz` / `a10973437577` corrected timings, controls, archive coverage and the ThreeTen command. Checked 94 links, six frozen source hashes, measurement rows and benchmark rows. All 116 selected tests passed.\n- `rnnyqrqpyxkn` / `0e38f62dd0cc` fixed a false refutation when a replay disabled its own chosen actor. Both paths now compare enabled and waiting actors. The checker validates actor IDs and instruction records and matches any controller refusal to the final explored run. All 50 focused schedule, architecture and writer tests passed. The proof-tier JVM sweep was skipped. The broader changed-test selection had two baseline failures described below.\n- `opqzmuknzssn` / `8aff0c76d0f6` extended independent classpath checks to both nested launcher classes. All 77 tests across the schedule, PR, plan and observation reuse suites passed. An unrelated helper remained acceptable.\n\nCost inventory lint passed. The final check reopened all 49 outputs for Pool and JUnit at collector revision `1029a0338ac4`. All 58 finite observations and ten schedule sides matched the staged JSON. Both Markdown reviews reproduced byte for byte. The ten historical summaries, secondary T1.17 check and six damaged controls kept their outcomes. Among 63 archived searches below 50,000 transitions the only rejected record was Pulsar T2.13 fix, with the same first failure.\n\n### Notes / follow-ups\n\n- `python3 lib/tools/test_costs.py run --changed` passed 208 of 210 targets (receipt `7e3495f332c0441e97b8c196b0c7f6ff`). Both errors persisted on retry and reproduced on an isolated export of `3833d92373a6`. `llm-dlc/tools/test_loop_inventory.py:65` expects a `contractSha256` missing from the runner inventory. Review clock recognition in `llm-dlc/tools/loop_review/capacity_versions.py`. `llm-dlc/tools/test_writer_upcoming.py:142` reaches `llm-dlc/tools/upcoming_work.py:402`, which reads the missing `queue_keeping.COLLECTION_WINDOW`. Reconcile the forecast with the collection policy in `llm-dlc/tools/queue_keeping.py`. These files are outside the review range.\n- The original Pool `60feeefd` and JUnit `0c690d55` jobs with `projectWork` are still queued. The executed `verification/experiments/finite-words-and-schedule-checks/prelanding_{pool,junit}.manifest.json` jobs kept the commands but omitted that field. Live admission of the new inventory remains unobserved. JUnit's four-CPU job reported throttling. Leave admission and landing to the watcher.\n- In a synthetic role check, withholding all finite questions while admitting an independent schedule produced an empty comparison in `llm-dlc/tools/project_worker.py`. `examples/tools/targets/public_comparison.py` refused it before the search. Decide how to retain deployment and provider checks in that case without claiming any finite readback. Neither demonstration had this shape.\n- In `jobs/project_inputs.py`, public comparison code and the observation launcher enter the work key only for explicit claim deployments. The measurement key in `llm-dlc/tools/project_reuse.py` already covers them. Consider versioning the input inventory to keep the queued jobs valid if this binding changes.\n- Check manifest class paths and version-only providers in multi-release JARs in `examples/tools/targets/schedule_explorer.py`. In `llm-dlc/tools/project_schedule_cover.py`, decide how to preserve valid siblings if a receipt exists but its compressed records are absent or unreadable.\n- ThreeTen retains the observed Chronology premise. Schedule conclusions assume the registered actors, initial state, waits and sequential consistency. T1.16 parent, both T6.15 sides and the separate T1.17 empty-pool question remain open at their limits."
+    }
+  ],
   "appliedEvents": {
     "ev-c508577def78d7b5": {
       "at": "2026-12-21T07:48:49Z",
@@ -499,6 +526,22 @@ Not yet executed.
         "aa419db2dcd672"
       ],
       "kind": "run-recorded"
+    },
+    "review-notes-finite-words-and-schedule-checks-review-114880db048a": {
+      "at": "2026-12-21T11:07:03Z",
+      "causalOrder": [
+        "2026-12-21T11:07:03Z",
+        "review-notes-finite-words-and-schedule-checks-review-114880db048a"
+      ],
+      "kind": "annotation"
+    },
+    "review-notes-finite-words-and-schedule-checks-review-2b24181d10a8": {
+      "at": "2026-12-21T11:28:26Z",
+      "causalOrder": [
+        "2026-12-21T11:28:26Z",
+        "review-notes-finite-words-and-schedule-checks-review-2b24181d10a8"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "finite-words-and-schedule-checks",
@@ -553,6 +596,46 @@ Not yet executed.
       "priorDefinitionSha256": "9f704d4407978ffa8c615bfd89630e1f7fba833f33defd9a414cece7a457f3a3",
       "priorRevision": 1,
       "reason": "Operator removed all holds; the queue continues after this brief"
+    },
+    {
+      "actor": "finite-words-and-schedule-checks-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-21T11:07:03Z",
+      "causalOrder": [
+        "2026-12-21T11:07:03Z",
+        "review-notes-finite-words-and-schedule-checks-review-114880db048a"
+      ],
+      "changes": [],
+      "eventId": "review-notes-finite-words-and-schedule-checks-review-114880db048a",
+      "eventRef": "finite-words-and-schedule-checks-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "b3e1f9eab81c8c120b78cfc7b757c2daf19ef94ac5373a35d2c8474fb11378c1",
+      "newRevision": 2,
+      "priorDefinitionSha256": "b3e1f9eab81c8c120b78cfc7b757c2daf19ef94ac5373a35d2c8474fb11378c1",
+      "priorRevision": 2,
+      "reason": "Recorded pre-landing review & fixer notes from finite-words-and-schedule-checks-review"
+    },
+    {
+      "actor": "finite-words-and-schedule-checks-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-21T11:28:26Z",
+      "causalOrder": [
+        "2026-12-21T11:28:26Z",
+        "review-notes-finite-words-and-schedule-checks-review-2b24181d10a8"
+      ],
+      "changes": [],
+      "eventId": "review-notes-finite-words-and-schedule-checks-review-2b24181d10a8",
+      "eventRef": "finite-words-and-schedule-checks-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "b3e1f9eab81c8c120b78cfc7b757c2daf19ef94ac5373a35d2c8474fb11378c1",
+      "newRevision": 2,
+      "priorDefinitionSha256": "b3e1f9eab81c8c120b78cfc7b757c2daf19ef94ac5373a35d2c8474fb11378c1",
+      "priorRevision": 2,
+      "reason": "Recorded pre-landing review & fixer notes from finite-words-and-schedule-checks-review"
     }
   ],
   "definitionSha256": "b3e1f9eab81c8c120b78cfc7b757c2daf19ef94ac5373a35d2c8474fb11378c1",

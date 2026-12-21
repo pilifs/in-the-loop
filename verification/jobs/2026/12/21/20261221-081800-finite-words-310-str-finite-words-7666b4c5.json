@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261221-081800-finite-words-310-str-finite-words-7666b4c5",
+  "title": "ThreeTen 36,864-pair oracle and strategy evaluation (finite-words)",
+  "description": "Reopen ThreeTen (examples/310-threeten-complete-hours) on its original classpath, observed org.threeten.bp.chrono.Chronology premise, ConcurrentHashMap model, unwind 32, max-array-length 8 and 600s deadline, check all 36,864 ordered pairs against the direct JVM oracle, and record strategy, limits, query counts, CPU, wall and peak RSS on the same checker revision.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "310-threeten-complete-hours",
+  "batch": {
+    "id": "finite-words-310-strategies",
+    "row": "finite-words",
+    "work": "7666b4c5bb94df70eec0420fa7c1868ab8ab0958cf2a4256116a28e7640af68e"
+  },
+  "submitted": {
+    "at": "2026-12-21T08:18:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+    },
+    {
+      "readiness": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "5G",
+    "duration": "3m",
+    "timeout": "15m",
+    "disk": "5G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "evaluate ThreeTen strategy",
+      "phase": "proof",
+      "run": "python3 verification/experiments/finite-words-and-schedule-checks/measure_310.py --mode finite-words verification/experiments/finite-words-and-schedule-checks/threeten/finite-words.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/finite-words-and-schedule-checks/threeten/finite-words.json"
+  ]
+}

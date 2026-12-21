@@ -12,41 +12,53 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T04:45:50Z",
-  "duration_seconds": 522121,
+  "ended": "2026-12-21T11:53:05Z",
+  "duration_seconds": 547756,
   "stats": {
-    "turns": 6,
-    "api_calls": 771,
-    "tool_calls": 1160,
-    "tool_errors": 35,
-    "compactions": 7,
-    "peak_context_tokens": 512075,
+    "turns": 11,
+    "api_calls": 1281,
+    "tool_calls": 1891,
+    "tool_errors": 86,
+    "compactions": 11,
+    "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 5512319,
-      "output_tokens": 722314,
-      "cache_read_input_tokens": 220094539,
+      "input_tokens": 8755940,
+      "output_tokens": 1186100,
+      "cache_read_input_tokens": 367266389,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 560,
-    "Bash": 312,
-    "manage_task": 190,
-    "Edit": 73,
-    "Write": 25
+    "Read": 885,
+    "Bash": 559,
+    "manage_task": 278,
+    "Edit": 136,
+    "Write": 33
   },
   "files_touched": [
     "ARCHITECTURE.md",
+    "examples/schema/result.schema.json",
     "examples/tools/targets/finite_check.py",
     "examples/tools/targets/interval_cover.py",
     "examples/tools/targets/native_selectors.py",
     "examples/tools/targets/runtime_jar.py",
+    "examples/tools/targets/schedule_explorer.py",
     "examples/tools/targets/test_proof_output.py",
+    "examples/tools/targets/test_schedule_explorer.py",
+    "examples/tools/test_build.py",
+    "jobs/project_inputs.py",
+    "jobs/schema/job-format.json",
     "lib/README.md",
     "lib/python/jvmcontract_io.py",
     "lib/python/lean_application.py",
+    "lib/python/schedule_cover.py",
     "lib/python/test_jvmcontract_io.py",
     "lib/src/batch.rs",
+    "lib/src/bmc/bits.rs",
+    "lib/src/bmc/finite_words.rs",
+    "lib/src/bmc/mod.rs",
+    "lib/src/bmc/sat.rs",
+    "lib/src/bmc/transcript.rs",
     "lib/src/jvm_witness.rs",
     "lib/src/main.rs",
     "lib/src/proof_wire.rs",
@@ -54,28 +66,42 @@
     "llm-dlc/loops/14-transfer-10-round-3-handoff-results.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent-results.md",
     "llm-dlc/loops/boolean-predicates-and-word-lemmas-results.md",
+    "llm-dlc/loops/finite-words-and-schedule-checks-results.md",
     "llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md",
     "llm-dlc/project-proof.md",
+    "llm-dlc/tools/attempt_events.py",
     "llm-dlc/tools/project_assessment.py",
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_formal_predicate.py",
     "llm-dlc/tools/project_review.py",
+    "llm-dlc/tools/project_schedule_cover.py",
     "llm-dlc/tools/project_worker.py",
+    "llm-dlc/tools/review_preparation.py",
     "llm-dlc/tools/test_first_evidence.py",
     "llm-dlc/tools/test_project_lean.py",
+    "llm-dlc/tools/test_project_schedule_cover.py",
     "verification/experiments/boolean-predicates-and-word-lemmas/lucene_word_lemmas_controls.py",
     "verification/experiments/concurrency-transfer-10/14b-schedule-cover-2.manifest.json",
     "verification/experiments/concurrency-transfer-10/turn-14-handoff.md",
+    "verification/experiments/finite-words-and-schedule-checks/benchmark_schedule_cover.py",
+    "verification/experiments/finite-words-and-schedule-checks/measure_310.py",
+    "verification/experiments/finite-words-and-schedule-checks/schedule_cover_benchmark.manifest.json",
+    "verification/experiments/finite-words-and-schedule-checks/threeten.manifest.json",
+    "verification/experiments/finite-words-and-schedule-checks/threeten_bitwuzla.manifest.json",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/evidence-notes.md",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/public/adapter/review_idle_place_schedules.py",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/repaired-attempt.json",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/review.json",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/schedule-cover.json",
+    "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/comparison.json",
+    "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/plan.json",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/evidence-notes.md",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/public/adapter/review_own_value_request_schedules.py",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/repaired-attempt.json",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/review.json",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/schedule-cover.json",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/comparison.json",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/plan.json",
     "~/.cache/in-the-loop/lean-probe/WordLemmas.lean",
     "~/.cache/in-the-loop/lean-probe/probe_both.py",
     "~/.cache/in-the-loop/lean-probe/stage/check_links.py",
@@ -191,24 +217,80 @@
     {
       "index": 7,
       "started": "2026-12-21T04:37:08Z",
-      "ended": "2026-12-21T04:45:50Z",
-      "turns": 1,
-      "api_calls": 29,
+      "ended": "2026-12-21T07:55:45Z",
+      "turns": 4,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 182281,
-        "output_tokens": 32932,
-        "cache_read_input_tokens": 2916761,
+        "input_tokens": 1040101,
+        "output_tokens": 80891,
+        "cache_read_input_tokens": 37920217,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 162800
+      "peak_context_tokens": 512182
+    },
+    {
+      "index": 8,
+      "started": "2026-12-21T07:55:45Z",
+      "ended": "2026-12-21T08:23:47Z",
+      "turns": 0,
+      "api_calls": 86,
+      "usage": {
+        "input_tokens": 782656,
+        "output_tokens": 102533,
+        "cache_read_input_tokens": 24356911,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 508636
+    },
+    {
+      "index": 9,
+      "started": "2026-12-21T08:23:48Z",
+      "ended": "2026-12-21T09:11:12Z",
+      "turns": 0,
+      "api_calls": 151,
+      "usage": {
+        "input_tokens": 652215,
+        "output_tokens": 162561,
+        "cache_read_input_tokens": 44227774,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 509625
+    },
+    {
+      "index": 10,
+      "started": "2026-12-21T09:11:12Z",
+      "ended": "2026-12-21T11:34:12Z",
+      "turns": 2,
+      "api_calls": 134,
+      "usage": {
+        "input_tokens": 705808,
+        "output_tokens": 124460,
+        "cache_read_input_tokens": 38000171,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 506156
+    },
+    {
+      "index": 11,
+      "started": "2026-12-21T11:34:12Z",
+      "ended": "2026-12-21T11:53:05Z",
+      "turns": 0,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 245122,
+        "output_tokens": 26273,
+        "cache_read_input_tokens": 5583538,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 220638
     }
   ],
   "log": {
-    "sha256": "892eb209a22edffcabca8a41d3fdc7377b4d2d8444d460bdcc12f8fb4da1a012",
-    "bytes": 10698803,
-    "lines": 2026,
+    "sha256": "3355e71e5fb324336d3b520e6c87dd12a8b42dcc12637935ea4819e093cc20dd",
+    "bytes": 16637951,
+    "lines": 3318,
     "gzip_bytes": null,
-    "cutId": "51d257a8749e1bb39a6f10e38ff084d512656a3a357a8ac600bcdff8ef107e9d",
+    "cutId": "139bf9cebb4ac4da4f0b315a9888b08937ebea47777233656ec4cc9583d1235a",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -309,6 +391,94 @@
       "summary": "Bind Lucene calculus evidence to the shared word lemmas",
       "body": "Require the named WireRecords module and match the WordLemmas digest when the recipe or archive declares one. Keep single-module v1 readback working. Exercise the actual v2 plans, compare the exported propositions and control with v1, reject a changed dependency, and run the bridge generator in the existing tool-tier test.\n\nAll 21 project Lean tests and test-cost lint passed. Reopened both staged Lean reviews and checked their original collectors against the prepared revisions. No proof was rerun.",
       "log_sha256": "892eb209a22edffcabca8a41d3fdc7377b4d2d8444d460bdcc12f8fb4da1a012"
+    },
+    {
+      "change_id": "voykqmyprpkkpqxyqpmuotuxktymmulw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add portable finite-word diagram strategies and ThreeTen evaluation driver",
+      "body": "Expose bounded finite-word diagram solving through lib/src/bmc/sat.rs without requiring Bitwuzla:\n- Add finite-words[:inputs=N,nodes=M,cache=K] for diagram-only execution with explicit unresolved NoVerdict refusal on input-bit or node limits.\n- Add cadical-finite[:inputs=N,nodes=M,cache=K] for diagram solving with full query reconstruction (original inputs, Gate and WordOp definitions, permanent assertions, and assumptions) into bit-blasted CaDiCaL clauses under the remaining deadline when a diagram limit is reached.\n- Preserve cadical default and bitwuzla/bitwuzla-words/bitwuzla-finite, extend FiniteQueries metadata and result.schema.json with strategy, limits, query counts, fallback disposition, and distinct proof-cache identities, and keep clause-transcript certification unavailable for term-taking solvers.\n- Add measure_310.py and threeten.manifest.json comparing finite-words, cadical-finite, bitwuzla-finite, and cadical on ThreeTen #90 across all 36,864 ordered JVM oracle pairs, wrong-unit negative control, clock, reversals, same-day fallback, and forced input/node exhaustion.\n\nVerified with cargo test (66 binaries including 15 targeted finite-words/bits/bmc/transcript tests), examples/tools/test_build.py, test_costs.py lint, and test_costs.py run --changed (120 of 121 targets passed; pre-existing main failure in test_loop_inventory.py from 600acb41).",
+      "log_sha256": "3ee0c23f53c625a513df4297ebf17601381fac6d95399e1970adefcfc7f416ec"
+    },
+    {
+      "change_id": "qwkntlwuusouwmsxnvspnmwntxyzvqyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue ThreeTen finite-word strategy comparison batch",
+      "body": "Submit finite-words-310-strategies batch (5 jobs comparing finite-words, cadical-finite, bitwuzla-finite, cadical-clock, and cadical-reversals-sameday on the same checker revision with 36,864-pair JVM oracle and forced limit controls).",
+      "log_sha256": "ebceeb015cc77f744c571ef9809ffae98994d666abbd971b526ca9026746872c"
+    },
+    {
+      "change_id": "nsuxxntrvvlsywoqqyylwwntoxnqmupq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Execute registered JVM schedule checks in project_worker and share prefix trees",
+      "body": "Priority 4a-4c shared implementation, prefix-tree benchmark, docs and Commons Pool #452 worker-schedule-cover-1 registration (frozen before JUnit #6261):\n- lib/python/schedule_cover.py: replace tuple(choices[:position]) prefix-dictionary keys with exact (parent_node, actor) trie nodes and per-run array('I') node-ID vectors; cross-check record-derived terminal first indices and early-stop witness index against receipt; require replay equivalence across choices, preludes, instructions including local tails, terminal kind, observation and actor endings, and reject conflicting/duplicate replays or blocked replays mislabeled as complete.\n- examples/tools/targets/schedule_explorer.py & test_schedule_explorer.py: add optional single-property early-stop witness mode (--stop-on-outside / objective=first-outside-witness) that immediately replays the first disallowed terminal from the initial state and stops with complete=false when repeated; reject scenario/helper classes shadowing ScheduleMain or archive classes on the classpath.\n- jobs/project_inputs.py & llm-dlc/tools/{project_schedule_cover,project_evidence,project_worker,project_review,attempt_events,review_preparation,test_project_schedule_cover}.py: make route.scheduleCover.execution='project-worker/v1' executable inside project_worker.py without case-specific Python runners, pinning question/scenarios/explorer/controller/launcher/checker inputs, enforcing pre-launch and post-finite single-producer (claim, side) uniqueness and completeness before writing results, deriving original vs dependency roles from prepared artifacts, recording stage.json dispositions, and rederiving verdicts independently in project_schedule_cover.py.\n- verification/experiments/finite-words-and-schedule-checks/{baseline_schedule_cover_700fee8a4912,benchmark_schedule_cover}.py, verification/projects/apache/commons-pool/452/.../assessments/worker-schedule-cover-1/**, lib/README.md, ARCHITECTURE.md, llm-dlc/project-proof.md, lib/tests/costs.json.\nVerified with cargo test (66 binaries), test_costs.py lint, and test_costs.py run --changed (273 clean targets / 4,349 tests passed; only pre-existing main failures in test_loop_inventory, test_writer_upcoming, and post-landing test_script_inventory).",
+      "log_sha256": "49d285d9da7a0c4b7d3a3b0a91da19b65b926ccda7e698e1797466810b48b5b2"
+    },
+    {
+      "change_id": "xrwyokvmkxqypvqktulonxzwvrowrwms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register JUnit #6261 on frozen shared code and fix measure_310 oracle record",
+      "body": "Second-consumer transfer and ThreeTen oracle record fix:\n- verification/projects/junit-team/junit-framework/6261/.../assessments/worker-schedule-cover-1/**: register JUnit #6261 as unchanged second consumer on frozen Priority 4 shared code (0803966bfad6c641f260bdaa61723ed7db71ef85) via project_plan.py check, brief_queue.py project-setup and brief_queue.py project-job with zero case-specific Python runners and zero shared-code or command edits.\n- verification/experiments/finite-words-and-schedule-checks/measure_310.py & threeten.manifest.json: persist prepared.json and workdir in prepare_threeten for runtime.run_controls, check exact parent clock mismatch count (6,912 of 36,864 pairs), and record proofEnding alongside run endings; verified locally against all 36,864 pairs and wrong-unit mutant on both revisions.\n- verification/experiments/finite-words-and-schedule-checks/schedule_cover_benchmark.manifest.json: offline batch manifest for fresh-process schedule_cover.py prefix-sharing benchmark.",
+      "log_sha256": "86d25dd712e45ee8082cb0f0f05695a7978125a6c40a16f51c95608ac3ca6173"
+    },
+    {
+      "change_id": "ptzykskyxnlrsurzxvxlqtxpllxwmvkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Submit Pool #452, JUnit #6261, checker benchmark and ThreeTen v2 jobs",
+      "body": "Queue all eight verification and benchmark jobs at source commit a531d9f32a015b93d0c15121c832197e0bb7fe52:\n- finite-words-and-schedule-checks-pool (20261221-090500-finite-words-and-sch-t1-commons-pool-60feeefd via project_worker.py)\n- finite-words-and-schedule-checks-junit (20261221-091700-finite-words-and-sch-t6-junit-0c690d55 via project_worker.py on frozen shared code)\n- finite-words-schedule-cover-benchmark (fresh-process old vs new schedule_cover.py benchmark + negative controls)\n- finite-words-310-strategies-v2 (5 ThreeTen strategy comparison jobs on fixed measure_310.py)",
+      "log_sha256": "fa55c24c92ee82a89eeefd23f1daf6a91ffee41f767a07f8ec8b4db4693be5dc"
+    },
+    {
+      "change_id": "pvrxutornkrlqnpuxslyvtokrqsmlswz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix Bitwuzla multiarch lookup in measure_310 and add pre-landing worker manifests",
+      "body": "Keep all Priority 4 shared code (lib/, examples/, jobs/, llm-dlc/tools/) 100% frozen at 0803966bfad6c641f260bdaa61723ed7db71ef85:\n- verification/experiments/finite-words-and-schedule-checks/measure_310.py & threeten_bitwuzla.manifest.json: resolve lib/x86_64-linux-gnu/libbitwuzla.so.0 under readiness 042cc9534a0f (verified SHA-256 eac09e6d6f89...) so bitwuzla-finite runs on the identical jvmcontract binary (2868469e4c03...).\n- verification/projects/{apache/commons-pool/452,junit-team/junit-framework/6261}/.../assessments/worker-schedule-cover-1/{comparison,plan,job.manifest}.json & verification/experiments/finite-words-and-schedule-checks/prelanding_{pool,junit}.manifest.json: regenerate job.manifest.json via brief_queue.py project-job on frozen shared code and add pre-landing runner manifests executing the exact generated project_worker.py commands and 23/22-input work keys on the pre-landing develop runner.",
+      "log_sha256": "cba197a944136ee04d10390abc61ef41d37b23b483e22ca818fa1bd6ad1cec9c"
+    },
+    {
+      "change_id": "zyskpxxpvuqmkulspsmspmvllttnmwps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Submit ThreeTen bitwuzla-finite and Pool/JUnit project_worker acceptance jobs",
+      "body": "Queue bitwuzla-finite comparison job and Pool #452 / JUnit #6261 project_worker.py acceptance jobs for live execution and canonical collection.",
+      "log_sha256": "cba197a944136ee04d10390abc61ef41d37b23b483e22ca818fa1bd6ad1cec9c"
+    },
+    {
+      "change_id": "ynsszztpktuxtprmrnnrtonluvywvzrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record finite-words and schedule-checks results page",
+      "body": "Add llm-dlc/loops/finite-words-and-schedule-checks-results.md summarizing Priority 3 (portable finite-word diagrams and reconstructed CaDiCaL fallback on ThreeTen against the 36,864-pair JVM oracle on identical checker binary 2868469e4c03) and Priority 4 (project-worker/v1 JVM schedule execution without case-specific Python runners, exact prefix-tree sharing in schedule_cover.py, single-property early-stop witness mode, and frozen-code second-consumer transfer from Commons Pool #452 to JUnit #6261), distinguishing prepared workspace revisions and staged reviews from published canonical projections.",
+      "log_sha256": "34f7ae48b79e3de63e82094a5574806b2c7962a6a46b53a7ab6011f9aeec060c"
+    },
+    {
+      "change_id": "swmzmpqwomttptwmnmrvwoturokqtsos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve DIMACS variable one in finite-word reconstruction",
+      "body": "A direct SAT caller could ask for the first input to be false and get an unsatisfiable answer only after diagram exhaustion. Fold the encoder's initial unit into the rebuilt circuits only when present. Read variable one from the model like any other input or defined gate and count variables used only as assumptions.\n\nReproduced the incorrect answer and the variable-count mismatch before the fix. All 28 targeted Rust tests for the solver, bit operations, finite words and bounded harness passed. Updated the test inventory and ran cost lint.",
+      "log_sha256": "0d669bb19ba610908df1250f2951f3e8daca2ef3afc0a9152d413415f1bc3ed1"
+    },
+    {
+      "change_id": "znwwyznnnkpyuuzsnvonymkmmuxtnzvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check schedule prefixes, replay requests and full observations",
+      "body": "Compare the complete Java observation even when it contains the terminal separator. Require identical enabled actors before different choices from one prefix, check the schedule requested of a replay, and derive the last unsettled transition from a refusal. Reject malformed completion flags, terminal counts and witness indices.\n\nPassed 34 targeted tests with one proof-tier skip, inventory lint and six damaged-record controls. All ten historical Pool and JUnit summaries and the secondary check matched. Requalified all 58 finite and ten schedule sides from 49 collector outputs and matched both staged reviews byte for byte.",
+      "log_sha256": "0d669bb19ba610908df1250f2951f3e8daca2ef3afc0a9152d413415f1bc3ed1"
+    },
+    {
+      "change_id": "nprttrvlqrqvvqxxwztnrxmsvrkyvozn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Thread collector_case through worker schedule deployment readback",
+      "body": "Forward collector_case into _verify_worker_classpath_and_sources in llm-dlc/tools/project_schedule_cover.py so retainedAttempt assessments over project-worker/v1 schedule executions resolve fresh-builds.json, runtime.json, and sourceCommit inputs under the original assessment path while still verifying the retaining directory's local copies.\n\nVerified with test_project_schedule_cover.py (15/15), test_costs.py lint, test_costs.py run --changed (204/206 clean; only the two pre-existing baseline errors outside this range), and byte-for-byte staged review readback on Commons Pool #452 and JUnit #6261.",
+      "log_sha256": "3355e71e5fb324336d3b520e6c87dd12a8b42dcc12637935ea4819e093cc20dd"
     }
   ],
   "logs": {
@@ -417,6 +587,87 @@
       "lines": 2026,
       "gzip_bytes": null,
       "cutId": "51d257a8749e1bb39a6f10e38ff084d512656a3a357a8ac600bcdff8ef107e9d",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "3ee0c23f53c625a513df4297ebf17601381fac6d95399e1970adefcfc7f416ec": {
+      "url": null,
+      "bytes": 13808176,
+      "lines": 2625,
+      "gzip_bytes": null,
+      "cutId": "806b5591ea9e33ddd3daae20311c547f555bf914484ecf67ae3096a5659dd470",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "ebceeb015cc77f744c571ef9809ffae98994d666abbd971b526ca9026746872c": {
+      "url": null,
+      "bytes": 13824194,
+      "lines": 2633,
+      "gzip_bytes": null,
+      "cutId": "64cae703aabaf70df106b22670e85f5d9b647ebf0d0c56420926e3ed708bedd0",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "49d285d9da7a0c4b7d3a3b0a91da19b65b926ccda7e698e1797466810b48b5b2": {
+      "url": null,
+      "bytes": 15134061,
+      "lines": 2962,
+      "gzip_bytes": null,
+      "cutId": "74688ee61801f24e6ee24e25f73570ce8cfd4c05036b2c7be620b76e7fcd0473",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "86d25dd712e45ee8082cb0f0f05695a7978125a6c40a16f51c95608ac3ca6173": {
+      "url": null,
+      "bytes": 15220505,
+      "lines": 2988,
+      "gzip_bytes": null,
+      "cutId": "b19042e8eb37b9b8eef888c9b02a99fcaf64f6002fb5e44bbe9a57873c6253c6",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "fa55c24c92ee82a89eeefd23f1daf6a91ffee41f767a07f8ec8b4db4693be5dc": {
+      "url": null,
+      "bytes": 15233187,
+      "lines": 2993,
+      "gzip_bytes": null,
+      "cutId": "8a0fc5090664efcd5e4e3c2b9e89a306b8378e16f1cf998e6742ed4e37319e68",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "cba197a944136ee04d10390abc61ef41d37b23b483e22ca818fa1bd6ad1cec9c": {
+      "url": null,
+      "bytes": 15639558,
+      "lines": 3134,
+      "gzip_bytes": null,
+      "cutId": "1dac9d5c0e9c7c08339e601a70b46e2da48dad460991d04876a69ef5ba2545c3",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "34f7ae48b79e3de63e82094a5574806b2c7962a6a46b53a7ab6011f9aeec060c": {
+      "url": null,
+      "bytes": 15826719,
+      "lines": 3184,
+      "gzip_bytes": null,
+      "cutId": "c888ef8307d625a8d880e628317a02c0a443a7452f4b6c5f67a4c83cacb49ddc",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "0d669bb19ba610908df1250f2951f3e8daca2ef3afc0a9152d413415f1bc3ed1": {
+      "url": null,
+      "bytes": 15897706,
+      "lines": 3212,
+      "gzip_bytes": null,
+      "cutId": "9be7a50dec5e438facce142121303f2f88d6971db0c21d8c19f1fd8cfb92d6d3",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "3355e71e5fb324336d3b520e6c87dd12a8b42dcc12637935ea4819e093cc20dd": {
+      "url": null,
+      "bytes": 16637951,
+      "lines": 3318,
+      "gzip_bytes": null,
+      "cutId": "139bf9cebb4ac4da4f0b315a9888b08937ebea47777233656ec4cc9583d1235a",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

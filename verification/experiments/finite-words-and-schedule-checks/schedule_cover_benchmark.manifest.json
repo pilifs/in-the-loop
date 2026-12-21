@@ -1,0 +1,38 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "finite-words-schedule-cover-benchmark",
+  "title": "Fresh-process schedule_cover.py prefix-tree benchmark and negative controls across Pool #452 and JUnit #6261",
+  "created": "2026-12-21T09:18:00+00:00",
+  "template": {
+    "title": "Fresh-process schedule_cover.py prefix-sharing benchmark ({row})",
+    "description": "Benchmark baseline 700fee8a4912 tuple-prefix schedule_cover.py against exact (parent_node, actor) prefix-tree sharing in fresh processes on all 10 archived Pool #452 and JUnit #6261 schedule-cover-2 searches (1,523 explored runs, 13 replays, 1,112,062 transitions) plus negative controls under matched resources.",
+    "purpose": "test",
+    "workload": "generic",
+    "case": "schedule-cover-prefix-benchmark",
+    "environment": {
+      "network": "none"
+    },
+    "resources": {
+      "cpus": 2,
+      "memory": "4G",
+      "duration": "4m",
+      "timeout": "10m",
+      "disk": "2G"
+    },
+    "steps": [
+      {
+        "name": "benchmark old and new schedule_cover.py in fresh processes",
+        "phase": "other",
+        "run": "python3 verification/experiments/finite-words-and-schedule-checks/benchmark_schedule_cover.py --repeats 3 --output verification/experiments/finite-words-and-schedule-checks/results/schedule-cover-benchmark.json"
+      }
+    ],
+    "outputs": [
+      "verification/experiments/finite-words-and-schedule-checks/results/schedule-cover-benchmark.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "pool-and-junit"
+    }
+  ]
+}

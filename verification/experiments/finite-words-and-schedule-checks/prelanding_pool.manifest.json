@@ -1,0 +1,54 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "finite-words-and-schedule-checks-worker-pool",
+  "created": "2026-12-21T09:05:00+00:00",
+  "title": "Review https://github.com/apache/commons-pool/pull/452 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "t1-commons-pool",
+      "override": {
+        "title": "Review https://github.com/apache/commons-pool/pull/452 on the pinned landed change",
+        "description": "Can two concurrent addObject() calls overfill one idle place, and does exploring the original JVM schedules establish the one-place bound after the landing?",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-commons-pool-452-worker-sc1-v1",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "schedule-coverage:schedule-explorer"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 6,
+          "memory": "4G",
+          "duration": "35m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1 d3594bbab9ff7b36157908e4ebffb60f405ebd77a6299cde3b659747e511b050",
+            "phase": "other",
+            "timeout": "8400s"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs"
+        ],
+        "expected": "Fresh original-JVM observations and registered schedule-cover explorations on each eligible side, with receipts, compressed run records, independent schedule_cover.py verification, and any first blocker."
+      }
+    }
+  ]
+}

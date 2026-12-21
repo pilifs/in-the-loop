@@ -1,0 +1,106 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "finite-words-310-strategies-v2",
+  "title": "Compare portable finite-words, reconstructed cadical-finite, cadical and bitwuzla-finite on ThreeTen",
+  "created": "2026-12-21T09:18:00+00:00",
+  "template": {
+    "title": "ThreeTen 36,864-pair oracle and strategy evaluation ({row})",
+    "description": "Reopen ThreeTen (examples/310-threeten-complete-hours) on its original classpath, observed org.threeten.bp.chrono.Chronology premise, ConcurrentHashMap model, unwind 32, max-array-length 8 and 600s deadline, check all 36,864 ordered pairs against the direct JVM oracle, and record strategy, limits, query counts, CPU, wall and peak RSS on the same checker revision.",
+    "purpose": "verify",
+    "workload": "verification",
+    "case": "310-threeten-complete-hours",
+    "labels": {
+      "capability": [
+        "jvmcontract:prove"
+      ]
+    },
+    "environment": {
+      "network": "none"
+    },
+    "needs": [
+      {
+        "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+      },
+      {
+        "readiness": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585"
+      }
+    ],
+    "requires": [
+      "java",
+      "javac",
+      "jvmcontract"
+    ],
+    "resources": {
+      "cpus": 2,
+      "memory": "5G",
+      "duration": "{duration}",
+      "timeout": "{timeout}",
+      "disk": "5G"
+    },
+    "steps": [
+      {
+        "name": "evaluate ThreeTen strategy",
+        "phase": "proof",
+        "run": "python3 verification/experiments/finite-words-and-schedule-checks/measure_310.py {flags} verification/experiments/finite-words-and-schedule-checks/threeten/{row}.json"
+      }
+    ],
+    "outputs": [
+      "verification/experiments/finite-words-and-schedule-checks/threeten/{row}.json"
+    ]
+  },
+  "rows": [
+    {
+      "row": "finite-words",
+      "vars": {
+        "duration": "3m",
+        "timeout": "15m",
+        "flags": "--mode finite-words"
+      }
+    },
+    {
+      "row": "cadical-finite",
+      "vars": {
+        "duration": "12m",
+        "timeout": "25m",
+        "flags": "--mode cadical-finite"
+      }
+    },
+    {
+      "row": "bitwuzla-finite",
+      "vars": {
+        "duration": "4m",
+        "timeout": "15m",
+        "flags": "--mode bitwuzla-finite"
+      },
+      "override": {
+        "needs": [
+          {
+            "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+          },
+          {
+            "readiness": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585"
+          },
+          {
+            "readiness": "042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395"
+          }
+        ]
+      }
+    },
+    {
+      "row": "cadical-clock",
+      "vars": {
+        "duration": "12m",
+        "timeout": "25m",
+        "flags": "--mode cadical --tasks clock-fix-observed,clock-parent-observed"
+      }
+    },
+    {
+      "row": "cadical-reversals-sameday",
+      "vars": {
+        "duration": "22m",
+        "timeout": "40m",
+        "flags": "--mode cadical --tasks reversal-parent-observed,reversal-fix-observed,same-day-observed"
+      }
+    }
+  ]
+}

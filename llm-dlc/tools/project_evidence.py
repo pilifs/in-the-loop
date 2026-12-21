@@ -781,6 +781,12 @@ def job_manifest(root, pair):
         case_helpers.refuse_ambiguous(root, root / directory)
     except case_helpers.Problem as exc:
         raise project_pr.Problem(str(exc)) from None
+    import project_schedule_cover
+    worker_schedules = project_schedule_cover.is_worker_execution(plan)
+    schedule_opts = None
+    if worker_schedules:
+        project_schedule_cover.validate_worker_registration(root, root / directory, plan)
+        schedule_opts = project_schedule_cover.worker_route_options(plan)
     formal = plan["route"]["kind"] == "numbered-target"
     native = plan["route"].get("formalAttempt")
     checker = formal or bool(native)
@@ -820,6 +826,14 @@ def job_manifest(root, pair):
         if any(q["id"] == native["claim"] for q in public["questions"]):
             raise project_pr.Problem(f"register the native predicate separately from the public readback {native['claim']!r}: "
                                      "the publisher needs one verdict per claim and revision")
+    if worker_schedules and schedule_opts is not None:
+        spec["labels"]["capability"] = list(dict.fromkeys([*spec["labels"]["capability"], "schedule-coverage:schedule-explorer"]))
+        spec["resources"] = schedule_opts["resources"]
+        spec["steps"][0]["timeout"] = f"{schedule_opts['timeoutSeconds']}s"
+        spec["expected"] = (
+            "Fresh original-JVM observations and registered schedule-cover explorations on each eligible side, "
+            "with receipts, compressed run records, independent schedule_cover.py verification, and any first blocker."
+        )
     selection = plan.get("verificationBatch") or {"name": pair["entry"] + "-proof", "row": "review"}
     return {"schema": "itl-job-batch/v1", "batch": selection["name"], "created": pair["submittedAt"],
             "title": spec["title"], "template": {}, "rows": [{"row": selection["row"], "override": spec}]}

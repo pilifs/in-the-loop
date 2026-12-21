@@ -907,13 +907,32 @@
           "type": "object",
           "properties": {
             "finiteQueries": {
-              "description": "Queries answered by reduced word diagrams and by the backing Bitwuzla solver in finite-word mode.",
+              "description": "Queries answered by reduced word diagrams and any configured backing solver in finite-word mode, with the strategy, diagram limits and fallback disposition.",
               "type": "object",
-              "required": ["diagrams", "bitwuzla"],
+              "required": ["diagrams"],
+              "anyOf": [
+                { "required": ["bitwuzla"] },
+                { "required": ["backing", "strategy", "limits", "fallback", "fallbackUsed"] }
+              ],
               "additionalProperties": false,
               "properties": {
+                "strategy": { "type": "string", "enum": ["finite-words", "cadical-finite", "bitwuzla-finite"] },
+                "limits": {
+                  "type": "object",
+                  "required": ["maxInputs", "maxNodes", "maxCache"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "maxInputs": { "type": "integer", "minimum": 0 },
+                    "maxNodes": { "type": "integer", "minimum": 2 },
+                    "maxCache": { "type": "integer", "minimum": 1 }
+                  }
+                },
                 "diagrams": { "type": "integer", "minimum": 0 },
-                "bitwuzla": { "type": "integer", "minimum": 0 }
+                "backing": { "type": "integer", "minimum": 0 },
+                "bitwuzla": { "type": "integer", "minimum": 0 },
+                "fallback": { "type": ["string", "null"], "enum": ["cadical", "bitwuzla", null] },
+                "fallbackUsed": { "type": "boolean" },
+                "limitReached": { "type": "string", "enum": ["inputs", "nodes"] }
               }
             }
           },

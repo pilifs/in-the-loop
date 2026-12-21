@@ -321,32 +321,66 @@ The `public-slot-histories-question/v1` profile registers overlapping public cal
 
 A public comparison may ask whether every schedule of a few calls ends in an allowed observation, on the original
 archives themselves. Register it before any run, as a plan revision of kind `check`: `route.scheduleCover` names a
-file of the case and its SHA-256 (`{"path": "schedule-cover.json", "sha256": ...}`), and the file
+file of the case, its SHA-256, and `"execution": "project-worker/v1"` (with optional `estimatedDuration`,
+`timeoutSeconds` and `resources` bound separately on the generated manifest), and the file
 (`schedule-cover-question/v1`) lists one entry a claim:
 
 ```json
+{
+  "route": {
+    "kind": "public-comparison",
+    "scheduleCover": {
+      "path": "schedule-cover.json",
+      "sha256": "<of schedule-cover.json>",
+      "execution": "project-worker/v1",
+      "estimatedDuration": "35m",
+      "timeoutSeconds": 8400,
+      "resources": {"cpus": 6, "memory": "4G"}
+    }
+  }
+}
+```
+
+```json
 {"schema": "schedule-cover-question/v1", "claims": [{
-  "claim": "T5.7", "actors": 2,
-  "scenario": {"class": "PoolLink", "source": "public/scenario/PoolLink.java", "sha256": "<of the source>"},
-  "allowed": ["acquired=A chain=[B]", "acquired=B chain=[A]"],
-  "expected": {"parent": "refuted", "fix": "established"}}]}
+  "claim": "T1.12", "actors": 2,
+  "scenario": {"class": "OnePlaceAdds", "source": "public/scenario/OnePlaceAdds.java", "sha256": "<of the source>"},
+  "allowed": ["created=1 idle=1 fifo=[A]", "created=1 idle=1 fifo=[B]"],
+  "expected": {"parent": "refuted", "fix": "established"},
+  "runLimits": {"parent": 450, "fix": 20000},
+  "objective": "first-outside-witness"}]}
 ```
 
 The scenario is a Java class of the case with `setup()`, `actor0()` … and `observe()`
 ([method and limits](../lib/README.md#every-schedule-on-the-jvm)). `allowed` are the strings `observe()` may return
 at a terminal state when the property holds; `expected` is each revision's prediction, and a side the entry does not
-name is not asked. `"timedWaits": "never-expire"` registers that assumption for a scenario with a timed park.
+name is not asked. `"timedWaits": "never-expire"` registers that assumption for a scenario with a timed park, `with`
+lists any registered non-shadowing helper Java sources by path and SHA-256, and `"objective": "first-outside-witness"`
+enables early witness stop on a single-property claim (exhaustive search remains the default; predictions never select
+the policy). Each `(claim, side)` belongs to at most one producer across finite observations, schedule questions and
+strict attempts.
 
-The case's job step calls `targets.schedule_explorer.explore_case(jdk, sources, scenario, actors, entries, out)` once a
-side, under its run folder, with the side's own archives marked `original`, and adds one row a side to its execution:
-`{"claim": ID, "side": SIDE, "kind": "schedule-cover", "receipt": "runs/JOB/.../receipt.json"}`. The publisher reads
-the run records again with the independent checker, holds the verdict to the registered observations and prediction,
-and requires that each `original` archive is one the job's public comparison ran on that side and that the scenario's
-source is the registered one. The review then says `schedule cover` (every schedule ended in an allowed observation),
-`schedule counterexample` (the explorer found a schedule that ended outside them and ran it twice, from a complete
-search or from one that stopped at its run limit), or an open row with the first operation the controller refused
-or the limit the search stopped at. A cover is not a strict native proof and is counted apart from one.
-[Qualification code](tools/project_schedule_cover.py)
+Give each finite question one deployment when several are registered. The schedule worker uses the ordered
+archives and the scenario classes. It rejects deployments that need package overlays, a source slice, upstream
+test inputs, opened modules or a service. A v2 caller target replaces the public comparison and needs its own job.
+Admission checks the registered step timeout independently of the duration estimate.
+
+With `"execution": "project-worker/v1"`, no per-PR Python script is needed: `brief_queue.py project-job URL --assessment KEY`
+and `jobs/project_inputs.py` bind the question file, scenario Java files, explorer, controller, launcher and checker,
+and `project_worker.py` runs `targets.schedule_explorer.explore_case` directly on the verified ordered deployment and
+pinned JDK (deriving `original` and `dependency` roles from setup artifacts, rejecting shadowing helpers, and keeping
+finite JVM readback reuse independent). Each eligible side retains `receipt.json`, `classpath.json`, `runs.jsonl.gz`
+and `stage.json` (`before-receipt`, `controller-refusal`, `limit-reached`, `early-stop-witness`, `checker-rejection`,
+`completed-search`). Legacy assessments without `execution` preserve their custom scripts and records unchanged.
+
+The publisher independently reopens the collector outputs, reads the run records again with `lib/python/schedule_cover.py`,
+rederives the verdict, witness and any secondary checks, and requires the ordered classpath, roles, archive digests,
+scenario sources and explorer digests to match. For shared execution it also checks the JDK version and JVM options,
+the stage's claim and side, its file digests, the search policy and limits, and the rederived counts and verdict.
+The review then says `schedule cover` (complete search, every schedule
+allowed), `schedule counterexample` (a disallowed schedule repeated from the initial state), or `open` with the failing
+stage and first blocker. A cover is not a strict native proof and is counted apart from one.
+[Worker and qualification code](tools/project_schedule_cover.py)
 
 For a generated URL-list brief, its `.routing.json` sibling covers each input position in order.
 The watcher verifies the handoff before queuing setup. An all-source aggregate can finish at that boundary.

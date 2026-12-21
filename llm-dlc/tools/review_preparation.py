@@ -141,6 +141,15 @@ def runtime_descriptor(root, pair, plan):
 def qualification_inputs(root, plan):
     """Transitive setup and caller references consumed by a registered receipt qualifier."""
     extra = []
+    schedule_pin = (plan.get("route") or {}).get("scheduleCover")
+    if isinstance(schedule_pin, dict) and schedule_pin.get("execution") == "project-worker/v1":
+        extra.extend([
+            "examples/tools/targets/schedule_explorer.py",
+            "examples/tools/targets/java/schedules/ScheduleController.java",
+            "examples/tools/targets/java/schedules/ScheduleMain.java",
+            "lib/python/schedule_cover.py",
+            "llm-dlc/tools/project_schedule_cover.py",
+        ])
     for rule in plan.get("firstEvidence",{}).get("rules",[]):
         if ref := rule.get("launch"):
             path = Path(ref["path"])

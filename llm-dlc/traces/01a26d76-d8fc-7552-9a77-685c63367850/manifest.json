@@ -12,50 +12,61 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-21T05:32:31.057Z",
-  "duration_seconds": 698315,
+  "ended": "2026-12-21T11:28:41.693Z",
+  "duration_seconds": 719686,
   "stats": {
-    "turns": 8,
-    "api_calls": 605,
-    "tool_calls": 1141,
-    "tool_errors": 18,
-    "compactions": 4,
-    "peak_context_tokens": 365118,
+    "turns": 11,
+    "api_calls": 878,
+    "tool_calls": 1669,
+    "tool_errors": 29,
+    "compactions": 6,
+    "peak_context_tokens": 366745,
     "usage": {
-      "input_tokens": 1396490,
-      "output_tokens": 195678,
-      "cache_read_input_tokens": 119023582,
+      "input_tokens": 2057605,
+      "output_tokens": 291963,
+      "cache_read_input_tokens": 181333364,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 587,
-    "Bash": 505,
-    "apply_patch": 42,
+    "exec": 855,
+    "Bash": 733,
+    "apply_patch": 74,
     "wait": 7
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "examples/tools/targets/native_selectors.py",
+    "examples/tools/targets/schedule_explorer.py",
     "examples/tools/targets/test_proof_output.py",
+    "examples/tools/targets/test_schedule_explorer.py",
     "jobs/lean.md",
+    "jobs/project_inputs.py",
     "lib/README.md",
     "lib/python/lean_application.py",
+    "lib/python/schedule_cover.py",
     "lib/src/batch.rs",
+    "lib/src/bmc/finite_words.rs",
     "lib/src/jvm_witness.rs",
     "llm-dlc/durable-briefs.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent.md",
     "llm-dlc/loops/16-durable-brief-records.md",
     "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief-results.md",
     "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief.md",
+    "llm-dlc/project-proof.md",
+    "llm-dlc/tools/attempt_events.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/brief_records.py",
     "llm-dlc/tools/durable_brief.py",
     "llm-dlc/tools/project_formal_predicate.py",
     "llm-dlc/tools/project_lean.py",
+    "llm-dlc/tools/project_review.py",
+    "llm-dlc/tools/project_schedule_cover.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/test_durable_brief.py",
     "llm-dlc/tools/test_project_lean.py",
+    "llm-dlc/tools/test_project_schedule_cover.py",
+    "verification/experiments/finite-words-and-schedule-checks/measure_310.py",
     "verification/experiments/lean-live-hardening-5/h1_h2_controls.py",
     "verification/experiments/lean-live-hardening-5/h5_jvm_replay.py",
     "verification/experiments/lean-live-hardening-5/readback.py"
@@ -120,24 +131,52 @@
     {
       "index": 4,
       "started": "2026-12-21T05:15:06.862Z",
-      "ended": "2026-12-21T05:32:31.057Z",
+      "ended": "2026-12-21T05:34:23.775Z",
       "turns": 1,
-      "api_calls": 96,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 204953,
-        "output_tokens": 28502,
-        "cache_read_input_tokens": 15132903,
+        "input_tokens": 206287,
+        "output_tokens": 32979,
+        "cache_read_input_tokens": 15990575,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 213746
+      "peak_context_tokens": 215026
+    },
+    {
+      "index": 5,
+      "started": "2026-12-21T05:34:23.782Z",
+      "ended": "2026-12-21T11:09:54.625Z",
+      "turns": 2,
+      "api_calls": 176,
+      "usage": {
+        "input_tokens": 393288,
+        "output_tokens": 63109,
+        "cache_read_input_tokens": 43323256,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 366745
+    },
+    {
+      "index": 6,
+      "started": "2026-12-21T11:09:54.630Z",
+      "ended": "2026-12-21T11:28:41.693Z",
+      "turns": 1,
+      "api_calls": 93,
+      "usage": {
+        "input_tokens": 266493,
+        "output_tokens": 28699,
+        "cache_read_input_tokens": 18128854,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 275296
     }
   ],
   "log": {
-    "sha256": "f58a21494a0ab38661bb1e2597f11ed1c11e65e08e4ce6ecd5c5c6c7a64a7e28",
-    "bytes": 10453346,
-    "lines": 4705,
+    "sha256": "ecd291cf595d1eef2a8543fcdbed9dddc5d5ec386e4751a8b77b7f9de0aad1f4",
+    "bytes": 15579955,
+    "lines": 6886,
     "gzip_bytes": null,
-    "cutId": "d2be7b72ba2f8ddc16de5ab17defa1fb813769557239dc84c5d56a3c199303f9",
+    "cutId": "bb6a57b4270dae7ca282b64a0664e7b747f5a6d33a22a0b6591961742fc193f2",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -334,6 +373,94 @@
       "summary": "Record final selector checks in the durable review notes",
       "body": "Record both passes, the descriptor and retained-evidence fixes, and the remaining limit on checking archived specialization commands and envelopes. Replaying the delivery annotations reproduces the file exactly. The prepared definition, body and settings stayed byte-identical.\n\nChanged tests on the stable tree of 998ed0df2303 passed all 244 selections, receipt 01e4ded410b14c9691da92985810cff4. All six skipped Python tests passed separately with the built checker. The 19 remaining skips are proof-tier Rust tests. All 24 durable brief tests passed after the annotation and the brief alone selected no additional tests.",
       "log_sha256": "f58a21494a0ab38661bb1e2597f11ed1c11e65e08e4ce6ecd5c5c6c7a64a7e28"
+    },
+    {
+      "change_id": "swmzmpqwomttptwmnmrvwoturokqtsos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve DIMACS variable one in finite-word reconstruction",
+      "body": "A direct SAT caller could ask for the first input to be false and get an unsatisfiable answer only after diagram exhaustion. Fold the encoder's initial unit into the rebuilt circuits only when present. Read variable one from the model like any other input or defined gate and count variables used only as assumptions.\n\nReproduced the incorrect answer and the variable-count mismatch before the fix. All 28 targeted Rust tests for the solver, bit operations, finite words and bounded harness passed. Updated the test inventory and ran cost lint.",
+      "log_sha256": "69def8de17c174996a218d44bbf844c1e8300cd74b806c80f671a50327f38f84"
+    },
+    {
+      "change_id": "znwwyznnnkpyuuzsnvonymkmmuxtnzvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check schedule prefixes, replay requests and full observations",
+      "body": "Compare the complete Java observation even when it contains the terminal separator. Require identical enabled actors before different choices from one prefix, check the schedule requested of a replay, and derive the last unsettled transition from a refusal. Reject malformed completion flags, terminal counts and witness indices.\n\nPassed 34 targeted tests with one proof-tier skip, inventory lint and six damaged-record controls. All ten historical Pool and JUnit summaries and the secondary check matched. Requalified all 58 finite and ten schedule sides from 49 collector outputs and matched both staged reviews byte for byte.",
+      "log_sha256": "70e71fb9f7a25e009f141452cdc131ab974d993624b8d07775eb61fd2806b444"
+    },
+    {
+      "change_id": "zqvootpstntwltmylqpopoqzpnworpoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve retained and legacy schedule review evidence",
+      "body": "The JUnit checkpoint recovery assessment could no longer reopen the collected schedule records because their paths belong to its predecessor. Use the validated original case for collector lookup while checking the successor copy. Keep legacy Pool review rows unchanged, allow empty observation strings and let the qualifier read the evidence for each stage.\n\nReproduced the missing collector path and a legacy T1.17 row change. All four retained JUnit sides and ten schedule-cover-2 sides now match the saved reviews. All 70 targeted Python tests passed, as did the updated inventory lint.",
+      "log_sha256": "c7730ac615c9e77ae2dbf4c614134512b5570c163a97f117bb3f045c2a5e2aea"
+    },
+    {
+      "change_id": "opzmuvytyqtpqsntlpmrqxmsrmlwwsto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify the registered schedule stage and deployment on readback",
+      "body": "Check collector records against their claim, side, exact source revision, JVM version and execution mode, ordered runtime, compiled scenario, search limits, digests and rederived outcome. Reject malformed resource and run limit mappings. Check publication order independently of the order concurrent workers happen to start.\n\nReproduced accepted substitutions and verified their rejection. All 111 targeted Python tests and cost lint passed after fixing a flaky ordering assertion. Reopened all 49 Pool and JUnit outputs and reproduced the 58 finite observations, ten schedule sides and both staged Markdown reviews.",
+      "log_sha256": "39ed14727c2ac882b6772965093b2b40e37dc99d4433f7ab93c8b6a73f791aff"
+    },
+    {
+      "change_id": "kpzkxwpspyrmvnszwnlmlnonxsrtrrnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check schedule producers, artifact members and timeout at admission",
+      "body": "Reject missing, extra or overlapping finite rows before launching searches and recheck the registered producers at publication. Refuse ambiguous deployments and unsupported launch inputs. Require the named scenario in the compiled classes and check helper shadowing against the actual setup member map. Compare the job step timeout with its registration independently of the estimate.\n\nPassed 132 targeted tests with the proof-tier JVM sweep skipped and ran cost lint. Both original project jobs passed the offline input check at b27e4837077a and rejected a substituted timeout. Requalified both staged reviews with the registered producers.",
+      "log_sha256": "8deab4091f1bcaad852abc31f9f9eb65339872441d4ec7c3e6c63dd5fff8f774"
+    },
+    {
+      "change_id": "ylqqkpuuvmnlmvryvkrzxmowumtmxtrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check ThreeTen strategy identity and JVM replay evidence",
+      "body": "Pass the exact Bitwuzla library measured by the driver to the checker and compare its reported digest, solver and diagram strategy. Require JVM replay for the parent counterexample and reject unexpected same-day violations. Keep one correct same-day execution pin.\n\nValidated all 26 collected measurements and six original execution digests, refused 64 altered controls and checked three install layouts with differing versioned and unversioned files. The changed-test selector found no suites for the standalone driver. No jobs were submitted.",
+      "log_sha256": "d924592b5139edcaf16d6d124789ac4256d472da931dda5160d8613b47c7b094"
+    },
+    {
+      "change_id": "wymnzyquzrkzlooprtpmrzoomosutvrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Align finite-word and schedule results with collected evidence",
+      "body": "Correct two ThreeTen timing rows, distinguish timeout comparisons and step versus job costs, and show the original clock model and chronology premise in the library example. Link the eight successful job receipts, separate the worker results from the queued admission jobs, and document the missing and rejected Pulsar archives.\n\nChecked 26 strategy measurements, ten benchmark rows, six frozen file hashes and 94 links against the checkout and collector 1029a0338ac4. Compared the documented flags with the original ThreeTen execution. The changed-test selection passed all 116 tests across four suites.",
+      "log_sha256": "31ca02b6abd4803dc3787a27104e712d0c9ecfc840237ee3c8e5c82ab51b8b46"
+    },
+    {
+      "change_id": "rvtkypkmsxyszomwrxxurpnvtyorlpuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the finite words and schedule checks pre-landing review",
+      "body": "Add the seven prepared review fixes, verification results and follow-ups to the brief's delivery ledger. The original runner admission jobs remain queued, and the two collected schedule comparisons retain their original conclusions.\n\nAll 24 durable brief tests passed. Replayed the single review annotation from the original file, checked idempotence and both IDs for every fix, and verified that the prepared definition, authored body and settings remain byte-identical. The brief alone selected no additional tests.",
+      "log_sha256": "1c97b33d0f955519d42ab9e8b0db3694e3ca3aba1ea1618db71d7ef42c8d23a4"
+    },
+    {
+      "change_id": "rnnyqrqpyxknwuvnqrqwlszumstkmxqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check actor state on schedule replay and bind controller refusals",
+      "body": "A replay that disabled its own chosen actor still refuted the claim. Compare enabled sets and waiting actors on both paths, reject non-integer actor IDs and malformed instruction sequences, and require a reported controller refusal to match the last explored run. Update the guides, controls and test inventory.\n\nAll 50 selected schedule, architecture and writer tests passed with one proof-tier sweep skipped. Cost inventory lint passed. The ten historical summaries, secondary T1.17 check, six negative controls and 63 small archives kept their outcomes. Reopening 49 collector outputs reproduced all 68 finite and schedule rows and both staged Markdown reviews.\n\nThe changed-test selection 7e3495f332c0441e97b8c196b0c7f6ff passed 208 of 210 targets. Both errors also reproduced on an isolated export of 3833d92373a6. test_loop_inventory.py lacks contractSha256 and test_writer_upcoming.py reads an absent queue_keeping.COLLECTION_WINDOW. Leave both outside this review.",
+      "log_sha256": "f20ede0544cfabaaa030f592fde579ef911b4e84e9db90a8d63b27c5e530d9ca"
+    },
+    {
+      "change_id": "opqzmuknzssnmqxzklwzwqrovyrkkzlu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reject duplicate schedule launcher helpers on review readback",
+      "body": "The explorer refused classes sharing names with ScheduleMain, Call or Observer, but the review accepted either nested helper when the classpath and stage digests agreed. Check all three compiled names in the independent reader. The regression fixture failed on both nested names before this change and an unrelated class remains acceptable.\n\nAll 77 tests across the project schedule, PR, plan and observation reuse suites passed. Cost inventory lint passed. Verified all 49 collector outputs at 1029a0338ac4 and rederived 58 finite observations and ten schedule sides. Both staged JSON sets of conclusions and the rendered Markdown still match.",
+      "log_sha256": "f1bfe31bf14b527e50e73f1318709906c7742878d5948b87c272b92401b6ef0c"
+    },
+    {
+      "change_id": "vsspupvslslnsqtnmrwlzkxmvxtprqlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the final finite words and schedule checks review",
+      "body": "Append the cumulative review section through the durable brief command. Record both additional fixes, the unchanged Pool and JUnit conclusions, the empty finite subset case, the queued project jobs and two test errors reproduced on the base revision.\n\nAll 24 durable brief tests passed. Replaying the review annotations from 8d6e964f6429 gave the exact saved file. The definition, settings and authored text still match the frozen revision 2 input.",
+      "log_sha256": "ecd291cf595d1eef2a8543fcdbed9dddc5d5ec386e4751a8b77b7f9de0aad1f4"
     }
   ],
   "logs": {
@@ -502,6 +629,105 @@
       "lines": 4705,
       "gzip_bytes": null,
       "cutId": "d2be7b72ba2f8ddc16de5ab17defa1fb813769557239dc84c5d56a3c199303f9",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "69def8de17c174996a218d44bbf844c1e8300cd74b806c80f671a50327f38f84": {
+      "url": null,
+      "bytes": 11904750,
+      "lines": 5064,
+      "gzip_bytes": null,
+      "cutId": "527e4940b7c0d0003c1d6b3e5cfd20d0e9a546901681f2b785ac9114c0cdfe7a",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "70e71fb9f7a25e009f141452cdc131ab974d993624b8d07775eb61fd2806b444": {
+      "url": null,
+      "bytes": 12350000,
+      "lines": 5307,
+      "gzip_bytes": null,
+      "cutId": "4fac27dc9378e55180a34fb9f11a01bf75e756eeff23df67d87ede60641298f0",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "c7730ac615c9e77ae2dbf4c614134512b5570c163a97f117bb3f045c2a5e2aea": {
+      "url": null,
+      "bytes": 12529207,
+      "lines": 5458,
+      "gzip_bytes": null,
+      "cutId": "dcabbd55eb244d1fc2facb1c184d9db069a688b226ffae03fc108dee8a80e9f6",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "39ed14727c2ac882b6772965093b2b40e37dc99d4433f7ab93c8b6a73f791aff": {
+      "url": null,
+      "bytes": 12721115,
+      "lines": 5656,
+      "gzip_bytes": null,
+      "cutId": "2df1e12a5a31a4542eaa3c91aa6132cd0ffc3ad65dc19ec25d914224deba247f",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "8deab4091f1bcaad852abc31f9f9eb65339872441d4ec7c3e6c63dd5fff8f774": {
+      "url": null,
+      "bytes": 12955319,
+      "lines": 5796,
+      "gzip_bytes": null,
+      "cutId": "658004ac194b4f5033af27609fb1c19abfcc641a49fbfba5c9fe4033b47aed7b",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "d924592b5139edcaf16d6d124789ac4256d472da931dda5160d8613b47c7b094": {
+      "url": null,
+      "bytes": 13170183,
+      "lines": 5936,
+      "gzip_bytes": null,
+      "cutId": "78a623b210834a838598022c733faedbe1b643d062c1cdab537f9691cb20535c",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "31ca02b6abd4803dc3787a27104e712d0c9ecfc840237ee3c8e5c82ab51b8b46": {
+      "url": null,
+      "bytes": 13309131,
+      "lines": 6042,
+      "gzip_bytes": null,
+      "cutId": "3713a1e36fe0d8af8100b6614d4dfe2bd7890986379f226a663f7c7c05eb6776",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "1c97b33d0f955519d42ab9e8b0db3694e3ca3aba1ea1618db71d7ef42c8d23a4": {
+      "url": null,
+      "bytes": 13360194,
+      "lines": 6113,
+      "gzip_bytes": null,
+      "cutId": "2def30fa5f284bba9dbb3b1fcfa0249a15cd95975fdced5bd4b729b19e06985b",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "f20ede0544cfabaaa030f592fde579ef911b4e84e9db90a8d63b27c5e530d9ca": {
+      "url": null,
+      "bytes": 15507471,
+      "lines": 6806,
+      "gzip_bytes": null,
+      "cutId": "01e2ddbdc3c080dba664dc623699ac16be38428d8c837b82b3b0bcc848b55b33",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "f1bfe31bf14b527e50e73f1318709906c7742878d5948b87c272b92401b6ef0c": {
+      "url": null,
+      "bytes": 15545869,
+      "lines": 6854,
+      "gzip_bytes": null,
+      "cutId": "240fb8112cd6fdb3e6f452e53b74a7fe70ac7eab419e2031e25f34e13da32da7",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "ecd291cf595d1eef2a8543fcdbed9dddc5d5ec386e4751a8b77b7f9de0aad1f4": {
+      "url": null,
+      "bytes": 15579955,
+      "lines": 6886,
+      "gzip_bytes": null,
+      "cutId": "bb6a57b4270dae7ca282b64a0664e7b747f5a6d33a22a0b6591961742fc193f2",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }

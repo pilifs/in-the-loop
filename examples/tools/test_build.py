@@ -2167,7 +2167,19 @@ class DeadlineTest(unittest.TestCase):
         finite = build.search_record({"search": {**search, "native": {**search["native"], "finite_queries": counts}}})
         self.assertEqual(finite["native"]["finiteQueries"], counts)
         jsonschema.validate(finite, schema["properties"]["search"])
-        for bad in ({"diagrams": 3123}, {"diagrams": -1, "bitwuzla": 0}, {"diagrams": 4, "bitwuzla": "0"}):
+        portable = {
+            "strategy": "finite-words",
+            "limits": {"maxInputs": 18, "maxNodes": 750000, "maxCache": 500000},
+            "diagrams": 3123,
+            "backing": 0,
+            "fallback": None,
+            "fallbackUsed": False,
+        }
+        portable_rec = build.search_record({"search": {**search, "native": {**search["native"], "finite_queries": portable}}})
+        self.assertEqual(portable_rec["native"]["finiteQueries"], portable)
+        jsonschema.validate(portable_rec, schema["properties"]["search"])
+        for bad in ({"diagrams": 3123}, {"diagrams": -1, "bitwuzla": 0}, {"diagrams": 4, "bitwuzla": "0"},
+                    {**portable, "strategy": "unknown"}):
             with self.assertRaises(jsonschema.ValidationError):
                 jsonschema.validate({**finite, "native": {"finiteQueries": bad}}, schema["properties"]["search"])
 

@@ -2569,7 +2569,9 @@ impl<'a> Engine<'a> {
     fn solve(&mut self, assumptions: &[Lit]) -> Result<bool, Stop> {
         let deadline = self.deadline;
         let Some((_, work)) = self.witness_budget else {
-            return self.solve_until(assumptions, deadline, None)?.ok_or_else(|| Stop::Budget("the solver did not finish within the time limit".into()));
+            return self.solve_until(assumptions, deadline, None)?.ok_or_else(|| {
+                Stop::Budget(self.b.stop_reason().unwrap_or_else(|| "the solver did not finish within the time limit".into()))
+            });
         };
         let spent = || Stop::Budget("the search for a smaller witness spent its work".into());
         let left = work.checked_sub(self.b.work()).filter(|&w| w > 0).ok_or_else(spent)?;
@@ -2624,7 +2626,12 @@ impl<'a> Engine<'a> {
             self.b.set_timeout((until - now).as_secs_f32());
             let answered = self.b.solve_with(assumptions);
             match answered {
-                None => return Ok(None),
+                None => {
+                    if let Some(reason) = self.b.stop_reason() {
+                        return Err(Stop::Budget(reason));
+                    }
+                    return Ok(None);
+                }
                 Some(false) => return Ok(false).map(Some),
                 // A model that gives one function of equal operands two values is ruled out by a lemma first, so a
                 // proof that two versions compute one remainder differently builds no divider.
@@ -8191,6 +8198,117 @@ mod tests {
             }
             let refused = check(cp, "Check", "check", &Options { solver: bitwuzla::boxed_words, transcript: Some(dir.path().join("terms.icnf")), ..Options::default() }).unwrap_err();
             assert!(refused.0.contains("it records clauses"), "{}", refused.0);
+        }
+    }
+
+    #[test]
+    fn portable_finite_words_solves_bounded_domains_refuses_limits_honestly_and_reconstructs_cadical() {
+        fn fw_default() -> Box<dyn sat::Sat> { sat::named("finite-words").unwrap()() }
+        fn fw_small_inputs() -> Box<dyn sat::Sat> { sat::named("finite-words:inputs=12").unwrap()() }
+        fn fw_small_nodes() -> Box<dyn sat::Sat> { sat::named("finite-words:nodes=16").unwrap()() }
+        fn cf_default() -> Box<dyn sat::Sat> { sat::named("cadical-finite").unwrap()() }
+        fn cf_small_inputs() -> Box<dyn sat::Sat> { sat::named("cadical-finite:inputs=12").unwrap()() }
+        fn cf_small_nodes() -> Box<dyn sat::Sat> { sat::named("cadical-finite:nodes=16").unwrap()() }
+
+        let division = harness("(II)V", |code, _, fail| {
+            let ok = code.label();
+            code.load(Kind::Int, 1);
+            code.if_zero(Cond::Eq, ok);
+            code.load(Kind::Int, 0);
+            code.if_zero(Cond::Lt, ok);
+            code.load(Kind::Int, 0);
+            code.load(Kind::Int, 1);
+            code.op(0x6c); // idiv
+            code.iconst(3);
+            code.if_icmp(Cond::Eq, fail);
+            code.bind(ok);
+        });
+        let product = harness("(II)V", |code, _, fail| {
+            let ok = code.label();
+            code.load(Kind::Int, 1);
+            code.iconst(8);
+            code.if_icmp(Cond::Ne, ok);
+            code.load(Kind::Int, 0);
+            code.load(Kind::Int, 1);
+            code.op(0x68); // imul
+            code.load(Kind::Int, 0);
+            code.iconst(3);
+            code.op(0x78); // ishl
+            code.if_icmp(Cond::Ne, fail);
+            code.bind(ok);
+        });
+
+        let mut bounded = Parameters::default();
+        bounded.int_intervals.insert(0, (0, 191));
+        bounded.int_intervals.insert(1, (0, 191));
+
+        // Within 16 free input bits (8 + 8), diagram-only finite-words decides both without any external solver.
+        for (name, cp, expected) in [("division", &division, Verdict::Violation), ("product", &product, Verdict::Verified)] {
+            let out = check(cp, "Check", "check", &Options { solver: fw_default, parameters: bounded.clone(), ..Options::default() }).unwrap();
+            assert_eq!(out.verdict, expected, "{name}: {:?}", out.problem);
+            assert_eq!(out.solver, "finite-words");
+            let fq = out.finite_queries.unwrap();
+            assert_eq!((fq.strategy, fq.backing, fq.fallback, fq.fallback_used, fq.limit_reached), ("finite-words", 0, None, false, None));
+            assert!(fq.diagrams > 0);
+            if expected == Verdict::Violation {
+                let (x, y): (i32, i32) = (out.raw_inputs[&0].parse().unwrap(), out.raw_inputs[&1].parse().unwrap());
+                assert!((0..=191).contains(&x) && (1..=191).contains(&y) && x / y == 3, "{x} / {y}");
+            }
+            // Forced input-bit exhaustion (16 > 12): diagram-only reports NoVerdict (never Timeout); cadical-finite reconstructs.
+            let in_exhausted = check(cp, "Check", "check", &Options { solver: fw_small_inputs, parameters: bounded.clone(), ..Options::default() }).unwrap();
+            assert_eq!(in_exhausted.verdict, Verdict::Unverifiable);
+            let in_why = in_exhausted.problem.as_deref().unwrap();
+            assert!(in_why.contains("12-input-bit limit without a fallback solver"), "{in_why}");
+            assert_eq!(crate::jbmc::Ending::of_native(in_exhausted.verdict, in_exhausted.problem.as_deref()), crate::jbmc::Ending::NoVerdict);
+            assert_eq!(in_exhausted.finite_queries.unwrap().limit_reached, Some("inputs"));
+
+            let in_reconstructed = check(cp, "Check", "check", &Options { solver: cf_small_inputs, parameters: bounded.clone(), ..Options::default() }).unwrap();
+            assert_eq!(in_reconstructed.verdict, expected, "{name}: {:?}", in_reconstructed.problem);
+            assert_eq!(in_reconstructed.finite_queries.unwrap().limit_reached, Some("inputs"));
+            assert!(in_reconstructed.finite_queries.unwrap().fallback_used);
+
+            // Forced node-limit exhaustion: diagram-only reports NoVerdict (never Timeout), while cadical-finite reconstructs and decides.
+            let exhausted = check(cp, "Check", "check", &Options { solver: fw_small_nodes, parameters: bounded.clone(), ..Options::default() }).unwrap();
+            assert_eq!(exhausted.verdict, Verdict::Unverifiable);
+            let why = exhausted.problem.as_deref().unwrap();
+            assert!(why.contains("16-node limit without a fallback solver"), "{why}");
+            assert_eq!(crate::jbmc::Ending::of_native(exhausted.verdict, exhausted.problem.as_deref()), crate::jbmc::Ending::NoVerdict);
+            assert_eq!(exhausted.finite_queries.unwrap().limit_reached, Some("nodes"));
+
+            let reconstructed = check(cp, "Check", "check", &Options { solver: cf_small_nodes, parameters: bounded.clone(), ..Options::default() }).unwrap();
+            assert_eq!(reconstructed.verdict, expected, "{name}: {:?}", reconstructed.problem);
+            assert_eq!(reconstructed.solver, "cadical-finite");
+            let rfq = reconstructed.finite_queries.unwrap();
+            assert_eq!((rfq.strategy, rfq.fallback, rfq.fallback_used, rfq.limit_reached), ("cadical-finite", Some("cadical"), true, Some("nodes")));
+            assert!(rfq.backing > 0);
+        }
+
+        // Unbounded 64-bit input space (32 + 32): a single 32-bit operand reaches 750,000 nodes at its 18th bit;
+        // diagram-only refuses honestly with NoVerdict, while cadical-finite reconstructs and decides both.
+        for (name, cp, expected) in [("division", &division, Verdict::Violation), ("product", &product, Verdict::Verified)] {
+            let refused = check(cp, "Check", "check", &Options { solver: fw_default, ..Options::default() }).unwrap();
+            assert_eq!(refused.verdict, Verdict::Unverifiable);
+            let why = refused.problem.as_deref().unwrap();
+            assert!(why.contains("limit without a fallback solver"), "{why}");
+            assert_eq!(crate::jbmc::Ending::of_native(refused.verdict, refused.problem.as_deref()), crate::jbmc::Ending::NoVerdict);
+            assert!(refused.finite_queries.unwrap().limit_reached.is_some());
+
+            let decided = check(cp, "Check", "check", &Options { solver: cf_default, ..Options::default() }).unwrap();
+            assert_eq!(decided.verdict, expected, "{name}: {:?}", decided.problem);
+            let dfq = decided.finite_queries.unwrap();
+            assert_eq!((dfq.strategy, dfq.fallback, dfq.fallback_used), ("cadical-finite", Some("cadical"), true));
+            assert!(dfq.limit_reached.is_some());
+            if expected == Verdict::Violation {
+                let (x, y): (i32, i32) = (decided.raw_inputs[&0].parse().unwrap(), decided.raw_inputs[&1].parse().unwrap());
+                assert!(x >= 0 && y != 0 && x.wrapping_div(y) == 3, "{x} / {y}");
+            }
+        }
+
+        // Clause-transcript certification stays unavailable for term-taking strategies.
+        let dir = tempfile::tempdir().unwrap();
+        for solver in [fw_default as fn() -> Box<dyn sat::Sat>, cf_default] {
+            let err = check(&product, "Check", "check", &Options { solver, parameters: bounded.clone(), transcript: Some(dir.path().join("terms.icnf")), ..Options::default() }).unwrap_err();
+            assert!(err.0.contains("it records clauses"), "{}", err.0);
         }
     }
     #[test]
