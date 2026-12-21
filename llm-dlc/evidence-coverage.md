@@ -2,6 +2,12 @@
 
 An independently confirmed write and a later reuse can leave one job and one result.
 If only the reuse reached ITL, the collector can identify the work but cannot identify who created it.
+The report lists runner completions in `runnerFinishes`. Its receipt links
+can cross journal boundaries only when the job, attempt, source, outcome,
+available specification and staged result digest agree. A finish without
+a matching collector receipt does not count as a result. Each link identifies
+the stream and occurrence included in this interval.
+
 The [reader](tools/evidence_coverage.py) checks these questions separately.
 
 ## Try a missing write

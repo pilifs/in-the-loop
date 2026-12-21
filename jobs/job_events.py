@@ -429,7 +429,8 @@ def progress(rows, job=None, *, on_gap=None):
 
     if runner:
         import attempt_observer
-        attempt_observer.project(runner, entry, on_gap)
+        results = {("collector/" + name, r["event"]): r for name, group in jobs.items() for r in group["results"]}
+        attempt_observer.project(runner, entry, results, on_gap)
     for name, group in jobs.items():
         for result in group["results"]:
             result["collectedAt"] = stored.get(result["event"])

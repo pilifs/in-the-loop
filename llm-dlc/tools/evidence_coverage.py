@@ -326,6 +326,10 @@ def summary(report):
     total = c["totalCalls"] if c["exhaustive"] else "unknown"
     yield (f"Submission total {total}. ITL observed {count(c['observedCalls'], 'call')} and "
            f"{count(c['resolutions'], 'resolution')}. {count(c['jobs'], 'job')}, {count(c['results'], 'result')}.")
+    if finishes := report.get("runnerFinishes"):
+        matched = sum(bool(row["receipts"]) for row in finishes)
+        yield (f"{count(len(finishes), 'runner completion')}. {matched} linked to collected bytes. "
+               f"{len(finishes) - matched} without a matching receipt in this interval.")
     if report["reviews"]:
         supported = Counter(row["strongest"] for row in report["reviews"])
         yield "Strongest evidence per chain · " + ", ".join(f"{n} at {level}" for level, n in supported.items())

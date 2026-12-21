@@ -148,7 +148,7 @@ def _with_context(history, rows, scoped):
 
 def project(streams, native, on_gap):
     """The caller supplies full per-stream context, including preceding registrations."""
-    turns, actions, controllers, results, editions = [], [], [], [], []
+    turns, actions, controllers, results, editions, finishes = [], [], [], [], [], []
     jobs = {item["job"] for group in ("jobs", "results", "history") for item in native.get(group, [])}
     roster = {(r["stream"], "jobs/" + r["route"], r["attempt"]) for r in native.get("calls", [])}
     jobs.update(r["job"] for r in native.get("calls", []) if r.get("job"))
@@ -253,10 +253,16 @@ def project(streams, native, on_gap):
             if any((stream, r["submission"]) in job_sources for r in group["requests"]):
                 jobs.add(group["job"])
             results.extend((stream, group["job"], r) for r in group["results"] if r["event"] not in prior)
+            for finish in group.get("runnerFinishes", []):
+                if finish["event"] not in prior or (finish.get("stage") and finish["stage"] not in prior):
+                    finishes.append((stream, group["job"], finish))
         for edition in checked.editions.values():
             if edition["event"] not in prior:
                 editions.append(dict(stream=stream, **edition))
-        local[stream] = [r for r in rows if not r.get("_prior")]
+        # These supplemental edges were checked with full stream context.
+        # Re-reading just a suffix can drop the open or the original receipt.
+        local[stream] = [r for r in rows if not r.get("_prior") and not r["source"].startswith("runner-attempts/")
+                         and r["kind"] != "CollectedStageRecorded"]
 
     # A worker's receipt may be visible only in integration. Resolve the request scope
     # first, independently of which worktree the operator lists first in the manifest.
@@ -303,7 +309,20 @@ def project(streams, native, on_gap):
                    "stream case kind planSha256 selection", streams, shared=True)
     plans.update(operations=operations, observedCalls=sum(not r.get("prior") for r in operations))
     selected = [(s, j, r) for s, j, r in results if not scoped or j in jobs]
-    return local, dict(controllers=controllers, clients=attempts, plans=plans,
+    runner = []
+    if finishes:
+        import attempt_observer
+        collected = defaultdict(list)
+        for stream, job, result in selected:
+            if result.get("stagedSha256"):
+                collected[job, result["stagedSha256"]].append((stream, result))
+        for stream, job, finish in finishes:
+            if scoped and job not in jobs:
+                continue
+            links = [_ref(origin, result["event"]) for origin, result in collected.get((job, finish.get("stagedSha256")), ())
+                     if attempt_observer.matches(finish, result)]
+            runner.append(dict(stream=stream, job=job, **{**finish, "receipts": links}))
+    return local, dict(controllers=controllers, clients=attempts, plans=plans, runnerFinishes=runner,
                        reviews=reviews(selected, editions, native))
 
 

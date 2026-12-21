@@ -88,6 +88,33 @@ class Coverage(unittest.TestCase):
         self.assertEqual(incomplete["clients"]["comparisons"][0]["state"], "unknown")
         self.assertEqual(incomplete["plans"]["comparisons"][0]["state"], "unknown")
 
+    def test_runner_finishes_join_other_journals_only_by_exact_stage_and_keep_prefix_context(self):
+        from factory_events import job_events
+        worker, collector = Group(None), Group(None)
+        job, token, pin = "job", "job.001.abcdef", "b"*64
+        source = "runner-attempts/job"
+        spec = dict(id=job)
+        data = dict(job=job, attempt=token)
+        start = worker.add(source, token, "RunnerAttemptOpened", dict(**data, sourceCommit="a"*40))
+        end = worker.add(source, token + "/end", "RunnerAttemptFinished", dict(**data, status="passed"), start)
+        worker.add(source, token + "/stage", "RunnerResultStaged",
+                   dict(**data, status="passed", stagedSha256=pin), end)
+        receipt = dict(id=job, job=dict(spec=spec, sha256=job_events.spec_digest(spec)), status="passed",
+                       startedAt="a", finishedAt="b", attempt=dict(id=token), sourceCommit="a"*40,
+                       collected=dict(at="c", staged=pin))
+        collector.rows.extend(job_events.receipt_events(job, json.dumps(receipt).encode()))
+        work, results = rows(worker), rows(collector)
+        work[0]["_prior"] = True
+        first = analyze({"worker": work})
+        self.assertFalse(first["runnerFinishes"][0]["receipts"])
+        self.assertFalse(first["gaps"])
+        self.assertFalse(first["results"])
+        joined = analyze({"worker": work, "collector": results})
+        self.assertEqual(joined["runnerFinishes"][0]["receipts"],
+                         [dict(stream="collector", event=results[0]["id"])])
+        work[-1]["data"]["stagedSha256"] = "e"*64
+        self.assertFalse(analyze({"worker": work, "collector": results})["runnerFinishes"][0]["receipts"])
+
     def test_loop_compactions_bind_to_one_turn_and_keep_unknown_values_private(self):
         import loop_events as loop
         from unittest.mock import patch
