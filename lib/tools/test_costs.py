@@ -34,6 +34,7 @@ spawns JBMC or TLC, or goes over the tool tier's limits.
 """
 import argparse
 import atexit
+import hashlib
 import importlib
 import json
 import os
@@ -844,6 +845,7 @@ TIERS_READS = re.compile(r"lib/tools/(test_costs|cost_tier)\.py")
 CASE_LOCAL = re.compile(r"^(verification/projects/([^/]+/[^/]+)/[^/]+)/")
 CASE_NAMED = re.compile(r"(?:^|/)verification/projects/[^/]+/[^/]+/[^/]+/")  # a path that goes through a case's folder
 CASES = "verification/projects"  # the cases' folder, as a test that reads every case names it
+EXAMPLE_LOCAL = re.compile(r"^examples/([0-9]{3}-[^/]+)/")  # a numbered example's own folder
 SHARED = {"cost_tier.py"}  # imported by every test file: what it names says nothing of one test
 
 
@@ -863,10 +865,12 @@ def changed_paths(root, since=None):
         return sorted(diff("--from", since, "--to", "@"))
     r = subprocess.run(["jj", "--quiet", "log", "--no-graph", "-r", "parents(@)", "-T", 'commit_id ++ "\\n"'],
                        cwd=root, capture_output=True, text=True)
-    parents = r.stdout.split() if r.returncode == 0 else []
+    if r.returncode:
+        return sorted(diff())
+    parents, seen = r.stdout.split(), "--ignore-working-copy"  # the log has just recorded the files on disk
     if len(parents) > 1:
-        return sorted(set().union(*(diff("--from", p, "--to", "@") for p in parents)))
-    return sorted(diff())
+        return sorted(set().union(*(diff(seen, "--from", p, "--to", "@") for p in parents)))
+    return sorted(diff(seen))
 
 
 def _python_modules(root):
@@ -895,6 +899,55 @@ def case_of(path, root=None):
     return found[1] if found else None
 
 
+class Facts:
+    """What parsing a Python file says, kept between runs by the file's content, the kind of fact and this module's
+    own source. Parsing took 12 of a selection's 13 seconds on 2026-12-21, and a commit changes a few of some 1,400
+    files. The file on disk is a cache: without one, or with a damaged one, the facts are worked out again."""
+
+    LIMIT = 12_000  # several checkouts' worth. Above it, only what the last run read stays
+
+    def __init__(self):
+        self.known, self.used, self.new = {}, set(), False
+        self.code = hashlib.blake2b(Path(__file__).read_bytes() + repr(sys.version_info[:2]).encode()).digest()
+
+    def of(self, path, kind, compute):
+        """COMPUTE(the text of PATH), or of nothing when it cannot be read. The answer has to survive JSON."""
+        try:
+            raw = Path(path).read_bytes()
+            text = raw.decode()
+        except (OSError, ValueError):
+            return compute("")
+        key = hashlib.blake2b(b"\0".join((self.code, kind.encode(), raw)), digest_size=12).hexdigest()
+        self.used.add(key)
+        if key not in self.known:
+            self.known[key], self.new = compute(text), True
+        return self.known[key]
+
+    def load(self, path):
+        try:
+            kept = json.loads(path.read_bytes())
+        except (OSError, ValueError):
+            return
+        if isinstance(kept, dict):
+            self.known = {**kept, **self.known}
+
+    def save(self, path):
+        if not self.new:
+            return
+        if len(self.known) > self.LIMIT:
+            self.known = {key: self.known[key] for key in self.used}
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            run_evidence.save(path, self.known)
+        except OSError:
+            return
+        self.new = False
+
+
+FACTS = Facts()
+FACTS_KEPT = (Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop"
+              / "test-selection.json")  # this repository's, shared by its workspaces
+
 LOADERS = {"spec_from_file_location", "run_path", "SourceFileLoader"}  # the calls that load a Python file by its path
 
 
@@ -906,28 +959,33 @@ def _called(node):
 def _loaders(modules, cache):
     """LOADERS, and the repository's own functions that hand one of their arguments to one of them (`load(name,
     path)` in jobs/records.py, which jobs/pipeline.py loads each of its neighbours with): a call of one of those
-    loads a file by its path too. Only the files that name a loader at all are parsed for it. Kept in CACHE."""
-    import ast
+    loads a file by its path too. Kept in CACHE."""
     if "loaders" not in cache:
-        found, trees = set(LOADERS), []
-        for path in dict.fromkeys(f for files in modules.values() for f in files):
-            try:
-                text = path.read_text()
-                if any(name in text for name in LOADERS):
-                    trees.append(ast.parse(text))
-            except (OSError, SyntaxError, ValueError):
-                pass
-        for tree in trees:  # one step only: a wrapper of a wrapper would soon be every function called `run`
-            for f in ast.walk(tree):
-                if not isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    continue
-                own = {a.arg for a in (*f.args.posonlyargs, *f.args.args, *f.args.kwonlyargs)} - {"self", "cls"}
-                if any(isinstance(c, ast.Call) and _called(c) in LOADERS
-                       and any(isinstance(n, ast.Name) and n.id in own for a in c.args for n in ast.walk(a))
-                       for c in ast.walk(f)):
-                    found.add(f.name)
-        cache["loaders"] = frozenset(found)
+        files = dict.fromkeys(f for found in modules.values() for f in found)
+        cache["loaders"] = frozenset(LOADERS).union(*(FACTS.of(f, "wrappers", _wrappers) for f in files))
     return cache["loaders"]
+
+
+def _wrappers(text):
+    """The functions of one Python file that hand one of their arguments to one of LOADERS. One step only: a wrapper
+    of a wrapper would soon be every function called `run`."""
+    import ast
+    if not any(name in text for name in LOADERS):
+        return []
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return []
+    found = set()
+    for f in ast.walk(tree):
+        if not isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        own = {a.arg for a in (*f.args.posonlyargs, *f.args.args, *f.args.kwonlyargs)} - {"self", "cls"}
+        if any(isinstance(c, ast.Call) and _called(c) in LOADERS
+               and any(isinstance(n, ast.Name) and n.id in own for a in c.args for n in ast.walk(a))
+               for c in ast.walk(f)):
+            found.add(f.name)
+    return sorted(found)
 
 
 def _imports(path, loaders=frozenset(LOADERS), cache={}):
@@ -943,15 +1001,20 @@ def _imports(path, loaders=frozenset(LOADERS), cache={}):
     (`ROOT / "jobs" / "pipeline.py"` is `pipeline.py`; the folders are among the strings the file names). Until
     2026-12-04 a load by path was not followed at all: `jobs/pipeline.py` loads each of its neighbours that way, and
     a change to one of them (`jobs/archives.py`) chose the tests of the pipeline only by the chance of a shared name."""
-    import ast
     path = Path(path)
-    if (path, loaders) in cache:
-        return cache[path, loaders]
+    if (path, loaders) not in cache:
+        names, loads = FACTS.of(path, "imports " + " ".join(sorted(loaders)), lambda text: _imported(text, loaders))
+        cache[path, loaders] = {(name, of) for name, of in names}, set(loads)
+    return cache[path, loaders]
+
+
+def _imported(text, loaders):
+    """`_imports` of one file's text: the names, then the loads."""
+    import ast
     try:
-        tree = ast.parse(path.read_text())
-    except (OSError, SyntaxError, ValueError):
-        cache[path, loaders] = (set(), set())
-        return cache[path, loaders]
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return [], []
     names, loads, assigned = set(), set(), {}
     scripts = lambda node: {n.value for n in ast.walk(node)
                             if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value.endswith(".py")}
@@ -976,8 +1039,7 @@ def _imports(path, loaders=frozenset(LOADERS), cache={}):
             for n in ast.walk(arg):
                 if isinstance(n, (ast.Name, ast.Attribute)):
                     loads |= assigned.get(n.id if isinstance(n, ast.Name) else n.attr, set())
-    cache[path, loaders] = (names, loads)
-    return cache[path, loaders]
+    return sorted(names, key=lambda pair: (pair[0], pair[1] or "")), sorted(loads)
 
 
 def _named_folders(path, cache={}):
@@ -1086,20 +1148,24 @@ def _scripts(path, modules, cache, root=None):
 def _strings(path, cache={}):
     """The string literals of a Python file's code, its docstrings left out: where a test names a file it reads or
     runs, as opposed to a page its prose points at."""
-    import ast
     path = Path(path)
     if path not in cache:
-        try:
-            tree = ast.parse(path.read_text())
-        except (OSError, SyntaxError, ValueError):
-            cache[path] = ""
-            return ""
-        docs = {id(n.body[0].value) for n in ast.walk(tree)
-                if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and n.body
-                and isinstance(n.body[0], ast.Expr) and isinstance(n.body[0].value, ast.Constant)}
-        cache[path] = "\n".join(n.value for n in ast.walk(tree)
-                                if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs)
+        cache[path] = FACTS.of(path, "strings", _literals)
     return cache[path]
+
+
+def _literals(text):
+    """`_strings` of one file's text."""
+    import ast
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return ""
+    docs = {id(n.body[0].value) for n in ast.walk(tree)
+            if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and n.body
+            and isinstance(n.body[0], ast.Expr) and isinstance(n.body[0].value, ast.Constant)}
+    return "\n".join(n.value for n in ast.walk(tree)
+                     if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs)
 
 
 def closure(path, modules, cache, root=None):
@@ -1154,13 +1220,39 @@ def bridge_build(runs, jobs):
                      "-p", "itl-bridge", "--target-dir", env["CARGO_TARGET_DIR"], "-j", str(max(1, jobs))], env, cwd)
 
 
-def changed_selection(root, doc, changed):
+def _names(c, own, text, indirect=False):
+    """Whether a test's code names the changed file C: a script it runs, or a file that it, or a module it imports,
+    reads. OWN is the test's own strings, TEXT those and the strings of the modules it imports itself.
+
+    - A guide counts where a string is its whole path or its distinctive name. A help text or an error that sends a
+      reader to a guide does not read it, and `README.md` ends every other guide's path: until 2026-12-21 one line of
+      it chose 126 of 348 test files. A guide at the repository's root has no folder to tell it by, and a made-up
+      checkout has a README.md too, so only the test's own strings count for one.
+    - A numbered example's file counts by the example's folder: every example has an `example.json`.
+    - A Python file counts in the test's own strings and, with INDIRECT, in those of the modules it imports.
+    - Any other file counts by its path or, for a distinctive name, by its file name."""
+    name = Path(c).name
+    distinctive = len(name) >= 10 and name != "README.md"
+    if example := EXAMPLE_LOCAL.match(c):
+        return example[1] in text
+    if c.endswith(".md"):
+        whole = {part.strip() for part in (text if "/" in c else own).split("\n")}
+        return c in whole or distinctive and name in whole
+    if c.endswith(".py") and not indirect:
+        text = own
+    return c in text or distinctive and name in text
+
+
+def changed_selection(root, doc, changed, indirect=False):
     """What the change in CHANGED (repository paths) asks to run: (`cargo test` arguments or None, the Python test
-    files with why each). A Python file is chosen when it changed, when a module it imports (transitively) changed,
-    or when its source or that of a module it imports names a changed file by its path or, for a distinctive name,
-    by its file name: a test that reads a schema, a sidecar or a script it runs. Naming counts in the test file and
-    the modules it imports directly, and not for the files NOT_BY_NAME lists. A script named there as a whole string
-    (`_scripts`: one the test runs as a command) chooses the test for what the script imports, too.
+    files with why each). A Python test file is chosen when it uses what changed directly: it changed itself, it
+    imports a changed module, or its code names a changed file (`_names`). No file counts by name that NOT_BY_NAME
+    lists.
+
+    With INDIRECT it is also chosen when it reaches a changed module through other modules, or runs a script that
+    does (`_scripts`: one its code names as a whole string). A commit runs the direct tests, and whoever lands the
+    work runs the rest once (the user, 2026-12-21: a line of any shared tool chose about 200 of 348 test files, five
+    minutes before every commit).
 
     A case's own file (`case_of`: its helpers, adapters and records under `verification/projects/OWNER/REPO/NUMBER/`)
     is never chosen for by its file name, which it shares with every other case's and with shared modules
@@ -1189,36 +1281,43 @@ def changed_selection(root, doc, changed):
     modules, cache, chosen, real = _python_modules(root), {}, {}, root.resolve()
     bridge = next((c for c in changed if BRIDGE_INPUT.fullmatch(c)), None)
     changed_abs = {(root / c).resolve(): c for c in changed}
-    named = [(c, Path(c).name, CASE_LOCAL.match(c)) for c in changed if not NOT_BY_NAME.search(c)]
-    cases = {m[1]: c for c, _, m in reversed(named) if m}  # each case with a changed file: the first one, to say why
+    named = [(c, CASE_LOCAL.match(c)) for c in changed if not NOT_BY_NAME.search(c)]
+    cases = {m[1]: c for c, m in reversed(named) if m}  # each case with a changed file: the first one, to say why
     reach = {}  # a named script's own imports, found once
     new_tests = {c for c in changed if unregistered_suite(root, c)}
-    deleted = next((c for c in changed if c.endswith(".py") and not (root/c).exists() and not case_of(c)
-                    and not Path(c).name.startswith("test_")), None)
+    # A module that is gone resolves to no file: a test that still imports its name uses it. What reached it through
+    # another module cannot be told any more, so with INDIRECT every test counts.
+    deleted = {Path(c).parent.name if Path(c).name == "__init__.py" else Path(c).stem: c for c in changed
+               if c.endswith(".py") and not (root/c).exists() and not case_of(c) and not Path(c).name.startswith("test_")}
+    if keep := FACTS_KEPT if real == ROOT else None:
+        FACTS.load(keep)
     for rel in sorted({r["file"] for r in doc["python"]} | new_tests):
         test = (root / rel).resolve()
         if not test.exists():
             continue
-        files = closure(test, modules, cache, real)
+        files = closure(test, modules, cache, real) if indirect else {test, *_direct(test, modules, cache, real)}
+        imported = {module for module, _ in _imports(test, _loaders(modules, cache))[0]} if deleted else ()
+        gone = next((c for module, c in deleted.items() if indirect or module in imported), None)
         why = None
         if test in changed_abs:
             why = "it changed"
         elif bridge and rel in BRIDGE_SUITES:
             why = f"it checks the reader boundary of {bridge}"
-        elif deleted:
-            why = f"shared module {deleted} was deleted"
+        elif gone:
+            why = f"shared module {gone} was deleted"
         elif hit := next((c for f, c in changed_abs.items() if f in files), None):  # the first, as CHANGED lists them
             why = f"it imports {hit}"
         elif case_of(rel) in cases:
             why = f"it is a test of the case of {cases[case_of(rel)]}"
         else:
             direct = [test] + [m for m in _direct(test, modules, cache, real) if m.name not in SHARED]
+            own = _strings(test)
             text = "\n".join(_strings(f) for f in dict.fromkeys(direct))
             lower = text.lower() if cases else ""
             # A test that reads every case names the cases' folder whole (`ROOT / "verification/projects"`), never one
             # case: it holds something of each case's code, so a case's changed Python file chooses it.
-            every = cases and CASES in {s.strip().strip("/") for s in _strings(test).split("\n")}
-            for c, name, case in named:
+            every = cases and CASES in {s.strip().strip("/") for s in own.split("\n")}
+            for c, case in named:
                 if case:  # a case's own file: by its path, its case's folder or its case's repository, never its name
                     if c in text or case[1] in text or case[2].lower() in lower:
                         why = f"it names {c}" if c in text else f"it names the case of {c}"
@@ -1226,10 +1325,10 @@ def changed_selection(root, doc, changed):
                     if every and c.endswith(".py"):
                         why = f"it reads every case's Python files ({CASES}), and {c} is one"
                         break
-                elif c in text or (len(name) >= 10 and name != "README.md" and name in text):
+                elif _names(c, own, text, indirect):
                     why = f"it names {c}"
                     break
-            if not why:  # a script it runs as a command imports what changed
+            if not why and indirect:  # a script it runs as a command imports what changed
                 for script in dict.fromkeys(s for f in dict.fromkeys(direct) for s in _scripts(f, modules, cache, real)):
                     if script not in reach:
                         reach[script] = closure(script, modules, cache, real)
@@ -1242,6 +1341,8 @@ def changed_selection(root, doc, changed):
                         break
         if why:
             chosen[rel] = why
+    if keep:
+        FACTS.save(keep)
     return rust, chosen
 
 
@@ -1293,7 +1394,7 @@ def rust_seconds(doc):
     return out
 
 
-def selected_runs(tier, doc, root, only, tests, test_threads, changed):
+def selected_runs(tier, doc, root, only, tests, test_threads, changed, indirect=False):
     """Resolve the candidate tests against the working tree, including unregistered tests."""
     if changed is not None:
         known = {r["file"] for r in doc["python"]}
@@ -1311,7 +1412,7 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed):
                     doc["python"].append({"file": rel, "name": "", "tier": "unit"})
     runs = tier_runs(tier, doc, root, only, tests, test_threads)
     if changed is not None:  # only the tests of what changed (CHANGED: repository paths)
-        rust, chosen = changed_selection(root, doc, changed)
+        rust, chosen = changed_selection(root, doc, changed, indirect)
         both = tier == "default" and not only and not tests and any(BRIDGE_INPUT.fullmatch(c) for c in changed)
         engine = both or any(c.startswith("engine/") and not c.endswith(".md") for c in changed)
         print(
@@ -1319,6 +1420,7 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed):
             + (f"cargo test{' --test ' + ' --test '.join(rust) if rust else ''}" if rust is not None else "no lib cargo test")
             + (", engine workspace" if engine else "")
             + f", {len(chosen)} Python test file(s)"
+            + ("" if indirect else " that use them directly (--indirect adds the rest, once, when the work lands)")
         )
         for rel, why in chosen.items():
             print(f"  {rel}: {why}")
@@ -1428,6 +1530,7 @@ def run_tier(
     evidence=None,
     lock_wait=0,
     workload="ordinary",
+    indirect=False,
 ):
     """Run one tier and report a verified retry separately from a clean pass.
 
@@ -1437,7 +1540,9 @@ def run_tier(
     """
     selection_start = time.monotonic()
     doc = json.loads(Path(path).read_text())
-    runs = selected_runs(tier, doc, root, only, tests, test_threads, changed)
+    runs = selected_runs(tier, doc, root, only, tests, test_threads, changed, indirect)
+    # "changed" is what every record meant before the direct tests had a run of their own (2026-12-21).
+    changed_scope = "changed" if indirect else "changed-direct"
     if changed is not None:
         if not runs:
             if not dry_run:
@@ -1445,7 +1550,7 @@ def run_tier(
 
                 identity = default_run.tree_of("@", root)
                 empty = run_evidence.Run(
-                    root, "changed", [], identity[0] if identity else None, {}, lock_wait, workload=workload
+                    root, changed_scope, [], identity[0] if identity else None, {}, lock_wait, workload=workload
                 )
                 empty.doc["selectionSeconds"] = empty.begin - selection_start
                 empty.finish([], [], [])
@@ -1475,7 +1580,7 @@ def run_tier(
     identity = default_run.tree_of("@", root)
     scope = tier + "-selection"
     if changed is not None:
-        scope = "changed"
+        scope = changed_scope
     elif tier == "default" and not only and not tests and Path(path) == INVENTORY:
         scope = "full-default"
     journal = run_evidence.Run(
@@ -1741,11 +1846,13 @@ def main(argv=None):
     r.add_argument("--python-jobs", type=int, default=PYTHON_JOBS, metavar="N",
                    help=f"Python test files at a time (default {PYTHON_JOBS}); 1 is one after another")
     r.add_argument("--no-retry", action="store_true", help="what fails is not run a second time")
-    r.add_argument("--changed", action="store_true", help="only the tests of what changed in @ (jj diff): the files that "
-                   "changed, import what changed, or name a changed file; cargo test when lib/ or engine/ changed. A case's own "
-                   "file (verification/projects/OWNER/REPO/NUMBER/...) chooses the tests of its case alone. When @ is "
-                   "a merge, what differs from any of its parents, not only the conflict resolution")
+    r.add_argument("--changed", action="store_true", help="only the tests that use what changed in @ (jj diff) directly: "
+                   "the test files that changed, import a changed module, or name a changed file; cargo test when lib/ or "
+                   "engine/ changed. A case's own file (verification/projects/OWNER/REPO/NUMBER/...) chooses the tests of its "
+                   "case alone. When @ is a merge, what differs from any of its parents, not only the conflict resolution")
     r.add_argument("--from", dest="since", metavar="REV", help="with --changed: what changed since REV, not only in @")
+    r.add_argument("--indirect", action="store_true", help="with --changed: also the tests that reach what changed through "
+                   "other modules or a script they run. For whoever lands the work, once")
     r.add_argument("--path", default=str(INVENTORY))
     lt = sub.add_parser("lint", help="check that the tests' tier tags, their sources and the inventory agree")
     lt.add_argument("--only", choices=("rust", "python"), help="one language")
@@ -1805,11 +1912,13 @@ def main(argv=None):
         run_evidence.report()
         return 0
     if a.command == "run":
+        if a.indirect and not (a.changed or a.since):
+            p.error("--indirect needs --changed or --from")
         join_kill_order()
         changed = changed_paths(ROOT, a.since) if a.changed or a.since else None
         if a.dry_run:
             return run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, True, a.serial, not a.no_retry,
-                            changed, a.rust_jobs, a.python_jobs)
+                            changed, a.rust_jobs, a.python_jobs, indirect=a.indirect)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import default_run  # the lock, one run at a time, and the record a push's gate reads
         observation = None
@@ -1828,7 +1937,7 @@ def main(argv=None):
         started = default_run.Started(ROOT) if whole else None
         code = run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, False, a.serial, not a.no_retry, changed,
                         a.rust_jobs, a.python_jobs, tally=(tally := []), evidence=(record := {}), lock_wait=wait,
-                        workload=os.getenv("ITL_TEST_WORKLOAD","ordinary"))
+                        workload=os.getenv("ITL_TEST_WORKLOAD","ordinary"), indirect=a.indirect)
         if started and code == 0:
             started.passed(tally[-1] if tally else "passed", evidence=record)
         if whole:

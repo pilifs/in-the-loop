@@ -1458,8 +1458,10 @@ every warm verdict is the cold one. It is heavy, so it runs as a pipeline job.
 
 ## Tests
 
-Before a commit, run `python3 lib/tools/test_costs.py run --changed`. Add `--from REV` to include
-a series or `--dry-run` to inspect [which tests the change selects](#how-changed-tests-are-selected).
+Before a commit, run `python3 lib/tools/test_costs.py run --changed`. It takes only the tests that use
+the change directly. Add `--from REV` to include a series or `--dry-run` to inspect
+[which tests the change selects](#how-changed-tests-are-selected). When the finished work is ready to land,
+[run the indirect tests once](../llm-dlc/operating-notes.md#a-commit-runs-the-direct-tests-and-a-landing-adds-the-rest).
 Check that the tests you need actually ran. An empty selection can exit zero.
 [Register new tests](#writing-a-test) and [queue affected proofs](#which-tier-to-run).
 A [whole default run](../llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing) is due at promotion.
@@ -1510,7 +1512,8 @@ Every test, Rust and Python, has a cost tier, listed in [`tests/costs.json`](tes
 ```bash
 python3 lib/tools/test_costs.py run               # the default run: the unit and tool tiers and the retier-pending tests
 python3 lib/tools/test_costs.py run --tier unit   # the unit tier alone
-python3 lib/tools/test_costs.py run --changed      # the tests of what changed in @ (for a merge, against any parent); --from REV for a line of commits
+python3 lib/tools/test_costs.py run --changed      # the tests that use what changed in @ directly (for a merge, against any parent); --from REV for a line of commits
+python3 lib/tools/test_costs.py run --changed --from BASE --indirect   # and the tests that reach it through other modules, once, before a landing
 ```
 
 ### How changed tests are selected
@@ -1521,7 +1524,7 @@ The [selector](tools/test_costs.py) explains which paths chose each Python suite
 | Change | Cargo selection |
 |---|---|
 | Only integration tests in `lib/tests/*.rs` | The affected test binaries |
-| Library source | Library package including doctests |
+| Anything else under `lib/`, except `lib/tools/` and Markdown | Library package including doctests |
 | Engine outside Markdown | Engine workspace, including CLI adoption tests |
 | Only Markdown or `lib/tests/costs.json` | None |
 
@@ -1531,17 +1534,29 @@ A targeted integration test skips doctests. To check an API example, run the own
 `cargo test --doc` and check its name in the output. A README fence alone is illustrative.
 See [the graph example](../engine/README.md#check-the-graph-example) for the feature and Rustdoc checks.
 
-Python selection follows imports transitively, including recognized script invocations and modules
-loaded by path. A test or a direct import can also name the changed path in a string or name a file
-with a basename of at least ten characters. Docstrings and ubiquitous generated records are excluded.
+A Python test file runs before a commit when it uses the change directly:
+
+- The test file itself changed.
+- It imports a changed module, by name or by path, or still imports a deleted one.
+- Its code names the changed file. For anything but a Python file, the code of a module it imports counts too.
+
+With `--indirect` it also runs when it reaches a changed module through other modules or through a script it runs.
+[Do that once, before a landing](../llm-dlc/operating-notes.md#a-commit-runs-the-direct-tests-and-a-landing-adds-the-rest).
+
+A string names a file by its path or, from ten characters up, by its file name. A guide needs a string that is
+exactly its path or file name, so a message that points a reader to it chooses nothing.
+For a guide at the repository root only the test’s own strings count.
+Docstrings and ubiquitous generated records are excluded.
 For ambiguous module names the selector looks beside the importer and in directories named by its code.
-It widens the search when it cannot disambiguate. An indirect dependency can escape static discovery.
+It widens the search when it cannot disambiguate. A dependency can still escape static discovery.
 Run its test explicitly if the preview misses it.
+What the selector parsed is kept by content in `~/.cache/in-the-loop/test-selection.json`. Without that file it only takes longer.
 
 A file under `verification/projects/OWNER/REPO/NUMBER/` selects the case’s tests, imports and callers
 naming its path, directory or repository. A generic name such as `result.json` would otherwise select
-unrelated projects. A case’s Python file also selects the check of all case helpers. For a numbered example,
-[validate the example](../examples/README.md#run-an-example) and test any shared code separately.
+unrelated projects. A case’s Python file also selects the check of all case helpers. A numbered example’s file
+selects only the tests that name its folder. [Validate the example](../examples/README.md#run-an-example)
+and test any shared code separately.
 
 ### Reader comparisons
 
@@ -1553,7 +1568,8 @@ The full default run, single-language and individual target selections keep thei
 ### Which tier to run
 
 - **The default run** includes `cargo test --manifest-path lib/Cargo.toml --profile test-fast`, `cargo test --manifest-path engine/Cargo.toml --workspace --locked` and every Python suite, with nothing skipped that ran before the tiers. `test-fast` ([`Cargo.toml`](Cargo.toml)) is the dev profile, its checks kept, at the first optimisation level: the tests that run the tool's own engine are several times faster in it, and a build after an edit takes about twice as long. Plain `cargo test` is still the dev profile, in its own folder of `target/`, so the two don't rebuild each other. The default run is much more expensive than the tests of one change, so it is not run for every commit:
-  - **While iterating and before a commit**, run the tests of what you changed: `run --changed`, or `cargo test --test NAME`, `python3 FILE`, and `examples/tools/validate_example.py` for an example's files.
+  - **While iterating and before a commit**, run the tests that use what you changed: `run --changed`, or `cargo test --test NAME`, `python3 FILE`, and `examples/tools/validate_example.py` for an example's files.
+  - **When finished work is ready to land**, [add the indirect tests once](../llm-dlc/operating-notes.md#a-commit-runs-the-direct-tests-and-a-landing-adds-the-rest).
   - **At promotion** the gate requires a passing run covering the selected tree. See
     [when a run is due](../llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing).
     A checkpoint, completed example or merge incurs no such requirement.

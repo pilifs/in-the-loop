@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-21T22:21:53.967Z",
-  "duration_seconds": 1885,
+  "ended": "2026-12-21T22:29:00.984Z",
+  "duration_seconds": 2312,
   "stats": {
     "turns": 6,
-    "api_calls": 57,
-    "tool_calls": 136,
+    "api_calls": 83,
+    "tool_calls": 175,
     "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 118,
-      "output_tokens": 159019,
-      "cache_read_input_tokens": 18795081,
-      "cache_creation_input_tokens": 670992
+      "input_tokens": 170,
+      "output_tokens": 196346,
+      "cache_read_input_tokens": 24292689,
+      "cache_creation_input_tokens": 798427
     }
   },
   "tools": {
-    "Bash": 127,
+    "Bash": 166,
     "Read": 4,
     "Agent": 3,
     "TaskStop": 1,
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2026-12-21T22:19:06.341Z",
-      "ended": "2026-12-21T22:21:53.967Z",
+      "ended": "2026-12-21T22:29:00.984Z",
       "turns": 0,
-      "api_calls": 4,
+      "api_calls": 30,
       "usage": {
-        "input_tokens": 8,
-        "output_tokens": 13373,
-        "cache_read_input_tokens": 429039,
-        "cache_creation_input_tokens": 127651
+        "input_tokens": 60,
+        "output_tokens": 50700,
+        "cache_read_input_tokens": 5926647,
+        "cache_creation_input_tokens": 255086
       },
-      "peak_context_tokens": 149202
+      "peak_context_tokens": 276637
     }
   ],
   "log": {
-    "sha256": "9e26a1ce5ab9777373e048489502e8141bbfc16814b3042b39a431cd081172d8",
-    "bytes": 1448003,
-    "lines": 978,
+    "sha256": "77af538b73700dea7fc702a93355b5c32e7a95ccc0ee7b090eb7847a7ab454ab",
+    "bytes": 1823631,
+    "lines": 1226,
     "gzip_bytes": null,
-    "cutId": "6aa82d066318e38e4062cfc85ae1885505bc0feee1fb2878409cec93ee63e3b0",
+    "cutId": "733fe052c269436e1b51fc66b6ba6df78132c753213954185239d1f2597ebc04",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -228,6 +228,14 @@
       "summary": "Record the reviewed brief boot-v01-v10-organic",
       "body": "Admit revision 7 of boot-v01-v10-organic with its frozen plan and queue decision.",
       "log_sha256": "9e26a1ce5ab9777373e048489502e8141bbfc16814b3042b39a431cd081172d8"
+    },
+    {
+      "change_id": "vvmtwmqzmouollxotmxzllrqunqlvxum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run only the tests that use a change directly",
+      "body": "Before a commit, 'test_costs.py run --changed' now takes the test files that changed, import a changed module or name a changed file. Until now it also took every test that reached the change through other modules, about 200 of 348 files for any shared tool and five minutes or more before each commit. '--indirect' adds those tests back, once, when the finished work is ready to land. This is the user's decision of 2026-12-21, and CLAUDE.md, GEMINI.md, the test guide, the operating notes, the pre-landing reviewer's text and the watcher's skill now say so.\n\nNaming a guide is stricter too. A string has to be the guide's whole path or file name, so a message that points a reader to CLAUDE.md no longer chooses its test, and the root README.md no longer matches the end of every other guide's path. One line of it chose 126 test files and now chooses 25. A numbered example's file counts by its folder, not by 'example.json'.\n\nThe selector also keeps what it parsed, by content, under ~/.cache/in-the-loop/test-selection.json. Choosing tests took 14 seconds and now takes about one.\n\nVerified on the real tree: for four shared modules '--indirect' chooses exactly what '--changed' chose before, with a cold and a warm cache. Breaking each new rule in a copy fails a test, and the unbroken copy passes. All 29 test files that use these changes directly pass. The Rust 'tiers' binary, which reads test_costs.py, waits for the run before landing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "77af538b73700dea7fc702a93355b5c32e7a95ccc0ee7b090eb7847a7ab454ab"
     }
   ],
   "logs": {
@@ -300,6 +308,15 @@
       "lines": 978,
       "gzip_bytes": null,
       "cutId": "6aa82d066318e38e4062cfc85ae1885505bc0feee1fb2878409cec93ee63e3b0",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "77af538b73700dea7fc702a93355b5c32e7a95ccc0ee7b090eb7847a7ab454ab": {
+      "url": null,
+      "bytes": 1823631,
+      "lines": 1226,
+      "gzip_bytes": null,
+      "cutId": "733fe052c269436e1b51fc66b6ba6df78132c753213954185239d1f2597ebc04",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
