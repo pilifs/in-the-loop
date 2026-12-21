@@ -613,6 +613,14 @@ The [walkthrough](llm-dlc/factory-events.md) uses one private worktree journal.
 [Factory adapters](llm-dlc/tools/factory_events.py) connect discovery, reviewed intake, supplied context,
 the agent binding and sealed capture, collector outputs, plan registrations and Java side conclusions.
 `factory_events.py import-java` checks retained case records and `import-writer` consumes a bounded writer scan and delivery snapshot.
+The [offline reconciliation reader](llm-dlc/tools/evidence_match.py) counts physical
+submission attempts independently of resolutions. It uses the same direct
+specification and batch work keys as [job progress](jobs/job_events.py).
+A verified receipt supports an association with each exact request. Only a unique
+write with an explicit turn input can identify an originating turn. The
+[write and reuse control](llm-dlc/tools/evidence_demo.py) records a separate
+two-call roster and checks repeat imports in a disposable integration checkout.
+
 The factory reports, `test_costs.py history` and the `--history` views of merge discovery,
 rounds, brief intake and writer status all accept the same `--at HEAD`. Each reader
 selects the verified journal prefix before applying its own filters. A discovery or

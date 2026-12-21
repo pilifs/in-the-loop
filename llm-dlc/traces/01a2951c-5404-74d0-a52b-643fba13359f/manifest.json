@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T03:16:47.554Z",
-  "duration_seconds": 25005,
+  "ended": "2026-12-21T03:18:33.890Z",
+  "duration_seconds": 25111,
   "stats": {
     "turns": 31,
-    "api_calls": 1133,
-    "tool_calls": 1882,
-    "tool_errors": 32,
+    "api_calls": 1142,
+    "tool_calls": 1900,
+    "tool_errors": 33,
     "compactions": 3,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 2394510,
-      "output_tokens": 431988,
-      "cache_read_input_tokens": 323934938,
+      "input_tokens": 2409861,
+      "output_tokens": 436145,
+      "cache_read_input_tokens": 325758260,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 941,
-    "Bash": 853,
+    "exec": 950,
+    "Bash": 862,
     "followup_task": 51,
     "send_message": 12,
     "request_user_input_async": 10,
@@ -93,24 +93,24 @@
     {
       "index": 3,
       "started": "2026-12-21T02:42:05.138Z",
-      "ended": "2026-12-21T03:16:47.554Z",
+      "ended": "2026-12-21T03:18:33.890Z",
       "turns": 5,
-      "api_calls": 90,
+      "api_calls": 99,
       "usage": {
-        "input_tokens": 197054,
-        "output_tokens": 31198,
-        "cache_read_input_tokens": 10789026,
+        "input_tokens": 212405,
+        "output_tokens": 35355,
+        "cache_read_input_tokens": 12612348,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 195191
+      "peak_context_tokens": 210425
     }
   ],
   "log": {
-    "sha256": "107b53884fb2e0a82fec88dc9c4c9e3fb011d23fbccd2298b12c4a66d9294d49",
-    "bytes": 14995637,
-    "lines": 8882,
+    "sha256": "fb168f3f255c2ef82bef3991ebd58aded4a19789d2d5c657ba115e61bdf8275b",
+    "bytes": 15138083,
+    "lines": 8952,
     "gzip_bytes": null,
-    "cutId": "e3decfd8b4d678e9583e5f196a004f5242bf2c06ce3fbd697f11bfed923ed5e0",
+    "cutId": "2aaf2f4d492361d6d7c9fb5429c123799c1bef82e2c3efcde42fab6a6bf8a451",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -467,6 +467,14 @@
       "summary": "Persist declared and inferred tags at verified ITL stream cursors",
       "body": "Readers can classify new events with built-in rules, a JSON policy, a versioned Python callback and an optional classifier limited to fixed categories. Store scoped labels and their provenance with all cursors in one private atomic file. No callback is loaded by a capture. Six isolated tests passed. A four-terminal stand-in replay processed 26 then 20 events and none on a repeated head, matching the complete 46-event rebuild byte for byte.",
       "log_sha256": "107b53884fb2e0a82fec88dc9c4c9e3fb011d23fbccd2298b12c4a66d9294d49"
+    },
+    {
+      "change_id": "yuzkmvoqmztpposowytrlzwxxzslvykq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile independent submission attempts with ITL requests and collector receipts",
+      "body": "Keep unresolved calls, batch rows, reuse, execution attempts and results distinct. Validate each stream separately and associate work using the existing normalized specification and batch identities. Exercise a disposable two-call fixture with one verified result. Omitting neither, one or both observations reported zero, one and two missing calls. Identical reimports added nothing. Eight new unit controls and seven related factory tests passed.",
+      "log_sha256": "fb168f3f255c2ef82bef3991ebd58aded4a19789d2d5c657ba115e61bdf8275b"
     }
   ],
   "logs": {
@@ -863,6 +871,15 @@
       "lines": 8882,
       "gzip_bytes": null,
       "cutId": "e3decfd8b4d678e9583e5f196a004f5242bf2c06ce3fbd697f11bfed923ed5e0",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "fb168f3f255c2ef82bef3991ebd58aded4a19789d2d5c657ba115e61bdf8275b": {
+      "url": null,
+      "bytes": 15138083,
+      "lines": 8952,
+      "gzip_bytes": null,
+      "cutId": "2aaf2f4d492361d6d7c9fb5429c123799c1bef82e2c3efcde42fab6a6bf8a451",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

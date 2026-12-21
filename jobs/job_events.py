@@ -279,6 +279,22 @@ def _resolution(row, submissions):
     return name, item
 
 
+def request_key(name, request, *, batch_request):
+    """A direct resubmit can advance a batch but still returns one exact job file."""
+    if batch_request:
+        return name, "batch", request["batch"], request["row"], request["work"]
+    return name, "spec", request["spec"]
+
+
+def result_keys(name, result):
+    """Exact associations available for a validated specification or receipt."""
+    if result["spec"]:
+        yield name, "spec", result["spec"]
+    batch = result["batch"]
+    if batch and batch.get("work"):
+        yield name, "batch", batch["id"], batch["row"], batch["work"]
+
+
 def progress(rows, job=None, *, on_gap=None):
     """Match returned work across independent streams, including late reuse.
 
@@ -342,22 +358,15 @@ def progress(rows, job=None, *, on_gap=None):
                 entry(name)["results"].append(item)
                 if "retryRegistration" in data:
                     item["retryRegistration"] = data["retryRegistration"]
-                if item["spec"]:
-                    matches.setdefault((name, "spec", item["spec"]), []).append(row["id"])
-                batch = data["batch"]
-                if batch and batch.get("work"):
-                    matches.setdefault((name, batch["id"], batch["row"], batch["work"]), []).append(row["id"])
+                for key in result_keys(name, item):
+                    matches.setdefault(key, []).append(row["id"])
 
     for name, group in jobs.items():
         for result in group["results"]:
             result["collectedAt"] = stored.get(result["event"])
         for request in group["requests"]:
-            # A direct resubmit can advance a batch row. It still returned
-            # a specific job file, so require that exact normalized spec.
             submission, _ = submissions[request["submission"]]
-            batch_request = submission["source"] == "jobs/batch"
-            key = ((name, request["batch"], request["row"], request["work"]) if batch_request
-                   else (name, "spec", request["spec"]))
+            key = request_key(name, request, batch_request=submission["source"] == "jobs/batch")
             request["results"] = matches.get(key, [])
     job_input_events.connect(jobs.values(), evidence)
     return [group for name, group in jobs.items() if job is None or job == name]
