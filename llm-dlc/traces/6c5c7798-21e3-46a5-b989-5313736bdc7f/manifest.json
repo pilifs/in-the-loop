@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-21T08:03:57.554Z",
-  "duration_seconds": 3076591,
+  "ended": "2026-12-21T08:04:58.943Z",
+  "duration_seconds": 3076652,
   "stats": {
     "turns": 4575,
-    "api_calls": 21144,
-    "tool_calls": 18746,
+    "api_calls": 21149,
+    "tool_calls": 18751,
     "tool_errors": 187,
     "compactions": 52,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 51944,
-      "output_tokens": 9067065,
-      "cache_read_input_tokens": 6603059424,
-      "cache_creation_input_tokens": 32704862
+      "input_tokens": 51954,
+      "output_tokens": 9069538,
+      "cache_read_input_tokens": 6604817350,
+      "cache_creation_input_tokens": 32708222
     }
   },
   "tools": {
-    "Bash": 18052,
+    "Bash": 18057,
     "SendMessage": 305,
     "Edit": 109,
     "Read": 55,
@@ -853,24 +853,24 @@
     {
       "index": 52,
       "started": "2026-12-21T06:40:27.071Z",
-      "ended": "2026-12-21T08:03:57.554Z",
+      "ended": "2026-12-21T08:04:58.943Z",
       "turns": 11,
-      "api_calls": 223,
+      "api_calls": 228,
       "usage": {
-        "input_tokens": 464,
-        "output_tokens": 127176,
-        "cache_read_input_tokens": 49124263,
-        "cache_creation_input_tokens": 335739
+        "input_tokens": 474,
+        "output_tokens": 129649,
+        "cache_read_input_tokens": 50882189,
+        "cache_creation_input_tokens": 339099
       },
-      "peak_context_tokens": 350141
+      "peak_context_tokens": 353501
     }
   ],
   "log": {
-    "sha256": "343f4c76a9d6292efed1143611e531ddcec080a3002a1c53d989da310b1f4eb2",
-    "bytes": 81582956,
-    "lines": 105098,
+    "sha256": "840d5085d879f56e96ba095034c51dbc21bb2179756e1c6d0e6f58ff32020ceb",
+    "bytes": 81603645,
+    "lines": 105129,
     "gzip_bytes": null,
-    "cutId": "076d33695112b2150df78e02156c8e804fd67ffa4e265e81efe4c52769c62f5c",
+    "cutId": "33d2f8d561aaf7eb1b0762ac677bc64f28f1fc6c9166cd10faf5fe40fa350503",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -55305,6 +55305,14 @@
       "summary": "Leave ignored, untracked outputs out of a keeper collection's inventory",
       "body": "A setup job's reports under an ignored out/ folder (verification/setups/NAME/out/) are applied to disk for setup.py to read, but no commit can hold them. keeper_inventory named them anyway, so the writer's snapshot never matched the inventory and every keeper collection of such jobs failed with 'keeper file inventory changed before admission', leaving an uncertain pending record that blocked all later collections (Boot U17/U19/U20 on 2026-12-21). The inventory now drops paths that git check-ignore reports (index-aware, so tracked files are kept); the files stay on disk.\n\nVerified: a new tool-tier test (ARunnersCode.test_keeper_inventory_leaves_out_ignored_untracked_outputs) fails on the previous code and passes now; jobs/test_view.py (34), test_queue_keeping.py and test_early_setup.py (61) pass; test_costs.py lint is clean. The wider --changed selection (210 files, since pipeline.py is widely imported) was not run before this commit.",
       "log_sha256": "343f4c76a9d6292efed1143611e531ddcec080a3002a1c53d989da310b1f4eb2"
+    },
+    {
+      "change_id": "komlxluqzvuylvptzvxylkuzzxzrytnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "boot-u16-u20-logging · 3 passed",
+      "body": "3 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261215-173156-boot-u16-u20-logging-u17-landed-tests-91927bb9, 20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866, 20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5. Collected by the watcher of the prep-boot-u16-u20-logging-3ac20591b10b run.",
+      "log_sha256": "840d5085d879f56e96ba095034c51dbc21bb2179756e1c6d0e6f58ff32020ceb"
     }
   ],
   "logs": {
@@ -77871,6 +77879,15 @@
       "lines": 105098,
       "gzip_bytes": null,
       "cutId": "076d33695112b2150df78e02156c8e804fd67ffa4e265e81efe4c52769c62f5c",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "840d5085d879f56e96ba095034c51dbc21bb2179756e1c6d0e6f58ff32020ceb": {
+      "url": null,
+      "bytes": 81603645,
+      "lines": 105129,
+      "gzip_bytes": null,
+      "cutId": "33d2f8d561aaf7eb1b0762ac677bc64f28f1fc6c9166cd10faf5fe40fa350503",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

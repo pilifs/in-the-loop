@@ -1,0 +1,93 @@
+transplanted core/spring-boot/src/test/java/org/springframework/boot/logging/logback/ColorConverterTests.java
+case=U20 step=transplant revision=43dfe6bb61d28ef0a4fae559d3984d77166b5757 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: core/spring-boot; landed test classes at this pin: org.springframework.boot.logging.logback.ColorConverterTests
+profile setting skip-buildsrc-tests: applied
+build: /srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5/20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5.001.3109ed/work/verification/setups/boot-u16-u20-logging/out/U20/landed-tests/.build-U20-transplant-akh969yy/gradle-dist-9.8.1-bin/gradle-9.8.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5/20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5.001.3109ed/readiness/d2ec156261c7fd53/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5/20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5.001.3109ed/work/verification/setups/boot-u16-u20-logging/out/U20/landed-tests/.build-U20-transplant-akh969yy/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5/20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5.001.3109ed/work/verification/setups/boot-u16-u20-logging/out/U20/landed-tests/.build-U20-transplant-akh969yy/mavenlocal-empty -x :buildSrc:test --continue :core:spring-boot:test --tests org.springframework.boot.logging.logback.ColorConverterTests
+
+Welcome to Gradle 9.8.1!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: /srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5/20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5.001.3109ed/work/verification/setups/boot-u16-u20-logging/out/U20/landed-tests/.build-U20-transplant-akh969yy/tree/buildSrc/src/test/java/org/springframework/boot/build/architecture/resources/noloads/ResourceUtilsWithoutLoading.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot:syncJavaTemplates
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot:processTestResources
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 12 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 13 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot:jar
+> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE
+> Task :core:spring-boot:compileTestFixturesJava
+> Task :core:spring-boot:testFixturesClasses
+> Task :core:spring-boot:testFixturesJar
+> Task :core:spring-boot:compileTestKotlin
+> Task :core:spring-boot:compileTestJava
+> Task :core:spring-boot:testClasses
+> Task :core:spring-boot:test
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5/20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5.001.3109ed/work/verification/setups/boot-u16-u20-logging/out/U20/landed-tests/.build-U20-transplant-akh969yy/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 2s
+34 actionable tasks: 34 executed
+build-exit=0
+{"buildExit": 0, "case": "U20", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.18.15.jar", "sha256": "9744e23dfbed9ca95f576fdd699409b76dc975a93a332022aeda6de0daf0c5b5"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}]}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.boot.logging.logback.ColorConverterTests"], "reports": 1, "revision": "43dfe6bb61d28ef0a4fae559d3984d77166b5757", "skipped": 0, "step": "transplant", "tests": 32, "verdict": "passes"}

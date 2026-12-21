@@ -1,0 +1,96 @@
+case=U19 step=parent revision=2de84614e20717e8c007826f880d2f9763c6c67c tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: core/spring-boot; landed test classes at this pin: org.springframework.boot.logging.java.JavaLoggingSystemTests
+profile setting skip-buildsrc-tests: applied
+build: /srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/work/verification/setups/boot-u16-u20-logging/out/U19/landed-tests/.build-U19-parent-qzeh_00j/gradle-dist-9.9.2-bin/gradle-9.9.2/bin/gradle -I /srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/readiness/6bdf15d08c8dcc35/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/work/verification/setups/boot-u16-u20-logging/out/U19/landed-tests/.build-U19-parent-qzeh_00j/preload.init.gradle -I /srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/work/verification/setups/boot-u16-u20-logging/out/U19/landed-tests/.build-U19-parent-qzeh_00j/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/work/verification/setups/boot-u16-u20-logging/out/U19/landed-tests/.build-U19-parent-qzeh_00j/mavenlocal-empty -x :buildSrc:test --continue :core:spring-boot:test --tests org.springframework.boot.logging.java.JavaLoggingSystemTests :core:spring-boot:jar :core:spring-boot:itlRuntimeClasspath
+
+Welcome to Gradle 9.9.2!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: /srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/work/verification/setups/boot-u16-u20-logging/out/U19/landed-tests/.build-U19-parent-qzeh_00j/tree/buildSrc/src/test/java/org/springframework/boot/build/architecture/resources/noloads/ResourceUtilsWithoutLoading.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot:syncJavaTemplates
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:legalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:legalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:legalResources
+> Task :core:spring-boot:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot:processTestResources
+> Task :core:spring-boot:itlRuntimeClasspath
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 10 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 12 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot:jar
+> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE
+> Task :core:spring-boot:compileTestFixturesJava
+> Task :core:spring-boot:testFixturesClasses
+> Task :core:spring-boot:testFixturesJar
+> Task :core:spring-boot:compileTestKotlin
+> Task :core:spring-boot:compileTestJava
+> Task :core:spring-boot:testClasses
+> Task :core:spring-boot:test
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/work/verification/setups/boot-u16-u20-logging/out/U19/landed-tests/.build-U19-parent-qzeh_00j/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 2s
+35 actionable tasks: 35 executed
+build-exit=0
+{"buildExit": 0, "case": "U19", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.8.jar", "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "parentSide": {"mode": "tests", "ran": 14}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}], "runtime": {"core/spring-boot": {"entries": 33, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.boot.logging.java.JavaLoggingSystemTests"], "reports": 1, "revision": "2de84614e20717e8c007826f880d2f9763c6c67c", "skipped": 0, "step": "parent", "tests": 14}
+binding control on spring-boot-4.0.11-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/boot/logging/java/JavaLoggingSystem$Factory.class changed it is not bound
+1 jar(s) kept; changed classes found: 2

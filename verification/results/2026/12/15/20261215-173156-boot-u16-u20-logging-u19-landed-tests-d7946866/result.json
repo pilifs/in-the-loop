@@ -1,0 +1,855 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866",
+  "title": "U19: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 6m25s, peak 5.8 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/15/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.json",
+    "sha256": "834a12a0826e079d28b9a853425f1042ee86cd6fb5c230cbbb9e36a152439b3c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866",
+      "title": "U19: landed-tests on the prepared inputs",
+      "description": "A task of the setup boot-u16-u20-logging (request verification/setups/boot-u16-u20-logging/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6bdf15d08c8dcc35cfd808b36b005120db04fdff013beac4064c00b1e1088a43.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "boot-u16-u20-logging"
+        ],
+        "proof-producer": [
+          "prep-boot-u16-u20-logging-3ac20591b10b"
+        ],
+        "proof-family": [
+          "boot-u16-u20-logging"
+        ],
+        "early-setup": [
+          "3ac20591b10b4fd289d956cd3b5baf07"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "U19",
+      "batch": {
+        "id": "boot-u16-u20-logging",
+        "row": "U19-landed-tests",
+        "work": "d7946866ce038143d1673e3e8951e1d0be7c2d1f898c9ff650cae0b389b18918"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/boot-u16-u20-logging.md (Claude Opus 5.5), following the /run-setup skill's steps",
+        "run": "prep-boot-u16-u20-logging-3ac20591b10b",
+        "phase": "setup",
+        "at": "2026-12-15T17:31:56+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "6bdf15d08c8dcc35cfd808b36b005120db04fdff013beac4064c00b1e1088a43"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U19.json fix verification/setups/boot-u16-u20-logging/out/U19/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U19.json parent verification/setups/boot-u16-u20-logging/out/U19/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U19.json transplant verification/setups/boot-u16-u20-logging/out/U19/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-fix.json",
+        "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/artifacts-fix.json",
+        "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-parent.json",
+        "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/artifacts-parent.json",
+        "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-transplant.json"
+      ],
+      "format": 9
+    }
+  },
+  "sourceCommit": "8ad9a85ceff9fa0839f88dc7567aa640719dccb1",
+  "runnerRoles": {
+    "source": "8ad9a85ceff9fa0839f88dc7567aa640719dccb1",
+    "requiredLevel": 9,
+    "capabilities": [
+      "labels.early-setup"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "aa96a585ae6e39ab96b68d1d1b7677d3b59a9790",
+        "digest": "db5a4bb4d3baa6e51c61d63c3a5d45a339b762fb455681f5b5f9219793645a04",
+        "formatLevel": 10
+      },
+      "inputs": [
+        {
+          "key": "6bdf15d08c8dcc35cfd808b36b005120db04fdff013beac4064c00b1e1088a43",
+          "bundleDigest": "6a7b2d705738dd06fd41e761bf3eb955d9d1a195aeea42b2aa701df0bee5bf5d",
+          "resolvedBy": {
+            "job": "20261215-175019-resolve-6bdf15d08c8d-u19-build-the-jars",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "aa96a585ae6e39ab96b68d1d1b7677d3b59a9790",
+        "digest": "db5a4bb4d3baa6e51c61d63c3a5d45a339b762fb455681f5b5f9219793645a04",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-21T07:45:35+00:00",
+  "finishedAt": "2026-12-21T07:52:28+00:00",
+  "wallSeconds": 413.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1641388,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "881ba0a04eac4cc39295340bf151ee12",
+      "sequence": 2,
+      "active": [
+        1
+      ],
+      "early": true
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 4.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 86096683008
+        },
+        {
+          "cpus": 5.0,
+          "memoryBytes": 11811160064,
+          "availableBytes": 86096683008
+        }
+      ]
+    },
+    "code": {
+      "digest": "db5a4bb4d3baa6e51c61d63c3a5d45a339b762fb455681f5b5f9219793645a04",
+      "commit": "aa96a585ae6e39ab96b68d1d1b7677d3b59a9790",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6206111744,
+    "wallSeconds": 385.9,
+    "cpuSeconds": 1028.3,
+    "memoryOfEstimate": 0.96,
+    "durationOfEstimate": 0.32
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U19.json fix verification/setups/boot-u16-u20-logging/out/U19/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 130.1511330450885,
+        "truncated": false
+      },
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 130.351,
+      "cpuSeconds": 350.119,
+      "cpuThrottledSeconds": 52.857,
+      "peakMemoryBytes": 6206111744,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 96,
+        "bytes": 8151,
+        "sha256": "ef84ebd27d3d544f29a7ba8e66a26c689aaf4663553b2494ea281962aab8891d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :core:spring-boot:legalResources",
+        "> Task :core:spring-boot:processTestFixturesResources NO-SOURCE",
+        "> Task :core:spring-boot:processTestResources",
+        "> Task :core:spring-boot:itlRuntimeClasspath",
+        "> Task :test-support:spring-boot-test-support:compileJava",
+        "> Task :test-support:spring-boot-test-support:processResources NO-SOURCE",
+        "> Task :test-support:spring-boot-test-support:classes",
+        "> Task :test-support:spring-boot-test-support:legalResources",
+        "> Task :test-support:spring-boot-test-support:jar",
+        "> Task :core:spring-boot:compileKotlin",
+        "",
+        "> Task :core:spring-boot:compileJava",
+        "Note: GraalVmProcessor: writing GraalVM metadata for 10 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.",
+        "Note: PluginProcessor: writing plugin descriptor for 12 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.",
+        "",
+        "> Task :core:spring-boot:classes",
+        "> Task :core:spring-boot:jar",
+        "> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :core:spring-boot:compileTestFixturesJava",
+        "> Task :core:spring-boot:testFixturesClasses",
+        "> Task :core:spring-boot:testFixturesJar",
+        "> Task :core:spring-boot:compileTestKotlin",
+        "> Task :core:spring-boot:compileTestJava",
+        "> Task :core:spring-boot:testClasses",
+        "> Task :core:spring-boot:test",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/work/verification/setups/boot-u16-u20-logging/out/U19/landed-tests/.build-U19",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 5s",
+        "35 actionable tasks: 35 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"U19\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.8.jar\", \"sha256\": \"5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the ",
+        "binding control on spring-boot-4.0.11-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/boot/logging/java/JavaLoggingSystem$Factory.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.springframework.boot.logging.java.JavaLoggingSystemTests"
+          ],
+          "executed": 15,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U19.json parent verification/setups/boot-u16-u20-logging/out/U19/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 127.03706185612828,
+        "truncated": false
+      },
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 127.237,
+      "cpuSeconds": 336.392,
+      "cpuThrottledSeconds": 49.498,
+      "peakMemoryBytes": 5776535552,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 96,
+        "bytes": 8219,
+        "sha256": "9dfc86898944e619f65f7ee2b1ca49422a7fd2235465fd2a038f7fb8f5050bb8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :test-support:spring-boot-test-support:processResources NO-SOURCE",
+        "> Task :test-support:spring-boot-test-support:classes",
+        "> Task :test-support:spring-boot-test-support:legalResources",
+        "> Task :test-support:spring-boot-test-support:jar",
+        "> Task :core:spring-boot:processResources",
+        "> Task :core:spring-boot:legalResources",
+        "> Task :core:spring-boot:processTestFixturesResources NO-SOURCE",
+        "> Task :core:spring-boot:processTestResources",
+        "> Task :core:spring-boot:itlRuntimeClasspath",
+        "> Task :core:spring-boot:compileKotlin",
+        "",
+        "> Task :core:spring-boot:compileJava",
+        "Note: GraalVmProcessor: writing GraalVM metadata for 10 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.",
+        "Note: PluginProcessor: writing plugin descriptor for 12 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.",
+        "",
+        "> Task :core:spring-boot:classes",
+        "> Task :core:spring-boot:jar",
+        "> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :core:spring-boot:compileTestFixturesJava",
+        "> Task :core:spring-boot:testFixturesClasses",
+        "> Task :core:spring-boot:testFixturesJar",
+        "> Task :core:spring-boot:compileTestKotlin",
+        "> Task :core:spring-boot:compileTestJava",
+        "> Task :core:spring-boot:testClasses",
+        "> Task :core:spring-boot:test",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/work/verification/setups/boot-u16-u20-logging/out/U19/landed-tests/.build-U19",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 2s",
+        "35 actionable tasks: 35 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"U19\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.8.jar\", \"sha256\": \"5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the ",
+        "binding control on spring-boot-4.0.11-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/boot/logging/java/JavaLoggingSystem$Factory.class changed it is not bound",
+        "1 jar(s) kept; changed classes found: 2"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U19.json transplant verification/setups/boot-u16-u20-logging/out/U19/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 128.07879793201573,
+        "truncated": false
+      },
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 128.279,
+      "cpuSeconds": 341.823,
+      "cpuThrottledSeconds": 56.681,
+      "peakMemoryBytes": 5727748096,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 113,
+        "bytes": 8632,
+        "sha256": "82a49b8612ee90beb1342b9881f271588523c9013814b0b177f96c79ee7d3781",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE",
+        "> Task :core:spring-boot:compileTestFixturesJava",
+        "> Task :core:spring-boot:testFixturesClasses",
+        "> Task :core:spring-boot:testFixturesJar",
+        "> Task :core:spring-boot:compileTestKotlin",
+        "> Task :core:spring-boot:compileTestJava",
+        "> Task :core:spring-boot:testClasses",
+        "",
+        "> Task :core:spring-boot:test",
+        "",
+        "JavaLoggingSystemTests > withFileInDirectoryWithNonAsciiName(CapturedOutput) FAILED",
+        "    java.lang.AssertionError at JavaLoggingSystemTests.java:105",
+        "",
+        "15 tests completed, 1 failed",
+        "",
+        "> Task :core:spring-boot:test FAILED",
+        "",
+        "Found test failures in 1 test task:",
+        "",
+        ":core:spring-boot:test",
+        "    org.springframework.boot.logging.java.JavaLoggingSystemTests > withFileInDirectoryWithNonAsciiName(CapturedOutput)",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/work/verification/setups/boot-u16-u20-logging/out/U19/landed-tests/.build-U19",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':core:spring-boot:test'.",
+        "> There were failing tests. See the report at: file:///srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/work/verification/setups/boot-u16-u20-logging/out/U19/landed-tests/.build-U1",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 2m 4s",
+        "34 actionable tasks: 34 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"U19\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.8.jar\", \"sha256\": \"5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 908,
+      "sha256": "590fab396a4911ba01e08067cf91824800dcfb334b08beeaaf22864cb76fe9ea",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 143490,
+      "sha256": "fea283a2d866e14d7c4637024b1f8e80e0fbcdac085f46b7b13e55ae28b9626f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 955,
+      "sha256": "fefc54bb22d35fac8a554b90df15809a5370ad342fcd9c2f807ddeecdf5862fc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 143493,
+      "sha256": "845f900b5fa885eacf646327735c4958d28ceae0a08d8f8cd639cc0a20118d4f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 983,
+      "sha256": "b32c558004d8166815a927e7c608f9a32b7f15f39f6910db6df0cbeb034dc5ab",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-21T07:54:54+00:00",
+    "applied": [
+      "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-fix.json",
+      "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/artifacts-fix.json",
+      "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-parent.json",
+      "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/artifacts-parent.json",
+      "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "5a6e1f45f16b468fdada3d12d24cd9b049547dee7b7f4de6464446fb530c9b00",
+    "disk": {
+      "resultBytes": 372736,
+      "retainedBytes": 3801444352
+    }
+  },
+  "attempt": {
+    "id": "20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/001-535810",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "6bdf15d08c8dcc35cfd808b36b005120db04fdff013beac4064c00b1e1088a43",
+      "view": "/srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/readiness/6bdf15d08c8dcc35",
+      "env": "BOOTU16_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/readiness/6bdf15d08c8dcc35/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/readiness/6bdf15d08c8dcc35/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866/20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810/readiness/6bdf15d08c8dcc35/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/c850902b78cea9cd24bcf91cd875d6a15e3ec11a883f554778737ef97dd5a0c7",
+        "ITL_RETAINED_JARS_DIGEST": "c850902b78cea9cd24bcf91cd875d6a15e3ec11a883f554778737ef97dd5a0c7"
+      },
+      "bundleDigest": "6a7b2d705738dd06fd41e761bf3eb955d9d1a195aeea42b2aa701df0bee5bf5d",
+      "receiptAt": "2026-12-15T18:01:59+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261215-175019-resolve-6bdf15d08c8d-u19-build-the-jars",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0.015,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 26.2,
+  "declared": [
+    {
+      "path": "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810"
+    },
+    {
+      "path": "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810"
+    },
+    {
+      "path": "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810"
+    },
+    {
+      "path": "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810"
+    },
+    {
+      "path": "verification/setups/boot-u16-u20-logging/out/U19/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 483219.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 413.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 26.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 385.9,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 1028.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 385.9
+    },
+    "queue": {
+      "writtenAt": "2026-12-15T17:49:21+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-15T17:50:53+00:00",
+      "admittedAt": "2026-12-21T07:45:35+00:00",
+      "startedAt": "2026-12-21T07:45:35+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 482082.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 482174.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261215-175019-resolve-6bdf15d08c8d-u19-build-the-jars for readiness 6bdf15d08c8d has not finished",
+          "at": "2026-12-15T17:50:54+00:00"
+        },
+        {
+          "state": "deferred",
+          "why": "early setup requires a current permit for this family, run and generation",
+          "at": "2026-12-15T18:05:40+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261221T075228Z-688836e7adabb4a9",
+      "outputs": "20261221T075228Z-794901c1ae92aa7a",
+      "diff": "20261221T075228Z-855534e7d29ee7cd"
+    }
+  },
+  "storage": {
+    "allocation": "20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866.001.535810",
+    "generation": "d7ead83096b9d1017a6463396f289e4a",
+    "access": "ordinary",
+    "review": {
+      "members": 43,
+      "bytes": 356958,
+      "allocation": "fc6d60487e9e2c1e25aa2c2e1ae6218c",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 381029433344,
+    "peakBytes": 5133631488,
+    "endBytes": 3801411584,
+    "retainedBytes": 3801411584,
+    "samples": 25,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 5133611008,
+        "bytes": 3801391104,
+        "inodes": 147093
+      }
+    }
+  }
+}
