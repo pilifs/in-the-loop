@@ -177,12 +177,12 @@ class Intake(unittest.TestCase):
             self.preview(self.args("--set", "earlySetup=yes"))
         with self.assertRaisesRegex(q.Problem, "finished brief"):
             self.preview(self.args("--set", "generateKind=product-planning", "--set", "generate=gpt-6.3-astra",
-                                   "--set", "setup=claude-opus-5-5", "--set", "earlySetup=yes"))
-        args = self.args("--set", "setup=claude-opus-5-5", "--set", "earlySetup=yes")
+                                   "--set", "setup=claude-opus-5-6", "--set", "earlySetup=yes"))
+        args = self.args("--set", "setup=claude-opus-5-6", "--set", "earlySetup=yes")
         view = self.preview(args)
         self.assertEqual(view["phases"]["setup"]["earlySetup"], "yes")
         self.assertEqual(view["origins"]["earlySetup"], "review override")
-        self.assertNotEqual(view["preview"], self.preview(self.args("--set", "setup=claude-opus-5-5"))["preview"])
+        self.assertNotEqual(view["preview"], self.preview(self.args("--set", "setup=claude-opus-5-6"))["preview"])
         self.approve(args)
         data = q.read(self.root)
         row, = intake.listing(self.root, data, False)["queue"]
@@ -202,7 +202,7 @@ class Intake(unittest.TestCase):
     def test_prepared_setup_survives_domain_edit_and_rechecks_replacement_on_recovery(self):
         # The setup is separate from the foreground phase. A writer crash after
         # reservation must leave enough input to judge the same attempt on retry.
-        self.approve(self.args("--set", "setup=claude-opus-5-5", "--set", "earlySetup=yes"))
+        self.approve(self.args("--set", "setup=claude-opus-5-6", "--set", "earlySetup=yes"))
         with q.locked(self.root) as data:
             entry, = data["entries"]
             prep = {"run": "sample-early", "state": "ready", "generation": "b" * 32, "family": "sample",
@@ -234,7 +234,7 @@ class Intake(unittest.TestCase):
         folder.mkdir()
         self.file.rename(folder / self.file.name)
         self.file = folder / self.file.name
-        self.file.write_text("---\nqueue.earlySetup: yes\nqueue.setup: claude-opus-5-5\n---\n" + self.file.read_text())
+        self.file.write_text("---\nqueue.earlySetup: yes\nqueue.setup: claude-opus-5-6\n---\n" + self.file.read_text())
         with patch.object(inbox, "QUIET_SECONDS", 0):
             args = self.args("--reason", "Explicit automatic submission")
             args.automatic = self.preview(args)["preview"]

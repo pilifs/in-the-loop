@@ -92,7 +92,7 @@ Early setup is **off by default for every brief**. For a fully written brief wit
 ```yaml
 ---
 queue.generate: none
-queue.setup: claude-opus-5-5
+queue.setup: claude-opus-5-6
 queue.earlySetup: yes
 ---
 ```

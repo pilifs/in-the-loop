@@ -35,7 +35,7 @@ class Projection(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             one, two, three = [queue_state.new_entry(k) for k in ("first", "prepare", "third")]
-            two["settings"] = {"earlySetup": "yes", "setup": "claude-opus-5-5"}
+            two["settings"] = {"earlySetup": "yes", "setup": "claude-opus-5-6"}
             data = {"entries": [one, two, three], "defaults": {}, "families": {"active": "first"},
                     "deadLetter": [{"name": "archive", "deadLetter": {"archive": True}},
                                    {"name": "active", "deadLetter": {"blocker": {"kind": "test"}}}]}
@@ -193,7 +193,7 @@ class Projection(unittest.TestCase):
     def test_project_choice_respects_controller_limit_and_budget_before_host_capacity(self):
         with tempfile.TemporaryDirectory() as directory:
             entry = queue_state.new_entry("generation")
-            entry.update(project="verification/projects/o/r/1", settings={"generate": "claude-opus-5-5"})
+            entry.update(project="verification/projects/o/r/1", settings={"generate": "claude-opus-5-6"})
             data = {"entries": [entry], "defaults": {}, "assembly": {"maxStarts": 0}}
             rows = work.queue_rows(Path(directory), data, None, 0)[0]
             self.assertEqual(rows[0]["reason"], "budget limit")

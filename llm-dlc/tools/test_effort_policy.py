@@ -106,7 +106,7 @@ class EffortPolicyConfig(unittest.TestCase):
         routine = effort_policy.resolve_tier(REPO, cfg, "routine")
         self.assertEqual(routine["effort"], {"generate": "low", "setup": "high", "domain": "low"})
         self.assertEqual(routine["invocations"]["generate"], {"client": "codex", "model": "gpt-6.3-astra", "effort": "low"})
-        self.assertEqual(routine["invocations"]["setup"], {"client": "claude", "model": "claude-opus-5-5", "effort": "high"})
+        self.assertEqual(routine["invocations"]["setup"], {"client": "claude", "model": "claude-opus-5-6", "effort": "high"})
         self.assertEqual(routine["invocations"]["domain"], {"client": "codex", "model": "gpt-6.3-astra", "effort": "low"})
         scope = effort_policy.resolve_tier(REPO, cfg, "scope")
         self.assertEqual(scope["effort"], {"generate": None, "setup": None, "domain": None})
@@ -121,7 +121,7 @@ class EffortPolicyConfig(unittest.TestCase):
                 "tiers": {
                     "scope": {"generate": None, "setup": None, "domain": None},
                     "routine": {
-                        "generate": {"effort": "low", "client": "claude", "model": "claude-opus-5-5"},
+                        "generate": {"effort": "low", "client": "claude", "model": "claude-opus-5-6"},
                         "setup": "medium",
                         "domain": {"effort": "low", "session": "fresh"},
                     },
@@ -135,14 +135,14 @@ class EffortPolicyConfig(unittest.TestCase):
             sha = hashlib.sha256(raw).hexdigest()
             cfg = effort_policy.load_config(root, "effort.json", expected_sha256=sha)
             resolved = effort_policy.resolve_tier(root, cfg, "routine")
-            self.assertEqual(resolved["invocations"]["generate"], {"client": "claude", "model": "claude-opus-5-5", "effort": "low"})
+            self.assertEqual(resolved["invocations"]["generate"], {"client": "claude", "model": "claude-opus-5-6", "effort": "low"})
             self.assertEqual(resolved["invocations"]["setup"]["effort"], "medium")
             self.assertEqual(resolved["invocations"]["domain"]["session"], "fresh")
             with self.assertRaisesRegex(ValueError, "digest differs"):
                 effort_policy.load_config(root, "effort.json", expected_sha256="0" * 64)
             # Unsupported client/effort pair (claude + ultra) is rejected on load.
             bad = json.loads(raw)
-            bad["tiers"]["novel"]["generate"] = {"effort": "ultra", "client": "claude", "model": "claude-opus-5-5"}
+            bad["tiers"]["novel"]["generate"] = {"effort": "ultra", "client": "claude", "model": "claude-opus-5-6"}
             (root / "bad.json").write_text(json.dumps(bad))
             with self.assertRaisesRegex(ValueError, "unsupported invocation"):
                 effort_policy.load_config(root, "bad.json")

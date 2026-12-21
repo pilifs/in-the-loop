@@ -2,14 +2,14 @@
 name: orchestrate-run
 description: Orchestrate a run in this repository, as its watcher. One agent works toward one outcome: a piece of work the user describes, a brief (with a setup phase first when it names outside sources), a brief written from a list of pull requests, or a queue of briefs run one after the other. The agent is given a starting prompt, and after each of its context windows the watcher judges whether it gets another, which takes the run's continue message. That message is the user's alone: a person can change it between two cycles, from their own terminal, to steer the run, and the watcher never does. Start it only when the user asks for this skill or for such a run, never as a step of other work: a run takes hours and spends their tokens. It was called single-agent-run until 2026-11-27 (llm-dlc/retired.md).
 argument-hint: "[--name NAME] [--brief FILE] [--setup] [--continue \"TEXT\"] [--workspace NAME] [--cycles N] [--fork SESSION | --session SESSION] [--client claude|codex] [--model ID] [--effort LEVEL] [--memory SIZE] [--verdict-wait SECONDS] [--unattended] [--summary-interval SECONDS] <the starting prompt>"
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 ---
 
 # Orchestrate a run
 
 You are the watcher of a run in this repository. One agent works toward one outcome, and you stand outside it: you
-are one session, on Opus 5.5, and you do none of the run's work. You start the agent, you are called back when its
+are one session, on Opus 5.6, and you do none of the run's work. You start the agent, you are called back when its
 turn ends, you judge whether it gets another, and you keep the user informed. Everything you run is
 `python3 llm-dlc/tools/single_run.py`, whose own first lines say what each command does, and for a queue of briefs
 `python3 llm-dlc/tools/brief_queue.py`.
@@ -32,12 +32,12 @@ landed when it is done. The other workflows this repository had (a brief's strea
 loops started by hand) are retired: [`llm-dlc/retired.md`](../../../llm-dlc/retired.md) says what each was and where
 to find it. Don't start one, and don't look for its commands.
 
-- **You run on Opus 5.5 in Claude Code, or on Sol 6.2 in Codex**, the two models approved for the watcher's role.
+- **You run on Opus 5.6 in Claude Code, or on Sol 6.2 in Codex**, the two models approved for the watcher's role.
   If you are another model, say so and stop: the user switches models (`/model`) and runs the skill again.
 - **Where this says "as a background task"**: Claude Code runs such a command in the background and calls you
   back when it exits. In a client without that, run the `wait` in the foreground with its own `--timeout SECONDS`
   and run it again when it returns with nothing.
-- **Any Opus 5.5 or Sol 6.2 session of this checkout can be the watcher**, one that is already open and has done other work
+- **Any Opus 5.6 or Sol 6.2 session of this checkout can be the watcher**, one that is already open and has done other work
   included. Nothing of the run lives in your context: it is all in files
   (`llm-dlc/loop-summaries/single-NAME/`), so a session that was compacted, or a new one that takes a run over,
   reads where the run stands and goes on (see "A run under way").

@@ -342,7 +342,7 @@ class AnEntryQueuedBeforeKeepsItsSettings(World):
     ]
 
     def test_every_shape_of_the_real_queue_resolves_to_exactly_what_it_did(self):
-        for defaults in ({}, {"client": "claude", "model": "claude-opus-5-5", "prompt": "aspirational", "setup": "none"}):
+        for defaults in ({}, {"client": "claude", "model": "claude-opus-5-6", "prompt": "aspirational", "setup": "none"}):
             (self.root / brief_queue.QUEUE).write_text(json.dumps({"defaults": defaults, "entries": [
                 {"state": "queued", "source": "s.md", "copy": "s.md", "done": [], "runs": {}, **e} for e in self.BEFORE]}))
             data = brief_queue.read(self.root)

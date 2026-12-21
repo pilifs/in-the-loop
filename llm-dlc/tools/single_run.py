@@ -79,7 +79,7 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
                                         its pid, and named; nothing else of the run is touched. --dry-run only names them.
     single_run.py list                  the runs this checkout knows, and which are under way
     single_run.py setup NAME --brief FILE [--record FILE] [start's options, but the texts]
-        start a brief's setup phase as the run NAME: a setup agent (Claude Opus 5.5 at high effort, unless --client,
+        start a brief's setup phase as the run NAME: a setup agent (Claude Opus 5.6 at high effort, unless --client,
         --model or --effort say otherwise) that only prepares what the brief needs, so that the domain run that
         follows can start the real work at once. It prepares through jobs (`/run-setup`): it writes a setup request
         and reads what the jobs found, and fetches, clones and builds nothing inline. Its two texts are SETUP_TEMPLATE's, with the

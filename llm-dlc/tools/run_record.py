@@ -14,7 +14,7 @@ SIGN_IN_STATUS = 4
 # A setup phase (`setup`): the texts' template, the agent it runs by default, and the record's last section, which
 # `notes` puts into the brief for the domain agent. Opus 5.5 did the first one (2026-11-22, the Spring brief).
 SETUP_TEMPLATE = "llm-dlc/loops/setup-agent-template.md"
-SETUP_CLIENT, SETUP_MODEL, SETUP_EFFORT = "claude", "claude-opus-5-5", "high"
+SETUP_CLIENT, SETUP_MODEL, SETUP_EFFORT = "claude", "claude-opus-5-6", "high"
 SETUP_RECORD = "## Setup record"        # what a setup run's record holds for the domain agent, written by `jobs/setup.py record`
 # Its five sections, always (jobs/setup.py SECTIONS): the proof work starts from the same place whatever the setup was.
 SETUP_SECTIONS = ("What was asked", "What is ready, at which level, by which receipt", "What was withheld, and why",

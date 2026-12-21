@@ -46,7 +46,7 @@
 # FEATURE_LOOP_CLIENT=codex has the session's turns carried by Codex instead of Claude Code: the instruction, the
 # cycle, the commit check, the verdict and the record are the same, and only the starting, resuming and compacting
 # of a turn go through llm-dlc/tools/agent_client.py, which prints the stream this script already reads. The run
-# keeps its model's name: the operator's equivalences give the Codex model for it (Fable 5.2: Astra 6.2, Opus 5.5:
+# keeps its model's name: the operator's equivalences give the Codex model for it (Fable 5.2: Astra 6.2, Opus 5.6:
 # Sol 6.2), and a model with none is refused before a turn is spent. The effort is passed on as it is. A fork is
 # made on the client of the session it copies: a Codex session starts as a fork of a Codex session, and cannot
 # start as a fork of a Claude Code conversation.

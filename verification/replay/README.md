@@ -33,6 +33,8 @@ Version 1 of the queue has an explicit version, a single session-history record,
 
 The version-1 admission wave and both states of the refused landing expect five concurrent download slots since `cd5c88a457`. The original baseline still records two.
 
+Version 1 expects Claude Opus 5.6 as the default setup model since 2026-12-21, when the user moved the Opus role from 5.5. The original baseline still records 5.5.
+
 ### Check the first difference
 
 The checkout reader runs the same driver through `simulate`. Choose a private output folder under `~/.cache/in-the-loop/` for `$out`.

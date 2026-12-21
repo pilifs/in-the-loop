@@ -128,7 +128,7 @@ def intake(history, folder, case, client):
     api.commit = lambda root, paths, title, body: commit(title, *paths)
     api.Landed = lambda root: SimpleNamespace(commit=git("rev-parse", "HEAD"))
     api.landed_bytes = lambda root, path, rev: subprocess.check_output(["git", "cat-file", "blob", rev + ":" + path])
-    model = {"codex": "gpt-6.3-astra", "agy": "gemini-4-carbon", "claude": "claude-opus-5-5"}[client]
+    model = {"codex": "gpt-6.3-astra", "agy": "gemini-4-carbon", "claude": "claude-opus-5-6"}[client]
     args = api.queue_parser().parse_args(["intake", "preview", name, "--set", "client=" + client,
         "--set", "model=" + model, "--set", "effort=high", "--set", "session=new", "--set", "review=none"])
     view = brief_intake.prepare(api, root, api.read(root), args)[0]

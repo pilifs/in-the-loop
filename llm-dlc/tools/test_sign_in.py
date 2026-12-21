@@ -102,7 +102,7 @@ class ACodexTurn(unittest.TestCase):
                "CODEX_HOME": str(tmp / "codex-home"), "AGENT_CLIENT_CODEX": str(TOOLS / "codex_standin.py"), "AGENT_CLIENT_STATE": str(tmp / "state"),
                "XDG_CACHE_HOME": str(tmp / "cache"), "CODEX_STANDIN_STATE": str(tmp / "codex"), "CODEX_STANDIN_MODES": mode}
         r = subprocess.run([sys.executable, str(TOOLS / "agent_client.py"), "run", "--client", "codex", "--session",
-                            "0f0f0f0f-1111-4222-8333-444455556666", "--model", "claude-opus-5-5", "--effort", "high",
+                            "0f0f0f0f-1111-4222-8333-444455556666", "--model", "claude-opus-5-6", "--effort", "high",
                             "--cwd", str(tmp / "work"), "Do the next piece."], cwd=tmp / "work", env=env, capture_output=True, text=True, timeout=60)
         events = [json.loads(line) for line in r.stdout.splitlines() if line.startswith("{")]
         return r.returncode, next(e for e in reversed(events) if e.get("type") == "result")

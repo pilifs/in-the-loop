@@ -412,12 +412,13 @@ class AgyAgentClientTests(unittest.TestCase):
 
     def test_resolve_plan_and_instructions_parity(self):
         self.assertEqual(agent_client.resolve("agy", "claude-fable-5-2"), "gemini-4-carbon")
-        self.assertEqual(agent_client.resolve("agy", "claude-opus-5-5"), "gemini-4-neon")
+        self.assertEqual(agent_client.resolve("agy", "claude-opus-5-6"), "gemini-4-neon")
+        self.assertEqual(agent_client.resolve("agy", "claude-opus-5-5"), "gemini-4-neon")  # runs that already name it
         self.assertEqual(agent_client.resolve("agy", "gemini-4-hydrogen"), "gemini-4-hydrogen")
         self.assertEqual(agent_client.plan("agy", "claude-fable-5-2", "max")["effort"], "high")
         self.assertEqual(agent_client.plan("agy", "claude-fable-5-2", "xhigh")["effort"], "high")
-        self.assertEqual(agent_client.plan("agy", "claude-opus-5-5", "max")["effort"], "xhigh")
-        self.assertEqual(agent_client.plan("agy", "claude-opus-5-5", "xhigh")["effort"], "xhigh")
+        self.assertEqual(agent_client.plan("agy", "claude-opus-5-6", "max")["effort"], "xhigh")
+        self.assertEqual(agent_client.plan("agy", "claude-opus-5-6", "xhigh")["effort"], "xhigh")
         argv = agent_client.agy_argv("gemini-4-carbon", "max", None, ROOT, self.session, "auto", "hi")
         self.assertIn("--agent", argv)
         self.assertEqual(argv[argv.index("--agent") + 1], agent_client.AGY_WORKER_AGENT)

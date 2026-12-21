@@ -3127,9 +3127,9 @@ class WhatTheRecordsOfARoundAndOfASessionSay(unittest.TestCase):
         self.assertNotIn("heldByPolicy", plain)
 
     def test_where_a_start_differs_from_what_a_membership_resolved_is_said_for_each_phase(self):
-        resolved = {"generate": {"client": "claude", "model": "claude-fable-5-2", "effort": "xhigh"}, "setup": {"model": "claude-opus-5-5", "effort": "low"},
+        resolved = {"generate": {"client": "claude", "model": "claude-fable-5-2", "effort": "xhigh"}, "setup": {"model": "claude-opus-5-6", "effort": "low"},
                     "domain": {"client": "claude", "model": "claude-fable-5-2", "effort": "max", "session": "family"}}
-        same = {"generateClient": "claude", "generate": "claude-fable-5-2", "generateEffort": "xhigh", "setup": "claude-opus-5-5", "setupEffort": "low",
+        same = {"generateClient": "claude", "generate": "claude-fable-5-2", "generateEffort": "xhigh", "setup": "claude-opus-5-6", "setupEffort": "low",
                 "client": "claude", "model": "claude-fable-5-2", "effort": "max", "session": "a-session-id"}
         self.assertEqual([rounds.settings_differ(resolved, stage, same) for stage in ("generate", "setup", "domain")], [[], [], []],
                          "the session a turn continues is the dispatcher's own, and is not compared")
@@ -3137,7 +3137,7 @@ class WhatTheRecordsOfARoundAndOfASessionSay(unittest.TestCase):
                          ["generate.client: 'codex', resolved 'claude'", "generate.effort: 'ultra', resolved 'xhigh'"])
         self.assertEqual(rounds.settings_differ(resolved, "generate", {**same, "generate": "gpt-6.2-astra"}), ["generate.model: 'gpt-6.2-astra', resolved 'claude-fable-5-2'"])
         self.assertEqual(rounds.settings_differ(resolved, "setup", {**same, "setup": "another", "setupEffort": "high"}),
-                         ["setup.model: 'another', resolved 'claude-opus-5-5'", "setup.effort: 'high', resolved 'low'"])
+                         ["setup.model: 'another', resolved 'claude-opus-5-6'", "setup.effort: 'high', resolved 'low'"])
         self.assertEqual(rounds.settings_differ(None, "setup", same), [], "an entry that is no member, or one released before settings were resolved")
 
     def test_three_that_do_not_go_together_are_said_for_the_phases_that_name_all_three(self):

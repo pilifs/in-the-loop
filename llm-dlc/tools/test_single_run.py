@@ -1221,7 +1221,7 @@ class SingleRunTest(unittest.TestCase):
             "input": 2, "output": 10, "cache_read": 0.1, "cache_write_5m": 2.5, "cache_write_1h": 5}}}))
         codex = self.codex(CODEX_STANDIN_MODES="commit", CODEX_HOME=str(self.tmp / "codex-home"),
                            CODEX_STANDIN_USAGE="200000,10000")  # at $2 and $10 a million tokens, $0.50 a turn
-        self.start("--prompt", PROMPT, "--continue", CONTINUE, "--client", "codex", "--model", "claude-opus-5-5", **codex)
+        self.start("--prompt", PROMPT, "--continue", CONTINUE, "--client", "codex", "--model", "claude-opus-5-6", **codex)
         first = self.wait()
         self.assertEqual(first["cycle"]["cost"], 0.5)
         self.tool("answer", "thing", "continue", "--reason", "The thing does not work yet.")
@@ -1243,9 +1243,9 @@ class SingleRunTest(unittest.TestCase):
         codex = {"CODEX_HOME": str(self.tmp / "codex-home"),
                  "AGENT_CLIENT_CODEX": str(TOOLS / "codex_standin.py"), "CODEX_STANDIN_STATE": str(self.tmp / "codex"),
                  "CODEX_STANDIN_LOG": str(codex_log), "CODEX_STANDIN_MODES": "commit"}
-        started = self.start("--prompt", PROMPT, "--continue", CONTINUE, "--client", "codex", "--model", "claude-opus-5-5", **codex)
+        started = self.start("--prompt", PROMPT, "--continue", CONTINUE, "--client", "codex", "--model", "claude-opus-5-6", **codex)
         self.assertEqual((started["client"], started["model"], started["runs"], started["effort"]),
-                         ("codex", "claude-opus-5-5", "gpt-6.2-sol", "high"))
+                         ("codex", "claude-opus-5-6", "gpt-6.2-sol", "high"))
         first = self.wait()
         self.assertEqual((first["kind"], first["event"]["type"], first["cycle"]["cycle"]), ("question", "run", 1))
         self.assertIn(f"the stand-in's report of turn 1 (commit); it was told: {PROMPT}", first["cycle"]["report"])
@@ -1264,7 +1264,7 @@ class SingleRunTest(unittest.TestCase):
         self.assertEqual(calls[0]["argv"][:2], ["debug", "prompt-input"])
         calls = calls[1:]
         work = [c["argv"] for c in calls if c["argv"][0] == "exec"]
-        # the first turn starts a thread with the user's prompt, word for word, on the model that stands for Opus 5.5
+        # the first turn starts a thread with the user's prompt, word for word, on the model that stands for Opus 5.6
         self.assertNotIn("resume", work[0])
         self.assertEqual((work[0][-1], work[0][work[0].index("-m") + 1]), (PROMPT, "gpt-6.2-sol"))
         self.assertIn('model_reasoning_effort="high"', work[0])
@@ -1280,7 +1280,7 @@ class SingleRunTest(unittest.TestCase):
         self.assertEqual([(c["identity"], c["run"]) for c in calls], [([], [])] * len(calls))
         self.assertEqual(self.calls(), [])
         text = self.record()
-        self.assertIn("The session's turns are carried by codex, which runs gpt-6.2-sol for the claude-opus-5-5 this loop asks for.", text)
+        self.assertIn("The session's turns are carried by codex, which runs gpt-6.2-sol for the claude-opus-5-6 this loop asks for.", text)
         # and names the thread Codex gave the session, under which its trace is: the statistics and the published
         # record find the run by it (loop_stats.record_session)
         self.assertIn(f"Codex thread {thread} carries session {started['session']}.", text)
@@ -1293,8 +1293,8 @@ class SingleRunTest(unittest.TestCase):
         self.assertIn("keeps the client it started with", err)
         status, _, err = self.tool("start", "other", "--prompt", PROMPT, "--client", "codex", "--fork", PARENT, ok=False)
         self.assertIn("cannot start as a fork", err)
-        status, _, err = self.tool("start", "other", "--prompt", PROMPT, "--client", "codex", "--model", "claude-sonnet-5-5", ok=False)
-        self.assertIn("no Codex model stands for claude-sonnet-5-5", err)
+        status, _, err = self.tool("start", "other", "--prompt", PROMPT, "--client", "codex", "--model", "claude-sonnet-5-6", ok=False)
+        self.assertIn("no Codex model stands for claude-sonnet-5-6", err)
 
     @cost("tool")
     def test_a_setup_phase_runs_the_templates_texts_on_opus_and_puts_its_notes_into_every_copy_of_the_brief(self):
@@ -1309,7 +1309,7 @@ class SingleRunTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"STANDIN_MODES": "commit"}):
             started = json.loads(self.tool("setup", "prep", "--brief", self.root / "notes/brief.md", "--memory", "none",
                                            "--no-verification", "--verdict-wait", 30)[1])
-        self.assertEqual((started["client"], started["model"], started["effort"]), ("claude", "claude-opus-5-5", "high"))
+        self.assertEqual((started["client"], started["model"], started["effort"]), ("claude", "claude-opus-5-6", "high"))
         self.assertEqual(started["setup"], {"brief": "notes/brief.md", "record": "llm-dlc/loops/brief-setup.md"})
         self.wait("prep")
         first = self.prompts()[0]
@@ -1317,7 +1317,7 @@ class SingleRunTest(unittest.TestCase):
                                                   **started["setup"])
         self.assertIn(expected.strip(), first)
         self.assertEqual((self.run_dir("prep") / "continue.md").read_text(), resume)
-        self.assertIn("claude-opus-5-5", self.calls()[0]["args"])
+        self.assertIn("claude-opus-5-6", self.calls()[0]["args"])
         self.tool("answer", "prep", "stop", "--reason", "Only its jobs are left.")
         self.wait("prep", kind="ended")
         status, _, err = self.tool("setup", "prep", "--record", "elsewhere.md", ok=False)  # continued, never re-set up

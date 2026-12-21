@@ -9,27 +9,28 @@
     "version": "2.1.326"
   },
   "models": [
-    "claude-opus-5-5"
+    "claude-opus-5-5",
+    "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-21T21:31:33.198Z",
-  "duration_seconds": 2969630,
+  "ended": "2026-12-21T22:10:20.844Z",
+  "duration_seconds": 2971958,
   "stats": {
-    "turns": 1024,
-    "api_calls": 12150,
-    "tool_calls": 10520,
-    "tool_errors": 99,
-    "compactions": 48,
+    "turns": 1029,
+    "api_calls": 12161,
+    "tool_calls": 10529,
+    "tool_errors": 100,
+    "compactions": 49,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 128717,
-      "output_tokens": 8720963,
-      "cache_read_input_tokens": 3784543940,
-      "cache_creation_input_tokens": 24451761
+      "input_tokens": 128743,
+      "output_tokens": 8727881,
+      "cache_read_input_tokens": 3787397768,
+      "cache_creation_input_tokens": 24519790
     }
   },
   "tools": {
-    "Bash": 9583,
+    "Bash": 9592,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
@@ -886,24 +887,38 @@
     {
       "index": 48,
       "started": "2026-12-21T13:26:03.459Z",
-      "ended": "2026-12-21T21:31:33.198Z",
-      "turns": 14,
-      "api_calls": 148,
+      "ended": "2026-12-21T21:50:01.607Z",
+      "turns": 15,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 362,
-        "output_tokens": 142267,
-        "cache_read_input_tokens": 37424590,
-        "cache_creation_input_tokens": 345935
+        "input_tokens": 380,
+        "output_tokens": 146628,
+        "cache_read_input_tokens": 40043064,
+        "cache_creation_input_tokens": 354418
       },
-      "peak_context_tokens": 370145
+      "peak_context_tokens": 378628
+    },
+    {
+      "index": 49,
+      "started": "2026-12-21T21:54:45.256Z",
+      "ended": "2026-12-21T22:10:20.844Z",
+      "turns": 4,
+      "api_calls": 4,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 2557,
+        "cache_read_input_tokens": 235354,
+        "cache_creation_input_tokens": 59546
+      },
+      "peak_context_tokens": 78567
     }
   ],
   "log": {
-    "sha256": "2189eb019e35212a5535d7c984e23845969e7beae2129ed9f5737051ba2c2f0b",
-    "bytes": 58939956,
-    "lines": 56612,
+    "sha256": "b4d903aea9384ed71f318a6b8fdfef4902ba7ece1b3cd07c935115b49fa0bd82",
+    "bytes": 59008809,
+    "lines": 56743,
     "gzip_bytes": null,
-    "cutId": "20b59fed27e477fb7662bfa7f5318a353c010f0ebf98d28dd4dad80bd9808d06",
+    "cutId": "ecdb5a4e14c3619fc9636e2dfe0ee6ea98305fb941982775cacd497bb75ee1d1",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -45037,6 +45052,14 @@
       "summary": "Record advance setup activity",
       "body": "Record only the selected preparations. The ordinary queue retains its turn.",
       "log_sha256": "2189eb019e35212a5535d7c984e23845969e7beae2129ed9f5737051ba2c2f0b"
+    },
+    {
+      "change_id": "wqxxzwqtpmvktoqqvwppvyoqkoozmkxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run the Opus and Sonnet roles on Claude 5.6 and price it",
+      "body": "The user moved every live Opus and Sonnet invocation from 5.5 to 5.6 on 2026-12-21. The default setup model of pull-request and Proof Workflow briefs, the setup phase's built-in model, the watcher's skill, the event demo and the pelican benchmark's Sonnet now name 5.6. Codex and agy run the same models for Opus 5.6 as they did for 5.5. The 5.5 names stay in those equivalences and in the price list for runs and queue entries that already name them. agy offers only the 5.5 Claude models, so its own limits are unchanged. Past records and the frozen external-upgrades benchmark are untouched.\n\nPrices come from Anthropic's pricing page, read 2026-12-21: Opus 5.6 is 4 in and 20 out, Sonnet 5.6 is 2 in and 10 out, in USD per million tokens, with the cache rates of 5.5. The workflow replay's version-1 fixture records the new default setup model, which is the only difference it observed.\n\nVerified with test_costs.py run --changed: 250 of 252 suites passed. test_workflow_replay.py passes with the recorded difference. test_plan_attempts.py fails only in a colour terminal, as VF-NEW-closed-output-test-colour records, and passes with NO_COLOR=1. One live call to each new model answered. Link check and test lint pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b4d903aea9384ed71f318a6b8fdfef4902ba7ece1b3cd07c935115b49fa0bd82"
     }
   ],
   "logs": {
@@ -56392,6 +56415,15 @@
       "lines": 56612,
       "gzip_bytes": null,
       "cutId": "20b59fed27e477fb7662bfa7f5318a353c010f0ebf98d28dd4dad80bd9808d06",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "b4d903aea9384ed71f318a6b8fdfef4902ba7ece1b3cd07c935115b49fa0bd82": {
+      "url": null,
+      "bytes": 59008809,
+      "lines": 56743,
+      "gzip_bytes": null,
+      "cutId": "ecdb5a4e14c3619fc9636e2dfe0ee6ea98305fb941982775cacd497bb75ee1d1",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

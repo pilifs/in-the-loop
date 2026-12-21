@@ -23,7 +23,7 @@ python3 llm-dlc/tools/single_run.py setup NAME-setup --brief FILE [--workspace W
   with the brief and the record filled in. `setup` refuses texts of your own. They are no more yours to change
   than a user's are: a run the template no longer serves is ended, and the template is changed by a commit, as
   any other file is.
-- **The agent is Claude Opus 5.5 at high effort** unless `--client`, `--model` or `--effort` say otherwise. Give it
+- **The agent is Claude Opus 5.6 at high effort** unless `--client`, `--model` or `--effort` say otherwise. Give it
   the workspace the domain run will use, so that what it commits is there.
 - **Watch it as any run, with two more judgments.**
   - **It keeps to its role.** It commits its request, the manifests and jobs the skill writes, the lock, the

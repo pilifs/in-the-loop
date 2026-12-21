@@ -77,7 +77,7 @@ class WriterUnblock(unittest.TestCase):
             workspace=ws,
             prompt=None,
             effort="high",
-            model="claude-opus-5-5",
+            model="claude-opus-5-6",
             client="claude",
         )
         cmd = writer_runs.register(host.authority, sync.services(), run, args)

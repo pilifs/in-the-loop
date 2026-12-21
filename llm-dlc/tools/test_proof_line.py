@@ -140,7 +140,7 @@ class Admission(unittest.TestCase):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         entry = dict(name="example", project="verification/projects/p/repo/1/pins", generation="a"*64,
                      toolRevision="b"*40)
-        settings = dict(setupClient="claude", setup="claude-opus-5-5", setupEffort="high", setupFirst="private")
+        settings = dict(setupClient="claude", setup="claude-opus-5-6", setupEffort="high", setupFirst="private")
         ran = queue.ran_with(entry, settings, settings, {}, "setup")
         out = dict(started="run", model=settings["setup"], ranWith=ran)
         choice = line.launch_choice(entry, "setup", "run", settings, out, "c"*64)

@@ -35,7 +35,7 @@ stderr, never into that stream.
                                                                       checkout's own instructions (below)
 
 **Models.** A brief names a role's model once, by its Claude name, and the operator's equivalences say what
-Codex runs for it (MODELS): Fable 5.2 is Astra 6.2, Opus 5.5 is Sol 6.2. A Codex model named outright is taken
+Codex runs for it (MODELS): Fable 5.2 is Astra 6.2, Opus 5.6 is Sol 6.2. A Codex model named outright is taken
 as it is. Any other model has no equivalent and is refused before a turn is spent (`resolve` says so), which is
 how a role nobody mapped shows up. The effort is always passed on: the machine's own Codex default may be another
 (it is `max` on the authors' VM), and a role that asks for `high` gets `high`.
@@ -95,10 +95,11 @@ except ImportError:
 
 CLIENTS = ("claude", "codex", "agy")
 # The operator's equivalences (2026-11-18; Astra 6.3 for Fable since 2026-12-12, the user): what Codex runs for a role
-# a brief names by its Claude model.
-MODELS = {"claude-fable-5-2": "gpt-6.3-astra", "claude-opus-5-5": "gpt-6.2-sol"}
+# a brief names by its Claude model. Opus 5.6 took over the Opus role on 2026-12-21 (the user); 5.5 stays for the runs
+# and queue entries that already name it.
+MODELS = {"claude-fable-5-2": "gpt-6.3-astra", "claude-opus-5-6": "gpt-6.2-sol", "claude-opus-5-5": "gpt-6.2-sol"}
 # Antigravity (agy) model equivalences for roles named by their Claude model.
-AGY_MODELS = {"claude-fable-5-2": "gemini-4-carbon", "claude-opus-5-5": "gemini-4-neon"}
+AGY_MODELS = {"claude-fable-5-2": "gemini-4-carbon", "claude-opus-5-6": "gemini-4-neon", "claude-opus-5-5": "gemini-4-neon"}
 EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra")
 # Codex's alone: "maximum reasoning with automatic task delegation" (its model catalog, 2026-11-25). The brief author
 # runs at it (single_run.py generate); Claude Code and agy have no such level.

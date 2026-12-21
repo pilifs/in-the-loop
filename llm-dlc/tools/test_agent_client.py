@@ -35,26 +35,27 @@ class Resolving(unittest.TestCase):
 
     def test_the_operators_equivalences_give_codex_its_model_and_claude_keeps_its_own(self):
         self.assertEqual(agent_client.resolve("codex", "claude-fable-5-2"), "gpt-6.3-astra")
-        self.assertEqual(agent_client.resolve("codex", "claude-opus-5-5"), "gpt-6.2-sol")
+        self.assertEqual(agent_client.resolve("codex", "claude-opus-5-6"), "gpt-6.2-sol")
+        self.assertEqual(agent_client.resolve("codex", "claude-opus-5-5"), "gpt-6.2-sol")  # runs that already name it
         self.assertEqual(agent_client.resolve("codex", "gpt-6.1-terra"), "gpt-6.1-terra")
-        self.assertEqual(agent_client.resolve("claude", "claude-opus-5-5"), "claude-opus-5-5")
+        self.assertEqual(agent_client.resolve("claude", "claude-opus-5-6"), "claude-opus-5-6")
 
     def test_a_model_nobody_mapped_is_refused_before_a_turn_and_says_what_is_mapped(self):
-        for model in ("claude-sonnet-5-5", "claude-fable-5-1"):
+        for model in ("claude-sonnet-5-6", "claude-fable-5-1"):
             with self.assertRaises(agent_client.Problem) as e:
                 agent_client.resolve("codex", model)
-            self.assertIn("claude-fable-5-2, claude-opus-5-5", str(e.exception))
+            self.assertIn("claude-fable-5-2, claude-opus-5-6", str(e.exception))
         with self.assertRaises(agent_client.Problem):
             agent_client.resolve("claude", "gpt-6.2-sol")
         with self.assertRaises(agent_client.Problem):
-            agent_client.resolve("gemini", "claude-opus-5-5")
+            agent_client.resolve("gemini", "claude-opus-5-6")
 
     def test_a_plan_carries_the_effort_asked_for_and_what_the_model_stands_for(self):
-        self.assertEqual(agent_client.plan("codex", "claude-opus-5-5", "high"),
-                         {"client": "codex", "model": "gpt-6.2-sol", "effort": "high", "for": "claude-opus-5-5"})
-        self.assertEqual(agent_client.plan("claude", "claude-opus-5-5", "low"), {"client": "claude", "model": "claude-opus-5-5", "effort": "low"})
+        self.assertEqual(agent_client.plan("codex", "claude-opus-5-6", "high"),
+                         {"client": "codex", "model": "gpt-6.2-sol", "effort": "high", "for": "claude-opus-5-6"})
+        self.assertEqual(agent_client.plan("claude", "claude-opus-5-6", "low"), {"client": "claude", "model": "claude-opus-5-6", "effort": "low"})
         with self.assertRaises(agent_client.Problem):
-            agent_client.plan("codex", "claude-opus-5-5", "extreme")
+            agent_client.plan("codex", "claude-opus-5-6", "extreme")
 
     def test_codex_token_counts_are_given_under_the_keys_the_loops_read(self):
         self.assertEqual(agent_client.usage_of({"input_tokens": 1000, "cached_input_tokens": 600, "cache_write_input_tokens": 5,
@@ -578,7 +579,7 @@ class Fixture(unittest.TestCase):
         return r.returncode, [json.loads(line) for line in r.stdout.splitlines() if line.startswith("{")], r.stderr
 
     def turn(self, prompt: str = "Do the next piece.", **env) -> tuple[int, list[dict], str]:
-        return self.client("run", "--client", "codex", "--session", self.session, "--model", "claude-opus-5-5",
+        return self.client("run", "--client", "codex", "--session", self.session, "--model", "claude-opus-5-6",
                            "--effort", "high", "--cwd", str(self.cwd), prompt, **env)
 
     def logged(self) -> list[dict]:
@@ -759,7 +760,7 @@ print(json.dumps(dict(added=[])))
         argv = self.calls()[0]["argv"]
         self.assertEqual(argv[:2], ["exec", "--json"])
         self.assertNotIn("resume", argv)
-        self.assertEqual(argv[argv.index("-m") + 1], "gpt-6.2-sol")  # Sol 6.2 for the brief's Opus 5.5
+        self.assertEqual(argv[argv.index("-m") + 1], "gpt-6.2-sol")  # Sol 6.2 for the brief's Opus 5.6
         self.assertIn('model_reasoning_effort="high"', argv)  # never the machine's own default
         roots = json.loads(next(arg.split("=", 1)[1] for arg in argv if arg.startswith("sandbox_workspace_write.writable_roots=")))
         self.assertIn("/srv/in-the-loop", roots)
@@ -901,7 +902,7 @@ print(json.dumps(dict(added=[])))
     @cost("tool")
     def test_a_turn_that_is_stopped_takes_the_client_with_it_and_says_it_was_cancelled(self):
         p = subprocess.Popen([sys.executable, str(TOOLS / "agent_client.py"), "run", "--client", "codex", "--session", self.session,
-                              "--model", "claude-opus-5-5", "--effort", "high", "--cwd", str(self.cwd), "Wait."],
+                              "--model", "claude-opus-5-6", "--effort", "high", "--cwd", str(self.cwd), "Wait."],
                              cwd=self.cwd, env={**self.env, "CODEX_STANDIN_MODES": "hang"}, stdout=subprocess.PIPE, text=True)
         self.assertEqual(json.loads(p.stdout.readline())["subtype"], "init")  # the thread is started and bound
         p.send_signal(signal.SIGTERM)
@@ -929,15 +930,15 @@ print(json.dumps(dict(added=[])))
 
     @cost("tool")
     def test_a_session_keeps_its_client_and_a_turn_needs_a_text_and_a_session_id(self):
-        self.assertEqual(self.client("run", "--client", "claude", "--session", self.session, "--model", "claude-opus-5-5",
+        self.assertEqual(self.client("run", "--client", "claude", "--session", self.session, "--model", "claude-opus-5-6",
                                      "--effort", "high", "x")[0], 2)
         self.assertEqual(self.turn("   ")[0], 2)
-        self.assertEqual(self.client("run", "--client", "codex", "--session", "not-an-id", "--model", "claude-opus-5-5",
+        self.assertEqual(self.client("run", "--client", "codex", "--session", "not-an-id", "--model", "claude-opus-5-6",
                                      "--effort", "high", "x")[0], 2)
-        code, _, err = self.client("run", "--client", "codex", "--session", self.session, "--model", "claude-sonnet-5-5",
+        code, _, err = self.client("run", "--client", "codex", "--session", self.session, "--model", "claude-sonnet-5-6",
                                    "--effort", "high", "x")
         self.assertEqual(code, 2)
-        self.assertIn("no Codex model stands for claude-sonnet-5-5", err)
+        self.assertIn("no Codex model stands for claude-sonnet-5-6", err)
         self.assertEqual(self.calls(), [])
 
 
@@ -1087,7 +1088,7 @@ class Forking(Fixture):
                            "--of-cwd", str(self.home), "--cwd", str(self.fork_cwd), *more, **env)
 
     def turn_of(self, session: str, folder: Path, prompt: str) -> tuple[int, list[dict], str]:
-        return self.client("run", "--client", "codex", "--session", session, "--model", "claude-opus-5-5", "--effort", "high",
+        return self.client("run", "--client", "codex", "--session", session, "--model", "claude-opus-5-6", "--effort", "high",
                            "--cwd", str(folder), prompt)
 
     def forked(self) -> dict:
@@ -1143,7 +1144,7 @@ class Forking(Fixture):
         # Probed on the real app server, 2026-12-06 (CLI 0.174, made-up threads, no turn): a thread kept on Astra at
         # xhigh, forked with its id, a folder and nothing else, came back on the config's default model with no effort
         # and no instructions; with `model` and `config` in the request it was made as asked.
-        code, events, err = self.fork("--model", "claude-opus-5-5", "--effort", "high")
+        code, events, err = self.fork("--model", "claude-opus-5-6", "--effort", "high")
         self.assertEqual(code, 0, err)
         asked = self.forked()
         self.assertEqual(asked["model"], "gpt-6.2-sol", "the model that stands for the run's, as every turn is given it")
@@ -1160,14 +1161,14 @@ class Forking(Fixture):
         self.log.unlink()
         self.assertEqual(self.fork(new=other)[0], 0)
         self.assertEqual((self.forked()["model"], self.forked()["config"]), (None, None))
-        code, _, err = self.fork("--model", "claude-opus-5-5", "--effort", "extreme", new=str(uuid.uuid4()))
+        code, _, err = self.fork("--model", "claude-opus-5-6", "--effort", "extreme", new=str(uuid.uuid4()))
         self.assertEqual(code, 2)
         self.assertIn("is not an effort", err)
         self.untouched()
 
     @cost("tool")
     def test_with_compact_the_copy_is_compacted_in_the_forks_own_connection_before_anything_is_sent_to_it(self):
-        code, events, err = self.fork("--model", "claude-opus-5-5", "--effort", "high", "--compact")
+        code, events, err = self.fork("--model", "claude-opus-5-6", "--effort", "high", "--compact")
         self.assertEqual(code, 0, err)
         self.assertEqual([(e["type"], e.get("subtype")) for e in events],
                          [("system", "init"), ("system", "compact_boundary"), ("result", "success")])
@@ -1194,7 +1195,7 @@ class Forking(Fixture):
 
     @cost("tool")
     def test_a_copy_whose_log_may_hold_the_parents_calls_has_a_compaction_of_unknown_cost(self):
-        code, events, err = self.fork("--model", "claude-opus-5-5", "--effort", "high", "--compact", CODEX_STANDIN_FORK="copies-history")
+        code, events, err = self.fork("--model", "claude-opus-5-6", "--effort", "high", "--compact", CODEX_STANDIN_FORK="copies-history")
         self.assertEqual(code, 0, err)
         thread, result = self.bound(self.new, self.fork_cwd)["thread"], events[-1]
         # The parent's call is in the copy's log under the time of the copy: counted by time, it would be this compaction's.

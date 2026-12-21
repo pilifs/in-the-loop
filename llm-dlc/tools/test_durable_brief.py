@@ -491,7 +491,7 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         # Mutate ambient brief-kinds.json AND prompt template on disk: admitted durable plan MUST NOT drift!
         kinds_p = self.root / queue_settings.KINDS
         kdoc = json.loads(kinds_p.read_text())
-        kdoc["kinds"]["product"]["settings"]["model"] = "claude-opus-5-5"
+        kdoc["kinds"]["product"]["settings"]["model"] = "claude-opus-5-6"
         kdoc["kinds"]["product"]["settings"]["client"] = "claude"
         kinds_p.write_text(json.dumps(kdoc, indent=1))
         (self.root / "llm-dlc/loops/domain-prompt-aspirational-product.md").write_text(
@@ -519,7 +519,7 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         self.assertEqual(rebound["definition"]["prompts"], loaded["definition"]["prompts"])
         _, preview = durable_brief.adopt_defaults(loaded, queue_data=qdata, root=self.root, actor="tester", preview=True)
         self.assertTrue(preview["hasChanges"])
-        self.assertTrue(any(c["field"] == "model" and c["after"] == "claude-opus-5-5" for c in preview["settingChanges"]))
+        self.assertTrue(any(c["field"] == "model" and c["after"] == "claude-opus-5-6" for c in preview["settingChanges"]))
         self.assertTrue(any(c["field"] == "continue" for c in preview["promptTemplateChanges"]))
 
         adopted, applied_rep = durable_brief.adopt_defaults(
@@ -635,7 +635,7 @@ class QueueAndWatcherIntegration(unittest.TestCase):
             root=self.root,
             brief_id="gen-list-brief",
             body=f"No heading here, only {pr_url}\n",
-            flat_settings={"setup": "claude-opus-5-5", "generate": "none"},
+            flat_settings={"setup": "claude-opus-5-6", "generate": "none"},
         )
         gen_path = self.root / parent["brief"]
         gen_path.write_text(bad_child["raw"])
@@ -656,7 +656,7 @@ class QueueAndWatcherIntegration(unittest.TestCase):
             root=self.root,
             brief_id="gen-list-brief",
             body=f"# Generated verification brief\n\nVerify {pr_url} on its pinned revisions.\n",
-            flat_settings={"setup": "claude-opus-5-5", "generate": "none", "kind": "pull-requests"},
+            flat_settings={"setup": "claude-opus-5-6", "generate": "none", "kind": "pull-requests"},
             lineage={"kind": "generated-child", "parentBriefId": "gen-list"},
         )
         gen_path.write_text(good_child["raw"])
