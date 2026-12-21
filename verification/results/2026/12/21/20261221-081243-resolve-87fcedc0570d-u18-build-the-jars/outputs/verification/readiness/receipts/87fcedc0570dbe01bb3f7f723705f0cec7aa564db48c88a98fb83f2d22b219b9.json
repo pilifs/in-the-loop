@@ -1,0 +1,378 @@
+{
+  "schema": "itl-readiness-receipt/v1",
+  "key": "87fcedc0570dbe01bb3f7f723705f0cec7aa564db48c88a98fb83f2d22b219b9",
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign, as in spring-03-boot and boot-u01-u05/u06-u10: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the Gradle distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "BOOTU16_VIEW"
+    },
+    "door": {
+      "tools": [
+        "gradle"
+      ]
+    },
+    "repositories": [
+      "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+      "https://repo.maven.apache.org/maven2/",
+      "https://plugins.gradle.org/m2/",
+      "https://repo.spring.io/milestone/",
+      "https://repo.spring.io/snapshot/"
+    ],
+    "schema": "itl-readiness-operation/v1",
+    "title": "U18: build the jars and keep the runtime closure of core/spring-boot, at the fix and at the parent, with the landed test classes skipped (they resolve artifacts from Maven Central inside the test JVM)",
+    "consumer": "U18",
+    "describes": {
+      "batch": "boot-u16-u20-logging",
+      "case": "U18",
+      "project": "https://github.com/spring-projects/spring-boot.git",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52434",
+      "revisions": {
+        "parent": "8ae250cb6798ef6ebd18f71d14a10fd86a48080b",
+        "fix": "e0b90288665c06d4bead5624c61a32c2fa495895"
+      },
+      "task": "jars-offline",
+      "jdk": "jdk-25.0.5-8-LTS",
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first",
+      "template": "jobs/case_task.py",
+      "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+      "spec": {
+        "path": "verification/setups/boot-u16-u20-logging/cases/U18-jars.json",
+        "sha256": "a188de3f491eb06221b3650ddb0565834e7679f2ce5b477cbc45b35fb7491e87"
+      },
+      "build": "gradle on JDK 25",
+      "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+      "gradleHome": "the step's own, kept between a resolution's rounds",
+      "runtime": "the runtime closure of core/spring-boot is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+      "profile": {
+        "repository": "spring-projects/spring-boot",
+        "settings": [
+          "skip-buildsrc-tests"
+        ]
+      },
+      "tests": "none run: the landed test classes org.springframework.boot.logging.log4j2.Log4J2LoggingSystemTests are skipped (skipTests), since @ClassPathOverrides / @ConfigureClasspathToPreferLog4j2 resolve from Maven Central inside the test JVM"
+    },
+    "level": "builds",
+    "reads": [
+      "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+      {
+        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+      }
+    ],
+    "pinned": [
+      {
+        "path": "downloads/gradle-9.8.1-bin.zip",
+        "url": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+        "sha256": "dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f"
+      }
+    ],
+    "lock": {
+      "file": "verification/setups/boot-u16-u20-logging/input-lock.json",
+      "entries": [
+        "revision:spring-boot@8ae250cb6798ef6ebd18f71d14a10fd86a48080b",
+        "revision:spring-boot@e0b90288665c06d4bead5624c61a32c2fa495895",
+        "tool:gradle-9.8.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ]
+    },
+    "task": {
+      "steps": [
+        {
+          "name": "fix",
+          "run": "python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U18-jars.json fix \"$ITL_READINESS_OUT\""
+        },
+        {
+          "name": "parent",
+          "run": "python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U18-jars.json parent \"$ITL_READINESS_OUT\""
+        }
+      ],
+      "timeout": 5400,
+      "independent": true
+    },
+    "outputs": [
+      {
+        "path": "tests-fix.json"
+      },
+      {
+        "path": "artifacts-fix.json",
+        "archives": true
+      },
+      {
+        "path": "tests-parent.json"
+      },
+      {
+        "path": "artifacts-parent.json",
+        "archives": true
+      },
+      {
+        "path": "artifacts",
+        "tree": true,
+        "optional": true
+      }
+    ],
+    "resources": {
+      "cpus": 4,
+      "memory": "6G",
+      "duration": "20m"
+    },
+    "requestedBy": {
+      "missing": "the jars of core/spring-boot at both pins and its runtime closure, which landed-tests never kept because its only landed class, Log4J2LoggingSystemTests, resolves from Maven Central inside the test JVM (readiness 46a2faa50008 withheld)",
+      "askedBy": "setup agent of boot-u16-u20-logging (Claude Opus 5.5)"
+    }
+  },
+  "level": "builds",
+  "state": "failed",
+  "stage": "consumer",
+  "outcome": "undiagnosed",
+  "why": "step fix exited 2 offline: named nothing it lacks: the spec at verification/setups/boot-u16-u20-logging/cases/U18-jars.json (a0111a9c1dda) is not the one the operation 87fcedc0570d describes (a188de3f491e): this commit holds another spec of the case. Ask for the task again from the commit that holds the spec it was written for (`setup.py tasks`)",
+  "bundle": null,
+  "offline": {
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/87fcedc0570dbe01-168bcbf0",
+          "/home/filip/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        ],
+        "workTree": "the task's own, as each round leaves it for the next"
+      },
+      "door": {
+        "state": "closed",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "closed",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U18-jars.json fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 2,
+        "seconds": 0.2,
+        "logStart": 8,
+        "logEnd": 316
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U18-jars.json parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 2,
+        "seconds": 0.2,
+        "logStart": 327,
+        "logEnd": 635
+      }
+    ],
+    "round": 1,
+    "log": "/srv/in-the-loop/proof-data/work/20261221-081243-resolve-87fcedc0570d-u18-build-the-jars/20261221-081243-resolve-87fcedc0570d-u18-build-the-jars.001.823bc9/resolution/87fcedc0570dbe01-43da4f54/consumer-1.log"
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "fetched": [],
+      "missing": [],
+      "result": "failed",
+      "offlineSeconds": 0.5,
+      "askedNew": 0,
+      "door": {
+        "paths": 0,
+        "held": 0,
+        "staged": 0,
+        "notFound": 0
+      }
+    }
+  ],
+  "fetch": {
+    "files": 1,
+    "bytes": 151620101,
+    "seconds": 0.362,
+    "reused": 1,
+    "reusedBytes": 151620101,
+    "outside": {
+      "files": 0,
+      "bytes": 0
+    },
+    "doorAsked": {
+      "questions": 0,
+      "outside": 0
+    },
+    "unlistedMode": "warn",
+    "unlisted": [],
+    "redirects": [],
+    "downloadWaitSeconds": 0
+  },
+  "base": {
+    "path": "/usr/share/base-files",
+    "without": [],
+    "reconstructed": false,
+    "why": "No cache of an earlier campaign, as in spring-03-boot and boot-u01-u05/u06-u10: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the Gradle distribution as a pinned input in the view."
+  },
+  "reads": [
+    {
+      "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+      "verified": false
+    },
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "verified": true,
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "files": 399,
+      "bytes": 316636509
+    }
+  ],
+  "resolvedBy": {
+    "job": "20261221-081243-resolve-87fcedc0570d-u18-build-the-jars",
+    "host": "claude-vm"
+  },
+  "startedAt": "2026-12-21T08:13:28+00:00",
+  "at": "2026-12-21T08:13:33+00:00",
+  "attempts": [],
+  "lock": {
+    "file": "verification/setups/boot-u16-u20-logging/input-lock.json",
+    "entries": [
+      "revision:spring-boot@8ae250cb6798ef6ebd18f71d14a10fd86a48080b",
+      "revision:spring-boot@e0b90288665c06d4bead5624c61a32c2fa495895",
+      "tool:gradle-9.8.1",
+      "tool:jdk-25.0.5-8-LTS"
+    ]
+  },
+  "fetchRun": {
+    "exitedZero": false,
+    "seconds": 3.5,
+    "slot": null,
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U18-jars.json fix \"$ITL_READINESS_OUT\"",
+        "exitCode": 2,
+        "seconds": 0.3,
+        "logStart": 8,
+        "logEnd": 316
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U18-jars.json parent \"$ITL_READINESS_OUT\"",
+        "exitCode": 2,
+        "seconds": 0.3,
+        "logStart": 327,
+        "logEnd": 635
+      }
+    ],
+    "network": {
+      "mode": "none",
+      "enforced": true,
+      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+      "probe": {
+        "interfaces": [
+          "lo"
+        ],
+        "connect": "OSError: Network is unreachable",
+        "lookup": "gaierror: Temporary failure in name resolution",
+        "processes": 2,
+        "sockets": []
+      },
+      "alone": {
+        "home": "empty, of this run",
+        "tmp": "empty, of this run",
+        "reads": [
+          "/usr/share/base-files",
+          "/home/filip/.cache/in-the-loop/readiness/staging/87fcedc0570dbe01-168bcbf0",
+          "/home/filip/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        ],
+        "workTree": "read as it is: what this run wrote in it went to a folder that was thrown away"
+      },
+      "door": {
+        "state": "open",
+        "address": "http://127.0.0.1:18480/",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "door": "open",
+          "connect": "OSError: Network is unreachable"
+        },
+        "enforced": true
+      }
+    },
+    "log": "/srv/in-the-loop/proof-data/work/20261221-081243-resolve-87fcedc0570d-u18-build-the-jars/20261221-081243-resolve-87fcedc0570d-u18-build-the-jars.001.823bc9/resolution/87fcedc0570dbe01-43da4f54/consumer-fetch.log",
+    "door": {
+      "requests": 0,
+      "paths": 0,
+      "served": {
+        "held": 0,
+        "staged": 0,
+        "upstream": 0,
+        "unverified": 0
+      },
+      "unverifiable": [],
+      "refused": [],
+      "notFound": 0
+    },
+    "upstream": {
+      "asked": 0,
+      "fetched": 0,
+      "reused": 0,
+      "absent": 0,
+      "cachedAbsent": 0,
+      "outside": []
+    },
+    "fetched": [
+      {
+        "path": "downloads/gradle-9.8.1-bin.zip",
+        "source": "https://services.gradle.org/distributions/gradle-9.8.1-bin.zip",
+        "bytes": 151620101,
+        "verifiedBy": "the operation's sha256",
+        "reused": true,
+        "seconds": 0.362,
+        "phase": "pinned"
+      }
+    ]
+  },
+  "starts": {
+    "fetchRun": 1,
+    "offline": 1
+  },
+  "resolution": {
+    "rounds": 1,
+    "fetchRuns": 1,
+    "ceiling": 50,
+    "ceilingFrom": "the resolver's backstop",
+    "askedNew": [
+      0
+    ],
+    "stopped": "nothing-new",
+    "why": "round 1 failed and asked for nothing a repository of the operation could still bring"
+  },
+  "disk": {
+    "peakBytes": 77824,
+    "endBytes": 77824,
+    "samples": 2,
+    "seconds": 15.0,
+    "of": "the resolution's work folder and what it staged",
+    "bundleBytes": 0
+  }
+}

@@ -1,0 +1,451 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261221-081243-resolve-87fcedc0570d-u18-build-the-jars",
+  "title": "Resolve readiness 87fcedc0570d: U18: build the jars and keep the runtime closure of core/spring-boot, at the fix and at the parent, with the landed test classes skipped (they resolve artifacts from Ma",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 4.8s, peak 473.3 MiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (resolve) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/21/20261221-081243-resolve-87fcedc0570d-u18-build-the-jars.json",
+    "sha256": "4e5f3c52ac61c4eaabc1a43f750f647da9708e960e8d1acd4469a806fefe9db5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261221-081243-resolve-87fcedc0570d-u18-build-the-jars",
+      "title": "Resolve readiness 87fcedc0570d: U18: build the jars and keep the runtime closure of core/spring-boot, at the fix and at the parent, with the landed test classes skipped (they resolve artifacts from Ma",
+      "description": "Makes the operation in verification/readiness/87fcedc0570dbe01bb3f7f723705f0cec7aa564db48c88a98fb83f2d22b219b9.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261215-173156-boot-u16-u20-logging-u18-jars-offline-79ee2ece.",
+      "purpose": "resolve",
+      "workload": "resolution",
+      "labels": {
+        "readiness": [
+          "87fcedc0570dbe01bb3f7f723705f0cec7aa564db48c88a98fb83f2d22b219b9"
+        ],
+        "download-admission": [
+          "on-miss"
+        ],
+        "proof-producer": [
+          "prep-boot-u16-u20-logging-3ac20591b10b"
+        ],
+        "proof-family": [
+          "boot-u16-u20-logging"
+        ],
+        "early-setup": [
+          "3ac20591b10b4fd289d956cd3b5baf07"
+        ]
+      },
+      "links": {
+        "jobs": [
+          "20261215-173156-boot-u16-u20-logging-u18-jars-offline-79ee2ece"
+        ],
+        "paths": [
+          "verification/readiness/87fcedc0570dbe01bb3f7f723705f0cec7aa564db48c88a98fb83f2d22b219b9.json"
+        ]
+      },
+      "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+      "case": "U18",
+      "submitted": {
+        "at": "2026-12-21T08:12:43+00:00",
+        "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+        "by": "the watcher of the finite-words-and-schedule-checks run",
+        "phase": "watcher"
+      },
+      "source": {
+        "revision": "36a5569d3b2c7ea18ddafd47a415899a5a5395d1"
+      },
+      "priority": 10,
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "resolve",
+          "phase": "resolve",
+          "run": "python3 jobs/readiness.py resolve verification/readiness/87fcedc0570dbe01bb3f7f723705f0cec7aa564db48c88a98fb83f2d22b219b9.json --receipt verification/readiness/receipts/87fcedc0570dbe01bb3f7f723705f0cec7aa564db48c88a98fb83f2d22b219b9.json"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "verification/readiness/receipts/87fcedc0570dbe01bb3f7f723705f0cec7aa564db48c88a98fb83f2d22b219b9.json",
+          "required": false,
+          "consumer": "the record of the resolution"
+        }
+      ],
+      "format": 9
+    }
+  },
+  "sourceCommit": "36a5569d3b2c7ea18ddafd47a415899a5a5395d1",
+  "runnerRoles": {
+    "source": "36a5569d3b2c7ea18ddafd47a415899a5a5395d1",
+    "requiredLevel": 9,
+    "capabilities": [
+      "labels.early-setup"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "8b0845c39cd18e1a8ca43b7d58da5c37d3b98f01",
+        "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+        "formatLevel": 10
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "8b0845c39cd18e1a8ca43b7d58da5c37d3b98f01",
+        "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-21T08:13:09+00:00",
+  "finishedAt": "2026-12-21T08:13:33+00:00",
+  "wallSeconds": 24.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1925544,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "0affe4502ede4b79a2a22d19c404ca4d",
+      "sequence": 2,
+      "active": [
+        1
+      ],
+      "early": true
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 4.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 82764869632
+        },
+        {
+          "cpus": 5.0,
+          "memoryBytes": 11811160064,
+          "availableBytes": 82764869632
+        }
+      ]
+    },
+    "code": {
+      "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+      "commit": "8b0845c39cd18e1a8ca43b7d58da5c37d3b98f01",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 496279552,
+    "wallSeconds": 4.8,
+    "cpuSeconds": 1.6,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/87fcedc0570dbe01bb3f7f723705f0cec7aa564db48c88a98fb83f2d22b219b9.json --receipt verification/readiness/receipts/87fcedc0570dbe01bb3f7f723705f0cec7aa564db48c88a98fb83f2d22b219b9.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 4.609499098965898,
+        "truncated": false
+      },
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 4.81,
+      "cpuSeconds": 1.643,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 496279552,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-resolve.log",
+        "lines": 1,
+        "bytes": 567,
+        "sha256": "4de38398946028299bd5b8032f4f518db76454eaed923ab73c8eea507f37f51d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "readiness 87fcedc0570d: failed after 1 fetch run(s) and 1 round(s), 1 file(s) fetched; round 1 failed and asked for nothing a repository of the operation could still bring; withheld at the consumer stage (undiagnosed): step fix exited 2 offline: named nothing it lacks: the spec at verification/setup"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "resolve",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/87fcedc0570dbe01bb3f7f723705f0cec7aa564db48c88a98fb83f2d22b219b9.json",
+      "change": "added",
+      "bytes": 12989,
+      "sha256": "6ec6b855d32e83b6058d3ff5502d7f03b536e7dfbcc626da7650393aaad9f045",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-21T08:15:46+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/readiness/receipts/87fcedc0570dbe01bb3f7f723705f0cec7aa564db48c88a98fb83f2d22b219b9.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "e100cd54c93ed64cf00cd472cd9c3ca2e54fd91e6a22b0c0f2a0ce15e356e11f",
+    "disk": {
+      "resultBytes": 77824,
+      "retainedBytes": 3840258048
+    }
+  },
+  "attempt": {
+    "id": "20261221-081243-resolve-87fcedc0570d-u18-build-the-jars.001.823bc9",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261221-081243-resolve-87fcedc0570d-u18-build-the-jars/001-823bc9",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 19.0,
+  "declared": [
+    {
+      "path": "verification/readiness/receipts/87fcedc0570dbe01bb3f7f723705f0cec7aa564db48c88a98fb83f2d22b219b9.json",
+      "required": false,
+      "consumer": "the record of the resolution",
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261221-081243-resolve-87fcedc0570d-u18-build-the-jars.001.823bc9"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "resolve",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 26.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 24.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 4.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "resolve": 4.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-21T08:12:43+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-21T08:13:07+00:00",
+      "admittedAt": "2026-12-21T08:13:09+00:00",
+      "startedAt": "2026-12-21T08:13:09+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 26.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "verdict": "withheld",
+    "scope": "the operation as its file describes it, on this runner, with the base as the receipt records it",
+    "warnings": [],
+    "readiness": [
+      {
+        "key": "87fcedc0570dbe01bb3f7f723705f0cec7aa564db48c88a98fb83f2d22b219b9",
+        "verdict": "withheld",
+        "stage": "consumer",
+        "outcome": "undiagnosed",
+        "why": "step fix exited 2 offline: named nothing it lacks: the spec at verification/setups/boot-u16-u20-logging/cases/U18-jars.json (a0111a9c1dda) is not the one the operation 87fcedc0570d describes (a188de3f491e): this commit holds another spec of the case. Ask for the task again from the commit that holds the spec it was written for (`setup.py tasks`)",
+        "level": "builds",
+        "rounds": 1,
+        "fetch": {
+          "files": 1,
+          "bytes": 151620101,
+          "seconds": 0.362,
+          "reused": 1,
+          "reusedBytes": 151620101,
+          "outside": {
+            "files": 0,
+            "bytes": 0
+          },
+          "doorAsked": {
+            "questions": 0,
+            "outside": 0
+          },
+          "unlistedMode": "warn",
+          "unlisted": [],
+          "redirects": [],
+          "downloadWaitSeconds": 0
+        },
+        "reused": false,
+        "bundleDigest": null,
+        "downloadWaitSeconds": 0,
+        "warnings": []
+      }
+    ]
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261221T081333Z-241624ba31dad7f6",
+      "outputs": "20261221T081333Z-3215218572d4eaa0",
+      "diff": "20261221T081333Z-38114840457b8a0d",
+      "workdir": "20261221T081413Z-9461535ccf46fdef"
+    }
+  },
+  "storage": {
+    "allocation": "20261221-081243-resolve-87fcedc0570d-u18-build-the-jars.001.823bc9",
+    "generation": "9cadb6c6b594b0762d660c1a4e5c2851",
+    "access": "ordinary",
+    "review": {
+      "members": 36,
+      "bytes": 56581,
+      "allocation": "0cae4dbe786a82d69140636ef396a58d",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 376881135616,
+    "peakBytes": 3840241664,
+    "endBytes": 3840241664,
+    "retainedBytes": 3840241664,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt",
+      "readiness-store"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 28672,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3840221184,
+        "bytes": 3840221184,
+        "inodes": 144143
+      }
+    }
+  }
+}
