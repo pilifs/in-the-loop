@@ -204,6 +204,8 @@ class LeanReview(unittest.TestCase):
         cat = {r["id"]: ROOT / r["path"] for r in catalog["recipes"]}
         expected = {
             "lucene-wire-records/v1": ROOT / "lib/benchmark/beyond-jbmc/wire/wire-records.lean-recipe.json",
+            "lucene-wire-records/v2": ROOT / "lib/benchmark/beyond-jbmc/wire/wire-records-v2.lean-recipe.json",
+            "murmur3-x86-32-chunks/v2": ROOT / "lib/benchmark/beyond-jbmc/extended/murmur-stream-v2.lean-recipe.json",
             "lucene-frame-induction/v1": ROOT / "lib/benchmark/beyond-jbmc/wire/frame-induction.lean-recipe.json",
             "codec-seed-128/v1": ROOT / "lib/benchmark/beyond-jbmc/extended/seed-128.lean-recipe.json",
         }
@@ -214,6 +216,8 @@ class LeanReview(unittest.TestCase):
             for mod in recipe["modules"]:
                 raw = kernel.module_bytes(ROOT, mod)
                 self.assertEqual(kernel.immutable.digest(raw), mod["sha256"])
+                if rid == "murmur3-x86-32-chunks/v2" and mod["name"] == "Bridge":
+                    self.assertNotIn(b"bv_decide", raw)
 
         frame = kernel.load(expected["lucene-frame-induction/v1"])
         seed = kernel.load(expected["codec-seed-128/v1"])
@@ -514,7 +518,6 @@ class LeanReview(unittest.TestCase):
         self.assertEqual(retained["WireRecords.lean"], wire_bytes)
 
     def test_word_lemmas_murmur_v2_and_stale_wire_calculus_refusals(self):
-        import hashlib
         import re
         import lean
         import lean_application as app
@@ -529,11 +532,6 @@ class LeanReview(unittest.TestCase):
         self.assertEqual(v2["modules"][1]["source"], "lib/lean/WordLemmas.lean")
         self.assertEqual(v2["declarations"], v1["declarations"])
         self.assertEqual(v2["control"], v1["control"])
-        for mod in v2["modules"]:
-            raw = kernel.module_bytes(ROOT, mod)
-            self.assertEqual(kernel.immutable.digest(raw), mod["sha256"])
-        bridge_text = kernel.module_bytes(ROOT, v2["modules"][2]).decode()
-        self.assertNotIn("bv_decide", bridge_text)
         wl_code = re.sub(r"/-.*?-/", "", (ROOT / "lib/lean/WordLemmas.lean").read_text(), flags=re.S)
         wl_code = re.sub(r"--[^\n]*", "", wl_code)
         self.assertNotIn("bv_decide", wl_code)
@@ -575,12 +573,10 @@ class LeanReview(unittest.TestCase):
         lucene_v1_case, = ROOT.glob("verification/projects/apache/lucene/releases/*/assessments/h3-lucene-wire-records")
         lucene_plan = kernel.load(lucene_v1_case / "plan.json")
         wire_v1 = kernel.load(ROOT / lucene_plan["route"]["lean"]["recipe"])
-        multi_wire = copy.deepcopy(wire_v1)
-        multi_wire["id"] = "lucene-wire-records/v2"
-        multi_wire["modules"] = [
-            v2["modules"][1],
-            {**wire_v1["modules"][0], "sha256": "9" * 64, "imports": ["WordLemmas"]},
-        ]
+        _, reg, multi_wire = lean.plan_at(lucene_v1_case.parent / "lean-lucene-word-lemmas/plan.json")
+        self.assertEqual(multi_wire["modules"][0], v2["modules"][1])
+        self.assertEqual(multi_wire["declarations"], wire_v1["declarations"])
+        self.assertEqual(multi_wire["control"], wire_v1["control"])
         stale_side = copy.deepcopy(lucene_plan["route"]["lean"]["sides"]["parent"])
         fake_wire_model = {
             "modelId": "8" * 64,
@@ -593,22 +589,14 @@ class LeanReview(unittest.TestCase):
         self.assertEqual(stale_out["status"], "open")
         self.assertIn("WireRecords source digest differs from archive", stale_out["firstBlocker"])
 
-        with tempfile.TemporaryDirectory() as tmp:
-            stage = Path(tmp)
-            seq_rel = app.WIRE_SEQUENCE
-            (stage / seq_rel).parent.mkdir(parents=True, exist_ok=True)
-            (stage / seq_rel).write_bytes((ROOT / seq_rel).read_bytes())
-            calc_rel = Path("verification/experiments/test-wire-calc-v2.json")
-            calc_bytes = json.dumps({"sourceSha256": "9" * 64, "scope": "fixed-width bit-vector algebra"}).encode()
-            (stage / calc_rel).parent.mkdir(parents=True, exist_ok=True)
-            (stage / calc_rel).write_bytes(calc_bytes)
-            fresh_side = {
-                **stale_side,
-                "calculusPath": str(calc_rel),
-                "archiveSha256": hashlib.sha256(calc_bytes).hexdigest(),
-            }
-            with patch.object(app, "_verify_lucene_release", return_value=("lucene-core-8.11.0.jar", {})):
-                fresh_out = app.apply(stage, multi_wire, fake_wire_model, fresh_side)
+        fresh_side = reg["sides"]["parent"]
+        with patch.object(app, "_verify_lucene_release", return_value=("lucene-core-8.11.0.jar", {})):
+            self.assertTrue(app.wire_records_binding(ROOT, stale_side, wire_v1)["bindingVerified"])
+            changed = copy.deepcopy(multi_wire)
+            changed["modules"][0]["sha256"] = "9" * 64
+            with self.assertRaisesRegex(ValueError, "WordLemmas source digest differs"):
+                app.wire_records_binding(ROOT, fresh_side, changed)
+            fresh_out = app.apply(ROOT, multi_wire, fake_wire_model, fresh_side)
             self.assertEqual(fresh_out["status"], "open")
             self.assertTrue(fresh_out["evidence"]["bindingVerified"])
             self.assertIn("single-record suffix premise and arbitrary-sequence Java correspondence remain open", fresh_out["firstBlocker"])
