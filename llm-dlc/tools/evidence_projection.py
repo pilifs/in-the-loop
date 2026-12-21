@@ -1,0 +1,221 @@
+"""Read each journal independently. Only validated identities may cross a stream boundary."""
+from collections import Counter, defaultdict
+
+import factory_events as factory
+import claim_events
+import run_events
+import writer_events
+
+
+def _ref(stream, event):
+    return dict(stream=stream, event=event)
+
+
+def _key(row, fields):
+    return tuple(row[name] for name in fields.split())
+
+
+def _match(unit, roster, observed, keys, available, *, shared=False):
+    """Plan facts can serve multiple checks. Client selections cannot be divided between attempts."""
+    def key(row):
+        return _key(row, keys)
+
+    index = defaultdict(list)
+    for row in observed:
+        # An invocation alone is valid, but cannot bind a plan check to a turn.
+        if all(row.get(k) is not None for k in keys.split()):
+            index[key(row)].append(row)
+    counts = Counter(key(item) for item in roster if all(item.get(k) is not None for k in keys.split()))
+    linked = set()
+    comparisons = []
+    for item in roster:
+        complete = all(item.get(k) is not None for k in keys.split())
+        matches = index[key(item)] if complete else []
+        if item["stream"] not in available:
+            status = "unavailable"
+        elif not complete:
+            status = "unknown"
+        elif not matches:
+            status = "missing" if item.get("due") is True else "pending"
+        elif len(matches) != 1 or (not shared and counts[key(item)] != 1):
+            status = "ambiguous"
+        else:
+            status = "shared fact" if counts[key(item)] > 1 else "matched"
+            linked.add((item["stream"], matches[0]["event"]))
+        comparisons.append(dict(expected=item["ref"], state=status, stream=item["stream"],
+                                observed=[r["event"] for r in matches]))
+    return dict(unit=unit, knownCalls=len(roster), totalCalls=None, facts=len(observed),
+                matchedFacts=len(linked), comparisons=comparisons, observations=observed,
+                unmatched=[_ref(r["stream"], r["event"]) for r in observed
+                           if (r["stream"], r["event"]) not in linked])
+
+
+def project(streams, native, on_gap):
+    """The caller supplies full per-stream context, including preceding registrations."""
+    turns, actions, controllers, results, editions = [], [], [], [], []
+    jobs = {item["job"] for group in ("jobs", "results", "history") for item in native.get(group, [])}
+    roster = {(r["stream"], "jobs/" + r["route"], r["attempt"]) for r in native.get("calls", [])}
+    jobs.update(r["job"] for r in native.get("calls", []) if r.get("job"))
+    cases = {(r["case"], r["planSha256"]) for group in ("registrations", "plans") for r in native.get(group, [])}
+    turn_keys = "stream session client number promptSha256"
+    candidates = {_key(row, turn_keys) for row in native.get("turns", [])}
+    scoped = "legs" in native
+    local, job_sources = {}, set()
+    for stream, rows in streams.items():
+        def gap(row):
+            on_gap(stream, row)
+
+        prior = {r["id"] for r in rows if r.get("_prior")}
+        clients, groups = factory.job_activity(rows, on_gap=gap)
+        legs = run_events.legs(rows, clients, on_gap=gap)
+        assigned = set()
+        subjects = set()
+        for expected in native.get("legs", []):
+            if expected["stream"] != stream:
+                continue
+            matches = [l for l in legs if l["repository"] == expected["repository"]
+                       and l["command"] == expected["command"]]
+            leg = matches[0] if len(matches) == 1 else None
+            state = "missing" if expected.get("due") is True else "unknown"
+            if leg:
+                state = "unbound"
+                if leg.get("binding"):
+                    keys = "run phase session parent memberGeneration"
+                    identity = "briefId revision definitionSha256"
+                    if (_key(expected, keys) == _key(leg, keys)
+                            and expected.get("entry", leg["entry"]) == leg["entry"]
+                            and expected.get("leg", leg["leg"]) == leg["leg"]
+                            and all(leg["brief"].get(k) == expected["brief"][k] for k in identity.split())):
+                        state = "matched"
+                        assigned.update(t["selection"] for t in leg["turns"])
+                    else:
+                        state = "conflict"
+            controllers.append(dict(stream=stream, expected=expected["ref"], state=state,
+                                    binding=leg and leg["binding"], ended=bool(leg and leg["end"]),
+                                    expectedEnd=expected.get("ended"), end=leg and leg["end"]))
+        for turn in clients:
+            ident = turn["selection"]
+            if ident in prior:
+                continue
+            if scoped and ident not in assigned:
+                if (stream, *(turn.get(k) for k in turn_keys.split()[1:])) not in candidates:
+                    continue
+            subjects.add(ident)
+            job_sources.update((stream, sub) for sub in turn["submissions"])
+            tools = turn["tools"]
+            turns.append(dict(stream=stream, event=ident, supplied=turn.get("supplied"),
+                              binding=turn.get("binding"), result=turn.get("result"),
+                              interrupted=bool(turn.get("interruption")), tools=len(tools),
+                              interruption=turn.get("interruption"), controllerBound=ident in assigned,
+                              toolEvents=[t[k] for t in tools for k in ("start", "finish") if t.get(k)],
+                              paired=sum(bool(t.get("start") and t.get("finish")) for t in tools),
+                              **{k: turn.get(k) for k in ("client", "session", "promptSha256", "number")}))
+        for plan in claim_events.claims(rows, on_gap=gap):
+            for action in plan["actions"]:
+                if action["event"] in prior:
+                    continue
+                if not scoped or action.get("selection") in subjects or (plan["case"], plan["planSha256"]) in cases:
+                    actions.append(dict(stream=stream, case=plan["case"], **action))
+        for row in rows:
+            if row.get("_prior"):
+                continue
+            attempt = row["data"].get("attempt")
+            if isinstance(attempt, str) and (stream, row["source"], attempt) in roster:
+                job_sources.add((stream, row["id"]))
+        for group in groups:
+            if any((stream, r["submission"]) in job_sources for r in group["requests"]):
+                jobs.add(group["job"])
+            results.extend((stream, group["job"], r) for r in group["results"] if r["event"] not in prior)
+        for edition in writer_events.review_editions(rows, on_gap=gap).values():
+            if edition["event"] not in prior:
+                editions.append(dict(stream=stream, **edition))
+        local[stream] = [r for r in rows if not r.get("_prior")]
+
+    # A worker's receipt may be visible only in integration. Resolve the request scope
+    # first, independently of which worktree the operator lists first in the manifest.
+    if scoped:
+        for stream, rows in local.items():
+            submissions = {ref for name, ref in job_sources if name == stream}
+            for row in rows:
+                data = row["data"]
+                if (row["source"] == "jobs/direct" and row["kind"] == "JobSubmitted"
+                        and isinstance(data.get("job"), str) and data["job"] in jobs):
+                    submissions.add(row["id"])
+                result = data.get("returned")
+                if (row["kind"] == "JobResolved" and row["inputs"] and isinstance(result, dict)
+                        and isinstance(result.get("job"), str) and result["job"] in jobs):
+                    submissions.add(row["inputs"][0])
+
+            def included(row):
+                if row["source"].startswith("collector/"):
+                    return row["source"][10:] in jobs
+                if row["source"] in ("jobs/direct", "jobs/batch"):
+                    return row["id"] in submissions or any(i in submissions for i in row["inputs"])
+                return True
+            local[stream] = [r for r in rows if included(r)]
+    for leg in native.get("legs", []):
+        if leg["stream"] not in streams:
+            controllers.append(dict(stream=leg["stream"], expected=leg["ref"], state="unavailable"))
+    attempts = _match("selection", native.get("turns", []), turns,
+                      turn_keys, streams)
+    plans = _match("plan", native.get("plans", []), actions,
+                   "stream case kind planSha256 selection", streams, shared=True)
+    selected = [(s, j, r) for s, j, r in results if not scoped or j in jobs]
+    return local, dict(controllers=controllers, clients=attempts, plans=plans,
+                       reviews=reviews(selected, editions, native))
+
+
+def reviews(results, editions, native):
+    """One chain per exact result and assessment. Acceptance and delivery have different witnesses."""
+    views = [*editions, *native.get("editions", [])]
+    outside = {(r["job"], r["receipt"]) for r in native.get("results", []) if r.get("assessment") == "inapplicable"}
+    chains = []
+    seen = set()
+    for stream, job, result in results:
+        pin = (job, result["receipt"], result["sourceCommit"])
+        seen.add(pin)
+        selected = [v for v in views if any(_key(r, "job receipt sourceCommit") == pin for r in v["receipts"])]
+        judgments = result.get("judgments", [])
+        for plan in result.get("plans", []) or [None]:
+            chain = dict(job=job, receipt=pin[1], sourceCommit=pin[2], result=_ref(stream, result["event"]),
+                         execution=None, judgments=[], accepted=[], delivered=[], strongest="collector receipt")
+            chains.append(chain)
+            if plan is None:
+                chain["inapplicable"] = (job, pin[1]) in outside
+                chain["firstMissing"] = "inapplicable" if chain["inapplicable"] else "Java registration and execution"
+                continue
+            chain.update(case=plan["case"], planSha256=plan["planSha256"],
+                         execution=_ref(stream, plan["execution"]), strongest="registered execution",
+                         registrations=[_ref(stream, r["event"]) for r in plan.get("registrations", [])])
+            outputs = {r["event"]: r for r in result.get("outputs", []) if r.get("execution") == plan["execution"]}
+            for judgment in judgments:
+                if (judgment["case"] != plan["case"] or not judgment["inputs"]
+                        or not all(i in outputs for i in judgment["inputs"])):
+                    continue
+                chain["judgments"].append(dict(stream=stream, **judgment))
+                for edition in selected:
+                    if (edition["case"] != plan["case"] or not edition.get("revision")
+                            or not edition.get("reviewSha256") or edition["reviewSha256"] != judgment["reviewSha256"]):
+                        continue
+                    proof = dict(**factory.fields(edition, "stream event ref case revision reviewSha256"),
+                                 judgment=_ref(stream, judgment["event"]))
+                    chain["accepted"].append(proof)
+                    reference = edition.get("ref") or (edition.get("stream") and edition.get("event"))
+                    for ack in native.get("deliveries", []):
+                        if (reference and ack.get("ref") and _key(ack, "job receipt sourceCommit") == pin
+                                and _key(ack, "case revision reviewSha256") == _key(edition, "case revision reviewSha256")
+                                and ack.get("edition") == reference
+                                and ack.get("stream") == edition.get("stream")):
+                            if ack["ref"] not in chain["delivered"]:
+                                chain["delivered"].append(ack["ref"])
+            for stage, label in (("judgments", "recorded judgment"), ("accepted", "accepted review"),
+                                 ("delivered", "delivery receipt")):
+                if chain[stage]:
+                    chain["strongest"] = label
+            chain["firstMissing"] = next((stage for stage in ("judgments", "accepted", "delivered")
+                                          if not chain[stage]), None)
+    for result in native.get("results", []):
+        if _key(result, "job receipt sourceCommit") not in seen:
+            chains.append(dict(job=result["job"], receipt=result["receipt"], sourceCommit=result["sourceCommit"],
+                               native=result["ref"], strongest="independent receipt", firstMissing="no matching ITL receipt"))
+    return chains

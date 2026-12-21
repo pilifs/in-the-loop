@@ -613,6 +613,13 @@ The [walkthrough](llm-dlc/factory-events.md) uses one private worktree journal.
 [Factory adapters](llm-dlc/tools/factory_events.py) connect discovery, reviewed intake, supplied context,
 the agent binding and sealed capture, collector outputs, plan registrations and Java side conclusions.
 `factory_events.py import-java` checks retained case records and `import-writer` consumes a bounded writer scan and delivery snapshot.
+The [coverage report](llm-dlc/evidence-coverage.md) verifies explicit private
+snapshots and a pinned independent export. Its [projection](llm-dlc/tools/evidence_projection.py)
+selects controller-bound turns, checks plan facts and follows each execution into
+judgments, accepted revisions and separate acknowledgments. The
+[command](llm-dlc/tools/evidence_coverage.py) compares two cuts offline and
+preserves the earlier answer. Tags have no role in evidence matching.
+
 The [offline reconciliation reader](llm-dlc/tools/evidence_match.py) counts physical
 submission attempts independently of resolutions. It uses the same direct
 specification and batch work keys as [job progress](jobs/job_events.py).

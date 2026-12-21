@@ -1,5 +1,7 @@
 # Watch a local factory
 
+[Check what ITL missed](evidence-coverage.md) with an independent call roster, private snapshots and incremental tags.
+
 [Start with a session](../engine/cli/README.md#reopen-a-session) to try recording, file handoffs and bounded commit links without the factory.
 The next example needs a trusted checkout, Linux, Git, Rust 1.89+, Python with the repository's dependencies including cryptography, and no service.
 It creates its own Git repository, agent state, runner, writer and local release destination. Keep the whole directory private.
