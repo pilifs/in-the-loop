@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-u21-u25-diagnostics
-revision: 5
-definitionSha256: 074cb64841f20d5f48e0b60d03159a6c43314fce1c61bc966e9d7c75da54b31f
-predecessor: cd2d9921e28795ffbb38c091d7213497bf8fe43202c5a0022ce79c1d5e79b8e6
+revision: 6
+definitionSha256: 9d2af2e417b14de2b72bf4e91b67ac5f470ba4659fe8e4b9aa70bff5f57b4e89
+predecessor: 074cb64841f20d5f48e0b60d03159a6c43314fce1c61bc966e9d7c75da54b31f
 recordKind: runnable
 ---
 
@@ -219,9 +219,9 @@ Account for all five comparisons and all 20 rows. For each, publish the stronges
       "copyPath": "llm-dlc/loops/boot-u21-u25-diagnostics.md",
       "kind": "legacy-import"
     },
-    "predecessor": "cd2d9921e28795ffbb38c091d7213497bf8fe43202c5a0022ce79c1d5e79b8e6",
+    "predecessor": "074cb64841f20d5f48e0b60d03159a6c43314fce1c61bc966e9d7c75da54b31f",
     "queueName": "boot-u21-u25-diagnostics",
-    "revision": 5
+    "revision": 6
   },
   "members": {},
   "prompts": {
@@ -359,6 +359,7 @@ Account for all five comparisons and all 20 rows. For each, publish the stronges
       "aimsToUnblock": [],
       "cycles": "0",
       "earlySetup": "no",
+      "ending": "bounded",
       "holdAfter": "no",
       "kind": "pull-requests",
       "memory": "20G",
@@ -402,7 +403,7 @@ Account for all five comparisons and all 20 rows. For each, publish the stronges
       "reviewHandover": "built-in",
       "reviewSession": "built-in",
       "session": "kind pull-requests",
-      "setup": "kind pull-requests",
+      "setup": "amended",
       "setupClient": "built-in",
       "setupContinue": "built-in",
       "setupEffort": "kind pull-requests",
@@ -450,7 +451,7 @@ Account for all five comparisons and all 20 rows. For each, publish the stronges
         "client": "claude",
         "effort": "high",
         "enabled": true,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     },
     "requestedEnvelope": {
@@ -469,8 +470,8 @@ Account for all five comparisons and all 20 rows. For each, publish the stronges
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-u21-u25-diagnostics` · **Revision:** `5` · **Record kind:** `runnable`
-- **Definition SHA-256:** `074cb64841f20d5f48e0b60d03159a6c43314fce1c61bc966e9d7c75da54b31f` · **Predecessor:** `cd2d9921e28795ffbb38c091d7213497bf8fe43202c5a0022ce79c1d5e79b8e6`
+- **Brief ID:** `boot-u21-u25-diagnostics` · **Revision:** `6` · **Record kind:** `runnable`
+- **Definition SHA-256:** `9d2af2e417b14de2b72bf4e91b67ac5f470ba4659fe8e4b9aa70bff5f57b4e89` · **Predecessor:** `074cb64841f20d5f48e0b60d03159a6c43314fce1c61bc966e9d7c75da54b31f`
 
 ### Runs and Results
 
@@ -496,6 +497,7 @@ Not yet executed.
 | 2026-12-15T09:30:33Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.scope.client, settings.origins.client, settings.origins.effort, settings.origins.model, settings.phases.d… | The user moved the remaining Boot U briefs' domain work to Claude Fable 5.2 at xhigh after boot-u01's Codex filter stop (VF-061). |
 | 2026-12-15T17:57:41Z | 3 → 4 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.earlySetup | The user turned early setup off for future briefs; ordinary setup runs on each brief's turn. |
 | 2026-12-21T13:09:16Z | 4 → 5 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle. |
+| 2026-12-21T22:20:39Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -522,6 +524,10 @@ Not yet executed.
     },
     "ev-96561f3d7c4b4393": {
       "at": "2026-12-21T13:09:16Z",
+      "kind": "settings-change"
+    },
+    "ev-f7807a6b52391cd3": {
+      "at": "2026-12-21T22:20:39Z",
       "kind": "settings-change"
     }
   },
@@ -824,9 +830,43 @@ Not yet executed.
       "priorDefinitionSha256": "cd2d9921e28795ffbb38c091d7213497bf8fe43202c5a0022ce79c1d5e79b8e6",
       "priorRevision": 4,
       "reason": "The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle."
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "settings.execution.ending",
+        "settings.origins.setup",
+        "settings.phases.setup.model"
+      ],
+      "at": "2026-12-21T22:20:39Z",
+      "changes": [
+        {
+          "after": "bounded",
+          "before": null,
+          "field": "settings.execution.ending"
+        },
+        {
+          "after": "amended",
+          "before": "kind pull-requests",
+          "field": "settings.origins.setup"
+        },
+        {
+          "after": "claude-opus-5-6",
+          "before": "claude-opus-5-5",
+          "field": "settings.phases.setup.model"
+        }
+      ],
+      "eventId": "ev-f7807a6b52391cd3",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "9d2af2e417b14de2b72bf4e91b67ac5f470ba4659fe8e4b9aa70bff5f57b4e89",
+      "newRevision": 6,
+      "priorDefinitionSha256": "074cb64841f20d5f48e0b60d03159a6c43314fce1c61bc966e9d7c75da54b31f",
+      "priorRevision": 5,
+      "reason": "Use Opus 5.6 for setup (the user, 2026-12-21)"
     }
   ],
-  "definitionSha256": "074cb64841f20d5f48e0b60d03159a6c43314fce1c61bc966e9d7c75da54b31f",
+  "definitionSha256": "9d2af2e417b14de2b72bf4e91b67ac5f470ba4659fe8e4b9aa70bff5f57b4e89",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],

@@ -13,8 +13,8 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-21T22:20:13.157Z",
-  "duration_seconds": 3127966,
+  "ended": "2026-12-21T22:20:28.721Z",
+  "duration_seconds": 3127982,
   "stats": {
     "turns": 4640,
     "api_calls": 21709,
@@ -906,7 +906,7 @@
     {
       "index": 55,
       "started": "2026-12-21T21:54:43.410Z",
-      "ended": "2026-12-21T22:20:13.157Z",
+      "ended": "2026-12-21T22:20:28.721Z",
       "turns": 8,
       "api_calls": 27,
       "usage": {
@@ -919,11 +919,11 @@
     }
   ],
   "log": {
-    "sha256": "db2609d9dd5f72cf824e5fec939c00612885dc27cf93271de32eed1e513f5498",
-    "bytes": 84749612,
-    "lines": 109046,
+    "sha256": "7b9074ec8380cb4fa543906c5e5b2f2ddde7d72ee1e9a95c6e567f34419c4e68",
+    "bytes": 84753489,
+    "lines": 109051,
     "gzip_bytes": null,
-    "cutId": "ec21629b87c97fe164fd846b8e086d84cc56447aa34d27f64baa6a004f55d3a9",
+    "cutId": "66e089049bb5f675c37ba97794bfdf34abbddbdfb5e65bae6a124af5917d4a4d",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -55854,6 +55854,14 @@
       "summary": "Run the Opus and Sonnet roles on Claude 5.6 and price it",
       "body": "The user moved every live Opus and Sonnet invocation from 5.5 to 5.6 on 2026-12-21. The default setup model of pull-request and Proof Workflow briefs, the setup phase's built-in model, the watcher's skill, the event demo and the pelican benchmark's Sonnet now name 5.6. Codex and agy run the same models for Opus 5.6 as they did for 5.5. The 5.5 names stay in those equivalences and in the price list for runs and queue entries that already name them. agy offers only the 5.5 Claude models, so its own limits are unchanged. Past records and the frozen external-upgrades benchmark are untouched.\n\nPrices come from Anthropic's pricing page, read 2026-12-21: Opus 5.6 is 4 in and 20 out, Sonnet 5.6 is 2 in and 10 out, in USD per million tokens, with the cache rates of 5.5. The workflow replay's version-1 fixture records the new default setup model, which is the only difference it observed.\n\nVerified with test_costs.py run --changed: 250 of 252 suites passed. test_workflow_replay.py passes with the recorded difference. test_plan_attempts.py fails only in a colour terminal, as VF-NEW-closed-output-test-colour records, and passes with NO_COLOR=1. One live call to each new model answered. Link check and test lint pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "db2609d9dd5f72cf824e5fec939c00612885dc27cf93271de32eed1e513f5498"
+    },
+    {
+      "change_id": "zmswktyyulwntxywvpnmxnwuyolpyrwu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-u21-u25-diagnostics",
+      "body": "Admit revision 6 of boot-u21-u25-diagnostics with its frozen plan and queue decision.",
+      "log_sha256": "7b9074ec8380cb4fa543906c5e5b2f2ddde7d72ee1e9a95c6e567f34419c4e68"
     }
   ],
   "logs": {
@@ -78798,6 +78806,15 @@
       "lines": 109046,
       "gzip_bytes": null,
       "cutId": "ec21629b87c97fe164fd846b8e086d84cc56447aa34d27f64baa6a004f55d3a9",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "7b9074ec8380cb4fa543906c5e5b2f2ddde7d72ee1e9a95c6e567f34419c4e68": {
+      "url": null,
+      "bytes": 84753489,
+      "lines": 109051,
+      "gzip_bytes": null,
+      "cutId": "66e089049bb5f675c37ba97794bfdf34abbddbdfb5e65bae6a124af5917d4a4d",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
