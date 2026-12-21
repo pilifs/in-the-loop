@@ -1,0 +1,705 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc",
+  "title": "Review https://github.com/apache/commons-pool/pull/452 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 8m27s, peak 878.1 MiB (estimated 35m00s, 4.0 GiB); 28 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/21/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc.json",
+    "sha256": "55ca0a5274ebea971819216d6a3d1972ea17f4cf9cc49a9e85f80814690f3e19",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc",
+      "title": "Review https://github.com/apache/commons-pool/pull/452 on the pinned landed change",
+      "description": "Can two concurrent addObject() calls overfill one idle place, and does exploring the original JVM schedules establish the one-place bound after the landing?",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "schedule-coverage:schedule-explorer"
+        ]
+      },
+      "expected": "Fresh original-JVM observations and registered schedule-cover explorations on each eligible side, with receipts, compressed run records, independent schedule_cover.py verification, and any first blocker.",
+      "case": "pr-commons-pool-452-worker-sc1-v1",
+      "batch": {
+        "id": "finite-words-and-schedule-checks-worker-pool",
+        "row": "t1-commons-pool",
+        "work": "4e8fa3bcc17e9013aa3cc548cced9d0c2e6e2e1f1b1913351aaacc65c78f5b1e"
+      },
+      "submitted": {
+        "at": "2026-12-21T09:05:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 6,
+        "memory": "4G",
+        "duration": "35m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1 d3594bbab9ff7b36157908e4ebffb60f405ebd77a6299cde3b659747e511b050",
+          "phase": "other",
+          "timeout": "8400s"
+        }
+      ],
+      "outputs": [
+        "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs"
+      ]
+    }
+  },
+  "sourceCommit": "5cd9f4668a760ccaf598509c8e2bf851ecc5bcd0",
+  "runnerRoles": {
+    "source": "5cd9f4668a760ccaf598509c8e2bf851ecc5bcd0",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "e0ac8caaa9ce0a499b71442d821be34b0a635207",
+        "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+        "formatLevel": 10
+      },
+      "inputs": [
+        {
+          "key": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+          "bundleDigest": "2f7138a3efb98317dfe7f67d9a5a485d05334c435777e608ec65089c60c7de63",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "e0ac8caaa9ce0a499b71442d821be34b0a635207",
+        "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-21T10:08:54+00:00",
+  "finishedAt": "2026-12-21T10:17:45+00:00",
+  "wallSeconds": 531.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 249881,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "3afaa43b039b4e938bf234a7f912362d",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 6.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 85388431360
+        }
+      ]
+    },
+    "code": {
+      "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+      "commit": "e0ac8caaa9ce0a499b71442d821be34b0a635207",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 6.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 8400.0
+  },
+  "estimate": {
+    "cpus": 6.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 2100.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 920715264,
+    "wallSeconds": 507.7,
+    "cpuSeconds": 901.5,
+    "memoryOfEstimate": 0.21,
+    "durationOfEstimate": 0.24
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1 d3594bbab9ff7b36157908e4ebffb60f405ebd77a6299cde3b659747e511b050",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 507.5387744070031,
+        "truncated": false
+      },
+      "timeoutSeconds": 8400.0,
+      "cancelled": false,
+      "wallSeconds": 507.739,
+      "cpuSeconds": 901.504,
+      "cpuThrottledSeconds": 41.433,
+      "peakMemoryBytes": 920715264,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 297,
+        "bytes": 26115,
+        "sha256": "b2303c8cad8ba473e1ad68fc1f9b91052c82a6e793952532f078022d933234c4",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pins parent T1.2 {'return': 'created=2|idle=2|borrowed=[A,B]|gate=peer-returned'}",
+        "pins parent T1.3 {'return': 'created=1|idle=1|borrowed=[A]'}",
+        "pins parent T1.4 {'return': 'created=0|idle=0|borrowed=[]'}",
+        "pins parent T1.5 {'return': 'created=0|idle=0|borrowed=[]'}",
+        "pins parent T1.6 {'return': 'created=2|idle=2|borrowed=[A,B]|gate=peer-returned'}",
+        "pins parent T1.7 {'return': 'created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=false'}",
+        "pins parent T1.8 {'return': 'created=2|idle=2|borrowed=[A,B]'}",
+        "pins parent T1.9 {'return': 'created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0'}",
+        "pins parent T1.10 {'return': 'created=2|idle=1|borrowed=[A]|destroyed=[B]'}",
+        "pins parent T1.11 {'return': 'created=1|idle=0|borrowed=[A]|active=1|sentinel=true|addMonitor=false'}",
+        "pins parent T1.13 {'return': 'created=2|idle=2|borrowed=[B,A]|gate=peer-returned'}",
+        "pins parent T1.14 {'return': 'created=1|idle=1|borrowed=[A]'}",
+        "pins parent T1.15 {'return': 'created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-returned'}",
+        "pins parent T1.18 {'return': 'add=marker|created=1|active=1|idle=0|destroyed=[]|borrow1=B|borrow2=NoSuchElementException'}",
+        "pins parent T1.19 {'return': 'return=normal|created=1|active=0|idle=0|destroyed=[A]|borrow1=B|borrow2=C'}",
+        "pins fix T1.1 {'return': 'created=1|idle=1|borrowed=[A]|gate=peer-blocked'}",
+        "pins fix T1.2 {'return': 'created=1|idle=1|borrowed=[B]|gate=peer-blocked'}",
+        "pins fix T1.3 {'return': 'created=1|idle=1|borrowed=[A]'}",
+        "pins fix T1.4 {'return': 'created=0|idle=0|borrowed=[]'}",
+        "pins fix T1.5 {'return': 'created=2|idle=2|borrowed=[A,B]'}",
+        "pins fix T1.6 {'return': 'created=1|idle=1|borrowed=[A]|gate=peer-blocked'}",
+        "pins fix T1.7 {'return': 'created=1|idle=1|borrowed=[A]|sentinel=true|addMonitor=true'}",
+        "pins fix T1.8 {'return': 'created=2|idle=2|borrowed=[A,B]'}",
+        "pins fix T1.9 {'return': 'created=2|idle=2|borrowed=[A,B]|gate=both-admitted-at-idle-0'}",
+        "pins fix T1.10 {'return': 'created=2|idle=1|borrowed=[A]|destroyed=[B]'}",
+        "pins fix T1.11 {'return': 'created=1|idle=0|borrowed=[A]|active=1|sentinel=true|addMonitor=false'}",
+        "pins fix T1.13 {'return': 'created=2|idle=2|borrowed=[B,A]|gate=peer-returned'}",
+        "pins fix T1.14 {'return': 'created=1|idle=1|borrowed=[A]'}",
+        "pins fix T1.15 {'return': 'created=2|idle=1|borrowed=[A]|loan=B|gate=borrower-blocked'}",
+        "pins fix T1.18 {'return': 'add=marker|created=1|active=1|idle=0|destroyed=[]|borrow1=B|borrow2=NoSuchElementException'}",
+        "pins fix T1.19 {'return': 'return=normal|created=1|active=0|idle=0|destroyed=[A]|borrow1=B|borrow2=C'}",
+        "  T1.16 parent: 50 runs, 11052 transitions, 44 s",
+        "  T1.17 parent: 50 runs, 11052 transitions, 39 s",
+        "  T1.16 parent: 100 runs, 22748 transitions, 79 s",
+        "  T1.17 parent: 100 runs, 22748 transitions, 73 s",
+        "  T1.16 parent: 150 runs, 34426 transitions, 112 s",
+        "  T1.17 parent: 150 runs, 34426 transitions, 106 s",
+        "  T1.17 parent: 200 runs, 46096 transitions, 139 s",
+        "  T1.17 parent: 250 runs, 57796 transitions, 174 s",
+        "  T1.17 parent: 300 runs, 69480 transitions, 208 s"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/execution.json",
+      "change": "added",
+      "bytes": 16462,
+      "sha256": "c9a0f82263930f8efbd35bdaf85388b41a86f634b30df43e78713999d948eeda",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/observations.json",
+      "change": "added",
+      "bytes": 8728,
+      "sha256": "75450eada52b4d1dc39d651f8a8169c6b02b0ae3d42d6f69d6ff55f722a12a5e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/runtime.json",
+      "change": "added",
+      "bytes": 1665,
+      "sha256": "f3eaa1c9046445c0e7fec81fcd8df268983f67e109e5c90d514f1a949c841f67",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/fix/classpath.json",
+      "change": "added",
+      "bytes": 1746,
+      "sha256": "1f3726e054d123b5a6d15bad1469348c0e2ae3b0017c0e1fa43941622f106514",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/fix/receipt.json",
+      "change": "added",
+      "bytes": 31576,
+      "sha256": "6b6478a0a06798199c1d2edcd8bee68cfa3b807a9050fa9493ac87ea5b753269",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 64451,
+      "sha256": "b6dda79a04fe94ce8f17fcd775a8dcec8e874afa3331e614ab6e57c9ce383e9c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/fix/stage.json",
+      "change": "added",
+      "bytes": 588,
+      "sha256": "1b45fb9dac97b19a003fa4f82135bc12791332a14758f1633fe18f45dedd7c5a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/parent/classpath.json",
+      "change": "added",
+      "bytes": 1749,
+      "sha256": "6ca205705bf3ebde10ead81825697780b7be86883f0b81702e2bbeae96a38eee",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/parent/receipt.json",
+      "change": "added",
+      "bytes": 43458,
+      "sha256": "c41e837ea1dc209ca50a0aa6b02aeec00bc39c25b3af306e09d98ffd060f67e6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 83673,
+      "sha256": "7b762d284f19fe962a8461802c5fe1ac27b3ada05cadf1a5751656ca9f3f67d4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/parent/stage.json",
+      "change": "added",
+      "bytes": 588,
+      "sha256": "a33e0fb8cae310ebbd90cc34d5f9cbc2be231fc4a5ec17cafbf2a0fe41ee6813",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/fix/classpath.json",
+      "change": "added",
+      "bytes": 1751,
+      "sha256": "d169f9dc8daf5b8b34073df4363b17c4656e8478117658d14f81e8deb9e26ff6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/fix/receipt.json",
+      "change": "added",
+      "bytes": 4268,
+      "sha256": "a6009c5b30c90997c0215bddc8326795d47849506c34d552240373b51efece20",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 4361,
+      "sha256": "dcc2ba91eaf130abd785fd8d5c747582d916c8c04342616df25a75804ec9a493",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/fix/stage.json",
+      "change": "added",
+      "bytes": 575,
+      "sha256": "6df539c077e1942f608fc2345aaab1abb7b0b8e56863bcf8317a3080c3637e64",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/parent/classpath.json",
+      "change": "added",
+      "bytes": 1754,
+      "sha256": "c5b65c45f85cd8e4cbca285d8679d92695edc132416ed67f519c87c5d91a6336",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/parent/receipt.json",
+      "change": "added",
+      "bytes": 4192,
+      "sha256": "21aee32418223ea7fcfac012a539f801bc8f6e66cabf9538ba2cad26ae722449",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 281755,
+      "sha256": "edeb7db3b51dd4f0a9218d667840bd15ee3a0e10d165c531e627423e72d7fc90",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/parent/stage.json",
+      "change": "added",
+      "bytes": 573,
+      "sha256": "3dba35d09c7240a09bb1acb36cab844ca06e40bb90312d4e097d8bb54509a413",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/fix/classpath.json",
+      "change": "added",
+      "bytes": 1751,
+      "sha256": "e760d71c11d4ddf6e12849f1fd69279c49021450b4689e527eac27ab9b9d9720",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/fix/receipt.json",
+      "change": "added",
+      "bytes": 23567,
+      "sha256": "4cba5e92968c4cbc6d5aadc3909d70b505c2ebaf47886bb8602436db9b89ee4d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 97141,
+      "sha256": "e683054453c724f1998b4581f73721d08b51fc4e1a76bfba4470292ed49a3555",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/fix/stage.json",
+      "change": "added",
+      "bytes": 577,
+      "sha256": "3946b4b1110cb4ac439ab7778b219e0be9bab39c6121d9e84b15b56ec64c7d28",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/parent/classpath.json",
+      "change": "added",
+      "bytes": 1754,
+      "sha256": "1ec99788c4365d10d797f63c3cd4c00557af9f24463950f134f8391efa55c777",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/parent/receipt.json",
+      "change": "added",
+      "bytes": 4192,
+      "sha256": "1c3b3386fb6fd206a5b228a8fe3a577e905dd64923c3c4d9660e9cfd3d4fd464",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 572567,
+      "sha256": "d3399bef31a325241f800a09aa7895fc26bfed8b32839bfc5d3ad622bd1c5ea8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/parent/stage.json",
+      "change": "added",
+      "bytes": 576,
+      "sha256": "a83193cdef73bcc49472d82027d352326492be8a4c68efcef6ee36696c3371b7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover-summary.json",
+      "change": "added",
+      "bytes": 4287,
+      "sha256": "b8b5bb5dc8b322c43553ff25c38ae0f1bc530c3ed0c6fde4836465953da46fc3",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-21T10:19:08+00:00",
+    "applied": [
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/execution.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/observations.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/runtime.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/fix/classpath.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/fix/receipt.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/fix/runs.jsonl.gz",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/fix/stage.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/parent/classpath.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/parent/receipt.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/parent/runs.jsonl.gz",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.12/parent/stage.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/fix/classpath.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/fix/receipt.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/fix/runs.jsonl.gz",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/fix/stage.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/parent/classpath.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/parent/receipt.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/parent/runs.jsonl.gz",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.16/parent/stage.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/fix/classpath.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/fix/receipt.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/fix/runs.jsonl.gz",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/fix/stage.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/parent/classpath.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/parent/receipt.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/parent/runs.jsonl.gz",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover/T1.17/parent/stage.json",
+      "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/schedule-cover-summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "235ef7dffd3ff69ea48aa8d21768302b8c09b5993df82cf1c673993ade3b33ca",
+    "disk": {
+      "resultBytes": 253952,
+      "retainedBytes": 3878797312
+    }
+  },
+  "attempt": {
+    "id": "20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc.001.f01515",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/001-f01515",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1",
+      "view": "/srv/in-the-loop/proof-data/work/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc.001.f01515/readiness/26fb5522f53f51b6",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc.001.f01515/readiness/26fb5522f53f51b6/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc.001.f01515/readiness/26fb5522f53f51b6/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc/20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc.001.f01515/readiness/26fb5522f53f51b6/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml"
+      },
+      "bundleDigest": "2f7138a3efb98317dfe7f67d9a5a485d05334c435777e608ec65089c60c7de63",
+      "receiptAt": "2026-12-07T17:56:28+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-pool.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-26fb5522f53f-t1-commons-pool-452",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 23.1,
+  "declared": [
+    {
+      "path": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 28
+      },
+      "producer": "20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc.001.f01515"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3834.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 531.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 23.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 507.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 901.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 507.7
+    },
+    "queue": {
+      "writtenAt": "2026-12-21T10:08:18+00:00",
+      "announcedAt": "2026-12-21T10:08:52+00:00",
+      "seenAt": "2026-12-21T10:08:52+00:00",
+      "admittedAt": "2026-12-21T10:08:54+00:00",
+      "startedAt": "2026-12-21T10:08:54+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 34.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 36.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261221T101745Z-972836115e0f0b63",
+      "outputs": "20261221T101746Z-035237d74ab63bc0",
+      "diff": "20261221T101746Z-069097972c1bb615"
+    }
+  },
+  "storage": {
+    "allocation": "20261221-090500-finite-words-and-sch-t1-commons-pool-4e8fa3bc.001.f01515",
+    "generation": "ba717c3b0294bf407240f7d2b1075c9d",
+    "access": "ordinary",
+    "review": {
+      "members": 112,
+      "bytes": 3941027,
+      "allocation": "1b9cef51703b665d99049dd2c99f1dd4",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 376255901696,
+    "peakBytes": 4052271104,
+    "endBytes": 3878764544,
+    "retainedBytes": 3878764544,
+    "samples": 32,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4052254720,
+        "bytes": 3878744064,
+        "inodes": 152114
+      }
+    }
+  }
+}
