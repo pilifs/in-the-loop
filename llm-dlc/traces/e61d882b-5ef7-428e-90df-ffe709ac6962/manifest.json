@@ -12,39 +12,39 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-21T02:07:21.659Z",
-  "duration_seconds": 2899778,
+  "ended": "2026-12-21T05:32:49.868Z",
+  "duration_seconds": 2912107,
   "stats": {
-    "turns": 990,
-    "api_calls": 11718,
-    "tool_calls": 10144,
-    "tool_errors": 95,
+    "turns": 998,
+    "api_calls": 11831,
+    "tool_calls": 10245,
+    "tool_errors": 97,
     "compactions": 46,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 127705,
-      "output_tokens": 8316034,
-      "cache_read_input_tokens": 3654530915,
-      "cache_creation_input_tokens": 23431667
+      "input_tokens": 127967,
+      "output_tokens": 8408451,
+      "cache_read_input_tokens": 3692581264,
+      "cache_creation_input_tokens": 23632565
     }
   },
   "tools": {
-    "Bash": 9234,
+    "Bash": 9326,
     "SendMessage": 290,
     "Edit": 139,
-    "Read": 123,
-    "Write": 120,
-    "ToolSearch": 65,
+    "Read": 124,
+    "Write": 122,
+    "ToolSearch": 67,
     "AskUserQuestion": 29,
     "ListAgents": 23,
+    "CronCreate": 22,
     "TaskStop": 22,
-    "CronCreate": 21,
-    "CronDelete": 19,
+    "CronDelete": 20,
     "Agent": 18,
     "Monitor": 13,
-    "CronList": 11,
+    "CronList": 12,
+    "Skill": 5,
     "mcp__claude_ai_Claude_Docs__update": 5,
-    "Skill": 4,
     "PushNotification": 2,
     "ScheduleWakeup": 2,
     "WebFetch": 1,
@@ -60,6 +60,7 @@
     "/tmp/claude-1001/s/380260374133/scratchpad/inventory/slice2-notes-801-1600.md",
     "verification/findings.md",
     "~/.cache/in-the-loop/advisor/agent-started-runs-writeup.md",
+    "~/.cache/in-the-loop/advisor/boolean-predicates-progress-2026-12-21.md",
     "~/.cache/in-the-loop/advisor/brief-generation-quality-takeaway.md",
     "~/.cache/in-the-loop/advisor/brief-progress-2026-12-18.md",
     "~/.cache/in-the-loop/advisor/causal-graph-north-star-progress-2026-12-17.md",
@@ -177,6 +178,7 @@
     "~/code/scripts/analysis/13b-proof-backlog-sweep-2.md",
     "~/code/scripts/analysis/14b-transfer-10-round-3-single-parent.md",
     "~/code/scripts/analysis/agy-pilot-watcher-note-2026-12-12.md",
+    "~/code/scripts/analysis/finite-words-and-schedule-checks.intake.md",
     "~/code/scripts/analysis/guided-java-pr-calibration-10-brief.md",
     "~/code/scripts/analysis/in-the-loop-forked-proving-sessions-brief.md",
     "~/code/scripts/analysis/in-the-loop-line-writer-brief.md",
@@ -851,24 +853,24 @@
     {
       "index": 46,
       "started": "2026-12-19T16:22:14.359Z",
-      "ended": "2026-12-21T02:07:21.659Z",
-      "turns": 8,
-      "api_calls": 65,
+      "ended": "2026-12-21T05:32:49.868Z",
+      "turns": 16,
+      "api_calls": 178,
       "usage": {
-        "input_tokens": 148,
-        "output_tokens": 52982,
-        "cache_read_input_tokens": 9620995,
-        "cache_creation_input_tokens": 530607
+        "input_tokens": 410,
+        "output_tokens": 145399,
+        "cache_read_input_tokens": 47671344,
+        "cache_creation_input_tokens": 731505
       },
-      "peak_context_tokens": 235855
+      "peak_context_tokens": 438163
     }
   ],
   "log": {
-    "sha256": "942505ab5f89f31a1f3f1a31f991b2a45e6fab39efa85580430015d86e16898f",
-    "bytes": 56468774,
-    "lines": 53878,
+    "sha256": "7d825e4276a0dade598be2bfc90fb1036bff0f5477c3c376a4b138fc106f20b2",
+    "bytes": 57107436,
+    "lines": 54408,
     "gzip_bytes": null,
-    "cutId": "880dd51a007b5e09921be04572709934b312eeb795e559cbfa66cf8bf6f610c4",
+    "cutId": "0fe5d0f012356225e20e2f4727740be542d8284c1ec37a8946a88056378512c9",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -44770,6 +44772,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "942505ab5f89f31a1f3f1a31f991b2a45e6fab39efa85580430015d86e16898f"
+    },
+    {
+      "change_id": "tvksssnotpmyssxslnqynvrxyplwpqnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "7d825e4276a0dade598be2bfc90fb1036bff0f5477c3c376a4b138fc106f20b2"
     }
   ],
   "logs": {
@@ -55972,6 +55982,15 @@
       "lines": 53878,
       "gzip_bytes": null,
       "cutId": "880dd51a007b5e09921be04572709934b312eeb795e559cbfa66cf8bf6f610c4",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "7d825e4276a0dade598be2bfc90fb1036bff0f5477c3c376a4b138fc106f20b2": {
+      "url": null,
+      "bytes": 57107436,
+      "lines": 54408,
+      "gzip_bytes": null,
+      "cutId": "0fe5d0f012356225e20e2f4727740be542d8284c1ec37a8946a88056378512c9",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
