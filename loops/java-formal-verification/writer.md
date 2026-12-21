@@ -1,6 +1,6 @@
 # Follow a Java question through the writer
 
-[Next implementation steps](../../ARCHITECTURE.md#moving-one-writer-decision-to-itl) · [Java questions](README.md#which-refutations-does-a-review-protect) · [Writer contract](../../llm-dlc/specification.md#local-commit-writer)
+[Next implementation steps](../../docs/planning-triage.md#moving-one-writer-decision-to-itl) · [Java questions](README.md#which-refutations-does-a-review-protect) · [Writer contract](../../llm-dlc/specification.md#local-commit-writer)
 
 **Which turn submitted the work behind Commons Codec #455?**
 Start with the base review’s `uniform` question.

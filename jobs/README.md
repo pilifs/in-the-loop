@@ -8,8 +8,7 @@ The records it reads and writes are where they have always been, under [`verific
 `verification/jobs` (specifications) and `verification/results` (receipts), found by job id through
 [`verification/layout.py`](../verification/layout.py). Nothing recorded there is moved.
 
-This page is being written with the pipeline: each section describes what is in the repository at the commit it
-is read in. What is intended and not built is in [`ARCHITECTURE.md`](../ARCHITECTURE.md#what-is-not-built-yet).
+For a missing dependency, start with [readiness](#setup-a-running-case-asks-for).
 
 | File | What it is |
 |---|---|
@@ -294,6 +293,23 @@ python3 jobs/pipeline.py submit --purpose test --case S48 --title "..." --descri
     --needs-readiness operation.json --network none --output out/readback.json --run "tools/read_wars.sh"
 ```
 
+### Gradle readiness with and without a door
+
+Inspect the operation's `door` field. Use the same command shape for resolution and the consuming job.
+
+| Operation | Command | How it gets modules |
+|---|---|---|
+| Without a door | `gradle --offline -I "$ITL_READINESS_GRADLE_INIT" …` | The init script adds the prepared file repository. A Gradle cache alone can miss plugins. |
+| With a door | `gradle -I "$ITL_READINESS_GRADLE_INIT" …` | Offline mode would prevent the initial request to the loopback door. The runner repeats the task behind the closed door. |
+
+Maven uses `$ITL_READINESS_M2` without a door and the supplied home’s `settings.xml` with one.
+The runner supplies `ITL_READINESS_DOOR` to steps with a door. Declare extra inputs in `reads`.
+Each step starts with an empty home and temporary space. A build daemon cannot prepare a later step.
+Check [source permissions](#readiness-sources) before submitting. For a withheld receipt, inspect
+the stage and outcome in `python3 jobs/pipeline.py status ID` before asking for another resolution.
+
+### What the operation binds
+
 `operation.json` is a **readiness operation** (`itl-readiness-operation/v1`, [`readiness.py`](readiness.py)): what
 "ready" means for this task.
 
@@ -317,9 +333,10 @@ resolution; another toolchain or profile is another key.
 under `readiness`, `unanswered` while no receipt is ready or withheld and no job is on its way. The watcher
 admits a **resolution job** for it by committing what `python3 jobs/pipeline.py resolve` writes
 ([`queue_keeping.py`](../llm-dlc/tools/queue_keeping.py) does it at each look), and that job runs through the same
-scheduler as any other. Its fetcher asks only the outside sources the runner's
-settings allow (`fetch_allow`), and a mirror on the machine itself with no permission (below). Only a
-resolution job's steps are told those sources.
+scheduler as any other. The [source policy](#readiness-sources) applies to the resolver.
+Only a resolution job's steps are told those sources.
+
+### Prepared inputs and resolution
 
 **What a step on a view is given.** The view by the variable the operation names (and `ITL_READINESS_VIEW`),
 and three things for the build tools. `ITL_READINESS_M2` is the view's Maven-layout folder: the base's modules
@@ -605,6 +622,16 @@ file it lacks (`"absent": [403]`, as a bucket that may not be listed does), whic
 the status kept in the reason; any other refusal is still `repository-unavailable`. Gradle #39630 needed both: of
 its build's four repositories one answers 403 for anything it lacks, and the door's question to it about a plugin
 marker no repository has ended the build.
+
+### Readiness sources
+
+Prefer a mirror on the machine and verify every pin and checksum. Under the default warning policy a
+suitable unlisted HTTPS repository may be fetched and proposed. Respect `fetch.unlisted: "refuse"` and
+the runner's `fetch_unlisted` restriction. Check `python3 jobs/pipeline.py sources` and tell the user
+what is pending. Only a person can allow a source or approve a replacement. Never use credentials
+in a URL, escaping or double-encoded paths, or an external redirect into the machine or its network.
+
+#### Runner settings
 
 **For the runner's operator.** `fetch_allow` is empty until the machine's settings name sources
 (`[runner] fetch_allow = ["https://repo.maven.apache.org/maven2/"]` in the machine's `pipeline.toml`): which

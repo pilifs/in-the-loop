@@ -1,10 +1,16 @@
 # Operating notes
 
-Rules of practice learned in earlier runs, each with its reason. [`CLAUDE.md`](../CLAUDE.md) points here: read
-this page before a merge, a default test run, a build made apart from the checkout, a fetch from outside, or work
-in a fresh jj workspace. Any agent reads the same page, whichever client runs it (Claude Code or Codex); until
-2026-11-18 these rules were in one client's private memory, where another client, and a fresh workspace, did not
-find them.
+Start with [shared instructions](../CLAUDE.md) and [standing decisions](#decisions-of-the-user-that-are-written-nowhere-else).
+Read the section for the operation ahead. If a problem spans several, follow each relevant route.
+
+| Before you… | Check |
+|---|---|
+| Work in a new checkout | [Fresh workspace](#a-fresh-jj-workspace) and [scratch location](#temporary-files-stay-off-tmp) |
+| Recover shared edits | [Stale workspace](#a-workspace-that-goes-stale) and [commit only your files](#a-commit-from-a-working-copy-that-several-sessions-share) |
+| Merge or land work | [Merging committed lines](#merging-lines-that-both-committed) and [landing conflicts](#a-landing-that-conflicts) |
+| Run the default tests | [When they are due](#the-default-test-run-belongs-to-a-promotion-not-to-a-landing) and [machine budget](#the-machines-budget) |
+| Build separately | [Avoid stale build output](#a-library-built-apart-from-the-checkout) |
+| Fetch externally | [Request limits](#requests-to-the-web-are-plain-few-and-one-at-a-time), [web reading](#reading-the-web-the-headless-browser-is-for-reading) and [build inputs](#fetches-of-a-builds-inputs-go-through-one-queue) |
 
 A rule that another agent would need is written here or in `CLAUDE.md`, not only in a client's own memory.
 "The user" is the person who runs this repository. A date is when the rule was learned or decided.
@@ -118,11 +124,11 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
   that with `--ignore-immutable`: others have fetched the commit.
 - `sync.py release --rev REV` (since 2026-12-02) moves `main` forward to the commit of `develop` itself and tags
   it; it makes no commit and merges nothing back ([`specification.md`](specification.md#promotions)). It is the
-  user's to ask for, like every promotion, and it is on trial: its tags are `promotion-alpha/<commit>`. What an
+  user's to request. Tags retain `promotion-alpha/<commit>` for compatibility. What an
   agent may run without asking is what changes nothing: `sync.py release --rev REV --dry-run` (the review view
   and what would block), `release rehearse --rev REV` (the whole promotion on stand-ins), `release show [REV]`,
   `release pilot`, and `release inventory`. Rules of practice:
-  - Rehearse a cut before the first promotions with this writer, and after a change to it: `sync.py release
+  - Rehearse a cut after a change to the promotion writer: `sync.py release
     rehearse --rev REV` promotes `REV` on a bare repository, a folder for the CDN and a folder for the private
     store, from a clean clone on the commit your checkout is on, and says what it published, scanned and took
     from where. It removes its folder under `~/.cache/in-the-loop/rehearsals/` when the check finishes.
@@ -552,6 +558,14 @@ user had already settled the matter (VF-036, "nothing to change now").
 **Why:** the fix was work the user had decided against, in shared code other streams were using.
 
 ## A fresh jj workspace
+
+Start from a single committed parent so another session's unfinished changes stay in its checkout.
+Check `jj status`. On a stale workspace use `python3 llm-dlc/tools/unstale.py` from its root.
+Direct `jj workspace update-stale` can discard edits. Inspect the restored files and use
+`sync.py commit --only PATH ...` for your work in a shared checkout.
+Leave workspace removal to the user. Workers can read trace references without bulk adoption.
+
+### Workspace lookup and trace performance
 
 Use `run_common.workspaces(root)` or the sync tool's `workspace_roots()` for workspace paths.
 They read all recorded roots in one call and fall back to a lookup per name on older jj versions.

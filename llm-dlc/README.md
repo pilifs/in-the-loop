@@ -1,5 +1,7 @@
 # LLM development lifecycle
 
+[Start a change](../CLAUDE.md) · [Interpret a commit](#procedure-for-agents) · [Review a run](../loops/README.md#review-a-run) · [Check publication authority](publication-guard.md)
+
 This folder is the meta example: how this repo is built with an LLM, in the open.
 Each change is traced to its producing session. Published sessions include a summary and redacted transcript.
 In the [protected rehearsal](publication-guard.md), evidence and transcripts have separate release decisions.
@@ -189,76 +191,44 @@ The `LLM-Trace` line is the identifier: the SHA-256 of the uncompressed log at t
 
 ## Procedure for agents
 
-Claude Code runs this procedure in this repo. `CLAUDE.md` points here, and the hooks and permissions in `.claude/settings.json` let it run without prompts. Other agents should follow the same steps.
+Start with [the shared instructions](../CLAUDE.md). Commit each verified feature with
+`python3 llm-dlc/tools/sync.py commit`. [Record significant outcomes](history.md#record-an-outcome) alongside
+their evidence. Include the [review companion](history.md#standard-project-reviews) with a partial review commit.
 
-On a checkout with an initialized commit writer, keep using `sync.py commit`, the watcher landing, checkpoint
-and release commands. Retain the returned submission or command ID across handovers. `sync.py writer receipt KEY`
-identifies the admitted commit. `sync.py writer status --command ID` shows the remaining effects. The integration
-checkout, the private transfer and the public readback each have their own acknowledgement. [Writer contract](specification.md#local-commit-writer)
+### Read the writer’s answer
 
-A commit that carries an `In-The-Loop-Runtime` trailer was contributed from a released copy of the repository on a user's machine, where nothing was traced (runtime mode, retired on 2026-11-27: [`retired.md`](retired.md#plugin-and-runtime-mode)). No session of this repository made it, and `sync.py` never stamps one on it.
+Keep the submission or command ID across handovers.
+A private workspace can return `prepared` and `pending-admission`.
+The candidate is committed there. Give the watcher its exact commit ID for landing.
+Integration checks are still pending. A watcher can [resolve a conflict](operating-notes.md#ad-hoc-work-on-a-writer-line)
+in a separate workspace without resetting the producer.
 
-Commit messages, briefs, results, setup records and review reasons may use this machine’s home path as written. Sync automatically shortens it to `~` in the published session log and in the trace manifest’s copy of a commit message.
+On the integration line, check for `accepted` or `satisfied` and zero integrity errors.
+`sync.py writer receipt KEY` identifies the admitted commit.
+`sync.py writer status --command ID` shows outstanding effects.
+The checkout, private transfer and public readback acknowledge independently.
+For an ordinary check failure after a commit, fix the error and commit the fix.
+Relay warnings to the user. [Writer contract](specification.md#local-commit-writer)
 
-**What happens without you.** The repo changes only when something is committed or pushed, so it stays clean between commits. At the end of every turn, a hook only sends finished turns to Langfuse. If a commit is made with plain `jj commit` or `git commit`, a hook traces it straight after, as `sync.py commit` would have. Never edit the generated files or the trailer lines by hand.
+### Check authority before publishing
 
-[Record a change](history.md#record-an-outcome) alongside a significant capability, finding, decision or assessment.
-For standard reviews with `--only`, include the [review companion](history.md#standard-project-reviews).
+- In a [protected rehearsal](publication-guard.md#rehearsal-and-selection), publication stays local.
+  Stop if the public selection is missing. Never substitute the private line.
+- A [checkpoint](specification.md#checkpoints) puts a committed snapshot on `develop`.
+  It confers no verification status. A watcher checkpoints milestones. A loop agent never pushes.
+  Outside a watched run, wait for a user request.
+- Only the user can request a [promotion](specification.md#promotions).
+  Preview with `python3 llm-dlc/tools/sync.py release --rev REV --dry-run`.
+  [Read the blockers](specification.md#reading-the-promotion-preview) even on exit zero.
+  There is no fallback to an older writer or a direct push.
+  After authorization and a clear preview, the same command without `--dry-run` promotes.
+  Historical records remain readable with `sync.py release show REV`.
 
-**What you do: commit each feature when it is done.**
-
-1. **Scope.** A feature is the smallest change that a reviewer can understand on its own and that leaves the repo working: a demo, a tool, a setup component, a fix, a doc section.
-   Commit as soon as one is finished and verified, so `@` never mixes two features. Don't ask before committing.
-   A session can make several commits. A feature that spans sessions gets a trailer from each session.
-2. **Check what is in `@`:** `jj status` and `jj diff --stat`.
-3. **Commit:**
-   ```bash
-   python3 llm-dlc/tools/sync.py commit -m "Add the bytecode verifier demo" -m "What changed and why, and how it was verified."
-   ```
-   Each `-m` is one paragraph. The first is the summary line: imperative, at most 72 characters.
-   The later paragraphs become the feature's entry under *Changes* in `summary.md`, so write them for a reader who did not see the conversation: what changed, why, and how you verified it.
-   Add `Co-Authored-By:` as the last paragraph if your harness asks for it. The trace lines are added after it.
-   The command writes the message, syncs the manifest and summary so they match it, and starts a new empty change. `jj trace-commit` is the same command.
-4. **Verify:** the command then runs the check of `sync.py check` on what it committed, counting the notes instead of listing them, and must report 0 errors. An error fails the command but leaves the commit in place: fix it and commit the fix. A separate `python3 llm-dlc/tools/sync.py check` is needed only to list the notes, or after a commit made with plain `jj commit`, which the hook traces but does not check.
-
-**Checkpoint to `develop` when a slice is done; promote to `main` when the user asks.** The two are different jobs.
-```bash
-python3 llm-dlc/tools/sync.py checkpoint --rev @- --dry-run   # the receipt and every refusal, nothing pushed
-python3 llm-dlc/tools/sync.py checkpoint --rev @-             # one committed revision to origin's develop, forward only
-```
-A checkpoint is a planning snapshot of the code for someone on another machine. It pushes a revision that is already committed, as it is: it reads no working copy (another session's uncommitted files stay where they are, and stay local), runs no test, renders and uploads nothing, and waits for no job. Before anything leaves the machine it reads every git object and message the push would expose and refuses a conflict, a raw payload, a credential or an undecided redaction decision; [`specification.md`](specification.md#checkpoints) has the list. Its receipt says which trace logs are public and which pending. The watcher of a run makes checkpoints under standing authority: at a finished slice, when a stream or the run lands, at a pause, or when asked for a snapshot. A loop's own agent doesn't. `sync.py checkpoint --bootstrap` created `develop` where `main` was.
-
-**Move `main` only when the user asks.** That is a promotion: it publishes the logs, and a person should read them first; see *Redaction* in [`specification.md`](specification.md#redaction).
-```bash
-python3 llm-dlc/tools/sync.py release --rev REV --dry-run   # the review view: source changes, test receipt, decisions, evidence; nothing changes
-python3 llm-dlc/tools/sync.py release rehearse --rev REV    # the whole promotion on stand-ins (a bare repository, folders for the CDN and the archive); nothing real changes
-python3 llm-dlc/tools/sync.py release --rev REV             # main becomes that commit of develop itself, and an alpha tag on it carries the record
-python3 llm-dlc/tools/sync.py release show                  # the record of the promotion that made main what it is
-python3 llm-dlc/tools/sync.py release render                # afterwards, in a workspace on develop: the pages, as an ordinary change to commit
-python3 llm-dlc/tools/sync.py release facts                 # what the archive holds of the facts a promotion reads, beside this machine's files (--restore adds what they lack)
-```
-Since 2026-12-02 `main` is a commit of `develop` itself. `release` takes a commit that is already on `develop` and reads no working copy, so it runs from any workspace while `develop` goes on; the redaction decisions it applies are the ones that commit holds. The logs the frozen commits name are published from the bytes sealed when the commits were made, found by their digests; their originals must be verified in the private archive or be recorded gaps; a passed default run must cover the commit's tree, and is run in the promotions' workspace when none does; the inventory of all of it is sealed in the archive; and then `main` moves forward to the commit and the tag `promotion-alpha/<commit>` is created, together or not at all, only if `main` is still where the promotion found it. No commit is made on top and nothing is merged back. A promotion that stops leaves `main` where it was and is continued by the same command. The writer is on trial, which is what *alpha* in the tag's name says; [`specification.md`](specification.md#promotions) has the contract.
-
-Read a historical promotion with `python3 llm-dlc/tools/sync.py release show REV`. [Earlier writer](retired.md#the-earlier-promotion-writer)
-
-The older entry point does the same for a workspace with nothing uncommitted, without a candidate:
-```bash
-python3 llm-dlc/tools/sync.py scan                   # preview: what was redacted, what a person should look at
-python3 llm-dlc/tools/sync.py push --bookmark main   # record outstanding traces, check, upload, check, verify the revision, push
-```
-`push` refuses to upload a log in which the redaction rules would still change something, and prints a `warn` line for anything they leave to judgment.
-Before pushing, this records everything no commit points at yet in one last *Record session traces* commit: conversation after a session's last commit, and sessions with no commit of their own. It moves the bookmark there and leaves `@` empty. It refuses to run while `@` holds uncommitted work.
-The user can run the same thing as `/publish`, which commits finished work first.
-
-A session's last words cannot be in the log that a push from inside it publishes, because they come after it. They go out with the next push from any session, or at once if the user exits and runs the command from a terminal.
-
-**Don't:**
-- edit a generated `summary.md` to correct or explain a session; add `llm-dlc/session-notes/<session-id>.md` instead
-- run `git commit`, which bypasses the jj change IDs that the manifests key on
-- run `jj describe` on a pushed commit, or remove `LLM-Trace` lines from any message
-- put secrets in prompts, files or command output; they would end up in a published log
-- print a raw transcript, `~/.claude.json`, or a real identifier while working on the redactor; test it with made-up values
-- approve a value yourself, or propose every value the redactor marked. An address, another user's home directory, a header or a long token is a marker in the log by default (`[REDACTED:kind#id]`) and waits for no one: `check` says so in a note. When a log reads worse without one and you know what it is, you may propose it with `sync.py allow propose ID --reason "why"` (the id is the one in the marker), tell the user what it is, and they run `sync.py allow approve` in their own terminal. A finding of a kind the redactor removes (an `ERROR`) can't go on the allow list: they run `sync.py review accept` for it
+Read new redacted logs before publication. A session’s final reply comes after its last commit and can
+appear in a later snapshot. To clarify a generated summary, add `llm-dlc/session-notes/<session-id>.md`.
+The [redaction policy](specification.md#redaction) governs review and approval.
+An `In-The-Loop-Runtime` trailer identifies an untraced contribution from the
+[retired Java plugin](retired.md#plugin-and-runtime-mode).
 
 ## Unattended loops
 
@@ -425,25 +395,21 @@ in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a 
 The loop statistics count such a run as a moonshot named `single-NAME`, each text it sent a cycle, once its
 record is in the default workspace (see the run records, above).
 
-What the domain agent does inside a cycle (registering a claim, binding it to the code that runs, running the
-controls and the checker, and qualifying what comes back) is described in
-[`ARCHITECTURE.md`, *How a change is proven*](../ARCHITECTURE.md#how-a-change-is-proven).
+[Follow a claim to a qualified verdict](../loops/java-formal-verification/README.md#follow-a-claim-to-a-verdict)
+to see how a Java domain agent connects a prediction to the code that ran.
 
 ### From a finding to the next brief
 
-A run's rough edges become the next run's work in five steps. (Moved here from `ARCHITECTURE.md` on 2026-11-28,
-when the user replaced that page; its section [*How execution changes the next
-plan*](../ARCHITECTURE.md#how-execution-changes-the-next-plan) describes the reuse that follows.)
+Use [factory review](tools/loop_review/README.md) to compare a proposal with previous runs.
 
 1. **Capture.** The agent or the watcher records the first operation that failed: the actor and phase, the
    checkout and revision, the case or batch, what the agent was told, what was expected and what was observed.
    Tell one anomalous attempt from a bottleneck that repeats, and use a finding that exists when one fits.
 2. **Reconcile.** A person, or a watcher with delegation, says which it is: a stale instruction, a missing
-   capability, a defect, capacity, or a choice of the user's. Check the owner in
-   [*Who owns what*](../ARCHITECTURE.md#who-owns-what), the direction already given and the queue before
-   proposing work, and record what has landed and what is open.
-3. **Plan.** The brief's author links the finding and picks one owner, one small cut, one fixture that fails
-   and one clean control. A change that crosses a row of *Who owns what* updates `ARCHITECTURE.md` and says so.
+   capability, a defect, capacity, or a choice of the user's. Check the affected component, prior direction and queue.
+   Record what has landed and what remains open.
+3. **Plan.** Link the finding. Identify the owner, one fixture that fails and one clean control.
+   For a change to a shared guarantee, follow [the design rule](../CLAUDE.md#architecture).
 4. **Land.** The change updates the real owner, the views generated from it and its test together. The
    capability is called shipped for the mode and version that were tested, and what is left stays visibly open.
 5. **Observe.** Look at the next comparable run that comes up by itself. Did it take the right entry, do the
@@ -455,6 +421,22 @@ that is the user's alone to start. VF-072 asks a different question of the same 
 49 builds still have to improvise? That one is settled by the next batch, by comparing the jobs submitted with
 the cases expected, the builds made inline, the jobs that passed with no test executed and the waits that
 never ended. A finding has both tests: one of the implementation and one of what happens in use.
+
+### Reviewing guidance
+
+During ordinary review, follow the changed route from a fresh start and from a continuation.
+Check whether it still explains the first decision and preserves the authority to act.
+Use `python3 llm-dlc/tools/doc_links.py --changed` for local links, including callers of moved pages.
+Use `--from REV` for a series of commits or omit the options for all maintained guides.
+The check reads inline Markdown links, headings and explicit anchors. Review references assembled
+by templates and links written in HTML at their rendered destination. Keep the generated examples
+index and session table with their writers. A malformed marker pair requires repair before rendering.
+When available, [recorded instruction matches](../engine/cli/README.md#what-would-changing-these-instructions-disturb)
+can suggest callers. Matching bytes alone cannot establish readership.
+
+After the next two briefs, look for repeated broken routes, misleading defaults and unnecessary reading.
+If the same problems keep recurring, sample the most changed routes weekly during ordinary reviews.
+Stop when the review stops helping. A clean review needs no documentation edits.
 
 ### Claude Code or Codex
 

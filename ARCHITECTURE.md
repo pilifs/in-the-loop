@@ -1,5 +1,17 @@
 # Architecture of in-the-loop
 
+> **Migration reference.** Start with [the component guides](README.md#what-is-here) or
+> [design principles](docs/architecture.md). This page is retained for reconciliation during the
+> [documentation renovation](briefs/accepted/itl-documentation-north-star.md).
+> Its commands and rollout notes can be outdated. Leave routine updates with their owners.
+>
+> **For the renovation run** · Compare [the original page](https://github.com/pilifs/in-the-loop/blob/6732ce7976de146c4e8d32a279917ccccd871311/ARCHITECTURE.md)
+> with changes since that revision. Check the [temporary handoff](docs/planning-triage.md) against later evidence.
+> Start the remaining local review with factory replay assumptions, project questions and event disclosure.
+> The [budget example](llm-dlc/tools/loop_review/paths.md#try-a-proposal) shows how to keep a constraint near its reader.
+> Rehearse a frozen continuation and a new start without this page. Check incoming links and plain-text instructions
+> again at integration, then remove this file including this note.
+
 [Project questions](engine/cli/README.md#ask-a-project-question) start at [one worktree guide](.itl/README.md).
 The [CLI](engine/cli/src/catalog.rs) resolves the current Git root and runs its embedded modules under isolated Python 3.11+.
 The [build script](engine/cli/build.rs) also embeds compiled modules when Python is available.
@@ -3137,10 +3149,7 @@ Admission, scheduling, provider parsing, archive custody and disclosure remain s
 
 ## How this page is kept
 
-Write one sentence per source line when editing shared prose here so changes to different sentences can merge independently.
-Keep each paragraph together in the rendered page.
-
-Update the owner, its test and this route together when a responsibility, public command, authority boundary or record meaning changes. Link to the child contract for options and defaults. Keep historical results tied to the revision that produced them. The front-page test checks file and heading links. [Architecture checks](llm-dlc/tools/test_architecture.py) · [Agent instructions](CLAUDE.md#architecture)
+The [editing rule](CLAUDE.md#architecture) now lives with shared instructions.
 
 ### Retiring something
 

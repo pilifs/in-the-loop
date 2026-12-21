@@ -38,6 +38,11 @@ Return to the question and change the proposal. Each choice starts from the supp
 | Keep upstream jobs too | Also restore changed requests for each known worker on the way to those citations |
 | Keep whole purposes | Extend these exceptions and inherited job exceptions to their purposes across the entire cohort |
 
+The [budget comparison](budget_forks.py) can reuse a verified parent when the only change adds
+exceptions and the rows are eligible. Each restored occurrence uses the original v1 formatter.
+Even numerically equal JSON values can have different bytes. The receipt covers every row in order.
+Changed terms, widened scope and unsupported values require full replay.
+
 **Save time receipt** returns an ordinary proposal for [verify](README.md#change-a-rule).
 A worker cannot in general implement exceptions by historical job ID.
 The purpose choice can retain many unrelated jobs.

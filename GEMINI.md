@@ -1,6 +1,7 @@
 # Instructions for Antigravity (agy)
 
-This repository publishes every LLM session alongside the code it produced. **[`CLAUDE.md`](CLAUDE.md)** is the canonical procedure shared across Claude Code, Codex, and Antigravity, and **[`llm-dlc/operating-notes.md`](llm-dlc/operating-notes.md)** holds the rules of practice learned in earlier runs. Read `CLAUDE.md` in full before starting non-trivial work, and read `llm-dlc/operating-notes.md` before a merge, default test run, external fetch, or work in a fresh `jj` workspace.
+Read [CLAUDE.md](CLAUDE.md) in full before non-trivial work. It is the shared procedure for all three clients.
+Before a fresh workspace, merge, default test run, separate build or external fetch, read the matching section of [operating notes](llm-dlc/operating-notes.md).
 
 > Note: Do **not** create an `AGENTS.md` or `AGENTS.override.md` at the repository root — Codex reads those before `CLAUDE.md` and its instruction-parity check (`agent_client.py instructions --client codex`) fails if either exists.
 
@@ -27,4 +28,4 @@ This repository publishes every LLM session alongside the code it produced. **[`
   - Keep temporary files off `/tmp`; use a directory under `~/.cache/in-the-loop/` (never inside the checkout).
   - On Linux hosts where `jj`, `cargo`, `node`, or `z3` symlink into `~/tools` or `~/.cargo`, ensure those paths are mounted read-only (and `~/.config/jj` + trace state writable) via Antigravity settings when running inside the terminal sandbox.
 - **Architecture:**
-  - Read [`ARCHITECTURE.md`](ARCHITECTURE.md) before adding a tool, moving responsibilities between files, or changing public commands, and keep it updated in the same commit.
+  - Follow [the shared editing rule](CLAUDE.md#architecture). Local changes belong with the component. Revisit the design principles when a shared guarantee changes.
