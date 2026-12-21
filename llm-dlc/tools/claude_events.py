@@ -71,8 +71,8 @@ def confirm(history, step, status, path):
             or data["invocation"] != step or data["attempt"] != step):
         raise ValueError("expected this selection and its observed stdout")
 
-    # The Rust parser already checked one top-level init, consistent session
-    # IDs and tool pairing. Only the loop needs the actual init ID.
+    # Rust checked every top-level init against the same session and
+    # kept tool pairing within each turn. Only the loop needs the ID.
     digest = hashlib.sha256()
     session = None
     remaining = 32 * 1024 * 1024

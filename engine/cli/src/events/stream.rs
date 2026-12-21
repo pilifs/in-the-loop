@@ -19,6 +19,8 @@ pub(super) enum Handle {
 pub(super) enum Update {
     Other,
     Outcome(&'static str),
+    // A Claude result ends tool pairing. The process may still resume.
+    TurnEnd,
     Tool {
         name: &'static str,
         handle: Option<Handle>,
@@ -169,21 +171,22 @@ impl Stream {
                 return Err(format!("provider line {lines} exceeds 2 MiB").into());
             }
             // Never include a parser diagnostic or a value from the input in an error.
-            let invalid = || format!("expected one {} JSON turn, check line {lines}", root.source);
+            let invalid = || format!("expected one {} JSON stream, check line {lines}", root.source);
             if outcome.is_some() { return Err(invalid().into()); }
             let Literal(row) = serde_json::from_slice(raw).map_err(|_| invalid())?;
             match self {
                 Self::Codex(p) => updates.push((None, p.read(&row).ok_or_else(invalid)?)),
                 Self::Agy(p) => updates.push((None, p.read(&row).ok_or_else(invalid)?)),
-                Self::Claude(p) => p.read(&row, &mut updates).ok_or_else(invalid)?,
+                Self::Claude(p) => p.read(&row, lines, &mut updates).ok_or_else(invalid)?,
             }
             for (block, update) in updates.drain(..) {
                 match update {
                     Update::Other => {}
                     Update::Outcome(state) => outcome = Some(state),
+                    Update::TurnEnd => pending.clear(),
                     Update::Tool { mut name, handle, opening, status, exit } => {
                         if rows.len() >= limit {
-                            return Err(format!("at most {limit} tool observations per turn").into());
+                            return Err(format!("at most {limit} tool observations per stream").into());
                         }
                         let key = match block {
                             Some(i) => format!("{invocation}/{lines}/{i}"),
@@ -216,7 +219,7 @@ impl Stream {
             }
         }
         match self {
-            Self::Claude(p) if !p.started => return Err("missing Claude system init".into()),
+            Self::Claude(p) => outcome = Some(p.finish(&mut root.data).ok_or("missing Claude system init")?),
             Self::Codex(p) if !p.started => return Err("missing Codex turn.started".into()),
             Self::Agy(p) if !p.confirmed => return Err("missing agy conversation ID from init or result".into()),
             Self::Agy(p) if p.skipped_foreign != 0 => {

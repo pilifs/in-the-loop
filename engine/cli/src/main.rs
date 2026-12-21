@@ -63,7 +63,7 @@ fn help() {
   itl events import-codex INVOCATION
                                    Read one declared Codex exec JSON stream from standard input
   itl events import-claude INVOCATION
-                                   Read one declared Claude Code stream-json turn from standard input
+                                   Read one declared Claude Code stream-json recording from standard input
   itl events import-agy INVOCATION
                                    Read one declared agy print-mode JSON stream from standard input
   itl events append [--launch INVOCATION HEAD]
@@ -77,7 +77,7 @@ fn help() {
   itl log                           Look for sessions linked to recent Git commits
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation
-      [--tools codex|claude|agy]   Mirror one JSON turn on stdout and record tool metadata
+      [--tools codex|claude|agy]   Mirror one JSON stream on stdout and record tool metadata
       [--events]                    Supply the child with this binary, invocation ID and start revision
       [--events-if-available]       Allow launch without events or tool capture if recording cannot start
       [--label TEXT]                Save a short private description of this step

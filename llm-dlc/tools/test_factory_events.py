@@ -1213,6 +1213,13 @@ class Integration(unittest.TestCase):
             self.assertEqual(after["tools"], [dict(tool, start=start, finish=close, exit=None, status="completed")])
             self.assertEqual(after["promptSha256"], events.digest(private.encode()))
             self.assertNotIn(private, json.dumps(history.rows))
+            # A continuation has its own outcome, but cannot duplicate
+            # the invocation, the submission or the bound client result.
+            data["turns"] = [dict(initLine=2, resultLine=5, outcome="completed"),
+                             dict(initLine=8, resultLine=9, outcome="failed")]
+            continued, = client_events.turns(history.rows.values())
+            self.assertEqual(continued["result"].pop("providerTurns"), data["turns"])
+            self.assertEqual(continued, after)
             history.rows[root]["kind"] = "TurnImported"
             self.assertEqual(client_events.turns(history.rows.values()), [before])
 
