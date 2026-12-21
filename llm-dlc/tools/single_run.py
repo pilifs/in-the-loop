@@ -991,15 +991,23 @@ def cmd_loop(run: Run, launch_intent=None) -> int:
         answer = writer_runs.started(authority,run,identity,os.getpid())
         if answer.get("kind")=="AgentLegEnded":
             return int(answer["status"])
-        observation = binding = None
+        observation = binding = registry = None
         if selection.gap:
             print(f"single_run.py: ITL recording gap ({selection.gap})", file=sys.stderr)
         if cli := selection.env.get("ITL_EVENT_LEGS"):
             try:
                 import run_events
                 history = run_events.destination(run.folder, cli)
+                import recording_archive
+                before = history.changes()["head"]
                 binding = run_events.record(authority, run, identity, history)
                 managed_recording.annotate(history, binding, selection)
+                try:
+                    registry = recording_archive.begin(run, history, binding, before, selection)
+                except Exception:
+                    print("single_run.py: ITL stream registration unavailable", file=sys.stderr)
+                    if selection.required:
+                        raise
                 if not selection.gap or "loop" not in selection.gap:
                     observation = (cli, binding)
             except Exception:
@@ -1011,10 +1019,20 @@ def cmd_loop(run: Run, launch_intent=None) -> int:
         except writer_runs.WriterError as exc:
             raise Problem(str(exc)) from exc
         if binding:
+            ended = False
             try:
                 run_events.record(authority, run, identity, history, ended=True)
+                ended = True
             except Exception:
                 print("single_run.py: ITL controller exit unavailable, import the writer scan", file=sys.stderr)
+            if registry:
+                try:
+                    cut = recording_archive.seal(run.root, registry, ended=ended)
+                    if not cut.get("selections"):
+                        print("single_run.py: ITL coverage gap, no bound client turns", file=sys.stderr)
+                except Exception:
+                    print("single_run.py: ITL snapshot unavailable, retain the workspace and retry the seal",
+                          file=sys.stderr)
         return code
     return _loop(run)
 

@@ -82,3 +82,43 @@ class Recording(unittest.TestCase):
                 self.assertEqual(call.call_args.kwargs["env"]["ITL_EVENT_CLI"], str(self.bin))
         self.assertFalse(m.home(self.root / "other").exists())
 
+
+    def test_registered_stream_keeps_the_original_cut_when_the_worker_is_retired(self):
+        from types import SimpleNamespace
+        import recording_archive as archive
+        worker = self.temp / "worker"
+        worker.mkdir()
+        (worker / ".git").touch()
+        owner = SimpleNamespace(root=self.root, name="worker", folder=worker,
+                                read=lambda: dict(queue=self.owner, session="one"))
+        controller = dict(run="worker", session="one", entry="setup")
+        history = SimpleNamespace(executable=str(self.bin), inspect=lambda *a, **kw: {"data":controller},
+                                  changes=lambda **kw: {"head":"f"*64}, read=lambda **kw: [])
+        path = archive.begin(owner, history, "b"*32, None, m.Selection({}))
+        cut = dict(copy="first", head="1"*64, throughUTC=archive.now())
+        with patch.object(archive, "Events", return_value=history), patch.object(archive, "_capture", return_value=cut):
+            archive.seal(self.root, path, ended=True)
+            cut.update(head="f"*64, copy="retirement")
+            archive.preserve(self.root, worker)
+        row = m.read(path)
+        self.assertEqual((row["copy"], row["retirement"]["copy"], row["selections"]), ("first", "retirement", 0))
+        (worker / ".git").rename(worker / "old")
+        (worker / ".git").touch()
+        with self.assertRaisesRegex(ValueError, "replaced"):
+            archive.seal(self.root, path)
+
+    def test_missing_or_corrupt_cut_cannot_approve_retirement(self):
+        import recording_archive as archive
+        from unittest.mock import Mock
+        worker = self.temp / "worker"
+        worker.mkdir()
+        (worker / ".git").touch()
+        path = self.directory / "legs" / ("a"*32 + ".json")
+        m.write(path, dict(schema="managed-leg/v1", binding=path.stem, stream=archive.attempt_roster.stream_id(worker),
+                           folder=str(worker), binary=str(self.bin), sha256=m.pin(self.bin), utc="today",
+                           head="1"*64, copy=str(self.temp/"foreign")))
+        history = Mock()
+        history.changes.return_value = {"head":"1"*64}
+        with patch.object(archive, "Events", return_value=history), self.assertRaises(ValueError):
+            archive.preserve(self.root, worker)
+

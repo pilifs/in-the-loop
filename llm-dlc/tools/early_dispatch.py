@@ -245,6 +245,8 @@ def _reserve(api, root, data, e, budget):
          "workspace": early.PREFIX + generation, "state": "reserved", "started": api.now(),
          "base": revision, "input": input_digest, "attempt": len(prior)+1,
          "settings": {k: settings[k] for k in ("setup", "setupClient", "setupEffort")}, "prior": prior}
+    if previous:
+        preserve(root, previous["run"])
     if api.run_state(root, run) != "none":
         raise Problem("setup run name already in use")
     budget.configure(policy)
@@ -259,6 +261,14 @@ def _reserve(api, root, data, e, budget):
 def _block(entry, reason):
     early.change(entry, "blocked", reason=str(reason)[:500], blockedAt=store.audit_time(),
                  attention=None, queueReadRetry=None)
+
+
+def preserve(root, run):
+    import recording_archive
+    try:
+        recording_archive.preserve_run(root, run)
+    except recording_archive.ERRORS as exc:
+        raise Problem(f"preserve the ITL snapshot for {run} before retiring its workspace") from exc
 
 
 def _close(data, run, budget):
@@ -523,6 +533,8 @@ def configure(api, root, data, args):
         if args.skip:
             if not (args.reason or "").strip():
                 raise Problem("--skip needs a reason")
+            if not getattr(args, "preview", False):
+                preserve(root, p["run"])
             early.invalidate(e, args.reason, cancel=True)
             early.change(e, "cancelled", draining=False, attention=None)
             if not getattr(args, "preview", False):

@@ -2411,6 +2411,10 @@ host-local policy for a controller launch and the verification keeper. The
 controller checks the actual worker protocol before dispatch. Required
 recording can refuse an incompatible start. Optional recording reports a
 coverage gap and leaves the client in control of its exit.
+The [leg registry](llm-dlc/tools/recording_archive.py) records the worktree
+identity and launch cut and verifies a private snapshot at leg end. Early
+replacement and workspace pruning preserve registered streams first. Its
+offline export can combine worker cuts with an explicit integration snapshot.
 
 [Early setup](llm-dlc/early-setup.md) is an explicit per-brief choice. [Queue policy](llm-dlc/tools/early_setup.py)
 selects eligible future briefs and counts active and ready work. The [watcher](llm-dlc/tools/early_dispatch.py)

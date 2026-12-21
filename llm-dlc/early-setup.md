@@ -113,3 +113,25 @@ and direct continuation use the same controller. `--required` gates the
 launch on compatibility and a confirmed controller binding. After dispatch,
 observer failures never retry client work. Optional mode records missing
 capabilities where possible and warns on stderr.
+
+## Reopen a retired workspace
+
+The controller registers the leg binding, stream identity, generation,
+binary digest and starting position. At exit it takes a private snapshot and
+replays it before recording its head. A snapshot failure preserves the launch
+record. Retry the seal before retiring the worker. Replacement, cancellation
+and pruning check registered evidence again.
+
+```sh
+python3 llm-dlc/tools/recording_archive.py list
+python3 llm-dlc/tools/recording_archive.py seal BINDING
+python3 llm-dlc/tools/recording_archive.py export --brief NAME --itl "$ITL" --out "$CUT"
+python3 llm-dlc/tools/evidence_coverage.py report --manifest "$CUT/manifest.json" --itl "$ITL" --out "$REPORT"
+```
+
+Use new private output directories outside repositories. Add `--integration`
+to export if the collector journal is available. Copies contain complete
+private streams, including unrelated work. Keep them private. Worker cuts are
+selected by explicit controller identity. The roster covers recorded time
+windows and never establishes a complete count by itself. A worker without a
+registered launch cannot gain historical turns from this process.
