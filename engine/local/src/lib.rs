@@ -563,3 +563,72 @@ fn a_verified_archive_cannot_authorize_a_write_after_the_file_changes() {
     assert!(Store::offline_history(dir.clone()).is_err());
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn rechecks_use_independent_positions_and_verify_beyond_the_selected_revision() {
+    use itl_standard::{Agent, Client, Fact, Source};
+
+    let dir = env::temp_dir().join(format!("itl-test-{}", fresh().unwrap()));
+    DirBuilder::new().mode(0o700).create(&dir).unwrap();
+    let writer = || Store::lock(dir.clone(), true).unwrap().indexed().unwrap().0;
+    let session = |id| Record::new(Id(id), Source::Harness, Fact::Session {
+        agent: Agent { id: Id(1), client: Client::Other },
+    });
+    let first = writer().append_with_head(vec![session(2)]).unwrap();
+    let second = writer().append_with_head((3..300).map(session).collect()).unwrap();
+    let path = dir.join("events");
+    let bytes = fs::read(&path).unwrap();
+    let (store, _) = Store::offline_at(dir.clone(), Some(&first.sha256)).unwrap();
+    let Access::Reader(capture) = &store.access else { panic!("missing capture") };
+    assert_eq!(capture.head, second);
+
+    // Force interleaving across several buffers. A cloned descriptor with
+    // a shared seek position would skip bytes in at least one cursor.
+    let (mut a, mut b) = (capture.reader(), capture.reader());
+    let mut block = [0; 8192];
+    a.read_exact(&mut block).unwrap();
+    assert_eq!(block, bytes[..block.len()]);
+    assert_eq!(b.read(&mut []).unwrap(), 0);
+    b.read_exact(&mut block).unwrap();
+    assert_eq!(block, bytes[..block.len()]);
+    writer().append(vec![session(300)]).unwrap();
+    for mut cursor in [a, b] {
+        let mut rest = Vec::new();
+        cursor.read_to_end(&mut rest).unwrap();
+        assert_eq!(rest, bytes[block.len()..]);
+    }
+    std::thread::scope(|scope| {
+        let other = scope.spawn(|| assert_eq!(store.history().unwrap().head(), &first));
+        assert_eq!(store.history().unwrap().head(), &first);
+        other.join().unwrap();
+    });
+
+    // The later, already present group is checked even on a pinned recheck.
+    let file = File::options().write(true).open(&path).unwrap();
+    let end = bytes.len() - 1;
+    file.write_all_at(&[bytes[end] ^ 1], end as u64).unwrap();
+    assert!(store.history().is_err());
+    assert!(Store::offline_at(dir.clone(), Some(&first.sha256)).is_err());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn a_shortened_journal_cannot_hide_a_tail_present_at_capture() {
+    use itl_standard::{Agent, Client, Fact, Source};
+    let dir = env::temp_dir().join(format!("itl-test-{}", fresh().unwrap()));
+    DirBuilder::new().mode(0o700).create(&dir).unwrap();
+    let writer = Store::lock(dir.clone(), true).unwrap().indexed().unwrap().0;
+    let session = Record::new(Id(2), Source::Harness, Fact::Session {
+        agent: Agent { id: Id(1), client: Client::Other },
+    });
+    let head = writer.append_with_head(vec![session]).unwrap();
+    let mut file = File::options().append(true).open(dir.join("events")).unwrap();
+    let length = file.metadata().unwrap().len();
+    file.write_all(b"?").unwrap();
+    assert!(Store::offline_at(dir.clone(), Some(&head.sha256)).is_err());
+    let damaged = Store::lock_copy(dir.clone()).unwrap();
+    file.set_len(length).unwrap();
+    assert!(damaged.history().is_err());
+    assert_eq!(Store::offline_history(dir.clone()).unwrap().head(), &head);
+    fs::remove_dir_all(dir).unwrap();
+}
