@@ -11,11 +11,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from doc_links import broken, changed_paths, links, slug
+from doc_links import broken, changed_paths, links, prompt_errors, slug
+import queue_settings
+import run_record
 from session_table import INDEX_BEGIN, INDEX_END
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.append(str(REPO / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 PAGES = ("README.md", "CLAUDE.md", "GEMINI.md", "docs/architecture.md", "docs/planning-triage.md",
@@ -239,6 +243,35 @@ class TheCheck(unittest.TestCase):
                                 ("plugin-and-runtime-mode", "plugin-and-runtime-mode"),
                                 ("The `check` and [its page](x.md)", "the-check-and-its-page")):
             self.assertEqual(slug(heading), anchor)
+
+    def test_a_continuation_needs_its_own_inputs_and_output_destinations(self):
+        self.assertEqual(prompt_errors(REPO), [])
+        for pair in run_record.GENERATE_KINDS.values():
+            for name in pair:
+                self.put(name, (REPO / name).read_text())
+        for name in (queue_settings.KINDS, run_record.SETUP_TEMPLATE, run_record.REVIEW_TEMPLATE):
+            self.put(name, (REPO / name).read_text())
+        for path in REPO.glob(queue_settings.PROMPT_TEMPLATE.format("*")):
+            self.put(path.relative_to(REPO), path.read_text())
+        plan = self.root / run_record.PLANNING_TEMPLATE
+        plan.write_text("## First text\nUse {input} and {handoff}. Write {record} and {output}.\n"
+                        "## Continue message\nResume {output} with {input}, {handoff} and {record}.\n")
+        self.put("docs/new-idea.md", "## Continue message\nA partial example with {unknown}.")
+        self.assertEqual(prompt_errors(self.root), [])
+        for name, field in ((run_record.PLANNING_TEMPLATE, "output"), (run_record.GENERATE_TEMPLATE, "routing"),
+                            (run_record.GENERATE_TEMPLATE, "lookup"), (run_record.REVIEW_TEMPLATE, "section"),
+                            (run_record.SETUP_TEMPLATE, "record"), ("llm-dlc/loops/domain-prompt-project.md", "brief")):
+            page = self.root / name
+            original = page.read_text()
+            before, heading, after = original.partition("## Continue message")
+            page.write_text(before + heading + after.replace("{" + field + "}", "{typo}"))
+            with self.subTest(name=name, field=field):
+                missing, unknown = prompt_errors(self.root)
+                self.assertIn("Continue message: missing prompt field(s) {" + field + "}", missing)
+                self.assertIn("unknown prompt field(s) {typo}", unknown)
+            page.write_text(original)
+        (self.root / run_record.PLANNING_HANDOFF).unlink()
+        self.assertIn(run_record.PLANNING_HANDOFF, prompt_errors(self.root)[0])
 
 
 class ThePages(unittest.TestCase):

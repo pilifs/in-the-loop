@@ -1258,11 +1258,11 @@ class SingleRunTest(unittest.TestCase):
         self.assertEqual(started["setup"], {"brief": "notes/brief.md", "record": "llm-dlc/loops/brief-setup.md"})
         self.wait("prep")
         first = self.prompts()[0]
-        self.assertTrue(first.startswith("You are the SETUP AGENT for `notes/brief.md`."), first[:80])
-        self.assertIn("`llm-dlc/loops/brief-setup.md`", first)
-        self.assertNotIn("{", first)
+        expected, resume = single_run.setup_texts((self.root / single_run.SETUP_TEMPLATE).read_text(),
+                                                  **started["setup"])
+        self.assertIn(expected.strip(), first)
+        self.assertEqual((self.run_dir("prep") / "continue.md").read_text(), resume)
         self.assertIn("claude-opus-5-5", self.calls()[0]["args"])
-        self.assertTrue((self.run_dir("prep") / "continue.md").read_text().startswith("Continue as the SETUP AGENT"))
         self.tool("answer", "prep", "stop", "--reason", "Only its jobs are left.")
         self.wait("prep", kind="ended")
         status, _, err = self.tool("setup", "prep", "--record", "elsewhere.md", ok=False)  # continued, never re-set up
@@ -1337,15 +1337,15 @@ class SingleRunTest(unittest.TestCase):
         self.assertIn('model_reasoning_effort="ultra"', work[0])
         self.assertIn("model_auto_compact_token_limit=600000", work[0])
         first = work[0][-1]
-        self.assertTrue(first.startswith("You are the BRIEF AUTHOR for the pull requests listed in `notes/prs.md`."), first[:90])
-        for named in ("`llm-dlc/loops/brief-generation-handoff.md`", "`llm-dlc/loops/prs-brief.md`",
-                      "`llm-dlc/loops/prs-brief-generation.md`", "The brief is complete"):
-            self.assertIn(named, first)
-        self.assertNotIn("{", first)
-        self.assertEqual(missing_case_rules(first), {}, "the text Codex was started with holds the four case rules (VF-075)")
-        self.assertTrue((self.run_dir("gen") / "continue.md").read_text().startswith("Continue writing the brief `llm-dlc/loops/prs-brief.md`"))
-        self.assertEqual(missing_case_rules((self.run_dir("gen") / "continue.md").read_text()), {},
-                         "and so does the message every later cycle is given")
+        resume = (self.run_dir("gen") / "continue.md").read_text()
+        outputs = single_run.phase_files("generate", started["generate"]["output"])
+        for text in (first, resume):
+            for path in ("notes/prs.md", single_run.GENERATE_HANDOFF, *outputs.values()):
+                self.assertIn(f"`{path}`", text)
+            self.assertNotIn("{", text)
+            self.assertEqual(missing_case_rules(text), {}, "keep the four case rules after compaction (VF-075)")
+        self.assertIn("BRIEF AUTHOR", first)
+        self.assertIn("The brief is complete", first)
         status, _, err = self.tool("generate", "gen", "--input", "notes/prs.md", ok=False)  # continued, never re-generated
         self.assertIn("only continues it", err)
         status, _, err = self.tool("generate", "thing2", "--input", "notes/prs.md", "--output", "b.md", "--client", "claude", ok=False)
@@ -1682,12 +1682,15 @@ class TheGenerationPhase(unittest.TestCase):
             self.assertIn("four rules", text, f"the {name}'s check before the cycle ends covers the rules")
             for word in ("watcher", "single-agent", "multi-agent"):  # VF-072, item 4: the texts name no run skill
                 self.assertNotIn(word, text.lower(), name)
-        rules = first.split("four rules")[1].split("\n\n")[0]
-        self.assertEqual(sum(line.startswith("- **") for line in rules.splitlines()), 4, "the first text lists them, one each")
         # The control: the helper tells a text without the rules from one with them, rule by rule.
         self.assertEqual(set(missing_case_rules("Give one case section per distinct pull request, in input order.")), set(CASE_RULES))
-        without_reversal = first.replace("the reversal", "another order")
-        self.assertEqual(missing_case_rules(without_reversal), {"a second observation that changes one input": ["the reversal"]})
+        for text in (first, cont):
+            weak = text.replace("the reversal", "another order").replace("exactly one input", "some inputs")
+            weak = weak.replace("produces an order", "may be ordered")
+            self.assertEqual(missing_case_rules(weak), {
+                "a second observation that changes one input": ["exactly one input", "the reversal"],
+                "the order, wherever the behaviour defines one": ["produces an order"],
+            })
 
 
 class NestedStarts(unittest.TestCase):

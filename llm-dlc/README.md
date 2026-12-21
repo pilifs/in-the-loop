@@ -428,8 +428,13 @@ During ordinary review, follow the changed route from a fresh start and from a c
 Check whether it still explains the first decision and preserves the authority to act.
 Use `python3 llm-dlc/tools/doc_links.py --changed` for local links, including callers of moved pages.
 Use `--from REV` for a series of commits or omit the options for all maintained guides.
-The check reads inline Markdown links, headings and explicit anchors. Review references assembled
-by templates and links written in HTML at their rendered destination. Keep the generated examples
+The check reads inline Markdown links, headings and explicit anchors.
+Every mode also parses both messages of the live templates. If a field is missing or unknown,
+restore the input or output in the named section. A continuation may be the only instruction
+after compaction. Generation uses the [phase outputs](../jobs/assembly_records.py) and the
+[handoff for its role](tools/run_record.py). Keep old handoffs at their admitted paths and
+use a new version for future work. Review links assembled at render time and HTML links at
+their destination. Keep the generated examples
 index and session table with their writers. A malformed marker pair requires repair before rendering.
 When available, [recorded instruction matches](../engine/cli/README.md#what-would-changing-these-instructions-disturb)
 can suggest callers. Matching bytes alone cannot establish readership.

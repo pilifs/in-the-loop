@@ -11,6 +11,8 @@ import contextlib
 import io
 import json
 import os
+import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -287,12 +289,30 @@ class TheGenerationTexts(unittest.TestCase):
         beside = single_run.phase_files("generate", "out.md")  # as `generate` names them: the landing's own declaration
         fills = {"input": "`in.md`", "output": "`out.md`", "record": "`rec.md`", "handoff": f"`{single_run.GENERATE_HANDOFF}`",
                  "routing": f"`{beside['routing']}`", "lookup": f"`{beside['lookup']}`"}
-        for text in single_run.template_texts(template, fills, single_run.GENERATE_TEMPLATE):
-            flat = " ".join(text.split())
-            self.assertNotIn("{", text)
-            for words in ("python3 llm-dlc/tools/earlier_work.py LIST --pins PINS --output LOOKUP", "LIST is `in.md`", ".earlier-work.json",
-                          "bears on the case", "none does", "`sharedFixtures`", "EW-1", "adds", "say why", "`askTheRunToRecord`", "word for word"):
-                self.assertIn(words, flat)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "in.md").write_text(LIST)
+            (root / "pins.json").write_text("[]")
+            for text in single_run.template_texts(template, fills, single_run.GENERATE_TEMPLATE):
+                # Parse the command through the actual reader. Neither turn can
+                # depend on a lookup left by the other or a machine's mirrors.
+                recipe, = re.findall(r"`python3 llm-dlc/tools/earlier_work.py ([^`]+)`", text)
+                lookup = root / beside["lookup"]
+                values = {"LIST": root / "in.md", "PINS": root / "pins.json", "LOOKUP": lookup}
+                words = shlex.split(recipe)
+                self.assertCountEqual(words, [*values, "--pins", "--output"])
+                args = [str(values.get(word, word)) for word in words]
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(earlier_work.main([*args, "--root", folder, "--mirrors", folder]), 0)
+                document = json.loads(lookup.read_bytes())
+                lookup.unlink()
+                self.assertEqual(document["pullRequests"], 3)
+                self.assertIn("askTheRunToRecord", document)
+                self.assertTrue(all("sharedFixtures" in repo for repo in document["repositories"]))
+                flat = " ".join(text.split())
+                for obligation in (fills["input"], fills["lookup"], "bears on the case", "none does", "`sharedFixtures`",
+                                   "EW-1", "adds", "say why", "`askTheRunToRecord`", "word for word"):
+                    self.assertIn(obligation, flat)
         self.assertTrue((TOOLS / "earlier_work.py").is_file())
 
 

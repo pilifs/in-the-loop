@@ -1,0 +1,94 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a299d0-80c4-7242-85d3-e73c0f342578",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Build towards the goals described below.\n\nOur last few runs have been very successful. The next one is more focused on hygiene and establishing a foundation of best practices to enable our product to ",
+  "client": {
+    "tool": "codex",
+    "version": "0.179.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-21T18:15:08.729Z",
+  "ended": "2026-12-21T18:24:41.444Z",
+  "duration_seconds": 573,
+  "stats": {
+    "turns": 1,
+    "api_calls": 67,
+    "tool_calls": 105,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 225698,
+    "usage": {
+      "input_tokens": 226277,
+      "output_tokens": 20517,
+      "cache_read_input_tokens": 9108880,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 49,
+    "Bash": 46,
+    "spawn_agent": 4,
+    "apply_patch": 3,
+    "followup_task": 1,
+    "list_agent_models": 1,
+    "send_message": 1
+  },
+  "files_touched": [
+    "llm-dlc/tools/doc_links.py",
+    "llm-dlc/tools/test_architecture.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-21T18:15:08.729Z",
+      "ended": "2026-12-21T18:24:41.444Z",
+      "turns": 1,
+      "api_calls": 67,
+      "usage": {
+        "input_tokens": 226277,
+        "output_tokens": 20517,
+        "cache_read_input_tokens": 9108880,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 225698
+    }
+  ],
+  "log": {
+    "sha256": "9cffab47b487fc8b90cabbec474215de70ff452e2b2650e00deef983a9c6dab5",
+    "bytes": 1753993,
+    "lines": 507,
+    "gzip_bytes": null,
+    "cutId": "34401828b3aee97b1f694af9bc231cbb09a09a827504ee3bc96d5e4b9432d22c",
+    "generation": 1,
+    "stream": "01a299d0-80c4-7242-85d3-e73c0f342578"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qrkwuvlvqlsxopntypytxvkzuntsmrxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check each live prompt for the files its role needs after compaction",
+      "body": "Run the phase reader on both messages during the offline guide check. Verify generation handoffs and distinguish planning outputs from the PR sidecars declared by the landing code. Saved messages and admitted handoffs retain their original bytes.\n\nCheck delivered instructions and the lookup command instead of exact openings and bullet counts. Exercised missing destinations, unknown fields and weakened case rules. The final changed-file selection passed 184 tests in six suites. Cost lint, retirement and 170 guides passed.",
+      "log_sha256": "9cffab47b487fc8b90cabbec474215de70ff452e2b2650e00deef983a9c6dab5"
+    }
+  ],
+  "logs": {
+    "9cffab47b487fc8b90cabbec474215de70ff452e2b2650e00deef983a9c6dab5": {
+      "url": null,
+      "bytes": 1753993,
+      "lines": 507,
+      "gzip_bytes": null,
+      "cutId": "34401828b3aee97b1f694af9bc231cbb09a09a827504ee3bc96d5e4b9432d22c",
+      "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
