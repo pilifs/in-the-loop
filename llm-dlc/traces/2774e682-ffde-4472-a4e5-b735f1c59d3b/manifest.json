@@ -12,29 +12,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-20T21:54:07Z",
-  "ended": "2026-12-21T13:31:12Z",
-  "duration_seconds": 56225,
+  "ended": "2026-12-21T13:52:03Z",
+  "duration_seconds": 57476,
   "stats": {
-    "turns": 21,
-    "api_calls": 551,
-    "tool_calls": 1168,
-    "tool_errors": 54,
-    "compactions": 6,
-    "peak_context_tokens": 509987,
+    "turns": 22,
+    "api_calls": 562,
+    "tool_calls": 1183,
+    "tool_errors": 56,
+    "compactions": 7,
+    "peak_context_tokens": 510742,
     "usage": {
-      "input_tokens": 4741651,
-      "output_tokens": 794952,
-      "cache_read_input_tokens": 163493845,
+      "input_tokens": 4795848,
+      "output_tokens": 805779,
+      "cache_read_input_tokens": 165220814,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 486,
-    "Bash": 478,
+    "Read": 492,
+    "Bash": 483,
     "Edit": 92,
-    "manage_task": 48,
-    "update_steps": 47,
-    "Write": 13,
+    "manage_task": 50,
+    "update_steps": 48,
+    "Write": 14,
     "schedule": 4
   },
   "files_touched": [
@@ -184,24 +184,38 @@
     {
       "index": 6,
       "started": "2026-12-21T13:03:03Z",
-      "ended": "2026-12-21T13:31:12Z",
+      "ended": "2026-12-21T13:32:01Z",
       "turns": 2,
-      "api_calls": 73,
+      "api_calls": 76,
       "usage": {
-        "input_tokens": 539596,
-        "output_tokens": 111313,
-        "cache_read_input_tokens": 24531267,
+        "input_tokens": 547045,
+        "output_tokens": 116934,
+        "cache_read_input_tokens": 26050024,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 505964
+      "peak_context_tokens": 510742
+    },
+    {
+      "index": 7,
+      "started": "2026-12-21T13:32:01Z",
+      "ended": "2026-12-21T13:52:03Z",
+      "turns": 1,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 46748,
+        "output_tokens": 5206,
+        "cache_read_input_tokens": 208212,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 40497
     }
   ],
   "log": {
-    "sha256": "4d25edfd590fca024ec407d4b4df1da6864e7501645a36191520d6c04a29ee3d",
-    "bytes": 8779844,
-    "lines": 1808,
+    "sha256": "2f3d437a14fdcacf0b4b6fc18ef88247777d0c2be398139f75b40fdeb1e4bfc2",
+    "bytes": 8885064,
+    "lines": 1838,
     "gzip_bytes": null,
-    "cutId": "233e000b8bea40fc296bbaaec416ac513bc752ac32221c825a73d91825ecb3aa",
+    "cutId": "249f1ec63c1ff73733eb8002b1a9817092fbc06f226e40d4961f02b49866c1fb",
     "generation": 1,
     "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b"
   },
@@ -374,6 +388,14 @@
       "summary": "Keep brief evidence receipt scratch off /tmp and preserve cycle 0 in coverage summary",
       "body": "Follow-up polish on top of uxsnqmxk (64b5daf0):\n- brief_evidence.py / recording_archive.py: pass scratch=out.parent into brief_evidence.enrich() so temporary receipt materialization directories stay off /tmp when TMPDIR is unset.\n- evidence_coverage.py: render cycle 0 (e.g. before-first-cycle compactions) as '0' rather than '?' in summary() by checking 'is not None' instead of truthiness.\n\nVerified with 163 focused unit/tool tests across test_evidence_coverage.py, test_managed_recording.py, test_writer_observe.py, test_queue_events.py, test_writer_maintenance.py, test_queue_keeping.py, test_project_schedule_cover.py, test_feature_loop.py, test_loop_inventory.py, test_setup_hardening.py, test_attempt_observer.py, and test_evidence_follow.py (all passing).",
       "log_sha256": "4d25edfd590fca024ec407d4b4df1da6864e7501645a36191520d6c04a29ee3d"
+    },
+    {
+      "change_id": "lklyttuoklvkmsypzzlykqpotxsnyvxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "2f3d437a14fdcacf0b4b6fc18ef88247777d0c2be398139f75b40fdeb1e4bfc2"
     }
   ],
   "logs": {
@@ -473,6 +495,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "5eb675464d223d3b79cfd0f610ad4c00031260b96dd695f8815441f139fbdd7f",
+      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
+      "generation": 1
+    },
+    "2f3d437a14fdcacf0b4b6fc18ef88247777d0c2be398139f75b40fdeb1e4bfc2": {
+      "url": null,
+      "bytes": 8885064,
+      "lines": 1838,
+      "gzip_bytes": null,
+      "cutId": "249f1ec63c1ff73733eb8002b1a9817092fbc06f226e40d4961f02b49866c1fb",
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     }

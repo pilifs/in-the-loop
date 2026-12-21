@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T13:48:47.263Z",
-  "duration_seconds": 62925,
+  "ended": "2026-12-21T13:53:09.768Z",
+  "duration_seconds": 63187,
   "stats": {
     "turns": 46,
-    "api_calls": 2384,
-    "tool_calls": 4226,
+    "api_calls": 2390,
+    "tool_calls": 4237,
     "tool_errors": 62,
     "compactions": 7,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 4662678,
-      "output_tokens": 992536,
-      "cache_read_input_tokens": 703691808,
+      "input_tokens": 4666341,
+      "output_tokens": 994628,
+      "cache_read_input_tokens": 706764769,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2048,
-    "Bash": 2027,
+    "exec": 2053,
+    "Bash": 2033,
     "followup_task": 65,
     "send_message": 36,
     "spawn_agent": 25,
@@ -150,24 +150,24 @@
     {
       "index": 7,
       "started": "2026-12-21T12:43:10.233Z",
-      "ended": "2026-12-21T13:48:47.263Z",
+      "ended": "2026-12-21T13:53:09.768Z",
       "turns": 3,
-      "api_calls": 272,
+      "api_calls": 278,
       "usage": {
-        "input_tokens": 518592,
-        "output_tokens": 97752,
-        "cache_read_input_tokens": 84146004,
+        "input_tokens": 522255,
+        "output_tokens": 99844,
+        "cache_read_input_tokens": 87218965,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 511200
+      "peak_context_tokens": 514765
     }
   ],
   "log": {
-    "sha256": "54e9a293df99380543aba8d92116dc482f9d39bf1ceba6ac9f3ef9eca6a4c3ef",
-    "bytes": 34471892,
-    "lines": 19071,
+    "sha256": "644c9cfccf40cbfb6e09be3de2bf86a945e0786e02ba12bb625fb5f4d3e21ad1",
+    "bytes": 34516786,
+    "lines": 19127,
     "gzip_bytes": null,
-    "cutId": "35e68291ef9e0b50b742ffa0e0f8330213fe8cd982d0659a5b47537b46dacaf9",
+    "cutId": "7fa442d7881ff29bb07e2165fcaaf07ab148227da2bd52dd2a1380dcc6480343",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -948,6 +948,14 @@
       "summary": "Verify prepared trace inputs across private jj rebases",
       "body": "The first review commit changed ID on rebase while the original sealed segments remained valid. Discover only pinned predecessors of the same change with identical manifest entries before and after. Keep the ordinary private checks on every byte, including segment custody and redaction. Leave admission and publication unchanged.\n\nReproduced the missing preparation with a local rebase. Passed three focused tests covering changed bindings, different change IDs, damaged segments and review ownership. The original review log now verifies from its pinned cut.",
       "log_sha256": "54e9a293df99380543aba8d92116dc482f9d39bf1ceba6ac9f3ef9eca6a4c3ef"
+    },
+    {
+      "change_id": "lklyttuoklvkmsypzzlykqpotxsnyvxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "644c9cfccf40cbfb6e09be3de2bf86a945e0786e02ba12bb625fb5f4d3e21ad1"
     }
   ],
   "logs": {
@@ -1821,6 +1829,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "2aaf2f4d492361d6d7c9fb5429c123799c1bef82e2c3efcde42fab6a6bf8a451",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "644c9cfccf40cbfb6e09be3de2bf86a945e0786e02ba12bb625fb5f4d3e21ad1": {
+      "url": null,
+      "bytes": 34516786,
+      "lines": 19127,
+      "gzip_bytes": null,
+      "cutId": "7fa442d7881ff29bb07e2165fcaaf07ab148227da2bd52dd2a1380dcc6480343",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
