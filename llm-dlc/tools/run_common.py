@@ -167,9 +167,9 @@ def store(directory: str | Path) -> str | None:
         return None
 
 
-def detached(command: list[str], root: Path, log: Path) -> int:
+def detached(command: list[str], root: Path, log: Path, *, env=None) -> int:
     with open(log, "a") as out:
-        p = subprocess.Popen(command, cwd=root, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
+        p = subprocess.Popen(command, cwd=root, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
                              start_new_session=True)
     return p.pid
 

@@ -6,6 +6,7 @@ import copy
 import hashlib
 import json
 import re
+import subprocess
 import uuid
 
 import batch_queue
@@ -107,14 +108,19 @@ def _receipt(api, root, entry, p, budget):
         raise proof_line.QueueReadError("job observations unavailable")
     if jobs.get("outstanding"):
         raise Problem("setup still has outstanding jobs or unavailable receipts")
+    if p.get("withheldDecisions"):
+        import preparation_withheld
+        jobs = preparation_withheld.current(root, folder, heads[0], p, budget, jobs)
     if jobs.get("stuck"):
         raise Problem(f"resolve the blocked setup jobs first: {jobs['stuck'][:3]}")
     if jobs.get("returnedSince"):
         raise Problem("continue the same setup to consider the returned jobs")
     assets = (entry.get("durableBrief") or {}).get("artifacts")
     brief_artifacts.check(folder, assets)
-    ready = _ready_files(folder, p["base"], heads[0], budget)
-    return {"bundles": store.digest(ready), "head": heads[0], "legs": end["legs"], "page": hashlib.sha256(raw).hexdigest(),
+    from preparation_upgrade import evidence_base
+    ready = _ready_files(folder, evidence_base(root, p, heads[0]), heads[0], budget)
+    return {**({"withheld": jobs["withheld"]} if jobs.get("withheld") else {}),
+            "bundles": store.digest(ready), "head": heads[0], "legs": end["legs"], "page": hashlib.sha256(raw).hexdigest(),
             "attempts": store.digest(jobs.get("attempts", {})), "session": info["session"]}
 
 
@@ -191,6 +197,11 @@ def _observed(api, root, entry, budget, observations=None, *, data=None):
         early.change(entry, keep, jobs=list(p.get("jobs") or []),
                      attention=f"retrying job queue read: {why}", queueReadRetry=True)
         return
+    if p.get("withheldDecisions"):
+        import preparation_withheld
+        folder = api.single_run.Run(root, run).folder
+        head, = run_common.working_parents(folder)
+        jobs = preparation_withheld.current(root, folder, head, p, budget, jobs)
     if jobs.get("stuck"):
         early.change(entry, "waiting", jobs=jobs.get("outstanding", []),
                      attention=f"inspect held or blocked jobs: {jobs['stuck'][:3]}", queueReadRetry=None)
@@ -239,12 +250,17 @@ def _reserve(api, root, data, e, budget):
     prior = list(previous.get("prior", []))
     if previous:
         prior.append({k: v for k, v in previous.items() if k != "prior"})
-    generation = uuid.uuid4().hex
+    grant = early.held_selection(data, e)
+    if grant and grant["input"] != input_digest:
+        return "held setup inputs changed"
+    generation = grant["generation"] if grant else uuid.uuid4().hex
     run = _run_name(e["name"], generation)
     p = {"generation": generation, "run": run, "family": families.key_of(e),
          "workspace": early.PREFIX + generation, "state": "reserved", "started": api.now(),
          "base": revision, "input": input_digest, "attempt": len(prior)+1,
          "settings": {k: settings[k] for k in ("setup", "setupClient", "setupEffort")}, "prior": prior}
+    if previous:
+        preserve(root, previous["run"])
     if api.run_state(root, run) != "none":
         raise Problem("setup run name already in use")
     budget.configure(policy)
@@ -259,6 +275,14 @@ def _reserve(api, root, data, e, budget):
 def _block(entry, reason):
     early.change(entry, "blocked", reason=str(reason)[:500], blockedAt=store.audit_time(),
                  attention=None, queueReadRetry=None)
+
+
+def preserve(root, run):
+    import recording_archive
+    try:
+        recording_archive.preserve_run(root, run)
+    except recording_archive.ERRORS as exc:
+        raise Problem(f"preserve the ITL snapshot for {run} before retiring its workspace") from exc
 
 
 def _close(data, run, budget):
@@ -444,7 +468,9 @@ def accept(api, root, name):
         _close(fresh, name, budget)
     budget.release(name)
     api.commit(root, [api.LOG], "Accept a private setup handoff", f"The watcher accepted {name} for its brief's ordinary turn.")
-    return {"prepared": name, "next": "the queue will land the setup on its own turn"}
+    limitations = [r["evidence"]["case"] for r in (p.get("withheldDecisions") or {}).values()]
+    return {"prepared": name, "next": "the queue will land the setup on its own turn",
+            **({"withheldCases": limitations} if limitations else {})}
 
 
 def take(api, root, data, e):
@@ -496,6 +522,15 @@ def parser(sub):
     action = command.add_mutually_exclusive_group()
     for flag in ("pause", "resume"):
         action.add_argument("--" + flag, action="store_true")
+    action.add_argument("--allow-held", metavar="NAME",
+                        help="allow only this future setup under this hold, including across holdAfter and preparation pause")
+    action.add_argument("--revoke-held", action="store_true", help="withdraw the named setup exception")
+    action.add_argument("--acknowledge-withheld", metavar="NAME", help="accept a documented consumer limitation for handoff only")
+    action.add_argument("--revoke-withheld", metavar="NAME", help="remove selected setup dispositions")
+    command.add_argument("--job", action="append", metavar="ID", help="exact withheld consumer job, repeatable")
+    action.add_argument("--upgrade", metavar="NAME", help="preview or select a private continuation on the current line")
+    action.add_argument("--rollback-upgrade", metavar="NAME", help="restore the exact previous head before new work")
+    command.add_argument("--confirm", metavar="DIGEST", help="confirm the precise reviewed operation")
     action.add_argument("--retry", metavar="NAME")
     action.add_argument("--skip", metavar="NAME")
     command.add_argument("--reason")
@@ -511,6 +546,30 @@ def configure(api, root, data, args):
             limits[key] = count
     if args.pause or args.resume:
         limits["paused"] = args.pause
+    if args.pause or args.resume or getattr(args, "revoke_held", False):
+        limits.pop("whileHeld", None)
+    if selected := getattr(args, "allow_held", None):
+        e = _entry(data, selected)
+        if not data.get("hold") or not e or not early.enabled(e) or not early.head(data) or early.head(data) is e:
+            raise Problem("select an enabled future setup while the queue is held")
+        p = e.get("preparation") or {}
+        if (p.get("draining") or (p and not p.get("retry") and p["state"] not in early.BUSY)
+                or any(e.get(k) for k in ("project", "member", "wholeBrief", "agent", "view", "brief",
+                                          "generatorRun", "awaiting", "deadLetter", "runs", "done"))):
+            raise Problem("this entry cannot receive a held preparation permit")
+        if (grant := limits.get("whileHeld")) and grant["name"] != selected:
+            raise Problem("revoke the current held selection before choosing another")
+        generation = p.get("generation") if not p.get("retry") else None
+        if not generation:
+            generation = (grant or {}).get("generation") or uuid.uuid4().hex
+        limits["whileHeld"] = dict(name=selected, generation=generation, family=early.families.key_of(e),
+                                   input=early.inputs(root, data, e), boundary=early.hold_boundary(data))
+        proposed = {**data, "earlySetup": limits}
+        if not early.held_selection(proposed, e) or (why := early.barrier(proposed, e)):
+            raise Problem("held preparation is not eligible under the current family and input policy")
+        if not p or p.get("retry"):
+            if why := early.eligible(proposed, e):
+                raise Problem("held preparation cannot reserve: " + why)
     if limits != early.policy(data):
         store.set_preparation_policy(data, limits)
     if name := args.skip or args.retry:
@@ -523,6 +582,8 @@ def configure(api, root, data, args):
         if args.skip:
             if not (args.reason or "").strip():
                 raise Problem("--skip needs a reason")
+            if not getattr(args, "preview", False):
+                preserve(root, p["run"])
             early.invalidate(e, args.reason, cancel=True)
             early.change(e, "cancelled", draining=False, attention=None)
             if not getattr(args, "preview", False):
@@ -553,7 +614,28 @@ def configure(api, root, data, args):
 
 
 def cli(api, root, args):
-    change = any((args.pause, args.resume, args.retry, args.skip)) or args.concurrency is not None or args.ahead is not None
+    if args.acknowledge_withheld or args.revoke_withheld:
+        import preparation_withheld
+        if args.concurrency is not None or args.ahead is not None:
+            raise Problem("select the withheld decision separately from capacity")
+        try:
+            return print(json.dumps(preparation_withheld.command(api, root, args), indent=2))
+        except (run_record.Problem, run_common.Problem, OSError, ValueError, KeyError, TypeError,
+                subprocess.SubprocessError) as exc:
+            raise Problem(f"cannot verify the withheld preparation: {exc}") from exc
+    if args.job:
+        raise Problem("--job requires a withheld disposition")
+    if args.upgrade or args.rollback_upgrade:
+        import preparation_upgrade
+        if args.concurrency is not None or args.ahead is not None or args.reason:
+            raise Problem("specify only the upgrade operation and its preview or confirmation")
+        try:
+            return print(json.dumps(preparation_upgrade.command(api, root, args), indent=2))
+        except (run_record.Problem, run_common.Problem, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+            raise Problem(str(exc)) from exc
+    if args.confirm:
+        raise Problem("--confirm requires an upgrade or withheld disposition")
+    change = any((args.pause, args.resume, args.retry, args.skip, args.allow_held, args.revoke_held)) or args.concurrency is not None or args.ahead is not None
     home = api.watcher_root(root)
     if change and not args.preview:
         api.person_or_watcher("changing early setup")

@@ -1542,6 +1542,12 @@ class HostBudget:
     # or recorded on another head has returned: for the phase both are something to read, not something to wait for.
     OUTSTANDING = ("waiting", "deferred", "queued", "running", "finished")
 
+    def observed_view(self):
+        """The exact queue view from the last jobs() decision, including readiness and resolver identities."""
+        if not getattr(self, "_view", None):
+            raise QueueReadError("no verification queue observation")
+        return self._view[1]
+
     def jobs(self, run, ended=None):
         """The jobs a phase's run submitted (their `proof-producer` label is the run): those still outstanding, and
         those whose attempt ended after ENDED, the time the run's last leg ended, which the run has not read. The

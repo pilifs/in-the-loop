@@ -14,7 +14,15 @@
       "properties": {
         "maxEarlySetups": {"type": "integer"},
         "maxPreparedAhead": {"type": "integer"},
-        "paused": {"type": "boolean"}
+        "paused": {"type": "boolean"},
+        "whileHeld": {
+          "type": "object", "additionalProperties": false,
+          "required": ["name", "generation", "input", "boundary", "family"],
+          "properties": {
+            "name": {"type":"string"}, "generation": {"type":"string"},
+            "input": {"type":"string"}, "boundary": {"type":"string"}, "family": {"type":"string"}
+          }
+        }
       }
     },
     "batchPreparation": {"type": "object"},

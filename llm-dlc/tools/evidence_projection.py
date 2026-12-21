@@ -209,7 +209,9 @@ def project(streams, native, on_gap):
             controllers.append(dict(stream=stream, expected=expected["ref"], state=state,
                                     binding=leg and leg["binding"], ended=bool(leg and leg["end"]),
                                     expectedEnd=expected.get("ended"), end=leg and leg["end"],
-                                    compactions=leg.get("compactions", []) if state == "matched" else []))
+                                    compactions=leg.get("compactions", []) if state == "matched" else [],
+                                    recording=leg.get("recording") if state == "matched" else None,
+                                    selections=len(leg["turns"]) if state == "matched" else None))
         for turn in clients:
             ident = turn["selection"]
             if scoped and ident not in assigned:

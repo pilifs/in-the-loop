@@ -186,6 +186,10 @@ class Coverage(unittest.TestCase):
             b = multi.add("writer-run/repo", cmd, "AgentLegBound",
                           dict(repository="repo", command=cmd, run="run1", phase="p1", entry="e1", leg=idx,
                                memberGeneration=1, parent="par1", session=f"s{idx}", brief=brief), start_ref)
+            if idx == 1:
+                multi.add("managed-recording", b, "ManagedRecordingGap",
+                          dict(protocol="managed-worker/v1", required=False, gap="worker-missing-batch",
+                               roster=False, attempts=False, journalWrite=False), b)
             sel = multi.add("agent-client/agy", f"a{idx}/selection", "ContextSelected",
                             dict(attempt=f"a{idx}", session=f"s{idx}", invocation=f"i{idx}",
                                  run="run1", phase="p1", legBinding=b), f"i{idx}", b)
@@ -203,6 +207,8 @@ class Coverage(unittest.TestCase):
         multi_report = analyze({"w": rows(multi)}, legs=leg_rows)
         turn_reasons = {f["observed"][0]["event"]: f["reason"]
                         for f in multi_report["findings"] if f["unit"] == "turn" and f["firstMissing"] == "outcome"}
+        self.assertEqual(multi_report["controllers"][0]["recording"]["gap"], "worker-missing-batch")
+        self.assertIn("worker-missing-batch", [f["firstMissing"] for f in multi_report["findings"]])
         obs = multi_report["clients"]["observations"]
         self.assertEqual([r["candidate"] for r in obs[0]["candidates"]], ["c"*40])
         self.assertEqual(obs[1]["candidates"], [])

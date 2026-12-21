@@ -2406,10 +2406,37 @@ The [comparison](verification/replay/README.md#check-the-first-difference) keeps
 
 ## Who owns what
 
+[Managed recording](llm-dlc/tools/managed_recording.py) resolves the operator's
+host-local policy for a controller launch and the verification keeper. The
+controller checks the actual worker protocol before dispatch. Required
+recording can refuse an incompatible start. Optional recording reports a
+coverage gap and leaves the client in control of its exit. The leg reader
+checks the declaration against its controller binding. Coverage calls out a
+missing capability or a completed recorded leg with no observed selections.
+The [leg registry](llm-dlc/tools/recording_archive.py) records the worktree
+identity and launch cut and verifies a private snapshot at leg end. Early
+replacement and workspace pruning preserve registered streams first. Its
+offline export can combine worker cuts with an explicit integration snapshot.
+
 [Early setup](llm-dlc/early-setup.md) is an explicit per-brief choice. [Queue policy](llm-dlc/tools/early_setup.py)
 selects eligible future briefs and counts active and ready work. The [watcher](llm-dlc/tools/early_dispatch.py)
 reserves one owner per brief against the assembly budget and launches setup in a private workspace.
 `brief_queue.py preparation` inspects progress, bounds advance work and records recovery decisions.
+The preparation command can grant one explicit exception under a global
+hold. It binds the hold, queue turn, brief inputs, family and preparation
+generation (`preparation --allow-held` and `--revoke-held`). Selection, worker permits and writer reservation check the same
+identity. The exception cannot start or land foreground work.
+The [upgrade command](llm-dlc/tools/preparation_upgrade.py) prepares a
+private merge from a stopped, clean setup and the canonical writer line.
+A digest binds the preview. The original controller, base, generation and
+job bytes survive. The saved previous head can be restored before new work.
+Neither operation admits the private head.
+The [withheld-case decision](llm-dlc/tools/preparation_withheld.py) binds
+one never-executed consumer to its failed resolver, operation, job, setup
+record and generation. An explicit acknowledgment with a reason removes
+only that blocker from setup handoff. Acceptance and foreground adoption
+recheck the pins. The pipeline still reports a blocked job and the domain
+inherits the setup limitation.
 The watcher accepts a named preparation with `next --finished RUN`. The queue checks it again and the
 [writer](llm-dlc/tools/writer_workspace.py) admits that exact revision only on the brief's foreground turn.
 The [family gate](jobs/family_gate.py) scopes format 9 jobs to a run, family and preparation generation.

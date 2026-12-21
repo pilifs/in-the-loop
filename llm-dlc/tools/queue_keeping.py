@@ -20,6 +20,7 @@ import batch as job_batch
 import conductor
 import inbox_policy
 import keeper_receipts
+import managed_recording
 import queue_dispatch
 import queue_state
 from commit_writer import key
@@ -46,7 +47,8 @@ layout = _verification_layout()
 
 
 def pipeline(root: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(pipeline_path(root)), *args], cwd=root,
+    env = managed_recording.keeper_env(root) if args and args[0] in ("resolve", "collect") else None
+    return subprocess.run([sys.executable, str(pipeline_path(root)), *args], cwd=root, env=env,
                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
 
 
@@ -374,7 +376,8 @@ def ensure_runner(root: Path, status: dict, *, run=None, operation=None) -> dict
         # positive runner or completion evidence can resolve this marker.
         operation.update(spawning=True)
     selected = waiting if operation and operation.owner == "the maintenance service" else []
-    pid = detached([sys.executable, str(pipeline_path(root)), "run", *selected], root, log_path)
+    pid = detached([sys.executable, str(pipeline_path(root)), "run", *selected], root, log_path,
+                   env=managed_recording.keeper_env(root))
     started = {"pid": pid, "started": conductor.now(), "jobs": waiting, "restricted": bool(selected)}
     _write_watch_runner(root, {**started, "nudged": waiting})
     if run:

@@ -50,7 +50,27 @@ The job view's `earlySetup` counts and deferral reasons help distinguish these c
 Early setup skips pending intake, generation, parked and excluded families, later work
 behind a hold, and workflows with a separate owner or worker view. Project entries and
 round members retain their own admission rules. [Whole-brief rosters](whole-brief.md)
-keep their separate `batch prepare` procedure. A global queue hold still applies.
+keep their separate `batch prepare` procedure. A global queue hold applies unless the operator authorizes one preparation below.
+
+## One preparation under a hold
+
+When the foreground must remain stopped, preview one future, enabled setup.
+
+```sh
+python3 llm-dlc/tools/brief_queue.py preparation --allow-held NAME --preview
+python3 llm-dlc/tools/brief_queue.py preparation --allow-held NAME
+python3 llm-dlc/tools/brief_queue.py preparation --revoke-held
+```
+
+The second command grants one generation an exception to the current queue
+hold, preparation pause and earlier `holdAfter` boundaries. The third withdraws
+it. Configuration never launches an agent, but the permit can immediately
+make that owner's queued jobs runnable. A normal watcher poll can reserve
+a fresh setup. An existing stopped worker still needs an explicit continuation.
+A changed hold or family turn, replacement, withdrawal, pause, resume or
+handoff invalidates the exception. Parked and excluded families, other
+owners, capacity limits and budget checks remain in force. Running jobs
+can finish. The foreground hold and ordinary landing rules stay intact.
 
 ## Control and recovery
 
@@ -82,3 +102,109 @@ The queue journal records preparation state changes. The Viewer separates setup 
 the turn, remaining setup wait and handoff delay. Time before a turn measures overlap.
 It cannot by itself establish how much faster the proof ran. Cancelled and stale work keeps
 its recorded cost, with missing cost reports handled by the normal reservation rules.
+
+## Recording managed work
+
+Run the following in the integration checkout. Choose an absolute trusted ITL
+executable outside a mutable build directory. Configuration tests a synthetic
+launch in disposable storage and pins the executable digest. It starts no agent.
+
+```sh
+python3 llm-dlc/tools/managed_recording.py configure --itl "$ITL" \
+  --preparation NAME --keeper --attempts --required
+python3 llm-dlc/tools/managed_recording.py status --worker /absolute/path/to/worker
+python3 llm-dlc/tools/managed_recording.py disable
+```
+
+`--preparation` selects a brief's early setup or an exact preparation run.
+`--brief` selects all managed phases of the named entry. Repeat either option
+or use `--all` for all managed controllers. `--keeper` separately enables
+repository-wide keeper collection, resolution and new runner processes.
+An already running service keeps its environment. `--attempts` also creates
+a private submission roster. `--journal-write` explicitly requests the
+[temporary journal grant](factory-events.md) for eligible sandboxed clients.
+
+The settings live outside the repository under the operator's private
+`~/.local/share/in-the-loop/managed-recording` directory, keyed by the
+integration path. A saved policy replaces ambient recording selection for
+managed launches. Disablement suppresses inherited settings. Without a policy,
+the existing environment opt-in still works. The watcher, queue next, wait
+and direct continuation use the same controller. `--required` gates the
+launch on compatibility and a confirmed controller binding. After dispatch,
+observer failures never retry client work. Optional mode records missing
+capabilities where possible and warns on stderr.
+
+## Reopen a retired workspace
+
+The controller registers the leg binding, stream identity, generation,
+binary digest and starting position. At exit it takes a private snapshot and
+replays it before recording its head. A snapshot failure preserves the launch
+record. Retry the seal before retiring the worker. Replacement, cancellation
+and pruning check registered evidence again.
+
+```sh
+python3 llm-dlc/tools/recording_archive.py list
+python3 llm-dlc/tools/recording_archive.py seal BINDING
+python3 llm-dlc/tools/recording_archive.py export --brief NAME --itl "$ITL" --out "$CUT"
+python3 llm-dlc/tools/evidence_coverage.py report --manifest "$CUT/manifest.json" --itl "$ITL" --out "$REPORT"
+```
+
+Use new private output directories outside repositories. Add `--integration`
+to export if the collector journal is available. Copies contain complete
+private streams, including unrelated work. Keep them private. Worker cuts are
+selected by explicit controller identity. The roster covers recorded time
+windows and never establishes a complete count by itself. A worker without a
+registered launch cannot gain historical turns from this process.
+
+## Upgrade a stopped worker
+
+Withdraw its permit before upgrading. Check that the private workspace is clean,
+its last launch is complete and no jobs are running or waiting for collection.
+Use the integration checkout with the current factory installed.
+
+```sh
+python3 llm-dlc/tools/brief_queue.py preparation --upgrade NAME --preview
+python3 llm-dlc/tools/brief_queue.py preparation --upgrade NAME --confirm DIGEST
+```
+
+Review the previous head, integration line, changed files, job count and
+missing capabilities. A local merge is prepared in disposable scratch.
+Competing edits to setup files, private factory changes, a changed owner,
+a changed head or a different launch prevent selection. A private receipt
+records the recovery revision before the checkout moves. The original
+workspace, controller session and job identities remain unchanged. Only
+setup records contributed by the worker count toward its handoff.
+
+To restore the previous revision, preview `--rollback-upgrade NAME` and
+repeat that operation with its own `--confirm DIGEST`. Recovery requires
+the exact upgrade head and no intervening leg. If interrupted, inspect the
+current parent and the recovery receipt before choosing either operation.
+The controller stays stopped. Neither operation clears job failures,
+admits work, issues a permit or starts a client.
+
+## A documented consumer limitation
+
+A setup agent can record that some requested inputs were withheld while
+other cases are usable. The operator or watcher can explicitly accept that
+narrower scope for handoff. Preview the exact job IDs and evidence.
+
+```sh
+python3 llm-dlc/tools/brief_queue.py preparation --acknowledge-withheld NAME --preview
+python3 llm-dlc/tools/brief_queue.py preparation --acknowledge-withheld NAME \
+  --job ID --reason "Explain the missing input and its effect on domain work" --confirm DIGEST
+```
+
+Repeat `--job` for all selected jobs, including in the preview for a subset.
+To remove a decision use `--revoke-withheld NAME --job ID --preview`, then
+repeat with a reason and the new confirmation digest. The command runs no
+setup or proof. Never acknowledge a missing input that the intended work
+requires. Resolve it through normal setup instead.
+
+Only a blocked, never-executed, unsuperseded task with one failed consumer
+readiness dependency qualifies. Its own committed setup record must describe
+the withheld task. The integration line must contain the same operation and
+a failed resolver receipt with an explicit matching withheld verdict. Changes
+to the job, record, receipt or generation invalidate the decision. All other
+holds and outstanding jobs still count. The watcher must continue the worker
+to inspect later results before accepting its setup. The original blocked
+jobs and setup limitations remain visible after handoff.

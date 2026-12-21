@@ -621,6 +621,13 @@ def main(argv: list[str]) -> int:
             print(f"{ws.name}: not deleted, in use now by {'; '.join(again)}")
             failed += 1
             continue
+        try:
+            import recording_archive
+            recording_archive.preserve(root, ws.path)
+        except Exception as exc:
+            print(f"{ws.name}: not deleted, ITL snapshot could not be verified ({type(exc).__name__})")
+            failed += 1
+            continue
         if ws.listed:
             jj(root, "workspace", "forget", ws.name)
         shutil.rmtree(ws.path)
