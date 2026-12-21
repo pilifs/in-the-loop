@@ -11,16 +11,16 @@ The [procedure](../README.md#procedure-for-agents) says how traces are made, and
 | | |
 |---|---|
 | Sessions | 663, plus 643 empty |
-| Period | 2026-10-24 14:07 UTC to 2026-12-21 18:15 UTC |
-| Prompts | 13,864 |
-| Model calls | 193,183 |
-| Tool calls | 299,117 (6,233 failed) |
-| Compactions | 1,473 |
+| Period | 2026-10-24 14:07 UTC to 2026-12-21 20:19 UTC |
+| Prompts | 13,868 |
+| Model calls | 193,223 |
+| Tool calls | 299,198 (6,234 failed) |
+| Compactions | 1,474 |
 | Subagents | 164 |
-| Tokens written | 124,608,676 |
-| Tokens read | 45,276,920,013 (98.8% from cache) |
-| Commits with a trace | 8,877 |
-| Log snapshots | 11,706 (126877.4 MB gzipped, 10,401 uploaded) |
+| Tokens written | 124,627,996 |
+| Tokens read | 45,283,205,668 (98.8% from cache) |
+| Commits with a trace | 8,878 |
+| Log snapshots | 11,707 (126884.7 MB gzipped, 10,401 uploaded) |
 | Rendered when `main` was | `c35673ddba71`, promotion `20261219T214416Z-c35673ddba71` |
 
 ## Sessions
@@ -689,7 +689,7 @@ Oldest first. *Elapsed* is the time from first to last message, so it includes p
 | 2026-12-19 16:16 UTC | [01a28f14-626d-74e2-bfd5-5f18cfccbe5f](01a28f14-626d-74e2-bfd5-5f18cfccbe5f/summary.md) | open | 6 h 34 min | `gpt-6.3-astra` | 6 | 313 | 534 | 7 | 1 | 310,355 | 12 |
 | 2026-12-19 23:28 UTC | [01a290a2-756e-7441-8e2e-e8e2cddf2275](01a290a2-756e-7441-8e2e-e8e2cddf2275/summary.md) | open | 20 h 11 min | `gpt-6.3-astra` | 44 | 5,528 | 9,678 | 132 | 43 | 330,449 | 113 |
 | 2026-12-20 00:48 UTC | [Events review and itl refactor](4aaf3a48-4aae-4dc9-9431-14df13f213f3/summary.md) | open | 20 h 25 min | `claude-opus-5-5` | 63 | 254 | 230 | 0 | 1 | 352,846 | 1 |
-| 2026-12-20 20:20 UTC | [01a2951c-5404-74d0-a52b-643fba13359f](01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | open | 21 h 51 min | `gpt-6.3-astra` | 53 | 2,828 | 5,049 | 73 | 9 | 550,439 | 121 |
+| 2026-12-20 20:20 UTC | [01a2951c-5404-74d0-a52b-643fba13359f](01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | open | 23 h 59 min | `gpt-6.3-astra` | 57 | 2,868 | 5,130 | 74 | 10 | 550,439 | 122 |
 | 2026-12-20 21:54 UTC | [2774e682-ffde-4472-a4e5-b735f1c59d3b](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) | open | 18 h 7 min | `gemini-4-neon` | 26 | 674 | 1,450 | 70 | 8 | 510,742 | 26 |
 | 2026-12-21 16:13 UTC | [01a2995d-f3cc-7890-b85d-45d3b837cbc4](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) | open | 24 min | `gpt-6.3-astra` | 1 | 145 | 262 | 8 | 0 | 290,329 | 6 |
 
@@ -1361,7 +1361,7 @@ Each model call re-reads its context, so tokens read far outnumber tokens writte
 | [`01a28f14`](01a28f14-626d-74e2-bfd5-5f18cfccbe5f/summary.md) | 95,696 | 709,179 | 0 | 56,220,745 | 98.8% | 595 |
 | [`01a290a2`](01a290a2-756e-7441-8e2e-e8e2cddf2275/summary.md) | 2,085,158 | 10,529,908 | 0 | 953,556,564 | 98.9% | 462 |
 | [`4aaf3a48`](4aaf3a48-4aae-4dc9-9431-14df13f213f3/summary.md) | 135,823 | 612 | 318,790 | 48,827,493 | 99.4% | 362 |
-| [`01a2951c`](01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | 1,153,395 | 5,590,239 | 0 | 824,882,772 | 99.3% | 720 |
+| [`01a2951c`](01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | 1,172,715 | 5,805,948 | 0 | 830,952,718 | 99.3% | 714 |
 | [`2774e682`](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) | 962,588 | 5,452,913 | 0 | 190,016,363 | 97.2% | 203 |
 | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) | 50,809 | 287,684 | 0 | 27,383,426 | 99.0% | 545 |
 
@@ -1369,8 +1369,8 @@ Each model call re-reads its context, so tokens read far outnumber tokens writte
 
 | Tool | Calls | Share | Sessions |
 | --- | ---: | ---: | ---: |
-| `Bash` | 186,701 | 62.4% | 409 |
-| `exec` | 86,817 | 29.0% | 134 |
+| `Bash` | 186,743 | 62.4% | 409 |
+| `exec` | 86,856 | 29.0% | 134 |
 | `Read` | 7,816 | 2.6% | 157 |
 | `apply_patch` | 5,840 | 2.0% | 86 |
 | `Edit` | 3,048 | 1.0% | 131 |
@@ -10288,16 +10288,17 @@ Every commit with a trace, oldest first, with the sessions it carries a trace fo
 | 8865 | change `nvurpqlq` | Withhold attribution when a submission cites a rejected start | [`01a2951c`](01a2951c-5404-74d0-a52b-643fba13359f/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/c166d0a033fded14161c6d3a5780feb6a960845923eec3a426584887e5f6dd4c.jsonl.gz)) |
 | 8866 | change `ssklkpks` | Distinguish closed plan output from a validation rejection | [`01a2951c`](01a2951c-5404-74d0-a52b-643fba13359f/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/f4f4b94967b962f79a76f3f4a6bce0a5af9811c35c39c52ef4e9fca1e0d70f75.jsonl.gz)) |
 | 8867 | change `xryqskpk` | Let a reviewed product domain use verbatim texts and a fresh run | [`01a2951c`](01a2951c-5404-74d0-a52b-643fba13359f/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/beb4b249a67c25d73f8435212871a3767db8b6006697bc0a84a55d7a8dea59e4.jsonl.gz)) |
-| 8868 | change `yqslyqry` | Harden post-domain schedule review, keeper fast path, loop observations and writer page checks | [`2774e682`](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) ([log](https://terminalvalue.net/raw-traces/2774e682-ffde-4472-a4e5-b735f1c59d3b/93947eed3c5ce24c094eda11a17745d11963d187b87e7a1cca0dc41865cf4607.jsonl.gz)) |
-| 8869 | change `kvltkmvn` | Keep brief evidence receipt scratch off /tmp and preserve cycle 0 in coverage summary | [`2774e682`](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) ([log](https://terminalvalue.net/raw-traces/2774e682-ffde-4472-a4e5-b735f1c59d3b/4d25edfd590fca024ec407d4b4df1da6864e7501645a36191520d6c04a29ee3d.jsonl.gz)) |
-| 8870 | change `qtyqkqou` | Harden U06 follow-up validation, error handling and Claude progress coalescing | [`2774e682`](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) ([log](https://terminalvalue.net/raw-traces/2774e682-ffde-4472-a4e5-b735f1c59d3b/420dfeefcfdbdb57013a80a92d0d57f11b8fc577056b56ef8fac8894fa975f02.jsonl.gz)) |
-| 8871 | change `lwxvvspm` | Harden U11 receipt failure validation and landing reads | [`2774e682`](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) ([log](https://terminalvalue.net/raw-traces/2774e682-ffde-4472-a4e5-b735f1c59d3b/0042237788323ae5437f4185d6548d2f301d5d9b930335199f31826a75ca2013.jsonl.gz)) |
-| 8872 | change `sowmkxpx` | Exercise the graph guide’s shared-descendant example in Rustdoc | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/6b72e88efcb8e47661a3fb6f4af505ace88d973883102e3357c7e86285f8dbfa.jsonl.gz)) |
-| 8873 | change `yxvnulxp` | Explain promotion blockers and keep alpha receipt compatibility | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/ad01f7de571253512d74665c9341266a6f72af188e52ccd13a038ac156491ec9.jsonl.gz)) |
-| 8874 | change `tswmrvks` | Use one session table boundary for rendering and comparison | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/711bc1643f548362bdcca7e140b7d004630c1d51cb8daeae75f2ac79b92f6929.jsonl.gz)) |
-| 8875 | change `yxzvyuzy` | Keep example routes valid before and after a proof runs | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/b6c3f78209e898c7c0b1ba0d5c7dcd52950d0223af40c8dded182c7218903045.jsonl.gz)) |
-| 8876 | change `yknvnsko` | Keep planner handoffs pinned as guidance moves to its owners | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/29dbb387a13816d86bb3a04e7161f010f8b197f76b5d0209300d168a23cc2987.jsonl.gz)) |
-| 8877 | change `lvkykqkm` | Route routine work to local guides and check incoming links | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/1d5e2b370bc70f4b250490562ac7365d91de6756ef60d4490345fa5820a9dac8.jsonl.gz)) |
+| 8868 | change `qlkkssqz` | Judge open-ended briefs by progress toward their declared direction | [`01a2951c`](01a2951c-5404-74d0-a52b-643fba13359f/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/8eb4fecf12a81f89ad746f7651363db394b51e9a2e3fbd631fe65c3628a225df.jsonl.gz)) |
+| 8869 | change `yqslyqry` | Harden post-domain schedule review, keeper fast path, loop observations and writer page checks | [`2774e682`](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) ([log](https://terminalvalue.net/raw-traces/2774e682-ffde-4472-a4e5-b735f1c59d3b/93947eed3c5ce24c094eda11a17745d11963d187b87e7a1cca0dc41865cf4607.jsonl.gz)) |
+| 8870 | change `kvltkmvn` | Keep brief evidence receipt scratch off /tmp and preserve cycle 0 in coverage summary | [`2774e682`](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) ([log](https://terminalvalue.net/raw-traces/2774e682-ffde-4472-a4e5-b735f1c59d3b/4d25edfd590fca024ec407d4b4df1da6864e7501645a36191520d6c04a29ee3d.jsonl.gz)) |
+| 8871 | change `qtyqkqou` | Harden U06 follow-up validation, error handling and Claude progress coalescing | [`2774e682`](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) ([log](https://terminalvalue.net/raw-traces/2774e682-ffde-4472-a4e5-b735f1c59d3b/420dfeefcfdbdb57013a80a92d0d57f11b8fc577056b56ef8fac8894fa975f02.jsonl.gz)) |
+| 8872 | change `lwxvvspm` | Harden U11 receipt failure validation and landing reads | [`2774e682`](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) ([log](https://terminalvalue.net/raw-traces/2774e682-ffde-4472-a4e5-b735f1c59d3b/0042237788323ae5437f4185d6548d2f301d5d9b930335199f31826a75ca2013.jsonl.gz)) |
+| 8873 | change `sowmkxpx` | Exercise the graph guide’s shared-descendant example in Rustdoc | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/6b72e88efcb8e47661a3fb6f4af505ace88d973883102e3357c7e86285f8dbfa.jsonl.gz)) |
+| 8874 | change `yxvnulxp` | Explain promotion blockers and keep alpha receipt compatibility | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/ad01f7de571253512d74665c9341266a6f72af188e52ccd13a038ac156491ec9.jsonl.gz)) |
+| 8875 | change `tswmrvks` | Use one session table boundary for rendering and comparison | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/711bc1643f548362bdcca7e140b7d004630c1d51cb8daeae75f2ac79b92f6929.jsonl.gz)) |
+| 8876 | change `yxzvyuzy` | Keep example routes valid before and after a proof runs | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/b6c3f78209e898c7c0b1ba0d5c7dcd52950d0223af40c8dded182c7218903045.jsonl.gz)) |
+| 8877 | change `yknvnsko` | Keep planner handoffs pinned as guidance moves to its owners | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/29dbb387a13816d86bb3a04e7161f010f8b197f76b5d0209300d168a23cc2987.jsonl.gz)) |
+| 8878 | change `lvkykqkm` | Route routine work to local guides and check incoming links | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) ([log](https://terminalvalue.net/raw-traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/1d5e2b370bc70f4b250490562ac7365d91de6756ef60d4490345fa5820a9dac8.jsonl.gz)) |
 
 ## Logs
 
@@ -10965,7 +10966,7 @@ Logs are immutable snapshots: each commit points at the log as it stood when the
 | [`01a28f14`](01a28f14-626d-74e2-bfd5-5f18cfccbe5f/summary.md) | 9 | 0 | 4.8 MB | `a76e79fb6d57`, not uploaded |
 | [`01a290a2`](01a290a2-756e-7441-8e2e-e8e2cddf2275/summary.md) | 113 | 0 | 752.1 MB | `30ee6651d159`, not uploaded |
 | [`4aaf3a48`](4aaf3a48-4aae-4dc9-9431-14df13f213f3/summary.md) | 1 | 0 | 0.2 MB | `a326c8c3ae77`, not uploaded |
-| [`01a2951c`](01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | 120 | 0 | 416.5 MB | `39c609787a75`, not uploaded |
+| [`01a2951c`](01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | 121 | 0 | 423.8 MB | `8eb4fecf12a8`, not uploaded |
 | [`2774e682`](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) | 15 | 0 | 27.8 MB | `004223778832`, not uploaded |
 | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) | 6 | 0 | 2.5 MB | `1d5e2b370bc7`, not uploaded |
 
