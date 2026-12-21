@@ -214,12 +214,45 @@ class Reviews(unittest.TestCase):
         self.assertTrue({"JobCollected", "CollectedReceiptChecked"} <= kinds)
         self.assertFalse({"PlanRecorded", "ExecutionRecorded", "CollectedExecutionChecked"} & kinds)
 
+    def test_unsupported_execution_route_preserves_only_the_receipt(self):
+        import execution_observer
+        self.plan["route"] = dict(kind="numbered-target")
+        self.pin = self.put("plan.json", self.plan)
+        member = self.case + "/runs/count/execution.json"
+        execution = json.loads(self.files[member])
+        execution["planSha256"] = self.pin
+        raw = self.files[member] = json.dumps(execution).encode()
+        receipt = json.loads(self.files[self.result])
+        output, = [item for item in receipt["outputs"] if item["path"] == member]
+        output.update(bytes=len(raw), sha256=digest(raw))
+        self.files[self.result] = json.dumps(receipt).encode()
+        self.receipts[self.job]["receipt"] = digest(self.files[self.result])
+        records = self.execution_records()
+        report = execution_observer.observe(self.authority, records, self.history, [self.job])
+        self.assertEqual((report["gaps"], report["receipts"], report["checked"]), ([], 1, 0))
+        self.assertEqual(report["skipped"][0]["reason"], "unsupported-route")
+        kinds = {row["kind"] for row in self.history.rows.values()}
+        self.assertTrue({"JobCollected", "CollectedReceiptChecked"} <= kinds)
+        self.assertFalse({"PlanRecorded", "ExecutionRecorded", "CollectedExecutionChecked"} & kinds)
+        self.assertEqual(execution_observer.observe(self.authority, records, self.history, [self.job])["added"], 0)
+        self.files[self.case + "/handoff.json"] += b" "
+        changed = execution_observer.observe(self.authority, records, self.history, [self.job])
+        self.assertEqual((changed["receipts"], len(changed["gaps"])), (0, 1))
+
     def test_missing_execution_or_changed_pin_does_not_attach_a_plan(self):
         import execution_observer
         records = self.execution_records()
         before = dict(self.history.rows)
         with self.assertRaises(ValueError):
             execution_observer.observe(self.authority, records, self.history, ["../other"])
+        for bad in (self.job, b"count", [123], [{}], None):
+            with self.assertRaises(ValueError):
+                execution_observer.observe(self.authority, records, self.history, bad)
+        for index in (0, 1):
+            mismatched = records.copy()
+            mismatched[index] = dict(records[index], kind="Other")
+            report = execution_observer.observe(self.authority, mismatched, self.history, [self.job])
+            self.assertEqual((len(report["gaps"]), report["added"]), (1, 0))
         for job, selected in (("other", records), (self.job, records[1:])):
             report = execution_observer.observe(self.authority, selected, self.history, [job])
             self.assertEqual((len(report["gaps"]), report["added"]), (1, 0))

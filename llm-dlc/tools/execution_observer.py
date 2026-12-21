@@ -1,4 +1,5 @@
 """Recover selected pre-review Java executions from a writer's committed receipts."""
+from collections.abc import Iterable
 import json
 from pathlib import Path
 import re
@@ -56,9 +57,12 @@ def _recover(authority, landing, fact, root, group):
                                               "routing-before.json", "routing-correction.json", "handoff.json")]
     writer_outputs.materialize(authority, source, paths, root)
     comparison = Java(root, root / case)
-    _require(comparison.plan["route"]["kind"] == "public-comparison"
-             and comparison.force["planSha256"] == execution["planSha256"]
+    route = comparison.plan["route"]["kind"]
+    _require(isinstance(route, str) and route and comparison.force["planSha256"] == execution["planSha256"]
              and comparison.handoff_pin == execution["handoffSha256"])
+    if route != "public-comparison":
+        group.rows.extend(job_events.receipt_events(job, output.raw, root=root))
+        return "unsupported-route"
     # The existing adapter checks the spec, work, comparison, revisions, claims and sides.
     comparison.register(group)
     comparison.execution(group, job)
@@ -71,9 +75,13 @@ def _recover(authority, landing, fact, root, group):
 
 
 def selection(jobs):
-    selected = set(jobs)
-    _require(0 < len(selected) <= 64 and all(re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}", j)
-                                            for j in selected))
+    _require(isinstance(jobs, Iterable) and not isinstance(jobs, (str, bytes)))
+    selected = set()
+    for job in jobs:
+        _require(isinstance(job, str) and re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}", job))
+        selected.add(job)
+        _require(len(selected) <= 64)
+    _require(selected)
     return selected
 
 
@@ -84,13 +92,15 @@ def observe(authority, records, history, jobs):
     landings, found = {}, set()
     for record in records:
         p = record["payload"]
-        if p["kind"] == "CommitLanded" and isinstance(p.get("after"), str):
+        if (p["kind"] == "CommitLanded" and isinstance(p.get("after"), str)
+                and record["id"] == p["id"] and record["kind"] == p["kind"]):
             landings[p["after"]] = p
-        if p["kind"] != "JobReceiptObserved" or p.get("job") not in selected:
+        if p["kind"] != "JobReceiptObserved" or not isinstance(p.get("job"), str) or p["job"] not in selected:
             continue
         found.add(p["job"])
         try:
-            _require(p["repository"] == authority.baseline()["repository"] and record["id"] == p["id"])
+            _require(p["repository"] == authority.baseline()["repository"]
+                     and record["id"] == p["id"] and record["kind"] == p["kind"])
             group = JavaGroup(history)
             with scratch("execution-observer-") as tmp:
                 landing = landings[p["revision"]]

@@ -195,8 +195,14 @@ def _publish(history, prior, group, cut, source, states, pending):
             new.append(row)
     if not new:
         return completed, 0
+    if completed in existing:
+        # The scan attests to the cut and state pages. A newer extractor
+        # can add details for earlier events without reopening that scan.
+        detail = "writer-detail/" + source[len(STATE):]
+        require(all(row["source"] == detail and row["kind"] == "WriterDetail" for row in new),
+                "incomplete prior writer projection")
+        return completed, len(history.append_batches(new))
     closing = 1 + int(cut not in existing)
-    require(completed not in existing, "incomplete prior writer projection")
     added = history.append_batches(new[:-closing], final=new[-closing:])
     return completed, len(added)
 
@@ -243,9 +249,10 @@ def _checked_state(rows, source, completed=None):
 
 
 def read(history, *, at=None, offline=None, scan=None):
+    require(scan is None or isinstance(scan, str) and bool(scan), "invalid writer scan ID")
     rows = history.read(at=at, offline=offline, source_prefixes=["writer/", STATE], sources="writer-progress")
     sources = {r["source"] for r in rows if r["kind"] == "WriterScanCompleted" and r["source"].startswith(STATE)
-               and (not scan or r["id"] == scan)}
+               and (scan is None or r["id"] == scan)}
     require(len(sources) == 1, "choose exactly one writer scan")
     return _checked_state(rows, sources.pop(), scan)
 
@@ -269,7 +276,12 @@ def observe(authority, history, *, reviews=False, queue=False, execution_jobs=()
     details = writer_details.details(group, records)
     group.rows.append(progress)
     scan, added = _publish(history, prior, group, cut, source, states, pending)
-    checked = read(history, scan=scan)
+    # The first read verified a single journal head. Reuse it only when
+    # it already contained this scan. A concurrent import can also add zero.
+    if not added and any(row["id"] == scan for row in prior):
+        checked = _checked_state(prior, source, scan)
+    else:
+        checked = read(history, scan=scan)
     require(checked["consumers"] == consumers and len(checked["states"]) == len(states)
             and all(r["native"] == owner and r["kind"] == kind and _same(data, r)
                     for r, (owner, kind, data) in zip(checked["states"], states)),
@@ -291,14 +303,20 @@ def observe(authority, history, *, reviews=False, queue=False, execution_jobs=()
 def _stamp(authority):
     db = authority.directory / "events.sqlite"
     wal = db.with_name(db.name + "-wal")
-    return (authority.ref(JOURNAL), *[(s.st_dev, s.st_ino, s.st_size, s.st_ctime_ns)
-                                     for path in (db, wal) if path.exists() for s in [path.stat()]])
+    meta = []
+    for path in (db, wal):
+        try:
+            s = path.stat()
+        except FileNotFoundError:
+            continue
+        meta.append((s.st_dev, s.st_ino, s.st_size, s.st_ctime_ns))
+    return (authority.ref(JOURNAL), *meta)
 
 
 def follow(authority, history, *, polls=None, interval=30, reviews=False, queue=False, execution_jobs=()):
     """One reader, outside the service and the writer's locks. An idle pass has no ITL writes."""
     require(polls is None or type(polls) is int and polls > 0, "invalid poll limit")
-    require(1 <= interval <= 3600, "invalid interval")
+    require(type(interval) in (int, float) and 1 <= interval <= 3600, "invalid interval")
     path = authority.root.resolve()
     baseline = authority.ref(BASE)
     require(baseline, "missing writer baseline")

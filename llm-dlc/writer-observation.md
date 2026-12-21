@@ -48,7 +48,12 @@ The writer still owns its decisions. The observer checks recorded consumer progr
 and state against the native cut. If `journalPending` is true, Git has a different
 descriptor head from the writer's indexed cursor. A cut covers the index only.
 State changes that begin and end between samples can go unseen. An incomplete append
-may leave an immutable prefix. The new complete marker is committed with the delivery
+may leave an immutable prefix. An unchanged scan rechecks state and delivery
+progress from the first verified journal read when it already contains the
+completion record. A concurrent import can add zero rows and still require
+a fresh read. A newer reader can supply additional immutable writer details
+without changing the existing scan ID or filling in missing state pages.
+The new complete marker is committed with the delivery
 cut only after all its pages. Do not use a partial prefix as a complete answer.
 
 Use the printed scan ID with `status --scan ID`. Its separate delivery cut ID works
@@ -80,8 +85,9 @@ in supplemental evidence leaves an already verified writer scan intact.
   commit. It verifies their digests and reuses the Java registration and
   worker output checks. `CollectedExecutionChecked` connects them. This supports
   finite and qualified-formal rows on public comparisons. A job without that
-  execution file, a reused measurement or another evidence type stays at the
-  receipt boundary. The counts report these skips separately from unavailable
+  execution file, a reused measurement or an unsupported route stays at the
+  receipt boundary. The reader rechecks the source and collector pins on
+  repeat imports. A changed handoff or plan is a gap. The counts report these skips separately from unavailable
   or conflicting evidence. A worker output cannot establish a review verdict.
 - **`--reviews`** checks each published review against the exact earlier preparation
   command, accepted submission or batch member, generation, committed files, manifest

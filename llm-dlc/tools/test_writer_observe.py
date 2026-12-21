@@ -44,8 +44,20 @@ class Parity(unittest.TestCase):
 
     def test_snapshot_is_repeatable_and_never_claims_or_advances_writer(self):
         prior = list(self.writer.db.iterdump())
-        self.assertFalse(self.capture()["journalPending"])
-        self.assertEqual(self.capture()["added"], 0)
+        def concurrent(rows, *, final):
+            # A second observer committed the same records after our initial read.
+            self.history.append([*rows, *final])
+            return []
+
+        with patch.object(self.history, "read", wraps=self.history.read) as reads:
+            with patch.object(self.history, "append_batches", side_effect=concurrent):
+                self.assertFalse(self.capture()["journalPending"])
+            self.assertEqual(reads.call_count, 2)
+            reads.reset_mock()
+            with patch.object(observer, "_checked_state", wraps=observer._checked_state) as verify:
+                self.assertEqual(self.capture()["added"], 0)
+                verify.assert_called_once()
+            reads.assert_called_once()
         self.assertEqual(prior, list(self.writer.db.iterdump()))
         self.assertEqual(observer.read(self.history)["consumers"], self.writer.consumer_progress())
         self.writer.observe_attempt(self.request, "stale", {"reason": "private"})
@@ -61,6 +73,26 @@ class Parity(unittest.TestCase):
         self.assertEqual(states[0]["individualTransition"], "unconfirmed")
         self.assertNotIn("DevelopCheckpointPublished", json.dumps(self.history.rows))
         self.assertNotIn("private", json.dumps(self.history.rows))
+
+    def test_completed_scan_accepts_only_missing_details(self):
+        with patch.object(observer.writer_details, "details", return_value=0):
+            original = self.capture()
+        states = observer.read(self.history)
+        before = set(self.history.rows)
+        updated = self.capture()
+        self.assertEqual((updated["scan"], updated["cut"]), (original["scan"], original["cut"]))
+        self.assertEqual(updated["added"], updated["details"])
+        self.assertGreater(updated["details"], 0)
+        self.assertEqual({self.history.rows[i]["kind"] for i in set(self.history.rows) - before}, {"WriterDetail"})
+        self.assertEqual(observer.read(self.history), states)
+        self.assertEqual(self.capture()["added"], 0)
+
+        # A missing state page still invalidates the scan, even with details to add.
+        self.history.rows = {i: r for i, r in self.history.rows.items()
+                             if i in before and r["kind"] != "WriterStatePage"}
+        with self.assertRaisesRegex(ValueError, "incomplete prior writer projection"):
+            self.capture()
+        self.assertFalse(any(r["kind"] == "WriterDetail" for r in self.history.rows.values()))
 
     def test_all_delivery_states_and_a_repeated_pending_state_replay_at_each_cut(self):
         def state(expected):
@@ -128,6 +160,24 @@ class Parity(unittest.TestCase):
     def test_only_changed_sources_are_polled_and_a_replaced_baseline_is_rejected(self):
         with patch.object(observer.time, "sleep"):
             self.assertEqual(len(list(observer.follow(self.authority, self.history, polls=2))), 1)
+            for bad in (True, None, 0, 3601, float("nan")):
+                with self.assertRaises(ValueError):
+                    next(observer.follow(self.authority, self.history, polls=1, interval=bad))
+            with patch.object(self.history, "read", side_effect=AssertionError):
+                for scan in ("", True, 0):
+                    with self.assertRaisesRegex(ValueError, "invalid writer scan ID"):
+                        observer.read(self.history, scan=scan)
+            real_stat = Path.stat
+            wal = self.authority.directory / "events.sqlite-wal"
+
+            def vanished(path, *args, **kwargs):
+                if path == wal:
+                    raise FileNotFoundError(path)
+                return real_stat(path, *args, **kwargs)
+
+            with (patch.object(Path, "exists", return_value=True),
+                  patch.object(Path, "stat", autospec=True, side_effect=vanished)):
+                self.assertEqual(len(observer._stamp(self.authority)), 2)
             visits = observer.follow(self.authority, self.history, polls=2)
             next(visits)
             self.refs[BASE] = "other"
