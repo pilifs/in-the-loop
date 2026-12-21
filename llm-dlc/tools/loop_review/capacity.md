@@ -224,6 +224,12 @@ A preservation check that passed despite a hidden out-of-scope conflict would st
 
 ## Recognize a runner after a collector change
 
+When a runner edit fails the [inventory check](../test_loop_inventory.py), compare the scoped
+program with its last recognized revision. Even a change to post-step warning text can change
+the fingerprint. Verify admission, reservation and timeout behavior before registering an exact
+equivalent scope. A changed decision needs separate treatment. Keep the full runner digest
+and the tests that reject altered timeout and submission logic.
+
 The original recognized inventories keep their exact v1 encoding.
 For another source tree the [version reader](capacity_versions.py) can also check `itl-local-admission/v1`.
 It binds the admission program, all workload modules and both shared gates when present.

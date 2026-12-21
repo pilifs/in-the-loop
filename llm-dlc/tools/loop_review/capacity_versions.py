@@ -206,6 +206,8 @@ _CLOCK_SCOPES = {
     "aabca5452f4f73e96909eafcde7f89439e7e59c87c007a3872d235c51f444039",
     # Report pinned refusals between worker polls and on exit. No change to resource charges or timeout clocks.
     "19a47de33dfbb23565f47676d67c19533c3a8e1b18d552d5e29cbf7595f85d7d",
+    # 4441df49 rewords the post-step CPU quota warning. Its threshold and the admission clocks are unchanged.
+    "d8f49a2b487ee442d6a7a6a65b9ef8191b5b3d20e319356741dc25d7d1ec7cda",
 }
 
 
