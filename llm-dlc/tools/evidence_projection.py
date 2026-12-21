@@ -172,6 +172,18 @@ def project(streams, native, on_gap):
                 {r["id"]: r for r in rows if r["version"] == 1}, on_gap=gap, include_unlinked=False)
         legs = run_events.legs(rows, clients, on_gap=gap)
         assigned = {}
+        submitted = defaultdict(list)
+        for row in rows:
+            if (row["kind"] != "SubmissionRecorded" or row["version"] != 1
+                    or not row["source"].startswith("writer/") or len(row["inputs"]) != 2):
+                continue
+            payload = row["data"].get("payload")
+            if (not isinstance(payload, dict) or "writer/" + str(payload.get("repository")) != row["source"]
+                    or not re.fullmatch("[0-9a-f]{40}", str(payload.get("candidate", "")))
+                    or row["id"] != factory.identity(row["source"], row["key"])):
+                gap(row)
+                continue
+            submitted[tuple(row["inputs"])].append(dict(event=row["id"], candidate=payload["candidate"]))
         subjects = set()
         for expected in native.get("legs", []):
             if expected["stream"] != stream:
@@ -196,7 +208,8 @@ def project(streams, native, on_gap):
                         state = "conflict"
             controllers.append(dict(stream=stream, expected=expected["ref"], state=state,
                                     binding=leg and leg["binding"], ended=bool(leg and leg["end"]),
-                                    expectedEnd=expected.get("ended"), end=leg and leg["end"]))
+                                    expectedEnd=expected.get("ended"), end=leg and leg["end"],
+                                    compactions=leg.get("compactions", []) if state == "matched" else []))
         for turn in clients:
             ident = turn["selection"]
             if scoped and ident not in assigned:
@@ -213,6 +226,8 @@ def project(streams, native, on_gap):
                               interrupted=bool(turn.get("interruption")), tools=len(tools),
                               interruption=turn.get("interruption"), controllerBound=ident in assigned,
                               controllerEnded=assigned.get(ident), policy=turn.get("policy"),
+                              candidates=submitted.get((turn.get("invocation"), ident), []),
+                              **factory.fields(turn, "itlSession cycle purpose"),
                               toolEvents=[t[k] for t in tools for k in ("start", "finish") if t.get(k)],
                               paired=sum(bool(t.get("start") and t.get("finish")) for t in tools),
                               **{k: turn.get(k) for k in ("client", "session", "promptSha256", "number")}))

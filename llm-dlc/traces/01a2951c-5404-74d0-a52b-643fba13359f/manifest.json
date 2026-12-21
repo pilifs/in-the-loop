@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T05:54:10.689Z",
-  "duration_seconds": 34448,
+  "ended": "2026-12-21T06:01:19.777Z",
+  "duration_seconds": 34877,
   "stats": {
     "turns": 38,
-    "api_calls": 1693,
-    "tool_calls": 2833,
-    "tool_errors": 40,
+    "api_calls": 1728,
+    "tool_calls": 2914,
+    "tool_errors": 41,
     "compactions": 5,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 3456249,
-      "output_tokens": 674300,
-      "cache_read_input_tokens": 493080345,
+      "input_tokens": 3520967,
+      "output_tokens": 690631,
+      "cache_read_input_tokens": 498385568,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1406,
-    "Bash": 1297,
+    "exec": 1441,
+    "Bash": 1343,
     "followup_task": 63,
     "send_message": 29,
     "spawn_agent": 17,
@@ -121,24 +121,24 @@
     {
       "index": 5,
       "started": "2026-12-21T05:48:16.935Z",
-      "ended": "2026-12-21T05:54:10.689Z",
+      "ended": "2026-12-21T06:01:19.777Z",
       "turns": 1,
-      "api_calls": 35,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 105070,
-        "output_tokens": 12723,
-        "cache_read_input_tokens": 2739127,
+        "input_tokens": 169788,
+        "output_tokens": 29054,
+        "cache_read_input_tokens": 8044350,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 117251
+      "peak_context_tokens": 181514
     }
   ],
   "log": {
-    "sha256": "dd68a6792a4c161bc25bc4975f6c2c82c4b73d13d53d8f38e475ac993d722406",
-    "bytes": 23469111,
-    "lines": 13289,
+    "sha256": "4ecd40b564b60871910b12ca0c613cfcfd799571609e0572ce2bb167fb428936",
+    "bytes": 24108132,
+    "lines": 13593,
     "gzip_bytes": null,
-    "cutId": "febb62e7e0ec55143fe57600f5eb3c3325a9a2dc7f1e4af091767a7f7c0cc7b4",
+    "cutId": "10ed66bbc358ee24104122d2dc72fdb5e3ae86d220d455379f507bdb47466191",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -647,6 +647,14 @@
       "summary": "Report the final managed launch policy and journal exception",
       "body": "Record only known sandbox and approval modes from the final adapter arguments. Distinguish an opt-in request from a directory actually granted, including overrides. Keep path and prompt data out of the policy.\n\n39 targeted tests passed. An isolated Codex sandbox trial checked the launch event against observed writes for a control, automatic, explicit workspace-write and read-only modes. Sibling writes were denied in all four.",
       "log_sha256": "dd68a6792a4c161bc25bc4975f6c2c82c4b73d13d53d8f38e475ac993d722406"
+    },
+    {
+      "change_id": "zyopytyvwnystlprrokmrvnznoslsnot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Group managed turns by leg and record compactions and decisions",
+      "body": "Expose the session of the confirmed ITL launch and continue it across one controller leg. Keep explicit invocation, selection and submission links without inferring authorship. Preserve unknown token counts and costs, distinguish checkpoint input from context size, and omit free-form provider and conductor text.\n\nThe optional launch adoption test, 18 focused Python tests and cost lint passed. Rehearsed complete Claude, Codex and agy legs with stand-ins and the release build. Each used a single session for three launches including a manual compaction. Verified the automatic decision link, per-turn cost and failure fallback.",
+      "log_sha256": "4ecd40b564b60871910b12ca0c613cfcfd799571609e0572ce2bb167fb428936"
     }
   ],
   "logs": {
@@ -1214,6 +1222,15 @@
       "lines": 13289,
       "gzip_bytes": null,
       "cutId": "febb62e7e0ec55143fe57600f5eb3c3325a9a2dc7f1e4af091767a7f7c0cc7b4",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "4ecd40b564b60871910b12ca0c613cfcfd799571609e0572ce2bb167fb428936": {
+      "url": null,
+      "bytes": 24108132,
+      "lines": 13593,
+      "gzip_bytes": null,
+      "cutId": "10ed66bbc358ee24104122d2dc72fdb5e3ae86d220d455379f507bdb47466191",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

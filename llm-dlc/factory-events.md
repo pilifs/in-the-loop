@@ -385,6 +385,22 @@ The storage follow-up is to remove this exception once a recorder outside
 the sandbox can accept bounded declarations, verify their provenance and
 identify missing evidence without requiring the worker to write the journal.
 
+## Managed compaction history
+
+With a session-aware ITL binary, each controller leg continues one ITL session.
+Run, phase, purpose and cycle identify the individual launches. A resumed leg
+starts a fresh session even if the provider thread continues. Older binaries
+without `ITL_EVENT_SESSION` can still record separate invocations.
+
+`legs --json` lists each `ContextCompacted`, with the conductor question number
+and verdict when observed. The question asks whether work is progressing
+after compaction without a commit. No free-form question or reason is copied.
+For agy, checkpoint input is a reported count whose timing is unknown. It
+cannot establish the count before or after compaction. A manual compact
+has its own invocation, `CompactionRequested` and any `CompactionResult`
+records. A missing result leaves the outcome unconfirmed. Null turn cost
+means the price could not be isolated. No replay calls a provider.
+
 ## Follow a client turn
 
 For the ordinary terminal interface outside a managed run, use [native session recording](native-sessions.md).

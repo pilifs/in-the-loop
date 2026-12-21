@@ -69,6 +69,21 @@ def launch_policy(client, argv, requested, opted_in, journal):
                 journalRequested=bool(opted_in), journalGranted=bool(granted and mode == "workspace-write"))
 
 
+def active_leg(history, binding, session):
+    from writer_ledger import fact_document
+    link = history.inspect(binding)
+    data = link["data"]
+    if (link["kind"] != "AgentLegBound" or link["version"] != 1
+            or link["source"] != "writer-run/" + data["repository"]
+            or link["key"] != data["command"] or session != data["session"]):
+        raise ValueError("expected this factory session's controller binding")
+    # The factory can continue the same session under another reservation.
+    end = fact_document(data["repository"], "AgentLegEnded", "run/" + data["run"], data["command"], {})
+    if history.lookup([identity("writer/" + data["repository"], end["id"])]):
+        raise ValueError("controller exit already observed")
+    return data
+
+
 class Recording:
     """One physical attempt, even when the launcher or unbound attempt number repeats."""
 
@@ -98,18 +113,12 @@ class Recording:
             selected["purpose"] = given["purpose"]
         binding = env.pop("ITL_EVENT_LEG", None)
         if binding:
-            from writer_ledger import fact_document
-            link = self.history.inspect(binding)
-            data = link["data"]
-            if (link["kind"] != "AgentLegBound" or link["version"] != 1
-                    or link["source"] != "writer-run/" + data["repository"]
-                    or link["key"] != data["command"] or session != data["session"]
-                    or any(selected[k] and selected[k] != data.get(k) for k in ("run", "phase"))):
-                raise ValueError("expected this factory session's controller binding")
-            # The factory can continue the same session under another reservation.
-            end = fact_document(data["repository"], "AgentLegEnded", "run/" + data["run"], data["command"], {})
-            if self.history.lookup([identity("writer/" + data["repository"], end["id"])]):
-                raise ValueError("controller exit already observed")
+            data = active_leg(self.history, binding, session)
+            if any(selected[k] and selected[k] != data.get(k) for k in ("run", "phase")):
+                raise ValueError("expected this controller run and phase")
+            if env.get("ITL_EVENT_LOOP_MARKER"):
+                from loop_events import context
+                selected.update(context(env, invocation))
             selected.update(run=data["run"], phase=data.get("phase"), legBinding=binding)
         self.selection = self.add("selection", "ContextSelected", selected,
                                   invocation, env.get("ITL_EVENT_INPUT"), binding, at=given["started"])
@@ -131,6 +140,12 @@ class Recording:
         # Only a durable reference goes to the child. It may submit jobs
         # before we observe the new process or hear a thread ID.
         env["ITL_EVENT_INPUT"] = self.selection
+        if binding and env.get("ITL_EVENT_LOOP_MARKER"):
+            try:
+                from loop_events import notify
+                notify(env, self.history, invocation, binding, CLIENTS[self.source], self.selection)
+            except Exception:
+                print("ITL loop observation unavailable", file=sys.stderr)
 
     def add(self, suffix, kind, data, *inputs, at=None):
         key = self.attempt + "/" + suffix
@@ -419,7 +434,7 @@ def turns(rows, *, on_gap=None):
         attempt = data["attempt"]
         if kind == "ContextSelected":
             names = ("attempt", "invocation", "launch", "session", "number", "model", "effort", "resume",
-                     "promptSha256", "run", "phase", "purpose", "legBinding")
+                     "promptSha256", "run", "phase", "purpose", "legBinding", "itlSession", "cycle")
             selected = {k: v for k, v in data.items() if k in names}
             report = dict(selected, client=CLIENTS[source], selection=ident, inputs=row["inputs"][1:],
                           supplied=None, thread=None, result=None, binding=None, tools=[],

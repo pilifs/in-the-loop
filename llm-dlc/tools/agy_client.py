@@ -313,7 +313,7 @@ def _handle_step_update(ac, su: dict, session: str, turn, text_buf: dict[int, li
     elif stype == "checkpoint" and state == "DONE":
         u = su.get("usage") or {}
         ac.emit({"type": "system", "subtype": "compact_boundary", "session_id": session,
-                 "compact_metadata": {"trigger": "auto", "pre_tokens": u.get("input_tokens")}})
+                 "compact_metadata": {"trigger": "auto", "reported_input_tokens": u.get("input_tokens")}})
 
 
 def _bind_conv(ac, conv: str, session: str, cwd: Path, model: str, effort: str, n: int,

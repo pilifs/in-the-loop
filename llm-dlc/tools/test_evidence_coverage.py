@@ -88,6 +88,46 @@ class Coverage(unittest.TestCase):
         self.assertEqual(incomplete["clients"]["comparisons"][0]["state"], "unknown")
         self.assertEqual(incomplete["plans"]["comparisons"][0]["state"], "unknown")
 
+    def test_loop_compactions_bind_to_one_turn_and_keep_unknown_values_private(self):
+        import loop_events as loop
+        from unittest.mock import patch
+        from test_factory_events import History
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        journal = History(Path("."))
+        inv, session, leg, selection = (ch*32 for ch in "abcd")
+        turn = dict(selection=selection, invocation=inv, itlSession=session, legBinding=leg,
+                    client="agy", cycle=2, purpose="cycle")
+        env = dict(ITL_EVENT_SESSION=session, ITL_EVENT_LOOP_KIND="cycle", ITL_EVENT_LOOP_CYCLE="2")
+        with TemporaryDirectory() as home, patch.object(loop.factory_launch, "destination", return_value=journal):
+            def begin(manual=False):
+                path = Path(home) / ("feature-loop-observation." + str(manual))
+                path.touch(mode=0o600)
+                env.update(ITL_EVENT_LOOP_MARKER=str(path), ITL_EVENT_LOOP_KIND="compact" if manual else "cycle")
+                loop.notify(env, journal, "e"*32 if manual else inv, leg, "agy", None if manual else selection)
+                return loop.Progress(path, "/fixture", manual)
+            observer = begin()
+            boundary = observer.boundary(dict(reported_input_tokens=91, pre_tokens=True, summary="private"))
+            question = observer.question(boundary, 7)
+            observer.decision(question, "continue")
+            manual = begin(True)
+            manual.boundary(dict(trigger="manual", preTokens=320, postTokens=34))
+            manual.result(dict(subtype="success", result="private"), dict(turnUsd=0.25))
+            manual.close()
+        events = list(journal.rows.values())
+        self.assertNotIn("private", json.dumps(events))
+        legs = {leg: {}}
+        loop.attach(events, legs, [turn], None)
+        first, second = legs[leg]["compactions"]
+        self.assertEqual((first["reportedInput"], first["before"], first["after"], first["decision"]),
+                         (91, None, None, "continue"))
+        self.assertEqual(second["boundaries"][0]["after"], 34)
+        self.assertEqual(second["results"][0]["turnUsd"], 0.25)
+        events[2]["inputs"][0] = "e"*32
+        gaps = []
+        loop.attach(events, {leg: {}}, [turn], gaps.append)
+        self.assertEqual(gaps, [events[2]])
+
     def test_turn_outcome_depends_only_on_the_leg_owning_that_selection(self):
         import run_events
         import writer_events
@@ -125,6 +165,11 @@ class Coverage(unittest.TestCase):
             sup = multi.add("agent-client/agy", f"a{idx}/argv", "ContextSupplied", dict(attempt=f"a{idx}"), sel)
             multi.add("agent-client/agy", f"a{idx}/binding", "ThreadBound",
                       dict(attempt=f"a{idx}", thread=f"t{idx}"), sup)
+            if idx == 1:
+                payload = dict(repository="repo", candidate="c"*40, attempt="a", submission="s",
+                               before="a"*40, tree="b"*40)
+                multi.add("writer/repo", "request", "SubmissionRecorded", dict(seq=1, payload=payload), "i1", sel)
+                multi.add("writer/repo", "mismatch", "SubmissionRecorded", dict(seq=2, payload=payload), "i2", sel)
             leg_rows.append(dict(ref=f"leg-{idx}", stream="w", repository="repo", command=cmd, run="run1",
                                  phase="p1", session=f"s{idx}", parent="par1", memberGeneration=1,
                                  brief=brief, due=True))
@@ -132,6 +177,8 @@ class Coverage(unittest.TestCase):
         turn_reasons = {f["observed"][0]["event"]: f["reason"]
                         for f in multi_report["findings"] if f["unit"] == "turn" and f["firstMissing"] == "outcome"}
         obs = multi_report["clients"]["observations"]
+        self.assertEqual([r["candidate"] for r in obs[0]["candidates"]], ["c"*40])
+        self.assertEqual(obs[1]["candidates"], [])
         self.assertEqual((turn_reasons[obs[0]["event"]], turn_reasons[obs[1]["event"]]), ("unknown", "pending"))
 
     def test_accepted_review_needs_matching_judgment_receipt_revision_and_separate_delivery(self):

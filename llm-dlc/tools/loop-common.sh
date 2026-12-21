@@ -25,6 +25,15 @@ conductor_dir = os.environ.get("LOOP_CONDUCTOR")
 conductor_wait = int(os.environ.get("FEATURE_LOOP_CONDUCTOR_WAIT") or 900)
 over = threading.Event()  # the turn has ended by itself
 waiter = None
+recording = None
+if os.environ.get("LOOP_EVENT_MARKER"):
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.realpath(os.environ["ITL_PROGRESS_SCRIPT"])))
+        import loop_events
+        recording = loop_events.Progress(os.environ["LOOP_EVENT_MARKER"], os.environ["LOOP_EVENT_CLI"],
+                                         os.environ.get("LOOP_TURN_KIND") == "compact")
+    except Exception:
+        say("ITL loop observations unavailable")
 
 # The relay is optional. Neither module loading nor a slow fallback file belongs on the turn path.
 mirror = None
@@ -116,7 +125,7 @@ def keep(text):
         with open(os.environ["LOOP_WATCH_NOTES"], "a") as f:
             f.write(text + "\n")
 
-def ask_conductor(at, tokens, since):
+def ask_conductor(at, tokens, since, boundary):
     # A session outside the loop judges; the turn goes on while it does. Its stop ends the
     # turn. Its silence until the deadline leaves the turn running, as in a loop with no
     # conductor, unless the rule is on.
@@ -133,6 +142,8 @@ def ask_conductor(at, tokens, since):
                  "compaction was). Is the work moving, or is the session stuck?" % since[:12])
     say("compacted with no commit%s: asking the conductor (event %s), for up to %s s" % (at, asked["n"], conductor_wait))
 
+    question = recording.question(boundary, asked["n"]) if recording else None
+
     def wait():
         global base
         verdict = None
@@ -142,6 +153,10 @@ def ask_conductor(at, tokens, since):
                 over.wait(1)
         if verdict is None:  # once more: the answer and the end of the turn can come together
             verdict = conductor.read_verdict(directory, asked["n"])
+        if recording:
+            answer = verdict["verdict"] if verdict else ("withdrawn" if over.is_set() else
+                                                        "timeout-stop" if stop_rule else "timeout-continue")
+            recording.decision(question, answer)
         if verdict and verdict["verdict"] == "continue":
             say("the conductor says continue: %s" % verdict["reason"])
             keep("compacted with no commit%s; the conductor let the turn go on: %s" % (at, verdict["reason"]))
@@ -172,8 +187,16 @@ def compacted(e):
     global base
     meta = e.get("compact_metadata") or e.get("compactMetadata") or {}
     trigger = meta.get("trigger", "auto")
-    tokens = meta.get("pre_tokens") or meta.get("preTokens")
-    at = " at %s tokens" % tokens if tokens else ""
+    if not isinstance(meta, dict):
+        return
+    tokens = meta.get("pre_tokens", meta.get("preTokens"))
+    if type(tokens) is not int or not 0 <= tokens < 2**63:
+        tokens = None
+    reported = meta.get("reported_input_tokens")
+    at = " at %s tokens" % tokens if tokens is not None else ""
+    if type(reported) is int and 0 <= reported < 2**63:
+        at += " (checkpoint input %s tokens, timing unknown)" % reported
+    boundary = recording.boundary(meta) if recording else None
     say("compacted (%s)%s" % (trigger, at))
     if not base or trigger == "manual":
         return
@@ -186,11 +209,13 @@ def compacted(e):
         base = None  # one question at a time: a compaction while it is open asks nothing
         if conductor_dir:
             try:
-                ask_conductor(at, tokens, now)
+                ask_conductor(at, tokens, now, boundary)
                 return
             except Exception as err:
                 say("the conductor could not be asked (%s)" % err)
         if stop_rule:
+            if recording:
+                recording.decision(boundary, "rule-stop")
             end_turn("compacted with no commit%s" % at)
         else:
             base = now
@@ -215,6 +240,8 @@ def event(e):
         results += 1
         head = "turn done: %s, %s steps, %.1f min, " % (e.get("subtype"), e.get("num_turns"), e.get("duration_ms", 0) / 60000)
         row = turn_cost(e)
+        if recording:
+            recording.result(e, row)
         seen_before = None  # a second result of this turn is counted from the row of the first
         if row is not None and row.get("reportedUsd") is not None:
             # The cost of this turn alone, and the total of its session beside it: the same for every client.
@@ -264,6 +291,8 @@ if not results and costs is not None and conductor_dir and os.environ.get("LOOP_
         pass
 # A question still open when the turn ends is settled before the loop reads what came of it.
 over.set()
+if recording:
+    recording.close()
 if mirror is not None:
     mirror.close()
 if waiter is not None:

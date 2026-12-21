@@ -149,11 +149,14 @@ def legs(rows, turns, *, on_gap=None):
                 raise ValueError("invalid controller outcome")
             leg.update(end=dict(event=ref, outcome=p["outcome"], status=p["status"]))
 
+    progress = []
     for row in rows:
         if row["version"] != 1:
             continue
         source, kind = row["source"], row["kind"]
-        if source == "intake" and kind == "BriefAdmitted":
+        if source == "feature-loop":
+            progress.append(row)
+        elif source == "intake" and kind == "BriefAdmitted":
             admissions[row["id"]] = row
         elif on_gap is not None and kind == "ContextSelected":
             selections[row["id"]] = row
@@ -171,7 +174,10 @@ def legs(rows, turns, *, on_gap=None):
                 on_gap(selections[turn["selection"]])
                 continue
             raise ValueError("turn refers to a different controller")
-        leg["turns"].append(fields(turn, "client selection invocation supplied result interruption submissions jobs planActions"))
+        leg["turns"].append(fields(turn, "client selection invocation supplied result interruption submissions jobs planActions itlSession cycle purpose policy"))
+    if progress:
+        import loop_events
+        loop_events.attach(progress, bindings, turns, on_gap)
     return sorted(commands.values(), key=lambda leg: (leg["repository"], leg["run"], leg["generation"]))
 
 
@@ -202,6 +208,8 @@ def describe(reports):
             describe_interruption(turn, "    ")
             describe_plans(turn, "    ", detailed=False)
             describe_submissions(turn, "    ")
+        for item in leg.get("compactions", []):
+            print("  compaction", item["invocation"], json.dumps(item.get("results", item.get("decision"))))
         if not leg["turns"]:
             print("  no linked client attempts")
         if end := leg["end"]:

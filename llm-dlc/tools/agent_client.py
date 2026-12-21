@@ -968,6 +968,9 @@ def event_observer(env, turn, n, given, argv):
         print("agent_client.py: ITL selection unavailable, continuing client", file=sys.stderr)
     finally:
         env.pop("ITL_EVENT_LEG", None)
+        for key in list(env):
+            if key.startswith("ITL_EVENT_LOOP_"):
+                del env[key]
 
     def observe(method, *args):
         nonlocal recording
@@ -1687,6 +1690,17 @@ def main(argv: list[str] | None = None) -> int:
             bound = binding(a.session, cwd)
             return 0 if bound and bound.get("client") == a.client else 1
         if a.command == "compact":
+            if os.environ.get("ITL_EVENT_LOOP_MARKER"):
+                try:
+                    sys.path.insert(0, str(Path(__file__).resolve().parent))
+                    import loop_events
+                    loop_events.manual(cwd, a.session, a.client)
+                except Exception:
+                    print("ITL compact launch unavailable, continuing client", file=sys.stderr)
+                finally:
+                    for key in list(os.environ):
+                        if key.startswith("ITL_EVENT_"):
+                            del os.environ[key]
             return cmd_compact_agy(a.session, cwd, a.timeout) if a.client == "agy" else cmd_compact(a.session, cwd, a.timeout)
         if a.command == "fork":
             if not SESSION.fullmatch(a.of):

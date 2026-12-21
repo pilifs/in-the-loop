@@ -479,7 +479,10 @@ Add `--json` for the full matching events, including their private data.
 
 For an application that must run even if its journal is busy, use
 `itl run --events-if-available -- PROGRAM`. A successful start supplies the
-same environment as `--events`. If the start cannot be confirmed, ITL warns
+same environment as `--events`. The child receives `ITL_EVENT_SESSION` for the
+owning session and a distinct `ITL_EVENT_INVOCATION` per launch. To continue
+that session, pass its ID explicitly to `--session` on a subsequent run.
+If the start cannot be confirmed, ITL warns
 on stderr, removes all `ITL_EVENT_*` variables from the child's environment
 and runs the command directly. In that case even `--tools` leaves stdout
 alone. A cooperating child can check for `ITL_EVENT_INVOCATION` before

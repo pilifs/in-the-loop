@@ -1844,6 +1844,7 @@ fn optional_events_choose_one_launch_before_dispatch() {
         echo called >> calls
         if test -n "$ITL_EVENT_INVOCATION"; then
             test -x "$ITL_EVENT_CLI" || exit 91
+            test "${#ITL_EVENT_SESSION}" = 32 || exit 93
             echo "$ITL_EVENT_INVOCATION" > step
         else
             env | grep -q '^ITL_EVENT_' && exit 92

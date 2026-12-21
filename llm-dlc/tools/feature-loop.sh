@@ -449,6 +449,7 @@ trap cleanup EXIT
 # $cycle had no value then, the trap itself failed (`cycle: unbound variable`), and the loop ended with status 1 and
 # a record with no last line.
 cycle=0
+loop_event_session=
 interrupted() {
   note
   if (( cycle > 0 )); then note "Interrupted $(stamp) during cycle $cycle."; else note "Interrupted $(stamp) before cycle 1."; fi
@@ -475,19 +476,27 @@ run_claude() {
   local event_cli=${FEATURE_LOOP_EVENT_CLI:-} binding=${FEATURE_LOOP_EVENT_BINDING:-} wrapper=()
   local record_attempts=${FEATURE_LOOP_EVENT_ATTEMPTS:-} attempt_roster=${FEATURE_LOOP_EVENT_ROSTER:-}
   local invocation= marker= observer=$ROOT/llm-dlc/tools/claude_events.py options
-  if [[ "$1" != /compact && "$event_cli" == /* && -n "$binding" ]]; then
+  local signal_file= label_base=${FEATURE_LOOP_EVENT_LABEL:-} label session_args=()
+  # One leg, one ITL session. Only a confirmed launch may supply the next session.
+  [[ $label_base =~ ^[a-zA-Z0-9._[:blank:]-]{1,146}$ ]] || label_base="leg $leg"
+  label="$label_base · ${CLIENT^} ${3:-turn} · cycle $cycle"
+  if [[ "$event_cli" == /* && -n "$binding" ]]; then
+    if [[ ${loop_event_session:-} =~ ^[0-9a-f]{32}$ ]]; then session_args=(--session "$loop_event_session"); fi
     # An older recorder would reject the flag before dispatch. Decide once,
     # before starting anything. A client exit can never authorize a retry.
     if ! options=$(timeout --kill-after=1s 5s "$event_cli" help 2>/dev/null) || [[ "$options" != *"--events-if-available"* ]]; then
       log "ITL optional recording unavailable, continuing client"
     elif [[ "$CLIENT" != claude ]]; then
-      wrapper=("$event_cli" run --events-if-available --label "${CLIENT^} ${3:-turn}" --)
+      wrapper=("$event_cli" run --events-if-available "${session_args[@]}" --label "$label" --)
     elif [[ -r "$observer" ]] && marker=$(mktemp "$LOOP_RUNTIME_TMP/feature-loop-invocation.XXXXXX"); then
-      wrapper=("$event_cli" run --events-if-available --tools claude --label "Claude ${3:-turn}" --
+      wrapper=("$event_cli" run --events-if-available --tools claude "${session_args[@]}" --label "$label" --
                python3 -I "$observer" launch "$cycle" "${3:-turn}" --notify "$marker")
     else
       log "Claude observation unavailable, continuing client"
     fi
+  fi
+  if (( ${#wrapper[@]} )); then
+    signal_file=$(mktemp "$LOOP_RUNTIME_TMP/feature-loop-observation.XXXXXX") || signal_file=
   fi
   local agent_options=() expected_thread=${FEATURE_LOOP_REQUIRE_RESUME:-}
   if [[ -n "${FEATURE_LOOP_SINGLE_PARENT:-}" || -n "${FEATURE_LOOP_REQUIRE_RESUME:-}" ]]; then
@@ -512,6 +521,9 @@ run_claude() {
     unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" "${!ITL_VIEWER_LIVE_@}" LOOP_CONDUCTOR
     if (( ${#wrapper[@]} )); then
       export ITL_EVENT_LEG="$binding"
+      if [[ -n "$signal_file" ]]; then
+        export ITL_EVENT_LOOP_MARKER="$signal_file" ITL_EVENT_LOOP_CYCLE="$cycle" ITL_EVENT_LOOP_KIND="${3:-turn}"
+      fi
       if [[ "$record_attempts" == 1 ]]; then
         export ITL_EVENT_ATTEMPTS=1
         if [[ "$attempt_roster" == /* ]]; then export ITL_EVENT_ATTEMPT_ROSTER="$attempt_roster"; fi
@@ -531,7 +543,7 @@ run_claude() {
       # The same instruction, through the other client: agent_client.py prints the stream this pipe reads.
       # Compacting is an operation of the client's, not a text the model is sent.
       if [[ "$1" == /compact ]]; then
-        exec python3 "$AGENT_CLIENT" compact --client "$CLIENT" --session "$SESSION_ID" --cwd "$ROOT"
+        exec "${wrapper[@]}" python3 "$AGENT_CLIENT" compact --client "$CLIENT" --session "$SESSION_ID" --cwd "$ROOT"
       fi
       # Private observation belongs to the wrapper. Its child receives none of these variables.
       if [[ "$CLIENT" == codex && "$observe" == 1 ]]; then
@@ -545,8 +557,15 @@ run_claude() {
     unset CODEX_THREAD_ID CODEX_SESSION_ID "${!ANTIGRAVITY_@}"  # a Codex or agy session that started this loop is not this session
     exec "${wrapper[@]}" claude -p "$1" "${session[@]}" --model "$MODEL" --effort "$EFFORT" "${compact[@]}" \
       "${agent_options[@]}" --permission-mode auto --output-format stream-json --verbose </dev/null
-  ) | tee ${2:+"$2"} | LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=${3:-turn} LOOP_TURN_FRESH=$fresh show_progress
+  ) | tee ${2:+"$2"} | LOOP_EVENT_MARKER=$signal_file LOOP_EVENT_CLI=$event_cli LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=${3:-turn} LOOP_TURN_FRESH=$fresh show_progress
   local pipeline_status=$? client_status=${PIPESTATUS[0]}
+  if [[ -n "$signal_file" ]]; then
+    local next_session
+    if read -r next_session _ < "$signal_file" && [[ $next_session =~ ^[0-9a-f]{32}$ ]]; then
+      loop_event_session=$next_session
+    fi
+    rm -f "$signal_file"
+  fi
   if [[ -n "$marker" ]]; then
     # Only the selection for this turn may identify its observed stream.
     invocation=$(<"$marker")

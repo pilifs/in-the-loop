@@ -1028,6 +1028,9 @@ def _locked_loop(run: Run, observation=None) -> int:
     # Keep the watcher's invocation and journal out of the agent's worktree.
     if observation:
         env["FEATURE_LOOP_EVENT_CLI"], env["FEATURE_LOOP_EVENT_BINDING"] = observation
+        owner = data.get("queue") or {}
+        env["FEATURE_LOOP_EVENT_LABEL"] = " ".join(dict.fromkeys(
+            str(v)[:48] for v in (owner.get("entry"), run.name, owner.get("phase")) if v))
         # Only the controller can opt the newly bound leg into recording
         # publication attempts. Never forward a parent turn's destination.
         if (os.environ.get("ITL_EVENT_LEGS") == observation[0]

@@ -16,7 +16,7 @@ def launch(number, purpose, argv, notify=None):
         from client_events import Recording, now
         # Positions belong to feature-loop.sh. Never search within the prompt for flags.
         if (argv[1] != "-p" or argv[3] not in ("--session-id", "--resume")
-                or argv[5] != "--model" or argv[7] != "--effort" or purpose not in ("cycle", "summary")):
+                or argv[5] != "--model" or argv[7] != "--effort" or purpose not in ("cycle", "summary", "compact")):
             raise ValueError("unexpected loop command")
         session = argv[4]
         given = dict(client="claude", prompt=dict(sha256=hashlib.sha256(os.fsencode(argv[2])).hexdigest()),
@@ -29,6 +29,9 @@ def launch(number, purpose, argv, notify=None):
         print("Claude selection unavailable, continuing client", file=sys.stderr)
     finally:
         os.environ.pop("ITL_EVENT_LEG", None)
+        for key in list(os.environ):
+            if key.startswith("ITL_EVENT_LOOP_"):
+                del os.environ[key]
 
     if recording and notify is not None:
         try:
