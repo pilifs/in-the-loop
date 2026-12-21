@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the formal verification examples in examples/ and render them.
 
-Each example folder holds what a person writes: example.json (the change, its risk, the expected verdict) and
+Each ordinary constructed example starts with: example.json (the change, its risk, the expected verdict) and
 change.patch. This script applies the patch to a temporary copy of the repo, runs the real verifier named by the
 example's approach, and writes what it produced next to them:
 
@@ -13,7 +13,7 @@ example's approach, and writes what it produced next to them:
 
 and then examples/README.md (the table of contents) and examples/index.json.
 It exits 1 if any verdict differs from the example's expected verdict, so the examples also test the verifiers, or if
-a requested example was not executed (a real-world one, or one no app or runner takes: a `not-executed` line says
+a requested example was not executed (a report with no runner, for example: a `not-executed` line says
 why). It exits 2, running nothing, on an argument that is not the id of an example.
 
 The runner writes its evidence into a directory of its own, one per attempt; the claim it checks (what, over which
@@ -30,32 +30,9 @@ Approaches (the ids are those of examples/approaches.md):
   B12  boundary contracts: a Spring Boot module's routes, listeners, schedules, advice, wire types and the places advice does not apply (verify)
   D1   protocol model checking: the system in TLA+, driven by a contract    (spec; TLC)
 
-Four subject applications. Box Office (examples/apps/boxoffice, examples 001 to 012) is a Gradle build verified
-by the Java proof of concept in examples/tools/contracts. Quorum (examples/apps/quorum, examples 013 to 022),
-Crosscut (examples/apps/crosscut, examples 023 to 033) and Mica (examples/apps/mica, examples 034 onwards) are
-plain javac, verified by the Rust tool in lib/ (jvmcontract). The app is chosen by the example's subject file.
-
-Usage: python3 examples/tools/build.py [ID ...]          run constructed examples (all of them by default)
-       python3 examples/tools/build.py --render-only [ID ...]  rewrite their pages from result.json, running nothing
-       python3 examples/tools/build.py --plan [ID ...]     print what each run would take (plan()), as JSON, running nothing
-       python3 examples/tools/build.py --index-only        the router: examples/README.md's tables, examples/index.json
-                                                           and examples/gap-inventory.md
-       python3 examples/tools/build.py --plan ID --task T  the plan of one task of a real-world example with a target sidecar
-       python3 examples/tools/build.py ID --task T         one attempt at that task (examples/tools/targets/route.py)
-       python3 examples/tools/build.py ID --task T --certify-lrat   check every SAT/UNSAT call of a strict native verdict
-       python3 examples/tools/build.py --upgrade-claims --help  find original consumer call sites for a changed dependency
-       python3 examples/tools/build.py --stock-property --help  qualify an integral property with stock JBMC on exact JVM-selected bytes
-       python3 examples/tools/build.py --change-plan --help  plan and resume one application change across caller claims
-       python3 examples/tools/build.py --discover-resource-workflows --help  generate resource lookup callers from two ordered deployments
-       python3 examples/tools/build.py --discover-integer-codecs --help  generate signed integer coding questions from two ordered deployments
-       python3 examples/tools/build.py --inspect-jdbc-driver --help  check URL selection on a locked original driver classpath
-       python3 examples/tools/build.py --review-upgrade --help  compare finite caller observations on two original classpaths
-       python3 examples/tools/build.py ID --finite-domain  exhaust the certified integer inputs to each supported task on a JVM
-       python3 examples/tools/build.py ID --native-selectors TASK[,TASK...]  prove constant calls covering a frozen signed-int selector
-
-Real-world examples have hand-written reports. A target sidecar (target.json, llm-dlc/loops/example-targets.md)
-runs one task at a time with --task. A publicComparison sidecar replays the named example's finite histories on
-both prepared JVM deployments with build.py ID. Other real-world examples have a report only.
+The subject file selects the app. Box Office uses Gradle and the Java verifier for contracts.
+TOOL_APPS lists the javac builds. For real-world examples check the plan and the hand-written report.
+Run python3 examples/tools/build.py --help for the available routes.
 Every example's tags must come from examples/tags.json.
 Needs Java 25 on PATH or JAVA_HOME; JBMC for B9 and B11; TLC (tla2tools.jar in ~/tools, or TLA2TOOLS_JAR) for D1;
 cargo (or a built lib/target/release/jvmcontract, or JVMCONTRACT pointing at one) for the javac apps; the Python
@@ -219,7 +196,45 @@ def stages(out):
         _STAGES["dir"] = None
 
 
+USAGE = """Usage: python3 examples/tools/build.py COMMAND
+
+Inspect a three-digit example without building or running it
+  --plan ID                show inputs, tools and outputs as JSON
+  --plan ID --task TASK    inspect one target task
+  For recorded results see examples/README.md#follow-the-evidence.
+  To find an example use python3 examples/tools/find.py --help.
+
+Write pages from recorded evidence
+  --render-only [ID ...]   refresh constructed pages and the index (all pages by default)
+  --index-only             refresh the README tables, index.json and gap-inventory.md
+
+Execute work
+  [ID ...]                 run selected examples (omit IDs to run all ordinary constructed examples)
+  ID --task TASK           run one target task, optionally with --certify-lrat
+  ID --tasks A,B           run a batch with matching source preparations shared
+  --scan-gaps [ID ...]     compile and update gap notes for B9 and B11 on javac apps
+  ID --finite-domain       check the certified integer inputs on a JVM
+  ID --native-selectors TASK[,TASK...]   prove the registered selector cases
+
+A public comparison runs finite histories on the prepared JVM deployments.
+A recorded comparison verifies archived digests. Its reproduction commands are separate.
+Agents queue proofs and model checks. See verification/README.md#queue-a-numbered-example.
+
+Pass --help after a specialized command
+  --upgrade-claims               find consumer call sites for a changed dependency
+  --stock-property               qualify an integral property with stock JBMC
+  --change-plan                  plan or resume a change across caller claims
+  --discover-resource-workflows  generate caller histories for resource lookups
+  --discover-integer-codecs      generate signed integer coding questions
+  --inspect-jdbc-driver          check URL selection on an original driver classpath
+  --review-upgrade               compare finite observations on two classpaths
+"""
+
+
 def main(argv):
+    if argv in (["--help"], ["-h"]):
+        print(USAGE, end="")
+        return 0
     if argv and argv[0] == "--discover-integer-codecs":
         from targets import integer_codecs
         return integer_codecs.main(argv[1:])
@@ -323,8 +338,7 @@ def main(argv):
     problem = selection_problem(mode, ids, folders) or task_problem(mode, ids, task, folders)
     if problem:
         print(f"build.py: {problem}", file=sys.stderr)
-        print("usage: build.py [ID ...] | ID --task T | --render-only [ID ...] | --plan [ID ...] | --plan ID --task T | "
-              "--scan-gaps [ID ...] | --index-only", file=sys.stderr)
+        print("Run python3 examples/tools/build.py --help for usage.", file=sys.stderr)
         return 2  # nothing has run
     wanted = set(ids)
     if task:
@@ -332,7 +346,7 @@ def main(argv):
                         retry_of=retry_of, interrupt=interrupt, checker_seconds=checker_seconds,
                         witness=witness, certify_lrat=certify_lrat)
     if mode == "--plan":
-        # What each run would take, as JSON, running nothing: every constructed example's by default.
+        # What each run would take, as JSON, running nothing: without IDs include executable comparisons and ordinary examples.
         plans = [plan(load_example(f)) for f in folders if (f.name[:3] in wanted if wanted else True)]
         print(json.dumps([q for q in plans if wanted or q["executable"] or "real-world" not in (q["notExecuted"] or "")],
                          indent=2, ensure_ascii=False))
@@ -553,7 +567,7 @@ PLAN_OUTPUTS = ["result.json", "result.sarif", "verifier-output.txt", "README.md
 
 
 def plan(example):
-    """What running an example takes, resolved from its example.json alone, with no side effect: nothing is built,
+    """What running an example takes, resolved from its definition and sidecars: nothing is built,
     copied or run, and no directory is made. build.py executes it (run()), and the verification pipeline takes a
     job's tool needs from it (pipeline.py's example_job_parts()), so the two cannot disagree about what a run calls.
 

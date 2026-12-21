@@ -139,60 +139,64 @@ Run at most one at a time. Enforce the time, memory and kill-order limits with
 `systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 -- timeout 300 COMMAND`.
 Do not tune a larger run to fit the cap. The tool tier retains its own 1 GB limit.
 
-The slow tests are the proof tier: the ignored Rust tests, tagged `cost:proof:`, and the Python tests tagged
-`@cost("proof", ...)`, each with its cost in `lib/tests/costs.json` (see [`lib/README.md`](../lib/README.md#tests)).
-`lib/README.md` gives the `submit` command for the whole tier; a job for one change runs only the proof tests whose
-inputs it touched. CLAUDE.md allows one exception inline: a single proof-tier test, once, when the change targets it
-directly and its row records a past run of it alone under a minute. The slow tests also include, until they move, the
-tests marked `retier: pending` in the inventory: proof tier by what they call or took, but still in the default run,
-by the user's decision of 2026-11-17. They are a large part of what the default run costs.
-While iterating, run the tests of what you changed, not them, unless the change targets one.
+For a changed proof test, check [the tier and single-test exception](../CLAUDE.md#tests).
+With whole-brief ownership use the [registered batch route](../llm-dlc/whole-brief.md#set-up-and-prove).
+For ordinary jobs, choose a [numbered example](#queue-a-numbered-example) or
+[a command that must run tests](#queue-a-test-command). [Describe the job](#describe-the-job) and [estimate resources](#estimate-resources)
+so the person reading its result knows what counts as a pass.
 
-A demo example, by id, fills in the step, the outputs, the requirements and the approach. The requirements are the
-tools `build.py`'s plan of the run says it calls (`python3 examples/tools/build.py --plan ID` shows them), optional ones
-included. A proof by jvmcontract's own checker doesn't require JBMC, and a Box Office B12 run requires `jvmcontract`, so it
-gets the verifier built at the job's commit and the build memory reserved. An example `build.py` doesn't run is refused,
-with the reason:
+Preview with `submit --dry-run`. Omit `--dry-run` to write a job. Commit the written job with the change.
+End the summary with `(verification pending)` within 72 characters. In the body give the actual job ID,
+the checks completed and what remains open. Carry on while the watcher or pipeline manager runs it.
+Check `python3 jobs/pipeline.py status ID` before waiting or resubmitting.
+Read the collected [result](#reading-results) with `python3 jobs/pipeline.py report ID`.
 
-```bash
-python3 jobs/pipeline.py submit --example 146 \
-  --title "Example 146: a follower that truncates on a stale append, refuted" \
-  --description "The new example 146 changes AppendRule#decide to truncate on any mismatch, stale or not. TLC should find a run under RaftReplicationDelayed.cfg in which a committed entry is lost." \
-  --capability jvmcontract:tlc --cpus 1 --memory 2G --duration 8m \
-  --estimate-notes "example 104 took 6 min and 1.6 GB under the same configuration"
+### Queue a numbered example
+
+Inspect `python3 examples/tools/build.py --plan ID` first. The ordinary job takes its step, outputs,
+requirements and approach from that plan, including optional tools. For a target with several tasks,
+[select the task](../examples/README.md#reopen-a-target-task) and pass `--task T` to both commands.
+For [example 146](../examples/146-a-timeout-rule-folded-as-dead-code-in-a-refactor-is-checked-as-built/example.json)
+the change affects an election timeout.
+
+```sh
+python3 jobs/pipeline.py submit --dry-run --example 146 \
+  --title "Check the election timeout refactor in example 146" \
+  --description "Derive the role machine contract from the patched classes. Check the unexpected contract change and the Raft election model violation of LeadersNeverCampaign." \
+  --capability jvmcontract:tlc --cpus 2 --memory 2G --duration 10m
 ```
 
-Anything else is a list of bash steps, run from the repo root (or `--cwd`), with the files to bring back:
+An unintended contract change can itself produce a violation. Check the
+[derived operators and the TLC result](../examples/README.md#model-checks-and-coverage)
+separately before reporting both. [Commit the job with the change](#for-agents-making-changes-submitting-a-job).
 
-```bash
-python3 jobs/pipeline.py submit --kind library \
-  --title "Liveness checking in jvmcontract tlc: integration tests" \
-  --description "lib/src/tla.rs now passes PROPERTY lines to TLC and parses its temporal violations. The integration tests run TLC on three small models." \
-  --capability jvmcontract:tlc --capability tlc:liveness --requires tlc --requires cargo \
-  --step "integration tests" "cd lib && cargo test --release --test integration -- tlc" \
+### Queue a test command
+
+For builds, tests, setup and measurements use [`--purpose`](../jobs/README.md#a-job-of-the-second-format).
+Declare the outputs you need and the minimum tests that must execute.
+Both [Rust integration tests for TLC](../lib/tests/integration.rs) are ignored by default.
+Without `--ignored`, a filter can select zero runnable tests and Cargo can still exit successfully.
+
+```sh
+python3 jobs/pipeline.py submit --dry-run --purpose test --kind library \
+  --title "Run both TLC integration tests" \
+  --description "Check the Box Office model and the TwoPhaseCommit temporal properties. The timeout mutation should violate EveryParticipantDecides." \
+  --capability jvmcontract:tlc --capability tlc:liveness --requires tlc --requires java --requires cargo \
+  --cwd lib --phase test --tests 2 --step "TLC integration tests" \
+  "env -u JVMCONTRACT_SKIP_MISSING_TOOLS cargo test --locked --offline --release --test integration -- --ignored tlc_checks_" \
   --cpus 2 --memory 2G --duration 6m
 ```
 
-Then commit the job with the change, and say so in the message: end the summary line with `(verification pending)`
-and name the job in a paragraph, so a reader of the history knows the change is not verified yet:
+Inspect the step and its test count in the preview. [Commit the job with the change](#for-agents-making-changes-submitting-a-job).
 
-```bash
-python3 llm-dlc/tools/sync.py commit -m "Add example 146: a follower that truncates on a stale append (verification pending)" \
-  -m "What changed and why ..." -m "Verification pending: job 20261102-224918-example-146-a-follower-that-truncates (verification/jobs/). Compiled and the unit tests pass; the model check was not run."
-```
-
-Then carry on with the next thing. Don't wait for the result, and don't run the job yourself to see.
-
-A job that is not a proof or a model check (a build, a test run, a dependency resolution) is written in the second
-format, by giving `submit` a `--purpose`: [`jobs/README.md`](../jobs/README.md#a-job-of-the-second-format) says what
-it can declare (required outputs, tests a step promises, a step with no network) and what its result then keeps apart.
+### Describe the job
 
 A job records the session that submitted it (the one Claude Code runs `submit` in, unless `--session` names another),
 and the run that session works in (`submitted.run`, read from the loop's systemd scope; absent outside a run).
 The loop statistics (`llm-dlc/traces/loops.md`) use that, or failing it the job's name in the commit message, to tie a
 job and its result to the loop cycle that submitted it.
 
-**What makes a good job.** The result is read later, in a batch, by someone who did not see your session, so:
+Write for someone who will read the result without your session.
 
 - `--title` says what is verified, in one line. `--description` says what the change was, what the job checks, and
   anything a reader would otherwise have to rediscover: the configuration that is known to be slow, the verdict that
@@ -215,7 +219,9 @@ job and its result to the loop cycle that submitted it.
 - One job per thing a reader would want to know separately. Two examples that can fail independently are two jobs;
   four configurations of one example are one.
 
-**Estimates.** They are rough, and that is fine: the runner shares its budget out by them, caps each job at its
+### Estimate resources
+
+The runner shares its budget according to the estimates, caps each job at its
 memory limit (1.5 times the estimate unless you give `--memory-limit`), and the result reports what was used next to
 what was estimated. A job's timeout (4 times the duration, at least 5 minutes, unless you give `--timeout`) is where the
 runner starts looking for a hang, not a deadline: past it, a step is stopped only once it has stalled, using under 1%

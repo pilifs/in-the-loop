@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The checks a change to one example's own files needs before a commit, in place of the default test run
-(CLAUDE.md, Tests): the default run takes several minutes and checks the whole repository, and runs inline once an
-example is done, after a merge and before anything is published.
+"""Check a numbered example before committing. Regenerates the shared example index and runs
+the cross-example tests. Check shared code separately with test_costs.py run --changed.
+See CLAUDE.md#tests for the promotion suite.
 
     python3 examples/tools/validate_example.py NNN [NNN ...]            the checks below, for these examples
     python3 examples/tools/validate_example.py --replay NNN [NNN ...]   and their replays on a JVM, run again
@@ -14,11 +14,12 @@ In this order, so that nothing reads a file an earlier step rewrites:
 2. each task's plan (`build.py --plan NNN`): every task plans offline, with its claim file loaded, of its kind and
    in step with the task's bounds;
 3. the oracle's own test, `controls/oracle.py self-test`, where the oracle has one;
-4. with --replay, the replay and mutant-replay tasks on a JVM (`build.py NNN --task T`), inline as the briefs allow;
+4. with --replay, the replay and mutant-replay tasks or public comparison on a JVM.
+   Recorded comparisons always verify the archived digests before the oracle step. They never repeat the experiment;
 5. the router (`build.py --index-only`), after anything that writes receipts and before the tests: they read
    examples/index.json, and a stale one fails them for no fault of the example;
 6. the tests that read every example's files: the packets, the acceptance gates, the targets' contract and the gap
-   inventory. They take seconds, and they discover a prepared example by itself: adding one edits none of them.
+   inventory. They discover prepared examples directly and can take several minutes.
 
 Exit 0 when every step passed, 1 otherwise. Standard library only (with jsonschema where it is installed, as
 `preflight.py`).
@@ -132,8 +133,8 @@ def validate(numbers: list[str], replay: bool) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("numbers", nargs="+")
-    ap.add_argument("--replay", action="store_true", help="run the replay tasks on a JVM again")
+    ap.add_argument("numbers", metavar="NNN", nargs="+", help="three-digit example IDs")
+    ap.add_argument("--replay", action="store_true", help="repeat JVM replays and public comparisons when their inputs changed. Archived observations get digest checks only")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     found = validate(a.numbers, a.replay)

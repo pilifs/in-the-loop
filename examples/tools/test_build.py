@@ -1100,6 +1100,15 @@ class SelectionTest(unittest.TestCase):
             code = build.main(list(argv))
         return code, out.getvalue(), err.getvalue()
 
+    def test_help_requires_no_examples_and_writes_nothing(self):
+        for flag in ("-h", "--help"):
+            with mock.patch.object(Path, "iterdir", side_effect=AssertionError("listed examples")), \
+                    mock.patch.object(build, "render_index") as render, contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(build.main([flag]), 0)
+                for option in ("--plan", "--task", "--render-only", "--index-only"):
+                    self.assertIn(option, out.getvalue())
+                render.assert_not_called()
+
     def test_an_unknown_id_exits_2_and_runs_nothing(self):
         code, out, err = self.main("126", "999")
         self.assertEqual((code, self.ran), (2, []))
