@@ -35,5 +35,21 @@
     "why": "Each resolution proved its task offline (no network, empty home): U17 ran 26 landed tests (JavaLoggingSystemTests), U19 29 (JavaLoggingSystemTests) and U20 64 (ColorConverterTests), none of which uses @ClassPathOverrides or @ConfigureClasspathToPreferLog4j2 (read at the fixes). No unlisted source was asked; repo.spring.io's snapshot redirects to its storage host were followed by the door as before. The kept runtime closure of core/spring-boot has 33 entries a side. U17 resolved 38 timestamped SNAPSHOT modules up to 9.5 days before the fix commit, and U20 41 up to 9.3 days after it: the brief's claims concern Boot's own logging classes, built from the pins, so the domain agent reports those SNAPSHOT versions with its observations rather than treating them as pinned upstream. The brief's own rows (U17.4's native registry, U19's FileHandler destination, U20.4 and U20.5's successive events and restart) are left to the domain agent's observations on the kept jars.",
     "rely": "may",
     "at": "2026-12-15T18:27:57+00:00"
+  },
+  {
+    "by": "setup agent of boot-u16-u20-logging (Claude Opus 5.5)",
+    "what": "U16 and U18 get a second task, jars-offline, at the level builds (retry 1 of 2 for each case): the template's case_task.py step at both pins with every landed test class skipped (U16: Log4J2LoggingSystemTests and LogbackLoggingSystemTests; U18: Log4J2LoggingSystemTests), so the jars of both pins and the runtime closure of core/spring-boot are kept although no test runs. landed-tests stays withheld as J3 and J4 say",
+    "why": "The brief's U16 and U18 rows are caller observations (handler identity across beforeInitialize and cleanUp; the root's configured and effective level in the single and listed views), which need the module built at both pins and its runtime classpath, not the landed tests. Those tests cannot run offline: @ClassPathOverrides and @ConfigureClasspathToPreferLog4j2 resolve log4j-core, log4j-slf4j-impl and jboss-logging from Maven Central inside the test JVM (J3, J4). The template holds any landing with test classes to tests-run, and skipTests does not lower that level, so the task is written by hand through setup.py add with the case's own spec (cases/U16-jars.json, cases/U18-jars.json: the expanded spec plus skipTests), the same step and outputs, and level builds. A domain agent may rely on the kept jars and runtime closure once its receipt is ready, and may not count any landed test of U16 or U18 as seen to run, at either pin. Operations 16d87705f484 (U16) and 87fcedc0570d (U18); jobs 20261215-173156-boot-u16-u20-logging-u16-jars-offline-a1a19714 and -u18-jars-offline-79ee2ece.",
+    "case": "U16",
+    "rely": "may",
+    "at": "2026-12-21T08:11:48+00:00"
+  },
+  {
+    "by": "setup agent of boot-u16-u20-logging (Claude Opus 5.5)",
+    "what": "tests-run stays enough for U20 although its landed tests pass on the parent too (transplant: 32 passed, 0 failing), so they do not tell the fix from the parent",
+    "why": "PR #52228 is an optimization: ColorConverter parses its options once at start() instead of on every event. The brief predicts the same output on both sides for U20.1 to U20.4 and a difference only for U20.5, the second start of the same converter, which no landed test covers. A landed test that passes on both sides is what the brief expects, not a setup fault. The receipt shows the jars build and run offline at both pins, which is what the domain agent's caller needs; the discrimination, if any, comes from its U20.5 restart history, not from the landed tests. U17 (2 of 14 failing on the parent) and U19 (1 of 15) do discriminate.",
+    "case": "U20",
+    "rely": "may",
+    "at": "2026-12-21T08:11:48+00:00"
   }
 ]
