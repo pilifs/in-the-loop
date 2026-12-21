@@ -17,6 +17,7 @@ CLIENTS = {SOURCE: "codex", AGY: "agy", CLAUDE: "claude"}
 TOOLS = ("command_execution", "mcp_tool_call", "collab_tool_call", "web_search", "file_change")
 AGY_TOOLS = {
     "run_command": "command_execution",
+    "manage_task": "manage_task",
     "read_file": "file_read", "view_file": "file_read",
     "edit_file": "file_change", "replace_file_content": "file_change",
     "multi_replace_file_content": "file_change", "write_file": "file_change", "write_to_file": "file_change",

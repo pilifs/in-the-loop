@@ -186,7 +186,7 @@ def _metadata(row, category):
                        "AcceptedReviewChecked", "QueueTransitionRecorded", "RunnerAttemptInterrupted",
                        "RunnerAttemptFinished", "RunnerAttemptObserved", *NATIVE_TAGS):
         result["kind"] = row["kind"]
-    for name, choices in (("tool", ("file_read", "command_execution", "file_change", "web_search", "mcp_tool_call")),
+    for name, choices in (("tool", ("file_read", "command_execution", "file_change", "manage_task", "web_search", "mcp_tool_call")),
                           ("status", ("completed", "cancelled", "failed", "passed"))):
         value = row["data"].get(name)
         if value in choices:

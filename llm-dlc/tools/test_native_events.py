@@ -24,6 +24,10 @@ def hook(kind, client="codex", invocation=INVOCATION, **extra):
 
 class Native(unittest.TestCase):
     def test_identical_delivery_deduplicates_and_reversed_finish_has_exact_identity(self):
+        task = hook("PostToolUse", "agy", toolCall=dict(id="private-id", name="manage_task", args="private"),
+                    error="")
+        self.assertEqual(task["data"]["tool"], "manage_task")
+        self.assertNotIn("private", json.dumps(task))
         start = hook("PreToolUse")
         finish = hook("PostToolUse", tool_response={"exit_code": 1})
         self.assertEqual(start, hook("PreToolUse", tool_input={"command": "private"}))

@@ -393,6 +393,9 @@ agy_copy=$(find "$lab/agy/copy" -mindepth 1 -maxdepth 1 -type d)
 python3 -I llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$agy_copy"
 ```
 
+Managed agy turns, declared streams and native hooks count `manage_task`
+like other tools. The journal holds the operation and status without task text.
+
 The wrapper reports the process it started. The turn line identifies the
 client, its result and the child exit. Follow the result ID to inspect the
 exact attempt. The `turns`, `legs` and `jobs` views carry that client identity

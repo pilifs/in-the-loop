@@ -7,13 +7,17 @@ pub(super) const IMPORT: &str = "agy-stream";
 
 // Keep the original name in the matching key. Two different operations
 // in the same display category must never match each other.
-const TOOLS: [(&str, &str); 8] = [
-    ("run_command", "command_execution"),
+const TOOLS: [(&str, &str); 9] = [
+    ("run_command", "command_execution"), ("manage_task", "manage_task"),
     ("read_file", "file_read"), ("view_file", "file_read"),
     ("edit_file", "file_change"), ("replace_file_content", "file_change"),
     ("multi_replace_file_content", "file_change"),
     ("write_file", "file_change"), ("write_to_file", "file_change"),
 ];
+
+pub(super) fn category(raw: &str) -> Option<&'static str> {
+    TOOLS.into_iter().map(|(_, name)| name).find(|&name| name == raw)
+}
 
 fn error(row: &Value) -> bool {
     match &row["error"] {

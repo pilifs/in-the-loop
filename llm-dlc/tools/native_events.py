@@ -27,6 +27,7 @@ SOURCES = {"native/" + client: client for client in HOOKS}
 _MODES = ("startup", "resume", "clear", "compact", "fork", "unknown")
 _TOOL = {
     "Bash": "command_execution", "PowerShell": "command_execution", "run_command": "command_execution",
+    "manage_task": "manage_task",
     "Read": "file_read", "read_file": "file_read", "view_file": "file_read",
     "Grep": "file_read", "Glob": "file_read", "Edit": "file_change", "Write": "file_change",
     "MultiEdit": "file_change", "NotebookEdit": "file_change", "apply_patch": "file_change",
