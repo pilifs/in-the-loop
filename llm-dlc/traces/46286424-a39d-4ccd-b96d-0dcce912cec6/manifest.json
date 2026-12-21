@@ -12,27 +12,27 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T04:20:38Z",
-  "duration_seconds": 520609,
+  "ended": "2026-12-21T04:29:59Z",
+  "duration_seconds": 521170,
   "stats": {
     "turns": 4,
-    "api_calls": 692,
-    "tool_calls": 1065,
-    "tool_errors": 33,
+    "api_calls": 729,
+    "tool_calls": 1110,
+    "tool_errors": 34,
     "compactions": 6,
     "peak_context_tokens": 512075,
     "usage": {
-      "input_tokens": 5163514,
-      "output_tokens": 661576,
-      "cache_read_input_tokens": 194351824,
+      "input_tokens": 5279562,
+      "output_tokens": 679907,
+      "cache_read_input_tokens": 210866659,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 537,
-    "Bash": 272,
-    "manage_task": 167,
-    "Edit": 64,
+    "Read": 541,
+    "Bash": 292,
+    "manage_task": 184,
+    "Edit": 68,
     "Write": 25
   },
   "files_touched": [
@@ -62,6 +62,7 @@
     "llm-dlc/tools/project_worker.py",
     "llm-dlc/tools/test_first_evidence.py",
     "llm-dlc/tools/test_project_lean.py",
+    "verification/experiments/boolean-predicates-and-word-lemmas/lucene_word_lemmas_controls.py",
     "verification/experiments/concurrency-transfer-10/14b-schedule-cover-2.manifest.json",
     "verification/experiments/concurrency-transfer-10/turn-14-handoff.md",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/evidence-notes.md",
@@ -175,24 +176,24 @@
     {
       "index": 6,
       "started": "2026-12-21T03:41:57Z",
-      "ended": "2026-12-21T04:20:38Z",
+      "ended": "2026-12-21T04:29:59Z",
       "turns": 0,
-      "api_calls": 179,
+      "api_calls": 216,
       "usage": {
-        "input_tokens": 647272,
-        "output_tokens": 90805,
-        "cache_read_input_tokens": 44396225,
+        "input_tokens": 763320,
+        "output_tokens": 109136,
+        "cache_read_input_tokens": 60911060,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 416177
+      "peak_context_tokens": 476981
     }
   ],
   "log": {
-    "sha256": "63d55f4a3f95083ccc6fe652529473f47c7da3ae516d779ff27f5a3ca815c6b7",
-    "bytes": 9974449,
-    "lines": 1833,
+    "sha256": "67401063418889ca85f1c0aa3a9711ddda13ba8945691a4225e08f262f594cab",
+    "bytes": 10141947,
+    "lines": 1924,
     "gzip_bytes": null,
-    "cutId": "0edd66971438204b26cb2b7015e62126e2e45930af4070724f3bb7983f3bd219",
+    "cutId": "9b5c7b1321fc5f28c2a3b63bf5ce6a27a994f6cd94ac5a61de3b96e6bdb15f2e",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -269,6 +270,14 @@
       "summary": "Register Wave 2 frozen-code D07 and Lucene WireRecordsV2 assessments and controls (verification pending)",
       "body": "Without modifying frozen Priority 1 shared code (44762cfff699) or frozen lib/lean/WordLemmas.lean (13db574e131a, committed at 1c90d9db7116), register second-consumer Spring Data Elasticsearch #3206 (D07 StoredAction.named) assessments boolean-predicates-v1 (claims) and boolean-predicates-selectors-v1 (selectors) without StoredAction.main and with preregistered ScriptControl.java (ffed9f8d2ed5). Add WireRecordsV2.lean (262a610fdd48) and wire-records-v2.lean-recipe.json (lucene-wire-records/v2, 5d32c5e93748) discharging compatible and palindromeBijection (5/5 mathematical declarations) via frozen WordLemmas, matching wire-calculus-v2.json archive evidence, Lucene 8.11.0->9.0.0 assessment lean-lucene-word-lemmas, and offline negative-controls runner lucene_word_lemmas_controls.py covering reversed byte order, high-bit sign error, stale archive, broken import vs false theorem, and H5 Murmur-on-XXH32 refusal. Verified changed tests (be690e66781a4e21bce5febb85cb8813: 75/75 targets, 1,131 executed, 0 failed) and test_costs.py lint; queued jobs 20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb, 20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7, 20261221-034200-lean-lucene-word-lem-first-40e0ce06, and 20261221-034200-lean-word-lemmas-con-controls-fe360d52.",
       "log_sha256": "63d55f4a3f95083ccc6fe652529473f47c7da3ae516d779ff27f5a3ca815c6b7"
+    },
+    {
+      "change_id": "zwlusmxumkvumyqyzlvszqkvnmrvszmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix ROOT depth and concrete Lean decide controls in lucene_word_lemmas_controls.py (verification pending)",
+      "body": "Fix Path(__file__).resolve().parents[3] repository-root depth and concrete counterexample witnesses for reversed byte order and high-bit sign extension in lucene_word_lemmas_controls.py without modifying frozen lib/lean/WordLemmas.lean, superseding 20261221-034200-lean-word-lemmas-con-controls-fe360d52 with 20261221-034200-lean-word-lemmas-con-controls-6f57b3ab.",
+      "log_sha256": "67401063418889ca85f1c0aa3a9711ddda13ba8945691a4225e08f262f594cab"
     }
   ],
   "logs": {
@@ -350,6 +359,15 @@
       "lines": 1833,
       "gzip_bytes": null,
       "cutId": "0edd66971438204b26cb2b7015e62126e2e45930af4070724f3bb7983f3bd219",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "67401063418889ca85f1c0aa3a9711ddda13ba8945691a4225e08f262f594cab": {
+      "url": null,
+      "bytes": 10141947,
+      "lines": 1924,
+      "gzip_bytes": null,
+      "cutId": "9b5c7b1321fc5f28c2a3b63bf5ce6a27a994f6cd94ac5a61de3b96e6bdb15f2e",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

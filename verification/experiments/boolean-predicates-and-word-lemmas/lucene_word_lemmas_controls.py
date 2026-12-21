@@ -3,12 +3,14 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "lib/python"))
 sys.path.insert(0, str(ROOT / "jobs"))
 
@@ -66,9 +68,10 @@ def main():
         neg_rev = work / "ReversedByteOrder.lean"
         neg_rev.write_text(
             "import WordLemmas\n"
-            "example : ∀ (a b : WordLemmas.Byte), "
-            "(((a.signExtend 32) &&& (0x000000ff : WordLemmas.Word)) ||| "
-            "(((b.signExtend 32) &&& (0x000000ff : WordLemmas.Word)) <<< 8)) = (a ++ b).zeroExtend 32 := by decide\n"
+            "example : "
+            "((((0x01 : WordLemmas.Byte).signExtend 32) &&& (0x000000ff : WordLemmas.Word)) ||| "
+            "((((0x02 : WordLemmas.Byte).signExtend 32) &&& (0x000000ff : WordLemmas.Word)) <<< 8)) = "
+            "((0x01 : WordLemmas.Byte) ++ (0x02 : WordLemmas.Byte)).zeroExtend 32 := by decide\n"
         )
         p_rev = subprocess.run([str(lean_exe), "-j1", str(neg_rev)], cwd=work, env=env, capture_output=True, text=True)
         rev_msg = p_rev.stdout + p_rev.stderr
@@ -78,7 +81,8 @@ def main():
         neg_sign = work / "HighBitSignError.lean"
         neg_sign.write_text(
             "import WordLemmas\n"
-            "example : ∀ (b : WordLemmas.Byte), (b.signExtend 32 : WordLemmas.Word) = b.zeroExtend 32 := by decide\n"
+            "example : ((0x80 : WordLemmas.Byte).signExtend 32 : WordLemmas.Word) = "
+            "(0x80 : WordLemmas.Byte).zeroExtend 32 := by decide\n"
         )
         p_sign = subprocess.run([str(lean_exe), "-j1", str(neg_sign)], cwd=work, env=env, capture_output=True, text=True)
         sign_msg = p_sign.stdout + p_sign.stderr
@@ -182,5 +186,4 @@ def main():
 
 
 if __name__ == "__main__":
-    import os, shutil
     main()
