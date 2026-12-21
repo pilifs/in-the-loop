@@ -178,15 +178,21 @@ def same_execution(original, again):
     """Whether a replay from the initial state repeated every choice, instruction, local tail and terminal fact."""
     end_a, end_b = original["terminal"], again["terminal"]
     return (again.get("given") == original["choices"] == again["choices"]
+            and all(type(actor) is int for key in ("given", "choices") for actor in again[key])
             and again["choices"] == [e["a"] for e in again["events"]]
+            and len(original["events"]) == len(again["events"])
             and again.get("preludes") == original.get("preludes")
             and end_b.get("kind") in ("complete", "blocked")
-            and (end_b["kind"] == "complete") == (not end_b.get("waiting"))
+            and isinstance(end_b.get("waiting"), list)
+            and (end_b["kind"] == "complete") == (not end_b["waiting"])
             and end_b["kind"] == end_a.get("kind")
             and end_b.get("observation") == end_a.get("observation")
             and end_b.get("ends") == end_a.get("ends")
-            and [(e["a"], e["at"], e["op"], e["tail"]) for e in again["events"]]
-            == [(e["a"], e["at"], e["op"], e["tail"]) for e in original["events"]])
+            and all(type(w.get("actor")) is int for w in end_b["waiting"])
+            and [w["actor"] for w in end_b["waiting"]] == [w["actor"] for w in end_a["waiting"]]
+            and all(same_instructions(a, b) and a["tail"] == b["tail"] and a["en"] == b.get("en")
+                    and type(b["a"]) is int and all(type(actor) is int for actor in b["en"])
+                    for a, b in zip(original["events"], again["events"])))
 
 
 def search(run, actors, keep, *, max_runs=20000, stop_on_outside=None, progress=None, _early=None):

@@ -185,6 +185,12 @@ class Search(unittest.TestCase):
         self.assertEqual((stopped["complete"], stopped["runs"], stopped["refusal"]["class"]), (False, 1, "jdk-summary"))
         receipt = {"schema": schedule_explorer.SCHEMA, "scenario": "program", "actors": 2, **stopped}
         self.assertEqual(schedule_cover.verify(receipt, kept, allowed=["x=2"])["verdict"], "open")
+        for field, wrong in (("run", 1), ("schedule", []), ("why", "a different stop")):
+            altered = {**receipt, "refusal": {**receipt["refusal"], field: wrong}}
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "refusal"):
+                schedule_cover.verify(altered, kept)
+        with self.assertRaisesRegex(ValueError, "refusal"):
+            schedule_cover.verify({**receipt, "refusal": None, "stopped": "run limit"}, kept)
 
     def test_each_request_of_a_run_is_run_before_the_search_goes_under_the_deepest(self):
         first = RACY.run([])
@@ -332,6 +338,17 @@ class Checker(unittest.TestCase):
         records = copy.deepcopy(self.records)
         records[0]["events"][0]["op"] = 0x60                     # iadd heads nothing
         self.refused("headed by a local instruction", records=records)
+        records = copy.deepcopy(self.records)
+        for record in records:
+            record["preludes"].pop()
+        self.refused("prelude", records=records)
+        records = copy.deepcopy(self.records)
+        for record in records:
+            record["events"][0]["tail"] = "b"
+        self.refused("opcode", records=records)
+        records = copy.deepcopy(self.records)
+        del records[0]["events"][0]["at"]
+        self.refused("instruction location", records=records)
 
     def test_a_missing_or_weakened_footprint_is_refused(self):
         for change, pattern in ((lambda e: e.update(fp=[]), "field access with no field"),
@@ -369,6 +386,36 @@ class Checker(unittest.TestCase):
             for event in record["events"]:
                 event.update(last=True, fp=[])
         self.refused("field access with no field", records=records)
+
+    def test_replay_must_repeat_enabled_and_waiting_actors(self):
+        records = []
+        core = schedule_explorer.cover(RACY.run, 2, records.append, stop_on_outside=["x=2"])
+        receipt = {"schema": schedule_explorer.SCHEMA, "scenario": "program", "actors": 2, **core}
+        original = records[core["earlyStop"]["witnessRun"]]
+        for field in ("disabled", "missing", "different", "boolean"):
+            replay = copy.deepcopy(records[-1])
+            first = replay["events"][0]
+            if field == "disabled":
+                first["en"] = [1 - first["a"]]
+            elif field == "missing":
+                del first["en"]
+            elif field == "different":
+                first["en"] = [first["a"]]
+            else:
+                replay["given"][0] = bool(first["a"])
+            with self.subTest(field=field):
+                self.assertFalse(schedule_explorer.same_execution(original, replay))
+                checked = schedule_cover.verify(receipt, [*records[:-1], replay], allowed=["x=2"])
+                self.assertFalse(checked["earlyStop"]["replayed"])
+                self.assertEqual(checked["verdict"], "open")
+        with self.assertRaisesRegex(ValueError, "refusal"):
+            schedule_cover.verify({**receipt, "refusal": {"run": 0}}, records)
+
+        receipt, records = covered(OPPOSITE)
+        replay = next(r for r in records if "replayOf" in r and r["terminal"]["kind"] == "blocked")
+        replay["terminal"]["waiting"][0]["actor"] = 7
+        self.assertFalse(schedule_explorer.same_execution(records[replay["replayOf"]], replay))
+        self.refused("not run a second time", receipt, records)
 
     def test_a_receipt_that_says_more_than_its_records_is_refused(self):
         for change, pattern in ((lambda r: r.update(runs=r["runs"] + 1), "other runs"),

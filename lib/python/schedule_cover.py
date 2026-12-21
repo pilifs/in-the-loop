@@ -115,11 +115,37 @@ def depends(first, second):
 
 
 def _local(tail, where):
-    codes = [int(tail[i:i + 2], 16) for i in range(0, len(tail), 2)]
+    # The controller writes exactly two hexadecimal digits per local opcode.
+    try:
+        codes = bytes.fromhex(tail)
+    except (TypeError, ValueError):
+        raise ValueError(f"invalid local opcode sequence after {where}") from None
+    if len(tail) != 2 * len(codes):
+        raise ValueError(f"invalid local opcode sequence after {where}")
     for code in codes:
         if code in HEADS:
             raise ValueError(f"an instruction that another thread can see (opcode {code:#x}) ran inside a transition, after {where}")
     return len(codes)
+
+
+def _same_actors(actual, expected):
+    """JSON booleans and floats can compare equal to integer actor IDs."""
+    return actual == expected and all(type(a) is int for a in actual)
+
+
+def _waiting_actors(end):
+    # Object identities in the wait details are local to the individual JVM.
+    waiting = end.get("waiting")
+    if not isinstance(waiting, list) or any(not isinstance(w, dict) or type(w.get("actor")) is not int for w in waiting):
+        raise ValueError("invalid terminal waiting actors")
+    return [w["actor"] for w in waiting]
+
+
+def _instructions(event):
+    """Count a transition only if it includes the head and its complete local tail."""
+    if not isinstance(event.get("at"), str) or not event["at"] or type(event.get("op")) is not int:
+        raise ValueError("a transition needs an instruction location and opcode")
+    return 1 + _local(event.get("tail"), event["at"])
 
 
 def _footprint(event):
@@ -202,11 +228,14 @@ def verify(receipt, records, allowed=None):
     transitions = instructions = 0
     for number, record in enumerate(explored):
         events = record["events"]
-        if record.get("schema") != "schedule-run/v1" or record["actors"] != actors or record["scenario"] != receipt["scenario"]:
+        if (record.get("schema") != "schedule-run/v1" or type(record["actors"]) is not int
+                or record["actors"] != actors or record["scenario"] != receipt["scenario"]):
             raise ValueError(f"run {number} is of another scenario or kind")
-        if (record["choices"] != [event["a"] for event in events] or record["choices"][:len(record["given"])] != record["given"]
-                or any(type(a) is not int for a in record["choices"]) or any(type(a) is not int for a in record["given"])):
+        if (not _same_actors(record["choices"], [event["a"] for event in events])
+                or not _same_actors(record["given"], record["choices"][:len(record["given"])])):
             raise ValueError(f"run {number} did not follow the schedule it was given")
+        if not isinstance(record.get("preludes"), list) or len(record["preludes"]) != actors:
+            raise ValueError(f"run {number} needs one prelude per actor")
         for prelude in record["preludes"]:
             instructions += _local(prelude, "an actor's first instruction")
         end = record["terminal"]
@@ -215,16 +244,16 @@ def verify(receipt, records, allowed=None):
         for position, event in enumerate(events):
             actor = event["a"]
             path.append(node)
-            enabled = event["en"]
-            if type(actor) is not int or actor not in enabled or not 0 <= actor < actors:
+            enabled = event.get("en")
+            if type(actor) is not int or not isinstance(enabled, list) or actor not in enabled or not 0 <= actor < actors:
                 raise ValueError(f"run {number} ran an actor that was not enabled at position {position}")
             if node_enabled[node] is None:
                 if any(type(a) is not int or not 0 <= a < actors for a in enabled) or len(set(enabled)) != len(enabled):
                     raise ValueError(f"invalid enabled actors at position {position} in run {number}")
                 node_enabled[node] = enabled
-            elif node_enabled[node] != enabled:
+            elif not _same_actors(enabled, node_enabled[node]):
                 raise ValueError(f"run {number} differs at position {position} from an earlier run with the same choices before it")
-            instructions += 1 + _local(event["tail"], event["at"])
+            instructions += _instructions(event)
             # Only the instruction a refusal stopped at has no settled effect.
             if end["kind"] != "refused" or position != len(events) - 1:
                 _footprint(event)
@@ -250,18 +279,27 @@ def verify(receipt, records, allowed=None):
         endings = end["ends"].split(",")
         if (end["kind"] not in ("complete", "blocked") or (end["kind"] == "complete") != (not end["waiting"])
                 or len(endings) != actors or " | " in end["ends"]
-                or [i for i, result in enumerate(endings) if result == "unfinished"] != [w["actor"] for w in end["waiting"]]):
+                or [i for i, result in enumerate(endings) if result == "unfinished"] != _waiting_actors(end)):
             raise ValueError(f"run {number} ends in no terminal state")
         key = end["observation"] + " | " + end["ends"]
         terminals.setdefault(key, {"kind": end["kind"], "runs": 0, "first": number})["runs"] += 1
     if transitions != receipt["transitions"]:
         raise ValueError("the receipt counts other transitions than the records hold")
+    refusal = receipt.get("refusal")
+    last = explored[-1]
+    if refusal is not None or last["terminal"]["kind"] == "refused":
+        if (not isinstance(refusal, dict) or last["terminal"]["kind"] != "refused"
+                or receipt.get("stopped") is not None or receipt.get("earlyStop") is not None
+                or type(refusal.get("run")) is not int or refusal["run"] != len(explored) - 1
+                or any(refusal.get(k) != last["terminal"].get(k) for k in ("kind", "class", "at", "why"))
+                or ("schedule" in refusal and not _same_actors(refusal["schedule"], last["choices"]))):
+            raise ValueError("the receipt's controller refusal differs from the final explored run")
     listed = {t["observation"] + " | " + t["ends"]: t for t in receipt["terminals"]}
     if (len(listed) != len(receipt["terminals"]) or set(listed) != set(terminals)
             or any(listed[k]["kind"] != v["kind"] or type(listed[k]["runs"]) is not int or listed[k]["runs"] != v["runs"]
                    or type(listed[k].get("first")) is not int or listed[k]["first"] != v["first"]
                    or listed[k]["observation"] != explored[v["first"]]["terminal"]["observation"]
-                   or ("schedule" in listed[k] and listed[k]["schedule"] != explored[v["first"]]["choices"])
+                   or ("schedule" in listed[k] and not _same_actors(listed[k]["schedule"], explored[v["first"]]["choices"]))
                    for k, v in terminals.items())):
         raise ValueError("the receipt lists other terminal observations than the records hold")
     summary = {"schema": "schedule-cover-check/v1", "scenario": receipt["scenario"], "actors": actors, "runs": len(explored),
@@ -277,7 +315,7 @@ def verify(receipt, records, allowed=None):
             first = item.get("of")
             terminal = terminals.get(item.get("terminal"))
             if (type(first) is not int or terminal is None or first != terminal["first"]
-                    or item.get("schedule") != explored[first]["choices"]):
+                    or not _same_actors(item.get("schedule"), explored[first]["choices"])):
                 raise ValueError("the receipt identifies a different replay schedule")
         for replay in replays:
             target = replay.get("replayOf")
@@ -285,12 +323,13 @@ def verify(receipt, records, allowed=None):
                 raise ValueError(f"a replay names run {target!r}, which is not among the explored runs")
             if target in by_first:
                 raise ValueError(f"conflicting replay records for run {target}")
-            if replay.get("schema") != "schedule-run/v1" or replay.get("actors") != actors or replay.get("scenario") != receipt["scenario"]:
+            if (replay.get("schema") != "schedule-run/v1" or type(replay.get("actors")) is not int
+                    or replay["actors"] != actors or replay.get("scenario") != receipt["scenario"]):
                 raise ValueError(f"replay of run {target} is of another scenario or kind")
             for prelude in replay.get("preludes", ()):
                 _local(prelude, "a replay actor's first instruction")
             for event in replay.get("events", ()):
-                _local(event["tail"], event["at"])
+                _instructions(event)
             replay_end = replay.get("terminal") or {}
             if replay_end.get("kind") != "refused":
                 if replay_end.get("kind") not in ("complete", "blocked") or (replay_end["kind"] == "complete") != (not replay_end.get("waiting")):
@@ -304,14 +343,17 @@ def verify(receipt, records, allowed=None):
         if again is None:
             return False
         end = again["terminal"]
-        return (again.get("given") == original["choices"] == again["choices"]
-                and again["choices"] == [e["a"] for e in again["events"]]
+        return (_same_actors(again.get("given"), original["choices"])
+                and _same_actors(again.get("choices"), original["choices"])
+                and _same_actors([e["a"] for e in again["events"]], original["choices"])
                 and again.get("preludes") == original.get("preludes")
                 and end.get("kind") == terminal["kind"]
                 and end.get("observation") == original["terminal"]["observation"]
                 and end.get("ends") == original["terminal"]["ends"]
-                and [(e["a"], e["at"], e["op"], e["tail"]) for e in again["events"]]
-                == [(e["a"], e["at"], e["op"], e["tail"]) for e in original["events"]])
+                and _waiting_actors(end) == _waiting_actors(original["terminal"])
+                and all(_same_actors(b.get("en"), a["en"])
+                        and (b["at"], b["op"], b["tail"]) == (a["at"], a["op"], a["tail"])
+                        for a, b in zip(original["events"], again["events"])))
 
     early = receipt.get("earlyStop")
     if early is not None:

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-21T11:07:26.583Z",
-  "duration_seconds": 718411,
+  "ended": "2026-12-21T11:27:09.691Z",
+  "duration_seconds": 719594,
   "stats": {
-    "turns": 10,
-    "api_calls": 780,
-    "tool_calls": 1467,
-    "tool_errors": 24,
-    "compactions": 5,
-    "peak_context_tokens": 365324,
+    "turns": 11,
+    "api_calls": 869,
+    "tool_calls": 1642,
+    "tool_errors": 28,
+    "compactions": 6,
+    "peak_context_tokens": 366745,
     "usage": {
-      "input_tokens": 1789605,
-      "output_tokens": 258573,
-      "cache_read_input_tokens": 161375013,
+      "input_tokens": 2051342,
+      "output_tokens": 289962,
+      "cache_read_input_tokens": 178889363,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 759,
-    "Bash": 634,
-    "apply_patch": 67,
+    "exec": 846,
+    "Bash": 717,
+    "apply_patch": 72,
     "wait": 7
   },
   "files_touched": [
@@ -145,24 +145,38 @@
     {
       "index": 5,
       "started": "2026-12-21T05:34:23.782Z",
-      "ended": "2026-12-21T11:07:26.583Z",
+      "ended": "2026-12-21T11:09:54.625Z",
       "turns": 2,
-      "api_calls": 171,
+      "api_calls": 176,
       "usage": {
-        "input_tokens": 391781,
-        "output_tokens": 58418,
-        "cache_read_input_tokens": 41493759,
+        "input_tokens": 393288,
+        "output_tokens": 63109,
+        "cache_read_input_tokens": 43323256,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 365324
+      "peak_context_tokens": 366745
+    },
+    {
+      "index": 6,
+      "started": "2026-12-21T11:09:54.630Z",
+      "ended": "2026-12-21T11:27:09.691Z",
+      "turns": 1,
+      "api_calls": 84,
+      "usage": {
+        "input_tokens": 260230,
+        "output_tokens": 26698,
+        "cache_read_input_tokens": 15684853,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 269130
     }
   ],
   "log": {
-    "sha256": "1c97b33d0f955519d42ab9e8b0db3694e3ca3aba1ea1618db71d7ef42c8d23a4",
-    "bytes": 13360194,
-    "lines": 6113,
+    "sha256": "f20ede0544cfabaaa030f592fde579ef911b4e84e9db90a8d63b27c5e530d9ca",
+    "bytes": 15507471,
+    "lines": 6806,
     "gzip_bytes": null,
-    "cutId": "2def30fa5f284bba9dbb3b1fcfa0249a15cd95975fdced5bd4b729b19e06985b",
+    "cutId": "01e2ddbdc3c080dba664dc623699ac16be38428d8c837b82b3b0bcc848b55b33",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -423,6 +437,14 @@
       "summary": "Record the finite words and schedule checks pre-landing review",
       "body": "Add the seven prepared review fixes, verification results and follow-ups to the brief's delivery ledger. The original runner admission jobs remain queued, and the two collected schedule comparisons retain their original conclusions.\n\nAll 24 durable brief tests passed. Replayed the single review annotation from the original file, checked idempotence and both IDs for every fix, and verified that the prepared definition, authored body and settings remain byte-identical. The brief alone selected no additional tests.",
       "log_sha256": "1c97b33d0f955519d42ab9e8b0db3694e3ca3aba1ea1618db71d7ef42c8d23a4"
+    },
+    {
+      "change_id": "rnnyqrqpyxknwuvnqrqwlszumstkmxqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check actor state on schedule replay and bind controller refusals",
+      "body": "A replay that disabled its own chosen actor still refuted the claim. Compare enabled sets and waiting actors on both paths, reject non-integer actor IDs and malformed instruction sequences, and require a reported controller refusal to match the last explored run. Update the guides, controls and test inventory.\n\nAll 50 selected schedule, architecture and writer tests passed with one proof-tier sweep skipped. Cost inventory lint passed. The ten historical summaries, secondary T1.17 check, six negative controls and 63 small archives kept their outcomes. Reopening 49 collector outputs reproduced all 68 finite and schedule rows and both staged Markdown reviews.\n\nThe changed-test selection 7e3495f332c0441e97b8c196b0c7f6ff passed 208 of 210 targets. Both errors also reproduced on an isolated export of 3833d92373a6. test_loop_inventory.py lacks contractSha256 and test_writer_upcoming.py reads an absent queue_keeping.COLLECTION_WINDOW. Leave both outside this review.",
+      "log_sha256": "f20ede0544cfabaaa030f592fde579ef911b4e84e9db90a8d63b27c5e530d9ca"
     }
   ],
   "logs": {
@@ -663,6 +685,15 @@
       "lines": 6113,
       "gzip_bytes": null,
       "cutId": "2def30fa5f284bba9dbb3b1fcfa0249a15cd95975fdced5bd4b729b19e06985b",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "f20ede0544cfabaaa030f592fde579ef911b4e84e9db90a8d63b27c5e530d9ca": {
+      "url": null,
+      "bytes": 15507471,
+      "lines": 6806,
+      "gzip_bytes": null,
+      "cutId": "01e2ddbdc3c080dba664dc623699ac16be38428d8c837b82b3b0bcc848b55b33",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }

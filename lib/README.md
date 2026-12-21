@@ -639,9 +639,10 @@ python3 examples/tools/targets/schedule_explorer.py witness DIR --terminal 'coun
   executed the same transitions, that the enabled set agrees before the next actor is chosen, that terminal
   first-witness indices match the receipt, and that for every race a run shows, the tree of runs holds the other
   order. The checker compares the full observation string with the allowed set, even when it contains ` | `.
-  Every replay must request and repeat the original choices,
-  instruction sequence including local tails and preludes, terminal kind, observation and actor endings without
-  conflicting replay records. A controller told to pass over field stores reports one count for the racy counter
+  Every replay must request and repeat the original choices, enabled actors, instruction sequence including local
+  tails and preludes, terminal kind, observation, actor endings and waiting actors without conflicting replay
+  records. A reported controller refusal must match the final explored run.
+  A controller told to pass over field stores reports one count for the racy counter
   fixture; the check refuses its records. From a search that stopped short (a run limit, an explicit single-property
   early witness stop, or a refusal) it concludes one thing only: a schedule that ended outside the allowed observations
   and was run a second time with the same instructions refutes the claim. An incomplete search never establishes
