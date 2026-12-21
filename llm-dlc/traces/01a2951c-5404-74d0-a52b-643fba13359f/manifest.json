@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T00:20:25.651Z",
-  "duration_seconds": 14423,
+  "ended": "2026-12-21T00:26:27.043Z",
+  "duration_seconds": 14785,
   "stats": {
     "turns": 8,
-    "api_calls": 671,
-    "tool_calls": 1137,
-    "tool_errors": 23,
-    "compactions": 1,
+    "api_calls": 710,
+    "tool_calls": 1198,
+    "tool_errors": 25,
+    "compactions": 2,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 1683210,
-      "output_tokens": 232387,
-      "cache_read_input_tokens": 216597274,
+      "input_tokens": 1751839,
+      "output_tokens": 245676,
+      "cache_read_input_tokens": 225180262,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 580,
-    "Bash": 516,
-    "followup_task": 33,
+    "exec": 610,
+    "Bash": 543,
+    "followup_task": 36,
     "send_message": 4,
     "spawn_agent": 3,
-    "list_agents": 1
+    "list_agents": 2
   },
   "files_touched": [],
   "context_windows": [
@@ -55,24 +55,38 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-21T00:20:25.651Z",
+      "ended": "2026-12-21T00:24:02.529Z",
       "turns": 4,
-      "api_calls": 352,
+      "api_calls": 366,
       "usage": {
-        "input_tokens": 1107733,
-        "output_tokens": 126913,
-        "cache_read_input_tokens": 102871210,
+        "input_tokens": 1121414,
+        "output_tokens": 135912,
+        "cache_read_input_tokens": 110459650,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 537064
+      "peak_context_tokens": 548681
+    },
+    {
+      "index": 2,
+      "started": "2026-12-21T00:24:02.534Z",
+      "ended": "2026-12-21T00:26:27.043Z",
+      "turns": 0,
+      "api_calls": 25,
+      "usage": {
+        "input_tokens": 54948,
+        "output_tokens": 4290,
+        "cache_read_input_tokens": 994548,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 57353
     }
   ],
   "log": {
-    "sha256": "5b6f67b4396acaa08d68b7df10e7544d791646b08e63e825357c1c50a657291d",
-    "bytes": 9108123,
-    "lines": 5290,
+    "sha256": "8736c37ffb2a46cc5fbb21e1e1303a1b03cda34dd318b564e9ac104ea4e9a715",
+    "bytes": 9513891,
+    "lines": 5581,
     "gzip_bytes": null,
-    "cutId": "d47c662384820933a98986c35e53aa5161c5ab5f2ad4e5872c6df98ee8d02f4c",
+    "cutId": "8e7877e720680e533a62cfe822aff9f1f1b2e3d98def5785a7ac6ba19f3525ce",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -373,6 +387,14 @@
       "summary": "Exercise overlapping rechecks and truncation after journal capture",
       "body": "Interleave positional reads across buffers and recheck the same selected revision from two threads. Reject changes to the captured suffix after that revision and truncation that removes an already captured stray byte.\n\nThe eight local-store tests passed, including an intervening append, two independent offsets, concurrent rechecks, same-length damage and an EOF at a previously valid boundary.",
       "log_sha256": "5b6f67b4396acaa08d68b7df10e7544d791646b08e63e825357c1c50a657291d"
+    },
+    {
+      "change_id": "wpkktkksmuvzmxukowruovwqtosnwptx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Batch the session span test’s independent jj queries",
+      "body": "Read one pinned operation and ask jj for on-line trailers and timestamp matches in batches of at most 300 sessions. Keep the session state coverage check and exercise nonempty results, both date boundaries, empty changes, a sibling and prefix IDs in a disposable repository.\n\nThe real-history test and the new synthetic regression passed. An independent comparison of all 303 synthetic sessions found the same 608 associations with three jj queries in place of 606. Adapted from 9ef65c25d397.",
+      "log_sha256": "8736c37ffb2a46cc5fbb21e1e1303a1b03cda34dd318b564e9ac104ea4e9a715"
     }
   ],
   "logs": {
@@ -706,6 +728,15 @@
       "lines": 5290,
       "gzip_bytes": null,
       "cutId": "d47c662384820933a98986c35e53aa5161c5ab5f2ad4e5872c6df98ee8d02f4c",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "8736c37ffb2a46cc5fbb21e1e1303a1b03cda34dd318b564e9ac104ea4e9a715": {
+      "url": null,
+      "bytes": 9513891,
+      "lines": 5581,
+      "gzip_bytes": null,
+      "cutId": "8e7877e720680e533a62cfe822aff9f1f1b2e3d98def5785a7ac6ba19f3525ce",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
