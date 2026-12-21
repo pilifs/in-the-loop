@@ -518,15 +518,30 @@ def collect(root, pair, view):
             continue
         blocked = {}
         selected = None
+        gate = {}
         if routing:
             from project_environment import execution_admission
             gate = execution_admission(root, pair, plan, handoff, raw)
             blocked = gate["blocked"]
+        import project_schedule_cover
+        worker_schedule = not retained and project_schedule_cover.is_worker_execution(plan)
         observations = load(out / "observations.json") if raw.get("observations") else {}
-        if observations:
+        withheld = "finiteWithheld" in raw
+        if observations or withheld:
             asset = within(root, plan["route"]["asset"])
             runtime = load(out / "runtime.json")
             registration = None
+        if withheld:
+            if not worker_schedule or not blocked:
+                raise Problem("only an independent schedule may omit all withheld finite questions")
+            comparison = (asset / "comparison.json").read_bytes()
+            runtime_path = prefix + "runtime.json"
+            if ("observations" in raw or "measurement" in raw or prefix + "observations.json" in evidence.outputs
+                    or comparison != job_setup.shown(receipt["sourceCommit"], str(asset.relative_to(root) / "comparison.json"))
+                    or raw.get("finiteWithheld") != {"comparisonSha256": digest(comparison),
+                                                      "runtimeSha256": digest(evidence.output(runtime_path))}):
+                raise Problem("the withheld finite questions must bind the registered comparison and runtime without observations")
+        if observations:
             if observations["runtimeSha256"] != digest((out / "runtime.json").read_bytes()):
                 raise Problem("finite JVM observations do not bind the executed runtime")
             # An attempt that took an earlier attempt's observations (project_reuse.py) says which, and they must
@@ -548,6 +563,7 @@ def collect(root, pair, view):
                 if first_useful is None:
                     first_useful = receipt["finishedAt"]
                 continue
+        if observations or withheld:
             task = route_task(plan, handoff)
             originals = original_jars(handoff, task)
             changes = load(out / "fresh-builds.json") if raw.get("freshBuilds") else []
@@ -600,10 +616,11 @@ def collect(root, pair, view):
                         paired[ident] = answer
         if raw.get("inventory"):
             inventory = {**load(out / "inventory.json"), "receipt": relative(out / "inventory.json", directory)}
-        import project_schedule_cover
-        if not retained and project_schedule_cover.is_worker_execution(plan):
+        if worker_schedule:
             _, producers = project_schedule_cover.validate_worker_registration(root, directory, plan)
             project_schedule_cover.check_execution_completeness(raw["rows"], producers, blocked, plan["revisions"])
+            if withheld != project_schedule_cover.all_finite_withheld(producers, gate):
+                raise Problem("withheld finite questions differ from the independent schedule admission")
         kinds = {}
         for row in raw["rows"]:
             key = (row["claim"], row["side"])
