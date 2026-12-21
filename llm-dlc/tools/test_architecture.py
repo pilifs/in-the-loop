@@ -11,7 +11,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from doc_links import MODEL_HISTORY, broken, changed_paths, guides, links, prompt_errors, read_guide, read_result, slug
+from doc_links import (MODEL_HISTORY, broken, changed_paths, guides, links, prompt_errors, read_guide, read_result,
+                       root_manual, slug)
 import queue_settings
 import run_record
 from session_table import INDEX_BEGIN, INDEX_END
@@ -115,16 +116,18 @@ def queue_writes(tree, workflow):
 
 
 class Ownership(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.trees = {path: ast.parse(path.read_bytes()) for path in TOOLS.rglob("*.py")
+                     if not path.name.startswith("test_")}
+
     def test_storage_credentials_have_only_their_transport_archive_and_redaction_readers(self):
         # Include path construction and imports through an alias as well as calls to the reader.
         protected = {"R2_CREDENTIALS", "PURGE_TOKEN", "WRANGLER_CONFIGS", "ORIGINALS_CREDENTIALS",
                      "read_r2_credentials", "cloudflare-token", "r2-credentials", "r2-originals-*",
                      "r2-originals-writer", "r2-originals-reader", ".wrangler"}
         readers = set()
-        for path in TOOLS.rglob("*.py"):
-            if path.name.startswith("test_"):
-                continue
-            tree = ast.parse(path.read_bytes())
+        for path, tree in self.trees.items():
             parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
             for node in ast.walk(tree):
                 if isinstance(node, ast.Constant) and isinstance(node.value, str):
@@ -160,10 +163,10 @@ class Ownership(unittest.TestCase):
                 self.assertTrue(queue_writes(ast.parse(source), True))
         self.assertFalse(queue_writes(ast.parse("p = root / QUEUE\np.open('rb')\nreport.update(state='done')"), True))
         errors = []
-        for path in TOOLS.rglob("*.py"):
-            if path.stem == "queue_state" or path.name.startswith("test_"):
+        for path, tree in self.trees.items():
+            if path.stem == "queue_state":
                 continue
-            for line, reason in queue_writes(ast.parse(path.read_bytes()), path.stem in QUEUE_WORKFLOWS):
+            for line, reason in queue_writes(tree, path.stem in QUEUE_WORKFLOWS):
                 errors.append(f"{path.name}:{line}: {reason}")
         self.assertEqual(errors, [])
 
@@ -443,6 +446,23 @@ class TheCheck(unittest.TestCase):
             with self.subTest(target=target), self.assertRaises(ValueError):
                 read_guide(self.root, target)
 
+    def test_a_finding_opens_by_its_number_and_a_page_without_headings_opens_whole(self):
+        self.put("verification/findings.md", "# Findings\n## Open\n### VF-138: a longer number\nNot this.\n"
+                 "### VF-13: the short one\nThis.\n#### Later\nOmitted\n")
+        for number in ("vf-13", "VF-13", "vf-13-the-short-one"):
+            self.assertEqual(read_guide(self.root, "verification/findings.md#" + number),
+                             "verification/findings.md:5\n### VF-13: the short one\nThis.\n"
+                             "Subsections (open separately)\n   7  #later")
+        with self.assertRaisesRegex(ValueError, "no such Markdown heading"):
+            read_guide(self.root, "verification/findings.md#vf-1")
+        self.put("docs/short.md", "No headings.\n")
+        self.assertEqual(read_guide(self.root, "docs/short.md"), "docs/short.md:1\nNo headings.")
+
+    def test_the_root_manual_is_reported_when_it_comes_back(self):
+        self.assertEqual(root_manual(self.root), [])
+        self.put("ARCHITECTURE.md", "# Architecture\n")
+        self.assertIn("ARCHITECTURE.md", root_manual(self.root)[0])
+
     @cost("tool")
     def test_jj_rename_keeps_the_old_file_and_directory_in_scope(self):
         def jj(*args):
@@ -525,6 +545,7 @@ class ThePages(unittest.TestCase):
         for name in PAGES:
             with self.subTest(page=name):
                 self.assertEqual(broken(REPO / name, REPO), [])
+        self.assertEqual(root_manual(REPO), [])
 
     def test_entry_points_reach_the_decisions_they_delegate(self):
         routes = {
