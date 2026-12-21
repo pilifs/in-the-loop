@@ -631,6 +631,7 @@ def collect(root, pair, view):
                     raw,
                     out,
                     evidence=evidence,
+                    collector_case=source_case,
                     source_commit=receipt["sourceCommit"],
                     handoff=handoff,
                 )

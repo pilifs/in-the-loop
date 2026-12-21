@@ -85,6 +85,29 @@ class Qualification(unittest.TestCase):
         self.assertIn("Every schedule of 2 actor(s)", project_schedule_cover.sentence(fix))
         self.assertIn("ends in `x=1`", project_schedule_cover.sentence(parent))
 
+    def test_a_retained_legacy_review_uses_the_original_collector_paths_and_row_shape(self):
+        from unittest.mock import Mock
+
+        case = self.case
+        original = Path("assessments/original")
+        case.question["claims"][0]["additionalParentCheck"] = {"allowed": ["x=1"], "expected": "refuted"}
+        case.write_question()
+        outputs = {str(original / p.relative_to(case.directory)): p.read_bytes()
+                   for p in (case.out / "cover/parent").iterdir()}
+        evidence = Mock()
+        evidence.output.side_effect = outputs.__getitem__
+        row = {"claim": "C.1", "side": "parent", "kind": "schedule-cover", "receipt": "runs/job-1/cover/parent/receipt.json"}
+
+        def retained():
+            return project_schedule_cover.qualify(case.directory.parent, case.directory, row, case.plan, case.raw,
+                                                  case.out, evidence=evidence, collector_case=original)
+
+        self.assertEqual(retained(), case.qualify("parent"))
+        self.assertNotIn("additionalParentCheck", retained()["scheduleCover"])
+        (case.out / "cover/parent/classpath.json").write_text("[]")
+        with self.assertRaisesRegex(Problem, "workspace copy differs"):
+            retained()
+
     def test_a_result_against_its_prediction_is_an_unexpected_difference(self):
         wrong = Case(self.temp.name + "-wrong", {"parent": LOCKED, "fix": RACY}, {"parent": "refuted", "fix": "established"})
         self.addCleanup(lambda: __import__("shutil").rmtree(wrong.directory, ignore_errors=True))

@@ -170,7 +170,7 @@ def registration(directory: Path, plan: dict) -> dict[str, dict]:
             or entry["actors"] < 1
             or not isinstance(entry.get("allowed"), list)
             or not entry["allowed"]
-            or not all(isinstance(o, str) and o for o in entry["allowed"])
+            or not all(isinstance(o, str) for o in entry["allowed"])
             or not isinstance(scenario, dict)
             or not isinstance(scenario.get("class"), str)
             or not scenario["class"]
@@ -761,12 +761,14 @@ def _committed_or_tree_sha(root: Path, rel_path: str, source_commit: str | None)
     return None
 
 
-def _read_case_output(root: Path, directory: Path, out: Path, rel_from_case: str, evidence=None) -> bytes:
+def _read_case_output(root: Path, directory: Path, out: Path, rel_from_case: str, evidence=None, collector_case=None) -> bytes:
     target = within(directory, rel_from_case)
     if out not in target.parents:
         raise Problem("the schedule-cover output is outside this project execution")
     if evidence is not None:
-        case_rel = directory.relative_to(root).as_posix()
+        # A retained attempt has a local copy under its successor, but the
+        # collector vouched for the original assessment's paths.
+        case_rel = (collector_case or directory.relative_to(root)).as_posix()
         repo_rel = f"{case_rel}/{Path(rel_from_case).as_posix()}"
         try:
             collected = evidence.output(repo_rel)
@@ -910,6 +912,7 @@ def qualify(
     out: Path,
     *,
     evidence=None,
+    collector_case: Path | None = None,
     source_commit: str | None = None,
     handoff: dict | None = None,
 ) -> dict:
@@ -929,7 +932,7 @@ def qualify(
         stage_rel = row.get("stageReceipt") or row.get("receipt")
         if not isinstance(stage_rel, str) or Path(stage_rel).name != "stage.json":
             raise Problem("before-receipt schedule row must point to stage.json")
-        stage_bytes = _read_case_output(root, directory, out, stage_rel, evidence=evidence)
+        stage_bytes = _read_case_output(root, directory, out, stage_rel, evidence, collector_case)
         stage_doc = json.loads(stage_bytes)
         if (
             stage_doc.get("schema") != STAGE_SCHEMA
@@ -941,7 +944,7 @@ def qualify(
             raise Problem("invalid before-receipt stage record")
         sibling_receipt_rel = str(Path(stage_rel).with_name("receipt.json"))
         if evidence is not None:
-            repo_rec = f"{directory.relative_to(root).as_posix()}/{Path(sibling_receipt_rel).as_posix()}"
+            repo_rec = ((collector_case or directory.relative_to(root)) / sibling_receipt_rel).as_posix()
             if repo_rec in evidence.outputs:
                 raise Problem("stage claims before-receipt, but collector holds receipt.json")
         elif within(directory, sibling_receipt_rel).is_file():
@@ -964,13 +967,13 @@ def qualify(
     if out not in folder.parents or receipt_path.name != "receipt.json":
         raise Problem("the schedule-cover receipt is outside this project execution")
 
-    receipt_bytes = _read_case_output(root, directory, out, receipt_rel, evidence=evidence)
+    receipt_bytes = _read_case_output(root, directory, out, receipt_rel, evidence, collector_case)
     receipt = json.loads(receipt_bytes)
     rec_file = (receipt.get("records") or {}).get("file")
     if not isinstance(rec_file, str) or "/" in rec_file or "\\" in rec_file:
         raise Problem("invalid records filename in schedule-cover receipt")
     records_rel = f"{Path(receipt_rel).parent.as_posix()}/{rec_file}"
-    records_bytes = _read_case_output(root, directory, out, records_rel, evidence=evidence)
+    records_bytes = _read_case_output(root, directory, out, records_rel, evidence, collector_case)
     if digest(records_bytes) != receipt["records"]["sha256"]:
         raise Problem("the run records are not the ones the schedule-cover receipt names")
     with gzip.open(within(directory, records_rel) if evidence is None else _bytes_gzip(records_bytes), "rt") as lines:
@@ -985,7 +988,7 @@ def qualify(
         raise Problem("the exploration ran another scenario, actor count or wait rule than the one registered")
 
     classpath_rel = f"{Path(receipt_rel).parent.as_posix()}/classpath.json"
-    loaded = json.loads(_read_case_output(root, directory, out, classpath_rel, evidence=evidence))
+    loaded = json.loads(_read_case_output(root, directory, out, classpath_rel, evidence, collector_case))
 
     if worker_mode:
         verified_originals = _verify_worker_classpath_and_sources(
@@ -1035,7 +1038,7 @@ def qualify(
         stage_rel = row.get("stageReceipt")
         if not isinstance(stage_rel, str) or Path(stage_rel).name != "stage.json":
             raise Problem("checker-rejection schedule row must include stageReceipt pointing to stage.json")
-        stage_doc = json.loads(_read_case_output(root, directory, out, stage_rel, evidence=evidence))
+        stage_doc = json.loads(_read_case_output(root, directory, out, stage_rel, evidence, collector_case))
         if (
             stage_doc.get("schema") != STAGE_SCHEMA
             or stage_doc.get("stage") != "checker-rejection"
@@ -1099,7 +1102,7 @@ def qualify(
         if "earlyStop" in summary:
             cover["earlyStop"] = summary["earlyStop"]
 
-    if side == "parent" and "additionalParentCheck" in entry:
+    if worker_mode and side == "parent" and "additionalParentCheck" in entry:
         extra = entry["additionalParentCheck"]
         second = schedule_cover.verify(receipt, records, allowed=extra["allowed"])
         cover["additionalParentCheck"] = {
@@ -1114,7 +1117,7 @@ def qualify(
                 else ("matched" if second["verdict"] == extra["expected"] else "unexpected difference")
             ),
         }
-    if "additionalChecks" in entry and side in entry["additionalChecks"]:
+    if worker_mode and "additionalChecks" in entry and side in entry["additionalChecks"]:
         extra_rows = []
         for chk in entry["additionalChecks"][side]:
             second = schedule_cover.verify(receipt, records, allowed=chk["allowed"])

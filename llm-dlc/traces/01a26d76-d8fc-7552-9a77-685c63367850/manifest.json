@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-21T10:49:23.829Z",
-  "duration_seconds": 717328,
+  "ended": "2026-12-21T10:51:56.524Z",
+  "duration_seconds": 717481,
   "stats": {
     "turns": 10,
-    "api_calls": 681,
-    "tool_calls": 1284,
-    "tool_errors": 20,
+    "api_calls": 699,
+    "tool_calls": 1317,
+    "tool_errors": 21,
     "compactions": 5,
     "peak_context_tokens": 365118,
     "usage": {
-      "input_tokens": 1666103,
-      "output_tokens": 219378,
-      "cache_read_input_tokens": 131344339,
+      "input_tokens": 1687157,
+      "output_tokens": 224712,
+      "cache_read_input_tokens": 135946021,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 660,
-    "Bash": 566,
-    "apply_patch": 51,
+    "exec": 678,
+    "Bash": 579,
+    "apply_patch": 53,
     "wait": 7
   },
   "files_touched": [
@@ -52,11 +52,13 @@
     "llm-dlc/loops/16-durable-brief-records.md",
     "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief-results.md",
     "llm-dlc/loops/in-the-loop-lean-live-hardening-5-brief.md",
+    "llm-dlc/tools/attempt_events.py",
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/brief_records.py",
     "llm-dlc/tools/durable_brief.py",
     "llm-dlc/tools/project_formal_predicate.py",
     "llm-dlc/tools/project_lean.py",
+    "llm-dlc/tools/project_review.py",
     "llm-dlc/tools/project_schedule_cover.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/test_durable_brief.py",
@@ -140,24 +142,24 @@
     {
       "index": 5,
       "started": "2026-12-21T05:34:23.782Z",
-      "ended": "2026-12-21T10:49:23.829Z",
+      "ended": "2026-12-21T10:51:56.524Z",
       "turns": 2,
-      "api_calls": 72,
+      "api_calls": 90,
       "usage": {
-        "input_tokens": 268279,
-        "output_tokens": 19223,
-        "cache_read_input_tokens": 11463085,
+        "input_tokens": 289333,
+        "output_tokens": 24557,
+        "cache_read_input_tokens": 16064767,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 242959
+      "peak_context_tokens": 263752
     }
   ],
   "log": {
-    "sha256": "70e71fb9f7a25e009f141452cdc131ab974d993624b8d07775eb61fd2806b444",
-    "bytes": 12350000,
-    "lines": 5307,
+    "sha256": "c7730ac615c9e77ae2dbf4c614134512b5570c163a97f117bb3f045c2a5e2aea",
+    "bytes": 12529207,
+    "lines": 5458,
     "gzip_bytes": null,
-    "cutId": "4fac27dc9378e55180a34fb9f11a01bf75e756eeff23df67d87ede60641298f0",
+    "cutId": "dcabbd55eb244d1fc2facb1c184d9db069a688b226ffae03fc108dee8a80e9f6",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -370,6 +372,14 @@
       "summary": "Check schedule prefixes, replay requests and full observations",
       "body": "Compare the complete Java observation even when it contains the terminal separator. Require identical enabled actors before different choices from one prefix, check the schedule requested of a replay, and derive the last unsettled transition from a refusal. Reject malformed completion flags, terminal counts and witness indices.\n\nPassed 34 targeted tests with one proof-tier skip, inventory lint and six damaged-record controls. All ten historical Pool and JUnit summaries and the secondary check matched. Requalified all 58 finite and ten schedule sides from 49 collector outputs and matched both staged reviews byte for byte.",
       "log_sha256": "70e71fb9f7a25e009f141452cdc131ab974d993624b8d07775eb61fd2806b444"
+    },
+    {
+      "change_id": "zqvootpstntwltmylqpopoqzpnworpoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve retained and legacy schedule review evidence",
+      "body": "The JUnit checkpoint recovery assessment could no longer reopen the collected schedule records because their paths belong to its predecessor. Use the validated original case for collector lookup while checking the successor copy. Keep legacy Pool review rows unchanged, allow empty observation strings and let the qualifier read the evidence for each stage.\n\nReproduced the missing collector path and a legacy T1.17 row change. All four retained JUnit sides and ten schedule-cover-2 sides now match the saved reviews. All 70 targeted Python tests passed, as did the updated inventory lint.",
+      "log_sha256": "c7730ac615c9e77ae2dbf4c614134512b5570c163a97f117bb3f045c2a5e2aea"
     }
   ],
   "logs": {
@@ -556,6 +566,15 @@
       "lines": 5307,
       "gzip_bytes": null,
       "cutId": "4fac27dc9378e55180a34fb9f11a01bf75e756eeff23df67d87ede60641298f0",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "c7730ac615c9e77ae2dbf4c614134512b5570c163a97f117bb3f045c2a5e2aea": {
+      "url": null,
+      "bytes": 12529207,
+      "lines": 5458,
+      "gzip_bytes": null,
+      "cutId": "dcabbd55eb244d1fc2facb1c184d9db069a688b226ffae03fc108dee8a80e9f6",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }

@@ -164,10 +164,8 @@ def retained_attempt(group, case):
         if row["kind"] == "finite":
             answer = project_review.finite(prior.directory, row, prior.plan, raw, observations, runtime)
         elif row["kind"] == "schedule-cover":
-            folder = Path(prior.path, row["receipt"]).parent
-            sched_receipt = json.loads(output.output(str(folder / "receipt.json")))
-            output.output(str(folder / "classpath.json"))
-            output.output(str(folder / sched_receipt["records"]["file"]))
+            # The qualifier reads each stage's own outputs from the collector.
+            # A failure before the receipt has only the stage record.
             answer = project_schedule_cover.qualify(
                 case.root,
                 prior.directory,
