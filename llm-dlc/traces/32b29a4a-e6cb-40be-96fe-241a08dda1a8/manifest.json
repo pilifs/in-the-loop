@@ -12,30 +12,33 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-21T12:56:31.335Z",
-  "duration_seconds": 487989,
+  "ended": "2026-12-21T23:36:32.256Z",
+  "duration_seconds": 526390,
   "stats": {
-    "turns": 3,
-    "api_calls": 199,
-    "tool_calls": 207,
+    "turns": 7,
+    "api_calls": 227,
+    "tool_calls": 237,
     "tool_errors": 5,
-    "compactions": 1,
+    "compactions": 2,
     "peak_context_tokens": 559210,
     "usage": {
-      "input_tokens": 396,
-      "output_tokens": 222129,
-      "cache_read_input_tokens": 55135686,
-      "cache_creation_input_tokens": 906561
+      "input_tokens": 454,
+      "output_tokens": 246035,
+      "cache_read_input_tokens": 59150902,
+      "cache_creation_input_tokens": 1149902
     }
   },
   "tools": {
-    "Bash": 199,
-    "Read": 5,
-    "Edit": 2,
+    "Bash": 224,
+    "Read": 7,
+    "Edit": 5,
     "Write": 1
   },
   "files_touched": [
     "llm-dlc/loops/boot-u06-u10-json-conversion-results.md",
+    "llm-dlc/project-proof.md",
+    "llm-dlc/tools/project_register.py",
+    "llm-dlc/tools/test_project_routing.py",
     "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/evidence-notes.md"
   ],
   "context_windows": [
@@ -56,24 +59,38 @@
     {
       "index": 1,
       "started": "2026-12-21T12:33:56.241Z",
-      "ended": "2026-12-21T12:56:31.335Z",
+      "ended": "2026-12-21T12:57:50.233Z",
       "turns": 0,
-      "api_calls": 82,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 164,
-        "output_tokens": 82271,
-        "cache_read_input_tokens": 14959625,
-        "cache_creation_input_tokens": 271921
+        "input_tokens": 168,
+        "output_tokens": 84715,
+        "cache_read_input_tokens": 15528952,
+        "cache_creation_input_tokens": 274636
       },
-      "peak_context_tokens": 283824
+      "peak_context_tokens": 286539
+    },
+    {
+      "index": 2,
+      "started": "2026-12-21T12:59:29.077Z",
+      "ended": "2026-12-21T23:36:32.256Z",
+      "turns": 4,
+      "api_calls": 26,
+      "usage": {
+        "input_tokens": 54,
+        "output_tokens": 21462,
+        "cache_read_input_tokens": 3445889,
+        "cache_creation_input_tokens": 240626
+      },
+      "peak_context_tokens": 180877
     }
   ],
   "log": {
-    "sha256": "e13ce352a5c1967292d99e527b8cec14a8d8536e371ad020eb2714b05f59a123",
-    "bytes": 2002412,
-    "lines": 1267,
+    "sha256": "385cb433d69ff684cea791097c543f9bc6aa57c455aeb37b0e236c64971e570b",
+    "bytes": 2325734,
+    "lines": 1498,
     "gzip_bytes": null,
-    "cutId": "7ea88c2b496455c15e4e97346cae3e794a07dfb0b2c355a8220558669781da2c",
+    "cutId": "3c2cdf1a380c72d31d78187b4c3a7ca1b6f93947f77cf750c87ea5c0ededa30d",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -126,6 +143,14 @@
       "summary": "Correct why the Spring Boot U06–U10 comparisons were registered through the library",
       "body": "The results page said brief_queue.py prove does not serve a brief run as-briefed. project_submission.submit_project shows what it does there: with no owning parent run it records the case and also queues an entry a pull request on the watcher's queue. The page now says that, and that the queue holds no entry for these five (brief_queue.py reconcile --dry-run lists none). A page alone: no test reads it.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "e13ce352a5c1967292d99e527b8cec14a8d8536e371ad020eb2714b05f59a123"
+    },
+    {
+      "change_id": "xzolunrylsktrzxknzkmuzqtumtyuxll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register a case once when setup prepared it with two tasks",
+      "body": "brief_queue.py project-register refused the completed setup of boot-u16-u20-logging with “setup must match all cases of the admitted comparison index in order”. Its setup record has one row for each task asked, and U16 and U18 have two: the landed-tests task that was withheld and the jars-offline task that replaced it, on the same pins. The check compared the number of record rows with the number of cases, so any case set up again by a second task stopped the whole registration.\n\nThe count is dropped. What it guarded is still checked row by row: every asked row must belong to a requested case and carry that case’s source, pull request and revisions, every requested case must be asked, and the request’s cases must equal the comparison index in order. A second task on other pins, or for a case nobody requested, is still refused.\n\nVerified by the new unit test AsBriefed.test_a_case_set_up_by_two_tasks_registers_once (registers five cases from six rows, reserves five paths, refuses the two bad rows), the four existing AsBriefed tests, and python3 lib/tools/test_costs.py run --changed (5 of 5 suites, 115 tests, clean pass). The test is registered in lib/tests/costs.json (estimate, tag, lint agree). llm-dlc/project-proof.md says a case with several setup tasks is registered once.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "385cb433d69ff684cea791097c543f9bc6aa57c455aeb37b0e236c64971e570b"
     }
   ],
   "logs": {
@@ -180,6 +205,15 @@
       "lines": 1267,
       "gzip_bytes": null,
       "cutId": "7ea88c2b496455c15e4e97346cae3e794a07dfb0b2c355a8220558669781da2c",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "385cb433d69ff684cea791097c543f9bc6aa57c455aeb37b0e236c64971e570b": {
+      "url": null,
+      "bytes": 2325734,
+      "lines": 1498,
+      "gzip_bytes": null,
+      "cutId": "3c2cdf1a380c72d31d78187b4c3a7ca1b6f93947f77cf750c87ea5c0ededa30d",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }

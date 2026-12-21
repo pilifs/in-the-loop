@@ -905,6 +905,22 @@ class AsBriefed(unittest.TestCase):
         self.cli(success=True)
         self.assertEqual(project_evidence.load(path), legacy)
 
+    def test_a_case_set_up_by_two_tasks_registers_once(self):
+        saved = self.root / self.path.parent / "setup-record.json"
+        record = project_evidence.load(saved)
+        first = record["asked"][0]
+        # Setup replaced a withheld task of the first case with a second one on the same pins.
+        record["asked"][1:1] = [dict(first, task="jars-offline", level="builds")]
+        project_evidence.write(saved, record)
+        rows = self.cli(success=True)
+        self.assertEqual([row["url"] for row in rows], [pair["url"] for pair in self.pairs])
+        parent, = brief_queue.read(self.home)["entries"]
+        self.assertEqual(parent["ownedCases"], [str(project_pr.folder(pair)) for pair in self.pairs])
+        # A second task on other pins is another comparison, and a case nobody requested has none.
+        for other in (dict(first, revisions=dict(first["revisions"], fix="e" * 40)), dict(first, case="P9")):
+            project_evidence.write(saved, dict(record, asked=[*record["asked"], other]))
+            self.assertIn("in order", self.cli())
+
     def test_registered_domain_owns_the_whole_observation_batch_across_replays(self):
         import os
         import pipeline
