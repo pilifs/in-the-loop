@@ -2782,7 +2782,9 @@ publication requalify the original kernel receipt. Maintenance publishes the lan
 
 The revision-bound `check --trace-inputs --json` checks inputs independently of summary and metrics
 projections. Its cached verdicts are scoped to that check. A private check verifies the producer's
-pinned segments and scans their bytes. A missing projection
+pinned segments and scans their bytes. After a rebase it can use a pinned predecessor
+of the same jj change only when the manifest and its parent entry both match exactly.
+This affects private input discovery only. A missing projection
 for that preparation is pending. The inventory test allows the private line's own script changes.
 A fresh queued run checks for unresolved keeper submissions and runner starts
 before registration. A previous collection note triggers a readback of the

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T13:42:45.120Z",
-  "duration_seconds": 62563,
+  "ended": "2026-12-21T13:48:47.263Z",
+  "duration_seconds": 62925,
   "stats": {
     "turns": 46,
-    "api_calls": 2347,
-    "tool_calls": 4149,
-    "tool_errors": 59,
+    "api_calls": 2384,
+    "tool_calls": 4226,
+    "tool_errors": 62,
     "compactions": 7,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 4616662,
-      "output_tokens": 980653,
-      "cache_read_input_tokens": 685593768,
+      "input_tokens": 4662678,
+      "output_tokens": 992536,
+      "cache_read_input_tokens": 703691808,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2011,
-    "Bash": 1987,
+    "exec": 2048,
+    "Bash": 2027,
     "followup_task": 65,
     "send_message": 36,
     "spawn_agent": 25,
@@ -150,24 +150,24 @@
     {
       "index": 7,
       "started": "2026-12-21T12:43:10.233Z",
-      "ended": "2026-12-21T13:42:45.120Z",
+      "ended": "2026-12-21T13:48:47.263Z",
       "turns": 3,
-      "api_calls": 235,
+      "api_calls": 272,
       "usage": {
-        "input_tokens": 472576,
-        "output_tokens": 85869,
-        "cache_read_input_tokens": 66047964,
+        "input_tokens": 518592,
+        "output_tokens": 97752,
+        "cache_read_input_tokens": 84146004,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 465601
+      "peak_context_tokens": 511200
     }
   ],
   "log": {
-    "sha256": "1bff68da73bae5cf1ac327af6fd89e15107891a30a25e2ef28610ccd590fe6aa",
-    "bytes": 33970212,
-    "lines": 18773,
+    "sha256": "54e9a293df99380543aba8d92116dc482f9d39bf1ceba6ac9f3ef9eca6a4c3ef",
+    "bytes": 34471892,
+    "lines": 19071,
     "gzip_bytes": null,
-    "cutId": "d82b26ed34471ea657df3dfc353581fe99dfc14b2108bcf6a9c593fbca0aa710",
+    "cutId": "35e68291ef9e0b50b742ffa0e0f8330213fe8cd982d0659a5b47537b46dacaf9",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -916,6 +916,14 @@
       "summary": "Classify loop decisions and account for all matched outcomes",
       "body": "Share loop validation across writing, reading and tagging. Add a loop rule marker to the pending v4 policy so pre-release cursors cannot skip earlier events. Include every matched status in the report, distinguish withheld readiness and validate enriched exports before publication.\n\nPassed 119 focused tests for loop recording, history, coverage, matching, tags and factory events. Fresh and incremental offline reports for finite words and Boot setup produced identical JSON and tag files.",
       "log_sha256": "1bff68da73bae5cf1ac327af6fd89e15107891a30a25e2ef28610ccd590fe6aa"
+    },
+    {
+      "change_id": "slouzolvquyvkuwywmqxwsnoulxqywzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify prepared trace inputs across private jj rebases",
+      "body": "The first review commit changed ID on rebase while the original sealed segments remained valid. Discover only pinned predecessors of the same change with identical manifest entries before and after. Keep the ordinary private checks on every byte, including segment custody and redaction. Leave admission and publication unchanged.\n\nReproduced the missing preparation with a local rebase. Passed three focused tests covering changed bindings, different change IDs, damaged segments and review ownership. The original review log now verifies from its pinned cut.",
+      "log_sha256": "54e9a293df99380543aba8d92116dc482f9d39bf1ceba6ac9f3ef9eca6a4c3ef"
     }
   ],
   "logs": {
@@ -1753,6 +1761,15 @@
       "lines": 18773,
       "gzip_bytes": null,
       "cutId": "d82b26ed34471ea657df3dfc353581fe99dfc14b2108bcf6a9c593fbca0aa710",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "54e9a293df99380543aba8d92116dc482f9d39bf1ceba6ac9f3ef9eca6a4c3ef": {
+      "url": null,
+      "bytes": 34471892,
+      "lines": 19071,
+      "gzip_bytes": null,
+      "cutId": "35e68291ef9e0b50b742ffa0e0f8330213fe8cd982d0659a5b47537b46dacaf9",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
