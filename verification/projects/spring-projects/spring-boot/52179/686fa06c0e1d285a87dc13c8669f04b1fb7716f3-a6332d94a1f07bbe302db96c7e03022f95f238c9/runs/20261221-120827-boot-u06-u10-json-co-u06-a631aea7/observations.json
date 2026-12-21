@@ -1,0 +1,101 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "21049011d5caadfce65da6fbab75786c0063a9db038a58a3e33e0a82cf4197d5",
+  "runtimeSha256": "90f438a2cdb9c27e794d93979cb60e4eeb8def9481a7438d703444b3be747611",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "58f07d93f331d0b029457dc2fc0c5b2ff32042eb6a64d9001ed515815f731913",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "7f97f95766e2e3a8cfd50c67febc0a439fe72812f125553bd3acaa0aae6547d4",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U06.1",
+          "outcome": {
+            "return": "size=2 / [0]=java.lang.Double(1.0) longValue=1 / [1]=java.lang.Long(2) longValue=2 / jdkLongs=[1, 2] valuesMatch=true classesMatchCompact=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U06.2",
+          "outcome": {
+            "return": "size=2 / [0]=java.lang.Double(2.0) longValue=2 / [1]=java.lang.Long(1) longValue=1 / jdkLongs=[2, 1] valuesMatch=true classesMatchCompact=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U06.3",
+          "outcome": {
+            "return": "size=2 / [0]=java.lang.Long(1) longValue=1 / [1]=java.lang.Long(2) longValue=2 / jdkLongs=[1, 2] valuesMatch=true classesMatchCompact=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U06.4",
+          "outcome": {
+            "return": "size=2 / [0]=java.lang.Double(9.007199254740992E15) longValue=9007199254740992 / [1]=java.lang.Long(2) longValue=2 / jdkLongs=[9007199254740993, 2] valuesMatch=false classesMatchCompact=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U06.5",
+          "outcome": {
+            "return": "window=[9007199254739968..9007199254742015] count=2048 / firstLong=0 firstDouble=2048 / exact=1536 inexact=512 lowestInexact=9007199254740993 / secondIsLong2=2048"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U06.1",
+          "outcome": {
+            "return": "size=2 / [0]=java.lang.Long(1) longValue=1 / [1]=java.lang.Long(2) longValue=2 / jdkLongs=[1, 2] valuesMatch=true classesMatchCompact=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U06.2",
+          "outcome": {
+            "return": "size=2 / [0]=java.lang.Long(2) longValue=2 / [1]=java.lang.Long(1) longValue=1 / jdkLongs=[2, 1] valuesMatch=true classesMatchCompact=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U06.3",
+          "outcome": {
+            "return": "size=2 / [0]=java.lang.Long(1) longValue=1 / [1]=java.lang.Long(2) longValue=2 / jdkLongs=[1, 2] valuesMatch=true classesMatchCompact=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U06.4",
+          "outcome": {
+            "return": "size=2 / [0]=java.lang.Long(9007199254740993) longValue=9007199254740993 / [1]=java.lang.Long(2) longValue=2 / jdkLongs=[9007199254740993, 2] valuesMatch=true classesMatchCompact=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U06.5",
+          "outcome": {
+            "return": "window=[9007199254739968..9007199254742015] count=2048 / firstLong=2048 firstDouble=0 / exact=2048 inexact=0 lowestInexact=none / secondIsLong2=2048"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "44d5c880409555f59b1244aa648bf95822f15aa1460b09f01ccbb1d3265a98e4",
+  "runtimeSha256": "dcdce69bfcc274c93c5c5c142ef7465b2991561910320014ba30c9e16e115fc3",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "54c828a9083163031b66dc536b932662a666072fec35465bdb5d4a5b878222e3",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "fda9148e2d9a1fd31f049205547818439e0b7961746bfba595b381d539a3324c",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U07.1",
+          "outcome": {
+            "return": "size=1 / [0]=String(7)={\",\"baz"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U07.2",
+          "outcome": {
+            "return": "size=2 / [0]=String(3)=baz / [1]=String(1)={"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U07.3",
+          "outcome": {
+            "return": "size=2 / [0]=String(1)=x / [1]=String(3)=baz"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U07.4",
+          "outcome": {
+            "return": "outer=[a, b, e] / a=String(1)=} / b=Map[c] / b.c=String(1)=d / b.e=absent / outer.e=String(3)=f\"}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U07.5",
+          "outcome": {
+            "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U07.6",
+          "outcome": {
+            "return": "inputLength=14 slashIndex=3 / size=1 / [0]=String(9)=a\"{\",\"baz / firstIsBrace=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U07.1",
+          "outcome": {
+            "return": "size=2 / [0]=String(1)={ / [1]=String(3)=baz"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U07.2",
+          "outcome": {
+            "return": "size=2 / [0]=String(3)=baz / [1]=String(1)={"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U07.3",
+          "outcome": {
+            "return": "size=2 / [0]=String(1)=x / [1]=String(3)=baz"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U07.4",
+          "outcome": {
+            "return": "outer=[a, b] / a=String(1)=} / b=Map[c, e] / b.c=String(1)=d / b.e=String(1)=f / outer.e=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U07.5",
+          "outcome": {
+            "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U07.6",
+          "outcome": {
+            "return": "inputLength=14 slashIndex=3 / size=2 / [0]=String(3)=a\"{ / [1]=String(3)=baz / firstIsBrace=false"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

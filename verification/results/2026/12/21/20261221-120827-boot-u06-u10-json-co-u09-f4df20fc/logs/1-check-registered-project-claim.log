@@ -1,0 +1,204 @@
+case=U09 step=fix revision=30f5416951eb81f71c28a4b20756afd268f20ef5 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: core/spring-boot; landed test classes at this pin: org.springframework.boot.json.AppendableByteArrayTests org.springframework.boot.json.WritableJsonTests
+profile setting skip-buildsrc-tests: applied
+build: /tmp/project-proof-7nhurqol/build/.build-U09-fix-yux88qgy/gradle-dist-9.7.0-bin/gradle-9.7.0/bin/gradle -I /srv/in-the-loop/proof-data/work/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc.001.334bad/readiness/0b30dc55733f8183/itl-readiness.init.gradle -I /tmp/project-proof-7nhurqol/build/.build-U09-fix-yux88qgy/preload.init.gradle -I /tmp/project-proof-7nhurqol/build/.build-U09-fix-yux88qgy/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/tmp/project-proof-7nhurqol/build/.build-U09-fix-yux88qgy/mavenlocal-empty -x :buildSrc:test --continue :core:spring-boot:test --tests org.springframework.boot.json.AppendableByteArrayTests --tests org.springframework.boot.json.WritableJsonTests :core:spring-boot:jar :core:spring-boot:itlRuntimeClasspath
+
+Welcome to Gradle 9.7.0!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot:syncJavaTemplates
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot:processTestResources
+> Task :core:spring-boot:itlRuntimeClasspath
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 12 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 13 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot:jar
+> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE
+> Task :core:spring-boot:compileTestFixturesJava
+> Task :core:spring-boot:testFixturesClasses
+> Task :core:spring-boot:testFixturesJar
+> Task :core:spring-boot:compileTestKotlin
+> Task :core:spring-boot:compileTestJava
+> Task :core:spring-boot:testClasses
+> Task :core:spring-boot:test
+
+[Incubating] Problems report is available at: file:///tmp/project-proof-7nhurqol/build/.build-U09-fix-yux88qgy/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 18s
+35 actionable tasks: 35 executed
+build-exit=0
+{"buildExit": 0, "case": "U09", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.18.11.jar", "sha256": "780b3601c34150ab9fb822673c472f7229c1041e8e2a12facf6a5de9ba7a2d64"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}], "runtime": {"core/spring-boot": {"entries": 33, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.boot.json.AppendableByteArrayTests", "org.springframework.boot.json.WritableJsonTests"], "reports": 2, "revision": "30f5416951eb81f71c28a4b20756afd268f20ef5", "skipped": 0, "step": "fix", "tests": 23}
+binding control on spring-boot-4.1.2-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/boot/json/AppendableByteArray.class changed it is not bound
+1 jar(s) kept; changed classes found: 1
+case=U09 step=parent revision=61a62d56d8a59f45da2b6365246cfe2928c7cf67 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: core/spring-boot; landed test classes at this pin: org.springframework.boot.json.AppendableByteArrayTests org.springframework.boot.json.WritableJsonTests
+profile setting skip-buildsrc-tests: applied
+build: /tmp/project-proof-7nhurqol/build/.build-U09-parent-w34immwt/gradle-dist-9.7.0-bin/gradle-9.7.0/bin/gradle -I /srv/in-the-loop/proof-data/work/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc/20261221-120827-boot-u06-u10-json-co-u09-f4df20fc.001.334bad/readiness/0b30dc55733f8183/itl-readiness.init.gradle -I /tmp/project-proof-7nhurqol/build/.build-U09-parent-w34immwt/preload.init.gradle -I /tmp/project-proof-7nhurqol/build/.build-U09-parent-w34immwt/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/tmp/project-proof-7nhurqol/build/.build-U09-parent-w34immwt/mavenlocal-empty -x :buildSrc:test --continue :core:spring-boot:test --tests org.springframework.boot.json.AppendableByteArrayTests --tests org.springframework.boot.json.WritableJsonTests :core:spring-boot:jar :core:spring-boot:itlRuntimeClasspath
+
+Welcome to Gradle 9.7.0!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot:syncJavaTemplates
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot:processTestResources
+> Task :core:spring-boot:itlRuntimeClasspath
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 12 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 13 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot:jar
+> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE
+> Task :core:spring-boot:compileTestFixturesJava
+> Task :core:spring-boot:testFixturesClasses
+> Task :core:spring-boot:testFixturesJar
+> Task :core:spring-boot:compileTestKotlin
+> Task :core:spring-boot:compileTestJava
+> Task :core:spring-boot:testClasses
+> Task :core:spring-boot:test
+
+[Incubating] Problems report is available at: file:///tmp/project-proof-7nhurqol/build/.build-U09-parent-w34immwt/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 20s
+35 actionable tasks: 35 executed
+build-exit=0
+{"buildExit": 0, "case": "U09", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.18.11.jar", "sha256": "780b3601c34150ab9fb822673c472f7229c1041e8e2a12facf6a5de9ba7a2d64"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "parentSide": {"mode": "tests", "ran": 19}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}], "runtime": {"core/spring-boot": {"entries": 33, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.boot.json.AppendableByteArrayTests", "org.springframework.boot.json.WritableJsonTests"], "reports": 2, "revision": "61a62d56d8a59f45da2b6365246cfe2928c7cf67", "skipped": 0, "step": "parent", "tests": 19}
+binding control on spring-boot-4.1.2-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/boot/json/AppendableByteArray.class changed it is not bound
+1 jar(s) kept; changed classes found: 1
+pins parent U09.1 {'return': 'bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=false'}
+pins parent U09.2 {'return': 'bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=false'}
+pins parent U09.3 {'return': 'bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true'}
+pins parent U09.4 {'return': 'array(11)=7B 22 6D 73 67 22 3A 22 3F 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=false streamEqualsText=true arrayHasFace=false'}
+pins parent U09.5 {'return': 'bytes(1)=22 / decoded=U+0022 / jdk(2)=22 3F / equalsJdk=false'}
+pins parent U09.6 {'return': 'first(1)=22 equalsJdk=false / second(2)=3F 22 equalsJdk=true / carried=false'}
+pins parent U09.7 {'return': 'codePoints=1048576 equalsJdk=0 questionMark=1048576 firstDifferent=U+10000'}
+pins fix U09.1 {'return': 'bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true'}
+pins fix U09.2 {'return': 'bytes(4)=22 3F 3F 22 / decoded=U+0022 U+003F U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=true'}
+pins fix U09.3 {'return': 'bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true'}
+pins fix U09.4 {'return': 'array(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=true streamEqualsText=true arrayHasFace=true'}
+pins fix U09.5 {'return': 'bytes(2)=22 3F / decoded=U+0022 U+003F / jdk(2)=22 3F / equalsJdk=true'}
+pins fix U09.6 {'return': 'first(2)=22 3F equalsJdk=true / second(2)=3F 22 equalsJdk=true / carried=false'}
+pins fix U09.7 {'return': 'codePoints=1048576 equalsJdk=1048576 questionMark=0 firstDifferent=none'}

@@ -1,0 +1,133 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "462f689d0fa7b6ac7acabf1cea065e4b0fa6ce9f9f3705bbcdbbb210ca7c1de7",
+  "runtimeSha256": "a707c20ad5c085363bde22581b2ffa1b9701ec5f8ba9b3658d0fa418df9b25a8",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "878081c0367eb0bcd933ff13e357feba53a7ac6c865054ac8e4ace3fa848848e",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "9acdcd90acd0cabf903c56cc3e199f73b1b1d9fcce274fb2e46c2cacda3487d8",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U09.1",
+          "outcome": {
+            "return": "bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U09.2",
+          "outcome": {
+            "return": "bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U09.3",
+          "outcome": {
+            "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U09.4",
+          "outcome": {
+            "return": "array(11)=7B 22 6D 73 67 22 3A 22 3F 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=false streamEqualsText=true arrayHasFace=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U09.5",
+          "outcome": {
+            "return": "bytes(1)=22 / decoded=U+0022 / jdk(2)=22 3F / equalsJdk=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U09.6",
+          "outcome": {
+            "return": "first(1)=22 equalsJdk=false / second(2)=3F 22 equalsJdk=true / carried=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U09.7",
+          "outcome": {
+            "return": "codePoints=1048576 equalsJdk=0 questionMark=1048576 firstDifferent=U+10000"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U09.1",
+          "outcome": {
+            "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U09.2",
+          "outcome": {
+            "return": "bytes(4)=22 3F 3F 22 / decoded=U+0022 U+003F U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U09.3",
+          "outcome": {
+            "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U09.4",
+          "outcome": {
+            "return": "array(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=true streamEqualsText=true arrayHasFace=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U09.5",
+          "outcome": {
+            "return": "bytes(2)=22 3F / decoded=U+0022 U+003F / jdk(2)=22 3F / equalsJdk=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U09.6",
+          "outcome": {
+            "return": "first(2)=22 3F equalsJdk=true / second(2)=3F 22 equalsJdk=true / carried=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U09.7",
+          "outcome": {
+            "return": "codePoints=1048576 equalsJdk=1048576 questionMark=0 firstDifferent=none"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

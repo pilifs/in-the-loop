@@ -1,0 +1,117 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "d381a77c3a0fa1c2a61c6ecd4bd587612f8e386a4b779b6252994500edee3f40",
+  "runtimeSha256": "eaff8c3fb062389984ed1ce03d2babc84f7a11000ce1eb0fcc422c4a4678c1ae",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "7f30f27394f33d5a40def15fcb3a11f0966b49d33a609e2af0f161fb8e2732d5",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "11aaaa38d96cf6bc9e5e35e57aa3807bacfa3c1214cf2c1a51dea12fdd3c9f5e",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U08.1",
+          "outcome": {
+            "return": "cityPaths=[city] / json={\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U08.2",
+          "outcome": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"town\":\"Lyon\",\"label\":\"first\"}}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U08.3",
+          "outcome": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U08.4",
+          "outcome": {
+            "return": "cityPaths=[city, city] / json={\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"},\"city\":\"Nice\"}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U08.5",
+          "outcome": {
+            "return": "filterPaths=[payload, payload, note] / json={\"payload\":{\"\":\"empty\",\"note\":\"hidden\"}}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U08.6",
+          "outcome": {
+            "return": "cityPaths=[outer.city] / json={\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U08.1",
+          "outcome": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U08.2",
+          "outcome": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"town\":\"Lyon\",\"label\":\"first\"}}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U08.3",
+          "outcome": {
+            "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U08.4",
+          "outcome": {
+            "return": "cityPaths=[payload.city, city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"},\"city\":\"Nice\"}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U08.5",
+          "outcome": {
+            "return": "filterPaths=[payload, payload, payload.note] / json={\"payload\":{\"\":\"empty\"}}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U08.6",
+          "outcome": {
+            "return": "cityPaths=[outer.payload.city] / json={\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

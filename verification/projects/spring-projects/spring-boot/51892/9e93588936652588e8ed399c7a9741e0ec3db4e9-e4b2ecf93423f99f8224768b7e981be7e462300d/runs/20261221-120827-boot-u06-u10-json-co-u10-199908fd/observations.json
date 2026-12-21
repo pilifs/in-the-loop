@@ -1,0 +1,125 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "9543074a86656bd3a0e5c76a752b9681a04e50a052b3bbf4c56ba3c032ffc78c",
+  "runtimeSha256": "af75939e0120ec9676608956eb197a674a79ccf5b8a9aff6ee68ae68fa5651dc",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "33f91b24f5cd6b7edf5d812daf80c82b41b78831e815e10fcf8c78d707ba8d40"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "e0ff7bfffd1ed58b3ae1539d45ec86de2a45847e3a88f6fc0765c69f519ff442",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U10.1",
+          "outcome": {
+            "return": "print threw java.lang.IllegalStateException message=intValue cannot be extracted from WEEKS cause=null / afterwards print(ZERO, DAYS)=0d"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U10.2",
+          "outcome": {
+            "return": "print=7d / parse=P7D equalsInput=true isZero=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U10.3",
+          "outcome": {
+            "return": "print=0y / parse=P0D equalsInput=true isZero=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U10.4",
+          "outcome": {
+            "throws": "org.springframework.core.convert.ConversionFailedException",
+            "causes": [
+              "org.springframework.core.convert.ConversionFailedException",
+              "java.lang.IllegalStateException"
+            ]
+          },
+          "exceptionContext": {
+            "types": [
+              "org.springframework.core.convert.ConversionFailedException",
+              "java.lang.IllegalStateException"
+            ]
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U10.5",
+          "outcome": {
+            "return": "annotated=true / class=java.lang.String value=3d iso=P3D"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U10.6",
+          "outcome": {
+            "return": "null=0d~P0D NANOS=IllegalArgumentException MICROS=IllegalArgumentException MILLIS=IllegalArgumentException SECONDS=IllegalArgumentException MINUTES=IllegalArgumentException HOURS=IllegalArgumentException HALF_DAYS=IllegalArgumentException DAYS=0d~P0D WEEKS=IllegalStateException MONTHS=0m~P0D YEARS=0y~P0D DECADES=IllegalArgumentException CENTURIES=IllegalArgumentException MILLENNIA=IllegalArgumentException ERAS=IllegalArgumentException FOREVER=IllegalArgumentException / printed=4 failed=13"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U10.1",
+          "outcome": {
+            "return": "print=0w / parse=P0D equalsInput=true isZero=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U10.2",
+          "outcome": {
+            "return": "print=7d / parse=P7D equalsInput=true isZero=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U10.3",
+          "outcome": {
+            "return": "print=0y / parse=P0D equalsInput=true isZero=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U10.4",
+          "outcome": {
+            "return": "annotated=true / class=java.lang.String value=0w iso=P0D"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U10.5",
+          "outcome": {
+            "return": "annotated=true / class=java.lang.String value=3d iso=P3D"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U10.6",
+          "outcome": {
+            "return": "null=0d~P0D NANOS=IllegalArgumentException MICROS=IllegalArgumentException MILLIS=IllegalArgumentException SECONDS=IllegalArgumentException MINUTES=IllegalArgumentException HOURS=IllegalArgumentException HALF_DAYS=IllegalArgumentException DAYS=0d~P0D WEEKS=0w~P0D MONTHS=0m~P0D YEARS=0y~P0D DECADES=IllegalArgumentException CENTURIES=IllegalArgumentException MILLENNIA=IllegalArgumentException ERAS=IllegalArgumentException FOREVER=IllegalArgumentException / printed=5 failed=12"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
