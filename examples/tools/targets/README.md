@@ -1,8 +1,7 @@
 # Targets: how a real-world change is checked
 
 This folder holds the tools that take a real-world Java change from a question to a published result. It has about
-a hundred modules. This page says which route a question takes, and which module owns each step of it. For the
-whole path, from a brief to a landed result, see [`ARCHITECTURE.md`](../../../ARCHITECTURE.md#how-a-change-is-proven).
+a hundred modules. This page says which route a question takes, and which module owns each step of it. Follow [a claim to a verdict](../../../loops/java-formal-verification/README.md#follow-a-claim-to-a-verdict) for a worked example.
 To read the records an example ends with, see [*Follow the evidence*](../../README.md#follow-the-evidence).
 
 Everything is reached through one dispatcher, [`build.py`](../build.py): its usage text lists every command.

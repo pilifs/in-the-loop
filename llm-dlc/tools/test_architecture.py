@@ -1,77 +1,27 @@
 #!/usr/bin/env python3
-"""Tests for the pages a reader starts from, ARCHITECTURE.md and README.md, and the guide to the target routes
-(examples/tools/targets/README.md): every file they send a reader to is in the repository, and every heading they
-link to is on the page they name.
+"""Check maintained entry routes and independently enforce queue and credential ownership."""
 
-ARCHITECTURE.md says which file owns each decision, so a link there that leads nowhere is the page describing a
-repository that is not this one: a file was moved or removed and the map was not updated with it. Two boundaries
-are also checked against the tools on disk: only the queue's store writes the queue file and an entry's lifecycle
-fields, and only the transport, archive and redaction modules read the storage credentials.
-
-Run: python3 llm-dlc/tools/test_architecture.py"""
 from __future__ import annotations
 
 import ast
 import json
-import re
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+from doc_links import broken, changed_paths, links, slug
+from session_table import INDEX_BEGIN, INDEX_END
+
 REPO = Path(__file__).resolve().parents[2]
-PAGES = ("ARCHITECTURE.md", "README.md", "briefs/README.md", "llm-dlc/early-setup.md", "llm-dlc/publication-guard.md", "examples/tools/targets/README.md")
-LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
-HEADING = re.compile(r"^#{1,6} +(.+?)\s*$")
+sys.path.append(str(REPO / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
-
-def prose(text: str) -> list[str]:
-    """A page's lines outside its fenced blocks: a diagram's or a command's brackets are not links."""
-    out, fenced = [], False
-    for line in text.splitlines():
-        if line.lstrip().startswith("```"):
-            fenced = not fenced
-        elif not fenced:
-            out.append(line)
-    return out
-
-
-def slug(heading: str) -> str:
-    """The anchor GitHub gives a heading: lower case, a link's text without its target, punctuation dropped but for
-    hyphens and underscores, and each space a hyphen."""
-    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading).lower()
-    return re.sub(r"[^\w\- ]", "", text).replace(" ", "-")
-
-
-def anchors(text: str) -> set[str]:
-    """Every anchor of a page: each heading's, and `-1`, `-2` for a heading that repeats."""
-    seen: dict[str, int] = {}
-    out = set()
-    for line in prose(text):
-        if m := HEADING.match(line):
-            s = slug(m[1])
-            n = seen.get(s, 0)
-            seen[s] = n + 1
-            out.add(s if n == 0 else f"{s}-{n}")
-    return out
-
-
-def broken(page: Path, root: Path) -> list[str]:
-    """The links of a page that lead to no file under ROOT, or to no heading of the page they name. Links to
-    another site are not followed."""
-    out = []
-    text = page.read_text()
-    for line in prose(text):
-        for target in LINK.findall(line):
-            if re.match(r"[a-z][a-z0-9+.-]*:", target):
-                continue  # https:, mailto:
-            path, _, anchor = target.partition("#")
-            to = (page.parent / path).resolve() if path else page
-            if root.resolve() not in (to, *to.parents) or not to.exists():
-                out.append(f"{page.name}: {target}: no such file")
-            elif anchor and to.is_file() and to.suffix == ".md" and anchor not in anchors(to.read_text()):
-                out.append(f"{page.name}: {target}: no such heading in {to.relative_to(root.resolve())}")
-    return out
+PAGES = ("README.md", "CLAUDE.md", "GEMINI.md", "docs/architecture.md", "docs/planning-triage.md",
+         "briefs/README.md", "llm-dlc/early-setup.md", "llm-dlc/publication-guard.md",
+         "examples/tools/targets/README.md", "loops/java-formal-verification/README.md",
+         "llm-dlc/loops/product-planning-handoff-v2.md", "llm-dlc/loops/review-agent-template.md")
 
 
 TOOLS = Path(__file__).parent
@@ -239,9 +189,48 @@ class TheCheck(unittest.TestCase):
                         "[own](#who-owns-what), [own, gone](#who-owned-what), [a folder](tools/).\n\n"
                         "```mermaid\nA[\"a box\"](not-a-link.md)\n```\n")
         self.assertEqual(broken(page, self.root),
-                         ["PAGE.md: tools/moved.py: no such file", "PAGE.md: ../outside.md: no such file",
-                          "PAGE.md: docs/other.md#thrice: no such heading in docs/other.md",
-                          "PAGE.md: #who-owned-what: no such heading in PAGE.md"])
+                         ["PAGE.md:5: tools/moved.py: no such local target", "PAGE.md:5: ../outside.md: no such local target",
+                          "PAGE.md:6: docs/other.md#thrice: no such heading or anchor in docs/other.md",
+                          "PAGE.md:7: #who-owned-what: no such heading or anchor in PAGE.md"])
+
+    def test_a_moved_guide_or_anchor_invalidates_unchanged_callers(self):
+        other = self.put("guide A.md", '<a id="tag-boot"></a>\n## Notes\n')
+        caller = self.put("docs/index.md", "[link](../guide%20A.md#tag-boot)\n"
+                          "[`code`](../guide%20A.md#notes)\n`[example](gone)`\n"
+                          "~~~md\n[example](gone)\n~~~\n")
+        self.assertEqual(broken(caller, self.root), [])
+        other.write_text('<a name="tag-boot"></a>\n## More\n')
+        self.assertEqual(len(broken(caller, self.root, {other})), 1)
+        other.rename(self.root / "moved.md")
+        self.assertEqual(len(broken(caller, self.root, {other})), 2)
+        self.assertEqual(broken(caller, self.root, {self.root / "unrelated.md"}), [])
+
+        self.put("llm-dlc/README.md", f"# Guide\n{INDEX_BEGIN}\n<a id='row'></a>\n{INDEX_END}\n")
+        caller.write_text("[link](../llm-dlc/README.md#row)\n")
+        self.assertEqual(len(broken(caller, self.root)), 1)
+        self.put("docs/a(b).md", "# Guide")
+        caller.write_text(r"[guide](a\(b\).md#guide) and \[literal](nothing) and [dynamic]({report})")
+        self.assertEqual(broken(caller, self.root), [])
+        self.put("ARCHITECTURE.md", "# Old guide")
+        caller.write_text("[old](../ARCHITECTURE.md)")
+        self.assertEqual(len(broken(caller, self.root)), 1)
+
+    @cost("tool")
+    def test_jj_rename_keeps_the_old_file_and_directory_in_scope(self):
+        def jj(*args):
+            subprocess.run(["jj", *args], cwd=self.root, check=True, capture_output=True)
+
+        jj("git", "init", "--colocate")
+        page = self.put("README.md", "[guide](old/first%20guide.md) and [folder](old/)")
+        old = self.put("old/first guide.md", "# Title")
+        jj("new")
+        old.rename(self.root / "new.md")
+        old.parent.rmdir()
+        for base in (None, "@-"):
+            changed = changed_paths(self.root, base)
+            self.assertNotIn(page, changed)
+            self.assertIn(self.root / "new.md", changed)
+            self.assertEqual(len(broken(page, self.root, changed)), 2)
 
     def test_a_headings_anchor_is_the_one_github_gives_it(self):
         for heading, anchor in (("A single agent's run", "a-single-agents-run"),
@@ -258,12 +247,19 @@ class ThePages(unittest.TestCase):
             with self.subTest(page=name):
                 self.assertEqual(broken(REPO / name, REPO), [])
 
-    def test_the_architecture_page_names_its_owners_by_links(self):
-        # the control for the test above: the page has links for it to follow, into each part of the repository
-        targets = {t.partition("#")[0] for line in prose((REPO / "ARCHITECTURE.md").read_text()) for t in LINK.findall(line)}
-        for part in ("llm-dlc/tools/", "verification/", "examples/tools/", "lib/"):
-            self.assertTrue(any(t.startswith(part) for t in targets), part)
-        self.assertGreater(len(targets), 30)
+    def test_entry_points_reach_the_decisions_they_delegate(self):
+        routes = {
+            "README.md": ["engine/cli/README.md", "loops/README.md", "briefs/README.md", "llm-dlc/project-proof.md"],
+            "CLAUDE.md": ["docs/architecture.md", "llm-dlc/operating-notes.md", "jobs/README.md",
+                          "llm-dlc/publication-guard.md", "loops/java-formal-verification/README.md"],
+            "GEMINI.md": ["CLAUDE.md"],
+            "examples/tools/targets/README.md": ["loops/java-formal-verification/README.md"],
+        }
+        for name, owners in routes.items():
+            page = REPO / name
+            targets = {(page.parent / t.partition("#")[0]).resolve() for _, t in links(page.read_text())}
+            for owner in owners:
+                self.assertIn(REPO / owner, targets, name)
 
 
 if __name__ == "__main__":

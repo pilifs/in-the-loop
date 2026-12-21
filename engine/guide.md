@@ -99,4 +99,4 @@ Check it against a pinned archive and include missing evidence and corrections i
 For another provider, emit existing records from a narrow adapter and validate installation on a dirty project with real hooks.
 For a new domain, start at [the swarm rule](swarm/src/lib.rs) and replace the command, state and effect types.
 Exercise duplicate replies, a lost acknowledgement and a restart against an uninterrupted control before connecting a transport.
-The [architecture boundary](../ARCHITECTURE.md#what-is-not-built-yet) lists the remaining deployment decisions.
+Local replay alone cannot establish how remote workers would respond or whether an external sink can fence a stale writer.

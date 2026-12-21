@@ -381,6 +381,20 @@ impl Graph {
     /// subset of N labels. Repeated references add weight, repeated paths
     /// and duplicate roots do not. Space is independent of the number of
     /// matching pairs. Validate the whole input before the first pass.
+    ///
+    /// The first proposal edits both parents of vertex 2. Their shared
+    /// descendant 3 is already affected, so its edit is redundant.
+    /// The two readings at vertex 2 count separately in the [`Frontier`].
+    ///
+    /// ```
+    /// use itl_engine::dependencies::Graph;
+    ///
+    /// let graph = Graph::new(&[vec![], vec![], vec![0, 1], vec![2]]).unwrap();
+    /// let readings = [(2, [true, true]), (2, [true, false]), (3, [true, true])];
+    /// let outcomes = graph.frontiers(&[vec![0, 1, 3], vec![3]], &readings).unwrap();
+    /// assert_eq!((outcomes[0].active, outcomes[0].reached), (2, [3, 2]));
+    /// assert_eq!((outcomes[1].active, outcomes[1].reached), (1, [1, 1]));
+    /// ```
     pub fn frontiers<const N: usize>(
         &self, changes: &[Vec<u32>], observations: &[(u32, [bool; N])],
     ) -> Result<Vec<Frontier<N>>, Error> {

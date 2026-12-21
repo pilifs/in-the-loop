@@ -564,6 +564,50 @@ class QueueAndWatcherIntegration(unittest.TestCase):
                 brief_queue.step(self.root, data, entry, queue_settings.effective(data, entry), "domain-start", False)
             start.assert_not_called()
 
+    def test_planning_admission_and_restart_keep_the_verified_handoff(self):
+        kind = "product-planning"
+        template = run_record.PLANNING_TEMPLATE
+        old, new = run_record.LEGACY_PLANNING_HANDOFF, run_record.PLANNING_HANDOFF
+        for rel in (template, old, new):
+            (self.root / rel).write_bytes((REPO / rel).read_bytes())
+        self.assertEqual(durable_brief.sha256_bytes((self.root / old).read_bytes()),
+                         "48ea2d7f11b262da4debca3af5554af9441365482b93c8b4b66ac9236bbcfc7b")
+        self.assertNotIn("ARCHITECTURE.md", (self.root / new).read_text())
+
+        def admission(handoff):
+            # Issue the previous definition through the same writer with its old selection.
+            with mock.patch.dict(run_record.GENERATE_KINDS, {kind: (template, handoff)}):
+                return _sample_doc(root=self.root, flat_settings={"generate": run_record.GENERATE_MODEL,
+                                                                  "generateKind": kind})
+
+        def launch(doc, name):
+            path = self.root / "proposal.md"
+            path.write_text(doc["raw"])
+            args = single_run.build_parser().parse_args([
+                "generate", name, "--input", str(path), "--output", "out.md", "--kind", kind,
+                "--queue-record", json.dumps({"phase": "generate", "definitionSha256": doc["definitionSha256"]})])
+            run = single_run.Run(self.root, name)
+            with mock.patch.object(single_run, "cmd_start", return_value=0):
+                self.assertEqual(single_run.cmd_generate(run, args), 0)
+            single_run.prepare_leg_files(run, True, args.prompt, getattr(args, "continue"), {})
+            first = run.first.read_text()
+            single_run.prepare_leg_files(run, False, None, None, {})
+            return first, run.first.read_text()
+
+        frozen = admission(old)
+        current = _sample_doc(root=self.root, flat_settings={"generate": run_record.GENERATE_MODEL,
+                                                            "generateKind": kind})
+        for doc, name, selected in ((frozen, "old", old), (current, "new", new)):
+            for text in launch(doc, name):
+                for rel in (selected, "proposal.md", "out.md", single_run.generation_record("out.md")):
+                    self.assertIn(f"`{rel}`", text)
+                self.assertNotIn("ARCHITECTURE.md", text)
+        (self.root / old).write_text("Changed after admission")
+        with self.assertRaisesRegex(single_run.Problem, "handoffSha256"):
+            launch(frozen, "changed")
+        with self.assertRaisesRegex(single_run.Problem, "handoffPath"):
+            launch(admission(run_record.GENERATE_HANDOFF), "wrong-role")
+
     def test_generated_brief_handoff_h1_validation_setup_notes_and_idempotent_landing(self):
         # Set up a parent PR-list entry whose generator wrote a durable-brief/v1 child
         pr_url = "https://github.com/FasterXML/jackson-core/pull/1847"

@@ -73,7 +73,7 @@ The request: $ARGUMENTS
 what the user wrote when they named this skill.)
 
 `--client claude|codex` says who carries the agent's turns: Claude Code (the default) or Codex, which runs the
-model the operator's equivalences give for the one named (Astra 6.2 for Fable 5.2, Sol 6.2 for Opus 5.5; `start`
+model the operator's equivalences give for the one named (`start`
 prints it as `runs`). The prompt and the continue message reach either client word for word, a run keeps the
 client it started with, and a Codex cycle's cost is reported as unknown, with its tokens.
 

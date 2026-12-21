@@ -217,6 +217,7 @@ import loop_stats  # llm-dlc/tools/loop_stats.py
 import sync_interfaces
 import trace_literals
 import trace_publisher
+import session_table
 import trace_uploader
 import decisions_store
 from decisions_store import (ALLOWLIST, ALLOWLIST_SCHEMA, NOT_HELD, NOT_SHOWN, REVIEWED, REVIEWED_SCHEMA,
@@ -844,7 +845,7 @@ def tools_digest() -> str:
         h = hashlib.sha256()
         commands = sorted(Path(__file__).with_name("sync_commands").glob("*.py"))
         services = (metrics, codex_rollout, agy_transcript, repo_context, git_objects, served_logs, trace_store, decisions_store, sync_interfaces,
-                    trace_literals, trace_publisher, trace_uploader)
+                    trace_literals, trace_publisher, session_table, trace_uploader)
         for source in (Path(__file__), *(Path(module.__file__) for module in services), *commands):
             h.update(source.name.encode() + b"\0" + source.read_bytes() + b"\0")
         _tools_digest = h.hexdigest()
@@ -3545,7 +3546,6 @@ def readme_edited_by_hand(line: str) -> bool:
     uncommitted edit of it is theirs. Until 2026-12-04 every `commit --only` took the whole file with it as a trace
     file, an unfinished paragraph of another session included, and said nothing of it. A page that cannot be
     compared counts as edited: it is then left where it is."""
-    outside = lambda text: (text[:a] + text[b:]) if 0 <= (a := text.find(INDEX_BEGIN)) < (b := text.rfind(INDEX_END)) else text
     path = str(CHANGES_README.relative_to(REPO))
     was = jj("file", "show", "-r", line, "--", fileset([path]))
     try:
@@ -3554,7 +3554,7 @@ def readme_edited_by_hand(line: str) -> bool:
         return was.returncode == 0 and bool(was.stdout)
     except OSError:
         return True
-    return was.returncode != 0 or outside(was.stdout) != outside(now)
+    return was.returncode != 0 or session_table.outside_table(was.stdout) != session_table.outside_table(now)
 
 
 def beside(only: list[str], message: str) -> dict:

@@ -94,15 +94,8 @@ Each request to change a vertex is active only if none of its ancestors changed.
 Each observation references a vertex and carries one Boolean per label. Two observations at the same vertex contribute separately.
 Use the counts to compare large alternatives without constructing the list of every affected pair.
 
-```rust
-use itl_engine::dependencies::Graph;
-
-let graph = Graph::new(&[vec![], vec![], vec![0, 1], vec![2]]).unwrap();
-let readings = [(2, [true, true]), (2, [true, false]), (3, [true, true])];
-let outcomes = graph.frontiers(&[vec![0, 1, 3], vec![3]], &readings).unwrap();
-assert_eq!((outcomes[0].active, outcomes[0].reached), (2, [3, 2]));
-assert_eq!((outcomes[1].active, outcomes[1].reached), (1, [1, 1]));
-```
+See [the tested example on `Graph::frontiers`](src/dependencies.rs#L384) for a shared descendant and repeated readings.
+Run it from `engine/` with `cargo test --locked -p itl-engine --no-default-features --features graph --doc`.
 
 The [standalone example](examples/frontiers.rs) attaches 1,048,576 observations to a 65,536-vertex graph with overlapping paths.
 It checks all 4,096 proposals against their known suffix counts after each timing.

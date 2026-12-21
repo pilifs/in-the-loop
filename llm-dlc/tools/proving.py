@@ -59,7 +59,7 @@ A case of a forked session works in the session's whole checkout even under a vi
 decided the fork wins. Its entry says the view was not applied and why, and keeps the view's named assets.
 
 Not built: delivering a case to a session while a turn of it is under way, and a session that takes several cases in
-one turn or chooses their order (ARCHITECTURE.md, What is not built yet). Standard library and dead_letter.py
+one turn or chooses their order. Standard library and dead_letter.py
 (itself standard library only).
 """
 from __future__ import annotations

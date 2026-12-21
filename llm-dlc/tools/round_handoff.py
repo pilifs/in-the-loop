@@ -467,7 +467,7 @@ def view_refusal(q, root: Path, view: dict) -> dict | None:
     if view["mode"] == "fork" and view.get("fallback") != "fresh":
         return {"refused": {"blocker": "fork", "why": (
             f"its view {view['name']} forks the session {view['forkOf']}, and starting a case's session as a fork of a named "
-            f"session is not built (ARCHITECTURE.md, What is not built yet). The view names no fallback (`fallback: fresh`), so "
+            f"session is not built for this view. The view names no fallback (`fallback: fresh`), so "
             f"nothing is generated for it")}}
     if not view.get("assets"):
         return None

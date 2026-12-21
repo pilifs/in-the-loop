@@ -1,17 +1,11 @@
 # in-the-loop
 
-Explore [applications built with itl](loops/README.md), from Java review evidence to the Pelican Swarm Benchmark.
-[Review past runs](loops/README.md#review-a-run) locally without starting an agent.
+- [Install the ITL command line on Linux](engine/cli/README.md#install-one-binary) or [use the event engine](engine/guide.md).
+- [Explore a loop](loops/README.md) or [review a past run](loops/README.md#review-a-run) without starting an agent.
+- [Review a Java pull request](llm-dlc/project-proof.md) from pinned revisions.
+- [Follow a brief through the factory](briefs/README.md) or [test a runner policy against recorded jobs](llm-dlc/tools/loop_review/README.md).
 
-**What a change to Java code does to its callers, stated as claims and answered by a checker or the original JVM.**
-
-Maintainers can submit a public Java PR URL, check its pinned revisions and reopen its review from the same checkout. [Proof Workflow quickstart](llm-dlc/project-proof.md)
-
-To see how the factory commissions work, [follow a brief from submission through review and execution](briefs/README.md).
-
-To track local agent sessions or simulate thousands of workers, [try the Rust product](engine/cli/README.md) or [use just the event engine](engine/guide.md).
-
-To review the factory itself, [change a runner policy and inspect its consequences on recorded jobs](llm-dlc/tools/loop_review/README.md).
+**What does a Java change mean for its callers?**
 
 Given two revisions of a Java application or library, in-the-loop checks what a caller should see change and what
 it should still be able to rely on. A domain agent states the claims. A checker can establish one within its
@@ -56,7 +50,9 @@ unchanged claims on the same JARs, and each came out as expected.
 compiled caller on both JUnit deployments. On the fix, a suite with two dynamically registered tests succeeded,
 where the parent failed it with `NoTestsDiscoveredException`. The control, an empty dynamic container, still failed
 on both. [Example 338](examples/338-commons-io-bom-reset/README.md), Commons IO's byte-order-mark stream after a
-reset, is followed claim by claim in [`ARCHITECTURE.md`](ARCHITECTURE.md#how-a-change-is-proven).
+reset, is followed claim by claim in [the Java proof guide](loops/java-formal-verification/README.md#follow-a-claim-to-a-verdict).
+
+[Design principles](docs/architecture.md) explain what a replay, a qualified result and a disclosure decision each establish.
 
 ## What is here
 
@@ -75,7 +71,7 @@ follow the links from these pages instead of remembered paths.
 ## Explore it, or reproduce a result
 
 **Explore it with an agent.** The quickest way in is to clone the repository and ask a coding agent about it.
-Everything here is linked, and all of it is public:
+Follow the checked-in evidence for the question at hand.
 
 - **An example** has a page with its verdict and the input or trace behind it, beside the `example.json` and
   `result.json` the page is generated from. `python3 examples/tools/find.py` searches them all.
@@ -92,7 +88,7 @@ Everything here is linked, and all of it is public:
 So a question such as "which session proved example 285, what did the verifier lack at first, and what did the
 work cost?" can be answered from a checkout alone.
 
-**Reproduce one result.** [The path a change takes](ARCHITECTURE.md#the-path-the-project-is-built-around) shows
+**Reproduce one result.** [The evidence guide](examples/README.md#follow-the-evidence) shows
 where a result like this one comes from. On Ubuntu 24.04 or 26.04 ([`examples/setup/`](examples/setup/README.md) has the
 components and what each installs):
 
@@ -121,19 +117,14 @@ The repository is written almost entirely by models, in **runs**: one agent work
 watcher session outside it judges, after each of the agent's context windows, whether it gets another. A run
 starts from a prompt, from a brief, or from a list of pull requests that a first phase writes into a brief
 (`/orchestrate-run`: [`llm-dlc/README.md`](llm-dlc/README.md#a-single-agents-run)). The proofs it needs are
-queued as jobs and run beside it, under memory and CPU caps. Every session is public: each commit links the
-sessions at work when it was made, with the SHA-256 of each one's log.
-
-[`ARCHITECTURE.md`](ARCHITECTURE.md) is the map, and [its diagram](ARCHITECTURE.md#the-path-the-project-is-built-around)
-follows a brief from the queue through setup, the domain agent's claims and the checkers to landing. It also says
-who owns what, which record answers which question, and what is not built yet.
+queued as jobs and run beside it, under memory and CPU caps. Each commit names the sessions at work when
+it was made and the digest of each redacted log. [Disclosure rules](llm-dlc/publication-guard.md) govern which material can be shared.
 
 ## Status
 
-There is no installable product at the moment. Until 2026-11-27 this page offered a plugin,
-`/in-the-loop:prove-java-change`, which installed a released copy of the repository and proved a change on your
-machine. It is retired with its last release, 0.10.0:
-[`llm-dlc/retired.md`](llm-dlc/retired.md#plugin-and-runtime-mode) says what it was and where to read it.
+The [ITL CLI](engine/cli/README.md#install-one-binary) installs from source on Linux.
+The separate Java plugin `/in-the-loop:prove-java-change` was [retired at 0.10.0](llm-dlc/retired.md#plugin-and-runtime-mode)
+on 2026-11-27.
 
 ## For agents
 

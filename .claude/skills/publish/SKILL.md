@@ -8,12 +8,15 @@ Promote this repo's line to `main`. The user asked for it by running this skill,
 for this run only. (A checkpoint to `develop`, `sync.py checkpoint --rev REV`, is a different job: it publishes
 code for planning, with no test run and no log upload, and needs no skill.)
 
-When `sync.py writer status` has a separate `public` selection, follow the [protected procedure](../../../llm-dlc/publication-guard.md). Stop if that projection is unavailable. The only promotion selection for that local rehearsal is `--rev public-develop`. Never fall back to the legacy push or a private commit.
+In a [protected rehearsal](../../../llm-dlc/publication-guard.md), check the separate `public` selection in
+`sync.py writer status`. Stop if it is absent or unavailable. The only promotion selection for that
+local rehearsal is `--rev public-develop`. Never fall back to the legacy push or a private commit.
 
 When the line is already on `develop` and other sessions are at work, promote without touching this working
 copy instead of steps 1 and 2: `python3 llm-dlc/tools/sync.py release --rev REV --dry-run` prints the review
-view (read it, and relay what it says would block), then the same without `--dry-run` promotes. It reports as
-step 3 says.
+view. [Stop and relay any blockers](../../../llm-dlc/specification.md#reading-the-promotion-preview),
+even if the preview exits zero. A refusal never authorizes a different push path.
+With a clear preview the same command without `--dry-run` promotes. Report as in step 3.
 
 1. Run `jj status`. If `@` has unfinished work, stop and say what is unfinished.
    Otherwise, if it has finished work, commit it:

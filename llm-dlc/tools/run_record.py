@@ -32,7 +32,9 @@ GENERATE_CLIENT, GENERATE_MODEL, GENERATE_EFFORT, GENERATE_COMPACT = "codex", "g
 # brief a run can carry out, with texts forked from the first and kept high-level, on the same model. brief_queue.py
 # keeps each kind's sessions apart, so a planner never continues the pull-request author's thread.
 PLANNING_TEMPLATE = "llm-dlc/loops/product-planning-template.md"
-PLANNING_HANDOFF = "llm-dlc/loops/product-planning-handoff.md"
+# Admitted briefs and saved continuation messages can still name the original file.
+LEGACY_PLANNING_HANDOFF = "llm-dlc/loops/product-planning-handoff.md"
+PLANNING_HANDOFF = "llm-dlc/loops/product-planning-handoff-v2.md"
 GENERATE_KINDS = {"pull-requests": (GENERATE_TEMPLATE, GENERATE_HANDOFF),
                   "product-planning": (PLANNING_TEMPLATE, PLANNING_HANDOFF)}
 # A pre-landing review / fixer phase (`review`): reviews a product brief's unlanded commits before landing,
@@ -49,8 +51,7 @@ REVIEW_SECTION = "## Review & Fixer Notes"
 def opposing_review(domain_client: str | None = None, domain_model: str | None = None) -> tuple[str, str, str]:
     """Default pre-landing review (client, model, effort) from an opposing model family to the domain session.
 
-    Codex / Claude Code domain sessions default to Antigravity Gemini 4 Neon at xhigh effort;
-    Gemini / agy domain sessions default to Codex Astra 6.2 at max effort.
+    REVIEW_OPPOSING_GEMINI applies to Gemini and agy sessions. Other sessions use the review defaults above.
     """
     client = (domain_client or "").strip().lower()
     model = (domain_model or "").strip().lower()
@@ -184,9 +185,12 @@ def template_texts(template: str, fills: dict[str, str], name: str = SETUP_TEMPL
     """A template's first text and continue message: its two sections, with each `{KEY}` of FILLS filled in. What
     comes before the first section is the template's own explanation, not a text."""
     parts = re.split(r"^## (First text|Continue message)[ \t]*$", template, flags=re.M)
+    if sorted(parts[1::2]) != ["Continue message", "First text"]:
+        raise Problem(f"{name} needs two sections, `## First text` and `## Continue message`, each exactly once")
     sections = dict(zip(parts[1::2], parts[2::2]))
-    if set(sections) != {"First text", "Continue message"}:
-        raise Problem(f"{name} needs two sections, `## First text` and `## Continue message`")
+    for title, body in sections.items():
+        if not body.strip():
+            raise Problem(f"{name} has an empty `## {title}` section")
 
     def fill(text: str) -> str:
         text = text.strip()

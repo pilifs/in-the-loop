@@ -1,0 +1,37 @@
+# Design principles
+
+## Replay can explain a decision without making it again
+
+A partition has one ordered history. The [engine](../engine/src/lib.rs) applies the same rule to live
+inputs and recorded inputs. A rule describes work as data. If replay could dispatch it, inspecting yesterday’s
+decision could run a second job today. A comparison can tell us how the request would differ given the
+same observations. It cannot tell us what a worker would have returned to that new request.
+
+The [factory](../llm-dlc/specification.md#local-commit-writer) supplies its own policy about who can authorize
+a change and which effects may follow a recorded decision. An acknowledgement can be lost after the sink
+accepted the work. Reconcile the recorded attempt with the sink before retrying. Otherwise a restart
+could spend the same authorization twice.
+
+## Identify the evidence before interpreting it
+
+A path can change contents. Identical bytes can appear in several attempts.
+Pin the inputs and the occurrence that connects them to an outcome.
+Order matters when two classpath entries supply the same class, or when a worker sees only a prefix of a journal.
+A missing link in the [run history](../loops/README.md#review-a-run) leaves attribution open.
+It cannot establish that no work happened.
+
+## A result answers the question that was checked
+
+State the claim, domain, observations and independent controls before judging an answer.
+A passing process can run no tests. A checker can establish a property of the wrong harness.
+[Qualification](../examples/tools/targets/qualification.py) connects the evidence back to the registered question.
+Keep the bounds, assumptions and unresolved cases with the verdict. A single JVM history can disprove
+a universal claim. A successful history alone establishes only that observation.
+
+## Custody and disclosure are separate decisions
+
+Retain the [original evidence](../llm-dlc/specification.md#original-outputs) so a result can be audited.
+Permission to keep it or inspect a derived fact says nothing about who may read the original.
+A public view has its own selection and disclosure rules. In the
+[protected rehearsal](../llm-dlc/publication-guard.md), private work can continue while public delivery
+is paused. Falling back to the private line would expose precisely the records the selection withheld.

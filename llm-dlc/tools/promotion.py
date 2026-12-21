@@ -65,7 +65,7 @@ DECISION_SCHEMA = "itl-redaction-decision/v1"
 RECEIPT_SCHEMA = "itl-release-receipt/v1"
 STATE_SCHEMA = "itl-release/v1"
 GATE_SCHEMA = "itl-release-gate/v1"
-STAGE = "alpha"                       # the writer is on trial: the tag's name and message say so until that ends
+STAGE = "alpha"                       # Retained for existing tag names and receipt readers.
 TAG_PREFIX = "promotion-alpha/"       # + the whole commit id: an annotated tag on the commit `main` became
 TAG_MARK = "Receipt (itl-release-receipt/v1):"
 TAG_KEPT = "refs/in-the-loop/release-tags/"   # + the commit: holds a tag object that has no name yet, so no `git gc` prunes it
@@ -980,9 +980,8 @@ def tag_message(receipt: dict) -> str:
            if test["covering_run"] else f"NOT covered by a default run, as asked: {test['skipped']}")
     return "\n".join([
         f"Alpha promotion of {receipt['commit'][:12]}: main is this commit", "",
-        "An alpha release tag: the promotion writer that moves `main` forward to a commit of `develop` itself is on trial",
-        "(llm-dlc/specification.md, Promotions), and this tag is the record of one promotion it made. The tag's name",
-        f"and this message say so until the trial ends. `{REMOTE}/{MAIN}` moved from {receipt['base'][:12]} to this commit,",
+        "An alpha release tag records this promotion (llm-dlc/specification.md, Promotions).",
+        f"`{REMOTE}/{MAIN}` moved from {receipt['base'][:12]} to this commit,",
         f"{receipt['expected']['commits']} commit(s) of `{DEVELOP}`. Nothing was committed on top of it and nothing was merged back.", "",
         f"Logs of the range's sessions (the snapshots its trace lines name, and the subagents' and current logs their manifests list): "
         f"{logs.get('public', 0)} public"

@@ -3290,9 +3290,10 @@ class RenderIndexOrderTest(unittest.TestCase):
                 "defect": {},
                 "technique": {},
             }))
-            (root / "README.md").write_text(
-                "<!-- examples:begin --><!-- examples:end -->\n<!-- tags:begin --><!-- tags:end -->\n"
-            )
+            readme = root / "README.md"
+            a, b = "<!-- examples:begin -->", "<!-- examples:end -->"
+            c, d = "<!-- tags:begin -->", "<!-- tags:end -->"
+            readme.write_text(f"Intro.\r\n{a}{b}\nBetween.\n{c}{d}\nEnd.")
             folders = []
             for num, slug in (("001", "first"), ("002", "second")):
                 folder = root / f"{num}-{slug}"
@@ -3306,7 +3307,24 @@ class RenderIndexOrderTest(unittest.TestCase):
                 folders.append(folder)
             with mock.patch.object(build, "EXAMPLES", root), mock.patch.object(build, "validate"):
                 build.render_index(folders)
-            rendered = (root / "README.md").read_text()
+                original = readme.read_bytes()
+                self.assertTrue(original.startswith(b"Intro.\r\n<!-- examples:begin"))
+                self.assertIn(b"<!-- examples:end -->\nBetween.\n<!-- tags:begin", original)
+                self.assertTrue(original.endswith(b"<!-- tags:end -->\nEnd."))
+                build.render_index(folders)
+                self.assertEqual(readme.read_bytes(), original)
+                source = folders[0] / "example.json"
+                source.write_text(json.dumps({**json.loads(source.read_text()), "origin": "constructed"}))
+                build.render_index(folders)
+                self.assertEqual(readme.read_text().count("(001-first/example.json)"), 3)
+                for broken in (a + c + d, a + b + d, b + a + c + d, a + b + c + d + d,
+                               a + a + b + c + d, a + c + b + d, a + c + d + b):
+                    with self.subTest(markers=broken):
+                        readme.write_text(broken)
+                        with self.assertRaisesRegex(SystemExit, "examples/README.md"):
+                            build.render_index([])
+                        self.assertEqual(readme.read_text(), broken)
+            rendered = original.decode()
             table_block, tag_block = rendered.split("<!-- examples:end -->")
             self.assertLess(table_block.index("| 002 |"), table_block.index("| 001 |"))
             self.assertLess(tag_block.index("[002](002-second/README.md)"), tag_block.index("[001](001-first/README.md)"))
