@@ -162,6 +162,20 @@ def project(streams, native, on_gap):
                                                          any(i in submissions for i in row["inputs"]))
                 return True
             local[stream] = [r for r in rows if included(r)]
+    # A lower boundary can fall between the attempt and its returned job.
+    # Keep just the explicitly referenced start and selection as context.
+    # They establish the link without becoming new calls at the later cut.
+    for stream, rows in local.items():
+        prior = [r for r in streams[stream] if r.get("_prior")]
+        if not prior:
+            continue
+        inputs = {i for r in rows if r["source"] in ("jobs/direct", "jobs/batch")
+                  and r["kind"] in ("JobSubmitted", "BatchSubmitted") for i in r["inputs"]}
+        inputs.update(i for r in prior if r["id"] in inputs and r["source"].startswith("job-attempts/")
+                      for i in r["inputs"])
+        context = [r for r in prior if r["id"] in inputs and
+                   (r["source"].startswith("job-attempts/") or r["kind"] == "ContextSelected")]
+        local[stream] = context + rows
     for leg in native.get("legs", []):
         if leg["stream"] not in streams:
             controllers.append(dict(stream=leg["stream"], expected=leg["ref"], state="unavailable"))

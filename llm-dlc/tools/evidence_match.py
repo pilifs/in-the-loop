@@ -40,7 +40,7 @@ def _observed(stream, rows, on_gap, invalid):
             data = row["data"]
             key = "job" if source == "jobs/direct" else "batch"
             calls[row["id"]] = dict(stream=stream, event=row["id"], route=source[5:], status="unmatched",
-                                     turns=[], rows=[], **fields(data, "request attempt " + key))
+                                     turns=[], rows=[], **fields(data, "request attempt manifest " + key))
     for turn in turns:
         if turn["selection"]:
             for event in turn["submissions"]:
@@ -90,10 +90,14 @@ def _combine(stream, rows, calls, turns, gap):
         outcome = identity("jobs/" + route, attempt)
         call = calls.get(outcome)
         if call is None:
+            if row.get("_prior"):
+                continue
             calls[ref] = dict(stream=stream, event=ref, start=ref, publication="unconfirmed",
                               status="unmatched", rows=[], turns=scoped, **start)
             continue
         submitted = by_id[outcome]
+        if row.get("_prior"):
+            call["startPrior"] = True
         target = "job" if route == "direct" else "batch"
         exact = (ref in submitted["inputs"] and call[target] == start[target]
                  and call["attempt"] == attempt and set(call["turns"]) == set(scoped))
@@ -120,17 +124,66 @@ def _call_key(call):
     return call["stream"], call["route"], call["attempt"]
 
 
+def _check_return(call, roster, finding):
+    """Check the returned work against the start, or its independent copy."""
+    rows = call["rows"]
+    if call.get("publication") == "unconfirmed":
+        return
+    intent = call if call.get("start") else roster
+    expected = [dict(stream=call["stream"], event=call["start"])] if call.get("start") else []
+    if roster:
+        expected.append(roster["ref"])
+    if call["route"] == "direct":
+        if not rows:
+            if call.get("publication") == "confirmed":
+                call["publication"] = "partial"
+            return
+        operation, pin = intent.get("operation"), intent.get("requestedSpec")
+        allowed = {"submit": ("write", "reuse"), "resubmit": ("resubmit",), None: ("write", "reuse", "resubmit")}
+        returned = rows[0]
+        # Reuse returns the older file, whose submission metadata may differ.
+        if (len(rows) == 1 and returned["action"] in allowed[operation]
+                and (returned["action"] == "reuse" or pin is None or pin == returned["spec"])):
+            return
+        for row in rows:
+            row["disputed"] = True
+        call["publication"] = "conflict"
+        finding("resolution", call["job"], "conflict", expected, [_ref(r) for r in rows],
+                "direct return", "Check the operation, normalized specification and unique return.")
+        return
+
+    positions = Counter(r["row"] for r in rows)
+    call["distinctRows"] = len(positions)
+    count = intent.get("requestedRows")
+    if len(positions) == len(rows) and (count is None or len(positions) == count):
+        return
+    # Missing siblings leave unique rows usable. Two returns at one
+    # position cannot settle it. Excess rows need an independent map.
+    verified = {r["row"] for r in roster.get("rows", [])}
+    for row in rows:
+        if positions[row["row"]] > 1 or (count is not None and len(positions) > count and row["row"] not in verified):
+            row["disputed"] = True
+    if call.get("publication") != "conflict":
+        call["publication"] = "partial"
+    finding("resolution", call["batch"], "conflict", expected, [_ref(r) for r in rows],
+            "batch row count", "Compare distinct returned positions with the requested rows and saved map.")
+
+
 def _calls(native, observations, streams, invalid, finding):
     indexed = defaultdict(list)
     for call in observations:
         indexed[_call_key(call)].append(call)
-    seen = set()
+    seen = {}
     calls = []
     for row in native.get("calls", []):
         _required(row, "ref stream route attempt")
         if row["route"] not in ("direct", "batch") or _call_key(row) in seen:
             raise ValueError("invalid or duplicate submission attempt")
-        seen.add(_call_key(row))
+        seen[_call_key(row)] = row
+        if "operation" in row and row["operation"] not in ("submit", "resubmit"):
+            raise ValueError("invalid native submission operation")
+        if "requestedRows" in row and (type(row["requestedRows"]) is not int or row["requestedRows"] < 1):
+            raise ValueError("invalid native batch size")
         target = "job" if row["route"] == "direct" else "batch"
         _required(row, target)
         positions = set()
@@ -158,8 +211,8 @@ def _calls(native, observations, streams, invalid, finding):
             if row.get("expectStart") and not call.get("start"):
                 finding("attempt", row["attempt"], _absent(row, streams), [row["ref"]], refs,
                         "durable start", "Verify the pre-publication receipt against the worker head.")
-            if call.get("start") and any(row[k] != call.get(k) for k in
-                                         ("operation", "requestedSpec", "manifest", "requestedRows") if k in row):
+            if any(row[k] != call.get(k) for k in ("operation", "requestedSpec", "manifest", "requestedRows")
+                   if k in row and (call.get("start") or k == "manifest")):
                 state = "conflict"
             # Match a batch return at its position, even if the requested job
             # differed. An interrupted publication may have no returned rows.
@@ -191,6 +244,7 @@ def _calls(native, observations, streams, invalid, finding):
         if call.get("publication") == "conflict":
             finding("attempt", call["attempt"], "conflict", [dict(stream=call["stream"], event=call["start"])],
                     [_ref(call)], "confirmed submission", "Check the attempt input, identity and context.")
+        _check_return(call, seen.get(_call_key(call), {}), finding)
         if not call["rows"]:
             finding("call", call["attempt"], "unknown", [call["ref"]] if "ref" in call else [],
                     [_ref(call)], "JobResolved", "Check the saved response or map. A retry is a new call.")
@@ -313,7 +367,8 @@ def _link(observations, results, jobs, pins, associations, finding):
         for row in call["rows"]:
             name = row["job"]
             entry = _job(jobs, name)
-            actions[row["action"]] += 1
+            if not row.get("disputed"):
+                actions[row["action"]] += 1
             entry["requests"].append(_ref(row))
             key = job_events.request_key(name, row, batch_request=call["route"] == "batch")
             row["results"] = []
@@ -386,13 +441,15 @@ def reconcile(streams, native, on_gap):
     counts = dict(knownCalls=len(calls), exhaustive=exhaustive, totalCalls=len(calls) if exhaustive else None,
                   matchedCalls=sum(c["state"] == "matched" for c in calls),
                   missingCalls=sum(c["state"] == "missing" for c in calls), observedCalls=len(observations),
-                  recordedStarts=sum("start" in c for c in observations),
+                  recordedStarts=sum("start" in c and not c.get("startPrior") for c in observations),
                   unconfirmedSubmissions=sum(c.get("publication") == "unconfirmed" for c in observations),
                   directCalls=sum(c["route"] == "direct" for c in observations),
                   batchCalls=sum(c["route"] == "batch" for c in observations),
-                  unresolvedCalls=sum(not c["rows"] for c in observations),
+                  unresolvedCalls=sum(not c["rows"] or c.get("publication") in ("partial", "conflict")
+                                      for c in observations),
                   unresolvedAttribution=sum(len(c["turns"]) != 1 for c in observations),
-                  resolutions=sum(actions.values()),
+                  resolutions=sum(len(c["rows"]) for c in observations),
+                  batchRows=sum(c.get("distinctRows", 0) for c in observations),
                   writes=actions["write"], reuse=actions["reuse"], resubmissions=actions["resubmit"],
                   repairs=actions["repair"], mapOnly=actions["map-only"], jobs=len(jobs), results=len(results),
                   verifiedJobs=sum(bool(j["specifications"]) for j in jobs.values()),
