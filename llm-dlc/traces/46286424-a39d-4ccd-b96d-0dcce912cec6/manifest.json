@@ -12,27 +12,27 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T04:29:59Z",
-  "duration_seconds": 521170,
+  "ended": "2026-12-21T04:42:39Z",
+  "duration_seconds": 521930,
   "stats": {
-    "turns": 4,
-    "api_calls": 729,
-    "tool_calls": 1110,
-    "tool_errors": 34,
-    "compactions": 6,
+    "turns": 5,
+    "api_calls": 764,
+    "tool_calls": 1153,
+    "tool_errors": 35,
+    "compactions": 7,
     "peak_context_tokens": 512075,
     "usage": {
-      "input_tokens": 5279562,
-      "output_tokens": 679907,
-      "cache_read_input_tokens": 210866659,
+      "input_tokens": 5475884,
+      "output_tokens": 707748,
+      "cache_read_input_tokens": 219078102,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 541,
-    "Bash": 292,
-    "manage_task": 184,
-    "Edit": 68,
+    "Read": 559,
+    "Bash": 306,
+    "manage_task": 190,
+    "Edit": 73,
     "Write": 25
   },
   "files_touched": [
@@ -53,6 +53,7 @@
     "lib/tests/predicate_replay.rs",
     "llm-dlc/loops/14-transfer-10-round-3-handoff-results.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent-results.md",
+    "llm-dlc/loops/boolean-predicates-and-word-lemmas-results.md",
     "llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/project_assessment.py",
@@ -176,24 +177,38 @@
     {
       "index": 6,
       "started": "2026-12-21T03:41:57Z",
-      "ended": "2026-12-21T04:29:59Z",
-      "turns": 0,
-      "api_calls": 216,
+      "ended": "2026-12-21T04:37:08Z",
+      "turns": 1,
+      "api_calls": 229,
       "usage": {
-        "input_tokens": 763320,
-        "output_tokens": 109136,
-        "cache_read_input_tokens": 60911060,
+        "input_tokens": 813796,
+        "output_tokens": 118611,
+        "cache_read_input_tokens": 67222179,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 476981
+      "peak_context_tokens": 511892
+    },
+    {
+      "index": 7,
+      "started": "2026-12-21T04:37:08Z",
+      "ended": "2026-12-21T04:42:39Z",
+      "turns": 0,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 145846,
+        "output_tokens": 18366,
+        "cache_read_input_tokens": 1900324,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 132892
     }
   ],
   "log": {
-    "sha256": "67401063418889ca85f1c0aa3a9711ddda13ba8945691a4225e08f262f594cab",
-    "bytes": 10141947,
-    "lines": 1924,
+    "sha256": "56a03fa27289fe2a7dcf3154f4c96dcd81859be3d1cd888014557c645be9ac0f",
+    "bytes": 10600214,
+    "lines": 2009,
     "gzip_bytes": null,
-    "cutId": "9b5c7b1321fc5f28c2a3b63bf5ce6a27a994f6cd94ac5a61de3b96e6bdb15f2e",
+    "cutId": "a9c2e347494c99b84a9a3b939a07c659f074691e1de8a1a313a69fbe4ffbb926",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -278,6 +293,14 @@
       "summary": "Fix ROOT depth and concrete Lean decide controls in lucene_word_lemmas_controls.py (verification pending)",
       "body": "Fix Path(__file__).resolve().parents[3] repository-root depth and concrete counterexample witnesses for reversed byte order and high-bit sign extension in lucene_word_lemmas_controls.py without modifying frozen lib/lean/WordLemmas.lean, superseding 20261221-034200-lean-word-lemmas-con-controls-fe360d52 with 20261221-034200-lean-word-lemmas-con-controls-6f57b3ab.",
       "log_sha256": "67401063418889ca85f1c0aa3a9711ddda13ba8945691a4225e08f262f594cab"
+    },
+    {
+      "change_id": "orynlxyswpmxvpyotzqokzyxwsxuqmsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record boolean-predicates-and-word-lemmas results and stopping point",
+      "body": "Add llm-dlc/loops/boolean-predicates-and-word-lemmas-results.md summarizing Priority 1 direct (I)Z predicate replay, specialization, shared batch envelope and worker qualification on Spring Data D01 (#2859) and unchanged second consumer D07 (#3206) plus 312/312 Example 345 compatibility, and Priority 2 shared lib/lean/WordLemmas.lean clearing all 14 blocked declarations across Murmur v2 (17/17 + 2/2 Commons Codec Java sides) and unchanged second consumer Lucene WireRecordsV2 (5/5 + 5/5 negative controls). Verified staged review JSON/Markdown preparation, project_lean.reopen/show readbacks, relative links, test_costs.py run --changed, test_costs.py lint, and retired.py check.",
+      "log_sha256": "56a03fa27289fe2a7dcf3154f4c96dcd81859be3d1cd888014557c645be9ac0f"
     }
   ],
   "logs": {
@@ -368,6 +391,15 @@
       "lines": 1924,
       "gzip_bytes": null,
       "cutId": "9b5c7b1321fc5f28c2a3b63bf5ce6a27a994f6cd94ac5a61de3b96e6bdb15f2e",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "56a03fa27289fe2a7dcf3154f4c96dcd81859be3d1cd888014557c645be9ac0f": {
+      "url": null,
+      "bytes": 10600214,
+      "lines": 2009,
+      "gzip_bytes": null,
+      "cutId": "a9c2e347494c99b84a9a3b939a07c659f074691e1de8a1a313a69fbe4ffbb926",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
