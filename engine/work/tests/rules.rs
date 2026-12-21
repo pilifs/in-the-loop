@@ -4,18 +4,22 @@ use itl_work::{Draft, Entry, Failed, Fault, Filter, Memory, Reason, Request, Sta
 use serde_json::{json, Value};
 use std::{convert::Infallible, rc::Rc};
 
-struct Journal(Draft<Memory>);
+struct Journal(Draft<Memory>, u64);
 
 type Answer = Result<Value, Fault<Infallible>>;
 
 impl Journal {
-    fn new() -> Self { Self(Draft::new(Memory, 0)) }
+    fn new() -> Self { Self(Draft::new(Memory), 0) }
 
     /// Send one request, and report its first reply.
     fn send(&mut self, id: &str, now: u64, changes: Value) -> Answer {
         let request: Request = serde_json::from_value(json!({"id": id, "changes": changes})).unwrap();
         let decision = self.0.decide(&request, "head", now).map_err(|Failed { fault, .. }| fault)?;
-        if let Some(entry) = decision.entry { self.0.enter(Rc::new(entry)).unwrap(); }
+        if let Some(entry) = decision.entry {
+            self.0.enter(self.1, &entry).unwrap();
+            self.0.keep(self.1, Rc::new(entry));
+            self.1 += 1;
+        }
         Ok(serde_json::to_value(&decision.replies[0]).unwrap())
     }
 
@@ -47,7 +51,7 @@ fn a_repeated_request_acts_once() {
     let mut again = j.send("r2", 5000, claim(10)).unwrap();
     assert_eq!(first["work"][0]["event"]["id"], "e");
     assert_eq!(again, first);
-    assert_eq!(j.0.next(), 2);
+    assert_eq!(j.1, 2);
     assert!(matches!(j.send("r2", 5000, claim(11)), Err(Fault::Conflict(_))));
     // Once the time has run out, the old claim says nothing about who holds it now.
     refused!(j.send("r2", 11_000, claim(10)), LeaseLost);
@@ -124,12 +128,29 @@ fn delayed_work_waits_and_filters_combine() {
     let keys = [("kind".into(), "K".into()), ("run".into(), "b".into())].into();
     assert!(list(Filter { keys, ..consumer }).is_empty());
     assert_eq!(list(Filter { consumer: Some("c".into()), state: Some(State::Pending), ..run }), [""; 0]);
+
+    let issue = |id: &str, item: &str| json!({"issue": {"id": id, "kind": "K", "item": item}});
+    j.send("r4", 2500, json!([issue("x", "run/1"), issue("y", "run/2"), {"answer": {"command": "x", "state": "started"}}])).unwrap();
+    let list = |states: &[&str]| -> Vec<String> {
+        let filter = Filter { commands: states.iter().map(|s| s.to_string()).collect(), limit: 9, ..Filter::default() };
+        j.0.list(&filter).unwrap().into_iter().map(|l| l.event.id).collect()
+    };
+    assert_eq!((list(&["started"]), list(&["recorded", "started"])), (vec!["x".to_owned()], vec!["x".to_owned(), "y".to_owned()]));
+    j.send("r5", 2500, json!([record("l", json!({"item": "run", "latest": true}))])).unwrap();
+    let items = |prefix: &str, after: &str, limit: usize| -> Vec<String> {
+        j.0.items(prefix, after, limit).unwrap().into_iter().map(|item| item.item).collect()
+    };
+    assert_eq!(items("", "", 9), ["run", "run/1", "run/2"]);
+    assert_eq!(items("run", "", 2), ["run", "run/1"]);
+    assert_eq!(items("run", "prev", 2), ["run", "run/1"]);
+    assert_eq!(items("run/", "run/1", 9), ["run/2"]);
+    assert_eq!(items("s", "", 9), [""; 0]);
 }
 
 #[test]
 fn an_impossible_history_is_refused() {
-    let entry = |request: &str, at: u64, changes: Value| -> Rc<Entry> {
-        serde_json::from_value(json!({"at": at, "request": request, "asked": "0", "changes": changes})).map(Rc::new).unwrap()
+    let entry = |request: &str, at: u64, changes: Value| -> Entry {
+        serde_json::from_value(json!({"at": at, "request": request, "asked": "0", "changes": changes})).unwrap()
     };
     let recorded = |event: &str| json!([{"recorded": {"event": {"id": event, "kind": "K", "item": "i", "data": 1}, "consumers": [{"name": "c"}]}}]);
     let leased = json!([{"leased": {"consumer": "c", "events": ["e"], "until": 9}}]);
@@ -150,13 +171,13 @@ fn an_impossible_history_is_refused() {
         ("a skipped generation", entry("r2", 5, json!([{"paused": {"generation": 2}}]))),
     ];
     for (why, impossible) in cases {
-        let mut draft = Draft::new(Memory, 0);
-        draft.enter(entry("r1", 5, recorded("e"))).unwrap();
-        assert!(matches!(draft.enter(impossible), Err(Fault::Damaged(_))), "accepted {why}");
+        let mut draft = Draft::new(Memory);
+        draft.enter(0, &entry("r1", 5, recorded("e"))).unwrap();
+        assert!(matches!(draft.enter(1, &impossible), Err(Fault::Damaged(_))), "accepted {why}");
     }
-    let mut draft = Draft::new(Memory, 0);
-    draft.enter(entry("r1", 5, recorded("e"))).unwrap();
-    draft.enter(entry("r2", 5, leased)).unwrap();
+    let mut draft = Draft::new(Memory);
+    draft.enter(0, &entry("r1", 5, recorded("e"))).unwrap();
+    draft.enter(1, &entry("r2", 5, leased)).unwrap();
 }
 
 #[test]

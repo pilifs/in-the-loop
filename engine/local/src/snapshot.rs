@@ -59,6 +59,18 @@ fn finish_copy(dir: &Path, head: &Head) -> Result<()> {
     Ok(())
 }
 
+/// Rename without replacing anything. Even an empty directory at the target
+/// must survive a race.
+pub(super) fn rename_new(from: &Path, to: &Path) -> io::Result<()> {
+    let from = CString::new(from.as_os_str().as_bytes())?;
+    let to = CString::new(to.as_os_str().as_bytes())?;
+    // SAFETY: both paths are live, NUL-terminated strings.
+    match unsafe { libc::renameat2(libc::AT_FDCWD, from.as_ptr(), libc::AT_FDCWD, to.as_ptr(), libc::RENAME_NOREPLACE) } {
+        0 => Ok(()),
+        _ => Err(io::Error::last_os_error()),
+    }
+}
+
 impl Store {
     /// Export a synthetic recording for offline replay. The new directory's
     /// name must match the stream. Use a trusted parent. No existing store
@@ -100,14 +112,7 @@ impl Store {
         DirBuilder::new().mode(0o700).create(&staging)?;
         let publish = || -> Result<Head> {
             let head = source.stage(&staging)?;
-            let from = CString::new(staging.as_os_str().as_bytes())?;
-            let to = CString::new(target.as_os_str().as_bytes())?;
-            // SAFETY: both paths are live, NUL-terminated strings.
-            // Even an empty directory at the target must survive a race.
-            if unsafe { libc::renameat2(libc::AT_FDCWD, from.as_ptr(), libc::AT_FDCWD,
-                                       to.as_ptr(), libc::RENAME_NOREPLACE) } != 0 {
-                return Err(io::Error::last_os_error().into());
-            }
+            rename_new(&staging, &target)?;
             Ok(head)
         };
         let head = publish().inspect_err(|_| {

@@ -7,6 +7,7 @@ mod inference;
 mod pick;
 mod report;
 mod sessions;
+mod work;
 
 use itl_adapters::{git, Commit};
 use itl_standard::{Fact, Id, Oid, Record, Source};
@@ -70,6 +71,8 @@ fn help() {
                                    Record a JSON array from stdin, optionally checking its launch
                                    Use [] to reconcile an interrupted write without adding work
   itl python --events DIRECTORY    Export the application events client
+  itl python --work DIRECTORY      Export the client for shared work
+  itl work --help                  Hand out work and keep decisions shared by all checkouts of a repository
   itl sessions [--json] [--at HEAD] [--offline DIR]  List sessions by most recent start
   itl show [NUMBER | SESSION | INVOCATION] [--tools [--json]] [--at HEAD] [--offline DIR]
                                    Reopen a session (default latest) or one invocation
@@ -222,11 +225,12 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         let (directory, name, bytes): (_, _, &[u8]) = match args {
             [_, dir] => (dir, "itl.py", include_bytes!("../../python/itl.py")),
             [_, flag, dir] if flag == "--events" => (dir, "itl_events.py", include_bytes!("../../python/itl_events.py")),
+            [_, flag, dir] if flag == "--work" => (dir, "itl_work.py", include_bytes!("../../python/itl_work.py")),
             [_, flag, dir] if flag == "--share" => (dir, "itl_share.py", include_bytes!("../../python/itl_share.py")),
             [_, flag, dir] if flag == "--support" => (dir, "itl_support.py", include_bytes!("../../python/itl_support.py")),
             [_, flag, dir] if flag == "--questions" => (dir, "itl_questions.py", include_bytes!("../../python/itl_questions.py")),
             [_, flag, dir] if flag == "--inference" => (dir, "itl_inference.py", include_bytes!("../../python/itl_inference.py")),
-            _ => return Err("expected itl python [--events | --share | --inference | --questions | --support] DIRECTORY".into()),
+            _ => return Err("expected itl python [--events | --work | --share | --inference | --questions | --support] DIRECTORY".into()),
         };
         let path = Path::new(directory).join(name);
         let mut file = match std::fs::File::create_new(&path) {
@@ -238,6 +242,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         file.write_all(bytes)?;
         let hint = match name {
             "itl_events.py" => "from itl_events import Events, event",
+            "itl_work.py" => "from itl_work import Work, claim, settle",
             "itl.py" => "from itl import History",
             "itl_inference.py" => "from itl_inference import Ledger",
             "itl_support.py" => "from itl_support import Projection, Study · also export --inference",
@@ -287,6 +292,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             }
         }
         ["events", rest @ ..] => events::run(rest)?,
+        ["work", rest @ ..] => work::run(rest)?,
         ["id"] => println!("{}", fresh()?),
         ["pick", rest @ ..] => return pick::run(rest),
         ["impact", rest @ ..] => impact::run(rest)?,
@@ -386,12 +392,13 @@ fn main() {
         // A short reader such as head has already taken everything it needs.
         // Never apply this to recording commands or to child exit statuses.
         Err(error) if matches!(args.first().and_then(|arg| arg.to_str()),
-                Some("log" | "show" | "sessions" | "why" | "replay" | "compare" | "events"))
+                Some("log" | "show" | "sessions" | "why" | "replay" | "compare" | "events" | "work"))
             && !args.get(1).is_some_and(|arg| arg == "append" || arg.as_encoded_bytes().starts_with(b"import-"))
             && error.downcast_ref::<std::io::Error>().is_some_and(|e| e.kind() == std::io::ErrorKind::BrokenPipe) => {}
         Err(error) => {
             eprintln!("itl: {error}");
-            std::process::exit(if error.is::<events::InvalidPayload>() { 3 }
+            std::process::exit(if let Some(failure) = error.downcast_ref::<work::Failure>() { failure.code }
+                else if error.is::<events::InvalidPayload>() { 3 }
                 else if error.is::<events::LaunchUnavailable>() { 4 }
                 else if error.is::<events::OccurrenceConflict>() && args.get(1).is_some_and(|a| a == "append") { 5 }
                 else { 2 });

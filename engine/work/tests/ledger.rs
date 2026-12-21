@@ -29,8 +29,9 @@ fn play<S: Rows<Error = Infallible>>(draft: &mut Draft<S>, steps: &[Step], histo
         assert_eq!(expected.len(), decision.replies.len(), "{}", why());
         assert!(expected.iter().zip(&decision.replies).all(|(e, r)| agrees(e, r)), "{}", why());
         if let Some(entry) = &decision.entry {
+            draft.enter(history.len() as u64, entry).unwrap();
+            draft.keep(history.len() as u64, Rc::new(entry.clone()));
             history.push(serde_json::to_string(entry).unwrap());
-            draft.enter(Rc::new(entry.clone())).unwrap();
         }
     }
 }
@@ -51,8 +52,8 @@ fn state<S: Rows<Error = Infallible>>(draft: &Draft<S>, expected: &Value) -> Val
         json!([id, body])
     }).collect();
     let items: serde_json::Map<_, _> = expected["items"].as_object().unwrap().keys().map(|item| {
-        let now = draft.current(item).unwrap();
-        (item.clone(), json!([now.generation, now.command, now.latest]))
+        let now = draft.item(item).unwrap();
+        (item.clone(), json!([now.generation, now.command.map(|c| c.event.id), now.latest.map(|e| e.event.id)]))
     }).collect();
     let progress: serde_json::Map<_, _> = draft.consumers().unwrap().into_iter().map(|consumer| {
         let p = draft.progress(&consumer).unwrap();
@@ -79,17 +80,18 @@ fn random_requests_get_the_ledgers_answers() {
         let mut history = Vec::new();
         // The second half reads through to rows it did not make itself.
         let (first, second) = steps.split_at(steps.len() / 2);
-        let mut base = Draft::new(Memory, 0);
+        let mut base = Draft::new(Memory);
         play(&mut base, first, &mut history);
-        let mut draft = Draft::new(&base, base.next());
+        let mut draft = Draft::new(&base);
         play(&mut draft, second, &mut history);
         assert_eq!(state(&draft, &expected), expected, "seed {seed}");
 
-        let mut again = Draft::new(Memory, 0);
-        for text in &history {
+        let mut again = Draft::new(Memory);
+        for (at, text) in history.iter().enumerate() {
             let entry: Entry = serde_json::from_str(text).unwrap();
             assert_eq!(&serde_json::to_string(&entry).unwrap(), text);
-            again.enter(Rc::new(entry)).unwrap();
+            again.enter(at as u64, &entry).unwrap();
+            again.keep(at as u64, Rc::new(entry));
         }
         assert_eq!(state(&again, &expected), expected, "replayed seed {seed}");
     }
