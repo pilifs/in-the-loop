@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T15:48:13.490Z",
-  "duration_seconds": 70091,
+  "ended": "2026-12-21T16:09:47.175Z",
+  "duration_seconds": 71385,
   "stats": {
-    "turns": 51,
-    "api_calls": 2733,
-    "tool_calls": 4864,
-    "tool_errors": 70,
+    "turns": 52,
+    "api_calls": 2768,
+    "tool_calls": 4923,
+    "tool_errors": 72,
     "compactions": 9,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 5374428,
-      "output_tokens": 1112842,
-      "cache_read_input_tokens": 786034102,
+      "input_tokens": 5428466,
+      "output_tokens": 1126265,
+      "cache_read_input_tokens": 797762064,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2349,
-    "Bash": 2344,
+    "exec": 2376,
+    "Bash": 2374,
     "followup_task": 65,
     "send_message": 42,
-    "spawn_agent": 39,
+    "spawn_agent": 41,
     "request_user_input_async": 12,
     "list_agents": 6,
     "sleep": 3,
@@ -178,24 +178,24 @@
     {
       "index": 9,
       "started": "2026-12-21T15:23:52.627Z",
-      "ended": "2026-12-21T15:48:13.490Z",
-      "turns": 2,
-      "api_calls": 123,
+      "ended": "2026-12-21T16:09:47.175Z",
+      "turns": 3,
+      "api_calls": 158,
       "usage": {
-        "input_tokens": 307437,
-        "output_tokens": 42434,
-        "cache_read_input_tokens": 24241194,
+        "input_tokens": 361475,
+        "output_tokens": 55857,
+        "cache_read_input_tokens": 35969156,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 310696
+      "peak_context_tokens": 362944
     }
   ],
   "log": {
-    "sha256": "6a4a325511c7c4464259c8c58b45caa0f2ec3433198e21db40607fb08ab1b025",
-    "bytes": 40700236,
-    "lines": 21880,
+    "sha256": "c166d0a033fded14161c6d3a5780feb6a960845923eec3a426584887e5f6dd4c",
+    "bytes": 41214002,
+    "lines": 22158,
     "gzip_bytes": null,
-    "cutId": "b034f606ad1f5d2bf609e0871ad7320e6640eae9aded3585615995873df21300",
+    "cutId": "d684096ce5724d25f1efc0ec75189b5250b144ef8dcf580aaa87d6b2bebba5ea",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1128,6 +1128,14 @@
       "summary": "Clarify handover, CPU quota and comparison evidence checks",
       "body": "Distinguish a launch-time compaction request from the provider outcome and report measured throttling without predicting time savings. Keep the warning threshold and scheduling policy. Document caller type checks using prepared inputs, combined manifests and the checks from collection through private review preview.\n\nFocused tests covered both CPU message formats, handover thresholds, loop history, attention, classpaths and job lifecycle. The architecture checks, inventory lint, documentation links, retired register and whitespace checks passed.",
       "log_sha256": "6a4a325511c7c4464259c8c58b45caa0f2ec3433198e21db40607fb08ab1b025"
+    },
+    {
+      "change_id": "nvurpqlqkttymvzvkzxzoqnqzvtyxuqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Withhold attribution when a submission cites a rejected start",
+      "body": "A malformed attempt could erase a disagreement between two turns and let the later submission claim the write. Track rejected inputs across the read boundary, preserve independently verified results and keep disputed returns out of write counts. Leave submissions without those references usable.\n\nPassed 87 focused matching, attempt, coverage and factory tests. The new direct and batch regressions reproduce the attribution error before the fix and cover prior starts, absent rosters and legacy returns. U06 and U11 report and tag replays were byte-identical.",
+      "log_sha256": "c166d0a033fded14161c6d3a5780feb6a960845923eec3a426584887e5f6dd4c"
     }
   ],
   "logs": {
@@ -2172,6 +2180,15 @@
       "lines": 21880,
       "gzip_bytes": null,
       "cutId": "b034f606ad1f5d2bf609e0871ad7320e6640eae9aded3585615995873df21300",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "c166d0a033fded14161c6d3a5780feb6a960845923eec3a426584887e5f6dd4c": {
+      "url": null,
+      "bytes": 41214002,
+      "lines": 22158,
+      "gzip_bytes": null,
+      "cutId": "d684096ce5724d25f1efc0ec75189b5250b144ef8dcf580aaa87d6b2bebba5ea",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

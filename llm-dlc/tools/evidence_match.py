@@ -19,6 +19,14 @@ def _required(row, keys):
         raise ValueError("expected an explicit boolean for cutoff eligibility")
 
 
+def _dispute(call):
+    """Keep the observed return, but do not credit its work or attribute a receipt."""
+    call["publication"] = "conflict"
+    call["turns"] = []
+    for row in call["rows"]:
+        row["disputed"] = True
+
+
 def _observed(stream, rows, on_gap, invalid):
     """Keep unresolved submissions too. progress() only groups resolved requests by job."""
     rejected = set()
@@ -76,10 +84,7 @@ def _observed(stream, rows, on_gap, invalid):
             context = actions.get(call["event"])
             if call.get("start") and call["publication"] == "confirmed":
                 if actions.get(call["start"], {}).get("tool") != (context and context["tool"]):
-                    call["publication"] = "conflict"
-                    call["turns"] = []
-                    for resolution in call["rows"]:
-                        resolution["disputed"] = True
+                    _dispute(call)
                     continue
             if not context:
                 continue
@@ -98,6 +103,7 @@ def _combine(stream, rows, calls, turns, gap):
     known = {turn[field]: turn["selection"] for turn in turns if turn["selection"]
              for field in ("selection", "supplied", "binding") if turn.get(field)}
     by_id = {row["id"]: row for row in rows}
+    rejected_starts = set()
     for row in rows:
         if row["source"] not in attempt_roster.ROUTES:
             continue
@@ -105,16 +111,16 @@ def _combine(stream, rows, calls, turns, gap):
             start = attempt_roster.checked(row)
             if row["id"] != identity(row["source"], row["key"]):
                 raise ValueError("wrong start identity")
+            if "rosterError" in row["data"]:
+                if row["data"]["rosterError"] not in ("denied", "unconfirmed"):
+                    raise ValueError("invalid receipt diagnostic")
+                if not row.get("_prior"):
+                    start["rosterError"] = row["data"]["rosterError"]
         except (KeyError, TypeError, ValueError):
+            rejected_starts.add(row["id"])
             gap(row)
             continue
         route, attempt, ref = start["route"], start["attempt"], row["id"]
-        if "rosterError" in row["data"]:
-            if row["data"]["rosterError"] not in ("denied", "unconfirmed"):
-                gap(row)
-                continue
-            if not row.get("_prior"):
-                start["rosterError"] = row["data"]["rosterError"]
         if route == "batch":
             start["requestedRows"] = start.pop("rows")
         scoped = list(dict.fromkeys(known[i] for i in row["inputs"] if i in known))
@@ -134,12 +140,20 @@ def _combine(stream, rows, calls, turns, gap):
                  and call["attempt"] == attempt and set(call["turns"]) == set(scoped))
         if route == "batch":
             exact &= submitted["data"].get("manifest") == start["manifest"]
-        call.update(start=ref, publication="confirmed" if exact else "conflict",
-                    **fields(start, "requestedSpec operation requestedRows manifest rosterError"))
-        if not exact:
-            call["turns"] = []
-            for resolution in call["rows"]:
-                resolution["disputed"] = True
+        call.update(start=ref, **fields(start, "requestedSpec operation requestedRows manifest rosterError"))
+        if exact:
+            call["publication"] = "confirmed"
+        else:
+            _dispute(call)
+    # A bad start must not turn a disputed publication into a legacy
+    # submission that can claim a different turn. Follow only explicit inputs.
+    if rejected_starts:
+        for ref, call in calls.items():
+            if call.get("publication") == "unconfirmed":
+                continue
+            if cited := [i for i in by_id[ref]["inputs"] if i in rejected_starts]:
+                call["invalidStarts"] = cited
+                _dispute(call)
     return list(calls.values())
 
 
@@ -239,7 +253,7 @@ def _calls(native, observations, streams, invalid, finding):
             state = "matched"
             call = candidates[0]
             call["ref"] = row["ref"]
-            if row.get("expectStart") and not call.get("start"):
+            if row.get("expectStart") and not call.get("start") and _call_key(row) not in invalid:
                 finding("attempt", row["attempt"], _absent(row, streams), [row["ref"]], refs,
                         "durable start", "Verify the pre-publication receipt against the worker head.")
             if any(row[k] != call.get(k) for k in ("operation", "requestedSpec", "manifest", "requestedRows")
@@ -273,7 +287,8 @@ def _calls(native, observations, streams, invalid, finding):
             finding("call", call["attempt"], "unmatched", [], [_ref(call)], "independent attempt",
                     "Supply an independent physical call record in this stream.")
         if call.get("publication") == "conflict":
-            finding("attempt", call["attempt"], "conflict", [dict(stream=call["stream"], event=call["start"])],
+            refs = call.get("invalidStarts") or [call["start"]]
+            finding("attempt", call["attempt"], "conflict", [dict(stream=call["stream"], event=ref) for ref in refs],
                     [_ref(call)], "confirmed submission", "Check the attempt input, identity and context.")
         _check_return(call, seen.get(_call_key(call), {}), finding)
         if not call["rows"]:

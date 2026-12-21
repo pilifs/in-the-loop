@@ -126,6 +126,56 @@ class Reconciliation(unittest.TestCase):
         self.assertTrue(report["observations"][0]["rows"][0]["disputed"])
         self.assertEqual(report["results"][0]["origin"], "unknown")
 
+    def test_citing_a_rejected_start_cannot_turn_a_context_conflict_into_credit(self):
+        from batch import work_identity
+
+        for route in ("direct", "batch"):
+            batch = None if route == "direct" else dict(id="b", row="one", work=work_identity({"id": "new"}))
+            result, self.collector = receipt("new", batch=batch)
+            group = Group(None)
+
+            def turn(name):
+                return group.add("agent-client/codex", name, "ContextSelected",
+                                 dict(session="s", invocation=name, attempt=name), name)
+
+            first, second = turn("first"), turn("second")
+            subject = dict(job="new") if not batch else dict(batch="b")
+            intent = dict(operation="submit", requestedSpec=result["spec"]) if not batch else dict(rows=1, manifest="a"*64)
+            start = group.add("job-attempts/" + route, "a", "BatchSubmissionAttempted" if batch else "JobSubmissionAttempted",
+                              dict(attempt="a", **subject, **intent), first)
+            request = group.add("jobs/" + route, "a", "BatchSubmitted" if batch else "JobSubmitted",
+                                dict(request="r", attempt="a", work=None, **subject, manifest=intent.get("manifest")), start, second)
+            group.add("jobs/" + route, "return", "JobResolved",
+                      dict(returned=dict(job="new", work=batch["work"] if batch else None), file_action="write",
+                           spec=result["spec"], **(dict(batch="b", row="one") if batch else {})), request)
+            self.native = dict(calls=[dict(ref="receipt", attempt="a", stream="worker", route=route,
+                                           expectStart=True, due=True, **subject)], results=[result])
+            events = rows(group)
+            self.assertEqual(self.read(events)["results"][0]["origin"], "unknown")
+            for prior in (False, True):
+                self.gaps.clear()
+                events[2].update(_prior=prior)
+                events[2]["data"]["rosterError"] = "bad"
+                report = self.read(events)
+                call, = report["observations"]
+                self.assertEqual(self.gaps, [("worker", start)])
+                self.assertNotIn("start", call)
+                self.assertEqual(call["invalidStarts"], [start])
+                self.assertEqual(report["counts"]["writes"], 0)
+                self.assertEqual(report["counts"]["recordedStarts"], 0)
+                self.assertEqual((call["publication"], call["turns"]), ("conflict", []))
+                self.assertTrue(call["rows"][0]["disputed"])
+                self.assertEqual((report["results"][0]["state"], report["results"][0]["origin"]), ("matched", "unknown"))
+                self.assertFalse(any(f["firstMissing"] == "durable start" for f in report["findings"]))
+            # The same rule applies without the independent roster.
+            self.native["calls"] = []
+            self.assertEqual(self.read(events)["results"][0]["origin"], "unknown")
+            # Only a cited bad start disputes the return. A legacy submission
+            # can independently identify its own turn.
+            events[3]["inputs"] = [second]
+            self.assertEqual(self.read(events)["results"][0]["origin"], "attributed")
+            self.assertEqual(self.read(events[:2] + events[3:])["results"][0]["origin"], "attributed")
+
     def test_manifest_publication_and_same_work_retry_have_separate_cardinalities(self):
         group = Group(None)
         source = "jobs/batch"

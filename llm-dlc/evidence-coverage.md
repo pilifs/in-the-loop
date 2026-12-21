@@ -297,7 +297,11 @@ bound. It cannot demonstrate that every call was seen. A sandbox may deny
 either write. Do not loosen permissions to close a gap. A conflicting receipt
 file stops roster loading. Preserve both copies and verify their identities
 before using the roster. A malformed recorded start with the expected key is
-invalid and does not count as a missing call.
+invalid and does not count as a missing call. If a submission cites a
+rejected start, the report lists the rejected references in `invalidStarts`.
+The returned rows stay visible as disputed. A separately verified collector
+receipt still establishes the result, but this submission cannot establish
+who wrote the job.
 
 The [observer](../jobs/job_attempt_events.py) records `JobSubmissionAttempted`
 and `BatchSubmissionAttempted` with a physical attempt ID. The later

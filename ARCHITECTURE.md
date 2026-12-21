@@ -663,8 +663,11 @@ plan outcome or submission intent with `rosterError`. The coverage reader
 counts these diagnostics separately from absent matches. No extra journal
 append or change of worker permissions is needed.
 Both stores are optional. A start alone says nothing about publication.
-Confirmed submissions cite their exact start. An uncertain append permits one
-exact readback of the whole group, never a repeat of the side effect.
+Confirmed submissions cite their exact start. The [evidence reader](llm-dlc/tools/evidence_match.py)
+marks a return as disputed when it cites a rejected start, even across a saved
+read position. Its collector receipt can still establish the result independently.
+An uncertain append permits one exact readback of the whole group, never a
+repeat of the side effect.
 
 Readiness resolution uses the same request and return path for actual job writes.
 The [collector adapter](jobs/job_events.py) pins receipt bytes while collecting and
