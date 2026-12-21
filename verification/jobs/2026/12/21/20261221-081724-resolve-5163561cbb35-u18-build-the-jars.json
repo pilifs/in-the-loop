@@ -1,0 +1,70 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261221-081724-resolve-5163561cbb35-u18-build-the-jars",
+  "title": "Resolve readiness 5163561cbb35: U18: build the jars and keep the runtime closure of core/spring-boot, at the fix and at the parent, with the landed test classes skipped (they resolve artifacts from Ma",
+  "description": "Makes the operation in verification/readiness/5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261215-173156-boot-u16-u20-logging-u18-jars-offline-0d8b23fe.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b"
+    ],
+    "download-admission": [
+      "on-miss"
+    ],
+    "proof-producer": [
+      "prep-boot-u16-u20-logging-3ac20591b10b"
+    ],
+    "proof-family": [
+      "boot-u16-u20-logging"
+    ],
+    "early-setup": [
+      "3ac20591b10b4fd289d956cd3b5baf07"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261215-173156-boot-u16-u20-logging-u18-jars-offline-0d8b23fe"
+    ],
+    "paths": [
+      "verification/readiness/5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "U18",
+  "submitted": {
+    "at": "2026-12-21T08:17:24+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the prep-boot-u16-u20-logging-3ac20591b10b run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "6dc79e9dd36ba21cfbd83b91b1a361b0fc3ac8e5"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b.json --receipt verification/readiness/receipts/5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ],
+  "format": 9
+}
