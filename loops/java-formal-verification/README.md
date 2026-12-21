@@ -8,7 +8,8 @@
 
 ## Follow a claim to a verdict
 
-For a specific pull request, [search by repository and number](../../examples/README.md#find-an-example).
+For a specific PR, [reopen its project review offline](../../llm-dlc/project-proof.md#reopen-an-existing-review)
+or [find a numbered example](../../examples/README.md#find-an-example).
 Check [which records the example uses](../../examples/README.md#follow-the-evidence).
 For a checker task you can [open one revision’s history](../../examples/README.md#reopen-a-target-task) offline.
 

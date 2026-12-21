@@ -86,6 +86,13 @@ def verify_target(directory, row, plan, handoff, job):
         result["kind"] = "formal proof"
     elif status == "refuted" and (data["evidence"].get("replay") or {}).get("reproduced") is True:
         result.update(kind="qualified counterexample", witness=data["evidence"].get("counterexamples"))
+    elif status in ("established", "refuted"):
+        # Both the plain review and a later assessment read the side's
+        # conclusion. The latter drops kind, so setting kind=open alone can
+        # turn a vacuous proof or unreplayed witness into a reported fix.
+        reason = ("the checker did not establish non-vacuity" if status == "established" else
+                  "replay did not confirm the checker counterexample")
+        result.update(checkerConclusion=status, conclusion="open", blocker=data["evidence"].get("problem") or reason)
     else:
         result["blocker"] = data["evidence"].get("problem") or "the checker has no independently qualified conclusion"
     return result

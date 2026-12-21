@@ -1,14 +1,34 @@
 # Review a Java pull request
 
-Use the repository-operated checkout that your watcher monitors. Its operator supplies the watcher, the configured brief author and domain agent, a verification runner, the toolchains and the repository sources allowed on that machine. Submission reads public GitHub metadata. A maintainer needs the PR URL and access to this checkout.
+[Find a report offline](#reopen-an-existing-review) · [Submit a comparison](#submit-a-comparison) · [Read the answer](#what-a-review-says-first)
+
+## Reopen an existing review
+
+Use the offline readers to find the pinned comparison and its [qualified answer](#what-a-review-says-first).
+A report still in preparation gives its status and destination. Include `--assessment KEY` for a
+[reassessment](#classify-and-reassess-a-pinned-change) of the same revision.
 
 ```sh
-python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/commons-io/pull/879
 python3 llm-dlc/tools/brief_queue.py status https://github.com/apache/commons-io/pull/879
 python3 llm-dlc/tools/brief_queue.py report https://github.com/apache/commons-io/pull/879 --revision 4f1e3e564d0b
 ```
 
-Pass an existing file of PR links in place of the URL to submit a list. The **Proof Workflow** generates a brief for each distinct PR. The submission returns its pinned comparison, queue entry and report path. Repeating a pair reopens it. A changed pair gets its own directory and a link to the previous report. Status and report retrieval use the checkout's records and work offline. Before the review is ready, the report command returns its status and destination. A queued submission writes its comparison, routing and list, and no file at the review's path: the run that does the work publishes there, from a workspace of its own when it submitted from inside itself, and its landing meets nothing of the submission's.
+To look for numbered examples, [search by PR](../examples/README.md#find-an-example).
+The [worked example](../loops/java-formal-verification/README.md#follow-a-claim-to-a-verdict)
+follows a single property through the receipts.
+
+## Submit a comparison
+
+Submission reads public GitHub metadata and can queue new work. Use the repository checkout that
+the operator’s watcher monitors, with its configured brief author, domain agent, verification runner,
+toolchains and permitted sources. For an [as-briefed run](#register-a-prepared-comparison-index-in-an-as-briefed-run)
+check the registration route before submitting.
+
+```sh
+python3 llm-dlc/tools/brief_queue.py prove https://github.com/apache/commons-io/pull/879
+```
+
+Pass an existing file of PR links in place of the URL to submit a list. The **Proof Workflow** generates a brief for each distinct PR. The submission returns its pinned comparison, queue entry and report path. Repeating a pair reopens it. A changed pair gets its own directory and a link to the previous report. A queued submission writes its comparison, routing and list, and no file at the review's path: the run that does the work publishes there, from a workspace of its own when it submitted from inside itself, and its landing meets nothing of the submission's.
 
 A submission whose exact pair an earlier setup asked for reuses that setup when it has a task of the case ready. Among several, one in which the asked task is itself ready is taken before one that has only a fallback ready (a released input beside a build that was withheld), and among equals the one whose task a later job made ready (a pair is set up again because the first setup lacked something), then the first by name.
 
@@ -252,11 +272,29 @@ A review states what its setup did to the build it rests on. Where the setup tur
 
 ## What a review says first
 
+Read the PR’s own question against the registered predictions for **both** revisions.
+Check each side’s evidence, bounds and independent controls before calling a change a fix.
+A refuted parent can be the expected reproduction. A failed control can leave the change open.
+
+- For a numbered target the [collector](tools/project_review.py) requires a reproduced
+  counterexample or a non-vacuous proof. An unqualified checker answer stays in the receipt.
+  The review side stays open and names the blocker.
+- For [finite observations](tools/finite_review.py) check the registered histories and controls.
+  For a [caller proof](tools/project_caller_qualification.py) check the class bindings and JVM readbacks too.
+- For a [bounded change](#consumer-evidence) inspect `changeOutcome` and the uniform property separately.
+  The [assessment](tools/project_assessment.py) projects qualified sides into questions.
+  The [headline](tools/review_findings.py) summarizes them. Follow the [individual findings](#findings-in-a-review)
+  for other behavior observed on the same revisions.
+
+### Prepare a review from verified outputs
+
 The current publisher prepares a review privately. A queued job with an empty reason has one open attempt awaiting its receipt. Collection supplies the original receipt and its verified outputs. If rendering fails, the prior JSON, Markdown and retained members stay visible. The same evidence can be reopened after the renderer is corrected.
 
 `review_preparation.freeze(root, pair, view, directory)` records the comparison, assessment, plan revision, batch, source commits, receipts and output digests. Pass that directory and a fresh destination to `review_preparation.prepare(frozen, destination)`. It returns the review and a manifest naming its input digest and every prepared member relative to the case. A changed registration or missing frozen output prevents delivery. The current single publisher installs the validated members under its existing publication lock. [JUnit and Resilience4j rehearsal](../verification/experiments/run-operations-recovery/reviews.py)
 
 To publish a single historical public-comparison job in a separate assessment of the same pins, copy its numbered plan and register a `retainedAttempt`. Name the source `assessment`, numeric `revision`, repository-relative `comparison` and `plan` paths, `planSha256`, `job` and `receiptSha256`. The plan path is the source assessment’s `plan-revisions/N.plan.json`. The successor may change its assessment, entry, brief, summary and prior-work description. Supply the handoff the job executed and the case-relative fixtures named by the registration. The normal collector verifies the job’s original owner and digests, reads every case-owned output and qualifies it against the original predictions and controls. A later attempt in the historical batch does not enter this delivery. [Original-receipt regression](../verification/experiments/event-driven-commits-hardening/inputs.py)
+
+### Consumer evidence
 
 A case can bind an existing artifact observer to the ordinary publisher with `consumer-evidence.json`.
 It names the frozen plan digest, collector job, observer source, the observation kind, the claim IDs and their
@@ -272,6 +310,8 @@ For a bounded change, `changeOutcome` records whether the qualified parent count
 proof answer the change question. The uniform property, each side's checker verdict, the independent JVM
 control and the registered bounds retain their own records. Both `review.md` and `review.json` use the same
 `consumerEvidence` records. [Consumer qualification](tools/project_consumer.py)
+
+### Findings in a review
 
 A review often finds more than the pull request's own question, and its first lines, after the summary, say so. They are generated from the claims and their observations ([`review_findings.py`](tools/review_findings.py)) and never written by hand. They say what was registered and what was observed, and conclude nothing more. Under *What this review found*, in this order:
 

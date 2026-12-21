@@ -365,6 +365,51 @@ class ProjectComparison(unittest.TestCase):
         with self.assertRaisesRegex(project_pr.Problem, "another archive"):
             project_evidence.ordered_inputs(project_evidence.ROOT, pair, plan, handoff)
 
+    def test_the_pr_question_stays_open_when_a_checker_answer_is_unqualified(self):
+        pair = project_pr.lookup(project_evidence.ROOT, "https://github.com/apache/commons-io/pull/879")
+        directory = project_evidence.ROOT / project_pr.folder(pair)
+        run = project_evidence.load(next((directory / "runs").glob("*/execution.json")))
+        plan = project_evidence.load(directory / "plan.json")
+        handoff = project_evidence.load(directory / "handoff.json")
+        claim = next(c for c in plan["claims"] if c["role"] == "Intent")
+        rows = [r for r in run["rows"] if r["claim"] == claim["id"]]
+
+        def read_row(row):
+            return project_review.verify_target(directory, row, plan, handoff, run["job"])
+
+        def headlines(sides):
+            collected = {**claim, "sides": sides}
+            reassessed = project_review.project_assessment.question_result(collected, "shipped-runtime", directory, directory)
+            return [project_review.review_findings.own_question({"claims": [c]}) for c in (collected, reassessed)]
+
+        qualified = {row["side"]: read_row(row) for row in rows}
+        self.assertEqual({s: r["kind"] for s, r in qualified.items()},
+                         {"parent": "qualified counterexample", "fix": "formal proof"})
+        good = headlines(qualified)
+        self.assertEqual(good[0], good[1])
+        self.assertNotIn("open", good[0])
+
+        def weakened(path):
+            doc = project_evidence.load(path)
+            if path.name == "result.json":
+                if doc["conclusion"]["status"] == "refuted":
+                    doc["evidence"]["replay"]["reproduced"] = False
+                else:
+                    doc["conclusion"]["vacuous"] = True
+            return doc
+
+        with patch.object(project_review, "load", weakened):
+            opened = {row["side"]: read_row(row) for row in rows}
+        for side, raw in (("parent", "refuted"), ("fix", "established")):
+            result = opened[side]
+            self.assertEqual((result["kind"], result["conclusion"]), ("open", "open"))
+            self.assertEqual((result["checkerConclusion"], result["receipt"]), (raw, qualified[side]["receipt"]))
+            self.assertTrue(result["blocker"])
+            for text in headlines({**qualified, side: result}):
+                self.assertIn("open", text)
+                self.assertNotEqual(text, good[0])
+        self.assertEqual(headlines(opened), ["open on both revisions"] * 2)
+
     def test_paired_claims_require_the_registered_classpath_and_independent_observation(self):
         root = project_evidence.ROOT
         directory, = (root / "verification/projects/apache/commons-codec/448").glob("*")
