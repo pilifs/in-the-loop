@@ -72,7 +72,7 @@ impl<'a> Selection<'a> {
             }
         };
         let (store, history) = Store::read_with_history(&root)?;
-        // Even the diagnostic below can block on a pipe.
+        // Close the journal file before a diagnostic can block on a pipe.
         let store = store.detach()?;
         if let Some(error) = missing {
             if store.view().parents(&id).is_none() { return Err(error); }

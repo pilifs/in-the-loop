@@ -1351,7 +1351,7 @@ selects observed stdout failures through this report.
 an optional journal head. The local store exposes the group boundaries verified
 while opening the view. Its ordered extension index restricts payload reads to
 the selected offsets.
-With `--stream` the command verifies the journal once, detaches the read-only index from the lock and emits one complete JSON page per line.
+With `--stream` the command verifies the captured journal once, closes the file and emits one complete JSON page per line from the verified index.
 The Python `pages` iterator uses that stream, pins the first page's head and waits for a clean exit before returning the final page.
 Each page checks the referenced payloads against the verified index, even if a writer has since appended more groups.
 Repeatable `--source` and `--source-prefix` options select a union of sources.

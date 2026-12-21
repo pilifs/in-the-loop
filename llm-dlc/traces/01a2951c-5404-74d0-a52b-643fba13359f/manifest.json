@@ -12,31 +12,38 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T00:47:42.848Z",
-  "duration_seconds": 16060,
+  "ended": "2026-12-21T00:49:21.216Z",
+  "duration_seconds": 16159,
   "stats": {
     "turns": 9,
-    "api_calls": 783,
-    "tool_calls": 1333,
-    "tool_errors": 25,
+    "api_calls": 793,
+    "tool_calls": 1352,
+    "tool_errors": 26,
     "compactions": 2,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 1845522,
-      "output_tokens": 270164,
-      "cache_read_input_tokens": 232409584,
+      "input_tokens": 1853732,
+      "output_tokens": 273188,
+      "cache_read_input_tokens": 233935788,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 677,
-    "Bash": 608,
+    "exec": 687,
+    "Bash": 616,
     "followup_task": 37,
     "send_message": 5,
     "list_agents": 3,
-    "spawn_agent": 3
+    "spawn_agent": 3,
+    "apply_patch": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "ARCHITECTURE.md",
+    "engine/cli/src/events.rs",
+    "engine/cli/src/report.rs",
+    "engine/local/README.md",
+    "engine/local/src/lib.rs"
+  ],
   "context_windows": [
     {
       "index": 0,
@@ -69,24 +76,24 @@
     {
       "index": 2,
       "started": "2026-12-21T00:24:02.534Z",
-      "ended": "2026-12-21T00:47:42.848Z",
+      "ended": "2026-12-21T00:49:21.216Z",
       "turns": 1,
-      "api_calls": 98,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 148631,
-        "output_tokens": 28778,
-        "cache_read_input_tokens": 8223870,
+        "input_tokens": 156841,
+        "output_tokens": 31802,
+        "cache_read_input_tokens": 9750074,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 149163
+      "peak_context_tokens": 157195
     }
   ],
   "log": {
-    "sha256": "dae85c7056b21ad51bfc905d9ebf6e3050b2b0476637c2d1af0288cb7ecf599c",
-    "bytes": 10385788,
-    "lines": 6152,
+    "sha256": "6246a7c7a6c424f6dc5192e31c12b893d0d835f67e86cbd08f0bd7bb44d763c3",
+    "bytes": 10470742,
+    "lines": 6241,
     "gzip_bytes": null,
-    "cutId": "2d399c5fc95b427ecc9aa259ce1c5227b0e5200345ca33a9a994468a2eb34906",
+    "cutId": "59edff826ce3dc9e8bdd51b1d3293ca0cd12e3b9b03cf1775ead1eac3be73970",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -419,6 +426,14 @@
       "summary": "Keep checkpoint fixture pushes in sync with origin",
       "body": "A copied fixture now changes only the Git origin URL, so subsequent retargeting moves fetch and push together as it does in a fresh repository. Cleanup ignores a missing directory at removal time while retaining the process ownership check.\n\nAdapted from 94a904455db7. Reproduced both failures and passed four focused cases covering cleanup, independent checkouts, rehearsal and promotion. A local push reached only the retargeted bare repository, fork cleanup passed, and warm setup used one Git subprocess instead of two.",
       "log_sha256": "dae85c7056b21ad51bfc905d9ebf6e3050b2b0476637c2d1af0288cb7ecf599c"
+    },
+    {
+      "change_id": "mwzyysltwqznnrppomoozsomyrsytkqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clarify when a journal reader releases its lock and closes the file",
+      "body": "Describe the shared lock ending at capture, verification over the captured extent, and detachment closing the file before output. Align the architecture guide, storage API notes and CLI comments with the bounded reader. No runtime code changed.\n\nPassed eight local-store tests, two CLI cases, six architecture checks and inventory lint. The release rebuild differs from the fe1693945c31 alpha only in the ELF build ID, symbol table and string table. The stripped comparison copies matched byte for byte.",
+      "log_sha256": "6246a7c7a6c424f6dc5192e31c12b893d0d835f67e86cbd08f0bd7bb44d763c3"
     }
   ],
   "logs": {
@@ -788,6 +803,15 @@
       "lines": 6152,
       "gzip_bytes": null,
       "cutId": "2d399c5fc95b427ecc9aa259ce1c5227b0e5200345ca33a9a994468a2eb34906",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "6246a7c7a6c424f6dc5192e31c12b893d0d835f67e86cbd08f0bd7bb44d763c3": {
+      "url": null,
+      "bytes": 10470742,
+      "lines": 6241,
+      "gzip_bytes": null,
+      "cutId": "59edff826ce3dc9e8bdd51b1d3293ca0cd12e3b9b03cf1775ead1eac3be73970",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

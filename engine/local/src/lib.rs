@@ -211,8 +211,8 @@ impl Store {
         Self::lock(location(root, false)?, false)?.indexed_at(revision)
     }
 
-    /// Read a fully checked archive for a custom projection. Release the
-    /// lock before returning and skip building the default view.
+    /// Release the shared lock after capture, then verify the archive
+    /// for a custom projection without building the default view.
     pub fn read_history(root: &Path) -> Result<History<Archive>> {
         Self::lock(location(root, false)?, false)?.history()
     }
