@@ -12,25 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-21T23:21:15.068Z",
-  "duration_seconds": 9692,
+  "ended": "2026-12-21T23:24:51.678Z",
+  "duration_seconds": 9908,
   "stats": {
     "turns": 14,
-    "api_calls": 162,
-    "tool_calls": 318,
+    "api_calls": 168,
+    "tool_calls": 326,
     "tool_errors": 4,
     "compactions": 3,
     "peak_context_tokens": 565225,
     "usage": {
-      "input_tokens": 332,
-      "output_tokens": 594110,
-      "cache_read_input_tokens": 52703131,
-      "cache_creation_input_tokens": 1919846
+      "input_tokens": 344,
+      "output_tokens": 606746,
+      "cache_read_input_tokens": 55031103,
+      "cache_creation_input_tokens": 1941427
     }
   },
   "tools": {
-    "Bash": 305,
+    "Bash": 311,
     "Read": 12,
+    "SendMessage": 1,
+    "ToolSearch": 1,
     "Write": 1
   },
   "files_touched": [
@@ -82,24 +84,24 @@
     {
       "index": 3,
       "started": "2026-12-21T22:54:05.569Z",
-      "ended": "2026-12-21T23:21:15.068Z",
+      "ended": "2026-12-21T23:24:51.678Z",
       "turns": 3,
-      "api_calls": 40,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 84,
-        "output_tokens": 90789,
-        "cache_read_input_tokens": 9963647,
-        "cache_creation_input_tokens": 357792
+        "input_tokens": 96,
+        "output_tokens": 103425,
+        "cache_read_input_tokens": 12291619,
+        "cache_creation_input_tokens": 379373
       },
-      "peak_context_tokens": 379343
+      "peak_context_tokens": 400924
     }
   ],
   "log": {
-    "sha256": "cbc32ecb0e548c16b3827a0fb8687e19b66688921a420725ba8c62a44e935b7a",
-    "bytes": 3814479,
-    "lines": 2199,
+    "sha256": "829508e05f10ae4c4f73b8e5b9e39cda21e522000cc7afc68d341540d39169e3",
+    "bytes": 3874696,
+    "lines": 2259,
     "gzip_bytes": null,
-    "cutId": "cdffdbfc91bcd3c0d94d683adced8f1a903e53e346b88712ed1b9c00fa07be6d",
+    "cutId": "18b2378dc33703c0ae2edbebf6a2ddc39231c443c8a982145083af99d87ef906",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -192,6 +194,14 @@
       "summary": "Compare every work filter with a full scan",
       "body": "Follow-ups to the review of the shared journal. One test now tries 792 combinations of filters against a plain scan of all events, in place of a few examples. The backup check damages each snapshot in turn, a leftover of an interrupted save has to disappear, and a backup label that names another folder has to be refused.\n\nTaking over a journal now waits for its writer, which could otherwise clear away the file being saved. The compiler refuses to share a segment reader between threads, since each read moves its one position. The cleanup keeps the review's rule, to remove only names this code makes, in fewer lines.\n\nThe live client check gave the program 0.1 ms and then relied on nothing having been recorded. An optimized build is fast enough to record it, so the check failed every time there. It now sends a request that never changes anything, and passed 25 of 25 times.\n\nEach of 37 fixes was taken out in turn and a test noticed every one. The changed selection passed 462 tests with none skipped. A copy of the real ledger with 11,476 events and 2,000 random histories showed no difference. 1,005 commands were killed at random moments, and each of 1,000 pieces of work was finished once.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cbc32ecb0e548c16b3827a0fb8687e19b66688921a420725ba8c62a44e935b7a"
+    },
+    {
+      "change_id": "mtqtvyqvsrvokkkptuvyunppopupxtwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for prep-boot-u16-u20-lo...",
+      "body": "Record the watcher’s progress on the single-agent run prep-boot-u16-u20-logging-3ac20591b10b before landing its work.",
+      "log_sha256": "829508e05f10ae4c4f73b8e5b9e39cda21e522000cc7afc68d341540d39169e3"
     }
   ],
   "logs": {
@@ -264,6 +274,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d5702e860f9ab82c91909113c56bbbedd6e1f322d2c2f1bff7bba9725c1fce6d",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "829508e05f10ae4c4f73b8e5b9e39cda21e522000cc7afc68d341540d39169e3": {
+      "url": null,
+      "bytes": 3874696,
+      "lines": 2259,
+      "gzip_bytes": null,
+      "cutId": "18b2378dc33703c0ae2edbebf6a2ddc39231c443c8a982145083af99d87ef906",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
