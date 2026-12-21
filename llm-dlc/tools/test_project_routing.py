@@ -914,9 +914,23 @@ class AsBriefed(unittest.TestCase):
     def test_recheck_domain_and_workspace_after_source_checks(self):
         self.run.update(folder=str(self.home))
         self.assertIn("own workspace", self.cli())
+        import contextlib
+        import io
+        import os
+        import project_register
         self.run.update(folder=str(self.root), launchIntent="superseded")
         self.assertIn("stale", self.cli())
-        self.run.update(launchIntent=None)
+        self.run.update(launchIntent="missing-pid", loop={})
+        with patch.object(self.run.__class__, "running", return_value=True), self.assertRaisesRegex(brief_queue.Problem, "stale"):
+            project_register.owner(self.root, self.home, self.run, brief_queue.read(self.home))
+        self.run.update(launchIntent=None, loop={"pid": os.getpid()})
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(brief_queue.main(["project-register", "/outside/request.json", "--json"], root=self.root), 1)
+        self.assertIn("inside this domain workspace", err.getvalue())
+        saved = (self.root / self.path).read_bytes()
+        (self.root / self.path).write_text("{not-json")
+        self.assertIn("cannot register", self.cli())
+        (self.root / self.path).write_bytes(saved)
         with patch.object(project_evidence.job_setup, "queue_view", side_effect=lambda: self.run.update(loop={})):
             self.assertIn("active as-briefed", self.cli())
         self.assertFalse((self.root / project_pr.PROJECTS).exists())

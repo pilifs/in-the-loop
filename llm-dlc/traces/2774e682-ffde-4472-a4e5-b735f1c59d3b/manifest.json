@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-20T21:54:07Z",
-  "ended": "2026-12-21T13:52:03Z",
-  "duration_seconds": 57476,
+  "ended": "2026-12-21T14:26:38Z",
+  "duration_seconds": 59551,
   "stats": {
-    "turns": 22,
-    "api_calls": 562,
-    "tool_calls": 1183,
-    "tool_errors": 56,
+    "turns": 23,
+    "api_calls": 630,
+    "tool_calls": 1355,
+    "tool_errors": 63,
     "compactions": 7,
     "peak_context_tokens": 510742,
     "usage": {
-      "input_tokens": 4795848,
-      "output_tokens": 805779,
-      "cache_read_input_tokens": 165220814,
+      "input_tokens": 5124728,
+      "output_tokens": 892229,
+      "cache_read_input_tokens": 180895449,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 492,
-    "Bash": 483,
-    "Edit": 92,
-    "manage_task": 50,
-    "update_steps": 48,
+    "Bash": 561,
+    "Read": 549,
+    "Edit": 117,
+    "manage_task": 58,
+    "update_steps": 52,
     "Write": 14,
     "schedule": 4
   },
@@ -94,7 +94,23 @@
     "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/test_project_schedule_cover.py",
     "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/test_queue_keeping.py",
     "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/test_writer_observe.py",
-    "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/writer_observe.py"
+    "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/writer_observe.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/brief_intake.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/claude_events.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/intake_delivery.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/java_readback.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/loop_events.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/observation_roster.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/project_register.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/single_run.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/test_brief_intake.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/test_evidence_attempts.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/test_evidence_coverage.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/test_factory_events.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/test_feature_loop.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/test_project_routing.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/test_writer_upcoming.py",
+    "~/code/in-the-loop-itl-u06-followup-fixes/llm-dlc/tools/writer_upcoming.py"
   ],
   "context_windows": [
     {
@@ -198,24 +214,24 @@
     {
       "index": 7,
       "started": "2026-12-21T13:32:01Z",
-      "ended": "2026-12-21T13:52:03Z",
-      "turns": 1,
-      "api_calls": 8,
+      "ended": "2026-12-21T14:26:38Z",
+      "turns": 2,
+      "api_calls": 76,
       "usage": {
-        "input_tokens": 46748,
-        "output_tokens": 5206,
-        "cache_read_input_tokens": 208212,
+        "input_tokens": 375628,
+        "output_tokens": 91656,
+        "cache_read_input_tokens": 15882847,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 40497
+      "peak_context_tokens": 323252
     }
   ],
   "log": {
-    "sha256": "2f3d437a14fdcacf0b4b6fc18ef88247777d0c2be398139f75b40fdeb1e4bfc2",
-    "bytes": 8885064,
-    "lines": 1838,
+    "sha256": "420dfeefcfdbdb57013a80a92d0d57f11b8fc577056b56ef8fac8894fa975f02",
+    "bytes": 9766248,
+    "lines": 2085,
     "gzip_bytes": null,
-    "cutId": "249f1ec63c1ff73733eb8002b1a9817092fbc06f226e40d4961f02b49866c1fb",
+    "cutId": "fe82279548716147b22c5edfbf1dcc8ccbdded19107d610309abad250d3d9b8d",
     "generation": 1,
     "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b"
   },
@@ -404,6 +420,14 @@
       "summary": "Record the reviewed brief itl-documentation-north-star",
       "body": "Admit revision 1 of itl-documentation-north-star with its frozen plan and queue decision.",
       "log_sha256": "2f3d437a14fdcacf0b4b6fc18ef88247777d0c2be398139f75b40fdeb1e4bfc2"
+    },
+    {
+      "change_id": "qtyqkqouwuwxtouxroynwqrppptwtyno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden U06 follow-up validation, error handling and Claude progress coalescing",
+      "body": "Tighten input/schema validation and error boundaries across the six U06 follow-up changes: clear stale forecast sources across retry failures and report installed snapshot age on cold start in writer_upcoming.py; validate exact key/type shapes, cache repeated legacy source commits, and short-circuit empty work in java_readback.py; enforce fixed prefix and --autocompact argument checks in claude_events.py and coalesce result+EOF into one TurnProgress append in loop_events.py; convert missing/tampered retained templates and journal paths to Problem in brief_intake.py, intake_delivery.py and single_run.py; guard missing loop/pid and out-of-root/malformed requests in project_register.py; and validate timezone-aware timestamps and string digests in observation_roster.py. Verified with 176 focused tests across 10 test modules, 21/21 test_brief_intake tests after folding the new checks in, test_costs.py lint, and git diff --check.",
+      "log_sha256": "420dfeefcfdbdb57013a80a92d0d57f11b8fc577056b56ef8fac8894fa975f02"
     }
   ],
   "logs": {
@@ -512,6 +536,15 @@
       "lines": 1838,
       "gzip_bytes": null,
       "cutId": "249f1ec63c1ff73733eb8002b1a9817092fbc06f226e40d4961f02b49866c1fb",
+      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
+      "generation": 1
+    },
+    "420dfeefcfdbdb57013a80a92d0d57f11b8fc577056b56ef8fac8894fa975f02": {
+      "url": null,
+      "bytes": 9766248,
+      "lines": 2085,
+      "gzip_bytes": null,
+      "cutId": "fe82279548716147b22c5edfbf1dcc8ccbdded19107d610309abad250d3d9b8d",
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     }

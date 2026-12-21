@@ -295,9 +295,26 @@ class PrivateCache(unittest.TestCase):
                 upcoming.refresh(writer, wait=True)
                 health = upcoming.health(writer, detail["observedAt"] + 130)
                 self.assertEqual(health["outcome"], "failed")
+                self.assertNotIn("sources", health)
                 self.assertEqual(health["ageSeconds"], 130)
                 self.assertTrue(health["expired"])
                 self.assertNotIn("private-text", json.dumps(health))
+            with mock.patch.object(upcoming, "_attempt", None):
+                cold = upcoming.health(writer, detail["observedAt"] + 130)
+                self.assertEqual(cold["outcome"], "unknown")
+                self.assertEqual(cold["ageSeconds"], 130)
+                self.assertTrue(cold["expired"])
+            retry_detail = {}
+            outcomes = [upcoming._Moved("jobs"), None]
+            def moved_then_missing(*_args):
+                nxt = outcomes.pop(0)
+                if isinstance(nxt, Exception):
+                    raise nxt
+                return nxt
+            with mock.patch.object(upcoming, "_unchanged", return_value=False), mock.patch.object(
+                    upcoming, "_materialize", side_effect=moved_then_missing):
+                self.assertFalse(upcoming._refresh(writer, detail=retry_detail))
+                self.assertEqual(retry_detail, {"outcome": "unavailable"})
             self.assertEqual(len(calls), 2)
             self.assertEqual(path.read_bytes(), before)
             self.assertEqual(upcoming.read(writer, options())["state"], "stale")

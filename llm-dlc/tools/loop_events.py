@@ -92,20 +92,24 @@ def _marker(path):
 class ClaudeProgress:
     """One writer, one pending count snapshot. Never put provider bytes on the queue."""
 
+    RESULT_COALESCE = 0.02
+
     def __init__(self, path, cli, manual):
         import threading
         self.path, self.cli, self.manual = path, cli, manual
         self.changed = threading.Condition()
         self.thread = None
         self.started = self.finished = self.results = 0
-        self.flush = self.closed = self.eof = self.failed = False
+        self.flush_at = None
+        self.closed = self.eof = self.failed = False
 
     def see(self, row):
         if self.failed or not isinstance(row, dict) or row.get("parent_tool_use_id") is not None:
             return
         kind = row.get("type")
         result = kind == "result"
-        boundary = result or (kind == "system" and row.get("subtype") == "compact_boundary")
+        compact = kind == "system" and row.get("subtype") == "compact_boundary"
+        boundary = result or compact
         count = 0
         if kind in ("assistant", "user") and isinstance(row.get("message"), dict):
             blocks = row["message"].get("content")
@@ -130,7 +134,12 @@ class ClaudeProgress:
                 self.finished += count
             elif result:
                 self.results += 1
-            self.flush |= boundary
+            if compact:
+                self.flush_at = 0.0
+            elif result:
+                import time
+                target = time.monotonic() + self.RESULT_COALESCE
+                self.flush_at = target if self.flush_at is None else min(self.flush_at, target)
             self.changed.notify()
 
     def _send(self):
@@ -145,16 +154,19 @@ class ClaudeProgress:
             while True:
                 with self.changed:
                     counts = self.started, self.finished, self.results
-                    if not self.closed and not self.flush:
-                        if prior == counts:
-                            self.changed.wait()
-                            continue
-                        remaining = due - time.monotonic()
+                    if not self.closed:
+                        if self.flush_at is None:
+                            if prior == counts:
+                                self.changed.wait()
+                                continue
+                            remaining = due - time.monotonic()
+                        else:
+                            remaining = self.flush_at - time.monotonic()
                         if remaining > 0:
                             self.changed.wait(remaining)
                             continue
                     closed, eof = self.closed, self.eof
-                    self.flush = False
+                    self.flush_at = None
                 # Cap even a hostile stream of apparent boundaries. Reserve the final totals.
                 if (ordinal < 512 and prior != counts) or eof:
                     ordinal += 1

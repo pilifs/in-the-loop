@@ -2268,7 +2268,10 @@ def phase_template(run: Run, args: argparse.Namespace, phase: str, path: str) ->
                     or approval.get("definitionSha256") != queued["definitionSha256"]
                     or approval.get("domain") != args.domain_run):
                 raise Problem("the reviewed settings no longer select this review template")
-            return writer_runs.retained_input(authority, approval.get("templateSha256")).read_text()
+            try:
+                return writer_runs.retained_input(authority, approval.get("templateSha256")).read_text()
+            except ValueError as exc:
+                raise Problem(str(exc)) from None
         if not texts.get("first") or not texts.get("continue"):
             raise Problem(f"prompts.{phase}: the admitted brief is missing its first or continue text")
         if phase == "generate" and texts.get("handoffSha256"):

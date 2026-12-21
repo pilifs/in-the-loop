@@ -1161,6 +1161,12 @@ class Integration(unittest.TestCase):
         argv.extend(["--autocompact", "450k", "--disallowedTools", "Agent", "Task",
                      "--permission-mode", "auto", "--output-format", "stream-json", "--verbose"])
         self.assertEqual(claude_events.permission_mode([*argv, "--permission-mode", "other"]), "unknown")
+        self.assertEqual(claude_events.permission_mode(
+            ["claude", "-p", private, "--permission-mode", "dontAsk", "--model", "model", "--effort", "high",
+             "--permission-mode", "auto", "--output-format", "stream-json", "--verbose"]), "unknown")
+        self.assertEqual(claude_events.permission_mode(
+            ["claude", "-p", private, "--resume", "wanted", "--model", "model", "--effort", "high",
+             "--autocompact", "--permission-mode", "auto", "--output-format", "stream-json", "--verbose"]), "unknown")
         with tempfile.TemporaryDirectory() as tmp:
             history = History(Path(tmp))
             path = history.root / "turn"

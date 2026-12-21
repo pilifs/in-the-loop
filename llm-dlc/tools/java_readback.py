@@ -87,12 +87,19 @@ def _read(authority, line, base, directory, pins):
     review = json.loads((base / directory / "review.json").read_bytes())
     cited = {a["job"] for a in review["attempts"] if a.get("receiptSha256")}
     paths = [directory + "/" + name for name in ("comparison.json", "plan.json", "handoff.json")]
+    legacy_inputs = {}
     for job in sorted(cited):
         pin = pins[job]
         if pin["legacy"]:
-            source = base / pin["sourceCommit"]
-            writer_outputs.materialize(authority, pin["sourceCommit"], paths, source)
-            inputs = {p: factory.digest((source / p).read_bytes()) for p in paths}
+            commit = pin["sourceCommit"]
+            if not isinstance(commit, str) or not re.fullmatch("[0-9a-f]{40}", commit):
+                raise ValueError("invalid source commit")
+            inputs = legacy_inputs.get(commit)
+            if inputs is None:
+                source = base / commit
+                writer_outputs.materialize(authority, commit, paths, source)
+                inputs = {p: factory.digest((source / p).read_bytes()) for p in paths}
+                legacy_inputs[commit] = inputs
         else:
             inputs = pin["inputs"]
         for path in paths:
@@ -103,12 +110,14 @@ def _read(authority, line, base, directory, pins):
 
 def export(authority, line, work, native, streams, scratch):
     """Only read cases named by the selected jobs with matching collector observations."""
+    native["javaReadback"] = []
+    if not work:
+        return
     import evidence_match
     chosen = evidence_match.reconcile(streams, native, lambda *_: None)
     matched = {r["job"]: r for r in chosen["results"] if r["state"] == "matched"}
     specs = {r["job"]: r["spec"] for r in native["jobs"]}
     groups = defaultdict(dict)
-    native["javaReadback"] = []
     for job, project in work.items():
         pin = matched.get(job)
         if pin and specs.get(job) == pin["spec"] and _case(project.get("directory")):
@@ -129,20 +138,33 @@ def export(authority, line, work, native, streams, scratch):
 
 
 def validate(native):
-    pins = {(r["job"], r["receipt"], r["sourceCommit"]) for r in native["results"]}
-    lines = {s["ref"] for s in native["sources"] if s.get("status") == "admitted tree"}
+    base_keys = {"ref", "revision", "job", "case", "receipt", "sourceCommit", "judgments"}
+    checked_keys = base_keys | {"planSha256", "handoffSha256", "executionSha256", "reviewSha256", "registrations"}
+    judgment_keys = {"claim", "side", "role", "status"}
+    pins = {(r.get("job"), r.get("receipt"), r.get("sourceCommit"))
+            for r in native.get("results", ()) if isinstance(r, dict)}
+    lines = {s.get("ref") for s in native.get("sources", ())
+             if isinstance(s, dict) and s.get("status") == "admitted tree"}
     seen = set()
     for row in native["javaReadback"]:
-        item = {k: v for k, v in row.items() if k not in ("ref", "revision")}
-        if (not _case(row["case"]) or row["revision"] not in lines
-                or not re.fullmatch("[0-9a-f]{40}", row["revision"])
-                or (row["job"], row["receipt"], row["sourceCommit"]) not in pins or row["job"] in seen
-                or row["ref"] != factory.key(row["revision"], item)
-                or not isinstance(row["judgments"], list)
-                or row["judgments"] and (type(row["registrations"]) is not int or row["registrations"] <= 0
-                    or not all(re.fullmatch("[0-9a-f]{64}", row[k]) for k in (
-                        "planSha256", "handoffSha256", "executionSha256", "reviewSha256"))
-                    or not all(j["side"] in ("parent", "fix") and j["claim"] and j["role"] and j["status"]
-                               for j in row["judgments"]))):
+        if not isinstance(row, dict):
             raise ValueError("invalid Java readback")
-        seen.add(row["job"])
+        judgments = row.get("judgments")
+        expected_keys = checked_keys if judgments else base_keys
+        rev = row.get("revision")
+        job = row.get("job")
+        item = {k: v for k, v in row.items() if k not in ("ref", "revision")}
+        if (row.keys() != expected_keys or not _case(row.get("case"))
+                or not isinstance(rev, str) or rev not in lines or not re.fullmatch("[0-9a-f]{40}", rev)
+                or not isinstance(job, str) or (job, row.get("receipt"), row.get("sourceCommit")) not in pins
+                or job in seen or row.get("ref") != factory.key(rev, item)
+                or not isinstance(judgments, list)
+                or judgments and (type(row.get("registrations")) is not int or row["registrations"] <= 0
+                    or not all(isinstance(row.get(k), str) and re.fullmatch("[0-9a-f]{64}", row[k]) for k in (
+                        "planSha256", "handoffSha256", "executionSha256", "reviewSha256"))
+                    or not all(isinstance(j, dict) and j.keys() == judgment_keys
+                               and j["side"] in ("parent", "fix")
+                               and all(isinstance(j[k], str) and j[k] for k in ("claim", "role", "status"))
+                               for j in judgments))):
+            raise ValueError("invalid Java readback")
+        seen.add(job)

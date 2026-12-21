@@ -42,12 +42,31 @@ class _Moved(InterruptedError):
         self.sources = sorted(sources)
 
 
+def _installed_observed_at(writer, now):
+    path = writer.directory / CACHE
+    try:
+        with contextlib.closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+            db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("PRAGMA query_only=ON")
+            meta = json.loads(db.execute("SELECT meta FROM header").fetchone()[0])
+        if meta["schema"] == SCHEMA and 0 <= meta["observedAt"] <= now:
+            return meta["observedAt"]
+    except (sqlite3.Error, OSError, ValueError, TypeError, KeyError):
+        return None
+    return None
+
+
 def health(writer, now):
     """The last completed attempt by this owner. A retry never renews the snapshot."""
     attempt = _attempt
     report = dict(attempt[1]) if attempt and attempt[0] == writer.directory else {"outcome": "unknown"}
     report["refreshing"] = busy()
-    if (stamp := report.get("observedAt")) is not None and now >= stamp:
+    stamp = report.get("observedAt")
+    if stamp is None:
+        stamp = _installed_observed_at(writer, now)
+        if stamp is not None:
+            report["observedAt"] = stamp
+    if stamp is not None and now >= stamp:
         report["ageSeconds"] = int(now - stamp)
         report["expired"] = now - stamp >= EXPIRE
     return report
@@ -390,6 +409,8 @@ def _refresh(writer, *, clock=time.time, read_jobs=_read_jobs, detail=None):
             try:
                 document = _materialize(writer, root, clock, read_jobs)
                 if not document:
+                    detail.update(outcome="unavailable")
+                    detail.pop("sources", None)
                     return False
                 _publish(writer, root, clock, *document)
                 meta, _ = document
@@ -401,6 +422,7 @@ def _refresh(writer, *, clock=time.time, read_jobs=_read_jobs, detail=None):
                 detail.update(outcome="superseded", sources=exc.sources)
             except InterruptedError:
                 detail.update(outcome="interrupted")
+                detail.pop("sources", None)
         return False
 
 
@@ -429,6 +451,7 @@ def refresh(writer, *, wait=False):
             # Observability must not prevent queue work. Existing readers see
             # the original timestamp and eventual expiry, never a fresh idle.
             detail.update(outcome="failed")
+            detail.pop("sources", None)
         finally:
             _attempt = (writer.directory, dict(detail, checkedAt=time.time()))
             _last = (started, writer.directory)

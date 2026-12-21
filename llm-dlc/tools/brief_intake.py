@@ -346,7 +346,10 @@ def review_update(api, root, data, args, entry, changes, *, confirming=False):
             # Bind the missing prompt separately without rewriting any launched bytes.
             pin = intake.get("reviewAmendment", {}).get("templateSha256")
             if pin:
-                writer_runs.retained_input(authority, pin)
+                try:
+                    writer_runs.retained_input(authority, pin)
+                except (OSError, ValueError) as exc:
+                    raise Problem(f"cannot confirm the pinned review template: {exc}") from None
             else:
                 first, cont, pin = db._load_template(root, api.single_run.REVIEW_TEMPLATE)
                 if not first or not cont:

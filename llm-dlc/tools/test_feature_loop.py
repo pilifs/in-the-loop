@@ -194,6 +194,30 @@ class LoopHistory(unittest.TestCase):
             progress = loop.Progress(marker, "/fixture", True)
             progress.result(dict(subtype="success"), None)
             self.assertEqual(list(journal.rows.values())[-1]["kind"], "CompactionResult")
+            # A normal result followed immediately by EOF coalesces into one append.
+            coalesced = History(None)
+            target.return_value = coalesced
+            single = loop.ClaudeProgress(marker, "/fixture", True)
+            single.see(dict(type="result"))
+            single.close(True)
+            row, = coalesced.rows.values()
+            self.assertEqual((row["data"]["results"], row["data"]["eof"]), (1, True))
+            # A result on an open stream (e.g., awaiting a background task) still flushes before EOF.
+            from types import SimpleNamespace
+            woken = threading.Event()
+            open_journal = History(None)
+            def record_open(rows):
+                open_journal.append(rows)
+                woken.set()
+            target.return_value = SimpleNamespace(append=record_open)
+            open_stream = loop.ClaudeProgress(marker, "/fixture", True)
+            try:
+                open_stream.see(dict(type="result"))
+                self.assertTrue(woken.wait(1))
+                first, = open_journal.rows.values()
+                self.assertEqual((first["data"]["results"], first["data"]["eof"]), (1, False))
+            finally:
+                open_stream.close(True)
 
     def test_each_result_and_consumed_verdict_follow_just_the_original_selection(self):
         from unittest.mock import patch

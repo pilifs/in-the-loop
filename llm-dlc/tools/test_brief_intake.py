@@ -424,6 +424,17 @@ class Intake(unittest.TestCase):
         self.assertEqual(latest["templateSha256"], db.sha256_bytes(pinned.encode()))
         with self.assertRaisesRegex(q.Problem, "stale"):
             delivery.apply(q, self.root, args, intake.prepare)
+        retained = self.authority.directory / "run-inputs" / latest["templateSha256"]
+        retained.write_text("tampered")
+        with self.assertRaisesRegex(q.Problem, "pinned review template"):
+            self.preview(self.args("--set", "reviewCycles=3", "--reason", "More review", operation="update"))
+        probe = SimpleNamespace(
+            queue_record=json.dumps(dict(entry="sample", definitionSha256=entry["approvedBrief"]["definitionSha256"],
+                                         reviewAmendment=latest["request"])),
+            brief=entry["copy"], domain_run="sample")
+        with self.assertRaisesRegex(q.single_run.Problem, "retained run input"):
+            q.single_run.phase_template(q.single_run.Run(self.root, "sample-review"), probe, "review", "unused")
+        retained.write_text(pinned)
         with patch.object(q, "launch_review") as launch:
             plan = q.effective(data, entry)
             data["hold"] = {"reason": "paused"}
@@ -444,6 +455,13 @@ class Intake(unittest.TestCase):
             launch.assert_called_once()
         with self.assertRaisesRegex(q.Problem, "already started"):
             self.preview(self.args("--set", "holdAfter=no", "--reason", "changed", operation="update"))
+        with q.locked(self.root) as data:
+            current, = data["entries"]
+            bad = dict(latest, journal=["outside/decision.json"])
+            bad.pop("commit", None)
+            state.update_entry(current, intake=dict(current["intake"], pending=True, reviewAmendment=bad))
+        with self.assertRaisesRegex(q.Problem, "saved review decision"):
+            delivery.finish(q, self.root, "sample")
 
     def test_stopped_review_requires_unchanged_workspace_receipt_and_no_competing_launch(self):
         prior = self.stopped()

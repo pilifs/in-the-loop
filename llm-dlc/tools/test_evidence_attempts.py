@@ -92,6 +92,12 @@ class Attempts(unittest.TestCase):
         self.assertFalse(foreign)
         files = list((self.folder / "activity").glob("*.json"))
         self.assertTrue(all(p.stat().st_mode & 0o777 == 0o600 and "discard" not in p.read_text() for p in files))
+        import json
+        sample = json.loads(files[0].read_bytes())
+        for bad in (dict(sample, utc="2026-12-21T14:00:00"), dict(sample, utc="not-a-time"),
+                    dict(sample, promptSha256=123) if "client" in sample else dict(sample, planSha256=123)):
+            with self.assertRaisesRegex(ValueError, "invalid activity receipt"):
+                observation_roster._check(bad)
         files[0].write_bytes(b"{}")
         with self.assertRaisesRegex(ValueError, "damaged"):
             observation_roster.include({}, self.folder, self.stream, [leg])

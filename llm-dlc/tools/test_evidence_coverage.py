@@ -124,6 +124,25 @@ class BriefEvidence(unittest.TestCase):
         for field in ("planSha256", "handoffSha256", "reviewSha256", "executionSha256"):
             with self.assertRaises(ValueError):
                 java.validate(dict(data, javaReadback=[dict(row, **{field: "a"*64})]))
+        empty_item = dict(job=job, case=case, receipt=pin["receipt"], sourceCommit=pin["sourceCommit"], judgments=[])
+        empty_row = dict(empty_item, revision=rev, ref=key(rev, empty_item))
+        java.validate(dict(data, javaReadback=[empty_row]))
+        for bad in (
+            {"ref": "x"},
+            dict(row, revision=123),
+            dict(row, planSha256=None),
+            dict(row, judgments=["not-a-dict"]),
+            dict(row, judgments=[dict(row["judgments"][0], claim=1)]),
+            dict(row, judgments=[dict(row["judgments"][0], extra="x")]),
+            dict(empty_row, extra="x"),
+        ):
+            with self.assertRaises(ValueError):
+                java.validate(dict(data, javaReadback=[bad]))
+        from unittest.mock import patch
+        with patch("evidence_match.reconcile", side_effect=AssertionError):
+            out = {}
+            java.export(None, rev, {}, out, {}, None)
+            self.assertEqual(out["javaReadback"], [])
         with self.assertRaisesRegex(ValueError, "no matching collector"):
             analyze({}, legs=[], javaReadback=[row])
 

@@ -219,10 +219,15 @@ def _finish(api, root, name):
     if amendment := marker.get("reviewAmendment"):
         if amendment.get("commit"):
             return {"name": name, "alreadyUpdated": True, "commit": amendment["commit"]}, []
-        paths = amendment["journal"]
-        relative = Path(paths[0]).relative_to(state.JOURNAL_DIR) if len(paths) == 1 else None
-        match = relative and state.JOURNAL_NAME.fullmatch(relative.as_posix())
-        if not match or db.sha256_bytes(inbox.read(root / paths[0]))[:12] != match[4]:
+        paths = amendment.get("journal")
+        try:
+            relative = (Path(paths[0]).relative_to(state.JOURNAL_DIR)
+                        if isinstance(paths, list) and len(paths) == 1 and isinstance(paths[0], str) else None)
+            match = relative and state.JOURNAL_NAME.fullmatch(relative.as_posix())
+            ok = bool(match) and db.sha256_bytes(inbox.read(root / paths[0]))[:12] == match[4]
+        except (OSError, ValueError):
+            ok = False
+        if not ok:
             raise Problem("the saved review decision changed before publication")
         api.commit(root, paths, f"Record the review settings for {name}",
                    "Confirm the queue override for the stopped domain while preserving its admitted input.")

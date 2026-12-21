@@ -26,8 +26,8 @@ def owner(root, home, run, data):
         raise Problem("project-register needs the active as-briefed PR domain in its own workspace")
     if intent := record.get("launchIntent"):
         from writer_runs import process_identity
-        loop = record["loop"]
-        if (intent != loop.get("launchIntent") or not loop.get("processIdentity")
+        loop = record.get("loop") or {}
+        if (intent != loop.get("launchIntent") or not loop.get("processIdentity") or not loop.get("pid")
                 or loop["processIdentity"] != process_identity(loop["pid"])):
             raise Problem("the selected domain controller is stale")
     entries = [e for e in data["entries"] if submission.owns_phase(e, record)]
@@ -167,7 +167,10 @@ def register(api, root, request_path):
         record, copy = owner(root, home, run, api.read(home))
         body = durable_brief.read_admitted(home / copy, record["queue"]["definitionSha256"])["body"]
         if request_path.is_absolute():
-            request_path = request_path.relative_to(root)
+            try:
+                request_path = request_path.relative_to(root)
+            except ValueError:
+                raise Problem("select a setup request inside this domain workspace") from None
         prepared, inputs = prepare(root, request_path, body, run)
         # No queue lock spans a job view, Git lookup or source classification.
         with api.locked(home) as data:
@@ -180,5 +183,5 @@ def register(api, root, request_path):
                 raise Problem("the domain launch or its setup changed during registration")
             batch, records = publish(root, current, data, prepared, api.now())
         return [dict(api.project_status(root, pair["url"], selected=pair), submissionBatch=batch) for pair in records]
-    except (AttributeError, KeyError, OSError, TypeError, subprocess.TimeoutExpired, evidence.job_setup.Problem) as exc:
+    except (AttributeError, KeyError, OSError, TypeError, ValueError, subprocess.TimeoutExpired, evidence.job_setup.Problem) as exc:
         raise Problem(f"cannot register the prepared cases: {exc}") from None

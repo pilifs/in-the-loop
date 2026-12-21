@@ -11,8 +11,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 def permission_mode(argv):
     """Only the factory's known options can precede the fixed permission suffix."""
+    if (len(argv) < 12 or argv[1] != "-p" or argv[3] not in ("--session-id", "--resume")
+            or argv[5] != "--model" or argv[7] != "--effort"):
+        return "unknown"
     args = argv[9:]
-    if args[:1] == ["--autocompact"]:
+    if len(args) >= 2 and args[0] == "--autocompact" and args[1] and not args[1].startswith("-"):
         args = args[2:]
     if args[:3] == ["--disallowedTools", "Agent", "Task"]:
         args = args[3:]
