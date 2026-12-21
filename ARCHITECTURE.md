@@ -577,6 +577,8 @@ handoff before launching setup. A passing handoff writes the member’s setup pa
 the original batch maps and the routing index by digest. Reassessment judgments stay beside the comparison.
 [Setup commands and sandbox inputs](jobs/README.md#setup-as-a-tool)
 
+Both `setup.py check` and `tasks` validate the effective case and rebuild template spec pins against
+the sorted JSON in the checkout before publishing operations. The executor repeats the check on the frozen source.
 [Receipt reuse](jobs/setup.py) is explicit. A request names the source receipt, repository, role, commit,
 JDK and tool digest. Lock composition and the handoff reopen the original operation and its job. A rebuild
 shares a resolution only for the same input revisions, recipe, tools and access. The consumer checks the

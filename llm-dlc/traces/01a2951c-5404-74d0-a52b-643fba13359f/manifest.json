@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T13:03:23.263Z",
-  "duration_seconds": 60201,
+  "ended": "2026-12-21T13:05:16.191Z",
+  "duration_seconds": 60314,
   "stats": {
     "turns": 45,
-    "api_calls": 2172,
-    "tool_calls": 3823,
+    "api_calls": 2184,
+    "tool_calls": 3846,
     "tool_errors": 56,
     "compactions": 7,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 4336798,
-      "output_tokens": 915523,
-      "cache_read_input_tokens": 626852265,
+      "input_tokens": 4375527,
+      "output_tokens": 918974,
+      "cache_read_input_tokens": 629519938,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1865,
-    "Bash": 1819,
+    "exec": 1876,
+    "Bash": 1831,
     "followup_task": 63,
     "send_message": 29,
     "spawn_agent": 23,
@@ -150,24 +150,24 @@
     {
       "index": 7,
       "started": "2026-12-21T12:43:10.233Z",
-      "ended": "2026-12-21T13:03:23.263Z",
+      "ended": "2026-12-21T13:05:16.191Z",
       "turns": 2,
-      "api_calls": 60,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 192712,
-        "output_tokens": 20739,
-        "cache_read_input_tokens": 7306461,
+        "input_tokens": 231441,
+        "output_tokens": 24190,
+        "cache_read_input_tokens": 9974134,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 198565
+      "peak_context_tokens": 236561
     }
   ],
   "log": {
-    "sha256": "fad098e80f159932905b9d294ad1a7afd70a5113b7b900569e0b83ce5985d3e3",
-    "bytes": 31310070,
-    "lines": 17340,
+    "sha256": "84e74b459662b3a1416725b82744a95c4ac3b373770ddb4a3132e90d2185085f",
+    "bytes": 31652618,
+    "lines": 17434,
     "gzip_bytes": null,
-    "cutId": "bddd08ad6df309e722cc6d6e4d9d2f9360553a002bda0e9f2c0a38d5e6c56fe2",
+    "cutId": "7228db27f4229333cb45248f52e6888b9d062e7061dadd221ab93434d072db8d",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -820,6 +820,14 @@
       "summary": "Recognize the runner clock scopes used during ITL recording",
       "body": "VF-136 first appeared at 64dbcf61. Reviewed the four exact programs covering submission observations, post-release capture, collection waits and keeper inventory. Their reservation and timeout rules are unchanged. Preserve the actual runner digests and the original clock contract.\n\nReproduced the missing contract and passed all 14 loop inventory tests after the correction, including both mutation controls. Recomputed each signature from its Git tree.",
       "log_sha256": "fad098e80f159932905b9d294ad1a7afd70a5113b7b900569e0b83ce5985d3e3"
+    },
+    {
+      "change_id": "zsktkxmsnpywwktyxqlspkutooyzpxto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check setup spec pins before publishing readiness operations",
+      "body": "Share the effective template description across validation and task generation. Reject unsafe paths and mismatches against sorted JSON before writing the first task. Separate the U16 and U18 build request errors from the earlier test dependency limitation in VF-135.\n\nPassed 39 focused setup, request, rebuild and executor tests. Replayed historical inputs from 36a5569d and 6dc79e9d. Exactly the two bad jar specs failed before correction and all five cases passed afterward.",
+      "log_sha256": "84e74b459662b3a1416725b82744a95c4ac3b373770ddb4a3132e90d2185085f"
     }
   ],
   "logs": {
@@ -1549,6 +1557,15 @@
       "lines": 17340,
       "gzip_bytes": null,
       "cutId": "bddd08ad6df309e722cc6d6e4d9d2f9360553a002bda0e9f2c0a38d5e6c56fe2",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "84e74b459662b3a1416725b82744a95c4ac3b373770ddb4a3132e90d2185085f": {
+      "url": null,
+      "bytes": 31652618,
+      "lines": 17434,
+      "gzip_bytes": null,
+      "cutId": "7228db27f4229333cb45248f52e6888b9d062e7061dadd221ab93434d072db8d",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

@@ -2308,12 +2308,53 @@ def read_lock(request: dict, request_path: str, view: dict) -> dict:
 
 # -------------------------------------------------------------------------------------- operations and their jobs
 
+def task_operation(request, case, task):
+    """Operation overrides are shallow. The task's own description then augments the effective one."""
+    try:
+        shared = {**(request.get("operation") or {}), **(case.get("operation") or {}), **(task.get("operation") or {})}
+        return shared, {**(shared.get("describes") or {}), **(task.get("describes") or {})}
+    except TypeError as exc:
+        raise Problem(f"case {case['case']}, task {task['name']}: operation and describes must be objects") from exc
+
+
+def template_spec(spec):
+    """Read exactly the JSON object whose sorted encoding the template and executor hash."""
+    if (not isinstance(spec, dict) or not inside(spec.get("path")) or spec["path"].endswith("/")
+            or not isinstance(spec.get("sha256"), str) or not re.fullmatch("[0-9a-f]{64}", spec["sha256"])):
+        raise Problem("template spec needs a checkout-relative path and a sha256 digest")
+    path = ROOT.resolve() / spec["path"]
+    try:
+        if path.resolve() != path or not path.is_file():
+            raise Problem(f"template spec {spec['path']} must be a regular file in the checkout")
+        data = json.loads(path.read_bytes())
+    except (OSError, ValueError, RuntimeError) as exc:
+        raise Problem(f"cannot read template spec {spec['path']}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise Problem(f"template spec {spec['path']} must be a JSON object")
+    digest = sha256(json.dumps(data, sort_keys=True).encode())
+    if digest != spec["sha256"]:
+        raise Problem(f"template spec {spec['path']} expected {spec['sha256']}, found {digest} using sorted JSON")
+    return data
+
+
+def check_specs(request):
+    """Check all described specs before writing even the first operation. Expand can still replace stale files."""
+    for case in request["cases"]:
+        for task in case.get("tasks") or []:
+            _, detail = task_operation(request, case, task)
+            if detail.get("template") in (template.SCRIPT, template.REBUILD_SCRIPT) and "spec" in detail:
+                try:
+                    template_spec(detail["spec"])
+                except Problem as exc:
+                    raise Problem(f"case {case['case']}, task {task['name']}: {exc}") from exc
+
+
 def operation_of(request: dict, case: dict, task: dict, lock: dict) -> dict:
     """The readiness operation of one task of one case (jobs/readiness.py): what every operation of the batch
     shares (`operation` of the request, of the case, of the task, the later over the earlier), the task itself,
     and from the lock what it reads and what is pinned for it, by the digests the pin job found."""
     by_id = {e["id"]: e for e in lock["entries"]}
-    shared = {**(request.get("operation") or {}), **(case.get("operation") or {}), **(task.get("operation") or {})}
+    shared, detail = task_operation(request, case, task)
     source = source_of(request, case["source"])
     revisions = case.get("revisions") or {c["as"]: e["commit"] for e in lock["entries"] if e["kind"] == "revision"
                                           for c in e["cases"] if c["case"] == case["case"]}
@@ -2401,7 +2442,7 @@ def operation_of(request: dict, case: dict, task: dict, lock: dict) -> dict:
     describes = {"batch": request["batch"], "case": case["case"], "project": source.get("url") or source["name"],
                  **({"pullRequest": case["pullRequest"]} if case.get("pullRequest") else {}), "revisions": revisions, "task": task["name"],
                  **({"jdk": case["jdk"]} if case.get("jdk") else {}), **({"tool": case["tool"]} if case.get("tool") else {}),
-                 **(shared.get("describes") or {}), **(task.get("describes") or {}), **rebuilt}
+                 **detail, **rebuilt}
     operation = {**{k: v for k, v in shared.items() if k not in ("describes", "reads", "pinned")},
                  "schema": readiness.OPERATION, "title": task.get("title") or f"{case['case']}: {task['name']} ({task['level']})",
                  "consumer": case["case"], "describes": describes, "level": task["level"],
@@ -2581,11 +2622,7 @@ def equivalent_operation(operation):
     task = operation["task"]
     if desc.get("template") in (template.SCRIPT, template.REBUILD_SCRIPT) and "spec" in desc:
         spec = desc["spec"]
-        if not inside(spec["path"]):
-            raise Problem("the referenced template spec must be inside the checkout")
-        data = json.loads((ROOT / spec["path"]).read_bytes())
-        if sha256(json.dumps(data, sort_keys=True).encode()) != spec["sha256"]:
-            raise Problem("receipt spec no longer matches its digest")
+        data = template_spec(spec)
         script = desc["template"]
         if script == template.REBUILD_SCRIPT:
             # A historical rebuild also listed the dependent pair. Its own chosen commits remain mandatory.
@@ -4037,6 +4074,7 @@ def into_page(text: str, section: str) -> str:
 
 def cmd_check(args) -> int:
     request = load(args.request)
+    check_specs(request)
     folder = folder_of(request)
     print(json.dumps({"batch": request["batch"], "folder": folder, "cases": len(request["cases"]),
                       "tasks": [f"{c['case']}-{t['name']} ({t['level']})" for c in request["cases"] for t in c.get("tasks") or []],
@@ -4121,6 +4159,7 @@ def cmd_lock(args) -> int:
 
 def cmd_tasks(args) -> int:
     request = load(args.request)
+    check_specs(request)
     lock = read_lock(request, rel(args.request), queue_view())
     plan, waiting = planned(request, lock), waiting_tasks(request, lock)
     if not plan:

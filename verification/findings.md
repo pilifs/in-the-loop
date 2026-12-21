@@ -39,7 +39,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Status**: open. For a product brief: setup should provide every dependency a test needs before the test runs. The user's principle (2026-12-21): tests have no side effects, and their dependencies are set up in advance.
 - **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`), from the early setup of `boot-u16-u20-logging` (run `prep-boot-u16-u20-logging-3ac20591b10b`, Claude Opus 5.5).
   - Resolutions `20261215-175019-resolve-d5a1e525ea6e-u16-build-the-jars` and `20261215-175019-resolve-46a2faa50008-u18-build-the-jars` were withheld at the consumer stage.
-  - So were the retries `20261221-081243-resolve-16d87705f484-u16-build-the-jars` and `…-87fcedc0570d-u18-build-the-jars`.
+  - The later resolutions `20261221-081243-resolve-16d87705f484-u16-build-the-jars` and `…-87fcedc0570d-u18-build-the-jars` were for `jars-offline` at level `builds`. They stopped before the build because the request hashed the files as written. Commit `6dc79e9d` corrected both pins to hash sorted JSON. Neither task retried the landed tests.
 - **Found**:
   - **What the tests do.** The landed `Log4J2LoggingSystemTests` of U16 (spring-boot #50779) and U18 (#52434) carry `@ConfigureClasspathToPreferLog4j2`, a `@ClassPathOverrides` of `log4j-core` and `log4j-slf4j-impl` 2.24.3. U16's `LogbackLoggingSystemTests` has two `jbossLogging*` tests with `@ClassPathOverrides` too.
   - **Why setup cannot serve them.** Spring Boot's `ModifiedClassPathClassLoader` resolves those artifacts inside the test JVM, from `~/.m2/repository` and then Maven Central directly. It never asks the build's repository door, so the fetch run cannot see the request and the bundle never holds the artifacts.

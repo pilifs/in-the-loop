@@ -967,7 +967,11 @@ ready and what may be relied on:
   profile's setting: Micronaut Core's standardized names make the project of the folder `X` `:micronaut-X`), and
   **test classes that are not Java files** named as Surefire takes them (a profile's `layout`, with `names`: a
   Spock specification under `src/test/groovy`);
-- **the spec the operation describes.** A resolution and a job on a bundle name their operation to their steps
+- **the spec the operation describes.** For the case and rebuild templates, `setup.py check` and `setup.py tasks`
+  verify each declared spec before writing any operation. The digest covers the parsed JSON object encoded by
+  `json.dumps(spec, sort_keys=True).encode()`. Use a regular file inside the checkout. If a generated spec has
+  drifted, check the request and regenerate it with `setup.py expand`.
+  A resolution and a job on a bundle name their operation to their steps
   (`ITL_READINESS_KEY`), and the step holds the spec it reads to the digest that operation states. A resolution
   that would run another spec under the operation's name stops; a job on a bundle that exists goes on and its
   record says so (`specNotTheOperations`). (Micronaut Core #14581's first resolution ran a spec of folder names
