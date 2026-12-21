@@ -837,5 +837,19 @@ def job_manifest(root, pair):
             "with receipts, compressed run records, independent schedule_cover.py verification, and any first blocker."
         )
     selection = plan.get("verificationBatch") or {"name": pair["entry"] + "-proof", "row": "review"}
-    return {"schema": "itl-job-batch/v1", "batch": selection["name"], "created": pair["submittedAt"],
-            "title": spec["title"], "template": {}, "rows": [{"row": selection["row"], "override": spec}]}
+    row = {"row": selection["row"], "override": spec}
+    manifest = {"schema": "itl-job-batch/v1", "batch": selection["name"], "created": pair["submittedAt"],
+                "title": spec["title"], "template": {}, "rows": [row]}
+    if pair.get("parentPhase") == "domain":
+        import run_record
+        parent = pair.get("parentRun")
+        registration = directory / "comparison.json"
+        raw = within(root, registration).read_bytes()
+        if (not isinstance(parent, str) or not run_record.NAME.fullmatch(parent)
+                or digest(raw) != inputs.get(str(registration)) or json.loads(raw) != pair):
+            raise project_pr.Problem("project parent differs from the pinned domain registration")
+        # Carry the owner on each row as well as the header so joining
+        # individual manifests cannot give another domain the first row's owner.
+        manifest["submitted"] = {"run": "single-" + parent, "phase": "domain"}
+        row["projectParent"] = parent
+    return manifest

@@ -1336,7 +1336,13 @@ The [dispatch workflow](llm-dlc/tools/queue_dispatch.py) advances the queue unde
 For an active as-briefed pull-request domain, [`project-register REQUEST`](llm-dlc/tools/project_register.py)
 checks the admitted comparison index against the ordered setup, collector-backed lock
 and local mirror. It reserves the parent's cases and writes comparison, routing and
-batch files in the worker. It creates no new queue entry and starts no jobs. The [blocker workflow](llm-dlc/tools/queue_blockers.py) checks the landed evidence before returning a set-aside entry.
+batch files in the worker. It creates no new queue entry and starts no jobs.
+New comparisons pin the owning `parentRun` and `parentPhase`. For these
+domain registrations the [manifest generator](llm-dlc/tools/project_evidence.py)
+copies the run into the submission header and each row's `projectParent`.
+[Batch expansion](jobs/batch.py) checks that all rows agree. The forecast
+uses the declared run to identify a live owner. Existing comparisons without
+a phase remain unchanged. The [blocker workflow](llm-dlc/tools/queue_blockers.py) checks the landed evidence before returning a set-aside entry.
 
 The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundaries against the tools on disk: only the queue state store writes the queue file and an entry's lifecycle fields, and only the transport, archive and redaction modules read the storage credentials. Until 2026-12-08 it also held the tools to a recorded map of import layers, cycles and deferred imports, and to size budgets, each of which could only shrink; the user removed them, preferring a refactor when one is needed to limits on agents.
 

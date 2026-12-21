@@ -177,6 +177,15 @@ def expand(manifest: dict, p) -> list[dict]:
         problems.append("no rows")
     if problems:
         raise Problem(problems)
+    # A project manifest can be assembled from several one-case manifests.
+    # Never let the first case's header assign the others to a different run.
+    parent = None
+    if any(isinstance(r, dict) and "projectParent" in r for r in rows):
+        parent = rows[0].get("projectParent") if isinstance(rows[0], dict) else None
+        submitted = manifest.get("submitted")
+        if (not isinstance(parent, str) or not NAME.fullmatch(parent) or not isinstance(submitted, dict)
+                or submitted.get("run") != "single-" + parent or submitted.get("phase") != "domain"):
+            raise Problem(["the registered project parent needs a matching domain submission"])
     names = [r.get("row") if isinstance(r, dict) else None for r in rows]
     for name in sorted({n for n in names if names.count(n) > 1 and n is not None}):
         problems.append(f"row {name!r} is there {names.count(name)} times: a row's identity is its name")
@@ -186,6 +195,8 @@ def expand(manifest: dict, p) -> list[dict]:
             problems.append(f"row {n}: no `row` to identify it by")
             continue
         where = f"row {row['row']}"
+        if parent and row.get("projectParent") != parent:
+            problems.append(f"{where}: wrong or missing project parent")
         variables = {**(row.get("vars") or {}), "row": row["row"], "batch": batch}
         job = fill(copy.deepcopy(template), variables, where, problems)
         job.update(copy.deepcopy(row.get("override") or {}))
@@ -217,6 +228,8 @@ def expand(manifest: dict, p) -> list[dict]:
         if scope := assembly_records.worker(p.ROOT):
             assembly_records.attach(job, scope)
         work = work_identity(job)
+        if parent and (not job.get("projectWork") or job.get("labels", {}).get("proof-producer", [parent]) != [parent]):
+            problems.append(f"row {row}: job does not belong to the registered project parent")
         resolved[row] = job_id(created, batch, row, work, p.slug)
         job["batch"] = {"id": batch, "row": row, "work": work}
         return resolved[row]

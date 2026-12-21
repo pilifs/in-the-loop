@@ -896,6 +896,86 @@ class AsBriefed(unittest.TestCase):
             with self.assertRaises(project_pr.Problem):
                 project_pr.lookup(self.root, row["url"], "e" * 40)
             self.assertEqual({p.name for p in case.iterdir()}, {"comparison.json", "routing.json"})
+        # An earlier registration has a parent but did not record its phase.
+        for row in original:
+            path = self.root / project_pr.folder(row) / "comparison.json"
+            legacy = project_evidence.load(path)
+            legacy.pop("parentPhase")
+            project_evidence.write(path, legacy)
+        self.cli(success=True)
+        self.assertEqual(project_evidence.load(path), legacy)
+
+    def test_registered_domain_owns_the_whole_observation_batch_across_replays(self):
+        import os
+        import pipeline
+        import project_environment
+        import upcoming_work
+        self.cli(success=True)
+        self.enterContext(patch.object(pipeline, "ROOT", self.root))
+        self.enterContext(patch.dict(os.environ, {}, clear=True))
+        self.enterContext(patch.object(project_environment, "admission", return_value={"eligible": ["q"]}))
+        parts = []
+        for name in ("project_worker", "project_evidence", "project_reuse", "case_helpers", "project_environment", "project_routing"):
+            project_evidence.write(self.root / "llm-dlc/tools" / (name + ".py"), {})
+        for row in self.pairs:
+            pair = project_pr.lookup(self.root, row["url"])
+            case = self.root / project_pr.folder(pair)
+            route = routing.checked(case, pair)
+            project_evidence.write(case / "handoff.json", dict(tasks=[dict(task="build", receiptKey="b" * 64)]))
+            project_evidence.write(case / "plan.json", dict(schema="project-review-plan/v1", url=pair["url"],
+                revisions=route["revisions"], routingSha256=pair["routingSha256"], summary="Check one public caller",
+                route=dict(kind="public-comparison", asset="public", setupTask="build"), environments={"observation": {}},
+                claims=[dict(id="q", statement="test", role="control", control="q", basis="api", domain="input",
+                             subjectId=route["rows"][0]["id"], falsifier="different outcome")],
+                verificationBatch=dict(name="observations", row=pair["setup"]["case"])))
+            parts.append(project_evidence.job_manifest(self.root, pair))
+        with self.assertRaisesRegex(project_pr.Problem, "pinned domain"):
+            project_evidence.job_manifest(self.root, dict(pair, parentRun="other"))
+        manifest = dict(parts[0], rows=[row for part in parts for row in part["rows"]])
+        self.assertEqual(manifest["submitted"], {"run": "single-campaign", "phase": "domain"})
+        jobs = pipeline.batch.expand(manifest, pipeline)
+        self.assertEqual(len(jobs), 5)
+        unassigned = copy.deepcopy(manifest)
+        unassigned.pop("submitted")
+        for row in unassigned["rows"]:
+            row.pop("projectParent")
+        self.assertEqual([j["id"] for j in jobs], [j["id"] for j in pipeline.batch.expand(unassigned, pipeline)])
+        for job in jobs:
+            self.assertEqual(job["submitted"], dict(manifest["submitted"], at=manifest["created"]))
+            self.assertEqual(job["labels"], {"capability": ["public:jvm"]})
+            job.update(state="running", claim={"pid": 1})
+        owners = {"campaign": dict(brief="brief", family="family", phase="domain")}
+        def forecast():
+            return upcoming_work.job_rows(self.root, dict(jobs=jobs), 0, owners, {}, {})[0]
+        self.assertEqual([(r["brief"], r["run"], r["family"], r["group"]) for r in forecast()],
+                         [("brief", "campaign", "family", "running")] * 5)
+        jobs[-1].update(state="collected", result={"status": "failed"},
+                        operationalReasons=[dict(level="action", reason="job-failed")])
+        self.assertEqual(forecast()[-1]["group"], "attention")
+        for change in (lambda m: m["rows"][-1].update(projectParent="other"),
+                       lambda m: m["rows"][-1].pop("projectParent"),
+                       lambda m: m.pop("submitted"),
+                       lambda m: m["rows"][0]["override"]["labels"].update({"proof-producer": ["another"]})):
+            mixed = copy.deepcopy(manifest)
+            change(mixed)
+            with self.assertRaisesRegex(pipeline.batch.Problem, "project parent"):
+                pipeline.batch.submit(mixed, pipeline)
+        self.assertFalse((self.root / "verification/jobs").exists())
+        write = pipeline.write_json
+        def interrupt(path, document):
+            if document.get("id") == jobs[2]["id"]:
+                raise KeyboardInterrupt
+            write(path, document)
+        with patch.object(pipeline, "write_json", interrupt), self.assertRaises(KeyboardInterrupt):
+            pipeline.batch.submit(manifest, pipeline)
+        with patch.object(pipeline, "submitting_run", return_value="single-another"):
+            resumed = pipeline.batch.submit(manifest, pipeline)
+        self.assertEqual([r["did"] for r in resumed["rows"]], ["there"] * 2 + ["written"] * 3)
+        saved = {p: p.read_bytes() for p in (self.root / "verification").rglob("*.json")}
+        again = pipeline.batch.submit(manifest, pipeline)
+        self.assertEqual(saved, {p: p.read_bytes() for p in (self.root / "verification").rglob("*.json")})
+        self.assertEqual(resumed["jobs"], again["jobs"])
+        self.assertEqual([r["did"] for r in again["rows"]], ["there"] * 5)
 
     def test_wrong_final_pin_or_existing_owner_refuses_the_entire_batch(self):
         self.lock["entries"][-1]["tree"] = "0" * 40

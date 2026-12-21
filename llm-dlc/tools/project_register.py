@@ -141,7 +141,12 @@ def publish(root, run, data, prepared, submitted):
         current = root / comparison_path
         if current.resolve() != current:
             raise Problem(f"indirect registration path at {comparison_path}")
-        pair.update(submittedAt=evidence.load(current)["submittedAt"] if current.is_file() else submitted)
+        prior = evidence.load(current) if current.is_file() else None
+        pair.update(submittedAt=prior["submittedAt"] if prior is not None else submitted)
+        # Preserve the original bytes on replay. Older parentRun values can
+        # also identify a setup or a generation and cannot assign a domain.
+        if prior is None or "parentPhase" in prior:
+            pair["parentPhase"] = "domain"
         for name, value in ((comparison_path, pair), (case / "routing.json", decision)):
             files[name] = (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode()
     missing = []

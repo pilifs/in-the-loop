@@ -132,6 +132,13 @@ Use `submit --by` to name the submitter and `--session` to override the client s
 [Batches](#a-batch-from-a-manifest) use the manifest’s declared submitter so replay writes identical bytes.
 Reassigning a manifest to another run removes any earlier turn.
 
+For a [registered domain comparison](../llm-dlc/project-proof.md), `project-job`
+takes the owner from the frozen registration. Preserve the manifest's `submitted`
+header and each row's `projectParent` when combining those cases. A missing
+or conflicting owner in such a batch stops the submission before any job is
+written. A later session replaying it supplies no new owner. These fields
+grant no family permit and add no scheduling labels.
+
 The [launcher](../llm-dlc/tools/feature-loop.sh) clears any inherited `ITL_JOB_TURN` and sets it for work cycles alone.
 It contains the SHA-256 of the scope name after `feature-loop-` and before `.scope`, a NUL byte and the absolute checkout path, followed by a colon and each decimal number separated by a colon.
 Submission checks the digest against the actual scope and repository before copying the numbers.
