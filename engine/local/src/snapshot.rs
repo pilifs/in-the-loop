@@ -1,6 +1,6 @@
 //! Take a private copy while cooperating writers continue to append.
 //! Only a complete, verified copy gets the stream name.
-use super::{fresh, location, payload, private, Captured, Result, Store, Tip};
+use super::{fresh, location, payload, private, Access, Captured, Result, Store, Tip};
 use itl_engine::journal::{self, Head};
 use itl_standard::{project, Archive, Index};
 use std::{
@@ -22,11 +22,10 @@ struct SnapshotSource {
 impl SnapshotSource {
     fn capture(dir: PathBuf, expected: Option<&str>) -> Result<Self> {
         let source = Store::lock(dir, false)?;
-        let head = source.head.ok_or("no recorded history")?;
-        if expected.is_some_and(|pin| pin != head.sha256) {
+        let Access::Reader(journal) = source.access else { return Err("no recorded history".into()); };
+        if expected.is_some_and(|pin| pin != journal.head.sha256) {
             return Err("snapshot requires the current head, see itl impact --head".into());
         }
-        let journal = Captured::open(&source.dir.join("events"), head)?;
         Ok(Self { dir: source.dir, stream: source.stream, journal })
     }
 

@@ -1380,10 +1380,14 @@ views can read a private snapshot with `--offline DIR`. Commit lookup there requ
 The [local store](engine/local/README.md#storage-contract) uses a shared
 directory lock for readers and an exclusive one for writers. When waiting
 for that lock, both keep the same access mode on `writer.lock` if present.
-The [report writer](engine/cli/src/report.rs) releases the lock after
-verifying the journal and building the selected index. It renders from
-that index and checks each private attachment against its recorded digest.
-An append during rendering leaves the report at its original revision.
+Readers capture a clean head, open journal and physical length together,
+then release the directory lock before verifying the captured bytes.
+Each recheck reads that same extent with an independent offset. Only a
+fully verified history can be narrowed to an earlier revision.
+The [report writer](engine/cli/src/report.rs) closes the journal file
+and renders from the selected index. It checks each private attachment
+against its recorded digest. An append during verification or rendering
+leaves the report at its original revision.
 The writer buffers the report until rendering succeeds. A warning about
 a missing live Git object also runs outside the lock.
 Navigation commands

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T00:17:50.667Z",
-  "duration_seconds": 14268,
+  "ended": "2026-12-21T00:19:54.071Z",
+  "duration_seconds": 14392,
   "stats": {
     "turns": 8,
-    "api_calls": 663,
-    "tool_calls": 1122,
+    "api_calls": 669,
+    "tool_calls": 1133,
     "tool_errors": 23,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 1671932,
-      "output_tokens": 226099,
-      "cache_read_input_tokens": 212350726,
+      "input_tokens": 1680710,
+      "output_tokens": 231040,
+      "cache_read_input_tokens": 215526950,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 572,
-    "Bash": 509,
+    "exec": 578,
+    "Bash": 514,
     "followup_task": 33,
     "send_message": 4,
     "spawn_agent": 3,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-21T00:17:50.667Z",
+      "ended": "2026-12-21T00:19:54.071Z",
       "turns": 4,
-      "api_calls": 344,
+      "api_calls": 350,
       "usage": {
-        "input_tokens": 1096455,
-        "output_tokens": 120625,
-        "cache_read_input_tokens": 98624662,
+        "input_tokens": 1105233,
+        "output_tokens": 125566,
+        "cache_read_input_tokens": 101800886,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 526440
+      "peak_context_tokens": 534586
     }
   ],
   "log": {
-    "sha256": "13e27fda688f196aad1080c9c3c2ca07e7138ad23aad712f930f5b5ac565bcd4",
-    "bytes": 9012151,
-    "lines": 5215,
+    "sha256": "153888af9705b4efba29547123660ef8b0087d650c8ac880e14de4b6448cf715",
+    "bytes": 9086141,
+    "lines": 5272,
     "gzip_bytes": null,
-    "cutId": "ef7eb1db1ab5eb604da3c65c2da74baaab355c7459dbbafe7635b911982146ae",
+    "cutId": "9e1c91afb6b8b824811bcc3a004585b01a03ee19bcb1f26f1c4b6c71c6dc8fae",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -357,6 +357,14 @@
       "summary": "Pin snapshot reads to an open journal and its physical end",
       "body": "Give a captured journal one owner for the clean head, private file and original length. Read each prefix positionally and report an unexpected EOF if a captured byte is missing. Use that same boundary for the existing snapshot export.\n\nAll six local store tests passed before and after the refactor, including concurrent append, damaged and shortened tails, changed payloads and offline replay.",
       "log_sha256": "13e27fda688f196aad1080c9c3c2ca07e7138ad23aad712f930f5b5ac565bcd4"
+    },
+    {
+      "change_id": "ypqouxqnmvotwrzzqkwmqkvlumwmwrws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release the shared journal lock before reader verification",
+      "body": "Capture the clean head, open file and byte length together for live and offline readers. Verify the entire original extent before applying a revision cutoff. Rechecks use independent offsets, and detaching closes the file. Snapshot copies reuse the capture. Only the exclusive writer can stage payloads, reconcile an intent or append.\n\nThe new acquisition control failed on the original lock duration. The local tests and targeted CLI report check passed with a writer completing between capture and verification, earlier revisions staying pinned, empty readers and repeated detach. Updated the storage contract and architecture.",
+      "log_sha256": "153888af9705b4efba29547123660ef8b0087d650c8ac880e14de4b6448cf715"
     }
   ],
   "logs": {
@@ -672,6 +680,15 @@
       "lines": 5215,
       "gzip_bytes": null,
       "cutId": "ef7eb1db1ab5eb604da3c65c2da74baaab355c7459dbbafe7635b911982146ae",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "153888af9705b4efba29547123660ef8b0087d650c8ac880e14de4b6448cf715": {
+      "url": null,
+      "bytes": 9086141,
+      "lines": 5272,
+      "gzip_bytes": null,
+      "cutId": "9e1c91afb6b8b824811bcc3a004585b01a03ee19bcb1f26f1c4b6c71c6dc8fae",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

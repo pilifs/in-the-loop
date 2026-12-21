@@ -185,10 +185,10 @@ pub fn compare(view: &View, ids: &[&str], out: &mut Vec<u8>) -> Result<()> {
 }
 
 #[test]
-fn a_report_releases_the_directory_before_rendering() {
+fn a_report_detaches_an_already_unlocked_reader_before_rendering() {
     use itl_engine::{journal::{simulation::Memory, Journal}, Event};
     use itl_standard::{Agent, Archive, Fact, Record, Source};
-    use std::fs::{File, TryLockError};
+    use std::fs::File;
 
     let tmp = tempfile::tempdir().unwrap();
     let path = tmp.path().join("trace");
@@ -201,9 +201,10 @@ fn a_report_releases_the_directory_before_rendering() {
 
     let writer = File::open(&path).unwrap();
     let reader = Store::offline(path).unwrap();
-    assert!(matches!(writer.try_lock(), Err(TryLockError::WouldBlock)));
+    writer.try_lock().unwrap();
+    assert_eq!(reader.history().unwrap().head(), log.head());
     print(reader, true, |store, _, _| {
-        writer.try_lock().unwrap();
+        assert!(store.history().is_err());
         assert!(store.view().session(Id(2)).is_some());
         Ok(())
     }).unwrap();
