@@ -297,7 +297,8 @@ For [a new task in an existing setup](#add-a-task-mid-proof), use the operation 
 `setup.py tasks` emits. Check [source permissions](#readiness-sources) and the
 [Gradle command](#gradle-readiness-with-and-without-a-door) before submitting a consumer.
 
-For an ordinary test job, adapt the command, outputs, test minimum and estimates to your case.
+For an ordinary job, `--needs-readiness` takes the task’s `operation` path.
+Adapt the following test command, outputs, test minimum and estimates to your case.
 
 ```sh
 python3 jobs/pipeline.py submit --purpose test --case S48 --title "Read the generated WARs" \
@@ -305,6 +306,13 @@ python3 jobs/pipeline.py submit --purpose test --case S48 --title "Read the gene
     --needs-readiness operation.json --network none --output out/readback.json \
     --phase test --tests 1 --run "tools/read_wars.sh" --cpus 2 --memory 2G --duration 5m
 ```
+
+In a [whole-brief domain phase](../llm-dlc/whole-brief.md#set-up-and-prove), use a manifest for one
+ready position. If the job requires a prepared view, set `"needs": [{"readiness": "KEY"}]` and
+`"environment": {"network": "none"}`. Use the [operation key](#what-the-operation-binds) for the task.
+The [Java handoff](../llm-dlc/tools/project_evidence.py) calls it `receiptKey`. A `sourceOnly`
+route depends on the setup job instead. Keep outputs inside the assigned directories.
+Submit with `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY domain POSITION FILE`.
 
 ### Gradle readiness with and without a door
 
@@ -1349,6 +1357,9 @@ check (VF-110).
 
 For a request your phase can change, use [`/run-setup`](../.claude/skills/run-setup/SKILL.md).
 Check [ownership](#reuse-an-earlier-assessments-request) first if the comparison reuses another setup.
+In a whole-brief domain phase, report gaps against the sealed handoff and use the
+[position’s manifest](#setup-a-running-case-asks-for) for a qualified consumer.
+The following steps change a setup request and require ownership of it.
 
 ```sh
 python3 jobs/setup.py add REQUEST --case C --task TASK.json --missing TEXT --by WHO
@@ -1358,7 +1369,7 @@ python3 jobs/setup.py tasks REQUEST
 A new task alone keeps the pin. A duplicate name is refused unless you explicitly choose `--replace`.
 [Submit the emitted manifest and commit it](#setup-as-a-tool), [wait for tasks](#wait-for-a-setup-batch)
 and regenerate [the record](#read-the-setup-record). Already ready tasks keep their receipts.
-A separate [consumer](#setup-a-running-case-asks-for) uses `--needs-readiness` with the new task’s
+An ordinary [consumer](#setup-a-running-case-asks-for) uses `--needs-readiness` with the new task’s
 `operation` path from the output of `tasks`. The task spec and manifest serve different commands.
 
 ### Limits of the setup tool

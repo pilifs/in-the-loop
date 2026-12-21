@@ -4200,7 +4200,8 @@ def cmd_tasks(args) -> int:
                       "next": [submission_hint(target), f"commit {readiness.FOLDER}, the manifest, the jobs and the batch's map, "
                                "with (verification pending): whoever keeps the queue admits a resolution job for each operation",
                                f"python3 jobs/setup.py wait {rel(args.request)} --phase tasks", f"python3 jobs/setup.py record {rel(args.request)}",
-                               "For a consuming job, give --needs-readiness the operation path for its task."]}, indent=1))
+                               "Ordinary consumers take --needs-readiness OPERATION. For a whole-brief domain job "
+                               "declare readiness by key in the position manifest (jobs/README.md#setup-a-running-case-asks-for)."]}, indent=1))
     return 0
 
 

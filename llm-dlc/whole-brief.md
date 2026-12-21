@@ -45,6 +45,9 @@ Read the accepted generation and the original instructions for every assigned po
 
 Follow [the setup sequence](../jobs/README.md#setup-as-a-tool) between submissions. Wait for the pin
 and compose the lock before preparing tasks. Submit only the manifests emitted for the current request.
+For a domain job that needs a prepared view, use the [readiness key](../jobs/README.md#setup-a-running-case-asks-for) for the
+position’s task in its consumer manifest. Only a position marked `ready` in the sealed setup can submit.
+Report a gap against that handoff. A direct `pipeline.py submit` cannot register the position.
 
 ```sh
 q=llm-dlc/tools/brief_queue.py

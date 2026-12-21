@@ -86,7 +86,9 @@ Queue proofs, model checks and work exceeding one minute or 1 GB. This includes 
 `build.py` on B9, B11 or D1 and [proof-tier tests](#tests). Compile and run the changed unit, tool and existing `retier: pending` tests inline.
 For registered scratch, input references and reversible release use [proof storage](jobs/storage.md).
 
-- [Submit a job](verification/README.md#for-agents-making-changes-submitting-a-job) with `python3 jobs/pipeline.py submit`
+- With `proofMode=whole-brief`, [register manifests by phase](llm-dlc/whole-brief.md#set-up-and-prove).
+  Shared setup uses `setup all`. Domain jobs use `domain POSITION` for a ready case.
+- [Submit an ordinary job](verification/README.md#for-agents-making-changes-submitting-a-job) with `python3 jobs/pipeline.py submit`
   (`--example ID` for a demo). Give a title, standalone description, capabilities and rough CPU, memory and duration estimates.
   For builds, tests, setup or measurements declare [`--purpose`](jobs/README.md#a-job-of-the-second-format).
   Declare required outputs and use `--tests` for steps that must show tests ran. Exit zero alone proves neither.
@@ -94,7 +96,8 @@ For registered scratch, input references and reversible release use [proof stora
 - Commit the job with the change. End the summary with `(verification pending)`, put the job ID in a paragraph and carry on.
   The watcher or pipeline manager (`/run-verification`) runs the queue, never the submitting agent. Check `python3 jobs/pipeline.py status ID` (`view` for data)
   before waiting or resubmitting. It identifies blockers and results on other lines. Read results with `report`.
-- Missing inputs go through the queue. Describe the task once and submit with `--needs-readiness FILE`.
+- Missing inputs go through the queue. Describe the task once. Ordinary jobs use `--needs-readiness FILE`.
+  In a [manifest](jobs/README.md#setup-a-running-case-asks-for), name the operation by key.
   Check [Gradle with and without a door](jobs/README.md#gradle-readiness-with-and-without-a-door) and
   [source permissions](jobs/README.md#readiness-sources). Prefer local mirrors. Preserve pins, checksums and explicit refusals.
   Report unlisted sources. Only a person may allow or replace a source.

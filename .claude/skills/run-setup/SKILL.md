@@ -7,7 +7,7 @@ You set up inputs for proof work with [`jobs/setup.py`](../../../jobs/setup.py),
 described in [`jobs/README.md`](../../../jobs/README.md#setup-as-a-tool). Two callers use this page the same way:
 the setup agent of a brief, once for its batch, and a domain agent whose case reaches something its setup never
 prepared. Read the linked setup overview and the sections for this task.
-For [a gap mid-proof](../../../jobs/README.md#add-a-task-mid-proof), check request ownership and start at step 6.
+For [a gap mid-proof](../../../jobs/README.md#add-a-task-mid-proof), check the request and phase owner at step 6.
 
 Use the [proof storage router](../../../jobs/storage.md) for an allocation, a previous input receipt or a project lookup.
 
@@ -259,13 +259,17 @@ setup made, and each is now a default that is recorded where a domain agent read
    each archive through that record (VF-110: two review jobs stopped at their first digest check because their
    setups staged under `main/`).
 
-6. **Mid-proof.** For [an earlier assessment’s request](../../../jobs/README.md#reuse-an-earlier-assessments-request),
-   keep its folder unchanged. For a request your phase owns, say the case, the task and
-   what you are missing: `python3 jobs/setup.py add REQUEST --case C --task TASK.json --missing "..." --by
-   "..."`, then steps 3 and 5. A task already ready is the same request and is not asked for again, and a task of
-   a name the case already has is refused unless you say `--replace`. A job of your
-   own that needs the task waits for it by naming its operation: `python3 jobs/pipeline.py submit ...
-   --needs-readiness OPERATION`. Use the task’s `operation` file from the output of `tasks`. Carry on with other work while it waits.
+6. **Mid-proof.** Keep [an earlier assessment’s request](../../../jobs/README.md#reuse-an-earlier-assessments-request)
+   unchanged. In a [whole-brief domain phase](../../../llm-dlc/whole-brief.md#set-up-and-prove), use the sealed
+   setup handoff. Report missing prerequisites. Submit a consumer only for a ready position, with
+   `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY domain POSITION FILE`.
+   For a [readiness dependency](../../../jobs/README.md#setup-a-running-case-asks-for), use the task’s `receiptKey` from the handoff.
+
+   For a request your phase can change, run
+   `python3 jobs/setup.py add REQUEST --case C --task TASK.json --missing TEXT --by WHO`, then steps 3 and 5.
+   A ready task keeps its receipt. Reusing a task name requires `--replace`.
+   For an ordinary consuming job, give `--needs-readiness` the task’s `operation` file from `tasks`.
+   Carry on with other work while it waits.
 
 7. **Report** what is ready and at which level, what was withheld and why, what you decided, and anything that
    waits for the user (a source, a stand-in, a failing signature), with the command that is theirs to run. When

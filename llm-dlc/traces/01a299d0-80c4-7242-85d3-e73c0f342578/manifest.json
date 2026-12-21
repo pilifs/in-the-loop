@@ -12,36 +12,39 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T18:15:08.729Z",
-  "ended": "2026-12-21T19:12:20.264Z",
-  "duration_seconds": 3432,
+  "ended": "2026-12-21T19:18:05.869Z",
+  "duration_seconds": 3777,
   "stats": {
     "turns": 2,
-    "api_calls": 317,
-    "tool_calls": 564,
-    "tool_errors": 8,
+    "api_calls": 346,
+    "tool_calls": 610,
+    "tool_errors": 9,
     "compactions": 1,
     "peak_context_tokens": 406070,
     "usage": {
-      "input_tokens": 1131359,
-      "output_tokens": 121630,
-      "cache_read_input_tokens": 73115412,
+      "input_tokens": 1154834,
+      "output_tokens": 129190,
+      "cache_read_input_tokens": 82531995,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 268,
-    "Bash": 259,
-    "spawn_agent": 17,
-    "apply_patch": 13,
+    "exec": 290,
+    "Bash": 278,
+    "spawn_agent": 20,
+    "apply_patch": 15,
     "followup_task": 3,
     "list_agent_models": 2,
     "send_message": 2
   },
   "files_touched": [
+    ".claude/skills/run-setup/SKILL.md",
     "CLAUDE.md",
     "briefs/README.md",
     "engine/README.md",
     "jobs/README.md",
+    "jobs/setup.py",
+    "jobs/test_setup.py",
     "llm-dlc/README.md",
     "llm-dlc/operating-notes.md",
     "llm-dlc/tools/doc_links.py",
@@ -54,7 +57,11 @@
     "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/jobs/setup.py",
     "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/jobs/test_setup.py",
     "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/llm-dlc/tools/batch_evidence.py",
-    "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/llm-dlc/tools/test_brief_batch.py"
+    "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/llm-dlc/tools/test_brief_batch.py",
+    "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/partial/llm-dlc/README.md",
+    "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/partial/llm-dlc/tools/doc_links.py",
+    "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/partial/llm-dlc/tools/retired.py",
+    "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/partial/llm-dlc/tools/test_architecture.py"
   ],
   "context_windows": [
     {
@@ -74,24 +81,24 @@
     {
       "index": 1,
       "started": "2026-12-21T18:49:23.604Z",
-      "ended": "2026-12-21T19:12:20.264Z",
+      "ended": "2026-12-21T19:18:05.869Z",
       "turns": 1,
-      "api_calls": 134,
+      "api_calls": 163,
       "usage": {
-        "input_tokens": 319071,
-        "output_tokens": 49437,
-        "cache_read_input_tokens": 26257318,
+        "input_tokens": 342546,
+        "output_tokens": 56997,
+        "cache_read_input_tokens": 35673901,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 315221
+      "peak_context_tokens": 333955
     }
   ],
   "log": {
-    "sha256": "7efb1aaa8e133dc38e239d6a29d43ae20880ce338b6a37231461cf80c4c25ece",
-    "bytes": 5773391,
-    "lines": 2461,
+    "sha256": "a3fb9e091cda9b9a051a1181c1c7a7d20390bb874ac78c1e62b2b3a3b17b3ca9",
+    "bytes": 5919068,
+    "lines": 2688,
     "gzip_bytes": null,
-    "cutId": "0f88e49a6f09c36b025961f8ace5817b3bc4d1e2d14ac93f4b8976ec2471ca89",
+    "cutId": "b18208ecd3a83690acdaf8d55a0e1a5e9c6876807714e2f7cdbd8dcda45fa8c5",
     "generation": 1,
     "stream": "01a299d0-80c4-7242-85d3-e73c0f342578"
   },
@@ -168,6 +175,14 @@
       "summary": "Route shared setup manifests through the owning brief",
       "body": "Make setup guidance reflect the registered phase. Both pin and task manifests in whole-brief setup need the queue to bind participating cases, resource allowances and waits. Show the right command at the point of submission and on a blocked pin. Keep ordinary submissions, admission checks and generated manifest bytes intact.\n\nSeparate setup, recovery, rounds and archive sections so a shell reader can open the relevant decision. The phase registration fixture rejected a raw submission, parsed the suggested command and kept job IDs scoped to their positions. All 207 selected suites passed with 3,425 tests, as did the offline guidance and cost checks.",
       "log_sha256": "7efb1aaa8e133dc38e239d6a29d43ae20880ce338b6a37231461cf80c4c25ece"
+    },
+    {
+      "change_id": "sypwuopnysxlkvprlnswqrzuwtrmwmul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Distinguish position manifests from ordinary readiness requests",
+      "body": "An ordinary job takes the operation file on the command line. A whole-brief domain job registers a manifest for a ready position and names a prepared view by its operation key. Make that choice visible at startup, when setup emits a task, and when an agent resumes mid-proof.\n\nVerified the emitted operation, key and manifest against each other. A disposable queue with a stand-in runner admitted a registered ready position and refused an unregistered or withheld one. The ordinary preview, client checks, guidance checks, cost lint and 3,425 selected tests passed.",
+      "log_sha256": "a3fb9e091cda9b9a051a1181c1c7a7d20390bb874ac78c1e62b2b3a3b17b3ca9"
     }
   ],
   "logs": {
@@ -249,6 +264,15 @@
       "lines": 2461,
       "gzip_bytes": null,
       "cutId": "0f88e49a6f09c36b025961f8ace5817b3bc4d1e2d14ac93f4b8976ec2471ca89",
+      "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
+      "generation": 1
+    },
+    "a3fb9e091cda9b9a051a1181c1c7a7d20390bb874ac78c1e62b2b3a3b17b3ca9": {
+      "url": null,
+      "bytes": 5919068,
+      "lines": 2688,
+      "gzip_bytes": null,
+      "cutId": "b18208ecd3a83690acdaf8d55a0e1a5e9c6876807714e2f7cdbd8dcda45fa8c5",
       "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
       "generation": 1
     }

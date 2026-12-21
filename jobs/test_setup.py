@@ -97,6 +97,12 @@ class TheRequestAndTheRecord(unittest.TestCase):
                     self.assertEqual(shlex.split(result["next"][0]), [*command, result["manifest"]])
                     self.assertEqual(shlex.split(result["next"][2])[-2:], ["--phase", phase])
                     manifests.append((Path(folder) / result["manifest"]).read_bytes())
+                    if phase == "tasks":
+                        task, = result["tasks"]
+                        operation = json.loads((Path(folder) / task["operation"]).read_text())
+                        self.assertEqual(readiness.key(operation), task["key"])
+                        row, = json.loads(manifests[-1])["rows"]
+                        self.assertEqual(row["override"]["needs"], [{"readiness": task["key"]}])
                 self.assertEqual(*manifests)
             for owner in ("?", "{}", json.dumps({"phase": "domain", "entry": "study"})):
                 with patch.dict(os.environ, ITL_BRIEF_PHASE=owner):
