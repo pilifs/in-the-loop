@@ -168,7 +168,7 @@ def watch(argv, out_dir=None):
     """Run one test's command, wait for it with wait4, and write what it cost to $TEST_COSTS_DIR/PID.json."""
     out_dir = out_dir or os.environ.get("TEST_COSTS_DIR")
     start = time.monotonic()
-    pid = os.posix_spawnp(argv[0], argv, os.environ)
+    pid = os.posix_spawnp(argv[0], argv, _without_observer())
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(sig, lambda s, _f: os.kill(pid, s))
     tree = Tree(pid, include_root=True)
@@ -250,7 +250,18 @@ class _Recorder(unittest_evidence.CaseResult):
 
 
 def run_python_file(path, out):
-    """Run one Python test file as `python3 FILE` would, recording each test as a JSON line in OUT."""
+    """Isolate the file before importing it, including its fixtures and any child processes."""
+    from unittest.mock import patch
+
+    with tempfile.TemporaryDirectory(prefix="itl-tests-own-") as own:
+        env = _without_observer()
+        env.update(tests_own(own, env), VERIFY_MACHINE_CONFIG="", ITL_ORIGINALS_OFF="1")
+        with patch.dict(os.environ, env, clear=True):
+            return _run_python_file(path, out)
+
+
+def _run_python_file(path, out):
+    """Record each test as a JSON line in OUT."""
     path = Path(path)
     top, here, module = _module_for(path)
     sys.path[:0] = [str(here)] if top == here else [str(top), str(here)]
@@ -666,7 +677,7 @@ def _binaries(env, flags, ignored):
 def measure(out, threads, source):
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    env = {k: v for k, v in os.environ.items() if not k.startswith("ITL_EVENT_")}
+    env = _without_observer()
     env["TEST_COSTS_DIR"] = str(out / "watch")
     env.pop("JVMCONTRACT_SKIP_MISSING_TOOLS", None)
     meta = {"started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "cpus": os.cpu_count(), "test_threads": threads,
@@ -724,6 +735,14 @@ PY_OUTCOME_LINE = re.compile(r"^(?:OK|FAILED|NO TESTS RAN)\b.*$", re.M)
 GUARDS = Path(__file__).resolve().parent / "test_guards"
 
 
+def _observer_key(name):
+    return name.startswith("ITL_EVENT_") or name == "AGENT_CLIENT_ITL_JOURNAL_WRITE"
+
+
+def _without_observer():
+    return {k: v for k, v in os.environ.items() if not _observer_key(k)}
+
+
 def tests_own(folder, environ=os.environ):
     """The part of a test's environment that keeps it off what is this machine's and not the tests': FOLDER holds
     what the tools would otherwise keep for the user.
@@ -738,7 +757,7 @@ def tests_own(folder, environ=os.environ):
       mistake has no login.
     - `PATH`: GUARDS first, so a test that reaches `claude` or `codex` without a stand-in fails with the reason."""
     folder = Path(folder)
-    return {**{k: "" for k in environ if k.startswith("ITL_EVENT_")},
+    return {**{k: "" for k in environ if _observer_key(k)},
             "ITL_UNDER_TEST": "1", "XDG_STATE_HOME": str(folder / "state"), "CODEX_HOME": str(folder / "codex"),
             "CLAUDE_CONFIG_DIR": str(folder/"claude"), "ITL_TEST_RUNS": str(folder/"run-evidence"),
             "ITL_TRANSFERS_HOME": str(folder/"transfers"),

@@ -647,9 +647,15 @@ class Watching(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / "test_demo.py"
             f.write_text(
-                "import subprocess, unittest\n"
+                "import os, subprocess, unittest\n"
+                "assert not any(k.startswith('ITL_EVENT_') for k in os.environ)\n"
+                "assert os.environ['ITL_UNDER_TEST'] == os.environ['ITL_ORIGINALS_OFF'] == '1'\n"
+                "assert not os.environ['VERIFY_MACHINE_CONFIG']\n"
+                "assert 'AGENT_CLIENT_ITL_JOURNAL_WRITE' not in os.environ\n"
+                "assert 'itl-tests-own-' in os.environ['XDG_STATE_HOME']\n"
                 "class T(unittest.TestCase):\n"
                 "    def test_spawns(self):\n"
+                "        self.assertFalse(any(k.startswith('ITL_EVENT_') for k in os.environ))\n"
                 "        subprocess.run(['sleep', '0.2'], check=True)\n"
                 "    def test_fails(self):\n"
                 "        self.fail('made up')\n"
@@ -657,8 +663,12 @@ class Watching(unittest.TestCase):
                 "    def test_skipped(self):\n"
                 "        pass\n")
             out = Path(tmp) / "out.jsonl"
+            env = dict(os.environ, ITL_EVENT_CLI="/unavailable", ITL_EVENT_INPUT="other-turn",
+                       ITL_EVENT_START="foreign", ITL_EVENT_FUTURE="ambient", VERIFY_MACHINE_CONFIG="outer",
+                       AGENT_CLIENT_ITL_JOURNAL_WRITE="/unavailable",
+                       ITL_UNDER_TEST="0", ITL_ORIGINALS_OFF="0", XDG_STATE_HOME=tmp)
             code = subprocess.run([sys.executable, str(HERE / "test_costs.py"), "python", str(f), "--out", str(out)],
-                                  capture_output=True).returncode
+                                  env=env, capture_output=True).returncode
             self.assertEqual(code, 1)
             records = {r["name"]: r for r in map(json.loads, out.read_text().splitlines())}
             self.assertEqual({n: r["status"] for n, r in records.items()},
