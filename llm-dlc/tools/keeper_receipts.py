@@ -72,6 +72,19 @@ def verify_tree(authority, revision, names, expected):
         raise WriterError("keeper file inventory changed before admission")
 
 
+def admitted_files(root, files, *, accepted_at=None):
+    """Recheck these exact receipt bytes on the current line and, for cleanup, at admission."""
+    authority = writer_workspace.configured(root)
+    if not authority:
+        return False
+    tip = authority.ref(LINE)
+    expected = key(inventory(root, files, len(tip)))
+    verify_tree(authority, tip, files, expected)
+    if accepted_at and accepted_at != tip:
+        verify_tree(authority, accepted_at, files, expected)
+    return True
+
+
 def accepted(root, pending):
     """An absent receipt is inconclusive even when sync returned success."""
     if not pending.get("submission"):

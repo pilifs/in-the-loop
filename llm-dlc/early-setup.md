@@ -32,6 +32,29 @@ its turn. The future brief stays queued, with its original domain session and re
    Only the foreground queue step can land the private head, deliver its notes and
    proceed to domain work.
 
+## Reading shared collections
+
+The foreground watcher can start the verification runner and collect results for
+several briefs at once. Its runner record lists the selected jobs and, when the
+run names are available, an `owners` map from job IDs to submitting runs. A
+collection by the shared verification keeper can include jobs of another run.
+The receipt's producer or submitting run identifies who should receive it.
+
+When a watcher accepts a setup handoff, its receipt pins the attempts it
+reviewed. A later watcher collection pass can clear a successful setup notice
+from the private mailbox when the roster still matches, the job belongs to
+that run, generation and batch, and the canonical receipt confirms the same
+successful attempt with no attention or conflicts. An absent receipt, a
+changed attempt, a blocked or cancelled preparation, or a failed job leaves
+mail available to its owner. Service passes cannot consume this mail.
+
+After a collection is admitted and its staged files released, the keeper can
+clear the advisory collection marker under the collector lock. Every job in
+the marker must belong to that admission and its local receipt must match
+both the admitted tree and the current line. If the evidence is incomplete,
+the next collection checks the marker again. Status and preflight reads leave
+it alone.
+
 ## Limits and priority
 
 A reservation, a running setup, a setup waiting for jobs and a stopped setup waiting for

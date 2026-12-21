@@ -580,6 +580,126 @@ class KeeperDecisions(unittest.TestCase):
     def serve(self, authorize=lambda p: True):
         return queue_keeping.keep(self.root, service=True, authorize=authorize)
 
+    def _admitted(self, result):
+        path = self.root / "verification/results/one/result.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(result))
+        blob = keeper_receipts.git_blob_id(path.read_bytes(), 40)
+        name = path.relative_to(self.root).as_posix()
+        authority = mock.Mock()
+        authority.ref.return_value = "a"*40
+        authority.call.return_value = f"100644 blob {blob}\t{name}\0".encode()
+        self.enterContext(mock.patch.object(keeper_receipts.writer_workspace, "configured", return_value=authority))
+        return path
+
+    def test_admission_recovery_clears_only_the_unchanged_locked_collection_note(self):
+        import fcntl
+
+        path = self._admitted({"id": "one"})
+        state = keeper_receipts.read(self.root)
+        spool = self.root / "verification/.state"
+        spool.mkdir()
+        marker = spool / "collected-not-committed.json"
+        marker.write_text('["one"]')
+        self.row["state"] = "collected"
+        self.status["snapshot"] = {"stateDir": str(spool)}
+        pending = dict(action="collect", key="old", jobs=["one"], effects=["one"], owners=["boot"],
+                       paths=[path.relative_to(self.root).as_posix()], canonical=True, submission="keeper/collect/test")
+
+        def recover():
+            state["pending"]["collect"] = pending
+            keeper_receipts.save(self.root, state)
+            with mock.patch.object(keeper_receipts, "accepted", return_value="b"*40):
+                self.assertEqual(queue_keeping.keep(self.root, actions=("collect",))["collected"], ["one"])
+
+        # A direct collector can replace the marker or the staged attempt while
+        # the watcher commits. Either change leaves cleanup to that collector.
+        marker.write_text('["one","other"]')
+        recover()
+        self.assertEqual(json.loads(marker.read_bytes()), ["one", "other"])
+        marker.write_text('["one"]')
+        stage = spool / "results/one/result.json"
+        stage.parent.mkdir(parents=True)
+        stage.write_text("{}")
+        recover()
+        self.assertTrue(marker.is_file())
+        stage.unlink()
+        original = path.read_bytes()
+        path.write_text('{"id":"one","changed":true}')
+        recover()
+        self.assertTrue(marker.is_file())
+        path.write_bytes(original)
+
+        def locked(*args, **kwargs):
+            with (spool / "publication.lock").open("a") as other, self.assertRaises(BlockingIOError):
+                fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return admitted(*args, **kwargs)
+
+        admitted = keeper_receipts.admitted_files
+        with mock.patch.object(keeper_receipts, "admitted_files", side_effect=locked):
+            recover()
+        self.assertFalse(marker.exists())
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_setup_mail_requires_the_accepted_attempt_roster_and_passed_receipt(self):
+        permit = dict(run="boot", family="family", generation="a"*32)
+        queue_keeping.job_batch.family_gate.attach(self.row, permit)
+        attempt = dict(id="one.001.abc", number=1, state="finished", status="passed")
+        self.row.update(state="collected", batch=dict(id="batch"), attempts=[attempt], result=dict(status="passed"))
+        result = dict(id="one", job=dict(spec=self.row), status="passed", collected=dict(conflicts=[]), attempt=attempt)
+        path = self._admitted(result)
+        state = keeper_receipts.read(self.root)
+        state["mail"] = {"boot": {"one": "batch", "missing": "batch"}, "other": {"two": "batch"}}
+        keeper_receipts.save(self.root, state)
+        proof = dict(attempts=queue_state.digest({"one": [attempt]}))
+        prep = dict(**permit, readyAt="today", receipt=proof)
+        self.enterContext(mock.patch.object(queue_state, "read", return_value={"entries": [{"preparation": prep}]}))
+
+        def stays():
+            queue_keeping.keep(self.root, actions=("collect",))
+            self.assertEqual(keeper_receipts.read(self.root)["mail"], state["mail"])
+
+        for phase in ("waiting", "blocked", "cancelled", "stale"):
+            prep["state"] = phase
+            stays()
+        prep["state"] = "ready"
+        self.serve()
+        self.assertEqual(keeper_receipts.read(self.root)["mail"], state["mail"])
+        with mock.patch.dict(attempt, number=2):
+            stays()
+        with mock.patch.dict(prep, generation="b"*32):
+            stays()
+        with mock.patch.dict(self.row["result"], attention=["review needed"]):
+            stays()
+        with mock.patch.dict(self.status, stagedForRelease=["one"]):
+            self.assertFalse(queue_keeping._accepted_setup_mail(self.root, state, self.status))
+        saved = path.read_bytes()
+        path.write_text(json.dumps(dict(result, status="failed")))
+        stays()
+        path.write_bytes(saved + b" ")
+        stays()
+        path.write_bytes(saved)
+        queue_keeping.keep(self.root, actions=("collect",))
+        self.assertEqual(keeper_receipts.read(self.root)["mail"],
+                         {"boot": {"missing": "batch"}, "other": {"two": "batch"}})
+
+    def test_shared_runner_and_collection_distinguish_the_submission_owner(self):
+        self.status["jobs"].append({"id": "two", "state": "queued", "submitted": {"run": "single-other"}})
+        runner = queue_keeping.start_runner(self.run, self.status)
+        self.assertEqual(runner["owners"], {"one": "boot", "two": "other"})
+        self.assertEqual(self.run.read()["runner"]["owners"], runner["owners"])
+        self.row.update(state="finished", purpose="resolve")
+        self.status["jobs"][1].update(state="finished", purpose="resolve")
+        for row in self.status["jobs"]:
+            path = self.root / "verification/results" / row["id"] / "result.json"
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps(dict(status="passed", job=dict(spec=row))))
+        with mock.patch.object(queue_keeping, "commit_collection", return_value=({}, ["one", "two"], None)) as take:
+            out = queue_keeping.collect(self.run)
+        self.assertEqual(take.call_args.args[1], "Collected by the shared verification keeper.")
+        self.assertEqual([r["id"] for r in out["collected"]], ["one"])
+        self.assertEqual(keeper_receipts.read(self.root)["mail"], {"other": {"two": None}})
+
     def test_a_watcher_acknowledges_only_the_attempts_in_its_flushed_report(self):
         import single_run
 

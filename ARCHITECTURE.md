@@ -2778,6 +2778,10 @@ for that preparation is pending. The inventory test allows the private line's ow
 A fresh queued run checks for unresolved keeper submissions and runner starts
 before registration. A previous collection note triggers a readback of the
 actual files still owed. The check never acknowledges or deletes anything.
+The shared keeper labels work by submitting owner and rechecks the admitted and current
+receipt bytes before retiring an acknowledged marker under the collection lock.
+Only watcher collection retires successful early-setup mail against the accepted
+attempt roster and matching preparation permit.
 The keeper suppresses duplicate notifications independently of the run's
 standing collection error. The [pipeline](jobs/pipeline.py) exposes
 `wait --collected ID [ID ...]` for admitted receipts. A runner result alone
