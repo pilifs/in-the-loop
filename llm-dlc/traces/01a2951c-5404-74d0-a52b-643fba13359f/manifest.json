@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T00:26:48.128Z",
-  "duration_seconds": 14806,
+  "ended": "2026-12-21T00:28:24.919Z",
+  "duration_seconds": 14902,
   "stats": {
     "turns": 8,
-    "api_calls": 712,
-    "tool_calls": 1202,
+    "api_calls": 727,
+    "tool_calls": 1228,
     "tool_errors": 25,
     "compactions": 2,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 1753852,
-      "output_tokens": 246484,
-      "cache_read_input_tokens": 225295865,
+      "input_tokens": 1772276,
+      "output_tokens": 249280,
+      "cache_read_input_tokens": 226297292,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 612,
-    "Bash": 545,
+    "exec": 624,
+    "Bash": 558,
     "followup_task": 36,
-    "send_message": 4,
+    "send_message": 5,
     "spawn_agent": 3,
     "list_agents": 2
   },
@@ -69,24 +69,24 @@
     {
       "index": 2,
       "started": "2026-12-21T00:24:02.534Z",
-      "ended": "2026-12-21T00:26:48.128Z",
+      "ended": "2026-12-21T00:28:24.919Z",
       "turns": 0,
-      "api_calls": 27,
+      "api_calls": 42,
       "usage": {
-        "input_tokens": 56961,
-        "output_tokens": 5098,
-        "cache_read_input_tokens": 1110151,
+        "input_tokens": 75385,
+        "output_tokens": 7894,
+        "cache_read_input_tokens": 2111578,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 59325
+      "peak_context_tokens": 76755
     }
   ],
   "log": {
-    "sha256": "458dff663261f0bc22f3b9b5f969724b0d6f62924cdc49dcf94846424e4c50b5",
-    "bytes": 9532765,
-    "lines": 5599,
+    "sha256": "7a988ca4fdf0d7697732cd54a729244aa09b98bda195284ae19de4c16560c140",
+    "bytes": 9702937,
+    "lines": 5711,
     "gzip_bytes": null,
-    "cutId": "52dab1e1b48a299f3b0956630fb1a840f0f2100c030ad6516d56915f6d353e7d",
+    "cutId": "cc4341dc0588c0c6525d48c355f1c89dd8698c290bb8c2233201c6d0a8eb6827",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -403,6 +403,14 @@
       "summary": "Poll short stand-in cycles at 50 ms in the shared test helper",
       "body": "Reuse the review fixture’s module-local clock in single-run and brief-queue tests. Only the wait helper shortens single_run sleeps. Live polling, clock readings, deadlines and terminal assertions stay intact.\n\nAll six controller tests passed. Three callers preserved their clock and terminal checks. The failed and truncated turn case passed before and after in 4.45 and 2.10 seconds. Adapted from 7b54d49c9a8d.",
       "log_sha256": "458dff663261f0bc22f3b9b5f969724b0d6f62924cdc49dcf94846424e4c50b5"
+    },
+    {
+      "change_id": "luxtspqklxlrtywmnspllluxlxswxntl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse one checkpoint test repository per process",
+      "body": "Build a clean base once and copy the checkout and bare remote into each test. Retarget both origin URLs before use. Guard cleanup of templates and writable copies by process so a fork cannot remove its parent’s files. Keep normal durability and run promotion bootstrap for every applicable test.\n\nVerified independent mutations, Git integrity, ignores, refs, jj roots, fork cleanup and a concurrent writer outage. Six paired trials cut median time for four setups from 1.217 to 0.327 seconds. Adapted from 7987ef0f30c3.",
+      "log_sha256": "7a988ca4fdf0d7697732cd54a729244aa09b98bda195284ae19de4c16560c140"
     }
   ],
   "logs": {
@@ -754,6 +762,15 @@
       "lines": 5599,
       "gzip_bytes": null,
       "cutId": "52dab1e1b48a299f3b0956630fb1a840f0f2100c030ad6516d56915f6d353e7d",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "7a988ca4fdf0d7697732cd54a729244aa09b98bda195284ae19de4c16560c140": {
+      "url": null,
+      "bytes": 9702937,
+      "lines": 5711,
+      "gzip_bytes": null,
+      "cutId": "cc4341dc0588c0c6525d48c355f1c89dd8698c290bb8c2233201c6d0a8eb6827",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
