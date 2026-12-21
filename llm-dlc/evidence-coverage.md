@@ -73,6 +73,9 @@ receipt per plan check with questions or applied revision. The roster retains
 the digest of the prompt, never its text. A repeated check can cite the same
 plan fact. Dispatch receipts carry the selection, invocation and leg IDs so
 a second attempt with the same prompt cannot repair an earlier gap.
+In mixed exports the reader applies those additional keys to managed records
+only. If the same selection also matches a legacy prompt receipt, that
+legacy match is ambiguous. An incomplete managed identity stays unknown.
 A denied roster write reports a gap and leaves the command running. Missing
 or rejected plan requests without an action remain in the operation counts
 where observed. Neither roster guarantees completeness.

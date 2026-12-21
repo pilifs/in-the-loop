@@ -655,7 +655,9 @@ For an opted-in managed leg, [activity receipts](llm-dlc/tools/observation_roste
 preserve the exact client selection before the journal observer runs, and each
 eligible plan check or applied revision before its corresponding history write.
 Export filters by worker identity, leg, session and cutoff. Repeated calls can
-share a plan fact. A private receipt alone never proves a successful launch.
+share a plan fact. A legacy prompt receipt in a mixed roster cannot count
+a selection already identified by an exact dispatch. A private receipt alone
+never proves a successful launch.
 Both stores are optional. A start alone says nothing about publication.
 Confirmed submissions cite their exact start. An uncertain append permits one
 exact readback of the whole group, never a repeat of the side effect.

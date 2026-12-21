@@ -308,6 +308,23 @@ class Coverage(unittest.TestCase):
         self.assertEqual(incomplete["clients"]["comparisons"][0]["state"], "unknown")
         self.assertEqual(incomplete["plans"]["comparisons"][0]["state"], "unknown")
 
+        # The retained fixture has no controller chain. Selection matching
+        # is independent of the separate missing-controller finding.
+        dispatch = group.add("agent-client/agy", "other", "ContextSelected",
+                             dict(attempt="b", session="s", invocation="j", promptSha256="p", number=2,
+                                  legBinding="leg", run="run"), "j", "leg")
+        exact = dict(native, number=2, selection=dispatch, invocation="j", legBinding="leg", ref="dispatch")
+        overlap = dict(native, number=2, ref="legacy")
+        partial = dict(exact, ref="incomplete", legBinding=None)
+        wrong = dict(exact, ref="other-leg", legBinding="other")
+        for roster in ([native, overlap, exact, partial, wrong], [wrong, exact, partial, overlap, native]):
+            mixed = analyze({"w": rows(group)}, legs=[], turns=roster)["clients"]
+            self.assertEqual(mixed["matchedFacts"], 2)
+            self.assertEqual({r["expected"]: r["state"] for r in mixed["comparisons"]},
+                             {"r": "matched", "dispatch": "matched", "legacy": "ambiguous",
+                              "incomplete": "unknown", "other-leg": "missing"})
+        self.assertFalse(analyze({"w": rows(group)}, legs=[], turns=[wrong, partial])["clients"]["observations"])
+
     def test_runner_finishes_join_other_journals_only_by_exact_stage_and_keep_prefix_context(self):
         from factory_events import job_events
         worker, collector = Group(None), Group(None)

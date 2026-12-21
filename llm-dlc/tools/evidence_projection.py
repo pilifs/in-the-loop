@@ -18,32 +18,47 @@ def _key(row, fields):
     return tuple(row[name] for name in fields.split())
 
 
-def _match(unit, roster, observed, keys, available, *, shared=False):
-    """Plan facts can serve multiple checks. Client selections cannot be divided between attempts."""
-    def key(row):
-        return _key(row, keys)
+_TURN = "stream session client number promptSha256"
+_DISPATCH = _TURN + " selection invocation legBinding"
 
+
+def _turn_fields(item):
+    # Incomplete managed identities must never fall back to the prompt alone.
+    return _DISPATCH if "selection" in item or "legBinding" in item else _TURN
+
+
+def _match(unit, roster, observed, fields, available, *, shared=False):
+    """Plan facts can serve multiple checks. Client selections cannot be divided between attempts."""
+    def key(row, names):
+        values = tuple(row.get(k) for k in names.split())
+        return values if None not in values else None
+
+    requested = [fields(item) for item in roster]
     index = defaultdict(list)
-    for row in observed:
-        # An invocation alone is valid, but cannot bind a plan check to a turn.
-        if all(row.get(k) is not None for k in keys.split()):
-            index[key(row)].append(row)
-    counts = Counter(key(item) for item in roster if all(item.get(k) is not None for k in keys.split()))
+    for names in set(requested):
+        for row in observed:
+            if ident := key(row, names):
+                index[ident].append(row)
+    identities = [key(item, names) for item, names in zip(roster, requested)]
+    counts = Counter(identities)
     linked = set()
     comparisons = []
-    for item in roster:
-        complete = all(item.get(k) is not None for k in keys.split())
-        matches = index[key(item)] if complete else []
+    for item, names, ident in zip(roster, requested, identities):
+        matches = index.get(ident, [])
         if item["stream"] not in available:
             status = "unavailable"
-        elif not complete:
+        elif ident is None:
             status = "unknown"
         elif not matches:
             status = "missing" if item.get("due") is True else "pending"
-        elif len(matches) != 1 or (not shared and counts[key(item)] != 1):
+        elif len(matches) != 1 or (not shared and counts[ident] != 1):
+            status = "ambiguous"
+        elif names == _TURN and (exact := key(matches[0], _DISPATCH)) and counts[exact]:
+            # A unique dispatch already identifies this observation. A second,
+            # prompt-only claim cannot count the same physical attempt again.
             status = "ambiguous"
         else:
-            status = "shared fact" if counts[key(item)] > 1 else "matched"
+            status = "shared fact" if counts[ident] > 1 else "matched"
             linked.add((item["stream"], matches[0]["event"]))
         comparisons.append(dict(expected=item["ref"], state=status, stream=item["stream"],
                                 observed=[r["event"] for r in matches]))
@@ -156,14 +171,11 @@ def project(streams, native, on_gap):
     cases = {(r["case"], r["planSha256"]) for group in ("registrations", "plans")
              for r in native.get(group, []) if not r.get("call") and r.get("case") is not None
              and r.get("planSha256") is not None}
-    turn_keys = "stream session client number promptSha256"
-    # Older independent rosters can name only a prompt. A managed dispatch
-    # has an exact selection and leg, even across identical prompts and cycles.
-    exact = any(r.get("selection") for r in native.get("turns", []))
-    if exact:
-        turn_keys += " selection invocation legBinding"
-    candidates = {_key(row, turn_keys) for row in native.get("turns", [])
-                  if all(row.get(k) is not None for k in turn_keys.split())}
+    candidates = defaultdict(set)
+    for item in native.get("turns", []):
+        fields = _turn_fields(item)
+        if all(item.get(k) is not None for k in fields.split()):
+            candidates[fields].add(_key(item, fields))
     scoped = "legs" in native
     local, job_sources, operations = {}, set(), []
     for stream, rows in streams.items():
@@ -227,7 +239,8 @@ def project(streams, native, on_gap):
         for turn in clients:
             ident = turn["selection"]
             if scoped and ident not in assigned:
-                if (stream, *(turn.get(k) for k in turn_keys.split()[1:])) not in candidates:
+                if not any((stream, *(turn.get(k) for k in names.split()[1:])) in keys
+                           for names, keys in candidates.items()):
                     continue
             # A new submission can belong to a turn selected before the lower boundary.
             subjects.update(turn[k] for k in ("selection", "supplied", "binding") if turn.get(k))
@@ -235,7 +248,7 @@ def project(streams, native, on_gap):
             if ident in prior:
                 continue
             tools = turn["tools"]
-            turns.append(dict(stream=stream, event=ident, **({"selection": ident} if exact else {}),
+            turns.append(dict(stream=stream, event=ident, **({"selection": ident} if _DISPATCH in candidates else {}),
                               supplied=turn.get("supplied"),
                               binding=turn.get("binding"), result=turn.get("result"),
                               interrupted=bool(turn.get("interruption")), tools=len(tools),
@@ -321,10 +334,9 @@ def project(streams, native, on_gap):
     for leg in native.get("legs", []):
         if leg["stream"] not in streams:
             controllers.append(dict(stream=leg["stream"], expected=leg["ref"], state="unavailable"))
-    attempts = _match("selection", native.get("turns", []), turns,
-                      turn_keys, streams)
+    attempts = _match("selection", native.get("turns", []), turns, _turn_fields, streams)
     plans = _match("plan", native.get("plans", []), actions,
-                   "stream case kind planSha256 selection", streams, shared=True)
+                   lambda _: "stream case kind planSha256 selection", streams, shared=True)
     plans.update(operations=operations, observedCalls=sum(not r.get("prior") for r in operations))
     selected = [(s, j, r) for s, j, r in results if not scoped or j in jobs]
     runner = []
