@@ -1,0 +1,89 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2995d-f3cc-7890-b85d-45d3b837cbc4",
+  "status": "open",
+  "title": null,
+  "first_prompt": "The next brief queued is `itl-documentation-north-star`, which focuses on overhauling our strategy for managing documentation and Markdown. Less is more here -- the current approach was great when we ",
+  "client": {
+    "tool": "codex",
+    "version": "0.179.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-21T16:13:45.898Z",
+  "ended": "2026-12-21T16:27:33.165Z",
+  "duration_seconds": 827,
+  "stats": {
+    "turns": 1,
+    "api_calls": 83,
+    "tool_calls": 140,
+    "tool_errors": 4,
+    "compactions": 0,
+    "peak_context_tokens": 219489,
+    "usage": {
+      "input_tokens": 216101,
+      "output_tokens": 29191,
+      "cache_read_input_tokens": 11348680,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 68,
+    "Bash": 65,
+    "spawn_agent": 3,
+    "followup_task": 2,
+    "send_message": 2
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-21T16:13:45.898Z",
+      "ended": "2026-12-21T16:27:33.165Z",
+      "turns": 1,
+      "api_calls": 83,
+      "usage": {
+        "input_tokens": 216101,
+        "output_tokens": 29191,
+        "cache_read_input_tokens": 11348680,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 219489
+    }
+  ],
+  "log": {
+    "sha256": "6b72e88efcb8e47661a3fb6f4af505ace88d973883102e3357c7e86285f8dbfa",
+    "bytes": 1746106,
+    "lines": 664,
+    "gzip_bytes": null,
+    "cutId": "2d54e5dfdc063afbad2a1889af57a46c6fa935fcdd2016a83d32e88935380b67",
+    "generation": 1,
+    "stream": "01a2995d-f3cc-7890-b85d-45d3b837cbc4"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "sowmkxpxnrrswrkzxpmtlrvsrxznyqnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise the graph guide’s shared-descendant example in Rustdoc",
+      "body": "Keep the two proposals and their expected counts with Graph::frontiers so the ordinary engine doctests exercise the public API. Checked the locked offline library without default features, examples, strict Rustdoc links, the graph-only doctest and the engine workspace tests. A disposable copy calling a missing method failed compilation as expected.",
+      "log_sha256": "6b72e88efcb8e47661a3fb6f4af505ace88d973883102e3357c7e86285f8dbfa"
+    }
+  ],
+  "logs": {
+    "6b72e88efcb8e47661a3fb6f4af505ace88d973883102e3357c7e86285f8dbfa": {
+      "url": null,
+      "bytes": 1746106,
+      "lines": 664,
+      "gzip_bytes": null,
+      "cutId": "2d54e5dfdc063afbad2a1889af57a46c6fa935fcdd2016a83d32e88935380b67",
+      "stream": "01a2995d-f3cc-7890-b85d-45d3b837cbc4",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-docs-foundation"
+}
