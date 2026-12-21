@@ -34,7 +34,7 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         on the same model writes the brief, in a session of its own kind, and the brief is queued as product work.
   intake list | show NAME       submissions, admitted plans, execution and time evidence
   intake preview FILE           review before --confirm PREVIEW or explicit auto assessment
-  intake update NAME            review a change to an unstarted brief and optionally confirm
+  intake update NAME            review a change before start, or future review settings and holdAfter on a stopped domain
   intake resume NAME            complete an interrupted publication of an approved plan
   inbox                         import the explicit legacy inbox
   list | status                 the queue, the run under way, and what `next` would do; `status --json` as data
@@ -539,6 +539,8 @@ def ran_with(entry: dict, s: dict, base: dict, origin: dict, phase: str) -> dict
         record["from"]["earlySetup"] = origin.get("earlySetup", "entry")
     if durable and durable.get("artifacts", {}).get("enabled"):
         record["artifacts"] = durable["artifacts"]
+    if phase == "review" and (amendment := entry.get("intake", {}).get("reviewAmendment")):
+        record["reviewAmendment"] = amendment["request"]
     texts = [k for k in (("first", "continue") if phase == "domain"
                          else ("setupFirst", "setupContinue") if phase == "setup"
                          else ("reviewFirst", "reviewContinue") if phase == "review"
@@ -2822,7 +2824,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
             and domain in data.get("families", {}).get("deferredDomains", {})):
         if families.deferred_domain(data, entry, single_run.Run(root, domain).read()):
             return {"stopped": domain, "next": f"continue the interrupted run with single_run.py start {domain}"}
-    if name in START_STEPS and (entry.get("intake") or {}).get("pending"):
+    if (name in START_STEPS or name == "domain-land") and (entry.get("intake") or {}).get("pending"):
         return {"waitingFor": "intake", "next": f"brief_queue.py intake resume {entry['name']}"}
     if name == "setup-start" and entry.get("preparation"):
         result = early_dispatch.take(sys.modules[__name__], root, data, entry)

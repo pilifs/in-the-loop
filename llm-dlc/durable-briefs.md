@@ -38,6 +38,31 @@ To reproduce `definitionSha256`, hash the concatenation of `durable-brief/v1\n`,
 
 For a reviewed entry use `brief_queue.py intake update NAME --set earlySetup=yes --reason "Independent setup"` and confirm its preview. A queued brief can be amended during advance preparation. The queue preserves the original attempt and rechecks whether the handoff still applies. `intake show NAME` reports that attempt separately from the foreground phase. [Early setup](early-setup.md) describes the limits, recovery and handoff rules.
 
+### Adding a review after the domain stops
+
+In the watcher checkout, wait for the domain's completion receipt and keep its
+workspace clean. Do this **before** `next --finished`. A queue hold alone can
+still allow a brief without review to land.
+
+```sh
+python3 llm-dlc/tools/brief_queue.py intake update NAME --set review=auto \
+  --set holdAfter=yes --reason "Independent review before landing"
+```
+
+Inspect the review client, model, effort and head, then repeat the command
+with `--confirm PREVIEW` using the returned preview digest. The watcher can
+change review client, model, effort, session, cycles, handover, compaction
+threshold and `holdAfter`. The position, authored text, embedded prompts,
+definition digest and prior launches stay fixed. If the original definition
+lacks a review prompt, the writer retains the default review template selected
+at confirmation. The queue records the override and its reason separately.
+
+An interrupted audit commit can be completed with `intake resume NAME`.
+Confirmation starts nothing. Once the queue and family permit a launch,
+`next --finished` starts the reviewer. A waiver still requires the separate
+`waive-review` decision. Check `intake show NAME` for the effective settings
+and their history.
+
 ## Operator commands
 
 All subcommands are available under `python3 llm-dlc/tools/brief_queue.py brief …` (or directly via `python3 llm-dlc/tools/brief_records.py …`). Read-only inspection, diff, migration preview, and clean-checkout import preview have **zero** launch, release, or spend side effects.

@@ -20,7 +20,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ### VF-137: a started Brief Workflow brief cannot take a review (or any setting) before it lands
 
-- **Status**: open. For the owner of the brief queue (`brief_queue.py`, `brief_intake.py`). The user asked for a review leg on Boot u06 after its domain had started. No supported path could add it, so u06 landed without one at the user's word.
+- **Status**: implemented for a stopped, unlanded domain. Focused tests cover preview, confirmation, interrupted publication, queue hold and review launch. Awaiting watcher confirmation on a real handover. [Procedure](../llm-dlc/durable-briefs.md#adding-a-review-after-the-domain-stops) For the owner of the brief queue (`brief_queue.py`, `brief_intake.py`). The user asked for a review leg on Boot u06 after its domain had started. No supported path could add it, so u06 landed without one at the user's word.
 - **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`), on `boot-u06-u10-json-conversion`.
   - Its domain run had stopped at 13:01Z after one cycle; review was `none` from admission.
   - It landed with `brief_queue.py next --finished` under a queue hold (`develop` `4fe587d3`).

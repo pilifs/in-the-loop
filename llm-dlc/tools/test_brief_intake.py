@@ -1,5 +1,6 @@
 """A small in-process queue and writer, with a single handover and failure cuts."""
 from contextlib import nullcontext
+import json
 from pathlib import Path
 from types import SimpleNamespace
 import writer_ledger
@@ -346,6 +347,150 @@ class Intake(unittest.TestCase):
         with self.assertRaisesRegex(q.Problem, "launch reservation"):
             self.approve(self.args("--set", "cycles=4", "--reason", "later", operation="update"))
         self.assertEqual(q.read(self.root)["entries"][0]["approvedBrief"], updated)
+
+    def stopped(self, review="none"):
+        folder = self.root / "writer"
+        self.authority = SimpleNamespace(directory=folder, lock=nullcontext, ref=lambda _: "c"*40,
+            ancestor=lambda left, right: left == "a"*40, baseline=lambda: {"repository": "local"},
+            ledger=lambda: writer_ledger.Ledger(folder / "events.sqlite"))
+        self.enterContext(patch.object(writer_workspace, "configured", return_value=self.authority))
+        self.approve(self.args("--set", "review=" + review))
+        with q.locked(self.root) as data:
+            entry, = data["entries"]
+            plan, origins = q.resolved(data, entry)
+            ran = q.ran_with(entry, plan, plan, origins, "domain")
+            state.bind_run(entry, "domain", "sample")
+            state.transition(entry, "phase-start", "queue", "fixture", phase="domain")
+            state.transition(entry, "step-finished", "queue", "fixture", step="domain-start")
+            state.run_settings(entry, "domain", ran)
+        with self.authority.ledger() as ledger:
+            ledger.issue("local", "launch", "ContinueRun", "run/sample",
+                         dict(entry="sample", memberGeneration=0, run="sample", phase="domain", leg="1",
+                              parent="a"*40, brief=entry["approvedBrief"]), [])
+            end = ledger.fact("local", "AgentLegEnded", "run/sample", "launch",
+                              dict(run="sample", memberGeneration=0, leg="1", status=0, outcome="clean"))
+            ledger.answer("launch", "completed", end)
+        self.run_record = q.single_run.Run(self.root, "sample")
+        self.run_record.update(name="sample", queue=ran, session="sid", workspace="worker", folder=str(self.root),
+                               memberGeneration=0, launchIntent="launch", endedLegReceipt=end["id"], startRevision="a"*40,
+                               loop=dict(launchIntent="launch", ended=q.now(), status=0))
+        self.enterContext(patch.object(q.run_common, "loops_in", return_value=[]))
+        self.enterContext(patch.object(q.run_common, "workspaces", return_value={"worker": self.root}))
+        self.parents = self.enterContext(patch.object(q.run_common, "working_parents", return_value=["b"*40]))
+        self.clean = self.enterContext(patch.object(q, "_review_parents", return_value=["b"*40]))
+        self.commit.reset_mock()
+        return entry
+
+    def test_stopped_domain_can_add_review_and_hold_without_replacing_its_definition(self):
+        prior = self.stopped()
+        raw = (self.root / prior["copy"]).read_bytes()
+        template = self.root / q.single_run.REVIEW_TEMPLATE
+        pinned = template.read_text()
+        args = self.args("--set", "review=auto", "--set", "holdAfter=yes", "--reason", "Second opinion", operation="update")
+        view = self.preview(args)
+        self.assertEqual(view["steps"][1:4], ["review-start", "final-start", "domain-land"])
+        self.assertEqual(view["settings"]["reviewClient"], "agy")
+        self.assertEqual(view["reviewAmendment"]["head"], "b"*40)
+        self.clean.assert_not_called()
+        args.confirm = view["preview"]
+        self.commit.side_effect = RuntimeError("interrupted")
+        with self.assertRaises(RuntimeError):
+            delivery.apply(q, self.root, args, intake.prepare)
+        pending, = q.read(self.root)["entries"]
+        for step in ("review-start", "domain-land"):
+            self.assertEqual(q.step(self.root, {}, pending, {}, step, True)["waitingFor"], "intake")
+        self.commit.side_effect = None
+        receipt = delivery.finish(q, self.root, "sample")
+        self.assertTrue(receipt["settingsUpdated"])
+        self.assertTrue(delivery.apply(q, self.root, args, intake.prepare)["alreadyUpdated"])
+        self.assertNotIn(prior["copy"], self.commit.call_args.args[1])
+        data = q.read(self.root)
+        entry, = data["entries"]
+        for k in ("approvedBrief", "durableBrief", "ranWith", "done", "runs"):
+            self.assertEqual(prior[k], entry[k])
+        self.assertEqual((self.root / entry["copy"]).read_bytes(), raw)
+        self.assertEqual(q.effective(data, entry), view["settings"])
+        amendments = [row for row in state.journal_rows(self.root) if "reviewAmendment" in row]
+        amendment, = amendments
+        self.assertNotIn("definitionSha256", amendment)
+        self.assertEqual(amendment["reviewAmendment"]["request"], args.confirm)
+        self.assertEqual(amendment["settings"]["holdAfter"], "yes")
+        self.assertEqual(queue_history.replay(state.journal_rows(self.root), data)["differences"], [])
+        template.write_text("drift")
+        self.approve(self.args("--set", "reviewCycles=2", "--reason", "More review", operation="update"))
+        data = q.read(self.root)
+        entry, = data["entries"]
+        latest = entry["intake"]["reviewAmendment"]
+        self.assertEqual(latest["templateSha256"], db.sha256_bytes(pinned.encode()))
+        with self.assertRaisesRegex(q.Problem, "stale"):
+            delivery.apply(q, self.root, args, intake.prepare)
+        with patch.object(q, "launch_review") as launch:
+            plan = q.effective(data, entry)
+            data["hold"] = {"reason": "paused"}
+            self.assertTrue(q._start_review_step(self.root, data, entry, plan, True)["_held"])
+            launch.assert_not_called()
+            del data["hold"]
+            def start(root, authority, run, *options):
+                reviewer = q.single_run.Run(root, run)
+                options = SimpleNamespace(queue_record=options[options.index("--queue-record") + 1],
+                                          brief=entry["copy"], domain_run="sample")
+                self.assertEqual(q.single_run.phase_template(reviewer, options, "review", "unused"), pinned)
+                self.assertEqual(json.loads(options.queue_record)["reviewAmendment"], latest["request"])
+                reviewer.update(session="reviewer")
+                return dict(session="reviewer", model=plan["review"])
+            launch.side_effect = start
+            outcome = q._start_review_step(self.root, data, entry, plan, True)
+            self.assertEqual(outcome["started"], "sample-review")
+            launch.assert_called_once()
+        with self.assertRaisesRegex(q.Problem, "already started"):
+            self.preview(self.args("--set", "holdAfter=no", "--reason", "changed", operation="update"))
+
+    def test_stopped_review_requires_unchanged_workspace_receipt_and_no_competing_launch(self):
+        prior = self.stopped()
+        args = self.args("--set", "review=auto", "--reason", "Second opinion", operation="update")
+        args.confirm = self.preview(args)["preview"]
+        self.clean.return_value = ["d"*40]
+        with self.assertRaisesRegex(q.Problem, "stale"):
+            delivery.apply(q, self.root, args, intake.prepare)
+        self.clean.return_value = ["b"*40]
+        with patch.object(q.single_run.Run, "running", return_value=True), self.assertRaisesRegex(q.Problem, "stopped"):
+            delivery.apply(q, self.root, args, intake.prepare)
+        with patch.object(self.authority, "ancestor", return_value=True), self.assertRaisesRegex(q.Problem, "unlanded"):
+            delivery.apply(q, self.root, args, intake.prepare)
+        receipt = self.run_record.read()["endedLegReceipt"]
+        self.run_record.update(endedLegReceipt="other")
+        with self.assertRaisesRegex(q.Problem, "completed domain"):
+            delivery.apply(q, self.root, args, intake.prepare)
+        self.run_record.update(endedLegReceipt=receipt)
+        with self.authority.ledger() as ledger:
+            ledger.issue("local", "reserve", "ContinueRun", "run/sample-review", {}, [])
+            ledger.answer("reserve", "launching", {})
+        with self.assertRaisesRegex(q.Problem, "reserved"):
+            delivery.apply(q, self.root, args, intake.prepare)
+        with self.authority.ledger() as ledger:
+            ledger.answer("reserve", "cancelled", {})
+            ledger.issue("local", "alternate", "ContinueRun", "run/other",
+                         dict(entry="sample", memberGeneration=0, phase="final"), [])
+        with self.assertRaisesRegex(q.Problem, "competing"):
+            delivery.apply(q, self.root, args, intake.prepare)
+        with self.authority.ledger() as ledger:
+            ledger.answer("alternate", "cancelled", {})
+            ledger.issue("local", "pending", "FinishRun", "finish/sample", {"leg": "launch"}, [], select=False)
+        with self.assertRaisesRegex(q.Problem, "handover"):
+            delivery.apply(q, self.root, args, intake.prepare)
+        self.assertEqual(q.read(self.root)["entries"], [prior])
+        self.commit.assert_not_called()
+
+    def test_stopped_review_cannot_replace_pinned_prompts_or_waive_a_review(self):
+        self.stopped(review="auto")
+        for opts in (("--first",), ("--body", str(self.file)), ("--artifacts", "yes"),
+                     ("--set", "client=claude"), ("--set", "review=none"),
+                     ("--set", "reviewFirst=Read {brief}"), ("--set", "reviewCycles=foo")):
+            with self.subTest(opts=opts), self.assertRaises(q.Problem):
+                self.preview(self.args(*opts, "--reason", "a reason", operation="update"))
+        self.approve(self.args("--set", "reviewCycles=2", "--reason", "More review", operation="update"))
+        entry, = q.read(self.root)["entries"]
+        self.assertNotIn("templateSha256", entry["intake"]["reviewAmendment"])
 
     def test_generated_brief_inherits_locked_plan_and_router(self):
         self.file.write_text("Plan the next steps.\n")

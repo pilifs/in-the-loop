@@ -2251,6 +2251,19 @@ def phase_template(run: Run, args: argparse.Namespace, phase: str, path: str) ->
             raise Problem("brief artifacts do not match the admitted launch record")
         brief_artifacts.check(run.root, attached)
         texts = doc["definition"]["prompts"].get(phase) or {}
+        if phase == "review" and not texts and queued.get("reviewAmendment"):
+            # A late review can supply the template absent from the original
+            # definition. Never replace an embedded prompt or read a floating one.
+            import writer_runs
+            import writer_workspace
+            entry = next((e for e in queue_state.read(run.root)["entries"] if e["name"] == queued["entry"]), {})
+            approval = entry.get("intake", {}).get("reviewAmendment", {})
+            authority = writer_workspace.configured(run.root)
+            if (not authority or not approval.get("commit") or approval.get("request") != queued["reviewAmendment"]
+                    or approval.get("definitionSha256") != queued["definitionSha256"]
+                    or approval.get("domain") != args.domain_run):
+                raise Problem("the reviewed settings no longer select this review template")
+            return writer_runs.retained_input(authority, approval.get("templateSha256")).read_text()
         if not texts.get("first") or not texts.get("continue"):
             raise Problem(f"prompts.{phase}: the admitted brief is missing its first or continue text")
         if phase == "generate" and texts.get("handoffSha256"):
