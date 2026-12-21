@@ -6,6 +6,7 @@ import copy
 import hashlib
 import json
 import re
+import subprocess
 import uuid
 
 import batch_queue
@@ -113,7 +114,8 @@ def _receipt(api, root, entry, p, budget):
         raise Problem("continue the same setup to consider the returned jobs")
     assets = (entry.get("durableBrief") or {}).get("artifacts")
     brief_artifacts.check(folder, assets)
-    ready = _ready_files(folder, p["base"], heads[0], budget)
+    from preparation_upgrade import evidence_base
+    ready = _ready_files(folder, evidence_base(root, p, heads[0]), heads[0], budget)
     return {"bundles": store.digest(ready), "head": heads[0], "legs": end["legs"], "page": hashlib.sha256(raw).hexdigest(),
             "attempts": store.digest(jobs.get("attempts", {})), "session": info["session"]}
 
@@ -512,6 +514,9 @@ def parser(sub):
     action.add_argument("--allow-held", metavar="NAME",
                         help="allow only this future setup under this hold, including across holdAfter and preparation pause")
     action.add_argument("--revoke-held", action="store_true", help="withdraw the named setup exception")
+    action.add_argument("--upgrade", metavar="NAME", help="preview or select a private continuation on the current line")
+    action.add_argument("--rollback-upgrade", metavar="NAME", help="restore the exact previous head before new work")
+    command.add_argument("--confirm", metavar="DIGEST", help="confirm the precise reviewed operation")
     action.add_argument("--retry", metavar="NAME")
     action.add_argument("--skip", metavar="NAME")
     command.add_argument("--reason")
@@ -595,6 +600,16 @@ def configure(api, root, data, args):
 
 
 def cli(api, root, args):
+    if args.upgrade or args.rollback_upgrade:
+        import preparation_upgrade
+        if args.concurrency is not None or args.ahead is not None or args.reason:
+            raise Problem("specify only the upgrade operation and its preview or confirmation")
+        try:
+            return print(json.dumps(preparation_upgrade.command(api, root, args), indent=2))
+        except (run_record.Problem, run_common.Problem, OSError, ValueError, subprocess.SubprocessError) as exc:
+            raise Problem(str(exc)) from exc
+    if args.confirm:
+        raise Problem("--confirm requires an upgrade operation")
     change = any((args.pause, args.resume, args.retry, args.skip, args.allow_held, args.revoke_held)) or args.concurrency is not None or args.ahead is not None
     home = api.watcher_root(root)
     if change and not args.preview:

@@ -155,3 +155,29 @@ private streams, including unrelated work. Keep them private. Worker cuts are
 selected by explicit controller identity. The roster covers recorded time
 windows and never establishes a complete count by itself. A worker without a
 registered launch cannot gain historical turns from this process.
+
+## Upgrade a stopped worker
+
+Withdraw its permit before upgrading. Check that the private workspace is clean,
+its last launch is complete and no jobs are running or waiting for collection.
+Use the integration checkout with the current factory installed.
+
+```sh
+python3 llm-dlc/tools/brief_queue.py preparation --upgrade NAME --preview
+python3 llm-dlc/tools/brief_queue.py preparation --upgrade NAME --confirm DIGEST
+```
+
+Review the previous head, integration line, changed files, job count and
+missing capabilities. A local merge is prepared in disposable scratch.
+Competing edits to setup files, private factory changes, a changed owner,
+a changed head or a different launch prevent selection. A private receipt
+records the recovery revision before the checkout moves. The original
+workspace, controller session and job identities remain unchanged. Only
+setup records contributed by the worker count toward its handoff.
+
+To restore the previous revision, preview `--rollback-upgrade NAME` and
+repeat that operation with its own `--confirm DIGEST`. Recovery requires
+the exact upgrade head and no intervening leg. If interrupted, inspect the
+current parent and the recovery receipt before choosing either operation.
+The controller stays stopped. Neither operation clears job failures,
+admits work, issues a permit or starts a client.

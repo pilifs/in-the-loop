@@ -2424,6 +2424,11 @@ The preparation command can grant one explicit exception under a global
 hold. It binds the hold, queue turn, brief inputs, family and preparation
 generation (`preparation --allow-held` and `--revoke-held`). Selection, worker permits and writer reservation check the same
 identity. The exception cannot start or land foreground work.
+The [upgrade command](llm-dlc/tools/preparation_upgrade.py) prepares a
+private merge from a stopped, clean setup and the canonical writer line.
+A digest binds the preview. The original controller, base, generation and
+job bytes survive. The saved previous head can be restored before new work.
+Neither operation admits the private head.
 The watcher accepts a named preparation with `next --finished RUN`. The queue checks it again and the
 [writer](llm-dlc/tools/writer_workspace.py) admits that exact revision only on the brief's foreground turn.
 The [family gate](jobs/family_gate.py) scopes format 9 jobs to a run, family and preparation generation.
