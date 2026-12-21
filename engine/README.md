@@ -90,13 +90,28 @@ A gap can coexist with a change, and a second changed request hidden behind a fi
 Shortest routes preserve declared parent order on ties.
 Unknown keys and cycles invalidate the projection.
 
-`Graph::frontiers` answers a different question about the same change sets. Which edits can act independently, and how many observations do they affect together?
+### Check the graph example
+
+`Graph::frontiers` answers two questions about a set of proposed changes.
+Which edits can act independently, and how many observations do they affect together?
 Each request to change a vertex is active only if none of its ancestors changed. Multiple paths to a vertex count once.
 Each observation references a vertex and carries one Boolean per label. Two observations at the same vertex contribute separately.
 Use the counts to compare large alternatives without constructing the list of every affected pair.
 
-See [the tested example on `Graph::frontiers`](src/dependencies.rs#L384) for a shared descendant and repeated readings.
-Run it from `engine/` with `cargo test --locked -p itl-engine --no-default-features --features graph --doc`.
+See [the tested example on `Graph::frontiers`](src/dependencies.rs#L386-L397) for a shared descendant and repeated readings.
+From `engine/` with cached dependencies, run the example and check Rustdoc links separately.
+
+```sh
+cargo test --locked --offline -p itl-engine --no-default-features --features graph --doc
+RUSTDOCFLAGS="-D rustdoc::broken_intra_doc_links" cargo doc --locked --offline -p itl-engine --no-default-features --features graph --no-deps
+```
+
+Look for `Graph::frontiers` in the test output. A filtered run can succeed with no examples.
+The graph feature enables the method. An ordinary README fence never reaches Rustdoc.
+For a regression test, see [the frontier counts test](tests/event_engine.rs)
+and [how to register tests](../lib/README.md#writing-a-test).
+
+### Measure frontier counts
 
 The [standalone example](examples/frontiers.rs) attaches 1,048,576 observations to a 65,536-vertex graph with overlapping paths.
 It checks all 4,096 proposals against their known suffix counts after each timing.
@@ -107,6 +122,8 @@ Graph construction, input generation and answer checks are outside the timed reg
 cargo build --release --locked --offline --manifest-path engine/Cargo.toml --example frontiers
 taskset -c 6 engine/target/release/examples/frontiers
 ```
+
+### Explain an affected vertex
 
 `explain` returns one witness per affected vertex in a single forward pass.
 Each witness names the original source, the immediate input and the first marked vertex on that path, including either endpoint.

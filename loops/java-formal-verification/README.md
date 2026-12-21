@@ -12,6 +12,10 @@ For a specific PR, [reopen its project review offline](../../llm-dlc/project-pro
 or [find a numbered example](../../examples/README.md#find-an-example).
 Check [which records the example uses](../../examples/README.md#follow-the-evidence).
 For a checker task you can [open one revision’s history](../../examples/README.md#reopen-a-target-task) offline.
+To interpret a stopped attempt [match the verdict to the receipt](../../lib/README.md#proof-output).
+Check [failed replay](../../lib/README.md#when-a-replay-cannot-run) or
+[exhausted unwinding and retries](../../llm-dlc/project-proof.md#exhausted-unwinding-and-retries)
+before changing any bound.
 
 After a reset, which bytes can the caller of a byte-order-mark stream still read?
 In [Commons IO example 338](../../examples/338-commons-io-bom-reset/README.md) the wrapper can read ahead of its delegate.

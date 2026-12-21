@@ -78,6 +78,9 @@ Cargo combines features when building several consumers together. Check a single
 
 ## Reproduce the boundaries
 
+For a public Rust API change, [run the graph example and Rustdoc checks](README.md#check-the-graph-example).
+The [test selector](../lib/README.md#how-changed-tests-are-selected) distinguishes source edits from guide edits.
+
 From this directory, use
 
 ```sh

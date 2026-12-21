@@ -264,9 +264,33 @@ For a cohort submitted in one verification manifest, the plan can name its `veri
 
 Project-specific hints can live in `hints.md` beside their source review. Later submissions for the same repository name these files in their comparison record. The worker checks the hint's module, release family and substitutions against the new artifacts before reusing it. A hint is written as a parent writes one for its members ([A brief that delegates rounds](#a-brief-that-delegates-rounds)): each point as a property each revision should have, names for what they establish, and raw material in files named by path and SHA-256; `python3 llm-dlc/tools/case_material.py check hints.md` reads it. [Worked reviews and setup limits](loops/in-the-loop-project-pr-proof-workflow-brief-results.md)
 
-The first strict attempt runs at unwind 32 and array bound 96. When a loop goes round more often, the checker names that exhausted unwinding as its first stop, before any gap it met past the loop, with the loop's class, method and line, its trip count where that is a constant, and the unwind that covers it ([`lib/README.md`](../lib/README.md), *An exhausted unwinding is the first stop*). The worker keeps the loops in the attempt's row as `exhaustedUnwinding` and, where every one has a constant trip count, the bounds a retry can take as `offeredBounds`; the review says which unwind covers the stop.
+### Exhausted unwinding and retries
 
-For a public caller whose first strict attempt reached its loop limit or summarized an initializer, a `project-caller-target/v2` registration in `caller-target.json` records `previousBounds`, the target `bounds` and a `reason`. The standard project job can rerun the caller target with a larger unwind limit. Where the earlier receipt offered a bound, the registered unwind is at least that: a lower one is refused, since it would run out at the same loop. Publication checks that the original JARs, caller bytecode, precondition, assertion, array bound and independent JVM predicates still match the original attempt. The resulting review links both receipts.
+Read the [checker verdict](../lib/README.md#proof-output) before the loop list.
+An [exhausted unwinding](../lib/README.md#when-unwinding-runs-out) can also occur on a path
+covered by a proved invariant. For an open attempt, a gap reached only after that loop may
+disappear when the checker follows more iterations exactly. Preserve the stopped receipt.
+
+- For a [numbered task](../examples/tools/targets/README.md#a-numbered-target), repair preparation and
+  retry the frozen key. Register a different bound or startup assumption as a new scope.
+- For a public caller the [worker](tools/project_worker.py) defaults to unwind 32 and array bound 96.
+  Check the actual bounds and `exhaustedUnwinding` in the attempt. When every loop supplies a covering
+  bound, [the reader](tools/project_evidence.py) offers the largest in `offeredBounds.unwind`.
+  A loop without a known count can leave no offer.
+
+For a public caller that hit the limit or summarized an initializer, register
+`project-caller-target/v2` in `caller-target.json` with `previousBounds`, `bounds` and a `reason`.
+Keep or increase unwind, meeting any offer, and queue the standard project job.
+[Qualification](tools/project_caller_qualification.py) checks the original JARs, caller bytecode,
+precondition, assertion, array bound and independent JVM predicates. Keep the input domain
+and classpath order fixed. A refutation requires JVM replay or the independent original JVM
+returning false on the same integer witness. The review links both receipts.
+
+For a quick check run `python3 llm-dlc/tools/test_exhausted_unwinding.py`.
+It uses a simulated checker and compiler. The [retry test](tools/test_exhausted_unwinding.py)
+accepts 65 and rejects 48 when the receipt offers 65.
+
+### Conditions inherited from setup
 
 A review states what its setup did to the build it rests on. Where the setup turned the project's own verification of its inputs off, built on a tree whose files differ from the pin, or built against an unreleased input rebuilt from its own repository, the setup record carries a condition on that task, the handoff repeats it, and the review lists it under *Setup conditions* with the setup receipt. A claim that depends on what such a condition touches says so in its own text.
 
@@ -274,6 +298,7 @@ A review states what its setup did to the build it rests on. Where the setup tur
 
 Read the PR’s own question against the registered predictions for **both** revisions.
 Check each side’s evidence, bounds and independent controls before calling a change a fix.
+For a stopped loop, [check the retry registration](#exhausted-unwinding-and-retries).
 A refuted parent can be the expected reproduction. A failed control can leave the change open.
 
 - For a numbered target the [collector](tools/project_review.py) requires a reproduced

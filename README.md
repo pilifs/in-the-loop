@@ -24,9 +24,9 @@ the original JVM running a registered call history.
 
 | Answer | What it means |
 |---|---|
-| **Established** | The claim holds for every input within the bounds the report states, not for a sample of them |
-| **Refuted** | A concrete input, shrunk to a small one and run on a real JVM. It is a finding about the change |
-| **Left open** | The tools could not decide, and the report says why. It never counts as a pass |
+| **Established** | The claim holds for every input in the stated domain, within the reported bounds and assumptions |
+| **Refuted** | An in-scope input reproduces the claimed failure under the [required replay checks](lib/README.md#proof-output) |
+| **Left open** | The report names the blocker. [Trace a loop limit](lib/README.md#when-unwinding-runs-out) or [check a replay](lib/README.md#when-a-replay-cannot-run) |
 
 An **observation** is a fourth kind of result, and a narrower one: what the original JVM did on the inputs,
 history and environment recorded, not on every input. A declared finite domain run exhaustively can establish that
