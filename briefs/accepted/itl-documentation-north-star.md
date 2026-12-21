@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: itl-documentation-north-star
-revision: 2
-definitionSha256: 747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4
-predecessor: 12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2
+revision: 3
+definitionSha256: ef8b62025487b714e9ecf017cf6ae6bfafd5cbc6a5599e1339ea0ccb1839e80c
+predecessor: 747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4
 recordKind: runnable
 ---
 
@@ -95,19 +95,19 @@ Start with itl-documentation-renovation.md (audit, examples, proposed checks, ac
     "lineage": {
       "kind": "amendment"
     },
-    "predecessor": "12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2",
+    "predecessor": "747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4",
     "queueName": "itl-documentation-north-star",
-    "revision": 2
+    "revision": 3
   },
   "members": {},
   "prompts": {
     "domain": {
-      "continue": "Continue to review and implement {brief}. Be aspirational with how you approach the work to maximize quality and efficiency.",
-      "continueInline": false,
-      "first": "Review and implement {brief}. Be aspirational with how you approach the work to maximize quality and efficiency.",
-      "firstInline": false,
-      "inlineContinue": "",
-      "inlineFirst": "",
+      "continue": "Continue to build towards the goals described below.\n\nOur last few runs have been very successful. The next one is more focused on hygiene and establishing a foundation of best practices to enable our product to continue to grow in a sustainable way. The {brief} and its companion artifacts describe the opportunity.\n\nThe ability for agents of various types to navigate our project efficiently on the path to completing their tasks is critical to our long-term success. In addition to clean up, I want you to deeply consider how an agent with no previous context is able to execute its intended task as efficiently and safely as possible.\n\nBuild the foundation for clear, concise and efficient operations. Some initial work has already been done to provide direction. Use your judgment to maximize outcomes and value from what you do. Feel free to spin up agents (prefer Sol or Opus on \"medium\" thinking) with various tasks found in the codebase to test navigation paths as needed.",
+      "continueInline": true,
+      "first": "Build towards the goals described below.\n\nOur last few runs have been very successful. The next one is more focused on hygiene and establishing a foundation of best practices to enable our product to continue to grow in a sustainable way. The {brief} and its companion artifacts describe the opportunity.\n\nThe ability for agents of various types to navigate our project efficiently on the path to completing their tasks is critical to our long-term success. In addition to clean up, I want you to deeply consider how an agent with no previous context is able to execute its intended task as efficiently and safely as possible.\n\nBuild the foundation for clear, concise and efficient operations. Some initial work has already been done to provide direction. Use your judgment to maximize outcomes and value from what you do. Feel free to spin up agents (prefer Sol or Opus on \"medium\" thinking) with various tasks found in the codebase to test navigation paths as needed.",
+      "firstInline": true,
+      "inlineContinue": "Continue to build towards the goals described below.\n\nOur last few runs have been very successful. The next one is more focused on hygiene and establishing a foundation of best practices to enable our product to continue to grow in a sustainable way. The {brief} and its companion artifacts describe the opportunity.\n\nThe ability for agents of various types to navigate our project efficiently on the path to completing their tasks is critical to our long-term success. In addition to clean up, I want you to deeply consider how an agent with no previous context is able to execute its intended task as efficiently and safely as possible.\n\nBuild the foundation for clear, concise and efficient operations. Some initial work has already been done to provide direction. Use your judgment to maximize outcomes and value from what you do. Feel free to spin up agents (prefer Sol or Opus on \"medium\" thinking) with various tasks found in the codebase to test navigation paths as needed.",
+      "inlineFirst": "Build towards the goals described below.\n\nOur last few runs have been very successful. The next one is more focused on hygiene and establishing a foundation of best practices to enable our product to continue to grow in a sustainable way. The {brief} and its companion artifacts describe the opportunity.\n\nThe ability for agents of various types to navigate our project efficiently on the path to completing their tasks is critical to our long-term success. In addition to clean up, I want you to deeply consider how an agent with no previous context is able to execute its intended task as efficiently and safely as possible.\n\nBuild the foundation for clear, concise and efficient operations. Some initial work has already been done to provide direction. Use your judgment to maximize outcomes and value from what you do. Feel free to spin up agents (prefer Sol or Opus on \"medium\" thinking) with various tasks found in the codebase to test navigation paths as needed.",
       "placeholders": [
         "brief"
       ],
@@ -221,11 +221,11 @@ Start with itl-documentation-renovation.md (audit, examples, proposed checks, ac
     "origins": {
       "aimsToUnblock": "built-in",
       "client": "review override",
-      "continue": "built-in",
+      "continue": "amended",
       "cycles": "review override",
       "earlySetup": "built-in",
       "effort": "review override",
-      "first": "built-in",
+      "first": "amended",
       "generate": "front matter",
       "generateClient": "built-in",
       "generateCompactAt": "built-in",
@@ -318,8 +318,8 @@ Start with itl-documentation-renovation.md (audit, examples, proposed checks, ac
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `itl-documentation-north-star` · **Revision:** `2` · **Record kind:** `runnable`
-- **Definition SHA-256:** `747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4` · **Predecessor:** `12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2`
+- **Brief ID:** `itl-documentation-north-star` · **Revision:** `3` · **Record kind:** `runnable`
+- **Definition SHA-256:** `ef8b62025487b714e9ecf017cf6ae6bfafd5cbc6a5599e1339ea0ccb1839e80c` · **Predecessor:** `747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4`
 
 ### Runs and Results
 
@@ -342,6 +342,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | 2026-12-21T13:59:58Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | The user's documentation north star, queued after Boot u11 with the settings of the earlier long-running north stars. |
 | 2026-12-21T14:18:54Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | body, identity.lineage.kind | The user asked for absolute paths on this machine in place of the brief's relative attachment links. |
+| 2026-12-21T17:53:25Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.domain.continue, prompts.domain.continueInline, prompts.domain.first, prompts.domain.firstInline, prompts.domain.inlineContinue, pro… | The user's start and continue texts for the documentation foundation run |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -350,6 +351,10 @@ Not yet executed.
 {
   "annotations": [],
   "appliedEvents": {
+    "ev-1316ccc03966493e": {
+      "at": "2026-12-21T17:53:25Z",
+      "kind": "settings-change"
+    },
     "ev-35765a911bdbafc2": {
       "at": "2026-12-21T14:18:54Z",
       "kind": "settings-change"
@@ -413,9 +418,73 @@ Not yet executed.
       "priorDefinitionSha256": "12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2",
       "priorRevision": 1,
       "reason": "The user asked for absolute paths on this machine in place of the brief's relative attachment links."
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "prompts.domain.continue",
+        "prompts.domain.continueInline",
+        "prompts.domain.first",
+        "prompts.domain.firstInline",
+        "prompts.domain.inlineContinue",
+        "prompts.domain.inlineFirst",
+        "settings.origins.continue",
+        "settings.origins.first"
+      ],
+      "at": "2026-12-21T17:53:25Z",
+      "changes": [
+        {
+          "after": "Continue to build towards the goals described below.\n\nOur last few runs have been very successful. The next one is more focused on hygiene and establishing a foundation of best practices to enable our product to continue to grow in a sustainable way. The {brief} and its companion artifacts describe the opportunity.\n\nThe ability for agents of various types to navigate our project efficiently on the path to completing their tasks is critical to our long-term success. In addition to clean up, I want you to deeply consider how an agent with no previous context is able to execute its intended task as efficiently and safely as possible.\n\nBuild the foundation for clear, concise and efficient operations. Some initial work has already been done to provide direction. Use your judgment to maximize outcomes and value from what you do. Feel free to spin up agents (prefer Sol or Opus on \"medium\" thinking) with various tasks found in the codebase to test navigation paths as needed.",
+          "before": "Continue to review and implement {brief}. Be aspirational with how you approach the work to maximize quality and efficiency.",
+          "field": "prompts.domain.continue"
+        },
+        {
+          "after": true,
+          "before": false,
+          "field": "prompts.domain.continueInline"
+        },
+        {
+          "after": "Build towards the goals described below.\n\nOur last few runs have been very successful. The next one is more focused on hygiene and establishing a foundation of best practices to enable our product to continue to grow in a sustainable way. The {brief} and its companion artifacts describe the opportunity.\n\nThe ability for agents of various types to navigate our project efficiently on the path to completing their tasks is critical to our long-term success. In addition to clean up, I want you to deeply consider how an agent with no previous context is able to execute its intended task as efficiently and safely as possible.\n\nBuild the foundation for clear, concise and efficient operations. Some initial work has already been done to provide direction. Use your judgment to maximize outcomes and value from what you do. Feel free to spin up agents (prefer Sol or Opus on \"medium\" thinking) with various tasks found in the codebase to test navigation paths as needed.",
+          "before": "Review and implement {brief}. Be aspirational with how you approach the work to maximize quality and efficiency.",
+          "field": "prompts.domain.first"
+        },
+        {
+          "after": true,
+          "before": false,
+          "field": "prompts.domain.firstInline"
+        },
+        {
+          "after": "Continue to build towards the goals described below.\n\nOur last few runs have been very successful. The next one is more focused on hygiene and establishing a foundation of best practices to enable our product to continue to grow in a sustainable way. The {brief} and its companion artifacts describe the opportunity.\n\nThe ability for agents of various types to navigate our project efficiently on the path to completing their tasks is critical to our long-term success. In addition to clean up, I want you to deeply consider how an agent with no previous context is able to execute its intended task as efficiently and safely as possible.\n\nBuild the foundation for clear, concise and efficient operations. Some initial work has already been done to provide direction. Use your judgment to maximize outcomes and value from what you do. Feel free to spin up agents (prefer Sol or Opus on \"medium\" thinking) with various tasks found in the codebase to test navigation paths as needed.",
+          "before": "",
+          "field": "prompts.domain.inlineContinue"
+        },
+        {
+          "after": "Build towards the goals described below.\n\nOur last few runs have been very successful. The next one is more focused on hygiene and establishing a foundation of best practices to enable our product to continue to grow in a sustainable way. The {brief} and its companion artifacts describe the opportunity.\n\nThe ability for agents of various types to navigate our project efficiently on the path to completing their tasks is critical to our long-term success. In addition to clean up, I want you to deeply consider how an agent with no previous context is able to execute its intended task as efficiently and safely as possible.\n\nBuild the foundation for clear, concise and efficient operations. Some initial work has already been done to provide direction. Use your judgment to maximize outcomes and value from what you do. Feel free to spin up agents (prefer Sol or Opus on \"medium\" thinking) with various tasks found in the codebase to test navigation paths as needed.",
+          "before": "",
+          "field": "prompts.domain.inlineFirst"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.continue"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.first"
+        }
+      ],
+      "eventId": "ev-1316ccc03966493e",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "ef8b62025487b714e9ecf017cf6ae6bfafd5cbc6a5599e1339ea0ccb1839e80c",
+      "newRevision": 3,
+      "priorDefinitionSha256": "747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4",
+      "priorRevision": 2,
+      "reason": "The user's start and continue texts for the documentation foundation run"
     }
   ],
-  "definitionSha256": "747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4",
+  "definitionSha256": "ef8b62025487b714e9ecf017cf6ae6bfafd5cbc6a5599e1339ea0ccb1839e80c",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
