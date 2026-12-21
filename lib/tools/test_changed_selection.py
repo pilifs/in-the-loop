@@ -203,6 +203,15 @@ class DirectNames(unittest.TestCase):
             # A record that dozens of made-up checkouts hold is read by none of them.
             self.assertEqual(self.chosen("verification/findings.md", indirect=indirect), set())
 
+    def test_a_guide_edit_and_import_change_are_visible_on_the_next_selection(self):
+        test = "tools/test_reads_guide.py"
+        self.assertIn(test, self.chosen("jobs/README.md"))
+        self.assertNotIn(test, self.chosen("tools/checkout.py"))
+        (self.root / test).write_text('import checkout\nGUIDE = "engine/README.md"\n')
+        self.assertNotIn(test, self.chosen("jobs/README.md"))
+        self.assertIn(test, self.chosen("engine/README.md"))
+        self.assertIn(test, self.chosen("tools/checkout.py"))
+
     def test_an_example_s_file_chooses_the_tests_that_name_the_example(self):
         self.assertEqual(self.chosen("examples/060-made-up/example.json"), {"tools/test_one_example.py"})
         self.assertEqual(self.chosen("examples/061-another/example.json"), set())
@@ -251,7 +260,14 @@ class KeptFacts(unittest.TestCase):
             self.assertEqual(facts.of(page, "length", len), 3)
         facts.LIMIT, facts.known["left by another run"] = 1, 7
         facts.save(kept)
-        self.assertEqual(list(json.loads(kept.read_bytes()).values()), [3])
+        self.assertEqual(list(json.loads(kept.read_bytes())["facts"].values()), [3])
+        # Even a parseable cache can be damaged. Never let a changed answer hide a test.
+        damaged = json.loads(kept.read_bytes())
+        damaged["facts"][next(iter(damaged["facts"]))] = 9
+        kept.write_text(json.dumps(damaged))
+        later = tc.Facts()
+        later.load(kept)
+        self.assertEqual(later.of(page, "length", len), 3)
 
 
 SHARED_FILES = {
@@ -309,7 +325,10 @@ class SharedNames(unittest.TestCase):
         # chose the pipeline's tests only where a shared name happened to lead there.
         chosen = self.chosen("tools/leaf.py")
         self.assertEqual(chosen, {"tools/test_loads.py": "it imports tools/leaf.py", "tools/test_wrapper.py": "it imports tools/leaf.py"})
-        self.assertEqual(set(self.chosen("tools/loaded.py")), {"tools/test_loads.py", "tools/test_wrapper.py"})
+        readers = {"tools/test_loads.py", "tools/test_wrapper.py"}
+        self.assertEqual(set(self.chosen("tools/loaded.py")), readers)
+        (self.root / "tools/loaded.py").unlink()
+        self.assertEqual(set(self.chosen("tools/loaded.py", indirect=False)), readers)
 
     def test_a_script_a_test_runs_chooses_the_test_for_what_the_script_imports(self):
         self.assertEqual(self.chosen("tools/leaf2.py"),
@@ -319,6 +338,8 @@ class SharedNames(unittest.TestCase):
 
     def test_a_test_file_in_a_package_imports_the_package(self):
         self.assertEqual(self.chosen("pkg/__init__.py"), {"pkg/test_inside.py": "it imports pkg/__init__.py"})
+        (self.root / "pkg/__init__.py").unlink()
+        self.assertEqual(set(self.chosen("pkg/__init__.py", indirect=False)), {"pkg/test_inside.py"})
 
 
 if __name__ == "__main__":

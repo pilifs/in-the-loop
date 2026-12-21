@@ -858,10 +858,12 @@ def changed_paths(root, since=None):
     the tests of what the merge brought in would be missed (2026-11-24, merging the brief queue). So a merge counts
     every file that differs from any of its parents: what either side brought in, never less."""
     def diff(*rev):
-        r = subprocess.run(["jj", "--quiet", "diff", "--name-only", *rev], cwd=root, capture_output=True, text=True)
+        # --name-only drops the old path on a rename, hiding tests that still import the old module.
+        paths = r'source.path() ++ "\0" ++ target.path() ++ "\0"'
+        r = subprocess.run(["jj", "--quiet", "diff", "-T", paths, *rev], cwd=root, capture_output=True, text=True)
         if r.returncode:
             raise SystemExit(f"jj diff: {r.stderr.strip()}")
-        return set(r.stdout.splitlines())
+        return set(filter(None, r.stdout.split("\0")))
 
     if since:
         return sorted(diff("--from", since, "--to", "@"))
@@ -925,13 +927,18 @@ class Facts:
             self.known[key], self.new = compute(text), True
         return self.known[key]
 
+    @staticmethod
+    def checksum(facts):
+        return hashlib.sha256(json.dumps(facts, separators=(",", ":")).encode()).hexdigest()
+
     def load(self, path):
         try:
             kept = json.loads(path.read_bytes())
-        except (OSError, ValueError):
+            facts = kept.get("facts") if isinstance(kept, dict) else None
+            if isinstance(facts, dict) and kept.get("checksum") == self.checksum(facts):
+                self.known = {**facts, **self.known}
+        except (OSError, ValueError, RecursionError):
             return
-        if isinstance(kept, dict):
-            self.known = {**kept, **self.known}
 
     def save(self, path):
         if not self.new:
@@ -940,13 +947,12 @@ class Facts:
             self.known = {key: self.known[key] for key in self.used}
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
-            run_evidence.save(path, self.known)
+            run_evidence.save(path, {"checksum": self.checksum(self.known), "facts": self.known})
         except OSError:
             return
         self.new = False
 
 
-FACTS = Facts()
 FACTS_KEPT = (Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "in-the-loop"
               / "test-selection.json")  # this repository's, shared by its workspaces
 
@@ -958,13 +964,20 @@ def _called(node):
     return getattr(node.func, "attr", getattr(node.func, "id", None))
 
 
+def _facts(cache):
+    # Paths only identify source within this selection. Only content-keyed facts survive it.
+    if "facts" not in cache:
+        cache["facts"] = Facts()
+    return cache["facts"]
+
+
 def _loaders(modules, cache):
     """LOADERS, and the repository's own functions that hand one of their arguments to one of them (`load(name,
     path)` in jobs/records.py, which jobs/pipeline.py loads each of its neighbours with): a call of one of those
     loads a file by its path too. Kept in CACHE."""
     if "loaders" not in cache:
         files = dict.fromkeys(f for found in modules.values() for f in found)
-        cache["loaders"] = frozenset(LOADERS).union(*(FACTS.of(f, "wrappers", _wrappers) for f in files))
+        cache["loaders"] = frozenset(LOADERS).union(*(_facts(cache).of(f, "wrappers", _wrappers) for f in files))
     return cache["loaders"]
 
 
@@ -990,7 +1003,7 @@ def _wrappers(text):
     return sorted(found)
 
 
-def _imports(path, loaders=frozenset(LOADERS), cache={}):
+def _imports(path, loaders, cache):
     """What a Python file imports, as (name, of) pairs, and the files it loads by path, as the path each call names.
 
     OF is None for a name that can only be a module (`import a.b` gives a and b, `from a.b import c` gives a and b),
@@ -1005,7 +1018,7 @@ def _imports(path, loaders=frozenset(LOADERS), cache={}):
     a change to one of them (`jobs/archives.py`) chose the tests of the pipeline only by the chance of a shared name."""
     path = Path(path)
     if (path, loaders) not in cache:
-        names, loads = FACTS.of(path, "imports " + " ".join(sorted(loaders)), lambda text: _imported(text, loaders))
+        names, loads = _facts(cache).of(path, "imports " + " ".join(sorted(loaders)), lambda text: _imported(text, loaders))
         cache[path, loaders] = {(name, of) for name, of in names}, set(loads)
     return cache[path, loaders]
 
@@ -1044,16 +1057,16 @@ def _imported(text, loaders):
     return sorted(names, key=lambda pair: (pair[0], pair[1] or "")), sorted(loads)
 
 
-def _named_folders(path, cache={}):
+def _named_folders(path, cache):
     """The words a file's code names in its strings, split at slashes and spaces: where a folder it puts on sys.path,
     or joins a path from, shows (`ROOT / "jobs"`, `"lib/tools"`)."""
-    path = Path(path)
-    if path not in cache:
-        cache[path] = set(re.split(r"[\s/\\]+", _strings(path)))
-    return cache[path]
+    key = "folders", Path(path)
+    if key not in cache:
+        cache[key] = set(re.split(r"[\s/\\]+", _strings(path, cache)))
+    return cache[key]
 
 
-def _meant(path, found, modules=None):
+def _meant(path, found, cache):
     """Of the files FOUND that a name in PATH can mean, the ones it is taken to mean: those beside PATH and those in
     a folder PATH names in its code, when there are any, and every one of them when there are none.
 
@@ -1068,7 +1081,7 @@ def _meant(path, found, modules=None):
     if len(found) < 2:
         return found
     home = lambda m: m.parent.parent if m.name == "__init__.py" else m.parent
-    words = _named_folders(path)
+    words = _named_folders(path, cache)
     near = [m for m in found if home(m) == path.parent or home(m).name in words]
     return near or found
 
@@ -1094,15 +1107,15 @@ def _direct(path, modules, cache, root=None):
     if path not in cache:
         own, found = case_of(path, root) if root is not None else None, {}
         shared = lambda m: root is None or case_of(m, root) in (None, own)
-        names, loads = _imports(path, _loaders(modules, cache))
+        names, loads = _imports(path, _loaders(modules, cache), cache)
         for name, of in sorted(names, key=lambda pair: (pair[0], pair[1] or "")):
             plain = of is not None and any(f.name != "__init__.py" for f in modules.get(of, []))
             files = [m.resolve() for m in modules.get(name, [])]
             if plain:
                 files = [m for m in files if m.parent.name == of or (m.name == "__init__.py" and m.parent.parent.name == of)]
-            found.update(dict.fromkeys(_meant(path, [m for m in files if shared(m)])))
+            found.update(dict.fromkeys(_meant(path, [m for m in files if shared(m)], cache)))
         for load in sorted(loads):
-            found.update(dict.fromkeys(_by_path(path, load, modules, shared)))
+            found.update(dict.fromkeys(_by_path(path, load, modules, shared, cache)))
         if path.name != "__init__.py" and (path.parent / "__init__.py").is_file():
             found[(path.parent / "__init__.py").resolve()] = None
         found.pop(path.resolve(), None)
@@ -1110,7 +1123,7 @@ def _direct(path, modules, cache, root=None):
     return cache[path]
 
 
-def _by_path(path, named, modules, shared=lambda m: True):
+def _by_path(path, named, modules, shared=lambda m: True, cache=None):
     """The repository's Python files that NAMED, a path ending in `.py` as PATH's code has it, can mean: with its
     folders, the files that path ends (a case's too); a bare file name, the shared files of that name (`_meant`)."""
     parts = [part for part in named.replace("\\", "/").split("/") if part not in ("", ".", "..")]
@@ -1126,7 +1139,7 @@ def _by_path(path, named, modules, shared=lambda m: True):
             files = [m for m in files if shared(m)]
     else:
         files = [m for m in files if shared(m)]
-    return _meant(Path(path), files)
+    return _meant(Path(path), files, {} if cache is None else cache)
 
 
 SCRIPT_NAMED = re.compile(r"[\w.+-]+(?:/[\w.+-]+)*\.py")
@@ -1139,21 +1152,21 @@ def _scripts(path, modules, cache, root=None):
     if ("scripts", path) not in cache:
         own, found = case_of(path, root) if root is not None else None, {}
         shared = lambda m: root is None or case_of(m, root) in (None, own)
-        for named in sorted({s.strip() for s in _strings(path).split("\n")}):
+        for named in sorted({s.strip() for s in _strings(path, cache).split("\n")}):
             if SCRIPT_NAMED.fullmatch(named):
-                found.update(dict.fromkeys(_by_path(path, named, modules, shared)))
+                found.update(dict.fromkeys(_by_path(path, named, modules, shared, cache)))
         found.pop(path.resolve(), None)
         cache["scripts", path] = list(found)
     return cache["scripts", path]
 
 
-def _strings(path, cache={}):
+def _strings(path, cache):
     """The string literals of a Python file's code, its docstrings left out: where a test names a file it reads or
     runs, as opposed to a page its prose points at."""
-    path = Path(path)
-    if path not in cache:
-        cache[path] = FACTS.of(path, "strings", _literals)
-    return cache[path]
+    key = "strings", Path(path)
+    if key not in cache:
+        cache[key] = _facts(cache).of(path, "strings", _literals)
+    return cache[key]
 
 
 def _literals(text):
@@ -1294,17 +1307,24 @@ def changed_selection(root, doc, changed, indirect=False):
     new_tests = {c for c in changed if unregistered_suite(root, c)}
     # A module that is gone resolves to no file: a test that still imports its name uses it. What reached it through
     # another module cannot be told any more, so with INDIRECT every test counts.
-    deleted = {Path(c).parent.name if Path(c).name == "__init__.py" else Path(c).stem: c for c in changed
-               if c.endswith(".py") and not (root/c).exists() and not case_of(c) and not Path(c).name.startswith("test_")}
+    deleted = [Path(c) for c in changed
+               if c.endswith(".py") and not (root/c).exists() and not case_of(c) and not Path(c).name.startswith("test_")]
     if keep := FACTS_KEPT if real == ROOT else None:
-        FACTS.load(keep)
+        _facts(cache).load(keep)
     for rel in sorted({r["file"] for r in doc["python"]} | new_tests):
         test = (root / rel).resolve()
         if not test.exists():
             continue
         files = closure(test, modules, cache, real) if indirect else {test, *_direct(test, modules, cache, real)}
-        imported = {module for module, _ in _imports(test, _loaders(modules, cache))[0]} if deleted else ()
-        gone = next((c for module, c in deleted.items() if indirect or module in imported), None)
+        gone = None
+        if deleted:
+            names, loads = _imports(test, _loaders(modules, cache), cache)
+            imported = {module for module, _ in names}
+            # A deleted short name like util.py no longer resolves in _direct. The loader still names it.
+            loaded = {Path(path).name for path in loads}
+            package = Path(rel).with_name("__init__.py")
+            gone = next((c for c in deleted if indirect or c == package or c.name in loaded
+                         or (c.parent.name if c.name == "__init__.py" else c.stem) in imported), None)
         why = None
         if test in changed_abs:
             why = "it changed"
@@ -1318,8 +1338,8 @@ def changed_selection(root, doc, changed, indirect=False):
             why = f"it is a test of the case of {cases[case_of(rel)]}"
         else:
             direct = [test] + [m for m in _direct(test, modules, cache, real) if m.name not in SHARED]
-            own = _strings(test)
-            text = "\n".join(_strings(f) for f in dict.fromkeys(direct))
+            own = _strings(test, cache)
+            text = "\n".join(_strings(f, cache) for f in dict.fromkeys(direct))
             lower = text.lower() if cases else ""
             # A test that reads every case names the cases' folder whole (`ROOT / "verification/projects"`), never one
             # case: it holds something of each case's code, so a case's changed Python file chooses it.
@@ -1349,7 +1369,7 @@ def changed_selection(root, doc, changed, indirect=False):
         if why:
             chosen[rel] = why
     if keep:
-        FACTS.save(keep)
+        _facts(cache).save(keep)
     return rust, chosen
 
 

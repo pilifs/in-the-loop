@@ -600,6 +600,12 @@ class Changed(unittest.TestCase):
                 jj("new")
                 (root / "edit.py").write_text("z = 3\n")
                 self.assertEqual(tc.changed_paths(root), ["edit.py"])  # an ordinary @ is unchanged
+                (root / "test_line.py").write_text("import line\n")
+                jj("commit", "-m", "a reader of the old name")
+                (root / "line.py").rename(root / "moved.py")
+                for changed in (tc.changed_paths(root), tc.changed_paths(root, since="@-")):
+                    self.assertEqual(changed, ["line.py", "moved.py"])
+                    self.assertIn("test_line.py", tc.changed_selection(root, {"python": [{"file": "test_line.py"}]}, changed)[1])
             finally:
                 os.environ.clear()
                 os.environ.update(old)
