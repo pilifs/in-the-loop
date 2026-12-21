@@ -486,6 +486,7 @@ Not yet executed.
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | setup | 3 | continuation | established | claude / claude-opus-5-5 (high) | `c415d5a6-2dc` | $9.59 | `cdedb67b28c5` |
+| domain | 1 | original | running | claude / claude-fable-5-2 (xhigh) | `32b29a4a-e6c` | unknown | `rotrnzzloxvp` |
 
 ### Runtime Bindings
 
@@ -493,7 +494,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | completed | new | phase-start | `c415d5a6-2dc0-420a-ac52-9fcd75fdf5e2` | — |
-| domain | deferred | previous | phase-start | `previous` | — |
+| domain | running | previous | phase-start | `32b29a4a-e6cb-40be-96fe-241a08dda1a8` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -574,12 +575,30 @@ Not yet executed.
       ],
       "kind": "runtime-binding"
     },
+    "launch-bind-cfbc2c9b47c4a4": {
+      "at": "2026-12-21T23:33:29Z",
+      "causalOrder": [
+        "2026-12-21T23:33:29Z",
+        "0-launch",
+        "cfbc2c9b47c4a4"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-run-07a4c3ad48f223": {
       "at": "2026-12-15T17:30:07Z",
       "causalOrder": [
         "2026-12-15T17:30:07Z",
         "0-launch",
         "07a4c3ad48f223"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-run-cfbc2c9b47c4a4": {
+      "at": "2026-12-21T23:33:29Z",
+      "causalOrder": [
+        "2026-12-21T23:33:29Z",
+        "0-launch",
+        "cfbc2c9b47c4a4"
       ],
       "kind": "run-recorded"
     },
@@ -1005,6 +1024,29 @@ Not yet executed.
         "usd": 9.592
       },
       "workspace": "early-setup-3ac20591b10b4fd289d956cd3b5baf07"
+    },
+    {
+      "at": "2026-12-21T23:33:29Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "rotrnzzloxvpovtmwxnsypuoqmqzxvmo",
+      "briefRevision": 5,
+      "causalOrder": [
+        "2026-12-21T23:33:29Z",
+        "0-launch",
+        "cfbc2c9b47c4a4"
+      ],
+      "client": "claude",
+      "definitionSha256": "245d8c3be8e6101870c1e5ec157d848295bfe928b0f9e2e1a0039aa5a3b8ae4b",
+      "effort": "xhigh",
+      "eventId": "launch-run-cfbc2c9b47c4a4",
+      "model": "claude-fable-5-2",
+      "phase": "domain",
+      "runId": "boot-u16-u20-logging",
+      "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "startedAt": "2026-12-21T23:33:29Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "runtimeBindings": [
@@ -1055,14 +1097,53 @@ Not yet executed.
       "workspace": "early-setup-3ac20591b10b4fd289d956cd3b5baf07"
     },
     {
+      "at": "2026-12-21T23:33:29Z",
+      "attempt": 1,
+      "baseRevision": "rotrnzzloxvpovtmwxnsypuoqmqzxvmo",
       "bindingPoint": "phase-start",
-      "client": "codex",
-      "effort": "max",
-      "model": "gpt-6.3-astra",
+      "causalOrder": [
+        "2026-12-21T23:33:29Z",
+        "0-launch",
+        "cfbc2c9b47c4a4"
+      ],
+      "client": "claude",
+      "definitionSha256": "245d8c3be8e6101870c1e5ec157d848295bfe928b0f9e2e1a0039aa5a3b8ae4b",
+      "effort": "xhigh",
+      "eventId": "launch-bind-cfbc2c9b47c4a4",
+      "handover": {
+        "basis": "the usage of its last model call",
+        "compactedSince": false,
+        "contextTokens": 88422,
+        "did": "nothing",
+        "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+        "setting": "compact",
+        "threshold": 450000,
+        "why": "88,422 tokens of context, under the 450,000-token threshold at launch"
+      },
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
+      "model": "claude-fable-5-2",
       "phase": "domain",
       "requestedSession": "previous",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "client": "claude",
+        "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
+      },
+      "revision": 5,
+      "run": "boot-u16-u20-logging",
       "selectionRule": "previous",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     },
     {
       "bindingPoint": "admission",
