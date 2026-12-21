@@ -277,6 +277,8 @@ if sys.argv[1] == "help":
     sys.exit(0)
 assert sys.argv[1:5] == ["run", "--events-if-available", "--tools", "claude"]
 assert os.environ["ITL_EVENT_LEG"] == "binding"
+assert os.environ["ITL_EVENT_ATTEMPTS"] == "1"
+assert os.environ["ITL_EVENT_ATTEMPT_ROSTER"] == "/chosen"
 os.unlink(sys.argv[0])
 args = sys.argv[sys.argv.index("--") + 1:]
 os.execvpe(args[0], args, {k:v for k,v in os.environ.items() if not k.startswith("ITL_EVENT_")})
@@ -288,6 +290,7 @@ assert not any(k.startswith("ITL_EVENT_") for k in os.environ)
 args = sys.argv[1:]
 '''))
         r = self.loop(FEATURE_LOOP_EVENT_CLI=str(cli), FEATURE_LOOP_EVENT_BINDING="binding",
+                      FEATURE_LOOP_EVENT_ATTEMPTS="1", FEATURE_LOOP_EVENT_ROSTER="/chosen",
                       ITL_EVENT_INVOCATION="watcher", ITL_EVENT_CLI="watcher")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertFalse(cli.exists())

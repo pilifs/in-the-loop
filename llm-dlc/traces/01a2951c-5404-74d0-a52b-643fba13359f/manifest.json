@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T03:27:26.267Z",
-  "duration_seconds": 25644,
+  "ended": "2026-12-21T03:42:33.850Z",
+  "duration_seconds": 26551,
   "stats": {
-    "turns": 31,
-    "api_calls": 1175,
-    "tool_calls": 1965,
+    "turns": 32,
+    "api_calls": 1242,
+    "tool_calls": 2050,
     "tool_errors": 33,
     "compactions": 3,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 2451141,
-      "output_tokens": 454011,
-      "cache_read_input_tokens": 333442250,
+      "input_tokens": 2549063,
+      "output_tokens": 479136,
+      "cache_read_input_tokens": 352961632,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 983,
-    "Bash": 894,
-    "followup_task": 51,
-    "send_message": 12,
+    "exec": 1021,
+    "Bash": 927,
+    "followup_task": 56,
+    "send_message": 20,
     "request_user_input_async": 10,
-    "spawn_agent": 6,
+    "spawn_agent": 7,
     "list_agents": 4,
     "sleep": 3,
     "apply_patch": 2
@@ -93,24 +93,24 @@
     {
       "index": 3,
       "started": "2026-12-21T02:42:05.138Z",
-      "ended": "2026-12-21T03:27:26.267Z",
-      "turns": 5,
-      "api_calls": 132,
+      "ended": "2026-12-21T03:42:33.850Z",
+      "turns": 6,
+      "api_calls": 199,
       "usage": {
-        "input_tokens": 253685,
-        "output_tokens": 53221,
-        "cache_read_input_tokens": 20296338,
+        "input_tokens": 351607,
+        "output_tokens": 78346,
+        "cache_read_input_tokens": 39815720,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 251680
+      "peak_context_tokens": 331308
     }
   ],
   "log": {
-    "sha256": "aca10a78b9d45fbf724c0cb666743453a7a64f1e3db3cf2d956cb0dcf6482b1a",
-    "bytes": 15511638,
-    "lines": 9225,
+    "sha256": "23f2b5915525fa0896e4a8a6f116cbf5b64949fcca62f2f6542ed8c1c35112ce",
+    "bytes": 16163515,
+    "lines": 9718,
     "gzip_bytes": null,
-    "cutId": "5125180ae884d6448c1b4e507c7243c0c3a3d546de7521c4834c6ac451006c13",
+    "cutId": "5645069a82f4bdc6a645e8ce93a81f031f21ac3bc30b708812175687d4f0f253",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -483,6 +483,14 @@
       "summary": "Report and compare private ITL evidence coverage at pinned journal heads",
       "body": "Validate controller sessions, client selections, plan actions and review chains from each verified stream independently. Preserve missing, pending, conflicting and unknown links and distinguish independent recovery from later observations. Publish scoped findings, a concise summary and reusable tags outside the checkout. Document the offline workflow and the extension points for implicit and application-declared tags.\n\nAll 19 new controls and seven related factory tests passed. The final changed run passed 10 suites and 281 tests without retries or skips. Real disposable captures reproduced the missing write and reuse cases after worker deletion. Reimport was idempotent and a damaged snapshot failed before publication.",
       "log_sha256": "aca10a78b9d45fbf724c0cb666743453a7a64f1e3db3cf2d956cb0dcf6482b1a"
+    },
+    {
+      "change_id": "pskptssrrzlylnzkmqnzwqwmsuuvuvzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record opt-in job attempts before publication and reconcile uncertain returns",
+      "body": "Keep the start and the later direct or batch outcome distinct, sharing one physical identity and preserving returned work pins. An optional private receipt can survive a failed ITL append. Read back a lost acknowledgment once and keep unconfirmed submissions visible without retrying the operation. Propagate opt-in settings through bound managed turns only.\n\nVerified with 19 job tests, 17 coverage tests and three managed launch tests. A disposable ITL run matched all five selected calls and excluded a sixth unrelated call. Four injected reply losses required one readback per group and no extra publications.",
+      "log_sha256": "23f2b5915525fa0896e4a8a6f116cbf5b64949fcca62f2f6542ed8c1c35112ce"
     }
   ],
   "logs": {
@@ -897,6 +905,15 @@
       "lines": 9225,
       "gzip_bytes": null,
       "cutId": "5125180ae884d6448c1b4e507c7243c0c3a3d546de7521c4834c6ac451006c13",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "23f2b5915525fa0896e4a8a6f116cbf5b64949fcca62f2f6542ed8c1c35112ce": {
+      "url": null,
+      "bytes": 16163515,
+      "lines": 9718,
+      "gzip_bytes": null,
+      "cutId": "5645069a82f4bdc6a645e8ce93a81f031f21ac3bc30b708812175687d4f0f253",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

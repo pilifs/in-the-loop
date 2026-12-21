@@ -620,6 +620,13 @@ judgments, accepted revisions and separate acknowledgments. The
 [command](llm-dlc/tools/evidence_coverage.py) compares two cuts offline and
 preserves the earlier answer. Tags have no role in evidence matching.
 
+Before publication, the [optional attempt observer](jobs/job_attempt_events.py)
+records a validated direct, resubmission or batch attempt outside the publication lock.
+The [private roster](jobs/attempt_roster.py) can preserve a separate per-call receipt.
+Both stores are optional. A start alone says nothing about publication.
+Confirmed submissions cite their exact start. An uncertain append permits one
+exact readback of the whole group, never a repeat of the side effect.
+
 The [offline reconciliation reader](llm-dlc/tools/evidence_match.py) counts physical
 submission attempts independently of resolutions. It uses the same direct
 specification and batch work keys as [job progress](jobs/job_events.py).

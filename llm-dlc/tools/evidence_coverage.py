@@ -212,7 +212,10 @@ def compare(first, later):
             if leg.get("end"):
                 refs["controllerEnd", leg["stream"], leg["end"]["event"]] = leg["expected"]
         for row in report["observations"]:
-            refs["call", row["stream"], row["event"]] = row["attempt"]
+            if row.get("start"):
+                refs["start", row["stream"], row["start"]] = row["attempt"]
+            if row.get("publication") != "unconfirmed":
+                refs["call", row["stream"], row["event"]] = row["attempt"]
             for item in row["rows"]:
                 refs["resolution", row["stream"], item["event"]] = item["job"]
         for result in report["results"]:
@@ -265,6 +268,8 @@ def count(n, unit):
 def summary(report):
     c = report["counts"]
     reasons = report["reasons"]
+    if c["unconfirmedSubmissions"]:
+        yield f"{count(c['unconfirmedSubmissions'], 'submission attempt')} without a confirmed return."
     if c["missingCalls"]:
         yield (f"{count(c['knownCalls'], 'submission call')} independently confirmed. "
                f"{c['missingCalls']} missing from ITL. {count(c['writes'], 'write')} and "

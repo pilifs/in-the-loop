@@ -120,7 +120,9 @@ def project(streams, native, on_gap):
             if row.get("_prior"):
                 continue
             attempt = row["data"].get("attempt")
-            if isinstance(attempt, str) and (stream, row["source"], attempt) in roster:
+            source = row["source"].replace("job-attempts/", "jobs/", 1)
+            if isinstance(attempt, str) and ((stream, source, attempt) in roster
+                    or (row["source"].startswith("job-attempts/") and subjects.intersection(row["inputs"]))):
                 job_sources.add((stream, row["id"]))
         for group in groups:
             if any((stream, r["submission"]) in job_sources for r in group["requests"]):
@@ -146,11 +148,18 @@ def project(streams, native, on_gap):
                         and isinstance(result.get("job"), str) and result["job"] in jobs):
                     submissions.add(row["inputs"][0])
 
+            # Start evidence can predate the worker response. Include the pair
+            # together only when there is an explicit input.
+            for row in rows:
+                if row["id"] in submissions and row["source"] in ("jobs/direct", "jobs/batch"):
+                    submissions.update(row["inputs"])
+
             def included(row):
                 if row["source"].startswith("collector/"):
                     return row["source"][10:] in jobs
-                if row["source"] in ("jobs/direct", "jobs/batch"):
-                    return row["id"] in submissions or any(i in submissions for i in row["inputs"])
+                if row["source"] in ("jobs/direct", "jobs/batch", "job-attempts/direct", "job-attempts/batch"):
+                    return row["id"] in submissions or (row["kind"] == "JobResolved" and
+                                                         any(i in submissions for i in row["inputs"]))
                 return True
             local[stream] = [r for r in rows if included(r)]
     for leg in native.get("legs", []):

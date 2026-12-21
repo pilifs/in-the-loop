@@ -473,6 +473,7 @@ run_claude() {
   [[ -n "$COMPACT_AT" ]] && codex_compact=(--compact-at "$COMPACT_AT")
   local observe=${FEATURE_LOOP_TURN_RECEIPTS:-} leg=${FEATURE_LOOP_LEG:-0}
   local event_cli=${FEATURE_LOOP_EVENT_CLI:-} binding=${FEATURE_LOOP_EVENT_BINDING:-} wrapper=()
+  local record_attempts=${FEATURE_LOOP_EVENT_ATTEMPTS:-} attempt_roster=${FEATURE_LOOP_EVENT_ROSTER:-}
   local invocation= marker= observer=$ROOT/llm-dlc/tools/claude_events.py options
   if [[ "$1" != /compact && "$event_cli" == /* && -n "$binding" ]]; then
     # An older recorder would reject the flag before dispatch. Decide once,
@@ -509,7 +510,13 @@ run_claude() {
     # (2026-11-17). The first and the last prefix are those of two retired workflows, whose variables an old
     # shell may still hold.
     unset "${!RUN_STREAMS_@}" "${!FEATURE_LOOP_@}" "${!LOOP_WATCH_@}" "${!PROVE_LOOP_@}" "${!ITL_VIEWER_LIVE_@}" LOOP_CONDUCTOR
-    if (( ${#wrapper[@]} )); then export ITL_EVENT_LEG="$binding"; fi
+    if (( ${#wrapper[@]} )); then
+      export ITL_EVENT_LEG="$binding"
+      if [[ "$record_attempts" == 1 ]]; then
+        export ITL_EVENT_ATTEMPTS=1
+        if [[ "$attempt_roster" == /* ]]; then export ITL_EVENT_ATTEMPT_ROSTER="$attempt_roster"; fi
+      fi
+    fi
     # Passive attribution only. The job writer requires the same systemd
     # scope and checkout. No watcher address, setting or session is passed.
     if [[ ${3:-turn} == cycle && $leg =~ ^[1-9][0-9]{0,8}$ && $cycle =~ ^[1-9][0-9]{0,8}$ ]]; then

@@ -1,7 +1,8 @@
 """Compare independent submission and receipt records with separately verified ITL cuts."""
 from collections import Counter, defaultdict
 
-from factory_events import fields, job_activity, job_events
+from factory_events import fields, identity, job_activity, job_events
+import attempt_roster
 
 
 _ROUTES = {"jobs/direct": "JobSubmitted", "jobs/batch": "BatchSubmitted"}
@@ -61,7 +62,50 @@ def _observed(stream, rows, on_gap, invalid):
             call = calls[request["submission"]]
             call["rows"].append(dict(job=job, stream=stream,
                                      **fields(request, "action spec batch row work event supersedes mapAdvanced")))
-    return list(calls.values()), results
+    return _combine(stream, rows, calls, turns, gap), results
+
+
+def _combine(stream, rows, calls, turns, gap):
+    """An intent is a physical call, even if publication or the acknowledgement was lost.
+
+    A shared attempt ID needs the explicit input too. Never manufacture a
+    submission, resolution or caller from an unconfirmed pre-publication row.
+    """
+    known = {turn["selection"] for turn in turns if turn["selection"]}
+    by_id = {row["id"]: row for row in rows}
+    for row in rows:
+        if row["source"] not in attempt_roster.ROUTES:
+            continue
+        try:
+            start = attempt_roster.checked(row)
+            if row["id"] != identity(row["source"], row["key"]):
+                raise ValueError("wrong start identity")
+        except (KeyError, TypeError, ValueError):
+            gap(row)
+            continue
+        route, attempt, ref = start["route"], start["attempt"], row["id"]
+        if route == "batch":
+            start["requestedRows"] = start.pop("rows")
+        scoped = [i for i in row["inputs"] if i in known]
+        outcome = identity("jobs/" + route, attempt)
+        call = calls.get(outcome)
+        if call is None:
+            calls[ref] = dict(stream=stream, event=ref, start=ref, publication="unconfirmed",
+                              status="unmatched", rows=[], turns=scoped, **start)
+            continue
+        submitted = by_id[outcome]
+        target = "job" if route == "direct" else "batch"
+        exact = (ref in submitted["inputs"] and call[target] == start[target]
+                 and call["attempt"] == attempt and set(call["turns"]) == set(scoped))
+        if route == "batch":
+            exact &= submitted["data"].get("manifest") == start["manifest"]
+        call.update(start=ref, publication="confirmed" if exact else "conflict",
+                    **fields(start, "requestedSpec operation requestedRows manifest"))
+        if not exact:
+            call["turns"] = []
+            for resolution in call["rows"]:
+                resolution["disputed"] = True
+    return list(calls.values())
 
 
 def _absent(row, streams):
@@ -111,6 +155,12 @@ def _calls(native, observations, streams, invalid, finding):
             state = "matched"
             call = candidates[0]
             call["ref"] = row["ref"]
+            if row.get("expectStart") and not call.get("start"):
+                finding("attempt", row["attempt"], _absent(row, streams), [row["ref"]], refs,
+                        "durable start", "Verify the pre-publication receipt against the worker head.")
+            if call.get("start") and any(row[k] != call.get(k) for k in
+                                         ("operation", "requestedSpec", "manifest", "requestedRows") if k in row):
+                state = "conflict"
             # Match a batch return at its position, even if the requested job
             # differed. An interrupted publication may have no returned rows.
             for expected in row.get("rows", []):
@@ -138,6 +188,9 @@ def _calls(native, observations, streams, invalid, finding):
         if call["status"] == "unmatched":
             finding("call", call["attempt"], "unmatched", [], [_ref(call)], "independent attempt",
                     "Supply an independent physical call record in this stream.")
+        if call.get("publication") == "conflict":
+            finding("attempt", call["attempt"], "conflict", [dict(stream=call["stream"], event=call["start"])],
+                    [_ref(call)], "confirmed submission", "Check the attempt input, identity and context.")
         if not call["rows"]:
             finding("call", call["attempt"], "unknown", [call["ref"]] if "ref" in call else [],
                     [_ref(call)], "JobResolved", "Check the saved response or map. A retry is a new call.")
@@ -255,7 +308,7 @@ def _work(streams, native, results, finding):
 def _link(observations, results, jobs, pins, associations, finding):
     actions = Counter()
     for call in observations:
-        if call["route"] == "direct":
+        if call["route"] == "direct" and call.get("publication") != "unconfirmed":
             _job(jobs, call["job"])
         for row in call["rows"]:
             name = row["job"]
@@ -333,6 +386,8 @@ def reconcile(streams, native, on_gap):
     counts = dict(knownCalls=len(calls), exhaustive=exhaustive, totalCalls=len(calls) if exhaustive else None,
                   matchedCalls=sum(c["state"] == "matched" for c in calls),
                   missingCalls=sum(c["state"] == "missing" for c in calls), observedCalls=len(observations),
+                  recordedStarts=sum("start" in c for c in observations),
+                  unconfirmedSubmissions=sum(c.get("publication") == "unconfirmed" for c in observations),
                   directCalls=sum(c["route"] == "direct" for c in observations),
                   batchCalls=sum(c["route"] == "batch" for c in observations),
                   unresolvedCalls=sum(not c["rows"] for c in observations),

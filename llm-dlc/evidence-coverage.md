@@ -137,3 +137,47 @@ Tags cover the **whole verified snapshots**, including any unrelated sessions an
 Every tag names its stream, event and origin. The file pins the rules, callback versions
 and inclusive per-stream cursors. Its checksum detects damage. Tags support filtering and
 triage only. They cannot supply a missing event, confirm a requester or alter coverage counts.
+
+## Observe submission attempts before publication
+
+For a cooperating command, set `ITL_EVENT_ATTEMPTS=1` in addition to
+`ITL_EVENT_CLI` or a guarded `itl run --events` launch. For a managed run, the
+controller sets `ITL_EVENT_ATTEMPTS=1` alongside `ITL_EVENT_LEGS` before
+starting a fresh leg. The handoff strips inherited context. Only successfully
+bound, wrapped turns receive the new settings. Unwrapped turns, compaction,
+dry runs, failed validation and ordinary submissions keep their previous behavior.
+
+An optional `ITL_EVENT_ATTEMPT_ROSTER` names an existing, dedicated 0700 directory
+outside repositories and ITL state. Each validated attempt can leave a private
+receipt there before writing an ITL observation or publishing work. A caller
+who has write access could alter or withhold records. The roster is independent
+of ITL append success, shares the submitting process and establishes a lower
+bound. It cannot demonstrate that every call was seen. A sandbox may deny
+either write. Do not loosen permissions to close a gap.
+
+The [observer](../jobs/job_attempt_events.py) records `JobSubmissionAttempted`
+and `BatchSubmissionAttempted` with a physical attempt ID. The later
+`JobSubmitted` or `BatchSubmitted` links to that start when confirmed.
+A request for reuse can differ from the stored specification. The resolution
+still identifies the actual work returned. Multiple batch rows share one start.
+An interrupted call can have durable job files without a published map.
+The reader leaves that outcome unconfirmed. If an append loses its reply, the
+observer performs a single bounded lookup of the whole group. It never repeats
+the original command or retries an ambiguous append.
+
+To include this evidence in a new private capture, use the
+[roster reader](../jobs/attempt_roster.py) with the verified snapshot stream ID
+and a directory dedicated to this trial. Copy its returned records into the
+native export before computing `nativeSha256`. Verify scope and the source
+cutoff independently. The evidence reader never searches the host for receipts.
+
+```python
+from attempt_roster import calls  # from jobs/
+native["calls"] = list(calls(roster_folder, stream_id))
+native["exhaustive"] = False
+```
+
+An absent event stays unknown unless an independent cutoff establishes that
+it was due. A recorded start and a confirmed return count as one physical call.
+The report separates `recordedStarts`, `unconfirmedSubmissions`, resolutions,
+result pins and requesting turns.

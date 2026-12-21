@@ -5,7 +5,7 @@ also use observe_batch with its own Events instance after a successful submit.
 """
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -29,9 +29,34 @@ def configured():
                                   os.environ.get("ITL_EVENT_INVOCATION")))
 
 
-def direct(root, job, disposition, work, *, stored=None, followed=None):
+@dataclass(frozen=True)
+class SubmissionAttempt:
+    invocation: Invocation
+    event: str | None
+
+
+def prepare(root, *, job=None, resubmit=False, observation=None):
+    """Called only for the explicit attempt opt-in, before publication locks."""
+    import job_attempt_events
+    inv = (observation if observation is not None else configured()).invocation
+    ref = job_attempt_events.before(root, inv, job=job, resubmit=resubmit, observation=observation)
+    return SubmissionAttempt(inv, ref)
+
+
+def _submit(history, rows, inv, attempt):
+    if attempt is None:
+        return observe(history, rows, invocation=inv.launcher_ref)
+    import job_attempt_events
+    if attempt.invocation != inv:
+        raise ValueError("different submission attempt")
+    if attempt.event:
+        rows[0]["inputs"].append(attempt.event)
+    return job_attempt_events.send(history, rows, inv)
+
+
+def direct(root, job, disposition, work, *, stored=None, followed=None, attempt=None):
     """Both a new write and reuse are observations of a physical submission."""
-    inv = configured().invocation
+    inv = configured().invocation if attempt is None else attempt.invocation
     source = "jobs/direct"
     data = dict(request=inv.request, attempt=inv.attempt, run=(job.get("submitted") or {}).get("run"),
                 job=job["id"], needs=job.get("needs", []), supersedes=job.get("supersedes"), work=work,
@@ -44,14 +69,14 @@ def direct(root, job, disposition, work, *, stored=None, followed=None):
         result["storedRun"] = (actual.get("submitted") or {}).get("run")
     if followed is not None:
         result.update(batch=job["batch"]["id"], row=job["batch"]["row"], mapAdvanced=followed)
-    observe(destination(root), [
+    _submit(destination(root), [
         event(source, inv.attempt, "JobSubmitted", data,
               occurred=datetime.now(timezone.utc).isoformat()),
         event(source, inv.attempt + "/result", "JobResolved", result,
-              inputs=[identity(source, inv.attempt)])], invocation=inv.launcher_ref)
+              inputs=[identity(source, inv.attempt)])], inv, attempt)
 
 
-def observe_batch(history, seen, jobs):
+def observe_batch(history, seen, jobs, *, attempt=None):
     if seen.map_action is None:
         raise ValueError("batch submission did not complete")
     inv = seen.invocation
@@ -67,7 +92,7 @@ def observe_batch(history, seen, jobs):
                           dict(batch=seen.batch, requested=asdict(seen.requested[result.row]),
                                needs=spec.get("needs", []), **job_input_events.selected(spec), **asdict(result)),
                           inputs=[identity(source, inv.attempt)]))
-    observe(history, rows, invocation=inv.launcher_ref)
+    _submit(history, rows, inv, attempt)
 
 
 def spec_digest(job):

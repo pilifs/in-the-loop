@@ -6394,14 +6394,27 @@ def register_storage_needs(runner, job):
             print(f"storage waiting for {job['id']}: {exc}", file=sys.stderr)
 
 
-def observe_submission(job, disposition, *, stored=None, followed=None):
+def begin_submission(job, *, resubmit=False):
+    if os.environ.get("ITL_EVENT_CLI") and os.environ.get("ITL_EVENT_ATTEMPTS") == "1":
+        try:
+            import job_events
+            return job_events.prepare(ROOT, job=job, resubmit=resubmit)
+        except Exception:
+            print("ITL submission attempt gap. Observer unavailable.", file=sys.stderr)
+    return None
+
+
+def observe_submission(job, disposition, *, stored=None, followed=None, attempt=None):
     if os.environ.get("ITL_EVENT_CLI"):
         try:
             import job_events
             work = batch.work_identity(job) if job["schema"] == JOB_SCHEMA_V2 else None
-            job_events.direct(ROOT, job, disposition, work, stored=stored, followed=followed)
-        except (ImportError, OSError, ValueError, batch.Problem) as exc:
-            print(f"job recorded locally, ITL observation gap: {exc}", file=sys.stderr)
+            job_events.direct(ROOT, job, disposition, work, stored=stored, followed=followed, attempt=attempt)
+        except (ImportError, OSError, ValueError, TypeError, KeyError, AttributeError, batch.Problem) as exc:
+            if attempt is not None:
+                print("job recorded locally, ITL observation gap. Outcome unconfirmed.", file=sys.stderr)
+            else:
+                print(f"job recorded locally, ITL observation gap: {exc}", file=sys.stderr)
 
 
 def cmd_submit_manifest(args):
@@ -6666,6 +6679,7 @@ def cmd_submit(args):
         # Planning can probe the host. Do that before taking the shared publication lock.
         config = load_config()
         p = plan(job, config)
+    attempt = None if args.dry_run else begin_submission(job)
     # Check for conflicts before publishing any operations. Keep the job last so a visible request has its inputs.
     lock = batch.assembly_records.collector_lock(ROOT / "verification/.state/submission")
     with nullcontext() if args.dry_run else lock:
@@ -6690,12 +6704,12 @@ def cmd_submit(args):
         else:
             write_json(path, job)
     if existing and immutable_id:
-        observe_submission(job, "reuse", stored=old)
+        observe_submission(job, "reuse", stored=old, attempt=attempt)
         print(f"already submitted {job['id']}")
         return 0
     register_storage_needs(config["runner"], job)
     job_moment(config["runner"]["state_dir"], job["id"], "written", by="submit")
-    observe_submission(job, "write")
+    observe_submission(job, "write", attempt=attempt)
     print(f"wrote {path.relative_to(ROOT)}: {len(job['steps'])} step(s), {p['cpus']:g} CPU, {fmt_bytes(p['memoryEstimate'])}, "
           f"~{fmt_seconds(p['durationEstimate'])} (limit {fmt_bytes(p['memoryLimit'])}, timeout {fmt_seconds(p['timeout'])})")
     for n, word in unfound_commands(job["steps"]):
@@ -6765,6 +6779,7 @@ def cmd_resubmit(args):
     path = layout.new_job(ROOT, job["id"])
     if "$schema" in job:
         job["$schema"] = schema_ref(path, "job.schema.json", is_v2(job))
+    attempt = begin_submission(job, resubmit=True)
     followed = False
     if "batch" in job:
         def publish():
@@ -6780,7 +6795,7 @@ def cmd_resubmit(args):
     else:
         write_json(path, job)
     job_moment(load_config()["runner"]["state_dir"], job["id"], "written", by="resubmit")
-    observe_submission(job, "resubmit", followed=followed if "batch" in job else None)
+    observe_submission(job, "resubmit", followed=followed if "batch" in job else None, attempt=attempt)
     print(f"wrote {path.relative_to(ROOT)}, superseding {args.id}. Commit it to queue it." +
           (f" Row {old['batch']['row']} of batch {old['batch']['id']} is this job now ({batch.FOLDER}/{old['batch']['id']}.json: commit it too)."
            if followed else "")

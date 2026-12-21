@@ -314,6 +314,13 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
             print(f"ITL observer unavailable: {exc}", file=sys.stderr)
     if observation is not None:
         observation.begin(manifest, manifest_hash, jobs)
+    attempt = None
+    if recording and os.environ.get("ITL_EVENT_ATTEMPTS") == "1":
+        try:
+            import job_events
+            attempt = job_events.prepare(root, observation=observation)
+        except Exception:
+            print("ITL batch attempt gap. Observer unavailable.", file=sys.stderr)
     lock = None if dry_run else _locked(root, batch)
     try:
         earlier = read_map(root, batch)
@@ -410,9 +417,12 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
             # external call or turn telemetry failure into a submission retry.
             try:
                 import job_events
-                job_events.observe_batch(job_events.destination(root), observation, jobs)
-            except (ImportError, OSError, ValueError) as exc:
-                print(f"batch recorded locally, ITL observation gap: {exc}", file=sys.stderr)
+                job_events.observe_batch(job_events.destination(root), observation, jobs, attempt=attempt)
+            except (ImportError, OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+                if attempt is not None:
+                    print("batch recorded locally, ITL observation gap. Outcome unconfirmed.", file=sys.stderr)
+                else:
+                    print(f"batch recorded locally, ITL observation gap: {exc}", file=sys.stderr)
 
 
 def check_retry(root: Path, old: dict, job: dict):
