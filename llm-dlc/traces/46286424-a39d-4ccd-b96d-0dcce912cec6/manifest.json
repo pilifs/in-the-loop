@@ -12,26 +12,26 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T10:31:42Z",
-  "duration_seconds": 542873,
+  "ended": "2026-12-21T10:37:52Z",
+  "duration_seconds": 543243,
   "stats": {
-    "turns": 9,
-    "api_calls": 1227,
-    "tool_calls": 1820,
+    "turns": 10,
+    "api_calls": 1239,
+    "tool_calls": 1831,
     "tool_errors": 82,
     "compactions": 10,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 8424082,
-      "output_tokens": 1143590,
-      "cache_read_input_tokens": 354469029,
+      "input_tokens": 8463021,
+      "output_tokens": 1157206,
+      "cache_read_input_tokens": 359765825,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 851,
-    "Bash": 529,
-    "manage_task": 273,
+    "Bash": 535,
+    "manage_task": 278,
     "Edit": 134,
     "Write": 33
   },
@@ -259,24 +259,24 @@
     {
       "index": 10,
       "started": "2026-12-21T09:11:12Z",
-      "ended": "2026-12-21T10:31:42Z",
-      "turns": 0,
-      "api_calls": 118,
+      "ended": "2026-12-21T10:37:52Z",
+      "turns": 1,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 619072,
-        "output_tokens": 108223,
-        "cache_read_input_tokens": 30786349,
+        "input_tokens": 658011,
+        "output_tokens": 121839,
+        "cache_read_input_tokens": 36083145,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 435627
+      "peak_context_tokens": 458364
     }
   ],
   "log": {
-    "sha256": "34f7ae48b79e3de63e82094a5574806b2c7962a6a46b53a7ab6011f9aeec060c",
-    "bytes": 15826719,
-    "lines": 3184,
+    "sha256": "0d669bb19ba610908df1250f2951f3e8daca2ef3afc0a9152d413415f1bc3ed1",
+    "bytes": 15897706,
+    "lines": 3212,
     "gzip_bytes": null,
-    "cutId": "c888ef8307d625a8d880e628317a02c0a443a7452f4b6c5f67a4c83cacb49ddc",
+    "cutId": "9be7a50dec5e438facce142121303f2f88d6971db0c21d8c19f1fd8cfb92d6d3",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -441,6 +441,14 @@
       "summary": "Record finite-words and schedule-checks results page",
       "body": "Add llm-dlc/loops/finite-words-and-schedule-checks-results.md summarizing Priority 3 (portable finite-word diagrams and reconstructed CaDiCaL fallback on ThreeTen against the 36,864-pair JVM oracle on identical checker binary 2868469e4c03) and Priority 4 (project-worker/v1 JVM schedule execution without case-specific Python runners, exact prefix-tree sharing in schedule_cover.py, single-property early-stop witness mode, and frozen-code second-consumer transfer from Commons Pool #452 to JUnit #6261), distinguishing prepared workspace revisions and staged reviews from published canonical projections.",
       "log_sha256": "34f7ae48b79e3de63e82094a5574806b2c7962a6a46b53a7ab6011f9aeec060c"
+    },
+    {
+      "change_id": "swmzmpqwomttptwmnmrvwoturokqtsos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve DIMACS variable one in finite-word reconstruction",
+      "body": "A direct SAT caller could ask for the first input to be false and get an unsatisfiable answer only after diagram exhaustion. Fold the encoder's initial unit into the rebuilt circuits only when present. Read variable one from the model like any other input or defined gate and count variables used only as assumptions.\n\nReproduced the incorrect answer and the variable-count mismatch before the fix. All 28 targeted Rust tests for the solver, bit operations, finite words and bounded harness passed. Updated the test inventory and ran cost lint.",
+      "log_sha256": "0d669bb19ba610908df1250f2951f3e8daca2ef3afc0a9152d413415f1bc3ed1"
     }
   ],
   "logs": {
@@ -612,6 +620,15 @@
       "lines": 3184,
       "gzip_bytes": null,
       "cutId": "c888ef8307d625a8d880e628317a02c0a443a7452f4b6c5f67a4c83cacb49ddc",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "0d669bb19ba610908df1250f2951f3e8daca2ef3afc0a9152d413415f1bc3ed1": {
+      "url": null,
+      "bytes": 15897706,
+      "lines": 3212,
+      "gzip_bytes": null,
+      "cutId": "9be7a50dec5e438facce142121303f2f88d6971db0c21d8c19f1fd8cfb92d6d3",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

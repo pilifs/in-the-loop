@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-21T05:32:31.057Z",
-  "duration_seconds": 698315,
+  "ended": "2026-12-21T10:44:38.460Z",
+  "duration_seconds": 717043,
   "stats": {
-    "turns": 8,
-    "api_calls": 605,
-    "tool_calls": 1141,
-    "tool_errors": 18,
-    "compactions": 4,
+    "turns": 10,
+    "api_calls": 651,
+    "tool_calls": 1227,
+    "tool_errors": 20,
+    "compactions": 5,
     "peak_context_tokens": 365118,
     "usage": {
-      "input_tokens": 1396490,
-      "output_tokens": 195678,
-      "cache_read_input_tokens": 119023582,
+      "input_tokens": 1615260,
+      "output_tokens": 209354,
+      "cache_read_input_tokens": 124790832,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 587,
-    "Bash": 505,
-    "apply_patch": 42,
+    "exec": 630,
+    "Bash": 546,
+    "apply_patch": 44,
     "wait": 7
   },
   "files_touched": [
@@ -42,6 +42,7 @@
     "lib/README.md",
     "lib/python/lean_application.py",
     "lib/src/batch.rs",
+    "lib/src/bmc/finite_words.rs",
     "lib/src/jvm_witness.rs",
     "llm-dlc/durable-briefs.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent.md",
@@ -120,24 +121,38 @@
     {
       "index": 4,
       "started": "2026-12-21T05:15:06.862Z",
-      "ended": "2026-12-21T05:32:31.057Z",
+      "ended": "2026-12-21T05:34:23.775Z",
       "turns": 1,
-      "api_calls": 96,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 204953,
-        "output_tokens": 28502,
-        "cache_read_input_tokens": 15132903,
+        "input_tokens": 206287,
+        "output_tokens": 32979,
+        "cache_read_input_tokens": 15990575,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 213746
+      "peak_context_tokens": 215026
+    },
+    {
+      "index": 5,
+      "started": "2026-12-21T05:34:23.782Z",
+      "ended": "2026-12-21T10:44:38.460Z",
+      "turns": 2,
+      "api_calls": 42,
+      "usage": {
+        "input_tokens": 217436,
+        "output_tokens": 9199,
+        "cache_read_input_tokens": 4909578,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 192494
     }
   ],
   "log": {
-    "sha256": "f58a21494a0ab38661bb1e2597f11ed1c11e65e08e4ce6ecd5c5c6c7a64a7e28",
-    "bytes": 10453346,
-    "lines": 4705,
+    "sha256": "69def8de17c174996a218d44bbf844c1e8300cd74b806c80f671a50327f38f84",
+    "bytes": 11904750,
+    "lines": 5064,
     "gzip_bytes": null,
-    "cutId": "d2be7b72ba2f8ddc16de5ab17defa1fb813769557239dc84c5d56a3c199303f9",
+    "cutId": "527e4940b7c0d0003c1d6b3e5cfd20d0e9a546901681f2b785ac9114c0cdfe7a",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -334,6 +349,14 @@
       "summary": "Record final selector checks in the durable review notes",
       "body": "Record both passes, the descriptor and retained-evidence fixes, and the remaining limit on checking archived specialization commands and envelopes. Replaying the delivery annotations reproduces the file exactly. The prepared definition, body and settings stayed byte-identical.\n\nChanged tests on the stable tree of 998ed0df2303 passed all 244 selections, receipt 01e4ded410b14c9691da92985810cff4. All six skipped Python tests passed separately with the built checker. The 19 remaining skips are proof-tier Rust tests. All 24 durable brief tests passed after the annotation and the brief alone selected no additional tests.",
       "log_sha256": "f58a21494a0ab38661bb1e2597f11ed1c11e65e08e4ce6ecd5c5c6c7a64a7e28"
+    },
+    {
+      "change_id": "swmzmpqwomttptwmnmrvwoturokqtsos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve DIMACS variable one in finite-word reconstruction",
+      "body": "A direct SAT caller could ask for the first input to be false and get an unsatisfiable answer only after diagram exhaustion. Fold the encoder's initial unit into the rebuilt circuits only when present. Read variable one from the model like any other input or defined gate and count variables used only as assumptions.\n\nReproduced the incorrect answer and the variable-count mismatch before the fix. All 28 targeted Rust tests for the solver, bit operations, finite words and bounded harness passed. Updated the test inventory and ran cost lint.",
+      "log_sha256": "69def8de17c174996a218d44bbf844c1e8300cd74b806c80f671a50327f38f84"
     }
   ],
   "logs": {
@@ -502,6 +525,15 @@
       "lines": 4705,
       "gzip_bytes": null,
       "cutId": "d2be7b72ba2f8ddc16de5ab17defa1fb813769557239dc84c5d56a3c199303f9",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "69def8de17c174996a218d44bbf844c1e8300cd74b806c80f671a50327f38f84": {
+      "url": null,
+      "bytes": 11904750,
+      "lines": 5064,
+      "gzip_bytes": null,
+      "cutId": "527e4940b7c0d0003c1d6b3e5cfd20d0e9a546901681f2b785ac9114c0cdfe7a",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }

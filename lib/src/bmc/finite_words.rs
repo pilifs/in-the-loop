@@ -405,14 +405,11 @@ impl BuiltCadical {
     fn new() -> Self {
         let mut inner = Blaster::new();
         inner.defer();
-        Self { inner, outer_to_inner: vec![0, 1], clause_lits: Vec::new() }
+        Self { inner, outer_to_inner: vec![0, 0], clause_lits: Vec::new() }
     }
 
     fn map_lit(&mut self, lit: Lit) -> Lit {
         let v = lit.unsigned_abs() as usize;
-        if v == 1 {
-            return lit;
-        }
         if v >= self.outer_to_inner.len() {
             self.outer_to_inner.resize(v + 1, 0);
         }
@@ -424,7 +421,7 @@ impl BuiltCadical {
     }
 
     fn bind_out(&mut self, out: Lit, built: Lit) {
-        debug_assert!(out > 1);
+        debug_assert!(out > 0);
         let v = out as usize;
         if v >= self.outer_to_inner.len() {
             self.outer_to_inner.resize(v + 1, 0);
@@ -500,7 +497,7 @@ impl ReconstructedCadical {
             cadical_signature: probe.signature(),
             cadical_record: probe.record(),
             max_var: 0,
-            defined: vec![false, true],
+            defined: vec![false, false],
             defs: Vec::new(),
             clauses: Vec::new(),
             built: None,
@@ -575,6 +572,11 @@ impl ReconstructedCadical {
             return true;
         }
         let mut built = BuiltCadical::new();
+        // Blaster starts with [1] so its constant can fold through the rebuilt circuits.
+        // A direct Sat caller may instead use variable 1 as an input or a term output.
+        if !self.is_defined(1) && self.clauses.first().is_some_and(|c| c == &[1]) {
+            built.outer_to_inner[1] = 1;
+        }
         for (idx, def) in self.defs.iter().enumerate() {
             if idx & 0x3f == 0 && deadline.is_some_and(|d| Instant::now() >= d) {
                 return false;
@@ -639,9 +641,8 @@ impl ReconstructedCadical {
         let len = (self.max_var.max(1) as usize) + 1;
         self.values.clear();
         self.values.resize(len, false);
-        self.values[1] = true;
         if let Some(built) = &self.built {
-            for v in 2..len {
+            for v in 1..len {
                 if !self.is_defined(v) {
                     if let Some(&m) = built.outer_to_inner.get(v).filter(|&&m| m != 0) {
                         self.values[v] = built.inner.value(m);
@@ -727,6 +728,7 @@ pub(super) struct Solver {
     backing: Backing,
     last_model: Option<ModelSource>,
     limit: Option<Duration>,
+    max_assumption: Lit,
     diagram_queries: u64,
     backing_queries: u64,
     limit_reached: Option<LimitKind>,
@@ -741,6 +743,7 @@ impl Solver {
             backing: Backing::None { max_var: 0 },
             last_model: None,
             limit: None,
+            max_assumption: 0,
             diagram_queries: 0,
             backing_queries: 0,
             limit_reached: None,
@@ -755,6 +758,7 @@ impl Solver {
             backing: Backing::Reconstructed(ReconstructedCadical::new()),
             last_model: None,
             limit: None,
+            max_assumption: 0,
             diagram_queries: 0,
             backing_queries: 0,
             limit_reached: None,
@@ -769,6 +773,7 @@ impl Solver {
             backing: Backing::Bitwuzla(backing),
             last_model: None,
             limit: None,
+            max_assumption: 0,
             diagram_queries: 0,
             backing_queries: 0,
             limit_reached: None,
@@ -935,6 +940,9 @@ impl Sat for Solver {
         let started = Instant::now();
         self.last_model = None;
         self.stop_reason = None;
+        for &lit in assumptions {
+            self.max_assumption = self.max_assumption.max(lit.abs());
+        }
         let deadline = self.limit.map(|limit| started + limit);
         if let Some(d) = self.diagrams.as_mut() {
             match d.solve_until(assumptions, deadline) {
@@ -956,10 +964,7 @@ impl Sat for Solver {
             }
         }
         match &mut self.backing {
-            Backing::None { max_var } => {
-                for &l in assumptions {
-                    *max_var = (*max_var).max(l.abs());
-                }
+            Backing::None { .. } => {
                 let kind = self.limit_reached.unwrap_or(LimitKind::Inputs);
                 self.stop_reason = Some(format!(
                     "finite word diagrams reached the {} limit without a fallback solver",
@@ -1013,7 +1018,7 @@ impl Sat for Solver {
             Backing::None { max_var } => *max_var,
             Backing::Reconstructed(recon) => recon.max_var,
             Backing::Bitwuzla(b) => b.variables(),
-        }
+        }.max(self.max_assumption)
     }
 
     fn finite_queries(&self) -> Option<FiniteQueries> {
@@ -1166,6 +1171,28 @@ mod tests {
                     .fold(0u64, |v, (k, &l)| v | (u64::from(run.value(l).unwrap()) << k));
                 assert_eq!(value, expected, "{} {op:?}({a}, {b})", run.signature());
             }
+        }
+    }
+
+    #[test]
+    fn reconstruction_preserves_dimacs_one_and_assumption_only_inputs() {
+        for name in ["cadical-finite:inputs=0", "finite-words", "cadical-finite"] {
+            let make = super::super::sat::named(name).unwrap();
+            let mut s = make();
+            s.add_clause(&[1, 2]);
+            assert_eq!(s.solve(&[-1, 7]), Some(true), "{name}");
+            assert_eq!(s.value(1), Some(false));
+            assert_eq!(s.value(2), Some(true));
+            assert_eq!(s.variables(), 7);
+            assert_eq!(s.solve(&[1, -2]), Some(true));
+            s.add_clause(&[-1]);
+            assert_eq!(s.solve(&[-2]), Some(false));
+
+            let mut s = make();
+            s.terms().unwrap().gate(1, Gate::And(2, 3));
+            assert_eq!(s.solve(&[-1, 2, 3]), Some(false));
+            assert_eq!(s.solve(&[-1, 2, -3]), Some(true));
+            assert_eq!(s.value(1), Some(false));
         }
     }
 
