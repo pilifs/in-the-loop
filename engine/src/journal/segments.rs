@@ -7,8 +7,8 @@
 //! directory locks, atomic rename and directory sync. All writers cooperate.
 //! Neither file replacement by third parties nor remote fencing is supported.
 use super::{
-    invalid, pending::Pending, read_frame, snapshot, Checked, Event, Frame, Head,
-    Identity, Journal, Recovered, Reopen, SingleFlight, SnapshotPin, Store,
+    frame_len, invalid, pending::Pending, read_frame, snapshot, Checked, Event, Frame, Head,
+    Identity, Journal, Recovered, Reopen, SingleFlight, SnapshotPin, Store, HASH_BYTES,
 };
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use std::fs::{self, File};
@@ -171,19 +171,23 @@ impl Store for Segments {
 
 pub type Writer<R> = Recovered<R, Journal<R, Segments>>;
 
-/// Start a new partition in a new directory. The parent must already exist.
-pub fn create<R: SingleFlight>(
-    path: impl AsRef<Path>, id: Identity, rule: R,
-) -> io::Result<Writer<R>> {
-    let header = super::header(id, &rule)?.seal();
-    let path = path.as_ref();
+fn new_private(path: &Path) -> io::Result<()> {
     let mut options = fs::DirBuilder::new();
     #[cfg(unix)]
     {
         use std::os::unix::fs::DirBuilderExt;
         options.mode(0o700);
     }
-    options.create(path)?;
+    options.create(path)
+}
+
+/// Start a new partition in a new directory. The parent must already exist.
+pub fn create<R: SingleFlight>(
+    path: impl AsRef<Path>, id: Identity, rule: R,
+) -> io::Result<Writer<R>> {
+    let header = super::header(id, &rule)?.seal();
+    let path = path.as_ref();
+    new_private(path)?;
     let dir = Directory::lock(path)?;
     File::open(dir.root.parent().ok_or_else(|| invalid("missing partition parent"))?)?.sync_all()?;
     let (number, folder) = dir.allocate(0)?;
@@ -254,7 +258,136 @@ where
     R::State: DeserializeOwned,
     R::Effect: DeserializeOwned,
 {
-    reopen(path.as_ref(), id, rule, generation, expected, None).map(|(writer, _)| writer)
+    reopen(Directory::lock(path.as_ref())?, id, rule, generation, expected, None).map(|(writer, _)| writer)
+}
+
+/// Reopen from the last head the caller saved and the byte where it ended.
+/// A writer can stop between a commit and the save. Under the lock, each
+/// complete group after that head is one it finished, so return those too.
+/// Remove a final write that never completed. For inputs that identify their
+/// own request. Otherwise retain the batch and use [resolve].
+pub fn follow<R: SingleFlight>(
+    path: impl AsRef<Path>, id: Identity, rule: R, generation: &Pin, seen: &Head, end: u64,
+) -> io::Result<(Writer<R>, Vec<Group<R::Input>>)>
+where
+    R::State: DeserializeOwned,
+    R::Effect: DeserializeOwned,
+{
+    let dir = Directory::lock(path.as_ref())?;
+    let part = Part::open(&dir.root, generation, true)?;
+    // Never cut the file at a position that was not a boundary.
+    if !part.ends(seen, end)? {
+        return Err(invalid("the last seen head does not end there"));
+    }
+    let mut later: Vec<Group<R::Input>> = Vec::new();
+    let mut last = (seen.clone(), end);
+    while let Some(group) = part.group(last.1)? {
+        if (&group.parent, group.first) != (&last.0.sha256, last.0.next) {
+            return Err(invalid("a later group does not follow the last seen head"));
+        }
+        last = (group.head.clone(), group.end);
+        later.push(group);
+    }
+    part.trim(last.1)?;
+    reopen(dir, id, rule, generation, &last.0, None).map(|(writer, _)| (writer, later))
+}
+
+/// One committed group and its place in the logical journal.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Group<I> {
+    pub parent: String,
+    pub first: u64,
+    pub events: Vec<Event<I>>,
+    pub head: Head,
+    /// Where the next group begins.
+    pub end: u64,
+}
+
+/// A segment opened to read one group at a time. Digests inside the file
+/// expose damage. Only an audit proves that a group belongs to the history.
+pub struct Part {
+    file: File,
+    base: Base,
+    offset: u64,
+}
+
+/// Open a segment by its pin, whether sealed or active. Needs no lock.
+pub fn part(path: impl AsRef<Path>, generation: &Pin) -> io::Result<Part> {
+    Part::open(path.as_ref(), generation, false)
+}
+
+impl Part {
+    fn open(root: &Path, pin: &Pin, append: bool) -> io::Result<Self> {
+        let (mut file, base) = open(root, pin, append)?;
+        let offset = file.stream_position()?;
+        Ok(Self { file, base, offset })
+    }
+
+    /// The segment before this one.
+    pub fn previous(&self) -> Option<&Pin> {
+        self.base.checkpoint.as_ref().map(|(pin, _)| pin)
+    }
+
+    fn seek(&self, at: u64) -> io::Result<u64> {
+        let offset = at.checked_sub(self.base.start).and_then(|n| n.checked_add(self.offset))
+            .ok_or_else(|| invalid("position before the segment"))?;
+        (&self.file).seek(io::SeekFrom::Start(offset))?;
+        Ok(offset)
+    }
+
+    /// The digest before this segment's groups, and where the first begins.
+    /// Only the first segment has a header between the two.
+    pub fn start(&self) -> io::Result<(&str, u64)> {
+        let mut first = self.base.start;
+        if self.previous().is_none() {
+            self.seek(first)?;
+            let mut header = Vec::new();
+            if read_frame(&mut &self.file, &mut header)?.as_ref() != Some(&self.base.parent) {
+                return Err(invalid("invalid initial segment header"));
+            }
+            first += (4 + header.len() + HASH_BYTES) as u64;
+        }
+        Ok((&self.base.parent, first))
+    }
+
+    /// Whether the group that made this head ends at `at`. Every frame ends
+    /// with its own digest, including the initial header.
+    pub fn ends(&self, head: &Head, at: u64) -> io::Result<bool> {
+        if at == self.base.start && self.previous().is_some() {
+            return Ok(head.sha256 == self.base.parent);
+        }
+        let mut hash = [0; HASH_BYTES];
+        let Some(before) = at.checked_sub(HASH_BYTES as u64) else { return Ok(false) };
+        if self.seek(before)? + HASH_BYTES as u64 > self.file.metadata()?.len() { return Ok(false); }
+        (&self.file).read_exact(&mut hash)?;
+        Ok(hash == head.sha256.as_bytes())
+    }
+
+    /// The group that begins at `at`, or none if its last byte is missing.
+    pub fn group<I: DeserializeOwned>(&self, at: u64) -> io::Result<Option<Group<I>>> {
+        let left = self.file.metadata()?.len().saturating_sub(self.seek(at)?);
+        let mut len = [0; 4];
+        if left < len.len() as u64 { return Ok(None); }
+        (&self.file).read_exact(&mut len)?;
+        let size = (len.len() + frame_len(len)? + HASH_BYTES) as u64;
+        if left < size { return Ok(None); }
+        self.seek(at)?;
+        let mut payload = Vec::new();
+        let sha256 = read_frame(&mut &self.file, &mut payload)?.ok_or_else(|| invalid("missing group"))?;
+        let line = payload.split(|b| *b == b'\n').next().unwrap();
+        let (parent, first, events): (String, u64, Vec<Event<I>>) = serde_json::from_slice(line)?;
+        let next = first.checked_add(events.len() as u64).ok_or_else(|| invalid("offset overflow"))?;
+        Ok(Some(Group { parent, first, events, head: Head { next, sha256 }, end: at + size }))
+    }
+
+    fn trim(&self, end: u64) -> io::Result<()> {
+        let end = self.seek(end)?;
+        if self.file.metadata()?.len() > end {
+            self.file.set_len(end)?;
+            self.file.sync_all()?;
+        }
+        Ok(())
+    }
 }
 
 /// Resolve one uncertain commit within the active segment, never across
@@ -267,18 +400,17 @@ where
     R::State: DeserializeOwned,
     R::Effect: DeserializeOwned,
 {
-    reopen(path.as_ref(), id, rule, generation, previous, Some(attempted))
+    reopen(Directory::lock(path.as_ref())?, id, rule, generation, previous, Some(attempted))
 }
 
 fn reopen<R: SingleFlight>(
-    path: &Path, id: Identity, rule: R, generation: &Pin, expected: &Head,
+    dir: Directory, id: Identity, rule: R, generation: &Pin, expected: &Head,
     attempted: Option<&[Event<R::Input>]>,
 ) -> io::Result<(Writer<R>, Option<Vec<R::Decision>>)>
 where
     R::State: DeserializeOwned,
     R::Effect: DeserializeOwned,
 {
-    let dir = Directory::lock(path)?;
     if active(&dir.root)? != *generation {
         return Err(invalid("stale segment generation"));
     }
@@ -312,6 +444,35 @@ where
     let current = Segment { pin: generation.clone(), file, start: base.start };
     let writer = checked.attach(Segments { dir, current });
     Ok((Recovered::new(writer, pending), decisions))
+}
+
+/// Copy a partition up to `end`, a boundary in the given generation, into a
+/// new directory. Its writer may go on. The copy resumes with the same pins.
+pub fn export(path: impl AsRef<Path>, generation: &Pin, end: u64, target: impl AsRef<Path>) -> io::Result<()> {
+    let (root, target) = (path.as_ref(), target.as_ref());
+    new_private(target)?;
+    let copy = |from: &mut dyn Read, to: PathBuf| -> io::Result<u64> {
+        let mut file = File::create_new(to)?;
+        let size = io::copy(from, &mut file)?;
+        file.sync_all()?;
+        Ok(size)
+    };
+    let mut next = Some((generation.clone(), end));
+    while let Some((pin, end)) = next {
+        let part = Part::open(root, &pin, false)?;
+        let (from, to) = (folder(root, pin.number), folder(target, pin.number));
+        fs::create_dir(&to)?;
+        let size = part.seek(end)?;
+        (&part.file).seek(io::SeekFrom::Start(0))?;
+        if copy(&mut (&part.file).take(size), to.join("events"))? != size {
+            return Err(invalid("a segment stops before its boundary"));
+        }
+        if part.previous().is_some() { copy(&mut File::open(from.join("snapshot"))?, to.join("snapshot"))?; }
+        File::open(&to)?.sync_all()?;
+        next = part.previous().map(|previous| (previous.clone(), part.base.start));
+    }
+    copy(&mut serde_json::to_vec(generation)?.as_slice(), target.join(CURRENT))?;
+    File::open(target)?.sync_all()
 }
 
 /// Stream the original v1 journal through the selected generation,
