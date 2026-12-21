@@ -37,6 +37,7 @@ import os
 import subprocess
 import sys
 import time
+import zipfile
 import zlib
 from pathlib import Path
 
@@ -173,22 +174,48 @@ def same_instructions(a, b):
     return (a["a"], a["at"], a["op"]) == (b["a"], b["at"], b["op"])
 
 
-def search(run, actors, keep, *, max_runs=20000, progress=None):
+def same_execution(original, again):
+    """Whether a replay from the initial state repeated every choice, instruction, local tail and terminal fact."""
+    end_a, end_b = original["terminal"], again["terminal"]
+    return (again["choices"] == original["choices"]
+            and again["choices"] == [e["a"] for e in again["events"]]
+            and again.get("preludes") == original.get("preludes")
+            and end_b.get("kind") in ("complete", "blocked")
+            and (end_b["kind"] == "complete") == (not end_b.get("waiting"))
+            and end_b["kind"] == end_a.get("kind")
+            and end_b.get("observation") == end_a.get("observation")
+            and end_b.get("ends") == end_a.get("ends")
+            and [(e["a"], e["at"], e["op"], e["tail"]) for e in again["events"]]
+            == [(e["a"], e["at"], e["op"], e["tail"]) for e in original["events"]])
+
+
+def search(run, actors, keep, *, max_runs=20000, stop_on_outside=None, progress=None, _early=None):
     """The exploration over any `run(schedule) -> record`: every order of dependent transitions, each run once.
 
     `keep(record)` is called for each run. Returns (runs, terminals, refusal, stopped): the number of transitions of
     each run, the terminal observations with the first schedule that reached each, the refusal that ended the search
     or None, and the reason it stopped short or None.
 
+    When `stop_on_outside` is given (an explicit single-property allowed set), the search replays the first run whose
+    terminal observation lies outside that set immediately from the initial state and stops as soon as that witness
+    repeats (`complete=False`). Exhaustive exploration (`stop_on_outside=None`) remains the default.
+
     A request is run as soon as a run asks for it, shallowest first, and the search takes that run up when it
     reaches the request, deepest first as before. A complete search therefore makes the same runs as one that makes
     each on arrival, and an observation one request away from a run already made is reached before everything
     under a deeper request has been worked through."""
-    runs, terminals, refusal, stopped = [], {}, None, None
+    allowed_list = None
+    allowed_set = None
+    if stop_on_outside is not None:
+        allowed_list = list(stop_on_outside)
+        if not allowed_list or not all(isinstance(item, str) for item in allowed_list):
+            raise ValueError("stop_on_outside requires at least one allowed observation string")
+        allowed_set = frozenset(allowed_list)
+    runs, terminals, first_records, refusal, stopped = [], {}, {}, None, None
     ahead = {}                      # (position, actor) of an open request -> the run that takes it, packed
 
     def made(record):
-        nonlocal refusal
+        nonlocal refusal, stopped
         keep(record)
         index = len(runs)
         runs.append(len(record["events"]))
@@ -196,18 +223,32 @@ def search(run, actors, keep, *, max_runs=20000, progress=None):
         if end["kind"] == "refused":
             refusal = {**end, "run": index, "schedule": record["choices"]}
             return
-        seen = terminals.setdefault(end["observation"] + " | " + end["ends"], {
-            "kind": end["kind"], "observation": end["observation"], "ends": end["ends"], "runs": 0, "first": index,
-            "schedule": record["choices"], "waiting": end["waiting"]})
-        seen["runs"] += 1
+        key = end["observation"] + " | " + end["ends"]
+        if key not in terminals:
+            terminals[key] = {
+                "kind": end["kind"], "observation": end["observation"], "ends": end["ends"], "runs": 0, "first": index,
+                "schedule": record["choices"], "waiting": end["waiting"]}
+            first_records[key] = record
+        terminals[key]["runs"] += 1
         if progress and len(runs) % 50 == 0:
             progress(len(runs), sum(runs))
+        if allowed_set is not None and end["observation"] not in allowed_set:
+            again = run(record["choices"])
+            repeated = same_execution(record, again)
+            keep({**again, "replayOf": index})
+            stopped = (f"stopped after repeating outside witness {end['observation']!r} on run {index}"
+                       if repeated else
+                       f"stopped after outside witness {end['observation']!r} on run {index} did not repeat on replay")
+            if _early is not None:
+                _early["earlyStop"] = {"objective": "first-outside-witness", "allowed": allowed_list,
+                                       "witnessRun": index, "terminal": key}
+                _early["replays"] = [{"terminal": key, "schedule": record["choices"], "of": index, "repeated": repeated}]
 
     record = run([])
     made(record)
     nodes = []
     depth = 0
-    while refusal is None:
+    while refusal is None and stopped is None:
         events = record["events"]
         nodes = nodes[:depth + 1 if nodes else 0]
         for event in events[len(nodes):]:
@@ -231,7 +272,8 @@ def search(run, actors, keep, *, max_runs=20000, progress=None):
                     if any(not same_instructions(a, b) for a, b in zip(events[:position], again)) or len(again) <= position or again[position]["a"] != actor:
                         raise Stop(f"run {len(runs)} did not repeat the instructions of the run it continues: the scenario is not deterministic under a schedule")
                 made(other)
-                ahead[(position, actor)] = zlib.compress(json.dumps(other, separators=(",", ":")).encode())
+                if refusal is None and stopped is None:
+                    ahead[(position, actor)] = zlib.compress(json.dumps(other, separators=(",", ":")).encode())
         if refusal is not None or stopped is not None:
             break
         depth = next((d for d in range(len(nodes) - 1, -1, -1) if nodes[d]["ask"] - nodes[d]["done"]), None)
@@ -241,37 +283,53 @@ def search(run, actors, keep, *, max_runs=20000, progress=None):
         nodes[depth]["done"].add(actor)
         nodes[depth]["chosen"] = actor
         record = json.loads(zlib.decompress(ahead.pop((depth, actor))))
+    if _early is not None:
+        _early["firstRecords"] = first_records
     return runs, terminals, refusal, stopped
 
 
-def cover(run, actors, keep, *, max_runs=20000, progress=None):
+def cover(run, actors, keep, *, max_runs=20000, stop_on_outside=None, progress=None):
     """Search, then run the first schedule of each terminal observation a second time. Returns the receipt's core.
 
     The second run is made whether or not the search went on to its end: a schedule that ended outside what a claim
     allows refutes the claim from a search that stopped at its run limit or at a refusal too, and is reported as run
     twice, so it is run twice."""
     whole = {}
+    early_state = {}
 
     def kept(record):
-        for _, root, _ in record.get("bundles", ()):
-            whole[root.rsplit(":", 1)[0]] = whole.get(root.rsplit(":", 1)[0], 0) + 1
+        if "replayOf" not in record:
+            for _, root, _ in record.get("bundles", ()):
+                whole[root.rsplit(":", 1)[0]] = whole.get(root.rsplit(":", 1)[0], 0) + 1
         keep(record)
 
-    runs, terminals, refusal, stopped = search(run, actors, kept, max_runs=max_runs, progress=progress)
-    replays = []
-    for key, seen in terminals.items():
-        again = run(seen["schedule"])
-        end = again["terminal"]
-        replays.append({"terminal": key, "schedule": seen["schedule"], "of": seen["first"],
-                        "repeated": end.get("observation", "") + " | " + end.get("ends", "") == key and again["choices"] == seen["schedule"]})
-        keep({**again, "replayOf": seen["first"]})
-    return {"complete": refusal is None and stopped is None, "refusal": refusal, "stopped": stopped,
-            "runs": len(runs), "transitions": sum(runs), "longestRun": max(runs),
-            "terminals": sorted(terminals.values(), key=lambda t: t["first"]), "replays": replays, "ranWhole": whole}
+    runs, terminals, refusal, stopped = search(run, actors, kept, max_runs=max_runs, stop_on_outside=stop_on_outside,
+                                               progress=progress, _early=early_state)
+    if "earlyStop" in early_state:
+        replays = early_state["replays"]
+    else:
+        replays = []
+        first_records = early_state.get("firstRecords", {})
+        for key, seen in terminals.items():
+            again = run(seen["schedule"])
+            original = first_records.get(key)
+            repeated = (same_execution(original, again) if original is not None else
+                        again["terminal"].get("observation", "") + " | " + again["terminal"].get("ends", "") == key
+                        and again["choices"] == seen["schedule"])
+            replays.append({"terminal": key, "schedule": seen["schedule"], "of": seen["first"], "repeated": repeated})
+            keep({**again, "replayOf": seen["first"]})
+    result = {"complete": refusal is None and stopped is None, "refusal": refusal, "stopped": stopped,
+              "runs": len(runs), "transitions": sum(runs), "longestRun": max(runs),
+              "terminals": sorted(terminals.values(), key=lambda t: t["first"]), "replays": replays, "ranWhole": whole}
+    if stop_on_outside is not None:
+        result["searchObjective"] = "first-outside-witness"
+    if "earlyStop" in early_state:
+        result["earlyStop"] = early_state["earlyStop"]
+    return result
 
 
-def explore(jdk, classpath, scenario, actors, out, *, max_runs=20000, vm_options=(), timed_waits=None, max_transitions=None, blind=(),
-            progress=None):
+def explore(jdk, classpath, scenario, actors, out, *, max_runs=20000, stop_on_outside=None, vm_options=(), timed_waits=None,
+            max_transitions=None, blind=(), progress=None):
     """Run every order of dependent transitions and write the record of it to `out`. Returns the receipt."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -294,7 +352,8 @@ def explore(jdk, classpath, scenario, actors, out, *, max_runs=20000, vm_options
         return record
 
     with gzip.open(out / "runs.jsonl.gz", "wt") as lines:
-        core = cover(run, actors, lambda record: lines.write(json.dumps(record, separators=(",", ":")) + "\n"), max_runs=max_runs, progress=progress)
+        core = cover(run, actors, lambda record: lines.write(json.dumps(record, separators=(",", ":")) + "\n"),
+                     max_runs=max_runs, stop_on_outside=stop_on_outside, progress=progress)
     receipt = {"schema": SCHEMA, "scenario": scenario, "actors": actors, "memoryModel": "sequential consistency",
                "jvm": jvm["name"], "jdk": jdk_release(jdk), "vmOptions": ["-Xint", *vm_options], "timedWaits": timed_waits,
                "sources": {name: sha256(SOURCES / name) for name in ("ScheduleController.java", "ScheduleMain.java")},
@@ -322,11 +381,26 @@ def explore_case(jdk, sources, scenario, actors, entries, out, **options):
     if done.returncode:
         raise Stop(f"javac failed on the scenario: {done.stderr.strip()[-2000:]}")
     compiled = hashlib.sha256()
+    compiled_classes = []
     for path in sorted(classes.rglob("*.class")):
-        compiled.update(path.relative_to(classes).as_posix().encode() + b"\0" + path.read_bytes())
+        rel_class = path.relative_to(classes).as_posix()
+        compiled_classes.append(rel_class)
+        compiled.update(rel_class.encode() + b"\0" + path.read_bytes())
+    archive_classes = {"ScheduleMain.class"}
+    for entry in entries:
+        entry_path = Path(entry["file"])
+        if entry_path.is_dir():
+            archive_classes.update(p.relative_to(entry_path).as_posix() for p in entry_path.rglob("*.class"))
+        else:
+            with zipfile.ZipFile(entry_path) as jar:
+                archive_classes.update(name for name in jar.namelist() if name.endswith(".class"))
+    shadowed = sorted(set(compiled_classes) & archive_classes)
+    if shadowed:
+        raise Stop(f"scenario helper shadows classpath class {shadowed[0]}")
     listing = [{"file": str(entry["file"]), "sha256": sha256(entry["file"]), "role": entry["role"]} for entry in entries]
     listing.append({"file": "build/scenario", "sha256": compiled.hexdigest(), "role": "scenario", "class": scenario,
-                    "sourceSha256": sha256(sources[0]), "sources": [{"file": Path(path).name, "sha256": sha256(path)} for path in sources]})
+                    "classes": compiled_classes, "sourceSha256": sha256(sources[0]),
+                    "sources": [{"file": Path(path).name, "sha256": sha256(path)} for path in sources]})
     (out / "classpath.json").write_text(json.dumps(listing, indent=2) + "\n")
     return explore(jdk, os.pathsep.join([str(classes), joined]), scenario, actors, out, **options)
 
@@ -385,6 +459,8 @@ def main(argv=None):
     one.add_argument("--max-transitions", type=int)
     one.add_argument("--timed-waits", choices=["never-expire"])
     one.add_argument("--vm-option", action="append", default=[])
+    one.add_argument("--stop-on-outside", action="append", metavar="OBSERVATION",
+                     help="explicit single-property early stop: stop once a terminal outside these allowed observations repeats")
     two = commands.add_parser("check")
     two.add_argument("folder")
     two.add_argument("--allowed", action="append")
@@ -395,7 +471,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "explore":
-            receipt = explore(args.jdk, args.classpath, args.scenario, args.actors, args.out, max_runs=args.max_runs, vm_options=args.vm_option,
+            receipt = explore(args.jdk, args.classpath, args.scenario, args.actors, args.out, max_runs=args.max_runs,
+                              stop_on_outside=args.stop_on_outside, vm_options=args.vm_option,
                               timed_waits=args.timed_waits, max_transitions=args.max_transitions,
                               progress=lambda runs, steps: print(f"{runs} runs, {steps} transitions", file=sys.stderr))
             print(json.dumps({key: receipt[key] for key in ("complete", "runs", "transitions", "refusal", "stopped", "seconds")}))

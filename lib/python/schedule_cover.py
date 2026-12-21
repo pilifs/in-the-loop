@@ -23,6 +23,8 @@ access used, the registered effects of the native methods, class loading, initia
 sequential consistency.
 """
 
+from array import array
+
 HEADS = frozenset([*range(0x2e, 0x36), *range(0x4f, 0x57), *range(0xb2, 0xbb), *range(0xac, 0xb2), 0xbf, 0xc2, 0xc3])
 FIELD, LOAD, STORE, CALL, MONITOR = range(0xb2, 0xb6), range(0x2e, 0x36), range(0x4f, 0x57), range(0xb6, 0xbb), (0xc2, 0xc3)
 
@@ -184,8 +186,10 @@ def verify(receipt, records, allowed=None):
     replays = [r for r in records if "replayOf" in r]
     if len(explored) != receipt["runs"] or not explored:
         raise ValueError("the receipt counts other runs than the records hold")
-    tree = {}                       # a tuple of choices -> the transition executed after it
-    children = {}                   # a tuple of choices -> the actors tried after it
+    edges = {}                      # (parent_node, actor) -> child_node in the shared choice-prefix tree
+    node_step = [None]              # node_id -> (seen_transition, enabled_actors) executed on entering node_id
+    node_children = [set()]         # node_id -> actors tried directly from node_id
+    run_nodes = []                  # run_number -> array('I') of prefix node_id before each transition position
     terminals = {}
     transitions = instructions = 0
     for number, record in enumerate(explored):
@@ -199,18 +203,30 @@ def verify(receipt, records, allowed=None):
         end = record["terminal"]
         if end["kind"] == "refused" and events:
             events[-1]["last"] = True       # the instruction a refusal stopped at has no settled effect
+        node = 0
+        path = array("I")
         for position, event in enumerate(events):
-            prefix = tuple(record["choices"][:position])
-            if event["a"] not in event["en"] or not 0 <= event["a"] < actors:
+            actor = event["a"]
+            path.append(node)
+            if actor not in event["en"] or not 0 <= actor < actors:
                 raise ValueError(f"run {number} ran an actor that was not enabled at position {position}")
             instructions += 1 + _local(event["tail"], event["at"])
             if not event.get("last"):
                 _footprint(event)
-            seen = (event["a"], event["at"], event["op"], [entry[0] for entry in event["fp"]], event.get("note"))
-            first = tree.setdefault(prefix + (event["a"],), (seen, event["en"]))
-            if first != (seen, event["en"]):
+            seen = (actor, event["at"], event["op"], tuple(entry[0] for entry in event["fp"]), event.get("note"))
+            step = (seen, tuple(event["en"]))
+            edge = (node, actor)
+            child = edges.get(edge)
+            if child is None:
+                child = len(node_step)
+                edges[edge] = child
+                node_step.append(step)
+                node_children.append(set())
+                node_children[node].add(actor)
+            elif node_step[child] != step:
                 raise ValueError(f"run {number} differs at position {position} from an earlier run with the same choices before it")
-            children.setdefault(prefix, set()).add(event["a"])
+            node = child
+        run_nodes.append(path)
         transitions += len(events)
         if end["kind"] == "refused":
             if receipt["complete"] or number != len(explored) - 1:
@@ -223,7 +239,11 @@ def verify(receipt, records, allowed=None):
     if transitions != receipt["transitions"]:
         raise ValueError("the receipt counts other transitions than the records hold")
     listed = {t["observation"] + " | " + t["ends"]: t for t in receipt["terminals"]}
-    if set(listed) != set(terminals) or any(listed[k]["kind"] != v["kind"] or listed[k]["runs"] != v["runs"] for k, v in terminals.items()):
+    if (len(listed) != len(receipt["terminals"]) or set(listed) != set(terminals)
+            or any(listed[k]["kind"] != v["kind"] or listed[k]["runs"] != v["runs"]
+                   or listed[k].get("first") != v["first"]
+                   or ("schedule" in listed[k] and listed[k]["schedule"] != explored[v["first"]]["choices"])
+                   for k, v in terminals.items())):
         raise ValueError("the receipt lists other terminal observations than the records hold")
     summary = {"schema": "schedule-cover-check/v1", "scenario": receipt["scenario"], "actors": actors, "runs": len(explored),
                "transitions": transitions, "instructions": instructions, "complete": False,
@@ -231,32 +251,87 @@ def verify(receipt, records, allowed=None):
                "rests_on": ["sequential consistency", "the JVM's report of the object and field of each field access",
                             "the registered effects of native methods", "class loading, initialization and linkage run whole",
                             "no spurious wakeup, no interrupt, no timeout"]}
-    by_first = {r["replayOf"]: r for r in replays}
 
-    def repeated(key, terminal):
+    def checked_replays():
+        by_first = {}
+        for replay in replays:
+            target = replay.get("replayOf")
+            if not isinstance(target, int) or isinstance(target, bool) or not 0 <= target < len(explored):
+                raise ValueError(f"a replay names run {target!r}, which is not among the explored runs")
+            if target in by_first:
+                raise ValueError(f"conflicting replay records for run {target}")
+            if replay.get("schema") != "schedule-run/v1" or replay.get("actors") != actors or replay.get("scenario") != receipt["scenario"]:
+                raise ValueError(f"replay of run {target} is of another scenario or kind")
+            for prelude in replay.get("preludes", ()):
+                _local(prelude, "a replay actor's first instruction")
+            for event in replay.get("events", ()):
+                _local(event["tail"], event["at"])
+            replay_end = replay.get("terminal") or {}
+            if replay_end.get("kind") != "refused":
+                if replay_end.get("kind") not in ("complete", "blocked") or (replay_end["kind"] == "complete") != (not replay_end.get("waiting")):
+                    raise ValueError(f"replay of run {target} ends in no terminal state")
+            by_first[target] = replay
+        return by_first
+
+    def repeated(by_first, key, terminal):
         """Whether the records hold a second run of this observation's first schedule, with the same result."""
         again, original = by_first.get(terminal["first"]), explored[terminal["first"]]
-        return (again is not None and again["choices"] == original["choices"]
-                and again["terminal"].get("observation", "") + " | " + again["terminal"].get("ends", "") == key
-                and [(e["a"], e["at"], e["op"]) for e in again["events"]] == [(e["a"], e["at"], e["op"]) for e in original["events"]])
+        if again is None:
+            return False
+        end = again["terminal"]
+        return (again["choices"] == original["choices"]
+                and again["choices"] == [e["a"] for e in again["events"]]
+                and again.get("preludes") == original.get("preludes")
+                and end.get("kind") == terminal["kind"]
+                and end.get("observation", "") + " | " + end.get("ends", "") == key
+                and [(e["a"], e["at"], e["op"], e["tail"]) for e in again["events"]]
+                == [(e["a"], e["at"], e["op"], e["tail"]) for e in original["events"]])
+
+    early = receipt.get("earlyStop")
+    if early is not None:
+        if receipt["complete"]:
+            raise ValueError("an early-stopped exploration cannot be complete")
+        if not isinstance(early, dict) or early.get("objective") != "first-outside-witness":
+            raise ValueError("unknown early-stop policy in receipt")
+        early_allowed = early.get("allowed")
+        if not isinstance(early_allowed, list) or not early_allowed or not all(isinstance(x, str) for x in early_allowed):
+            raise ValueError("an early-stopped exploration must name its allowed observations")
+        if allowed is not None and list(allowed) != early_allowed:
+            raise ValueError("the early-stopped exploration was run for different allowed observations")
+        allowed_set = set(allowed if allowed is not None else early_allowed)
+        first_outside = next((idx for idx, rec in enumerate(explored)
+                              if rec["terminal"]["kind"] in ("complete", "blocked")
+                              and rec["terminal"]["observation"] not in allowed_set), None)
+        if first_outside is None or early.get("witnessRun") != first_outside or first_outside != len(explored) - 1:
+            raise ValueError("the receipt's early-stop witness index differs from the records")
+        witness_end = explored[first_outside]["terminal"]
+        witness_key = witness_end["observation"] + " | " + witness_end["ends"]
+        if early.get("terminal") != witness_key:
+            raise ValueError("the receipt's early-stop terminal differs from the records")
 
     if not receipt["complete"]:
         summary["open"] = receipt.get("refusal") or receipt.get("stopped")
         if not summary["open"]:
             raise ValueError("an incomplete exploration that names no first stop")
+        by_first = checked_replays()
+        repeated_keys = {key for key, terminal in terminals.items() if repeated(by_first, key, terminal)}
+        if early is not None:
+            summary["earlyStop"] = {"objective": early["objective"], "witnessRun": early["witnessRun"],
+                                    "terminal": early["terminal"], "replayed": early["terminal"] in repeated_keys}
         # A search that stopped short refutes a claim only by a schedule that was run a second time. One made by an
         # explorer that replayed complete searches alone has none, and its outside observation stays open.
-        return _judge(summary, allowed, {key for key, terminal in terminals.items() if repeated(key, terminal)})
+        return _judge(summary, allowed, repeated_keys)
     obligations = 0
     for number, record in enumerate(explored):
-        choices = record["choices"]
+        nodes = run_nodes[number]
         for position, wanted, every in _races(record["events"], actors):
             obligations += 1
-            tried = children[tuple(choices[:position])]
+            tried = node_children[nodes[position]]
             if (every and not set(wanted) <= tried) or (not every and not set(wanted) & tried):
                 raise ValueError(f"run {number} shows a race at position {position} whose other order (actor {' or '.join(map(str, wanted))}) no run takes")
+    by_first = checked_replays()
     for key, terminal in terminals.items():
-        if not repeated(key, terminal):
+        if not repeated(by_first, key, terminal):
             raise ValueError(f"the schedule of the observation {key!r} was not run a second time with the same result")
     summary.update(complete=True, raceObligations=obligations)
     return _judge(summary, allowed, set(terminals))

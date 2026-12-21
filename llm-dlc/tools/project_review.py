@@ -623,7 +623,17 @@ def collect(root, pair, view):
             elif row["kind"] == "schedule-cover":
                 # every schedule of a registered scenario on the original classes, read again from its run records
                 import project_schedule_cover
-                answer = project_schedule_cover.qualify(root, directory, row, plan, raw, out)
+                answer = project_schedule_cover.qualify(
+                    root,
+                    directory,
+                    row,
+                    plan,
+                    raw,
+                    out,
+                    evidence=evidence,
+                    source_commit=receipt["sourceCommit"],
+                    handoff=handoff,
+                )
             elif row["kind"] == "qualified-formal":
                 import project_formal_predicate
                 answer = project_formal_predicate.qualify_review(root, directory, row, plan, handoff, raw, receipt, out)
@@ -895,6 +905,8 @@ def render(review, directory=Path(".")):
                                     "`project-caller-target/v2` registration can take that bound.")
             if row.get("receipt"):
                 message += f" [Evidence]({row['receipt']})"
+            if row.get("stageReceipt") and row["stageReceipt"] != row.get("receipt"):
+                message += f" [Stage record]({row['stageReceipt']})"
             if row.get("admissionReceipt"):
                 message += f" [Admission decision]({row['admissionReceipt']})"
             if row.get("correspondence"):

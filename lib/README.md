@@ -601,6 +601,7 @@ summarized: `AtomicReference`, `ConcurrentHashMap`, `FutureTask` and the project
 
 ```sh
 python3 examples/tools/targets/schedule_explorer.py explore --jdk "$JAVA_HOME" --classpath CLASSES:JARS --scenario NAME --actors 2 --out DIR
+python3 examples/tools/targets/schedule_explorer.py explore --jdk "$JAVA_HOME" --classpath CLASSES:JARS --scenario NAME --actors 2 --stop-on-outside 'count=2' --out DIR
 python3 examples/tools/targets/schedule_explorer.py check DIR --allowed 'count=2'
 python3 examples/tools/targets/schedule_explorer.py witness DIR --terminal 'count=1' --only com.example
 ```
@@ -615,8 +616,11 @@ python3 examples/tools/targets/schedule_explorer.py witness DIR --terminal 'coun
   partial-order reduction with backtrack sets). Each run is a fresh JVM, so a schedule is replayed by its list of
   choices. A request is run once as soon as a run asks for it, shallowest first, and taken up when the search
   reaches it: a complete search makes the same runs either way, and an observation one request from a run already
-  made is reached before everything under a deeper request. The first schedule of each terminal observation is run
-  a second time, whether or not the search went on to its end.
+  made is reached before everything under a deeper request. Exhaustive exploration is the default; passing
+  `--stop-on-outside` (or registering `"objective": "first-outside-witness"` on a single-property claim) replays the
+  first terminal outside the allowed set immediately from the initial state and stops with `complete=false` once that
+  witness repeats. Otherwise the first schedule of each terminal observation is run a second time at the end of the
+  search, whether or not the search went on to its end.
 - **A blocked terminal** is a state in which no actor is enabled: each waits for a monitor another actor holds, or is
   parked with no permit. It is reported with what each actor waits for and its frames, and no timeout decides it.
 - **A native method behind a method handle** (a record's generated `equals` reaches `Class.isInstance` this way)
@@ -628,13 +632,18 @@ python3 examples/tools/targets/schedule_explorer.py witness DIR --terminal 'coun
   call. Class loading, initialization, call-site linkage and the construction of an exception the JVM throws are run
   whole and listed in the receipt (`ranWhole`): a scenario's `setup()` should have run each actor's path once on a
   throwaway object, so that none of it happens between the actors.
-- **The independent check** (`schedule_cover.verify`) reads the run records alone. It requires that no instruction
-  logged inside a transition is one another thread can see, that every head carries the footprint its kind needs and
-  every native call a registered effect, that runs with the same first choices executed the same instructions, and
-  that for every race a run shows, the tree of runs holds the other order. A controller told to pass over field stores
-  reports one count for the racy counter fixture; the check refuses its records. From a search that stopped short
-  (a run limit, a refusal) it concludes one thing only: a schedule that ended outside the allowed observations and
-  was run a second time with the same instructions refutes the claim. Without the second run the row stays open.
+- **The independent check** (`schedule_cover.verify`) reads the run records alone, sharing exact `(parent_node, actor)`
+  prefix-tree nodes across runs with per-run node-ID vectors for race lookups rather than copying full choice-prefix
+  tuples. It requires that no instruction logged inside a transition is one another thread can see, that every head
+  carries the footprint its kind needs and every native call a registered effect, that runs with the same first choices
+  executed the same transitions and enabled sets, that terminal first-witness indices match the receipt, and that for
+  every race a run shows, the tree of runs holds the other order. Every replay must repeat the original choices,
+  instruction sequence including local tails and preludes, terminal kind, observation and actor endings without
+  conflicting replay records. A controller told to pass over field stores reports one count for the racy counter
+  fixture; the check refuses its records. From a search that stopped short (a run limit, an explicit single-property
+  early witness stop, or a refusal) it concludes one thing only: a schedule that ended outside the allowed observations
+  and was run a second time with the same instructions refutes the claim. An incomplete search never establishes
+  coverage, and without a matching replay the witness stays open.
 - **What a result rests on**: sequential consistency; the JVM's report of the object of each field access; the
   registered effects of native methods; class loading and linkage being the same whoever triggers them; no spurious
   wakeup, interrupt or timeout; no JVM background thread changing what the actors see. An unsafe or array access whose

@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T08:35:16Z",
-  "duration_seconds": 535887,
+  "ended": "2026-12-21T09:16:22Z",
+  "duration_seconds": 538353,
   "stats": {
     "turns": 9,
-    "api_calls": 1005,
-    "tool_calls": 1515,
-    "tool_errors": 62,
-    "compactions": 9,
+    "api_calls": 1133,
+    "tool_calls": 1705,
+    "tool_errors": 72,
+    "compactions": 10,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 7400075,
-      "output_tokens": 893470,
-      "cache_read_input_tokens": 285541024,
+      "input_tokens": 8088940,
+      "output_tokens": 1046614,
+      "cache_read_input_tokens": 326101891,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 743,
-    "Bash": 428,
-    "manage_task": 231,
-    "Edit": 85,
-    "Write": 28
+    "Read": 817,
+    "Bash": 473,
+    "manage_task": 263,
+    "Edit": 122,
+    "Write": 30
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -42,11 +42,15 @@
     "examples/tools/targets/interval_cover.py",
     "examples/tools/targets/native_selectors.py",
     "examples/tools/targets/runtime_jar.py",
+    "examples/tools/targets/schedule_explorer.py",
     "examples/tools/targets/test_proof_output.py",
+    "examples/tools/targets/test_schedule_explorer.py",
     "examples/tools/test_build.py",
+    "jobs/project_inputs.py",
     "lib/README.md",
     "lib/python/jvmcontract_io.py",
     "lib/python/lean_application.py",
+    "lib/python/schedule_cover.py",
     "lib/python/test_jvmcontract_io.py",
     "lib/src/batch.rs",
     "lib/src/bmc/bits.rs",
@@ -63,16 +67,21 @@
     "llm-dlc/loops/boolean-predicates-and-word-lemmas-results.md",
     "llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md",
     "llm-dlc/project-proof.md",
+    "llm-dlc/tools/attempt_events.py",
     "llm-dlc/tools/project_assessment.py",
     "llm-dlc/tools/project_evidence.py",
     "llm-dlc/tools/project_formal_predicate.py",
     "llm-dlc/tools/project_review.py",
+    "llm-dlc/tools/project_schedule_cover.py",
     "llm-dlc/tools/project_worker.py",
+    "llm-dlc/tools/review_preparation.py",
     "llm-dlc/tools/test_first_evidence.py",
     "llm-dlc/tools/test_project_lean.py",
+    "llm-dlc/tools/test_project_schedule_cover.py",
     "verification/experiments/boolean-predicates-and-word-lemmas/lucene_word_lemmas_controls.py",
     "verification/experiments/concurrency-transfer-10/14b-schedule-cover-2.manifest.json",
     "verification/experiments/concurrency-transfer-10/turn-14-handoff.md",
+    "verification/experiments/finite-words-and-schedule-checks/benchmark_schedule_cover.py",
     "verification/experiments/finite-words-and-schedule-checks/measure_310.py",
     "verification/experiments/finite-words-and-schedule-checks/threeten.manifest.json",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/evidence-notes.md",
@@ -228,24 +237,38 @@
     {
       "index": 9,
       "started": "2026-12-21T08:23:48Z",
-      "ended": "2026-12-21T08:35:16Z",
+      "ended": "2026-12-21T09:11:12Z",
       "turns": 0,
-      "api_calls": 47,
+      "api_calls": 151,
       "usage": {
-        "input_tokens": 247280,
-        "output_tokens": 20664,
-        "cache_read_input_tokens": 6086118,
+        "input_tokens": 652215,
+        "output_tokens": 162561,
+        "cache_read_input_tokens": 44227774,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 215738
+      "peak_context_tokens": 509625
+    },
+    {
+      "index": 10,
+      "started": "2026-12-21T09:11:12Z",
+      "ended": "2026-12-21T09:16:22Z",
+      "turns": 0,
+      "api_calls": 24,
+      "usage": {
+        "input_tokens": 283930,
+        "output_tokens": 11247,
+        "cache_read_input_tokens": 2419211,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 179718
     }
   ],
   "log": {
-    "sha256": "ebceeb015cc77f744c571ef9809ffae98994d666abbd971b526ca9026746872c",
-    "bytes": 13824194,
-    "lines": 2633,
+    "sha256": "49d285d9da7a0c4b7d3a3b0a91da19b65b926ccda7e698e1797466810b48b5b2",
+    "bytes": 15134061,
+    "lines": 2962,
     "gzip_bytes": null,
-    "cutId": "64cae703aabaf70df106b22670e85f5d9b647ebf0d0c56420926e3ed708bedd0",
+    "cutId": "74688ee61801f24e6ee24e25f73570ce8cfd4c05036b2c7be620b76e7fcd0473",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -362,6 +385,14 @@
       "summary": "Queue ThreeTen finite-word strategy comparison batch",
       "body": "Submit finite-words-310-strategies batch (5 jobs comparing finite-words, cadical-finite, bitwuzla-finite, cadical-clock, and cadical-reversals-sameday on the same checker revision with 36,864-pair JVM oracle and forced limit controls).",
       "log_sha256": "ebceeb015cc77f744c571ef9809ffae98994d666abbd971b526ca9026746872c"
+    },
+    {
+      "change_id": "nsuxxntrvvlsywoqqyylwwntoxnqmupq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Execute registered JVM schedule checks in project_worker and share prefix trees",
+      "body": "Priority 4a-4c shared implementation, prefix-tree benchmark, docs and Commons Pool #452 worker-schedule-cover-1 registration (frozen before JUnit #6261):\n- lib/python/schedule_cover.py: replace tuple(choices[:position]) prefix-dictionary keys with exact (parent_node, actor) trie nodes and per-run array('I') node-ID vectors; cross-check record-derived terminal first indices and early-stop witness index against receipt; require replay equivalence across choices, preludes, instructions including local tails, terminal kind, observation and actor endings, and reject conflicting/duplicate replays or blocked replays mislabeled as complete.\n- examples/tools/targets/schedule_explorer.py & test_schedule_explorer.py: add optional single-property early-stop witness mode (--stop-on-outside / objective=first-outside-witness) that immediately replays the first disallowed terminal from the initial state and stops with complete=false when repeated; reject scenario/helper classes shadowing ScheduleMain or archive classes on the classpath.\n- jobs/project_inputs.py & llm-dlc/tools/{project_schedule_cover,project_evidence,project_worker,project_review,attempt_events,review_preparation,test_project_schedule_cover}.py: make route.scheduleCover.execution='project-worker/v1' executable inside project_worker.py without case-specific Python runners, pinning question/scenarios/explorer/controller/launcher/checker inputs, enforcing pre-launch and post-finite single-producer (claim, side) uniqueness and completeness before writing results, deriving original vs dependency roles from prepared artifacts, recording stage.json dispositions, and rederiving verdicts independently in project_schedule_cover.py.\n- verification/experiments/finite-words-and-schedule-checks/{baseline_schedule_cover_700fee8a4912,benchmark_schedule_cover}.py, verification/projects/apache/commons-pool/452/.../assessments/worker-schedule-cover-1/**, lib/README.md, ARCHITECTURE.md, llm-dlc/project-proof.md, lib/tests/costs.json.\nVerified with cargo test (66 binaries), test_costs.py lint, and test_costs.py run --changed (273 clean targets / 4,349 tests passed; only pre-existing main failures in test_loop_inventory, test_writer_upcoming, and post-landing test_script_inventory).",
+      "log_sha256": "49d285d9da7a0c4b7d3a3b0a91da19b65b926ccda7e698e1797466810b48b5b2"
     }
   ],
   "logs": {
@@ -488,6 +519,15 @@
       "lines": 2633,
       "gzip_bytes": null,
       "cutId": "64cae703aabaf70df106b22670e85f5d9b647ebf0d0c56420926e3ed708bedd0",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "49d285d9da7a0c4b7d3a3b0a91da19b65b926ccda7e698e1797466810b48b5b2": {
+      "url": null,
+      "bytes": 15134061,
+      "lines": 2962,
+      "gzip_bytes": null,
+      "cutId": "74688ee61801f24e6ee24e25f73570ce8cfd4c05036b2c7be620b76e7fcd0473",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

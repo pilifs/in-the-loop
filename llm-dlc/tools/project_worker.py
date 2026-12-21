@@ -208,7 +208,7 @@ def run_targets(plan, handoff, task, asset, out, work, result):
             result["rows"].append(row)
 
 
-def run_public(plan, handoff, task, asset, out, work, result):
+def run_public(plan, handoff, task, asset, out, work, result, *, _deployment_context=None):
     from targets import runtime_jdk
     manifest = pinned_runtime(ROOT, plan)
     runtime = None
@@ -290,6 +290,8 @@ def run_public(plan, handoff, task, asset, out, work, result):
                 runtime["sha256"][item] = expected
                 bound[name][side].append({"file": item, "sha256": expected})
     verify_public_runtime(registered, runtime, changes)
+    if _deployment_context is not None:
+        _deployment_context.update(jdk=jdk, cache=cache, bound=bound, jars=jars, dependencies=dependencies, changes=changes)
     registration = out.parent.parent / "caller-target.json"
     formal = plan["route"].get("formalAttempt")
     if formal and registration.exists() and load(registration).get("schema") == "project-caller-target/v2":
@@ -475,18 +477,35 @@ def main(directory):
         # imports by a name several files carry fails only once the measurements have run (jsoup #2615, 2026-12-04).
         import case_helpers
         case_helpers.refuse_ambiguous(ROOT, directory)
+        import project_schedule_cover
+        full_plan = deepcopy(plan)
+        worker_schedules = project_schedule_cover.is_worker_execution(full_plan)
+        schedule_producers = {}
+        if worker_schedules:
+            _, schedule_producers = project_schedule_cover.validate_worker_registration(ROOT, directory, full_plan)
         if pair.get("routingSha256"):
             from project_environment import admission
-            gate = admission(ROOT, pair, plan, handoff, worker=True)
+            gate = admission(ROOT, pair, full_plan, handoff, worker=True)
             result["roleAdmission"] = gate
             if not gate["eligible"]:
                 raise Problem(next(iter(gate["blocked"].values()), "all registered questions are blocked"))
             plan = {**plan,"claims":[q for q in plan["claims"] if q["id"] in gate["eligible"]]}
+        blocked_claims = dict(result.get("roleAdmission", {}).get("blocked", {}))
+        eligible_claims = set(result.get("roleAdmission", {}).get("eligible", [q["id"] for q in full_plan["claims"]]))
         with tempfile.TemporaryDirectory(prefix="project-proof-") as tmp:
-            worker = {"numbered-target": run_targets, "public-comparison": run_public}[plan["route"]["kind"]]
-            worker(plan, handoff, task, asset, out, Path(tmp), result)
-            for ident, reason in result.get("roleAdmission",{}).get("blocked",{}).items():
+            if worker_schedules:
+                deployment_context = {}
+                run_public(plan, handoff, task, asset, out, Path(tmp), result, _deployment_context=deployment_context)
+                project_schedule_cover.run_worker_schedules(
+                    ROOT, directory, full_plan, eligible_claims, blocked_claims, handoff, deployment_context, out, result
+                )
+            else:
+                worker = {"numbered-target": run_targets, "public-comparison": run_public}[plan["route"]["kind"]]
+                worker(plan, handoff, task, asset, out, Path(tmp), result)
+            for ident, reason in blocked_claims.items():
                 result["rows"].extend({"claim":ident,"side":side,"kind":"open","blocker":reason} for side in revisions)
+            if worker_schedules:
+                project_schedule_cover.check_execution_completeness(result["rows"], schedule_producers, blocked_claims, revisions)
     except (Problem, ValueError, OSError, KeyError, subprocess.CalledProcessError) as exc:
         result["blocker"] = str(exc)
         raise

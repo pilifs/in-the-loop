@@ -16,12 +16,22 @@ def inputs(directory, read, inventory):
     directory = relative(directory)
     plan_path = directory / "plan.json"
     plan = json.loads(read([plan_path])[plan_path])
-    asset = relative(plan["route"]["asset"])
+    route = plan["route"]
+    asset = relative(route["asset"])
     tools = Path("llm-dlc/tools")
+    schedule_pin = route.get("scheduleCover")
+    worker_schedules = False
+    if isinstance(schedule_pin, dict) and "execution" in schedule_pin:
+        if route.get("kind") != "public-comparison" or schedule_pin["execution"] != "project-worker/v1":
+            raise ValueError(f"unsupported scheduleCover.execution: {schedule_pin.get('execution')!r}")
+        worker_schedules = True
     consumed = [directory / n for n in ("comparison.json", "plan.json", "handoff.json")]
     caller = directory / "caller-target.json"
     optional = [asset / n for n in ("comparison.json", "runtime.json", "target.json", "example.json")]
-    folders = [asset / n for n in ("caller", "claims", "controls", "driver", "adapter", "adapters", "fixtures")]
+    folder_names = ["caller", "claims", "controls", "driver", "adapter", "adapters", "fixtures"]
+    if worker_schedules:
+        folder_names.append("scenario")
+    folders = [asset / n for n in folder_names]
     shared = Path("jobs/project_inputs.py")
     present = {relative(p) for p in inventory([caller, shared, *optional], folders)}
     if caller in present:
@@ -29,16 +39,47 @@ def inputs(directory, read, inventory):
     consumed.extend(tools / n for n in ("project_worker.py", "project_evidence.py", "project_reuse.py", "case_helpers.py"))
     if shared in present:
         consumed.append(shared)
-    if plan["route"]["kind"] == "public-comparison" and any("deployment" in q for q in plan.get("claims", [])):
+    if route["kind"] == "public-comparison" and any("deployment" in q for q in plan.get("claims", [])):
         consumed.extend(Path("examples/tools/targets") / n for n in ("public_comparison.py", "java/UpgradeObservation.java"))
     if plan.get("routingSha256"):
         consumed.extend(tools / n for n in ("project_environment.py", "project_routing.py"))
     if selected := plan.get("callPath"):
         consumed.extend((relative(selected["path"]), tools/"project_call_path.py"))
+    scenario_pins = []
+    if worker_schedules:
+        question_path = directory / relative(schedule_pin["path"])
+        question_bytes = read([question_path])[question_path]
+        if hashlib.sha256(question_bytes).hexdigest() != schedule_pin.get("sha256"):
+            raise ValueError(f"changed registered schedule question: {question_path}")
+        question = json.loads(question_bytes)
+        claims = question.get("claims")
+        if question.get("schema") != "schedule-cover-question/v1" or not isinstance(claims, list) or not claims:
+            raise ValueError("invalid schedule-cover-question/v1 registration")
+        consumed.append(question_path)
+        consumed.extend((
+            Path("examples/tools/targets/schedule_explorer.py"),
+            Path("examples/tools/targets/java/schedules/ScheduleController.java"),
+            Path("examples/tools/targets/java/schedules/ScheduleMain.java"),
+            Path("lib/python/schedule_cover.py"),
+            tools / "project_schedule_cover.py",
+        ))
+        for entry in claims:
+            scenario = entry.get("scenario") or {}
+            src = directory / relative(scenario["source"])
+            scenario_pins.append((src, scenario["sha256"]))
+            consumed.append(src)
+            for helper in entry.get("with") or ():
+                h_src = directory / relative(helper["source"])
+                scenario_pins.append((h_src, helper["sha256"]))
+                consumed.append(h_src)
     consumed.extend(p for p in optional if p in present)
     for folder in folders:
         consumed.extend(sorted(p for p in present if p.is_relative_to(folder) and "__pycache__" not in p.parts))
+    consumed = list(dict.fromkeys(consumed))
     data = read(consumed)
+    for src, expected_sha in scenario_pins:
+        if hashlib.sha256(data[src]).hexdigest() != expected_sha:
+            raise ValueError(f"changed registered scenario source: {src}")
     return [(str(p), hashlib.sha256(data[p]).hexdigest()) for p in consumed]
 
 

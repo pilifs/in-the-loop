@@ -230,6 +230,68 @@ class Search(unittest.TestCase):
         with self.assertRaisesRegex(schedule_explorer.Stop, "not deterministic"):
             schedule_explorer.cover(drifting, 2, lambda record: None)
 
+    def test_single_property_early_stop_halts_at_first_repeated_witness_and_never_establishes_coverage(self):
+        full_receipt, full_records = covered(RACY)
+        full_explored = [r for r in full_records if "replayOf" not in r]
+        first_outside = next(i for i, r in enumerate(full_explored) if r["terminal"]["observation"] == "x=1")
+        self.assertGreater(first_outside, 0)
+        self.assertGreater(full_receipt["runs"], first_outside + 1)
+
+        early_records = []
+        early_core = schedule_explorer.cover(RACY.run, 2, early_records.append, stop_on_outside=["x=2"])
+        early_receipt = {"schema": schedule_explorer.SCHEMA, "scenario": "program", "actors": 2, **early_core}
+        explored = [r for r in early_records if "replayOf" not in r]
+        replays = [r for r in early_records if "replayOf" in r]
+        self.assertFalse(early_receipt["complete"])
+        self.assertEqual(early_receipt["runs"], first_outside + 1)
+        self.assertLess(early_receipt["runs"], full_receipt["runs"])
+        self.assertEqual(len(explored), first_outside + 1)
+        self.assertEqual(len(replays), 1)
+        self.assertEqual(replays[0]["replayOf"], first_outside)
+        self.assertIn("stopped after repeating outside witness", early_receipt["stopped"])
+        self.assertEqual(early_receipt["earlyStop"]["witnessRun"], first_outside)
+
+        checked = schedule_cover.verify(early_receipt, early_records, allowed=["x=2"])
+        self.assertEqual((checked["verdict"], checked["complete"]), ("refuted", False))
+        self.assertEqual(checked["earlyStop"], {"objective": "first-outside-witness", "witnessRun": first_outside,
+                                                "terminal": "x=1 | returned,returned", "replayed": True})
+        # An early-stopped search cannot be repurposed for another allowed set or claim coverage.
+        with self.assertRaisesRegex(ValueError, "different allowed observations"):
+            schedule_cover.verify(early_receipt, early_records, allowed=["x=1", "x=2"])
+        with self.assertRaisesRegex(ValueError, "early-stopped exploration cannot be complete"):
+            schedule_cover.verify({**early_receipt, "complete": True}, early_records, allowed=["x=2"])
+
+        # With the same policy on LOCKED, no outside terminal occurs, so the full search completes and establishes cover.
+        locked_records = []
+        locked_core = schedule_explorer.cover(LOCKED.run, 2, locked_records.append, stop_on_outside=["x=2"])
+        locked_receipt = {"schema": schedule_explorer.SCHEMA, "scenario": "program", "actors": 2, **locked_core}
+        self.assertTrue(locked_receipt["complete"])
+        self.assertNotIn("earlyStop", locked_receipt)
+        self.assertEqual(locked_receipt["searchObjective"], "first-outside-witness")
+        locked_checked = schedule_cover.verify(locked_receipt, locked_records, allowed=["x=2"])
+        self.assertEqual((locked_checked["verdict"], locked_checked["complete"]), ("established", True))
+
+        # Divergent replay from the initial state leaves the early-stop witness unqualified (open).
+        seen_schedules = []
+
+        def flaky_replay(schedule):
+            rec = RACY.run(schedule)
+            seen_schedules.append(list(schedule))
+            if rec["terminal"]["observation"] == "x=1" and seen_schedules.count(rec["choices"]) > 0 and schedule == rec["choices"]:
+                rec = copy.deepcopy(rec)
+                rec["events"][0]["tail"] = "00"                 # nop local tail difference on replay
+            return rec
+
+        flaky_records = []
+        flaky_core = schedule_explorer.cover(flaky_replay, 2, flaky_records.append, stop_on_outside=["x=2"])
+        flaky_receipt = {"schema": schedule_explorer.SCHEMA, "scenario": "program", "actors": 2, **flaky_core}
+        self.assertFalse(flaky_receipt["complete"])
+        self.assertFalse(flaky_receipt["replays"][0]["repeated"])
+        flaky_checked = schedule_cover.verify(flaky_receipt, flaky_records, allowed=["x=2"])
+        self.assertEqual(flaky_checked["verdict"], "open")
+        self.assertIn("x=1 | returned,returned", flaky_checked["unrepeated"])
+        self.assertFalse(flaky_checked["earlyStop"]["replayed"])
+
 
 class Checker(unittest.TestCase):
     """Each control changes one thing in a complete, accepted exploration; the checker must name it."""
@@ -308,6 +370,73 @@ class Checker(unittest.TestCase):
         records = copy.deepcopy(self.records)
         next(r for r in records if "replayOf" in r)["events"][0]["at"] = "elsewhere"
         self.refused("not run a second time", records=records)
+
+    def test_shared_prefix_controls_and_strict_replay_invariants(self):
+        # 1. Changing an enabled set after a shared prefix (>0) on an independent copy is refused.
+        explored = self.explored()
+        shared_pair = next((j, pos) for j in range(1, len(explored))
+                           for pos in range(1, len(explored[j]["choices"]))
+                           if any(explored[i]["choices"][:pos + 1] == explored[j]["choices"][:pos + 1] for i in range(j)))
+        run_idx, pos = shared_pair
+        changed_enabled = copy.deepcopy(self.records)
+        changed_enabled[run_idx]["events"][pos]["en"] = sorted({*changed_enabled[run_idx]["events"][pos]["en"], 0, 1})
+        if changed_enabled[run_idx]["events"][pos]["en"] == self.records[run_idx]["events"][pos]["en"]:
+            only_chosen = [changed_enabled[run_idx]["events"][pos]["a"]]
+            changed_enabled[run_idx]["events"][pos]["en"] = only_chosen
+        self.refused(f"run {run_idx} differs at position {pos}", records=changed_enabled)
+
+        # 2. Changed terminal first-witness index in the receipt is refused.
+        wrong_index = copy.deepcopy(self.receipt)
+        wrong_index["terminals"][-1]["first"] = 0 if wrong_index["terminals"][-1]["first"] != 0 else 1
+        self.refused("other terminal observations", receipt=wrong_index)
+
+        # 3. Changed local tail on a replay is refused on a complete search and leaves an incomplete search open.
+        changed_tail = copy.deepcopy(self.records)
+        replay = next(r for r in changed_tail if "replayOf" in r)
+        replay["events"][0]["tail"] = "00"
+        self.refused("not run a second time", records=changed_tail)
+
+        early_records = []
+        early_core = schedule_explorer.cover(RACY.run, 2, early_records.append, stop_on_outside=["x=2"])
+        early_receipt = {"schema": schedule_explorer.SCHEMA, "scenario": "program", "actors": 2, **early_core}
+        tampered_early = copy.deepcopy(early_records)
+        next(r for r in tampered_early if "replayOf" in r)["events"][0]["tail"] = "00"
+        open_summary = schedule_cover.verify(early_receipt, tampered_early, allowed=["x=2"])
+        self.assertEqual(open_summary["verdict"], "open")
+        self.assertIn("x=1 | returned,returned", open_summary["unrepeated"])
+
+        # 4. Changed earlyStop witness index in receipt is refused.
+        bad_early_receipt = copy.deepcopy(early_receipt)
+        bad_early_receipt["earlyStop"]["witnessRun"] = 0
+        with self.assertRaisesRegex(ValueError, "early-stop witness index differs"):
+            schedule_cover.verify(bad_early_receipt, early_records, allowed=["x=2"])
+
+        # 5. Conflicting or duplicate replays for the same explored run are refused.
+        conflicting = copy.deepcopy(self.records)
+        dup = copy.deepcopy(next(r for r in conflicting if "replayOf" in r))
+        dup["terminal"]["observation"] = "x=99"
+        conflicting.append(dup)
+        self.refused("conflicting replay records", records=conflicting)
+
+        # 6. A blocked terminal mislabeled as complete (in explored runs or in a replay) is refused.
+        opp_receipt, opp_records = covered(OPPOSITE)
+        blocked_idx = next(i for i, r in enumerate(opp_records)
+                           if "replayOf" not in r and r["terminal"]["kind"] == "blocked")
+        mislabeled_run = copy.deepcopy(opp_records)
+        mislabeled_run[blocked_idx]["terminal"]["kind"] = "complete"
+        self.refused("no terminal state", receipt=opp_receipt, records=mislabeled_run)
+
+        mislabeled_replay = copy.deepcopy(opp_records)
+        blocked_replay = next(r for r in mislabeled_replay if r.get("replayOf") == blocked_idx)
+        blocked_replay["terminal"]["kind"] = "complete"
+        self.refused("no terminal state", receipt=opp_receipt, records=mislabeled_replay)
+
+        # Even if waiting were cleared on the replay to fake a complete run, terminal kind mismatch disqualifies replay.
+        forged_replay = copy.deepcopy(opp_records)
+        blocked_replay = next(r for r in forged_replay if r.get("replayOf") == blocked_idx)
+        blocked_replay["terminal"]["kind"] = "complete"
+        blocked_replay["terminal"]["waiting"] = []
+        self.refused("not run a second time", receipt=opp_receipt, records=forged_replay)
 
     def test_dependence_is_by_object_field_monitor_and_permit(self):
         d = schedule_cover.depends
@@ -423,6 +552,45 @@ class OnTheJvm(unittest.TestCase):
             for event in run["events"]:
                 schedule_cover._footprint(event)
                 schedule_cover._local(event["tail"], event["at"])
+
+    @cost("tool")
+    def test_explore_case_rejects_scenario_helper_shadowing_a_project_class(self):
+        import zipfile
+
+        jdk = jdk_with_debugger()
+        if not jdk:
+            self.skipTest("no JDK with the debugger interface")
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            lib_src = work / "lib/pkg/Target.java"
+            lib_src.parent.mkdir(parents=True)
+            lib_src.write_text("package pkg;\npublic final class Target { public static int v() { return 1; } }\n")
+            lib_classes = work / "lib-classes"
+            lib_classes.mkdir()
+            subprocess.run([str(Path(jdk) / "bin/javac"), "-nowarn", "-d", str(lib_classes), str(lib_src)], check=True)
+            jar_path = work / "project.jar"
+            with zipfile.ZipFile(jar_path, "w") as zf:
+                zf.write(lib_classes / "pkg/Target.class", "pkg/Target.class")
+
+            scen_src = work / "scen/ShadowScenario.java"
+            scen_src.parent.mkdir(parents=True)
+            scen_src.write_text(
+                "public final class ShadowScenario {\n"
+                "  public void actor0() { pkg.Target.v(); }\n"
+                "  public String observe() { return String.valueOf(pkg.Target.v()); }\n"
+                "}\n"
+            )
+            helper_src = work / "scen/Target.java"
+            helper_src.write_text("package pkg;\npublic final class Target { public static int v() { return 99; } }\n")
+            with self.assertRaisesRegex(schedule_explorer.Stop, r"shadows classpath class pkg/Target\.class"):
+                schedule_explorer.explore_case(
+                    jdk,
+                    [scen_src, helper_src],
+                    "ShadowScenario",
+                    1,
+                    [{"file": str(jar_path), "role": "original"}],
+                    work / "out",
+                )
 
     @cost("proof", "explores every schedule of five fixtures on the JVM and a blinded control, ~1 min; "
                    "proxy: Search.test_every_terminal_of_random_programs_is_reached_and_the_checker_agrees")

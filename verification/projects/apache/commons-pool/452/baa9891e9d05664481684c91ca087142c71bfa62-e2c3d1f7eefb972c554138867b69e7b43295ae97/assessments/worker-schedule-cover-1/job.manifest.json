@@ -1,0 +1,83 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "finite-words-and-schedule-checks-pool",
+  "created": "2026-12-21T09:05:00+00:00",
+  "title": "Review https://github.com/apache/commons-pool/pull/452 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "t1-commons-pool",
+      "override": {
+        "title": "Review https://github.com/apache/commons-pool/pull/452 on the pinned landed change",
+        "description": "Can two concurrent addObject() calls overfill one idle place, and does exploring the original JVM schedules establish the one-place bound after the landing?",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-commons-pool-452-worker-sc1",
+        "labels": {
+          "capability": [
+            "public:jvm",
+            "schedule-coverage:schedule-explorer"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "26fb5522f53f51b6746435e60d66ae712d4f695989a67322a6e60f8159ecd7f1"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1",
+          "key": "a66b9e1aac41757b0f1ec576260afb5e665833880dd446b6d989bdef1ed210b2",
+          "inputs": {
+            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/comparison.json": "e734395b27e0dd2f7d12e65b616af8d5508862c6476cf4d0528b9b5a372af837",
+            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/plan.json": "06f226d8f0403b2b36d3c10008fd77d355efe36ecf93bb722df017492f3adb2b",
+            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/handoff.json": "01863e97f3f1e1bdde9409a296e004d1a138e16348793cf8594875bc9b433513",
+            "llm-dlc/tools/project_worker.py": "dd0794c4badce82e71cfcff6b4e013374e4dccd07d32bdd9443d602f3e4be33b",
+            "llm-dlc/tools/project_evidence.py": "f2193158b55a4f0cda95fa43e262c7e820a49e5d9af45ec462f62d109f8cf26b",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "6d675b61fe7bff12a14e5582cb6cbaf3d8e20cb645327eb8fd12d366b8fc4615",
+            "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/schedule-cover.json": "483ee886ada2884df08d28979f1454ab99f762160a7a3c6810991d38dc810102",
+            "examples/tools/targets/schedule_explorer.py": "4810bf7d1794d66bb7b042873abbcbe6ef7fe3cca851b99f08dc3f73ce762b86",
+            "examples/tools/targets/java/schedules/ScheduleController.java": "72db6d3f9b140e8228859ccb94dbb820e5187e6f6195d5ed20e35425b0b01206",
+            "examples/tools/targets/java/schedules/ScheduleMain.java": "85b5c2c17f29b21a27dbc02e8b8371b974b102a5ad3ea2186f67900b2dfe63ff",
+            "lib/python/schedule_cover.py": "fa4bc4943527e53b478981ffc607a2c8d34acdd8cb969db0a30dc7b6b3d09133",
+            "llm-dlc/tools/project_schedule_cover.py": "095b2bffa7aaf1dec28d485a6e9feaab2bd9df915f2e9c26ed87b8f3e52413b5",
+            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/public/scenario/OnePlaceAdds.java": "b7cd98218844508ef70e1c7c3425b027e7352705790a6b2c248c7f5c3ba6a0ff",
+            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/public/scenario/ZeroPlaceAdds.java": "4beadd2652a35f64084b6bb0b3b469fe8b594569379fe68b875bb7bdef108ff4",
+            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/public/scenario/UnlimitedAdds.java": "c1784fa5f749ab758a5e8c442a696ada408db935b92e67bf6e5f230404f681a1",
+            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/public/comparison.json": "8c4e8cf3c458d57e75715826a93fd2ff0c96d541b62d71125457ab68f35638b8",
+            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/public/runtime.json": "edd6a73432f0fe0ccfa147d24640187de0b9596a9e5a6c1bb6fdbc465315af11",
+            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/public/caller/OverlappingReturns.java": "6c3d7faf2fc3bbefa0f5acaeddcaa35bf6da9ddbb655dad988decd2e2976b2bf",
+            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/public/caller/PublicCaller.java": "c4c511726839ae2e1e011b4e974b90a1376d3bfd6b83435f214d5d432959c90b"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 6,
+          "memory": "4G",
+          "duration": "35m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1 a66b9e1aac41757b0f1ec576260afb5e665833880dd446b6d989bdef1ed210b2",
+            "phase": "other",
+            "timeout": "8400s"
+          }
+        ],
+        "outputs": [
+          "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/runs"
+        ],
+        "expected": "Fresh original-JVM observations and registered schedule-cover explorations on each eligible side, with receipts, compressed run records, independent schedule_cover.py verification, and any first blocker."
+      }
+    }
+  ]
+}
