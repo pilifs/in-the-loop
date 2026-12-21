@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-21T12:20:40.931Z",
-  "duration_seconds": 485838,
+  "ended": "2026-12-21T12:22:19.359Z",
+  "duration_seconds": 485937,
   "stats": {
     "turns": 3,
-    "api_calls": 93,
-    "tool_calls": 99,
+    "api_calls": 96,
+    "tool_calls": 102,
     "tool_errors": 3,
     "compactions": 0,
-    "peak_context_tokens": 502401,
+    "peak_context_tokens": 507440,
     "usage": {
-      "input_tokens": 184,
-      "output_tokens": 122420,
-      "cache_read_input_tokens": 27542181,
-      "cache_creation_input_tokens": 577831
+      "input_tokens": 190,
+      "output_tokens": 124776,
+      "cache_read_input_tokens": 29055948,
+      "cache_creation_input_tokens": 582870
     }
   },
   "tools": {
-    "Bash": 95,
+    "Bash": 98,
     "Read": 4
   },
   "files_touched": [],
@@ -37,24 +37,24 @@
     {
       "index": 0,
       "started": "2026-12-15T21:23:22.552Z",
-      "ended": "2026-12-21T12:20:40.931Z",
+      "ended": "2026-12-21T12:22:19.359Z",
       "turns": 3,
-      "api_calls": 93,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 184,
-        "output_tokens": 122420,
-        "cache_read_input_tokens": 27542181,
-        "cache_creation_input_tokens": 577831
+        "input_tokens": 190,
+        "output_tokens": 124776,
+        "cache_read_input_tokens": 29055948,
+        "cache_creation_input_tokens": 582870
       },
-      "peak_context_tokens": 502401
+      "peak_context_tokens": 507440
     }
   ],
   "log": {
-    "sha256": "94104555aa99069bea3b8a55588b6c4e810060404756924e8ea1df480dd54c4a",
-    "bytes": 1174791,
-    "lines": 615,
+    "sha256": "d85513d8c24bf9ba039927773ceb8cf64af6d8e7abc3b520948d809c3463e165",
+    "bytes": 1192721,
+    "lines": 632,
     "gzip_bytes": null,
-    "cutId": "5c72412675d8acb918e03c9e1c27c0e03f98524724d1e6528c49efb642f17ca2",
+    "cutId": "2b970c5e7eba77db591c3ab8b6470527b3ddc018f03b15a7cadc3a1501fbec24",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -67,6 +67,14 @@
       "summary": "Pin five Spring Boot JSON and period comparisons",
       "body": "Register the five merge pairs of boot-u06-u10-json-conversion in brief order (U06 #52179, U07 #52182, U08 #52843, U09 #51464, U10 #51892) from the exact revisions the brief gives, with their routing decisions and the handoffs that bind each to its setup job. Each landing is one first-parent step from the supplied parent, a merge whose second parent is the contributor commit; the pins were read from the local mirror and nothing was fetched.\n\nAll five routing digests equal the Decision SHA-256 values in the brief’s comparison index, and the changed-file counts match (2, 2, 2, 3, 3). Both Git trees of every pair match the input lock, and each changed main source has the Git blob the brief names on both sides. The five setup jobs are collected and passed: 751 upstream tests ran, and the landed tests moved onto the parent’s code failed on the 18 regressions the pull requests describe. Each side’s core/spring-boot archive matches its setup inventory by digest across 340 ordered class path positions; 12 class files differ between the paired archives and none was added or removed. The tests chosen for the change passed (199 in 9 suites).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "94104555aa99069bea3b8a55588b6c4e810060404756924e8ea1df480dd54c4a"
+    },
+    {
+      "change_id": "tovzrkmqxlqunwnmkrzvzuqullmvxztn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 30 Spring Boot JSON and period histories (verification pending)",
+      "body": "Freeze the predictions for both revisions of five pull requests before anything is measured: the 21 rows of boot-u06-u10-json-conversion and nine rows this run adds. Each case has one caller, compiled once against the landing and run on both pinned core/spring-boot deployments in a new JVM for each history, with an unchanged control and, for every challenge, the alternative it tells apart. U06 and U07 construct BasicJsonParser directly and record each scalar’s class, length and exact text. U08 records the path a name processor is given and compares the emitted text as text. U09 compares complete bytes with the JDK’s one-pass encoding. U10 prints and reads back, and converts through the descriptor of a real annotated field, held to a control on the same conversion path.\n\nThe added rows turn single examples into counts over a whole finite set: all 2,048 integers around 2^53 (U06.5), all 1,048,576 supplementary code points split across two appends (U09.7), and zero under every ChronoUnit (U10.6). The others ask about an escaped quote before a brace (U07.6), the reported path filter and a deeper nesting (U08.5, U08.6), a surrogate at the end of the input and across two calls on one thread (U09.5, U09.6). U07.5 is registered as a remaining defect: both revisions are predicted to leave a Unicode escape undecoded.\n\nAll 30 rows cleared admission on the setup handoffs, with every provider class at its class path position and all five plans accepted by the plan checker. The callers compile; none was run on a pinned archive before this commit. Writing the manifest again selected the same five jobs, and the tests chosen for the change passed (199 in 9 suites).\n\nBatch boot-u06-u10-json-conversion-observations holds 20261221-120827-boot-u06-u10-json-co-u06-a631aea7, 20261221-120827-boot-u06-u10-json-co-u07-9a1003c9, 20261221-120827-boot-u06-u10-json-co-u08-d612530e, 20261221-120827-boot-u06-u10-json-co-u09-f4df20fc and 20261221-120827-boot-u06-u10-json-co-u10-199908fd.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "d85513d8c24bf9ba039927773ceb8cf64af6d8e7abc3b520948d809c3463e165"
     }
   ],
   "logs": {
@@ -76,6 +84,15 @@
       "lines": 615,
       "gzip_bytes": null,
       "cutId": "5c72412675d8acb918e03c9e1c27c0e03f98524724d1e6528c49efb642f17ca2",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "d85513d8c24bf9ba039927773ceb8cf64af6d8e7abc3b520948d809c3463e165": {
+      "url": null,
+      "bytes": 1192721,
+      "lines": 632,
+      "gzip_bytes": null,
+      "cutId": "2b970c5e7eba77db591c3ab8b6470527b3ddc018f03b15a7cadc3a1501fbec24",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }

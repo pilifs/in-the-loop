@@ -1,0 +1,251 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/51464",
+  "revisions": {
+    "parent": "61a62d56d8a59f45da2b6365246cfe2928c7cf67",
+    "fix": "30f5416951eb81f71c28a4b20756afd268f20ef5"
+  },
+  "routingSha256": "2f1e3a5ecfb9aabc798fa9342b3375e32de33183b8b7a97b8b8ea4315f1e0a94",
+  "brief": "llm-dlc/loops/boot-u06-u10-json-conversion.md",
+  "summary": "Spring Boot #51464 · Keeping a supplementary character across JSON appends",
+  "entry": "Build a `WritableJson` lambda that appends a double quote, the two `char` values from `Character.toChars(0x1F600)` in separate calls, then a closing quote. Decode `toByteArray(UTF_8)` with UTF-8. Compare the complete bytes with the quoted string encoded by the JDK in one pass.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/51464/61a62d56d8a59f45da2b6365246cfe2928c7cf67-30f5416951eb81f71c28a4b20756afd268f20ef5/public",
+    "module": "core/spring-boot",
+    "provider": "org.springframework.boot.json.AppendableByteArray",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "9aeb804ca5286f6f79c5f24b9aa636c589b106d023551ee8466cd58ea98722de",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "boot-u06-u10-json-conversion-observations",
+    "row": "u09"
+  },
+  "claims": [
+    {
+      "id": "U09.1",
+      "role": "Intent",
+      "basis": "The ordered pair denotes one supplementary character. `String.getBytes(UTF_8)` provides the whole-string oracle.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+        }
+      },
+      "domain": "Append the high surrogate followed by the low surrogate.",
+      "statement": "The quoted payload decodes as `?` → the single code point U+1F600, with both quotes intact.",
+      "falsifier": "The merge inserts a replacement, drops either quote or emits two characters.",
+      "observerChallenge": {
+        "alternative": "The merge inserts a replacement, drops either quote or emits two characters.",
+        "observation": "Append the high surrogate followed by the low surrogate. The quoted payload decodes as `?` → the single code point U+1F600, with both quotes intact.",
+        "independentControl": "U09.3 — With the complete pair available at once, no state needs to survive an append boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U09.2",
+      "role": "Variation",
+      "basis": "Low then high makes two malformed units. The UTF-8 replacement policy yields one question mark per unit. The parent drops the trailing high unit before the quote.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(4)=22 3F 3F 22 / decoded=U+0022 U+003F U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=true"
+        }
+      },
+      "domain": "Reverse only the two surrogate appends, keeping the quotes.",
+      "statement": "One quoted `?` → two quoted question marks within a single string, `\"??\"`.",
+      "falsifier": "The merge silently drops one unit or accepts the reversed pair as U+1F600.",
+      "observerChallenge": {
+        "alternative": "The merge silently drops one unit or accepts the reversed pair as U+1F600.",
+        "observation": "Reverse only the two surrogate appends, keeping the quotes. One quoted `?` → two quoted question marks within a single string, `\"??\"`.",
+        "independentControl": "U09.3 — With the complete pair available at once, no state needs to survive an append boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U09.3",
+      "role": "Control",
+      "basis": "With the complete pair available at once, no state needs to survive an append boundary.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+        },
+        "fix": {
+          "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+        }
+      },
+      "domain": "Send the valid pair as a single `String` between the quotes.",
+      "statement": "Both arrays equal the JDK encoding of the quoted character.",
+      "falsifier": "A version changes the code point even with contiguous input.",
+      "observerChallenge": {
+        "alternative": "A version changes the code point even with contiguous input.",
+        "observation": "Send the valid pair as a single `String` between the quotes. Both arrays equal the JDK encoding of the quoted character.",
+        "independentControl": "With the complete pair available at once, no state needs to survive an append boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U09.4",
+      "role": "Challenge",
+      "basis": "The text path and stream writer independently preserve the same string property. This exercises the shipped writer’s own chunking.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "array(11)=7B 22 6D 73 67 22 3A 22 3F 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=false streamEqualsText=true arrayHasFace=false"
+        },
+        "fix": {
+          "return": "array(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=true streamEqualsText=true arrayHasFace=true"
+        }
+      },
+      "domain": "Let `JsonWriter.standard()` write a one-entry map with key `msg` and the valid character as value. Compare `toByteArray()` with `toJsonString().getBytes(UTF_8)` and the bytes from `toOutputStream` into a fresh `ByteArrayOutputStream`.",
+      "statement": "Only the array loses the character on the parent → all three outputs agree and retain U+1F600.",
+      "falsifier": "The split lambda works on the merge but the map’s array still differs from the text or stream.",
+      "observerChallenge": {
+        "alternative": "The repair could hold a surrogate only for the single-character appends of the lambda, while the shipped writer’s own appends of names, quotes and values reach the encoder another way.",
+        "observation": "Compare the complete bytes, in hex, with the JDK’s one-pass UTF-8 encoding of the same UTF-16 units, and decode them to code points. For the shipped writer compare the array with the text and the stream of the same WritableJson.",
+        "independentControl": "U09.3 — With the complete pair available at once, no state needs to survive an append boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U09.5",
+      "role": "Challenge",
+      "basis": "A unit held back for a possible partner has to be written when the input ends. An unpaired high surrogate is malformed input, and the replacement policy gives one question mark.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(1)=22 / decoded=U+0022 / jdk(2)=22 3F / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(2)=22 3F / decoded=U+0022 U+003F / jdk(2)=22 3F / equalsJdk=true"
+        }
+      },
+      "domain": "Append a quote and then the high surrogate alone, with nothing after it, and take the bytes.",
+      "statement": "Parent: one byte, the quote. Landing: the quote and one question mark, which the JDK gives for the same two units.",
+      "falsifier": "The landing drops the held unit, or writes it twice.",
+      "observerChallenge": {
+        "alternative": "A buffer that waits for the low surrogate could wait for ever: the last unit of the input would then vanish on the landing as on the parent.",
+        "observation": "Append a quote and then the high surrogate alone, with nothing after it, and take the bytes. Parent: one byte, the quote. Landing: the quote and one question mark, which the JDK gives for the same two units.",
+        "independentControl": "U09.3 — With the complete pair available at once, no state needs to survive an append boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U09.6",
+      "role": "Variation",
+      "basis": "The module keeps one encoder for each thread. Each call is an input of its own: a unit pending at the end of one must not pair with the first unit of the next.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "first(1)=22 equalsJdk=false / second(2)=3F 22 equalsJdk=true / carried=false"
+        },
+        "fix": {
+          "return": "first(2)=22 3F equalsJdk=true / second(2)=3F 22 equalsJdk=true / carried=false"
+        }
+      },
+      "domain": "On one thread take the bytes of two writables in turn: a quote then the high surrogate, and then the low surrogate then a quote.",
+      "statement": "Parent: `22`, then `3F 22`. Landing: `22 3F`, then `3F 22`. On neither does the second array hold U+1F600.",
+      "falsifier": "The landing’s second array holds F0 9F 98 80, or its first lacks the question mark.",
+      "observerChallenge": {
+        "alternative": "The held surrogate lives in an object the next call on the thread reuses: it could survive the reset and join the next call’s first unit.",
+        "observation": "On one thread take the bytes of two writables in turn: a quote then the high surrogate, and then the low surrogate then a quote. Parent: `22`, then `3F 22`. Landing: `22 3F`, then `3F 22`. On neither does the second array hold U+1F600.",
+        "independentControl": "U09.3 — With the complete pair available at once, no state needs to survive an append boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U09.7",
+      "role": "Challenge",
+      "basis": "Every supplementary code point is one high and one low surrogate, and the encoder treats a pair alike whatever its value.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "codePoints=1048576 equalsJdk=0 questionMark=1048576 firstDifferent=U+10000"
+        },
+        "fix": {
+          "return": "codePoints=1048576 equalsJdk=1048576 questionMark=0 firstDifferent=none"
+        }
+      },
+      "domain": "For every supplementary code point, U+10000 to U+10FFFF, append a quote, its high surrogate, its low surrogate and a quote in four calls, and compare the bytes with the JDK’s.",
+      "statement": "Parent: none of the 1,048,576 arrays equals the JDK’s, and every one is `22 3F 22`. Landing: all 1,048,576 are equal.",
+      "falsifier": "A count differs: a code point the landing still loses, or one the parent keeps.",
+      "observerChallenge": {
+        "alternative": "U+1F600 is one pair of 1,048,576. A repair wrong at the edges of the surrogate ranges would pass the single example.",
+        "observation": "For every supplementary code point, U+10000 to U+10FFFF, append a quote, its high surrogate, its low surrogate and a quote in four calls, and compare the bytes with the JDK’s. Parent: none of the 1,048,576 arrays equals the JDK’s, and every one is `22 3F 22`. Landing: all 1,048,576 are equal.",
+        "independentControl": "U09.3 — With the complete pair available at once, no state needs to survive an append boundary."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "The byte-array comparison of examples/625-boot-json-successive-events/caller/PublicCaller.java (as of 34da303ab808) is kept, with its successive encodes on one thread (U09.6). The controlled split between two UTF-16 units is new (EW-2). No observation or verdict of that example is reused. Recorder.java is new in this registration and byte-identical in U06, U07, U08 and U09 (EW-1 and EW-2 of the brief); each pair compiles its own copy. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "limitations": [
+    "Rows U09.1 to U09.4 are the brief’s. Rows U09.5 to U09.7 were added by this run and registered with them, before any measurement. The observations are of WritableJson.toByteArray on the two pinned core/spring-boot archives and Temurin 25.0.5+8, in UTF-8, on one thread. Other charsets, appends that cross a buffer expansion and concurrent use are outside them. U09.7 covers every supplementary code point in one pattern of four appends, and no other pattern. Both builds resolved released Spring Framework 7.0.9 jars."
+  ]
+}

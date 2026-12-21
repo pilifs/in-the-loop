@@ -1,0 +1,158 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/51464",
+  "revisions": {
+    "parent": "61a62d56d8a59f45da2b6365246cfe2928c7cf67",
+    "fix": "30f5416951eb81f71c28a4b20756afd268f20ef5"
+  },
+  "entry": "org.springframework.boot.json.AppendableByteArray",
+  "questions": [
+    {
+      "id": "U09.1",
+      "role": "Intent",
+      "basis": "The ordered pair denotes one supplementary character. `String.getBytes(UTF_8)` provides the whole-string oracle.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+        }
+      },
+      "args": [
+        "high-low"
+      ],
+      "history": "Append the high surrogate followed by the low surrogate.",
+      "prediction": "The quoted payload decodes as `?` → the single code point U+1F600, with both quotes intact.",
+      "refutation": "The merge inserts a replacement, drops either quote or emits two characters."
+    },
+    {
+      "id": "U09.2",
+      "role": "Variation",
+      "basis": "Low then high makes two malformed units. The UTF-8 replacement policy yields one question mark per unit. The parent drops the trailing high unit before the quote.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(3)=22 3F 22 / decoded=U+0022 U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(4)=22 3F 3F 22 / decoded=U+0022 U+003F U+003F U+0022 / jdk(4)=22 3F 3F 22 / equalsJdk=true"
+        }
+      },
+      "args": [
+        "low-high"
+      ],
+      "history": "Reverse only the two surrogate appends, keeping the quotes.",
+      "prediction": "One quoted `?` → two quoted question marks within a single string, `\"??\"`.",
+      "refutation": "The merge silently drops one unit or accepts the reversed pair as U+1F600."
+    },
+    {
+      "id": "U09.3",
+      "role": "Control",
+      "basis": "With the complete pair available at once, no state needs to survive an append boundary.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+        },
+        "fix": {
+          "return": "bytes(6)=22 F0 9F 98 80 22 / decoded=U+0022 U+1F600 U+0022 / jdk(6)=22 F0 9F 98 80 22 / equalsJdk=true"
+        }
+      },
+      "args": [
+        "one-string"
+      ],
+      "history": "Send the valid pair as a single `String` between the quotes.",
+      "prediction": "Both arrays equal the JDK encoding of the quoted character.",
+      "refutation": "A version changes the code point even with contiguous input."
+    },
+    {
+      "id": "U09.4",
+      "role": "Challenge",
+      "basis": "The text path and stream writer independently preserve the same string property. This exercises the shipped writer’s own chunking.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "array(11)=7B 22 6D 73 67 22 3A 22 3F 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=false streamEqualsText=true arrayHasFace=false"
+        },
+        "fix": {
+          "return": "array(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / text(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / stream(14)=7B 22 6D 73 67 22 3A 22 F0 9F 98 80 22 7D / arrayEqualsText=true streamEqualsText=true arrayHasFace=true"
+        }
+      },
+      "args": [
+        "standard-writer"
+      ],
+      "history": "Let `JsonWriter.standard()` write a one-entry map with key `msg` and the valid character as value. Compare `toByteArray()` with `toJsonString().getBytes(UTF_8)` and the bytes from `toOutputStream` into a fresh `ByteArrayOutputStream`.",
+      "prediction": "Only the array loses the character on the parent → all three outputs agree and retain U+1F600.",
+      "refutation": "The split lambda works on the merge but the map’s array still differs from the text or stream."
+    },
+    {
+      "id": "U09.5",
+      "role": "Challenge",
+      "basis": "A unit held back for a possible partner has to be written when the input ends. An unpaired high surrogate is malformed input, and the replacement policy gives one question mark.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(1)=22 / decoded=U+0022 / jdk(2)=22 3F / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(2)=22 3F / decoded=U+0022 U+003F / jdk(2)=22 3F / equalsJdk=true"
+        }
+      },
+      "args": [
+        "trailing-high"
+      ],
+      "history": "Append a quote and then the high surrogate alone, with nothing after it, and take the bytes.",
+      "prediction": "Parent: one byte, the quote. Landing: the quote and one question mark, which the JDK gives for the same two units.",
+      "refutation": "The landing drops the held unit, or writes it twice."
+    },
+    {
+      "id": "U09.6",
+      "role": "Variation",
+      "basis": "The module keeps one encoder for each thread. Each call is an input of its own: a unit pending at the end of one must not pair with the first unit of the next.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "first(1)=22 equalsJdk=false / second(2)=3F 22 equalsJdk=true / carried=false"
+        },
+        "fix": {
+          "return": "first(2)=22 3F equalsJdk=true / second(2)=3F 22 equalsJdk=true / carried=false"
+        }
+      },
+      "args": [
+        "successive"
+      ],
+      "history": "On one thread take the bytes of two writables in turn: a quote then the high surrogate, and then the low surrogate then a quote.",
+      "prediction": "Parent: `22`, then `3F 22`. Landing: `22 3F`, then `3F 22`. On neither does the second array hold U+1F600.",
+      "refutation": "The landing’s second array holds F0 9F 98 80, or its first lacks the question mark."
+    },
+    {
+      "id": "U09.7",
+      "role": "Challenge",
+      "basis": "Every supplementary code point is one high and one low surrogate, and the encoder treats a pair alike whatever its value.",
+      "deployment": "pins",
+      "control": "U09.3",
+      "expected": {
+        "parent": {
+          "return": "codePoints=1048576 equalsJdk=0 questionMark=1048576 firstDifferent=U+10000"
+        },
+        "fix": {
+          "return": "codePoints=1048576 equalsJdk=1048576 questionMark=0 firstDifferent=none"
+        }
+      },
+      "args": [
+        "every-pair"
+      ],
+      "history": "For every supplementary code point, U+10000 to U+10FFFF, append a quote, its high surrogate, its low surrogate and a quote in four calls, and compare the bytes with the JDK’s.",
+      "prediction": "Parent: none of the 1,048,576 arrays equals the JDK’s, and every one is `22 3F 22`. Landing: all 1,048,576 are equal.",
+      "refutation": "A count differs: a code point the landing still loses, or one the parent keeps."
+    }
+  ]
+}

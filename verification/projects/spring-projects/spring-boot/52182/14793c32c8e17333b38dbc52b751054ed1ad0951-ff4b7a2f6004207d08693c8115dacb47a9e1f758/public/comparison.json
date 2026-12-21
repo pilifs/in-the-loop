@@ -1,0 +1,141 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52182",
+  "revisions": {
+    "parent": "14793c32c8e17333b38dbc52b751054ed1ad0951",
+    "fix": "ff4b7a2f6004207d08693c8115dacb47a9e1f758"
+  },
+  "entry": "org.springframework.boot.json.BasicJsonParser",
+  "questions": [
+    {
+      "id": "U07.1",
+      "role": "Intent",
+      "basis": "Both quotation pairs are closed. The intervening comma separates two top-level array members.",
+      "deployment": "pins",
+      "control": "U07.3",
+      "expected": {
+        "parent": {
+          "return": "size=1 / [0]=String(7)={\",\"baz"
+        },
+        "fix": {
+          "return": "size=2 / [0]=String(1)={ / [1]=String(3)=baz"
+        }
+      },
+      "args": [
+        "list",
+        "[\"{\",\"baz\"]"
+      ],
+      "history": "Parse `[\"{\",\"baz\"]`.",
+      "prediction": "One string containing `{\",\"baz` → two strings `{` then `baz`.",
+      "refutation": "The merged list has one combined string or loses the brace."
+    },
+    {
+      "id": "U07.2",
+      "role": "Variation",
+      "basis": "The separator now precedes the brace and the quoted brace remains data.",
+      "deployment": "pins",
+      "control": "U07.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 / [0]=String(3)=baz / [1]=String(1)={"
+        },
+        "fix": {
+          "return": "size=2 / [0]=String(3)=baz / [1]=String(1)={"
+        }
+      },
+      "args": [
+        "list",
+        "[\"baz\",\"{\"]"
+      ],
+      "history": "Reverse only the two elements to `[\"baz\",\"{\"]`.",
+      "prediction": "Both return two strings, `baz` then `{`.",
+      "refutation": "Either parser joins the strings or drops the final literal."
+    },
+    {
+      "id": "U07.3",
+      "role": "Control",
+      "basis": "Plain quoted values occupy two unambiguous slots.",
+      "deployment": "pins",
+      "control": "U07.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 / [0]=String(1)=x / [1]=String(3)=baz"
+        },
+        "fix": {
+          "return": "size=2 / [0]=String(1)=x / [1]=String(3)=baz"
+        }
+      },
+      "args": [
+        "list",
+        "[\"x\",\"baz\"]"
+      ],
+      "history": "Substitute the ordinary letter `x` for the original brace in `[\"x\",\"baz\"]`.",
+      "prediction": "Both return `x` followed by `baz`.",
+      "refutation": "Either result changes order, length or text."
+    },
+    {
+      "id": "U07.4",
+      "role": "Challenge",
+      "basis": "The real braces surrounding the nested object enclose both fields. A quoted closing brace cannot end that object.",
+      "deployment": "pins",
+      "control": "U07.3",
+      "expected": {
+        "parent": {
+          "return": "outer=[a, b, e] / a=String(1)=} / b=Map[c] / b.c=String(1)=d / b.e=absent / outer.e=String(3)=f\"}"
+        },
+        "fix": {
+          "return": "outer=[a, b] / a=String(1)=} / b=Map[c, e] / b.c=String(1)=d / b.e=String(1)=f / outer.e=absent"
+        }
+      },
+      "args": [
+        "map",
+        "{\"a\":\"}\",\"b\":{\"c\":\"d\",\"e\":\"f\"}}"
+      ],
+      "history": "Call `parseMap` with `{\"a\":\"}\",\"b\":{\"c\":\"d\",\"e\":\"f\"}}`.",
+      "prediction": "Outer keys `a,b,e` and only `c` under `b` → outer keys `a,b` with `a` equal to `}` and `b` containing `c=d` then `e=f`.",
+      "refutation": "On the merge `e` occurs at the top level or `b.e` is missing despite the outer string being intact."
+    },
+    {
+      "id": "U07.5",
+      "role": "Remaining defect",
+      "basis": "JSON decodes this escape to `{`. Both tokenizers appear to consume the slash and copy the following text without converting the four hex digits.",
+      "deployment": "pins",
+      "control": "U07.3",
+      "expected": {
+        "parent": {
+          "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+        },
+        "fix": {
+          "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+        }
+      },
+      "args": [
+        "escaped-brace"
+      ],
+      "history": "Replace the original literal opening brace by its JSON escape in `[\"\\u007b\",\"baz\"]`. Pass a literal backslash followed by `u007b` to the parser.",
+      "prediction": "Both are predicted to give `u007b` then `baz`, losing equivalence to the literal-brace spelling.",
+      "refutation": "Either revision returns the decoded brace followed by `baz` for the escaped form."
+    },
+    {
+      "id": "U07.6",
+      "role": "Challenge",
+      "basis": "An escaped quote does not end a JSON string. The brace after it is still data, and the comma after the closing quote separates two members.",
+      "deployment": "pins",
+      "control": "U07.3",
+      "expected": {
+        "parent": {
+          "return": "inputLength=14 slashIndex=3 / size=1 / [0]=String(9)=a\"{\",\"baz / firstIsBrace=false"
+        },
+        "fix": {
+          "return": "inputLength=14 slashIndex=3 / size=2 / [0]=String(3)=a\"{ / [1]=String(3)=baz / firstIsBrace=false"
+        }
+      },
+      "args": [
+        "escaped-quote"
+      ],
+      "history": "Parse `[\"a\\\"{\",\"baz\"]`: an escaped quote inside the first string, then a brace. The one backslash is made at run time.",
+      "prediction": "Parent: one string of nine characters, `a\"{\",\"baz`. Landing: two strings, `a\"{` then `baz`.",
+      "refutation": "The landing joins the two members, or loses the quote or the brace from the first."
+    }
+  ]
+}
