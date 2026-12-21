@@ -1,0 +1,426 @@
+---
+format: durable-brief/v1
+briefId: itl-documentation-north-star
+revision: 1
+definitionSha256: 12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2
+predecessor: null
+recordKind: runnable
+---
+
+# North star · Make the right guidance easy to find and easy to retire
+
+## Outcome
+
+Implement this renovation across `in-the-loop`. A capable agent in a fresh checkout should discover the right constraint before acting, explain why it applies, and get on with the work. A returning agent should recover the same decision after compaction. A maintainer should be able to change a local command without opening or editing a global design manual.
+
+**Remove the root `ARCHITECTURE.md` entirely.** This explicitly replaces the standing requirement to read and update that file. Leave no stub, symlink, generated replacement or copy of the old document. Write a focused `docs/architecture.md` for enduring architectural principles. Keep unresolved planning work separately in `docs/planning-triage.md` until it can be triaged into the project planning app. Begin agent guidance at `CLAUDE.md` and disclose detail as the task demands.
+
+This is an implementation brief. Deliver the changed repository, exercised safeguards and evidence of what improved. Use judgment on the design and order of the work.
+
+## Starting evidence
+
+Read [itl-documentation-renovation.md](../artifacts/itl-documentation-north-star/itl-documentation-renovation.md) for the audit, concrete examples, proposed checks and acceptance exercises. Use [itl-doc-audit.py](../artifacts/itl-documentation-north-star/itl-doc-audit.py) as a read-only diagnostic. These links resolve from the admitted copy. During intake both files are in `itl-documentation-north-star.artifacts/` beside the submission. After admission follow the attached artifact router if needed.
+
+The [reviewed snapshot](https://github.com/pilifs/in-the-loop/tree/ef9d3336cb29e6edc1a56293bf7aa5a4d852e3f5) had 106,674 bytes before the principal workflow in the root architecture page. Three shared files could require 642,747 bytes of reading before a tool change. The [existing front-page test](https://github.com/pilifs/in-the-loop/blob/ef9d3336cb29e6edc1a56293bf7aa5a4d852e3f5/llm-dlc/tools/test_architecture.py#L255-L266) requires more than 30 distinct link targets. Recheck the current tree. The plan provides evidence and starting hypotheses. This brief sets the outcome.
+
+Pin the actual base. Compare it with the candidate using the script from the checkout, passing the script's resolved path and Git revision IDs. With `--loop-review`, pass the pre-removal revision first. The script's report of an absent root page is expected after removal. Inspect incoming references and actual consumers separately. If paths or tools have changed, continue from current evidence.
+
+## The work
+
+### 1. Decide what deserves to survive
+
+Review the entire old file in sections, including the long passages before and between headings. Split mixed paragraphs by purpose. Use a private working list to avoid losing unique decisions or leaving a new permanent inventory.
+
+- **Principles.** Start from a blank page. Explain the few design choices that constrain future implementations, the reason for each and what breaks if violated. Verify candidates such as evidence versus authority, the limits of a qualified claim and private versus publishable records against the code. Distinguish the reusable engine from factory policy. Keep diagrams only where they illuminate a durable relationship.
+- **Plans.** Preserve each distinct unresolved proposal, dependency, rollout condition or open question once. Include enough context and a pinned source to recover the reasoning. Separate hypotheses from observed limits. Preserve the reasoning behind unresolved questions even when the answer is unclear. Keep already resolved history with its evidence. Mark the temporary page for removal after transfer or explicit disposition. Keep it outside startup and ordinary feature updates. Do not turn it into a second tracker.
+- **Agent rules.** Ask what goes wrong if the sentence disappears. Delete redundant instructions, stale advice and narration. Prefer a reliable guard when there is one. Retain the few permission boundaries and failure conditions that must be seen before action. Route exceptions, recovery and longer explanations from `CLAUDE.md` to their owner at the point of need.
+- **Local knowledge.** Preserve hard-won trade-offs, examples, safety assumptions and proof qualifications with the responsible component. Let source, recorded history and existing queries answer mechanical questions. A list of every module, owner or possible future project has no place in the principles page.
+
+### 2. Change what future agents are asked to do
+
+Correct the promotion fallback, trial language, provider defaults and installation guidance identified in the plan where still stale. Shorten the unconditional read. Demonstrate the improvement on fresh-workspace recovery and Gradle readiness with and without a door. Keep independent first and continuation instructions usable.
+
+Find live links, prose mandates, templates, generators, path constants and tests that presume the old file. Include `GEMINI.md`, the workflow guide, `llm-dlc/loops/product-planning-handoff.md`, fixer review, proof routes, `retired.py` and `test_architecture.py`. Retarget each task to its real destination. A question about running a proof belongs with the proof guide. A question about future adoption belongs with planning. Remove obsolete duties instead of swapping filenames.
+
+Protect already admitted work. Inspect digest-bound handoffs before editing. Use the existing versioning or admission mechanism for future inputs and preserve prior bytes. Test old and new consumers. Recheck incoming changes before landing the deletion. Historical citations pinned to the old revision remain valid.
+
+### 3. Make recurring failure cheap to detect
+
+Build a small, fast, offline check for live documentation using the existing tooling. Cover broken local targets and incoming links on moves, including explicit HTML anchors. Validate known generated regions before writers touch them. Exercise role-specific template structure and handoff completeness through the real readers. Preserve the independent ownership checks. Replace link quotas and wording assertions only when their real regression remains detectable.
+
+Demonstrate a compile-time check on a genuine public Rust example and use Rustdoc link checks where applicable. The graph example in the plan is a good candidate. Integrate with the current cost tiers and changed-file workflow. A damaged control should fail clearly. A harmless rewording, new exploratory guide or deliberately partial example should remain possible. Keep style, length, novelty and uncertain references advisory.
+
+Use existing ITL questions, example search and run review where they remove a maintained list. Keep meaningful domain tags and judgment. Avoid building a new catalogue, retrieval service or second template system. Add a short cleanup practice to ordinary review and a lightweight periodic review of recurring drift. Give the reviewer freedom to make no changes.
+
+## Verification
+
+Compare the same tasks on base and candidate. Cover a fresh start and a continuation with realistic fixtures. Use matched conditions for live comparisons when available. Report exactly which exercises were simulated. Observe the first correct action, evidence consulted, wrong turns, extra reads and any loss of authority or recovery information. Treat file sizes as supporting evidence.
+
+| Exercise | What must hold |
+|---|---|
+| Add a local CLI flag, then change a system guarantee | The local edit stays local. The changed guarantee is explained and enforced where it matters. |
+| Resume a pinned plan and start a new one | Both can proceed. Frozen inputs retain their identity. New work has no dependency on the deleted page. |
+| Recover a stale shared workspace and queue missing build inputs | Unrelated work survives. The correct Gradle mode and source approval boundary remain clear. |
+| Interpret a blocked promotion dry run and an absent public selection | Both stop safely without live publication or a retired fallback. |
+| Damage a generated marker, a link and a compilable example in disposable controls | Each applicable check detects its own failure. Valid generated anchors and editorial rephrasing pass. |
+| Reopen a proof and locate an unresolved proposal | The proof retains its qualifications. Planning is recoverable without becoming a standing instruction. |
+
+Keep the real client parity checks, including Codex shadowing and Antigravity's separate entry point. Do not introduce a root `AGENTS.md`. Run targeted tests and the relevant lint and build checks. Use the existing job path for heavy work and the normal traced commit workflow.
+
+## Stopping point
+
+Finish when the root file is gone, live routes work without it, the principles and temporary planning pages serve distinct purposes, and routine edits incur less reading and less repeated maintenance. Resolve any lost permission rule, broken attribution or unusable pinned admission before claiming success. Do not stop after a pilot or another assessment.
+
+Use the normal run result to record the base and final revisions, important decisions, before-and-after exercises, checks run, unresolved limitations and the temporary planning page's eventual destination. Keep the report concise. Leave findings conversion, tracker writes, historical rewrites, publication and new scheduled services outside this run. Preserve the freedom to invent a better explanation when the task calls for one.
+
+<!-- brief-artifacts:start -->
+## Attached artifacts
+
+Read `briefs/artifacts/itl-documentation-north-star/README.md` from the repository root for the supporting files.
+
+Start with itl-documentation-renovation.md (audit, examples, proposed checks, acceptance exercises); itl-doc-audit.py is a read-only diagnostic.
+<!-- brief-artifacts:end -->
+
+<!-- durable-brief:definition:start -->
+<details>
+<summary>Durable brief specification (durable-brief/v1 · immutable definition)</summary>
+
+```json
+{
+  "dependencies": {},
+  "identity": {
+    "briefId": "itl-documentation-north-star",
+    "family": null,
+    "intent": "product",
+    "lineage": {
+      "kind": "commissioned"
+    },
+    "predecessor": null,
+    "queueName": "itl-documentation-north-star",
+    "revision": 1
+  },
+  "members": {},
+  "prompts": {
+    "domain": {
+      "continue": "Continue to review and implement {brief}. Be aspirational with how you approach the work to maximize quality and efficiency.",
+      "continueInline": false,
+      "first": "Review and implement {brief}. Be aspirational with how you approach the work to maximize quality and efficiency.",
+      "firstInline": false,
+      "inlineContinue": "",
+      "inlineFirst": "",
+      "placeholders": [
+        "brief"
+      ],
+      "templateName": "aspirational-product",
+      "templatePath": "llm-dlc/loops/domain-prompt-aspirational-product.md",
+      "templateSha256": "e86aca12b336281e47a37c5adc9fa11758e36fc5bc0355e029b6fd7eebad8229"
+    }
+  },
+  "recordKind": "runnable",
+  "runtimeRules": {
+    "hostAuthority": [
+      "capacity",
+      "sourceGrants",
+      "credentials",
+      "liveBudgets",
+      "queueHolds"
+    ],
+    "phases": {
+      "domain": {
+        "enabled": true,
+        "handover": {
+          "bindingPoint": "phase-start",
+          "rule": "compact",
+          "threshold": "450k"
+        },
+        "session": {
+          "bindingPoint": "phase-start",
+          "rule": "new",
+          "scope": {
+            "client": "codex",
+            "kind": "product"
+          },
+          "value": "new"
+        }
+      },
+      "generate": {
+        "enabled": false,
+        "session": {
+          "bindingPoint": "phase-start",
+          "rule": "previous",
+          "scope": {
+            "generateClient": "codex",
+            "generateKind": "pull-requests"
+          },
+          "value": "previous"
+        }
+      },
+      "review": {
+        "enabled": false,
+        "handover": {
+          "bindingPoint": "review-start",
+          "rule": "compact",
+          "threshold": "450k"
+        },
+        "profile": {
+          "bindingPoint": "review-start",
+          "rule": "disabled"
+        },
+        "session": {
+          "bindingPoint": "phase-start",
+          "rule": "previous",
+          "scope": {
+            "reviewClient": "auto"
+          },
+          "value": "previous"
+        }
+      },
+      "setup": {
+        "enabled": false,
+        "session": {
+          "bindingPoint": "phase-start",
+          "rule": "new",
+          "scope": {
+            "client": "claude"
+          },
+          "value": "new"
+        }
+      }
+    }
+  },
+  "schema": "durable-brief/v1",
+  "settings": {
+    "artifacts": {
+      "enabled": true,
+      "pins": {
+        "README.md": "d710fc4e79dba2950a9dd307296c733cb84b3e97595c9ce1fec45f182e52fc99",
+        "itl-doc-audit.py": "891fe0673262f4e460410670772182c6ed8abdcead509a7e6d9e867f8c971c8a",
+        "itl-documentation-renovation.md": "18e4fcd5caa84b73a3b68651338f9c9d825599d3dce69557959a85782f50f2d2"
+      },
+      "router": "briefs/artifacts/itl-documentation-north-star/README.md",
+      "text": "Start with itl-documentation-renovation.md (audit, examples, proposed checks, acceptance exercises); itl-doc-audit.py is a read-only diagnostic."
+    },
+    "defaultsSnapshot": {
+      "kindsFile": "llm-dlc/loops/brief-kinds.json",
+      "kindsSha256": "39ca8228eef0c035765a8bf0cbab31a9c49c43f735e9635f28d9e6bbed2b9bda"
+    },
+    "execution": {
+      "aimsToUnblock": [],
+      "cycles": "0",
+      "earlySetup": "no",
+      "holdAfter": "yes",
+      "kind": "product",
+      "memory": "30G",
+      "placement": {
+        "other": "boot-u11-u15-messages",
+        "position": "after"
+      },
+      "workspace": "foundation-domain-streams"
+    },
+    "launchArgs": {},
+    "origins": {
+      "aimsToUnblock": "built-in",
+      "client": "review override",
+      "continue": "built-in",
+      "cycles": "review override",
+      "earlySetup": "built-in",
+      "effort": "review override",
+      "first": "built-in",
+      "generate": "front matter",
+      "generateClient": "built-in",
+      "generateCompactAt": "built-in",
+      "generateEffort": "built-in",
+      "generateKind": "built-in",
+      "generateSession": "built-in",
+      "generatedBrief": "built-in",
+      "handover": "review override",
+      "handoverCompactAt": "review override",
+      "holdAfter": "review override",
+      "kind": "front matter",
+      "memory": "review override",
+      "model": "review override",
+      "prompt": "review override",
+      "proofMode": "review override",
+      "review": "review override",
+      "reviewClient": "kind product",
+      "reviewCompactAt": "kind product",
+      "reviewContinue": "built-in",
+      "reviewCycles": "kind product",
+      "reviewEffort": "kind product",
+      "reviewFirst": "built-in",
+      "reviewHandover": "kind product",
+      "reviewSession": "kind product",
+      "session": "review override",
+      "setup": "kind product",
+      "setupClient": "built-in",
+      "setupContinue": "built-in",
+      "setupEffort": "kind product",
+      "setupFirst": "built-in",
+      "workspace": "built-in"
+    },
+    "phases": {
+      "domain": {
+        "client": "codex",
+        "effort": "ultra",
+        "enabled": true,
+        "handover": "compact",
+        "handoverCompactAt": "450k",
+        "model": "gpt-6.3-astra",
+        "prompt": "aspirational-product",
+        "proofMode": "single-parent",
+        "session": "new"
+      },
+      "generate": {
+        "client": "codex",
+        "compactAt": "600k",
+        "effort": "ultra",
+        "enabled": false,
+        "generatedBrief": "next",
+        "kind": "pull-requests",
+        "model": "none",
+        "session": "previous"
+      },
+      "review": {
+        "client": "auto",
+        "compactAt": "450k",
+        "cycles": "1",
+        "effort": "auto",
+        "enabled": false,
+        "handover": "compact",
+        "model": "none",
+        "raw": {
+          "client": "auto",
+          "effort": "auto",
+          "model": "none"
+        },
+        "session": "previous"
+      },
+      "setup": {
+        "client": "claude",
+        "effort": "high",
+        "enabled": false,
+        "model": "none"
+      }
+    },
+    "requestedEnvelope": {
+      "cycles": 0,
+      "memory": "30G",
+      "reviewCycles": 1
+    }
+  },
+  "wholeBrief": {},
+  "withheld": []
+}
+```
+</details>
+<!-- durable-brief:definition:end -->
+
+<!-- durable-brief:delivery:start -->
+## Durable Brief Record
+
+- **Brief ID:** `itl-documentation-north-star` · **Revision:** `1` · **Record kind:** `runnable`
+- **Definition SHA-256:** `12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2`
+
+### Runs and Results
+
+**Status:** `open` · **Publication:** `pending-publication`
+
+Not yet executed.
+
+### Runtime Bindings
+
+| Phase | State | Rule | Binding Point | Session / Target | Receipt |
+|---|---|---|---|---|---|
+| generate | inactive | disabled | admission | `—` | — |
+| setup | inactive | disabled | admission | `—` | — |
+| domain | deferred | new | phase-start | `new` | — |
+| review | inactive | disabled | admission | `—` | — |
+
+### Durable Changelog
+
+| Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
+|---|---|---|---|---|---|
+| 2026-12-21T13:59:58Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | The user's documentation north star, queued after Boot u11 with the settings of the earlier long-running north stars. |
+
+<details>
+<summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
+
+```json
+{
+  "annotations": [],
+  "appliedEvents": {
+    "ev-aa74d982e87414d9": {
+      "at": "2026-12-21T13:59:58Z",
+      "kind": "created"
+    }
+  },
+  "briefId": "itl-documentation-north-star",
+  "changelog": [
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "definition",
+        "body"
+      ],
+      "at": "2026-12-21T13:59:58Z",
+      "changes": [],
+      "eventId": "ev-aa74d982e87414d9",
+      "eventRef": null,
+      "kind": "created",
+      "newDefinitionSha256": "12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2",
+      "newRevision": 1,
+      "priorDefinitionSha256": null,
+      "priorRevision": null,
+      "reason": "The user's documentation north star, queued after Boot u11 with the settings of the earlier long-running north stars."
+    }
+  ],
+  "definitionSha256": "12eae9cc18d4738b72ade4024422d9f6d8856fae301dcc9c8ce01cad11b82ff2",
+  "results": {
+    "bootstrapRecovered": false,
+    "caveats": [],
+    "consumedDefinitionSha256": null,
+    "consumedRevision": null,
+    "evidenceLinks": [],
+    "items": [],
+    "publicationState": "pending-publication",
+    "resultRevision": null,
+    "scope": null,
+    "status": "open",
+    "summary": "Not yet executed."
+  },
+  "runs": [],
+  "runtimeBindings": [
+    {
+      "bindingPoint": "admission",
+      "phase": "generate",
+      "selectionRule": "disabled",
+      "state": "inactive"
+    },
+    {
+      "bindingPoint": "admission",
+      "phase": "setup",
+      "selectionRule": "disabled",
+      "state": "inactive"
+    },
+    {
+      "bindingPoint": "phase-start",
+      "client": "codex",
+      "effort": "ultra",
+      "model": "gpt-6.3-astra",
+      "phase": "domain",
+      "requestedSession": "new",
+      "selectionRule": "new",
+      "state": "deferred"
+    },
+    {
+      "bindingPoint": "admission",
+      "phase": "review",
+      "selectionRule": "disabled",
+      "state": "inactive"
+    }
+  ],
+  "schema": "durable-brief-delivery/v1"
+}
+```
+</details>
+<!-- durable-brief:delivery:end -->
