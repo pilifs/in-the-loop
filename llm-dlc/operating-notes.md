@@ -559,11 +559,23 @@ user had already settled the matter (VF-036, "nothing to change now").
 
 ## A fresh jj workspace
 
-Start from a single committed parent so another session's unfinished changes stay in its checkout.
-Check `jj status`. On a stale workspace use `python3 llm-dlc/tools/unstale.py` from its root.
-Direct `jj workspace update-stale` can discard edits. Inspect the restored files and use
-`sync.py commit --only PATH ...` for your work in a shared checkout.
-Leave workspace removal to the user. Workers can read trace references without bulk adoption.
+Start from one committed parent. If `@-` has two parents during a merge, select the single
+commit on the intended line. This keeps the merge and other sessions’ unfinished work out of the new checkout.
+
+1. Run `jj status`. On a stale workspace run `python3 llm-dlc/tools/unstale.py` at its root.
+   Direct `jj workspace update-stale` can discard edits. If the helper cannot reconcile both copies,
+   [keep the copies and report the diagnostic](#a-workspace-that-goes-stale).
+2. Inspect the restored files and `jj diff --stat`. In a shared checkout
+   [commit only your files](#a-commit-from-a-working-copy-that-several-sessions-share) with
+   `sync.py commit --only PATH ...`. It takes each file whole. Check its path report and `jj diff --stat -r @-`.
+3. Leave workspace removal to the user. Workers read trace references from host custody.
+   Never copy logs into the checkout or bulk-adopt them. For missing bytes of one bound snapshot use
+   `python3 llm-dlc/tools/sync.py adopt-logs --session SESSION [--digest SHA]`.
+   A missing binding requires the producer’s landing or merge.
+
+The [cost inventory](../lib/README.md#tests) uses the committed baseline and measured observations.
+After registering tests, check the diff and run `python3 lib/tools/test_costs.py lint`.
+An assembly worker uses its own ignored inventory.
 
 ### Workspace lookup and trace performance
 
@@ -593,26 +605,6 @@ The first real checked commit of this rollout visited 889 sessions in 1,108 seco
 
 The corrected checked commit `47c5f7c9` on the proof host took 95.4 seconds, including 18.96 GB of legacy migration. It passed for all 889 sessions. Its first landed-revision trace check took 4.98 seconds, reusing 680 session verdicts and recording 43.39 MB of compressed reads. The immediate repeat took 3.07 seconds and reused all 889 verdicts with zero trace payload reads, inflations, copies, links or remote fetches. These timings cover the trace check of the real revision. The end-to-end landing times in the table above are from the isolated replay.
 
-- `python3 lib/tools/test_costs.py estimate` there has none of the session logs the default checkout has, so
-  it rewrites the provenance and the `estimated` counts of every row of `lib/tests/costs.json`. Keep the old
-  file, run `estimate`, take only the new tests' rows (whole) into the old file, set the changed files' summary
-  counts, and run `python3 lib/tools/test_costs.py lint`.
-- When the default checkout's `@-` is in the middle of a merge it has two parents, and `jj workspace add -r
-  @-` makes a conflicted merge: base the workspace on the line's single commit.
-- `python3 llm-dlc/tools/sync.py adopt-logs` checks every log a workspace's manifests name and every unpublished
-  trace line, verifying host archive custody (`~/.local/share/in-the-loop/originals/spool` / `retained`) without
-  copying historical logs into worker checkouts (bulk copies used to duplicate tens of gigabytes per workspace).
-  `TraceReader` and `check` read directly from host custody, so workers never need bulk `adopt-logs`. Missing
-  *binding* and missing *bytes* have distinct remedies: `adopt-logs` cannot add a missing manifest binding (land
-  or merge the producer workspace that lists the digest, then recheck), whereas missing local bytes for a bound
-  snapshot are recovered explicitly with `python3 llm-dlc/tools/sync.py adopt-logs --session SESSION [--digest SHA]`
-  (or `--materialize` for all manifests); any agent may run it without asking, and it needs no escalation in
-  Codex's sandbox (it reads workspaces without a snapshot). Never copy another workspace's `logs` folders
-  into `llm-dlc/traces/` itself: on 2026-11-16 that put 660 logs where they are not ignored, and the next commit
-  took them in. Look at `jj diff --stat -r @-` after a commit from a side workspace.
-
-**Why:** each of these cost a session an hour, or put files into a commit that did not belong to it.
-
 ## A workspace that goes stale
 
 `sync.py commit` adds `LLM-Trace` lines to earlier commits. Run in another workspace, it rewrites commits a side
@@ -620,7 +612,9 @@ line is based on, jj rebases that line, and the side workspace's working copy is
 update-stale` then resets the files on disk: edits jj had not yet seen were silently undone (2026-11-06, and
 again 2026-11-17), and the working-copy change can be left in two copies.
 
-- Use `python3 llm-dlc/tools/unstale.py`, as `CLAUDE.md` says, never `update-stale` itself.
+- Run `python3 llm-dlc/tools/unstale.py` at the workspace root. If it cannot reconcile copies,
+  keep its backup, inspect `jj log -r 'change_id(@)'` and report the diagnostic to a person.
+  Do not abandon either set of edits or try `update-stale` directly.
 - A loop does this itself. `feature-loop.sh` reads `@-` before and after each turn, while its agent isn't working.
   On a stale working copy it runs `unstale.py` there, and says so in its log and summary. It stops for a person
   only when `unstale.py` can't recover. Before 2026-11-24 the loop ended on it with status 1. On 2026-11-23
@@ -738,9 +732,11 @@ message (as a commit of results had done on 2026-11-16). The tests are in `llm-d
   session for its own), and `check` on the other line then says the session has no manifest. See which
   workspace made the change (`jj op show`), report it, and don't edit the trace lines: it clears when the lines
   meet (2026-11-17).
-- A conflict in `llm-dlc/allowlist.json` whose sides differ only by added proposals is settled as `CLAUDE.md`
-  says, with `jj restore --from <side>`, never by writing the file. If an approved entry differs, the merge
-  needs the user.
+- Only when the sides of an `llm-dlc/allowlist.json` conflict differ solely by added `proposed` entries
+  and all `approved` entries agree, take one side whole with `jj restore --from <side> llm-dlc/allowlist.json`.
+  Re-propose the other additions with `python3 llm-dlc/tools/sync.py allow propose ID --reason "original reason"`
+  using each original reason. Check that no approved entry changed. Never edit the file by hand.
+  Any other difference needs the user. This exception was authorized on 2026-11-14.
 - Where two lines hold copies of the same change, jj can keep both copies of a block with no conflict at all
   (a block of `feature-loop.sh`, 2026-11-16). Compare the merged file with the side that should win, not only
   the conflict hunks.
@@ -1465,6 +1461,9 @@ Since 2026-12-05 a brief can delegate its proofs in rounds and the queue works f
 
 ## Decisions of the user that are written nowhere else
 
+- **Refactoring** (2026-12-08). Refactor when the work needs it. The user removed fixed import-layer,
+  cycle and deferred-import maps and shrinking size budgets. Keep the independent
+  [ownership checks](tools/test_architecture.py) for queue state and storage credentials.
 - **Verification pipeline** (2026-11-17): the user plans to rework verification into "a more semantic pipeline
   capability". Until then, add no complexity to `verification/pipeline.py`; what the watcher does with the queue
   is a stopgap.

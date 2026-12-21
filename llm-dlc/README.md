@@ -303,9 +303,10 @@ A run is one agent working toward one outcome, with one watcher outside it.
 ([`.claude/skills/orchestrate-run`](../.claude/skills/orchestrate-run/SKILL.md)) starts one, as the first loops
 here ran one instruction over and over, with two differences: a watcher
 judges after each cycle whether there is another, and a person can change what the later cycles are told while
-the run is under way. The watcher is a Claude Code session on Opus 5.5 in the checkout, or one already open there that is
-asked in words; it does none of the work and runs [`tools/single_run.py`](tools/single_run.py), whose state is all
-in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a run over.
+the run is under way. The watcher runs [the controller](tools/single_run.py) and leaves the work to the agent.
+Another watcher can resume from the files in `llm-dlc/loop-summaries/single-NAME/`.
+Job reports are acknowledged after the controller flushes its output. An interruption before
+acknowledgment can repeat a report. A flush alone says nothing about who read it.
 
 - **Two texts.** The first cycle is given the starting prompt, and every later one the run's **continue message**
   as it stands when that cycle starts (`--continue "TEXT"`, else a default that asks for the next piece, a
@@ -313,7 +314,7 @@ in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a 
   word. `--brief FILE` adds one sentence after the text of every cycle that names the file and asks for it to be
   read in full, since after a compact the session's memory of it is a summary.
 - **A cycle is a context window.** The loop is `feature-loop.sh single-agent`: the text, the agent's turn, the
-  watcher's verdict, a compact. The session is new (Fable 5.2 at high effort, under a loop's memory cap), or
+  watcher's verdict, a compact. The session starts fresh,
   continues one (`--session`), or starts as a fork of one, such as the conversation that planned the work
   (`--fork`). A fork is a copy made on the client of the session it copies, which carries on untouched, and with
   `--compact-first` the copy is compacted straight after the fork, before the run's first text. The run's record
@@ -351,7 +352,7 @@ in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a 
   and `start NAME` on a run that has ended continues its session, the first cycle taking the continue message as
   it stands (or a new `--prompt` of the user's). `cycles NAME +N` changes the count, as typed in a loop's terminal.
 - **A setup phase** (`--setup`; `single_run.py setup NAME --brief FILE`). Before a brief's domain run, a setup agent
-  (Claude Opus 5.5 at high effort) does only the setup, through the `/run-setup` skill
+  does only the setup, through the `/run-setup` skill
   ([`jobs/README.md`](../jobs/README.md#setup-as-a-tool)): it writes one request for what the brief needs (the
   pinned sources, each task with the level it must be ready at, the build tools and JDKs, where to resolve from),
   and the skill's jobs pin, fetch, verify and build it. The agent fetches and builds nothing in its own session;
@@ -369,20 +370,14 @@ in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a 
   with changes logged in `loops/queue-journal/` after the frozen `loops/queue.jsonl`.
   [Brief intake](../briefs/README.md) accepts a file in `briefs/inbox/manual/` for interactive review.
   Only an explicit `briefs/inbox/auto/` submission delegates that decision to the watcher.
-  The accepted record pins the plan and any attached files. Each ordinary legacy input
-  takes the settings and the two texts of its kind, kept together in
-  [`loops/brief-kinds.json`](loops/brief-kinds.json): a brief that proves pull requests has an Opus setup phase,
-  Codex Astra at max effort and the "aspirational" texts of
-  [`loops/domain-prompt-aspirational.md`](loops/domain-prompt-aspirational.md); a product brief has no setup phase,
-  Claude Fable at high effort and the texts of
-  [`loops/domain-prompt-aspirational-product.md`](loops/domain-prompt-aspirational-product.md); each continues the
-  last domain session of the same kind and client. The same file holds the models of the Proof Workflow's three
-  phases. An entry's own settings stand over its kind's, and the queue's defaults under them;
-  `brief_queue.py defaults` shows them all, and `defaults --kind KIND KEY=VALUE` changes a kind and commits the
-  file. An entry queued before the file existed (2026-12-04) resolves as it did. A kind may also have a count of
+  The [accepted definition](durable-briefs.md) pins the plan, messages and any attached files.
+  For a specific run, compare it with the actual launch record. For future work inspect
+  `python3 llm-dlc/tools/brief_queue.py defaults` without assignments. An entry’s own choices
+  override [its kind](loops/brief-kinds.json), which overrides queue defaults.
+  Older entries retain their original resolution rules. A kind may also have a count of
   agents there (`agents=N`): with N above 1 the queue has N briefs of the kind at work at once, each further one in
-  a jj workspace of its own and a session forked from the kind's own. It is built and switched off: no kind has a
-  count, and raising one is a person's command. `brief_queue.py report NAME` says which sessions worked a brief, in
+  a jj workspace of its own and a session forked from the kind's own. Raising the count is a person’s decision.
+  `brief_queue.py report NAME` says which sessions worked a brief, in
   order, and `report --session ID` which briefs a session worked, each run leg by leg
   ([`tools/session_record.py`](tools/session_record.py)). `brief_queue.py set NAME first="..." continue="..."` gives a queued
   brief texts of its own, checked as they are set. A brief states its stopping point under a `## Stopping point`
@@ -454,11 +449,9 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   already read from Claude Code** (`init`, `assistant` text and tool calls, `compact_boundary`, one closing
   `result`), so the progress display, the compaction watch, a cycle's report and the cost accounting have one
   reader. Claude Code's turns are started as they always were.
-- **Models are resolved once, at launch.** A brief keeps its model's name. The operator's equivalences give what
-  Codex runs for it: Fable 5.2 is Astra 6.3 (`gpt-6.3-astra`, since 2026-12-12; Astra 6.2 until then), Opus 5.5 is Sol 6.2 (`gpt-6.2-sol`); a Codex model
-  named outright is taken as it is. A model with no equivalent (Sonnet 5.5, Fable 5.1) is refused before a turn
-  is spent, by the preflight and by the loop, which is how an unmapped role shows up. The effort is always passed
-  on: the machine's own Codex default may be another.
+- **Models are resolved at launch.** The [client adapter](tools/agent_client.py) applies the operator’s
+  equivalences or uses an explicitly named Codex model. Preflight refuses unmapped roles.
+  Pass the selected effort explicitly because the client’s own default may differ.
 - **Session identity.** A loop names its session by a UUID; Codex names its thread itself. The binding is a file
   of the workspace the loop runs in (`llm-dlc/loop-summaries/agent-sessions/SESSION.json`), written whole when
   Codex reports the thread, and every later turn resumes that exact thread; a client that reports another ends

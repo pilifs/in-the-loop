@@ -773,6 +773,11 @@ the review. The accepted review covered the other notification. Inspecting this 
 never schedules either delivery. A writer scan without a matching delivery acknowledgment
 can still record the prepared command. Its original inputs stay fixed on a later import.
 
+For `PrepareReview`, the [reader](tools/writer_events.py) needs a unique case and plan digest
+to link a plan. A link to earlier evidence requires a completed review-intake acknowledgment
+for the same command, source, case and generation. Any cited job must be in the selection.
+A later `covered` delivery cannot establish which notification prompted the review.
+
 ## Check what reached a destination
 
 In `releases`, read each generation in writer order. The scripted finding assessment

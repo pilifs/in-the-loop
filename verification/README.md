@@ -128,16 +128,16 @@ kept under the UTC day it was submitted, which its id begins with: `jobs/YYYY/MM
 
 ## For agents making changes: submitting a job
 
-Submit a job for anything that runs a prover or a model checker, or that takes more than a minute or more than 1 GB:
-`build.py` on a B9, B11 or D1 example, an app's `verify.sh`, `jvmcontract prove`, `equivalence` or `tlc`, the
-proof tier of the tests in `lib/` and the Python suites, a real-world example's proof. Keep doing inline what is quick
-and what you need in order to go on: compiling, the tests of what you changed and the default test run (`python3
-lib/tools/test_costs.py run`, the unit and tool tiers, which is not a job: see CLAUDE.md, Tests), `jvmcontract tla` (which only generates), a TLC run over a few hundred states while you write a model.
-A probe is the one exception to the limits above: a single run of a prover or model checker on one claim, to see where
-it stops or whether a change helps, may run inline for up to 5 minutes and 4 GB, one at a time, under a cap it cannot
-exceed (`systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 -- timeout 300 COMMAND`). Real-world claims
-often need more than 1 GB to show where a checker stops; the cap keeps a runaway probe off the memory loops and jobs count on. Don't
-tune memory or time just to fit under it: a run that needs more is a job. The tool tier of the tests keeps its 1 GB.
+Queue proof and model-checking work, and other work exceeding one minute or 1 GB.
+This includes `build.py` on B9, B11 and D1 examples, an app’s `verify.sh` and
+`jvmcontract prove`, `equivalence` or `tlc`. Compile, run changed unit and tool tests
+and perform the [default run when due](../CLAUDE.md#tests) inline.
+`jvmcontract tla` only generates a model. A TLC run on that model needs a job or a capped probe.
+
+A probe investigates one claim to see where the checker stops or whether a change helps.
+Run at most one at a time. Enforce the time, memory and kill-order limits with
+`systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 -- timeout 300 COMMAND`.
+Do not tune a larger run to fit the cap. The tool tier retains its own 1 GB limit.
 
 The slow tests are the proof tier: the ignored Rust tests, tagged `cost:proof:`, and the Python tests tagged
 `@cost("proof", ...)`, each with its cost in `lib/tests/costs.json` (see [`lib/README.md`](../lib/README.md#tests)).

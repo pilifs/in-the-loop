@@ -11,6 +11,18 @@ Write a Markdown brief. Drop it in `briefs/inbox/manual/` in the **default watch
 | `/run-status sample` | See the phase, execution legs, job waits and next decision |
 | `/briefs completed` | Look up earlier work, including archived entries |
 
+## Plan a product change
+
+For new work, start with the [planner’s handoff](../llm-dlc/loops/product-planning-handoff-v2.md).
+Check the relevant component and the evidence for the proposed outcome.
+For a continuation, read the generation record first. Use the input, output and handoff named
+in the saved message. The [phase reader](../llm-dlc/tools/single_run.py) checks an earlier handoff against
+its admitted digest. Preserve that file even if it points at the former root manual.
+
+To recover an older proposal, follow its pinned evidence in the [temporary planning handoff](../docs/planning-triage.md).
+For current behavior use the [component guide](../README.md#what-is-here) and for shared guarantees
+the [design principles](../docs/architecture.md). New proposals go through project planning.
+
 ## From a file to a decision
 
 ```text

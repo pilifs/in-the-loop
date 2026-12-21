@@ -12,6 +12,14 @@ a change and which effects may follow a recorded decision. An acknowledgement ca
 accepted the work. Reconcile the recorded attempt with the sink before retrying. Otherwise a restart
 could spend the same authorization twice.
 
+## Check authority where the action takes effect
+
+An observation can explain why work is due. A [proposal](../llm-dlc/specification.md#local-commit-writer)
+can describe exactly what to change. Neither grants permission to change it.
+The owner of the affected state must check the selected inputs and current authority together.
+A worker can lose ownership while computing an answer. Accepting that late answer without
+checking its generation can overwrite a successor’s decision even when both results are valid.
+
 ## Identify the evidence before interpreting it
 
 A path can change contents. Identical bytes can appear in several attempts.

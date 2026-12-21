@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T18:15:08.729Z",
-  "ended": "2026-12-21T18:42:12.182Z",
-  "duration_seconds": 1623,
+  "ended": "2026-12-21T18:42:34.038Z",
+  "duration_seconds": 1645,
   "stats": {
     "turns": 1,
-    "api_calls": 156,
-    "tool_calls": 260,
+    "api_calls": 159,
+    "tool_calls": 266,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 381419,
+    "peak_context_tokens": 383226,
     "usage": {
-      "input_tokens": 391046,
-      "output_tokens": 59977,
-      "cache_read_input_tokens": 36616712,
+      "input_tokens": 392904,
+      "output_tokens": 60528,
+      "cache_read_input_tokens": 37762683,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 123,
-    "Bash": 119,
+    "exec": 126,
+    "Bash": 122,
     "spawn_agent": 9,
     "apply_patch": 3,
     "followup_task": 3,
@@ -45,24 +45,24 @@
     {
       "index": 0,
       "started": "2026-12-21T18:15:08.729Z",
-      "ended": "2026-12-21T18:42:12.182Z",
+      "ended": "2026-12-21T18:42:34.038Z",
       "turns": 1,
-      "api_calls": 156,
+      "api_calls": 159,
       "usage": {
-        "input_tokens": 391046,
-        "output_tokens": 59977,
-        "cache_read_input_tokens": 36616712,
+        "input_tokens": 392904,
+        "output_tokens": 60528,
+        "cache_read_input_tokens": 37762683,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 381419
+      "peak_context_tokens": 383226
     }
   ],
   "log": {
-    "sha256": "d0d83a7050c2ae8d057d2e5e9ee3db1d874c1b81bc2a8b0109f434dfdad944bf",
-    "bytes": 3027466,
-    "lines": 1196,
+    "sha256": "6e7072df006298248828332baa4bb78456303ea64c38399f3b3a190e0a9a7215",
+    "bytes": 3046140,
+    "lines": 1219,
     "gzip_bytes": null,
-    "cutId": "19c5ba4589d10e7ac346863a0baee648007d1c4bbc70defc2e30a74481cde557",
+    "cutId": "9824cfc75c31dbe778a7054cf54e3cdb148447577bdea83bb74f90b6c45ff876",
     "generation": 1,
     "stream": "01a299d0-80c4-7242-85d3-e73c0f342578"
   },
@@ -83,6 +83,14 @@
       "summary": "Recognize the reviewed CPU warning change in runner history",
       "body": "The clock inventory test reproduced VF-136 at the run base. In 4441df49 only the post-step CPU throttling explanation changed. Recognize that exact program alongside the prior one, preserving full runner identity and rejection of other edits. Document how to review future differences.\n\nAll 14 inventory tests passed, including negative timeout and submission controls. After rebuilding a stale local bridge the combined changed-file selection passed all 150 suites. This does not replace the promotion-time default run.",
       "log_sha256": "d0d83a7050c2ae8d057d2e5e9ee3db1d874c1b81bc2a8b0109f434dfdad944bf"
+    },
+    {
+      "change_id": "mptmpkvvwozotxuvsuwvpnlnmswovtuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retire the root manual and route agents to the owning decisions",
+      "body": "Reduce shared startup instructions from 22,181 to 14,424 bytes. Keep permission boundaries visible, point recovery and job exceptions at their owners, and preserve private handoffs. Distinguish design guarantees from open rollout questions and retain the local conditions for crediting a job, control, or review.\n\nReviewed the full manual, the 41 factory-review paths outside the guide traversal and the integration delta. Matched fresh and continued Sol exercises, real Codex and Antigravity checks, and disposable recovery, handoff and publication controls passed. Rebuilt a stale bridge offline, replayed 3,019 passing tests across 150 suites with three skips, and recorded the investigation. Cost lint, retirement and all 170 guides passed.",
+      "log_sha256": "6e7072df006298248828332baa4bb78456303ea64c38399f3b3a190e0a9a7215"
     }
   ],
   "logs": {
@@ -101,6 +109,15 @@
       "lines": 1196,
       "gzip_bytes": null,
       "cutId": "19c5ba4589d10e7ac346863a0baee648007d1c4bbc70defc2e30a74481cde557",
+      "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
+      "generation": 1
+    },
+    "6e7072df006298248828332baa4bb78456303ea64c38399f3b3a190e0a9a7215": {
+      "url": null,
+      "bytes": 3046140,
+      "lines": 1219,
+      "gzip_bytes": null,
+      "cutId": "9824cfc75c31dbe778a7054cf54e3cdb148447577bdea83bb74f90b6c45ff876",
       "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
       "generation": 1
     }

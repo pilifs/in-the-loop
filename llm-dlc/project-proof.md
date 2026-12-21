@@ -92,6 +92,11 @@ For a new public-comparison caller, a plan's `finiteDomains` contains `project-f
 
 For an existing receipt, the `firstEvidence` binding selects the collector job, output digest, original source and versioned rule. The four first-stop replays and the checked-method examples give the full registrations and lookup commands. [First-attempt evidence results](loops/pr-first-attempt-evidence-brief-results.md)
 
+A checked nested-search rule can register separate bounded JVM witnesses in `certificateDetails`.
+The [publisher](tools/certificate_details.py) reopens each caller’s source and registration at the
+producing revision and checks the ordered deployments and readbacks on both sides.
+Keep the witnesses’ finite scope distinct from the rule’s guard and assumptions.
+
 ## A brief that delegates rounds
 
 With `proofMode=single-parent` (the product default), the domain session implements the change and proves its PR examples in the same run. Use the prepared comparison and setup receipts, register claims and controls before measurement, submit jobs, and publish the requested evidence. The session can work on another obligation while those jobs run and return to the first after compaction. Request missing preparation through the setup procedure. Brief writing and setup keep their own handoffs.
@@ -167,6 +172,13 @@ A worker can take another leg for unfinished technical work within the same asse
 `brief_queue.py status --json` exposes the waiting entry's `jobCheckpoint` with the session, landed commit, leg count and time. Queued switches are decided from current job state and capacity, so an isolated short wait with nobody ready incurs no intermediate landing.
 
 ## Worker handoff
+
+When readiness metadata lives in private storage, the [handoff](tools/project_evidence.py)
+supplies the isolated worker with a `workerReceipt` under the job input digest.
+It includes the last offline result and the required runtime, archive and dependency bindings.
+Admission and publication rederive that subset from the verified receipt and use the full
+bundle for provider checks. A mismatch calls for refreshing the handoff. The worker needs
+no private metadata-store access.
 
 For a changed direct Maven runtime dependency, intake asks which class a downstream JVM actually loads and from which archive. For changed service merging, check the published bundle's descriptor, enumerate and instantiate the provider, and check its defining archive. Register an unchanged public call or a second provider on both revisions. Test-scoped dependencies keep their build consumer. The proposed observation in `routing.json` guides the caller author and needs its own measured result.
 
@@ -362,6 +374,11 @@ Guava’s `cold-start-1` assessment reruns both original targets with cold appli
 A reassessment can check a bounded protocol under explicitly registered atomic transitions. Its `protocol-question.json` names the model, configuration, invariants and states that must be reached. The publisher reopens the TLC output and checks those observations against the complete scalar state dump. An optional `model-readbacks.json` compares chosen scalar values with existing two-revision JVM observations. The rollup counts protocol results separately and the implementation questions retain their own verdicts. [Kafka registration](../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/protocol-1/protocol-question.json)
 
 **What a phase may put on the line is declared once.** `jobs/assembly_records.py` holds the declaration: `PHASE_FILES`, the files each phase keeps for a brief (the generate phase its brief, the generation's record, the `.routing.json` and the `.earlier-work.json` beside it; the setup phase its record), and `PHASE_RULES`, everything else a phase may land (the comparison's own folder, its setup's folder, its jobs, batches and readiness operations, its reserved examples, proposals for the allow list). The landing of a phase's workspace checks every changed file against those rows and refuses the whole landing for one outside them. The prompts read the same rows: `single_run.py generate` and `setup` fill the file names into their templates from `PHASE_FILES` (the templates spell no file name out), and every phase is told the whole list in its first text and its continue message when it starts (`outputs_text`). A file a phase should save is added to the declaration, and then reaches the prompt and the landing together. Until 2026-12-04 the generate prompt named the two files beside the brief in its own words and the landing had a list of its own without them, so every generate land of the first live wave was refused. A change to anything outside the list (shared code, a shared page) is kept as a patch under the comparison's `proposals/`, as before.
+
+The [protocol reader](tools/project_protocol.py) selects the execution by the collector’s sealed
+output names. It requires one `result.json` under `model-runs/JOB/` or the assembly worker’s
+`runs/JOB/protocol/`. Without either the attempt stays open. Two records make it ambiguous.
+A local copy cannot settle the question.
 
 For the two-actor ownership model, a protocol registration can set `successorCover` to `one-slot-permission/v1` and pin both the permission checker and its coverage library in `inputs`. The model records a predecessor and action on each step. The publisher verifies the complete labelled relation and the invariant at every reachable prefix. The resulting `operationCountBound: null` applies to the abstract model. [Model and registration](../examples/650-reference-array-atomics/protocol/protocol-question.json)
 

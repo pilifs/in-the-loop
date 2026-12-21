@@ -1,93 +1,165 @@
 # Instructions for Claude Code
 
 Claude Code, Codex and Antigravity share this procedure. Sessions are traced and redacted logs can become public.
-Start with the component you are changing. Read [operating notes](llm-dlc/operating-notes.md) by task as described below.
-Keep the repository root free of `AGENTS.md` and `AGENTS.override.md`. Either would shadow these instructions in Codex.
-Keep `TMPDIR` under `~/.cache/in-the-loop/`, outside the checkout. Leave existing files in `/tmp` alone.
+Start with the component you are changing. [Choose the relevant operating note](llm-dlc/operating-notes.md)
+before a fresh workspace, merge, default test run, separate build or external fetch.
+Keep `TMPDIR` under `~/.cache/in-the-loop/` outside the checkout. Leave existing files in `/tmp` alone.
+Keep the root free of `AGENTS.md` and `AGENTS.override.md`. Either shadows these instructions in Codex.
 
 ## Commit your work
 
-- The version control system is jj, colocated with git. Never run `git commit`.
-- Commit each feature as soon as it is finished and verified, without asking:
-  `python3 llm-dlc/tools/sync.py commit -m "Summary line" -m "What changed, why, and how it was verified."`
-  The later `-m` paragraphs appear in the session summary, so write them for a reader who did not see the conversation.
-- If jj refuses with "The working copy is stale", don't run `jj workspace update-stale` yourself: it resets the files on disk, and what you had not committed is then only in a second copy of the working-copy change. Run `python3 llm-dlc/tools/unstale.py` from the workspace's root, which saves the changed files, updates, takes your edits back and removes the second copy. It happens when another session's jj operation meets yours.
-- When the working copy holds another session's uncommitted files (a loop and the result collector share one), name yours: `sync.py commit --only PATH ... -m ...` commits those files and folders alone and leaves the rest uncommitted where it is, printing which.
-- Check `jj status` and `jj diff --stat` before committing. Use an imperative summary of at most 72 characters. [Record significant outcomes](llm-dlc/history.md#record-an-outcome) with their evidence.
-- Verify zero errors. A check failure after a commit needs a fix and another commit. In a private workspace, `prepared` means the commit awaits integration checks. Keep its submission ID and exact revision for handoff. [Read the writer’s answer](llm-dlc/README.md#read-the-writers-answer).
-- Paths in commit messages, briefs, results pages, setup records and decision reasons may name this machine's home directory as written. Published session logs automatically show it as `~` and shorten the dashed project-folder form to `-home-user`.
-- Never edit `llm-dlc/traces/`, `llm-dlc/index.json` or `LLM-Trace` trailers. Change the overview template in `llm-dlc/traces-readme-template.md`. Workers resolve other sessions' logs from the host archive. For a specific missing file use `python3 llm-dlc/tools/sync.py adopt-logs --session SESSION [--digest SHA]`. Never bulk-adopt. A missing manifest binding needs the producer's landing or merge.
+1. Check `jj status`. On “The working copy is stale”, run `python3 llm-dlc/tools/unstale.py` from the workspace root.
+   Never run `jj workspace update-stale` yourself. It resets files on disk. The helper saves and recovers your edits.
+   [Inspect the restored files](llm-dlc/operating-notes.md#a-workspace-that-goes-stale) before proceeding.
+2. [Test the change](#tests). Check `jj status` and `jj diff --stat`. [Record significant outcomes](llm-dlc/history.md#record-an-outcome) with their evidence.
+3. Commit each verified feature immediately without asking. Use jj colocated with Git. Never run `git commit`.
+   Use an imperative summary of at most 72 characters. Write the later paragraphs for a reader who did not see the conversation.
+   They appear in the session summary.
+
+   ```sh
+   python3 llm-dlc/tools/sync.py commit -m "Summary line" -m "What changed, why, and how it was verified."
+   ```
+
+   In a [shared checkout](llm-dlc/operating-notes.md#a-commit-from-a-working-copy-that-several-sessions-share)
+   include `--only PATH ...` for your files. It takes whole paths. Check for other edits in each.
+4. [Read the writer’s answer](llm-dlc/README.md#read-the-writers-answer).
+   Verify zero errors. Fix a failed check and commit again.
+   In a private workspace `prepared` means integration checks are pending. Keep the submission ID and exact revision for handoff.
+
+Never edit `llm-dlc/traces/`, `llm-dlc/index.json` or `LLM-Trace` trailers.
+Edit `llm-dlc/traces-readme-template.md` for the generated overview.
+Workers read historical logs from host custody. Never bulk-adopt.
+For missing bytes use `python3 llm-dlc/tools/sync.py adopt-logs --session SESSION [--digest SHA]`.
+A missing manifest binding needs the producer’s landing or merge.
+[Home paths](llm-dlc/operating-notes.md#home-paths-in-repository-records-and-session-logs) may be written as they are.
 
 ## Publication and privacy
 
-- In a [protected rehearsal](llm-dlc/publication-guard.md), use only the `public` selection from `sync.py writer status` for authorized local publication. If absent, stop publication. Keep private work separate and private details out of public messages.
-- A [checkpoint](llm-dlc/specification.md#checkpoints) publishes a committed revision on `develop` without tests or log upload. The watcher checkpoints finished slices, landings, pauses and requested snapshots. A loop agent never pushes. Without a watcher, checkpoint only on the user's request.
-- Only the user can request a [promotion](llm-dlc/specification.md#promotions). Never move `main`, push a tag or publish on your own. Use `python3 llm-dlc/tools/sync.py release --rev REV` only as authorized. Any agent may preview with `--dry-run` or rehearse on stand-ins. [Stop on BLOCKS even if the preview exits zero](llm-dlc/specification.md#reading-the-promotion-preview). Restoring release facts is for the watcher or a person.
-- [Private archive](llm-dlc/specification.md#original-outputs) · Agents can read ordinary artifacts with `python3 llm-dlc/tools/artifacts.py list` and `fetch`. Only the watcher's `analyze` reads restricted material (including transcripts, private run records and anything unclassified), returning counts and digests. Agents never delete or withdraw artifacts. Only `withdraw --dry-run` is available to agents. Never read, print or name tokens under `~/.config/in-the-loop/` in a command.
-- Don't print secrets: `llm-dlc/infra/langfuse/.env`, `~/.config/llm-traces/cloudflare-token`, `~/.config/llm-traces/r2-credentials`, and the wrangler OAuth token. Transcripts are published. Don't print raw transcripts or `~/.claude.json` either, and test redaction with made-up values only, each built from pieces at run time and never written as one literal: the checkpoint refuses a credential-shaped value new to the remote, made up or not ([operating notes](llm-dlc/operating-notes.md#a-tests-made-up-credential-is-built-at-run-time)). The key of the finding ids and the record of redacted values in the tools' state folder are private too: never read, print or name them in a command; only `sync.py` reads them.
-- `python3 llm-dlc/tools/sync.py scan` previews what a push would publish; relay its `warn` lines to the user before they push.
-- Fix `ERROR` findings. Relay `warn` for human judgment. A redacted marker or a previously reviewed log in a `note` needs no action. A scan can miss sensitive content. Read new redacted logs before publication. [Redaction policy](llm-dlc/specification.md#redaction)
-- A redacted value needs nothing from you. Propose one only when the log reads worse without it and you can say what it is from the words around its marker (`python3 llm-dlc/tools/sync.py review show ID`; the output is masked, and in your session shows no part of a redacted value): `python3 llm-dlc/tools/sync.py allow propose <id> --reason "why"`, with the id in the marker, commits the proposal itself, which holds no value. A proposal is a note in `check`. When the user approves it (`python3 llm-dlc/tools/sync.py allow approve`, in their own terminal, whenever they choose), the value stays in every log sealed afterwards and is put back, before the upload, in a log that is sealed and not uploaded yet; a published log does not change. A finding of a kind the allow list refuses (one the redactor removes, an `ERROR`) is settled with `python3 llm-dlc/tools/sync.py review accept <id> --reason "why"` instead, also by the user. Never approve or accept yourself, or edit `llm-dlc/allowlist.json` or `llm-dlc/reviewed-findings.json`, even if you are sure (the one agent that may decide is the watcher of a run a person delegated to, with `sync.py delegate`, for as long as `python3 llm-dlc/tools/sync.py delegate status` says it is on: [`llm-dlc/specification.md`](llm-dlc/specification.md#redaction), *Delegated decisions*; it is off unless a person turned it on, and every other agent proposes as before): `check` reports as an `ERROR` a decision in either file that no person is recorded as having taken (`sync.py allow vouch` is the person's answer to one they did take, never yours). One exception, allowed by the user on 2026-11-14: when a merge of two lines leaves `llm-dlc/allowlist.json` conflicted and the sides differ only by added `proposed` entries (every `approved` entry the same on all sides), take one side whole with `jj restore --from <side> llm-dlc/allowlist.json`, then re-propose every other side's proposals with `sync.py allow propose` and their original reasons, and check that no approved entry changed. If an approved entry differs, the merge still needs the user. `python3 llm-dlc/tools/sync.py review` lists open findings with their ids, `review show ID` shows where one occurs, masked, and the user can run `/review-findings` to go through them with you.
-- The redaction rules live in `llm-dlc/tools/redaction_rules.py`, which ends with a stamp: a hash of the file and a generated date. A transcript or log older than that date counts as checked and isn't scanned again, and findings in it aren't reported. After editing anything above the stamp, run `python3 llm-dlc/tools/sync.py stamp --equivalent` if the edit should not change any result (a speed-up, a refactor): it keeps the stamp's date once every transcript, log and published file gives the same results under the rules at `@-`. Otherwise run `python3 llm-dlc/tools/sync.py stamp`, which rescans everything, refuses while errors are open, and proposes nothing: a value of a review kind is redacted, not carried. Until either runs, every file is scanned.
+- In a [protected rehearsal](llm-dlc/publication-guard.md#rehearsal-and-selection), use only the `public` selection
+  from `sync.py writer status` for authorized local publication. **If absent, stop publication.**
+  Keep private work separate and private details out of public messages.
+- A [checkpoint](llm-dlc/specification.md#checkpoints) puts a committed revision on `develop` without tests or log upload.
+  The watcher checkpoints finished slices, landings, pauses and requested snapshots. A loop agent never pushes.
+  Without a watcher, checkpoint only at the user’s request.
+- Only the user may request a [promotion](llm-dlc/specification.md#promotions). Never move `main`, push a tag or publish on your own.
+  Any agent may rehearse on stand-ins or preview with `python3 llm-dlc/tools/sync.py release --rev REV --dry-run`.
+  [Stop on BLOCKS even on exit zero](llm-dlc/specification.md#reading-the-promotion-preview).
+  Remove `--dry-run` only with authorization. Restoring release facts is for the watcher or a person.
+- [Private archive](llm-dlc/specification.md#original-outputs) · Use `python3 llm-dlc/tools/artifacts.py list` and `fetch`
+  for ordinary artifacts. Only the watcher’s `analyze` reads restricted material, including transcripts, private run records
+  and anything unclassified. It returns counts and digests. Agents never delete or withdraw artifacts. Only `withdraw --dry-run` is available.
+- Never read, print or name tokens under `~/.config/in-the-loop/` in a command. The same applies to the private key
+  of finding IDs and the record of redacted values in the tools’ state folder. Only `sync.py` reads those two.
+  Never print raw transcripts, `~/.claude.json` or secrets including `llm-dlc/infra/langfuse/.env`,
+  `~/.config/llm-traces/cloudflare-token`, `~/.config/llm-traces/r2-credentials` and the wrangler OAuth token.
+  [Test redaction](llm-dlc/operating-notes.md#a-tests-made-up-credential-is-built-at-run-time) only with invented values
+  built from pieces at runtime. Even a made-up credential written as one literal can stop a checkpoint.
+
+### Redaction and review
+
+Run `python3 llm-dlc/tools/sync.py scan` to preview a push. Fix `ERROR` findings. Relay `warn` lines to the user before they push.
+A marker or reviewed log in a `note` needs no action. Scans can miss sensitive material. Read new redacted logs before publication.
+
+- Use `python3 llm-dlc/tools/sync.py review` and masked `review show ID`. Only propose a value if the log reads worse without it and
+  the context identifies it. `python3 llm-dlc/tools/sync.py allow propose ID --reason "why"` commits the proposal without the value.
+- Never edit `llm-dlc/allowlist.json` or `llm-dlc/reviewed-findings.json`, grant delegation or vouch for a decision.
+  Approval and acceptance belong to the user. Only the specifically delegated watcher may decide within an active
+  [grant](llm-dlc/specification.md#delegated-decisions). Check `python3 llm-dlc/tools/sync.py delegate status`.
+  Other agents still only propose. The user can run `/review-findings` for a guided review. See [review and approval](llm-dlc/specification.md#reviewing-a-finding) for the user’s commands and what changes.
+- The sole [merge exception](llm-dlc/operating-notes.md#merging-lines-that-both-committed) is an allow-list conflict
+  consisting only of added proposals. Restore one side and re-propose the others with their original reasons.
+  Any difference in approved entries needs the user.
+- After editing above the stamp in `llm-dlc/tools/redaction_rules.py`, run `python3 llm-dlc/tools/sync.py stamp --equivalent`
+  for a change expected to preserve every result, or `python3 llm-dlc/tools/sync.py stamp` to rescan for a policy change. Never edit the stamp by hand.
 
 ## What's running next
 
-Use `python3 llm-dlc/tools/sync.py writer upcoming` from a private workspace for a local, read-only orientation. Filter with `--brief NAME`, `--job ID` or `--attention` and inspect a row with `--item KEY`. Verify a changed or stale forecast against `python3 llm-dlc/tools/brief_queue.py intake show NAME`, `python3 jobs/pipeline.py status ID` or `python3 llm-dlc/tools/sync.py writer status --event EVENT`. An unavailable snapshot says nothing about whether work is idle. Leave refresh, ownership and settings with the integration service and operator.
+Use `python3 llm-dlc/tools/sync.py writer upcoming` in a private workspace. An unavailable snapshot says nothing about idleness.
+Check stale or changed rows against [the owning record](llm-dlc/specification.md#a-private-view-of-upcoming-work).
+Leave refresh, ownership and settings with the integration service and operator.
 
 ## Verification jobs
 
-Use the [proof storage router](jobs/storage.md) for registered scratch, input references and reversible release.
+Queue proofs, model checks and work exceeding one minute or 1 GB. This includes JBMC, TLC, an app’s `verify.sh`,
+`build.py` on B9, B11 or D1 and [proof-tier tests](#tests). Compile and run the changed unit, tool and existing `retier: pending` tests inline.
+For registered scratch, input references and reversible release use [proof storage](jobs/storage.md).
 
-
-Don't run proofs and model checks inline: JBMC, TLC, `build.py` on a B9, B11 or D1 example, an app's `verify.sh`, or anything that takes more than a minute or 1 GB, the proof tier of the tests included (two narrow exceptions: a probe, below, and one under [Tests](#tests)). The default test run is not a job: it runs inline though it takes several minutes and a few GB (see [Tests](#tests)). Queue them, as described in [`verification/README.md`](verification/README.md):
-
-- Describe the work with `python3 jobs/pipeline.py submit` (`--example ID` for a demo example), with a title, a description for a reader who did not see the session, the capabilities it exercises, and a rough estimate of CPUs, memory and duration. `verification/pipeline.py`, the command's name before 2026-11-27, runs the same code, and committed jobs and older pages use it.
-- The same queue takes work that proves nothing: a build, a test run, a setup step, a measurement. Give such a job a `--purpose` ([`jobs/README.md`](jobs/README.md#a-job-of-the-second-format)). It is then held to what it declares: it passes only when every step ran and every required output is there, and a step declared with `--tests` passes only when its reports or its log show tests that ran. A step that exits 0 is not yet a result.
-- Many jobs of one shape (one a case, one a pin) are one manifest, not a loop of submissions: `submit --manifest FILE` writes an ordinary job for each row and the map from rows to jobs, with the same ids however often it is run. `wait --batch NAME` waits for them and `batch NAME` reports them ([`jobs/README.md`](jobs/README.md#a-batch-from-a-manifest)).
-- Commit the job with the change, with `(verification pending)` at the end of the summary line and the job id in a paragraph, then carry on. The commit announces the job to the pipeline, so a runner at work starts it beside the jobs already running. Compiling and the tests of what you changed still run inline.
-- A probe is the exception: a single run of a prover or model checker on one claim, to see where it stops or whether a change helps, may run inline for up to 5 minutes and 4 GB, one at a time, capped so it cannot take more, and after the verification jobs but before any agent in the kernel's kill order (`choom -n 500`, see [Kill order](llm-dlc/operating-notes.md#the-kill-order-when-memory-runs-out)): `systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 -- timeout 300 COMMAND`. Don't tune memory or time just to fit a probe under that cap: a run that needs more is a job. The default test run and the tool tier keep their 1 GB.
-- Missing build inputs go through the queue. Describe the task once, submit with `--needs-readiness FILE` and check [Gradle readiness with and without a door](jobs/README.md#gradle-readiness-with-and-without-a-door) and [source policy](jobs/README.md#readiness-sources). Prefer a local mirror. Preserve pins, checksums and explicit refusals. Report unlisted sources. Only a person may allow or replace a source.
-- Setup is jobs too, never a session's own work. To prepare a case or a batch for proof work (pinned sources, a build's dependencies, a JDK or a build tool, a test seen to run), and mid-proof when a case reaches something its setup never prepared, use the `/run-setup` skill ([`jobs/README.md`](jobs/README.md#setup-as-a-tool)): one request, a pin job, one job a task, and from them the input lock, a readiness receipt a task and the setup record. Don't clone, download, build or run a project's tests inline for it, not even to see. `jobs/setup.py` writes the lock and the record from what the jobs wrote: don't edit either by hand. A signature that fails to verify blocks a pin and is reported, never left out. A stand-in for a repository that is gone is the user's to approve (`python3 jobs/pipeline.py sources replace DEAD STAND-IN`, refused from an agent's session), as a source is: propose it in the request, with your evidence.
-- The pipeline is run by the watcher of a run, or by the agent managing it (`/run-verification`), not by the agent that submits. Results come back in `verification/results/`; read them with `python3 jobs/pipeline.py report`. `python3 jobs/pipeline.py view` gives every job one state and the reason for it, as data (`status` prints the same for a reader): a job that cannot start says why there, and one whose result is on another line names the commit that holds it. Read that before you wait, resubmit or conclude that a job was lost.
-- In proof work keep raw listings (a disassembly, class bytes, a whole diff, a hex dump) in files and name them by path and SHA-256: `python3 llm-dlc/tools/case_material.py keep --to FILE -- COMMAND`. `case_material.py check FILE` reads a brief or a hint for the same, as advice.
+- [Submit a job](verification/README.md#for-agents-making-changes-submitting-a-job) with `python3 jobs/pipeline.py submit`
+  (`--example ID` for a demo). Give a title, standalone description, capabilities and rough CPU, memory and duration estimates.
+  For builds, tests, setup or measurements declare [`--purpose`](jobs/README.md#a-job-of-the-second-format).
+  Declare required outputs and use `--tests` for steps that must show tests ran. Exit zero alone proves neither.
+  Submit similar jobs with [one manifest](jobs/README.md#a-batch-from-a-manifest), `submit --manifest FILE`.
+- Commit the job with the change. End the summary with `(verification pending)`, put the job ID in a paragraph and carry on.
+  The watcher or pipeline manager (`/run-verification`) runs the queue, never the submitting agent. Check `python3 jobs/pipeline.py status ID` (`view` for data)
+  before waiting or resubmitting. It identifies blockers and results on other lines. Read results with `report`.
+- Missing inputs go through the queue. Describe the task once and submit with `--needs-readiness FILE`.
+  Check [Gradle with and without a door](jobs/README.md#gradle-readiness-with-and-without-a-door) and
+  [source permissions](jobs/README.md#readiness-sources). Prefer local mirrors. Preserve pins, checksums and explicit refusals.
+  Report unlisted sources. Only a person may allow or replace a source.
+- For [setup](jobs/README.md#setup-as-a-tool), including gaps found mid-proof, use `/run-setup`.
+  Never clone, download, build or run a project’s tests inline for setup, even to try it.
+  One request covers the batch, with a pin job and one job per task. Let `jobs/setup.py` write the lock and record.
+  Never edit either by hand. Report a failed signature and block the pin. Propose any stand-in with evidence for the user to decide.
+- One [probe](verification/README.md#for-agents-making-changes-submitting-a-job) at a time may run inline on a single claim
+  to see where it stops or whether a change helps. Never tune it to fit. Enforce the five-minute, 4 GB and
+  [kill order](llm-dlc/operating-notes.md#the-kill-order-when-memory-runs-out) limits with
+  `systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 -- timeout 300 COMMAND`.
+- Keep raw proof listings in files. Name them by path and SHA-256 with
+  `python3 llm-dlc/tools/case_material.py keep --to FILE -- COMMAND`. Use `case_material.py check FILE` for advice.
 
 ## Tests
 
-Every test, Rust and Python, has a cost tier, listed in `lib/tests/costs.json` (see [`lib/README.md`](lib/README.md#tests)): **unit** (in process, no subprocess, under 1 s), **tool** (spawns `javac`, `java`, the binary or a stand-in script; under 10 s and 1 GB) and **proof** (JBMC, TLC, or over the tool tier's limits).
-
-- Before a commit, run the tests of what you changed, not the whole default run: `python3 lib/tools/test_costs.py run --changed` chooses them from `jj diff` (the test files that changed, import what changed, or name a changed file; `--from REV` for a line of commits; a change to `lib/tests/costs.json` chooses nothing, and is never a reason to run tests). For an example's own files that is `python3 examples/tools/validate_example.py NNN` (with `--replay` when you changed what a replay reads); for shared code, the tests of that code as well.
-- A whole default run is owed only at promotion. It runs inline, including when needed to investigate shared changes or failures. A failed default run takes priority. Read [when to run it](llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing) first. Never use `--skip-tests` as an agent.
-- Checkpoints run no tests. A promotion checks for a passing default run covering its tree. [Coverage and reuse](lib/README.md#tests)
-- The proof tier (ignored Rust tests, Python tests tagged `@cost("proof", ...)`) runs as a job, for the tests whose inputs your change touched, never inline. One exception: you may run a single proof-tier test inline, once, when your change targets that test directly and its row in `costs.json` has a past run of it alone under a minute (`"kind": "run alone"`, not `estimated`).
-- The tests marked `retier: pending` are proof tier by what they call or took but still run by default, as tool tier. The user decided on 2026-11-17 that they stay there for now: most run JBMC in a few seconds and are the default run's only real JBMC coverage. Moving one to the proof tier, behind a proxy, is still for the user to decide.
-- Write the cheapest test that shows the behaviour: unit before tool, tool before proof, a stand-in script for JBMC where it shows the same thing. A new proof-tier test gets its tag (`#[ignore = "cost:proof: WHAT IT RUNS, ~TIME; proxy: TEST"]`, or `@cost("proof", "WHAT IT RUNS, ~TIME; proxy: Class.test")`), with the reason a cheaper test can't show it, and a proxy that runs by default.
-- After adding or renaming tests, run `python3 lib/tools/test_costs.py estimate`, then `tag FILE`; the lint (`test_costs.py lint`, in the default run) says what is out of step.
-- In an assembly project workspace those commands use an ignored local inventory. Commit the tests and their immutable measured observations. The integration writer renders the public inventory from the merged source. [Cost evidence](lib/README.md#tests)
-- Adding a test to the `retier: pending` or `proxy: none yet` lists (`estimate --list`) is for a person to decide: don't do it yourself, ask.
+- Before committing run `python3 lib/tools/test_costs.py run --changed`. Use `--from REV` for a series.
+  The inventory alone never selects tests. For an example’s own files use `python3 examples/tools/validate_example.py NNN`
+  and add `--replay` when replay inputs changed. Test shared code separately.
+- A whole default run is owed only at promotion. It runs inline even when needed to investigate shared changes or failures.
+  A failed default run takes priority. First read [when to run it](llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing).
+  Never use `--skip-tests` as an agent.
+- Choose the cheapest [tier](lib/README.md#tests) that shows the behavior. Unit tests run in process under one second.
+  Tool tests use subprocesses under ten seconds and 1 GB. Prefer a stand-in where sufficient.
+  Queue affected proof tests. The only inline exception is one directly targeted proof test, once,
+  with a recorded `"kind": "run alone"` under a minute in `lib/tests/costs.json`. An estimate does not qualify.
+- [Register new or renamed tests](lib/README.md#writing-a-test) with `python3 lib/tools/test_costs.py estimate`,
+  then `tag FILE` and `lint`. Give every new proof test a reason and a default proxy.
+  Only a person may add to `retier: pending` or `proxy: none yet`, or move a pending test out of the default run.
+  In an assembly project workspace commit the tests and immutable observations. The integration writer renders the public inventory.
 
 ## Examples
 
-`examples/` is a router: every example, constructed or real-world, is one numbered folder, tagged from `examples/tags.json`, and found with `python3 examples/tools/find.py` (see [`examples/README.md`](examples/README.md)). Look there for examples close to your task before writing a new one.
+Search with `python3 examples/tools/find.py` before writing a new example.
+Use [one numbered folder](examples/README.md) with at least a domain and a defect tag from `examples/tags.json`.
+Extend the vocabulary only if necessary. Put case-specific lessons in `example.json` notes.
+Keep shared guides general and refer to cases by number or tag. Describe a new model configuration in its model’s README.
 
-- Put what you learn about one example in that example's `notes` in its `example.json`, not in a shared README. Duplicating context there is fine: examples are often read alone.
-- Shared pages (`examples/README.md`, `examples/approaches.md`, the apps' and models' READMEs, `lib/README.md`) describe what holds for many examples, and point at examples by tag or number rather than narrating them. A new model configuration is described in its model's README.
-- An example's per-case output (the `cases/` folders a native-selector run writes) is committed as one `cases.tar.gz` a folder: the run packs its own, and `python3 examples/tools/targets/case_pack.py pack NNN` packs what was left loose. The validators read a case from either, so nothing changes for a reader. `check` reports more than 50 loose per-case files as an `ERROR` that names this command, and warns when an example's `records/` pass 2,000 files ([`examples/approaches.md`](examples/approaches.md)).
-- Tag a new example with at least one domain and one defect tag; add to the vocabulary only when nothing fits. `python3 examples/tools/build.py --render-only NNN` rewrites a page and the router without running anything.
+Use `python3 examples/tools/build.py --render-only NNN` to regenerate the page and router without running a proof.
+Keep per-case output packed as one `cases.tar.gz` per folder. Use `python3 examples/tools/targets/case_pack.py pack NNN`
+for loose output. [Case storage](examples/approaches.md) warns above 2,000 records files and fails above 50 loose per-case files.
 
 ## Runs
 
-- Work that takes hours is a run: one agent toward one outcome, with a watcher session outside it, started by a person with `/orchestrate-run`. It is the repository's one run skill, and its pages are for the watcher a person starts, not for an agent at work: an agent never starts a run as a step of its own work, and a run's agent starts none. [`llm-dlc/README.md`](llm-dlc/README.md#a-single-agents-run) describes how a run goes.
-- Follow the brief’s queue setting for its domain work. With `proofMode=single-parent` the brief’s own session handles implementation, proof jobs and evaluation. With `proofMode=two-pr-fork` the parent implements the product and declares its proof backlog in rounds. Group eligible PRs together so a brief-lived fork can work on one while another awaits jobs. [PR owner procedure](llm-dlc/project-proof.md#one-fork-owns-the-proof-work-for-each-pr) The domain session chooses the order and can overlap independent jobs. Brief writing and setup follow their own phase procedures. A campaign commissioned to use separate evaluators delegates its proofs in rounds (`brief_queue.py delegate FILE`, then end the turn; the watcher's word is `await-round`) and is started again by the queue when the round is back; it never asks to be requeued. The queue works one family at a time (`brief_queue.py families`, `rounds`): [`llm-dlc/specification.md`](llm-dlc/specification.md#families-and-rounds).
-- [`llm-dlc/retired.md`](llm-dlc/retired.md) lists the workflows and commands the repository had before it (a brief's streams, the proof loop over examples, loops started by hand, the verification loop, the published plugin and its runtime mode), what replaced each, and where to read it as it was. A page, a note or a memory that sends you to one of them is out of date: don't look for its commands. `python3 llm-dlc/tools/retired.py check` lists any live file that still does.
+Only a person starts a run with `/orchestrate-run`. An agent never starts one.
+The [run procedure](llm-dlc/README.md#a-single-agents-run) belongs to the watcher outside the run.
+
+Follow the brief’s queue setting. With `proofMode=single-parent` the domain session implements, queues proofs and evaluates.
+With `proofMode=two-pr-fork` the parent implements and [declares the proof backlog in rounds](llm-dlc/project-proof.md#one-fork-owns-the-proof-work-for-each-pr).
+Group eligible PRs to overlap independent jobs. Brief writing and setup follow their phase procedures.
+A campaign with separate evaluators uses [families and rounds](llm-dlc/specification.md#families-and-rounds).
+The queue serves one family at a time. After `brief_queue.py delegate FILE`, end the turn. The watcher answers `await-round` and the queue resumes the brief.
+Never ask for requeueing. Keep the [run results and stopping point](llm-dlc/operating-notes.md#a-runs-results-page-says-where-the-work-stops) current.
 
 ## Architecture
 
 - For a local option, update its help, tests and owning guide. For a change in authority, evidence or another shared guarantee, check the enforcing code and its consumers. Update [design principles](docs/architecture.md) only if the guarantee changes. Explain why it matters and how it can fail.
 - When changing guide links, headings or file locations, run `python3 llm-dlc/tools/doc_links.py --changed`. It checks incoming links too. [Review guidance](llm-dlc/README.md#reviewing-guidance)
 - For a [Java proof](loops/java-formal-verification/README.md#follow-a-claim-to-a-verdict), follow the claim, controls and qualification. To locate evidence use `itl questions list --json` when installed, [example search](examples/README.md#find-an-example) or [run review](loops/README.md#review-a-run). Missing attribution leaves the answer open.
-- If a frozen handoff names the old root manual, follow the component or design routes above. Preserve the admitted text and digest. Keep plans out of standing instructions. Check [retired workflows](llm-dlc/retired.md) and historical job callers before removing a script.
+- For a frozen handoff naming the old root manual, preserve the admitted text and digest. Follow the component or design routes above.
+  For an earlier proposal, use the [planning instructions](briefs/README.md#plan-a-product-change). Keep plans out of standing instructions.
+- Check [retired workflows](llm-dlc/retired.md) and historical job callers before removing a script.
+  Use `python3 llm-dlc/tools/retired.py check` to find live callers still using retired names.
 
 ## Operating notes
 
-- Before a fresh workspace, merge, default test run, separate build or external fetch, read the matching section of [operating notes](llm-dlc/operating-notes.md). If the route is unclear, consult the wider guide. Keep [the user's decisions](llm-dlc/operating-notes.md#decisions-of-the-user-that-are-written-nowhere-else) in force. Do not move folders or remove or forget workspaces on your own.
-- A rule that another agent would need goes into this file or the operating notes, not only into a client's own memory (Claude Code's auto-memory, which Codex and Antigravity do not read and a fresh workspace does not have). A client's memory is for that client's conveniences and for where its own work stands.
+If the task spans several operations or the route is unclear, consult the wider guide.
+Keep [the user’s decisions](llm-dlc/operating-notes.md#decisions-of-the-user-that-are-written-nowhere-else) in force.
+Do not move folders or remove or forget workspaces on your own.
+Write shared rules here or in the operating notes. A client’s memory is private to that client.

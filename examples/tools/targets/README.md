@@ -57,6 +57,13 @@ unresolved receipt is a result too. For example, Commons Numbers example
 [105](../../105-commons-numbers-223-pow-of-minus-two-to-the-31/README.md) has one, marked unverifiable. It stays
 published as the record of that attempt.
 
+For a strict native negative control, register the exact predicted diagnostic in the claim’s
+`expectedRefusal`. Ingestion matches the single checker outcome, assertion and assumption.
+A different stop leaves the result unresolved and misses the prediction.
+If concurrent HotSpot controls put performance-counter diagnostics on structured stdout,
+set `preparation.controlVmFlags` to `["-XX:-UsePerfData"]` in `target.json`.
+The source lock and recorded JVM invocation retain the flag.
+
 ## A change plan
 
 `build.py --change-plan upgrade --before B --after A --jdk J --output OUT [--workflows FROZEN] [--run]`
@@ -79,6 +86,12 @@ published as the record of that attempt.
 4. **Reuse exactly.** `--previous REPORT` resumes an earlier plan for the same change. A binding that's unchanged is
    requalified, and a different one is a new binding. With `--cache`, only deterministic, qualified, positive sides
    whose inputs hash the same can skip a new replay ([`change_evidence.SideCache`](change_evidence.py)).
+
+Use `--change-plan review` to distinguish static reachability, executed methods and observed effects.
+For a registered input shape, `--preserve-domain FILE` can generate finite observations to run on
+each deployment in fresh JVMs. To change only a predicate on retained fields, use
+`--change-plan assess-fields`. A new receiver, history, provider, model or fixture needs fresh
+evidence or a recorded refusal.
 
 The transfer from ThreeTenBP #77 to Apache POI #1420 used a frozen plan of this kind. Three of the four claim and
 revision combinations reused evidence, and the strict attempt stopped at `Locale.equals`, which was recorded as its

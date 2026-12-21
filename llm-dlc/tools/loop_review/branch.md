@@ -179,6 +179,11 @@ It cannot establish deployment, replace earlier worker responses or requalify an
 
 ## Repeat a public JVM comparison
 
+Keep the `factory-policy-review` capability on the branch job.
+The [intake filter](../writer_projections.py) uses it to exclude a policy experiment
+from project review even when its output lives under the original project’s `runs/` path.
+A branch result cannot replace the published project verdict.
+
 From a trusted checkout with the original worker sources and the December history,
 [restore the Hop edit](forks.md#carry-a-proposal-into-the-next-review) or use the commands below.
 Keep the files private. Verify the committed request without submitting it again.

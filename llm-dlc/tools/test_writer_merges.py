@@ -121,7 +121,7 @@ class Merges(unittest.TestCase):
     @cost("tool")
     def test_watcher_keeps_both_sentences_while_line_and_producer_move_independently(self):
         f = self.set_writer()
-        page = "ARCHITECTURE.md"
+        page = "guide.md"
         costs = merge_resolution.COSTS
         base = f.commit("Setup", {page: "Pin. Retry.\n", costs: "old\n",
             "verification/test-costs/baseline.json.gz": "fixture",

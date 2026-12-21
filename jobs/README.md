@@ -315,6 +315,17 @@ Each step starts with an empty home and temporary space. A build daemon cannot p
 Check [source permissions](#readiness-sources) before submitting. For a withheld receipt, inspect
 the stage and outcome in `python3 jobs/pipeline.py status ID` before asking for another resolution.
 
+### Reusing a Gradle build
+
+Only verified Gradle distributions and isolated build-logic cache entries can carry over
+from the fetch run as build state. Project outputs must come from a closed-door run.
+The setup task still performs its own offline check.
+
+When the runner mounts the retained artifacts read-only as `ITL_RETAINED_JARS`, the
+[project worker](../llm-dlc/tools/project_worker.py) checks the supplied tree digest and each
+requested JAR against setup’s byte or permitted entry-level binding. An absent tree or mismatch
+falls back to rebuilding from pinned source. A cache hit alone cannot qualify the deployment.
+
 ### What the operation binds
 
 `operation.json` is a **readiness operation** (`itl-readiness-operation/v1`, [`readiness.py`](readiness.py)): what

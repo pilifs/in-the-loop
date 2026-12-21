@@ -461,6 +461,12 @@ For ordinary time reviews it uses Python’s standard library.
 Signed packages additionally use Python’s `cryptography` library.
 [Package format and key scope](sharing.md#what-is-bound)
 
+When adding an offline command or input, check the [standalone reader’s inventory](portable.py)
+and exercise the command from the zipapp. For [offline pages](document.py), keep observations
+in the inert JSON payload. The content security policy hashes trusted scripts and styles,
+including those in locally generated tour chapters. Preserve the exact layout of pinned formats.
+Verify a received page with a trusted reader before opening it.
+
 The [history file](files.py) holds a lowercase SHA-256 line followed by a single JSON line, each terminated by LF.
 The hash covers only the JSON bytes.
 Version 1 uses Python’s ASCII JSON encoding with sorted keys, compact separators and finite numbers.

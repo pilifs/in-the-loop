@@ -10,8 +10,8 @@
 Given two revisions of a Java application or library, in-the-loop checks what a caller should see change and what
 it should still be able to rely on. A domain agent states the claims. A checker can establish one within its
 stated bounds, find a counterexample, or leave it open with a reason. Runs can also report exactly what an original
-JVM did on a registered call history. Each result identifies the evidence and scope behind it. Nobody writes a
-specification. The repository holds the verifier, more than 500 changes it has been run on, and the whole record
+JVM did on a registered call history. Each result identifies the evidence and scope behind it. The agent registers the
+claim and controls before interpreting the result. The repository holds the verifier, more than 500 changes it has been run on, and the whole record
 of how models built both.
 
 **History on develop** · [Changes](https://github.com/pilifs/in-the-loop/commits/develop/itl/changes/) · [Browse notes](itl/changes/) · [How to read them](llm-dlc/history.md) · [Checker](https://github.com/pilifs/in-the-loop/commits/develop/lib/src/) · [Workflow tools](https://github.com/pilifs/in-the-loop/commits/develop/llm-dlc/tools/) · [Findings](https://github.com/pilifs/in-the-loop/commits/develop/verification/findings.md) · [All activity](https://github.com/pilifs/in-the-loop/commits/develop/)
@@ -75,8 +75,9 @@ Follow the checked-in evidence for the question at hand.
 
 - **An example** has a page with its verdict and the input or trace behind it, beside the `example.json` and
   `result.json` the page is generated from. `python3 examples/tools/find.py` searches them all.
-- **A proof that ran as a job** has its description in `verification/jobs/`, which names the session that
-  submitted it, and its recorded result in `verification/results/`, which names the commit it ran on.
+- **A proof job** has a specification in `verification/jobs/` and a collected result in `verification/results/`.
+  Check the source revision and [follow the job to the submitting turn](loops/java-formal-verification/writer.md).
+  A job can be reused. Its result alone cannot identify who submitted it.
 - **A commit** ends its message with one or more `LLM-Trace` lines. Each links a session and the SHA-256 of its
   redacted log. A line says the session was at work when the commit was made; several lines on one commit do not
   say which session wrote it ([VF-079](verification/findings.md)).
@@ -85,8 +86,9 @@ Follow the checked-in evidence for the question at hand.
 - **What went wrong and what was decided** is in [`verification/findings.md`](verification/findings.md) and in
   the decision records under `llm-dlc/decisions/`.
 
-So a question such as "which session proved example 285, what did the verifier lack at first, and what did the
-work cost?" can be answered from a checkout alone.
+Use [run review](loops/README.md#review-a-run) to check attribution. Keep missing links open.
+For offline questions about [the pinned inventories](.itl/README.md), start with
+`itl questions list --json` after installation. The catalog covers declared inputs only.
 
 **Reproduce one result.** [The evidence guide](examples/README.md#follow-the-evidence) shows
 where a result like this one comes from. On Ubuntu 24.04 or 26.04 ([`examples/setup/`](examples/setup/README.md) has the
