@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261215-173156-boot-u16-u20-logging-pin-d7ffe8a2",
+  "title": "Pin the inputs of the setup boot-u16-u20-logging",
+  "description": "The pin job of the setup request verification/setups/boot-u16-u20-logging/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "boot-u16-u20-logging"
+    ],
+    "proof-producer": [
+      "prep-boot-u16-u20-logging-3ac20591b10b"
+    ],
+    "proof-family": [
+      "boot-u16-u20-logging"
+    ],
+    "early-setup": [
+      "3ac20591b10b4fd289d956cd3b5baf07"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "boot-u16-u20-logging-pin",
+    "row": "pin",
+    "work": "d7ffe8a2b8041e8f13d3176a52e5b5316c511b13e9231cbe8ad34f452a6ab4ae"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u16-u20-logging.md (Claude Opus 5.5), following the /run-setup skill's steps",
+    "run": "prep-boot-u16-u20-logging-3ac20591b10b",
+    "phase": "setup",
+    "at": "2026-12-15T17:31:56+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py pin verification/setups/boot-u16-u20-logging/request.json --run --out verification/setups/boot-u16-u20-logging/pins.json --inputs f96b17a5db9ce37eb649cab7887012a8125d910c68aaa032c2ec03bbda39f2e1"
+    }
+  ],
+  "outputs": [
+    "verification/setups/boot-u16-u20-logging/pins.json",
+    "verification/setups/boot-u16-u20-logging/pin-snapshots/f96b17a5db9ce37eb649cab7887012a8125d910c68aaa032c2ec03bbda39f2e1"
+  ],
+  "format": 9
+}
