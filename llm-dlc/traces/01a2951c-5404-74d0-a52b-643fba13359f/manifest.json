@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T04:42:40.312Z",
-  "duration_seconds": 30158,
+  "ended": "2026-12-21T04:57:41.153Z",
+  "duration_seconds": 31059,
   "stats": {
-    "turns": 33,
-    "api_calls": 1478,
-    "tool_calls": 2446,
+    "turns": 34,
+    "api_calls": 1514,
+    "tool_calls": 2499,
     "tool_errors": 35,
     "compactions": 4,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 2970519,
-      "output_tokens": 580232,
-      "cache_read_input_tokens": 428935906,
+      "input_tokens": 3050995,
+      "output_tokens": 591192,
+      "cache_read_input_tokens": 436554961,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1212,
-    "Bash": 1111,
+    "exec": 1238,
+    "Bash": 1135,
     "followup_task": 63,
     "send_message": 29,
-    "spawn_agent": 11,
+    "spawn_agent": 14,
     "request_user_input_async": 10,
     "list_agents": 5,
     "sleep": 3,
@@ -107,24 +107,24 @@
     {
       "index": 4,
       "started": "2026-12-21T04:29:49.794Z",
-      "ended": "2026-12-21T04:42:40.312Z",
-      "turns": 0,
-      "api_calls": 83,
+      "ended": "2026-12-21T04:57:41.153Z",
+      "turns": 1,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 170691,
-        "output_tokens": 28923,
-        "cache_read_input_tokens": 9212108,
+        "input_tokens": 251167,
+        "output_tokens": 39883,
+        "cache_read_input_tokens": 16831163,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 173465
+      "peak_context_tokens": 250423
     }
   ],
   "log": {
-    "sha256": "ac0ca3fa31c555d674d30fd2a705da7f52de960d6c944e7047b7f109a001a108",
-    "bytes": 19402655,
-    "lines": 11571,
+    "sha256": "b3c98bf39d5970cec696f3c4684cf1c6fb162f5bd3724cd37ccee6a498e5d340",
+    "bytes": 20093290,
+    "lines": 11842,
     "gzip_bytes": null,
-    "cutId": "976b9faa965a72cf03a4e1e952998856da7ff194e126eb60fd98888a920da8b4",
+    "cutId": "4365eb93dc02d95f3ccbfed5aa7f9ed8c0a8b9011802e58e13ee1aa3bf46bb72",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -569,6 +569,14 @@
       "summary": "Recover selected Java executions across writer and worker revisions",
       "body": "A collector can land before the registered source of a job. Check the accepted landing and receipt, reopen the original plan and handoff, and link supported worker outputs without assuming a plan check or a review. Preserve verified receipts when the Java execution is absent or requires another adapter.\n\nVerified with 149 tests in 21 focused suites, inventory lint and the synthetic writer sweep. A separate disposable journal recovered nine exact receipts and four executions with forty worker outputs from a pinned pilot selection. A repeated scan added zero and all nine receipts replayed offline.",
       "log_sha256": "ac0ca3fa31c555d674d30fd2a705da7f52de960d6c944e7047b7f109a001a108"
+    },
+    {
+      "change_id": "ymlnqqxukuystwqrrypvwyyvrwzpnyqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep native observers passive and verify claims within their launch",
+      "body": "Scope command context, launch readback and selected reports to one invocation. Reject an empty selector and withhold disputed command attribution when markers compete or a claim arrives after completion. Preserve claims already made when a later command reuses the label. Codex and Claude return a neutral result if the recorder fails to start.\n\nPassed 24 focused native and hook controls. The pinned release in a disposable repository passed 64 shell fallback checks, isolated malformed earlier observations for both live and offline reads, and refused late and ambiguous claims.",
+      "log_sha256": "b3c98bf39d5970cec696f3c4684cf1c6fb162f5bd3724cd37ccee6a498e5d340"
     }
   ],
   "logs": {
@@ -1064,6 +1072,15 @@
       "lines": 11571,
       "gzip_bytes": null,
       "cutId": "976b9faa965a72cf03a4e1e952998856da7ff194e126eb60fd98888a920da8b4",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "b3c98bf39d5970cec696f3c4684cf1c6fb162f5bd3724cd37ccee6a498e5d340": {
+      "url": null,
+      "bytes": 20093290,
+      "lines": 11842,
+      "gzip_bytes": null,
+      "cutId": "4365eb93dc02d95f3ccbfed5aa7f9ed8c0a8b9011802e58e13ee1aa3bf46bb72",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

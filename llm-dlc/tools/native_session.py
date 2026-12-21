@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+from collections import Counter
 from pathlib import Path
 import re
 import secrets
@@ -32,7 +33,7 @@ def _context(client):
     _require(client in native_events.HOOKS and env.get("ITL_EVENT_NATIVE") == client
              and not any(env.get("ITL_EVENT_" + k) for k in ("INPUT", "LEG", "RUN", "PHASE")))
     root = Path(env["ITL_EVENT_NATIVE_ROOT"])
-    _require(root.is_absolute() and root.resolve(strict=True) == root and Path.cwd().is_relative_to(root))
+    _require(root.is_absolute() and root.resolve(strict=True) == root and Path.cwd().resolve().is_relative_to(root))
     history, invocation = Events.launched(root, timeout=2)
     _require(re.fullmatch("[a-f0-9]{32}", invocation) and invocation == env["ITL_EVENT_NATIVE_ID"]
              and re.fullmatch("[a-f0-9]{64}", env["ITL_EVENT_START"])
@@ -100,7 +101,7 @@ def command_context(history, invocation, client, label):
     """A reused label, missing pre-hook or already-finished tool is ambiguous."""
     _require(re.fullmatch(LABEL, label))
     token = _token(invocation, label)
-    rows = history.read(sources=[SOURCE, "native/" + client])
+    rows = history.read(focus=invocation, sources=[SOURCE, "native/" + client])
     refs = [r for r in rows if r["source"] == SOURCE and r["key"].startswith(token + "/")]
     marker, = refs
     parent, start = marker["inputs"]
@@ -133,7 +134,7 @@ def command(label, argv):
 def reports(rows, *, on_gap=None):
     """Join cooperating domain observations to explicit tool inputs within this stream."""
     sessions = native_events.project(rows, on_gap=on_gap)
-    owners = {}
+    owners, finishes = {}, {}
     for session in sessions:
         session["actions"] = []
         turns = {t["turn"]: t for t in session["turns"] if t["state"] != "conflict"}
@@ -141,25 +142,37 @@ def reports(rows, *, on_gap=None):
             if tool["start"] and tool["call"] and tool["tool"] == "command_execution":
                 turn = turns.get(tool["turn"])
                 owners[tool["start"]] = (session, turn and turn["prompt"])
+                if tool["finish"]:
+                    finishes[tool["finish"]] = tool["start"]
     # Match only a previously declared marker and its one-use claim. A
     # domain event alone cannot establish that the hook ran for this command.
-    markers, claimed = {}, set()
+    markers, claimed, tokens = {}, set(), Counter()
+    started, finished = set(), set()
     for row in rows:
         source, kind = row["source"], row["kind"]
-        if source == SOURCE and row["version"] == 1:
+        if row["id"] in owners:
+            started.add(row["id"])
+        elif row["id"] in finishes:
+            finished.add(finishes[row["id"]])
+        if source == SOURCE:
             refs = row["inputs"]
-            if (len(refs) != 2 or row["data"] or row["id"] != identity(SOURCE, row["key"])):
+            token, slash, target = row["key"].partition("/")
+            # As in command_context, a second candidate makes the label
+            # ambiguous even when that candidate is malformed.
+            if refs and slash and re.fullmatch("[0-9a-f]{32}", token):
+                tokens[refs[0], token] += 1
+            if (row["version"] != 1 or len(refs) != 2 or row["data"]
+                    or row["id"] != identity(SOURCE, row["key"])):
                 continue
             invocation, ref = refs
-            if kind == "CommandContext" and ref in owners:
-                token, slash, target = row["key"].partition("/")
-                if (slash and re.fullmatch("[0-9a-f]{32}", token) and target == ref
-                        and owners[ref][0]["invocation"] == invocation):
+            if kind == "CommandContext" and target == ref and ref in started:
+                if owners[ref][0]["invocation"] == invocation:
                     markers[row["id"]] = (invocation, token, ref)
             elif kind == "CommandClaimed" and ref in markers:
-                parent, token, target = markers[ref]
-                if parent == invocation and row["key"] == "claim/" + token:
-                    claimed.add(target)
+                parent, token, tool = markers[ref]
+                if (parent == invocation and row["key"] == "claim/" + token and tokens[parent, token] == 1
+                        and tool not in finished):
+                    claimed.add(tool)
             continue
         if row["version"] != 1 or not (
                 (source == "jobs/direct" and kind == "JobSubmitted")
@@ -192,6 +205,7 @@ def counts(sessions):
 
 
 def launch(args):
+    _require(args.session is None or bool(args.session.strip()))
     _require(sys.stdin.isatty() and sys.stdout.isatty())
     exe = shutil.which(args.client)
     _require(exe and args.itl.is_absolute() and not os.environ.get("ITL_EVENT_LEG"))
@@ -209,7 +223,7 @@ def launch(args):
         import attempt_roster
         attempt_roster.private(args.roster)
         env["ITL_EVENT_ATTEMPT_ROSTER"] = str(args.roster)
-    group = ["--session", args.session] if args.session else []
+    group = ["--session", args.session] if args.session is not None else []
     child = subprocess.Popen([cli, "run", "--once", invocation, *group, "--events",
                               "--label", "native " + args.client, "--", exe, *args.args], env=env)
     while True:
@@ -222,7 +236,7 @@ def launch(args):
     try:
         history = Events(root, cli, timeout=5)
         session = history.tools(invocation)["session"]
-        items = [s for s in reports(history.read()) if s["invocation"] == invocation]
+        items = [s for s in reports(history.read(focus=invocation)) if s["invocation"] == invocation]
         print(f"ITL session {session} · invocation {invocation}", file=sys.stderr)
         print(counts(items), file=sys.stderr)
     except Exception:
@@ -260,7 +274,9 @@ def main():
             return launch(args)
         else:
             _require(args.itl.is_absolute())
-            rows = Events(Path.cwd(), args.itl, timeout=30).read(offline=args.offline, at=args.at)
+            _require(args.invocation is None or bool(args.invocation.strip()))
+            rows = Events(Path.cwd(), args.itl, timeout=30).read(offline=args.offline, at=args.at,
+                                                               focus=args.invocation)
             sessions = [s for s in reports(rows) if not args.invocation or s["invocation"] == args.invocation]
             print(json.dumps(sessions, sort_keys=True) if args.json else counts(sessions))
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):

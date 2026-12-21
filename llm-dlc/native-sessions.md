@@ -71,7 +71,9 @@ python3 -IB llm-dlc/tools/native_session.py show --itl "$itl"
 python3 -IB llm-dlc/tools/native_session.py show --itl "$itl" --invocation "$invocation"
 ```
 
-The launcher prints session and invocation IDs at exit. `show` accepts
+The launcher prints session and invocation IDs at exit. Use `--invocation` to
+scope the read to one launch, including when an unrelated hook observation
+in the same journal is malformed. `show` accepts
 `--offline DIRECTORY`, `--at HEAD` and `--json`. Redirect private JSON to an
 owner-only file outside the checkout. If the launcher reports process coverage
 only, check hook trust, installation and availability. The standard ITL process
@@ -100,7 +102,9 @@ the literal prefix at the start of a command. It stores an opaque token with
 the observed tool start. The command wrapper checks for one matching open
 tool and claims the token once under the exact ITL launch before passing the
 tool reference to the child. The reader requires the marker, claim, invocation
-and tool reference to agree. An observed prompt ID additionally permits
+and tool reference to agree. A second marker for the same label before
+the claim, or a claim after tool completion, prevents attribution. Later
+label reuse cannot invalidate an earlier claim. An observed prompt ID permits
 turn attribution. There is no fallback based on timestamps or the latest
 active turn. When those checks fail, the primary command still runs once
 without the disputed reference. A command unable to write the journal may

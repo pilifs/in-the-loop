@@ -17,9 +17,16 @@ COMMAND = "python3 -IB llm-dlc/tools/native_session.py command test-case -- echo
 class Store:
     def __init__(self):
         self.entries = {}
+        self.reads = []
 
-    def read(self, **_):
-        return list(self.entries.values())
+    def read(self, *, focus=None, sources=None, **_):
+        self.reads.append(dict(focus=focus, sources=sources))
+        rows = list(self.entries.values())
+        if focus is not None:
+            rows = [r for r in rows if focus in r.get("inputs", ())]
+        if sources is not None:
+            rows = [r for r in rows if r["source"] in sources]
+        return rows
 
     def append(self, rows):
         added = []
@@ -47,10 +54,14 @@ class Terminal(unittest.TestCase):
         self.observe("PreToolUse")
         prompt, tool, marker = self.history.read()
         self.assertNotIn("ignored", json.dumps(self.history.read()))
+        # A malformed native event from an unrelated earlier invocation must not break command_context.
+        bad_ref, = self.history.append([event("native/codex", "foreign-bad", "ToolStarted", {"bad": True}, inputs=["b" * 32])])
         for label in ("wrong-label", "x"):
             with self.assertRaises(ValueError):
                 native.command_context(self.history, ID, "codex", label)
         ref = native.command_context(self.history, ID, "codex", "test-case")
+        self.assertEqual(self.history.reads[-1]["focus"], ID)
+        self.history.entries.pop(bad_ref)
         with self.assertRaises(ValueError):
             native.command_context(self.history, ID, "codex", "test-case")
         self.assertEqual(ref, tool["id"])
@@ -85,6 +96,26 @@ class Terminal(unittest.TestCase):
         self.observe("PreToolUse", tool_use_id="second")
         with self.assertRaises(ValueError):
             native.command_context(self.history, ID, "codex", "test-case")
+        # Even if a claim were injected after two markers shared the token, reports() must refuse it.
+        dup_rows = self.history.read()
+        first_marker = next(r for r in dup_rows if r["kind"] == "CommandContext")
+        token = native._token(ID, "test-case")
+        dup_claim = event(native.SOURCE, "claim/" + token, "CommandClaimed", {}, inputs=[ID, first_marker["id"]])
+        dup_claim_id = identity(dup_claim["source"], dup_claim["key"])
+        dup_call = event("jobs/direct", "dup", "JobSubmitted",
+                         dict(job="count", attempt="dup", work=None, request="t"),
+                         inputs=[ID, first_marker["inputs"][1]])
+        dup_call_id = identity(dup_call["source"], dup_call["key"])
+        claim, call = dict(dup_claim, id=dup_claim_id), dict(dup_call, id=dup_call_id)
+        self.observe("PostToolUse", tool_response=dict(exit_code=0))
+        finish = self.history.read()[-1]
+        for before in (dup_rows, [*dup_rows[:-1], dict(dup_rows[-1], data={"bad": True})],
+                       [*dup_rows[:2], finish]):
+            report, = native.reports([*before, claim, call])
+            self.assertEqual(report["actions"], [])
+        # Later reuse and completion do not undo the first legitimate claim.
+        report, = native.reports([*dup_rows[:2], claim, *dup_rows[2:], call, finish])
+        self.assertEqual([item["event"] for item in report["actions"]], [dup_call_id])
         with (patch.dict(os.environ, ITL_EVENT_NATIVE="codex", ITL_EVENT_INPUT="stale"),
               patch.object(native.os, "execvpe") as launch, patch.object(native.sys, "stderr")):
             native.command("test-case", ["echo", "ok"])
@@ -154,7 +185,29 @@ class Terminal(unittest.TestCase):
                     self.assertEqual((item["type"], item["timeout"]), ("command", 3))
                     if provider == "agy":
                         self.assertNotIn("echo", item["command"])
+                        self.assertIn("|| :;", item["command"])
+                    else:
+                        self.assertIn("|| echo '{}';", item["command"])
                     for guard in ("ITL_EVENT_NATIVE_ID", "ITL_EVENT_INVOCATION", "ITL_EVENT_START",
                                   "git rev-parse --show-toplevel", "hook " + provider):
                         self.assertIn(guard, item["command"])
             self.assertEqual(covered, set(HOOKS[provider]))
+
+    def test_native_cli_rejects_empty_scope_and_focuses_explicit_invocations(self):
+        with patch.object(native.sys, "argv", ["native_session.py", "show", "--itl", "/abs/itl", "--invocation", ""]):
+            with self.assertRaises(SystemExit) as caught, patch.object(native.sys, "stderr"):
+                native.main()
+            self.assertEqual(caught.exception.code, 1)
+
+        with (patch.object(native.sys, "argv", ["native_session.py", "run", "--itl", "/abs/itl",
+                                                "--session", "  ", "codex"]),
+              patch.object(native.sys, "stderr"), patch.object(native.subprocess, "Popen") as launch,
+              self.assertRaises(SystemExit) as caught):
+            native.main()
+        self.assertEqual(caught.exception.code, 1)
+        launch.assert_not_called()
+        with (patch.object(native.sys, "argv", ["native_session.py", "show", "--itl", "/abs/itl",
+                                                "--invocation", ID]),
+              patch.object(native.sys, "stdout"), patch.object(native, "Events", return_value=self.history)):
+            native.main()
+        self.assertEqual(self.history.reads[-1]["focus"], ID)
