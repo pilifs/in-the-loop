@@ -362,17 +362,39 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-20T22:21:13Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Items 1-2 of registered-schedule-checks split into their own shorter brief to run next; domain on agy Carbon high, review on Codex Astra 6.3… |
+| 2026-12-21T05:11:39Z | 1 → 1 | review-notes | boolean-predicates-and-word-lemmas-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boolean-predicates-and-word-lemmas-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-21T05:11:39Z",
+      "causalOrder": [
+        "2026-12-21T05:11:39Z",
+        "review-notes-boolean-predicates-and-word-lemmas-review-69fd9cefe868"
+      ],
+      "eventId": "review-notes-boolean-predicates-and-word-lemmas-review-69fd9cefe868",
+      "kind": "review-notes",
+      "reviewRun": "boolean-predicates-and-word-lemmas-review",
+      "sha256": "69fd9cefe86866779eef9428272dc0fa7a70e73461ff477d97cf52af35fda524",
+      "text": "## Review & Fixer Notes\n\nReviewed `d222e8b57aab..fc611b153ae0` against the prepared brief and collector `af9bd105a471`. Both Spring assessments in each mode retain their original verdicts. Murmur retains 17 checked declarations and two qualified Java sides. Lucene retains five checked declarations with Java correspondence open.\n\n### Fixes applied\n\n- `qvktmypvrsok` / `4eeff7a5c6ae` bound the Lucene calculus archive to the named WireRecords module and the shared WordLemmas digest. Covered v1 compatibility, a stale import and both registered v2 recipes. Moved bridge generation into the tool-tier test.\n- `tpxxuwswzzwr` / `6b264c87df36` fixed a reproduced JAR manifest substitution that changed the Boolean answer. Replay now verifies observed file providers, process completion, the caller and JDK identity, and preserves existing per-call directories. The Python reader checks the target and loaded origin.\n- `msmpyuloknuv` / `61517d48e21b` fixed Boolean archive readback against the JDK release record and checked caller digests, interface flags and typed selector rows. Refused ambiguous leading-zero guards, invalid batch timings, unversioned batch items and substituted interval targets or assertions.\n- `uoysmvtkwoxz` / `410cbc28b090` checked registered provider positions, control source isolation, agreement fields and typed native witnesses. Updated the test inventory and project guide.\n- `okyrkplwvnmr` / `2412c433b5d5` corrected the [results](../../llm-dlc/loops/boolean-predicates-and-word-lemmas-results.md), including step versus job durations, classpath counts, the 96 + 96 + 96 + 24 integer cases and the scope of the negative controls.\n\nAll 131 targeted Python tests and 12 Rust tests passed, including the live CLI and archived Boolean refutation. Cost estimate, tag and lint passed. All 192 targets in the earlier changed-test selection passed, but its receipt `009ee066c1e7` was incomplete because I continued editing during execution. The targeted checks ran separately on stable inputs. Verified 208 historical selector records (13,739 rows), 114 collector outputs and 117 relative links. Requalified eight Spring sides, reopened both Lean assessments and matched all six staged Markdown renderings byte for byte.\n\n### Notes / follow-ups\n\n- The original jobs cover the prepared sources named in the results. No new proof jobs ran during review. The first controls job `fe360d52` failed in the harness and the corrected job `6f57b3ab` passed. The measurements precede these review fixes.\n- `lib/src/jvm_witness.rs` checks file-backed class loads on JDK 9 and later. JDK 8 exposes only the owner’s code source on this path. Keep the project workflow on a JVM with class-load logging until dependency origins can be checked there too.\n- `llm-dlc/tools/project_formal_predicate.py` checks the source, upstream method references and observed providers. A reviewer still needs to confirm that the oracle is independent. D01 uses a real map lookup and D07 checks nested script data.\n- `verification/experiments/boolean-predicates-and-word-lemmas/lucene_word_lemmas_controls.py` uses synthetic model records to isolate the stale archive and wrong-algorithm refusals. The successful theorem counts come from the two Lean jobs. The single-record suffix and arbitrary-sequence Java obligations remain open in `lib/python/lean_application.py`.\n- For `llm-dlc/tools/test_project_plan.py`, use the test runner’s isolated environment. Direct runs inherited event settings, and setting `JVMCONTRACT` globally also triggered a subprocess mock in the retained-JAR test. All 31 tests passed in isolation with the live binary scoped to the proof-output suite."
+    }
+  ],
   "appliedEvents": {
     "ev-1541025c84d61185": {
       "at": "2026-12-20T22:21:13Z",
       "kind": "created"
+    },
+    "review-notes-boolean-predicates-and-word-lemmas-review-69fd9cefe868": {
+      "at": "2026-12-21T05:11:39Z",
+      "causalOrder": [
+        "2026-12-21T05:11:39Z",
+        "review-notes-boolean-predicates-and-word-lemmas-review-69fd9cefe868"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boolean-predicates-and-word-lemmas",
@@ -393,6 +415,26 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "Items 1-2 of registered-schedule-checks split into their own shorter brief to run next; domain on agy Carbon high, review on Codex Astra 6.3 max; the queue holds after it."
+    },
+    {
+      "actor": "boolean-predicates-and-word-lemmas-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-21T05:11:39Z",
+      "causalOrder": [
+        "2026-12-21T05:11:39Z",
+        "review-notes-boolean-predicates-and-word-lemmas-review-69fd9cefe868"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boolean-predicates-and-word-lemmas-review-69fd9cefe868",
+      "eventRef": "boolean-predicates-and-word-lemmas-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
+      "newRevision": 1,
+      "priorDefinitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
+      "priorRevision": 1,
+      "reason": "Recorded pre-landing review & fixer notes from boolean-predicates-and-word-lemmas-review"
     }
   ],
   "definitionSha256": "d033eb0cb38a2b2d5b34a52d766bfc206bb83fce91993f6f3b99b3627c016819",
