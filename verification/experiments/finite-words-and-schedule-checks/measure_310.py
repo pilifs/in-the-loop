@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import pwd
 import shutil
 import subprocess
 import sys
@@ -29,7 +30,7 @@ import checker_output
 from oracle import totals
 from targets import route, runtime, runtime_jar, runtime_jdk, sidecar
 
-HOST_HOME = Path.home()
+HOST_HOME = Path(pwd.getpwuid(os.getuid()).pw_dir)
 JDK_ROOT = HOST_HOME / ".sdkman/candidates/java"
 CACHE = HOST_HOME / ".cache/in-the-loop"
 BUILD_JDK = JDK_ROOT / "25.0.5.0+8-tem"
@@ -109,6 +110,8 @@ def prepare_threeten(work: Path):
         made = runtime.PREPARES[locked.source["route"]](plan, rev, locked, where)
         if getattr(made, "stage", None) != "artifacts-ready":
             raise ValueError(f"{rev} preparation failed: {getattr(made, 'diagnostic', made)}")
+        made = replace(made, workdir=str(where))
+        (where / runtime.RECORD).write_text(json.dumps(made.as_dict(), indent=2, ensure_ascii=False) + "\n")
         prepared[rev] = made
     return plan, prepared
 
@@ -156,7 +159,7 @@ def verify_oracle(work: Path, plan, prepared) -> dict:
             raise ValueError(f"{rev} oracle check failed: observed={observed} wrong={wrong}")
         if rev == "fix" and (observed["clock"] != 0 or observed["reverse"] != 0 or observed["sameDay"] != 0):
             raise ValueError(f"fix revision failed oracle obligation: {observed}")
-        if rev == "parent" and (observed["clock"] != 9120 or observed["reverse"] != 0 or observed["sameDay"] != 0):
+        if rev == "parent" and (observed["clock"] != 6912 or observed["reverse"] != 0 or observed["sameDay"] != 0):
             raise ValueError(f"parent revision unexpected oracle counts: {observed}")
         report["revisions"][rev] = {
             "commit": p.commit,
@@ -213,6 +216,7 @@ def profile_outcome(row: dict) -> dict:
         "target": row.get("target"),
         "problem": row.get("problem"),
         "ending": endings[-1] if endings else None,
+        "proofEnding": next((r.get("ending") for r in runs if isinstance(r, dict) and r.get("purpose") == "proof"), endings[-1] if endings else None),
         "complete": checker_output.wire.at(row, "stated", "bounds", "complete"),
         "unwind": checker_output.wire.at(row, "stated", "bounds", "unwind"),
         "maxArrayLength": search.get("max_array_length") if "max_array_length" in search else pair_search.get("max_array_length"),

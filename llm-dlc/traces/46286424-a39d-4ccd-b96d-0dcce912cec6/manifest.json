@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T09:16:22Z",
-  "duration_seconds": 538353,
+  "ended": "2026-12-21T09:20:47Z",
+  "duration_seconds": 538618,
   "stats": {
     "turns": 9,
-    "api_calls": 1133,
-    "tool_calls": 1705,
-    "tool_errors": 72,
+    "api_calls": 1145,
+    "tool_calls": 1719,
+    "tool_errors": 73,
     "compactions": 10,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 8088940,
-      "output_tokens": 1046614,
-      "cache_read_input_tokens": 326101891,
+      "input_tokens": 8128522,
+      "output_tokens": 1055358,
+      "cache_read_input_tokens": 328427248,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 817,
-    "Bash": 473,
-    "manage_task": 263,
-    "Edit": 122,
-    "Write": 30
+    "Read": 823,
+    "Bash": 477,
+    "manage_task": 264,
+    "Edit": 124,
+    "Write": 31
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -83,6 +83,7 @@
     "verification/experiments/concurrency-transfer-10/turn-14-handoff.md",
     "verification/experiments/finite-words-and-schedule-checks/benchmark_schedule_cover.py",
     "verification/experiments/finite-words-and-schedule-checks/measure_310.py",
+    "verification/experiments/finite-words-and-schedule-checks/schedule_cover_benchmark.manifest.json",
     "verification/experiments/finite-words-and-schedule-checks/threeten.manifest.json",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/evidence-notes.md",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/public/adapter/review_idle_place_schedules.py",
@@ -251,24 +252,24 @@
     {
       "index": 10,
       "started": "2026-12-21T09:11:12Z",
-      "ended": "2026-12-21T09:16:22Z",
+      "ended": "2026-12-21T09:20:47Z",
       "turns": 0,
-      "api_calls": 24,
+      "api_calls": 36,
       "usage": {
-        "input_tokens": 283930,
-        "output_tokens": 11247,
-        "cache_read_input_tokens": 2419211,
+        "input_tokens": 323512,
+        "output_tokens": 19991,
+        "cache_read_input_tokens": 4744568,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 179718
+      "peak_context_tokens": 207955
     }
   ],
   "log": {
-    "sha256": "49d285d9da7a0c4b7d3a3b0a91da19b65b926ccda7e698e1797466810b48b5b2",
-    "bytes": 15134061,
-    "lines": 2962,
+    "sha256": "86d25dd712e45ee8082cb0f0f05695a7978125a6c40a16f51c95608ac3ca6173",
+    "bytes": 15220505,
+    "lines": 2988,
     "gzip_bytes": null,
-    "cutId": "74688ee61801f24e6ee24e25f73570ce8cfd4c05036b2c7be620b76e7fcd0473",
+    "cutId": "b19042e8eb37b9b8eef888c9b02a99fcaf64f6002fb5e44bbe9a57873c6253c6",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -393,6 +394,14 @@
       "summary": "Execute registered JVM schedule checks in project_worker and share prefix trees",
       "body": "Priority 4a-4c shared implementation, prefix-tree benchmark, docs and Commons Pool #452 worker-schedule-cover-1 registration (frozen before JUnit #6261):\n- lib/python/schedule_cover.py: replace tuple(choices[:position]) prefix-dictionary keys with exact (parent_node, actor) trie nodes and per-run array('I') node-ID vectors; cross-check record-derived terminal first indices and early-stop witness index against receipt; require replay equivalence across choices, preludes, instructions including local tails, terminal kind, observation and actor endings, and reject conflicting/duplicate replays or blocked replays mislabeled as complete.\n- examples/tools/targets/schedule_explorer.py & test_schedule_explorer.py: add optional single-property early-stop witness mode (--stop-on-outside / objective=first-outside-witness) that immediately replays the first disallowed terminal from the initial state and stops with complete=false when repeated; reject scenario/helper classes shadowing ScheduleMain or archive classes on the classpath.\n- jobs/project_inputs.py & llm-dlc/tools/{project_schedule_cover,project_evidence,project_worker,project_review,attempt_events,review_preparation,test_project_schedule_cover}.py: make route.scheduleCover.execution='project-worker/v1' executable inside project_worker.py without case-specific Python runners, pinning question/scenarios/explorer/controller/launcher/checker inputs, enforcing pre-launch and post-finite single-producer (claim, side) uniqueness and completeness before writing results, deriving original vs dependency roles from prepared artifacts, recording stage.json dispositions, and rederiving verdicts independently in project_schedule_cover.py.\n- verification/experiments/finite-words-and-schedule-checks/{baseline_schedule_cover_700fee8a4912,benchmark_schedule_cover}.py, verification/projects/apache/commons-pool/452/.../assessments/worker-schedule-cover-1/**, lib/README.md, ARCHITECTURE.md, llm-dlc/project-proof.md, lib/tests/costs.json.\nVerified with cargo test (66 binaries), test_costs.py lint, and test_costs.py run --changed (273 clean targets / 4,349 tests passed; only pre-existing main failures in test_loop_inventory, test_writer_upcoming, and post-landing test_script_inventory).",
       "log_sha256": "49d285d9da7a0c4b7d3a3b0a91da19b65b926ccda7e698e1797466810b48b5b2"
+    },
+    {
+      "change_id": "xrwyokvmkxqypvqktulonxzwvrowrwms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register JUnit #6261 on frozen shared code and fix measure_310 oracle record",
+      "body": "Second-consumer transfer and ThreeTen oracle record fix:\n- verification/projects/junit-team/junit-framework/6261/.../assessments/worker-schedule-cover-1/**: register JUnit #6261 as unchanged second consumer on frozen Priority 4 shared code (0803966bfad6c641f260bdaa61723ed7db71ef85) via project_plan.py check, brief_queue.py project-setup and brief_queue.py project-job with zero case-specific Python runners and zero shared-code or command edits.\n- verification/experiments/finite-words-and-schedule-checks/measure_310.py & threeten.manifest.json: persist prepared.json and workdir in prepare_threeten for runtime.run_controls, check exact parent clock mismatch count (6,912 of 36,864 pairs), and record proofEnding alongside run endings; verified locally against all 36,864 pairs and wrong-unit mutant on both revisions.\n- verification/experiments/finite-words-and-schedule-checks/schedule_cover_benchmark.manifest.json: offline batch manifest for fresh-process schedule_cover.py prefix-sharing benchmark.",
+      "log_sha256": "86d25dd712e45ee8082cb0f0f05695a7978125a6c40a16f51c95608ac3ca6173"
     }
   ],
   "logs": {
@@ -528,6 +537,15 @@
       "lines": 2962,
       "gzip_bytes": null,
       "cutId": "74688ee61801f24e6ee24e25f73570ce8cfd4c05036b2c7be620b76e7fcd0473",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "86d25dd712e45ee8082cb0f0f05695a7978125a6c40a16f51c95608ac3ca6173": {
+      "url": null,
+      "bytes": 15220505,
+      "lines": 2988,
+      "gzip_bytes": null,
+      "cutId": "b19042e8eb37b9b8eef888c9b02a99fcaf64f6002fb5e44bbe9a57873c6253c6",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
