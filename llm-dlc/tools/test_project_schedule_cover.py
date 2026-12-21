@@ -725,7 +725,7 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
         self.assertEqual([r["kind"] for r in legacy_res["rows"]], ["finite", "finite"])
 
     def test_worker_readback_requires_the_registered_stage_budget_and_jvm(self):
-        from unittest.mock import patch
+        from unittest.mock import Mock, patch
 
         self.question["claims"][0]["maxTransitions"] = 100
         self.write_registration()
@@ -741,6 +741,40 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
             return project_schedule_cover.qualify(self.root, self.directory, row, self.plan, raw, out, **kwargs)
 
         self.assertEqual(read()["kind"], "schedule cover")
+        # Retained worker assessments resolve collector outputs and sourceCommit inputs under collector_case.
+        prior_case = Path("assessments/original-worker")
+        retained_outputs = {
+            f"{prior_case.as_posix()}/{p.relative_to(self.directory).as_posix()}": p.read_bytes()
+            for p in out.rglob("*")
+            if p.is_file()
+        }
+        retained_evidence = Mock()
+        retained_evidence.output.side_effect = retained_outputs.__getitem__
+        retained_evidence.outputs = retained_outputs
+        prior_blobs = {
+            f"{prior_case.as_posix()}/schedule-cover.json": (self.directory / "schedule-cover.json").read_bytes(),
+            f"{prior_case.as_posix()}/public/scenario/CounterScenario.java": (
+                self.directory / "public/scenario/CounterScenario.java"
+            ).read_bytes(),
+            **{
+                rel: (self.root / rel).read_bytes()
+                for rel in (
+                    "examples/tools/targets/schedule_explorer.py",
+                    "examples/tools/targets/java/schedules/ScheduleController.java",
+                    "examples/tools/targets/java/schedules/ScheduleMain.java",
+                )
+            },
+        }
+        with patch.object(project_schedule_cover.job_setup, "shown", side_effect=lambda _rev, rel: prior_blobs.get(rel)):
+            self.assertEqual(
+                read(evidence=retained_evidence, collector_case=prior_case, source_commit="a" * 40)["kind"],
+                "schedule cover",
+            )
+            rt_bytes = (out / "runtime.json").read_bytes()
+            (out / "runtime.json").write_text("{}")
+            with self.assertRaisesRegex(Problem, "workspace copy differs"):
+                read(evidence=retained_evidence, collector_case=prior_case, source_commit="a" * 40)
+            (out / "runtime.json").write_bytes(rt_bytes)
         with patch.object(project_schedule_cover.job_setup, "shown", return_value=None):
             with self.assertRaisesRegex(Problem, "missing registered schedule input"):
                 read(source_commit="a" * 40)

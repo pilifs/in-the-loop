@@ -805,12 +805,13 @@ def _verify_worker_classpath_and_sources(
     receipt: dict,
     loaded: list[dict],
     evidence=None,
+    collector_case: Path | None = None,
     source_commit: str | None = None,
 ) -> list[dict]:
     """Independently verify source digests, explorer/controller digests, effective load order, roles and no-shadowing."""
     srcs = scenario_sources(directory, entry)
     if source_commit is not None:
-        case_rel = directory.relative_to(root).as_posix()
+        case_rel = (collector_case or directory.relative_to(root)).as_posix()
         pin_rel = f"{case_rel}/{plan['route']['scheduleCover']['path']}"
         if _committed_or_tree_sha(root, pin_rel, source_commit) != plan["route"]["scheduleCover"]["sha256"]:
             raise Problem("committed schedule-cover question at job sourceCommit differs from registered plan")
@@ -868,14 +869,18 @@ def _verify_worker_classpath_and_sources(
     originals_map = original_jars(handoff, task)
     changes = []
     if raw.get("freshBuilds"):
-        fresh_raw = _read_case_output(root, directory, out, f"runs/{raw['job']}/fresh-builds.json", evidence=evidence)
+        fresh_raw = _read_case_output(
+            root, directory, out, f"runs/{raw['job']}/fresh-builds.json", evidence, collector_case
+        )
         changes = json.loads(fresh_raw)
     dependencies: dict = {}
     registered_rt = pinned_runtime(root, plan)
     deployment_name = entry.get("deployment", "pins")
     if registered_rt is not None:
         registered_rt = scoped_runtime(root, registered_rt, task, originals_map, dependencies=dependencies)
-        runtime = json.loads(_read_case_output(root, directory, out, f"runs/{raw['job']}/runtime.json", evidence))
+        runtime = json.loads(
+            _read_case_output(root, directory, out, f"runs/{raw['job']}/runtime.json", evidence, collector_case)
+        )
         verify_public_runtime(registered_rt, runtime, changes)
         order = runtime["deployments"][deployment_name]["classpath"][side]
         expected_order = [{"file": path, "sha256": runtime["sha256"][path]} for path in order]
@@ -1032,6 +1037,7 @@ def qualify(
             receipt,
             loaded,
             evidence=evidence,
+            collector_case=collector_case,
             source_commit=source_commit,
         )
         originals = [{"file": Path(item["logicalFile"]).name, "sha256": item["sha256"]} for item in verified_originals]

@@ -12,27 +12,27 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T10:37:52Z",
-  "duration_seconds": 543243,
+  "ended": "2026-12-21T11:53:05Z",
+  "duration_seconds": 547756,
   "stats": {
-    "turns": 10,
-    "api_calls": 1239,
-    "tool_calls": 1831,
-    "tool_errors": 82,
-    "compactions": 10,
+    "turns": 11,
+    "api_calls": 1281,
+    "tool_calls": 1891,
+    "tool_errors": 86,
+    "compactions": 11,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 8463021,
-      "output_tokens": 1157206,
-      "cache_read_input_tokens": 359765825,
+      "input_tokens": 8755940,
+      "output_tokens": 1186100,
+      "cache_read_input_tokens": 367266389,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 851,
-    "Bash": 535,
+    "Read": 885,
+    "Bash": 559,
     "manage_task": 278,
-    "Edit": 134,
+    "Edit": 136,
     "Write": 33
   },
   "files_touched": [
@@ -259,24 +259,38 @@
     {
       "index": 10,
       "started": "2026-12-21T09:11:12Z",
-      "ended": "2026-12-21T10:37:52Z",
-      "turns": 1,
-      "api_calls": 130,
+      "ended": "2026-12-21T11:34:12Z",
+      "turns": 2,
+      "api_calls": 134,
       "usage": {
-        "input_tokens": 658011,
-        "output_tokens": 121839,
-        "cache_read_input_tokens": 36083145,
+        "input_tokens": 705808,
+        "output_tokens": 124460,
+        "cache_read_input_tokens": 38000171,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 458364
+      "peak_context_tokens": 506156
+    },
+    {
+      "index": 11,
+      "started": "2026-12-21T11:34:12Z",
+      "ended": "2026-12-21T11:53:05Z",
+      "turns": 0,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 245122,
+        "output_tokens": 26273,
+        "cache_read_input_tokens": 5583538,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 220638
     }
   ],
   "log": {
-    "sha256": "0d669bb19ba610908df1250f2951f3e8daca2ef3afc0a9152d413415f1bc3ed1",
-    "bytes": 15897706,
-    "lines": 3212,
+    "sha256": "3355e71e5fb324336d3b520e6c87dd12a8b42dcc12637935ea4819e093cc20dd",
+    "bytes": 16637951,
+    "lines": 3318,
     "gzip_bytes": null,
-    "cutId": "9be7a50dec5e438facce142121303f2f88d6971db0c21d8c19f1fd8cfb92d6d3",
+    "cutId": "139bf9cebb4ac4da4f0b315a9888b08937ebea47777233656ec4cc9583d1235a",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -457,6 +471,14 @@
       "summary": "Check schedule prefixes, replay requests and full observations",
       "body": "Compare the complete Java observation even when it contains the terminal separator. Require identical enabled actors before different choices from one prefix, check the schedule requested of a replay, and derive the last unsettled transition from a refusal. Reject malformed completion flags, terminal counts and witness indices.\n\nPassed 34 targeted tests with one proof-tier skip, inventory lint and six damaged-record controls. All ten historical Pool and JUnit summaries and the secondary check matched. Requalified all 58 finite and ten schedule sides from 49 collector outputs and matched both staged reviews byte for byte.",
       "log_sha256": "0d669bb19ba610908df1250f2951f3e8daca2ef3afc0a9152d413415f1bc3ed1"
+    },
+    {
+      "change_id": "nprttrvlqrqvvqxxwztnrxmsvrkyvozn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Thread collector_case through worker schedule deployment readback",
+      "body": "Forward collector_case into _verify_worker_classpath_and_sources in llm-dlc/tools/project_schedule_cover.py so retainedAttempt assessments over project-worker/v1 schedule executions resolve fresh-builds.json, runtime.json, and sourceCommit inputs under the original assessment path while still verifying the retaining directory's local copies.\n\nVerified with test_project_schedule_cover.py (15/15), test_costs.py lint, test_costs.py run --changed (204/206 clean; only the two pre-existing baseline errors outside this range), and byte-for-byte staged review readback on Commons Pool #452 and JUnit #6261.",
+      "log_sha256": "3355e71e5fb324336d3b520e6c87dd12a8b42dcc12637935ea4819e093cc20dd"
     }
   ],
   "logs": {
@@ -637,6 +659,15 @@
       "lines": 3212,
       "gzip_bytes": null,
       "cutId": "9be7a50dec5e438facce142121303f2f88d6971db0c21d8c19f1fd8cfb92d6d3",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "3355e71e5fb324336d3b520e6c87dd12a8b42dcc12637935ea4819e093cc20dd": {
+      "url": null,
+      "bytes": 16637951,
+      "lines": 3318,
+      "gzip_bytes": null,
+      "cutId": "139bf9cebb4ac4da4f0b315a9888b08937ebea47777233656ec4cc9583d1235a",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
