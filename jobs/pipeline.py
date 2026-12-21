@@ -31,7 +31,7 @@ $VERIFY_MACHINE_CONFIG; read by every checkout and workspace on the machine), th
 
 import argparse
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 import copy
 import datetime as dt
 import difflib
@@ -51,6 +51,7 @@ import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import uuid
@@ -947,12 +948,22 @@ def _load_recorded_cache(path: Path | None) -> dict[str, list[str]]:
 def _save_recorded_cache(path: Path | None, entries: dict[str, list[str]]) -> None:
     if path is None:
         return
+    # Independent readers may refresh the same cache concurrently, even
+    # within one process. Only clean up the file this save created.
+    tmp = None
     try:
-        tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-        tmp.write_text(json.dumps(entries, separators=(",", ":")))
+        with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, prefix=f".{path.name}.",
+                                         suffix=".tmp", delete=False) as stream:
+            tmp = Path(stream.name)
+            stream.write(json.dumps(entries, separators=(",", ":")))
         os.replace(tmp, path)
+        tmp = None
     except OSError:
-        pass
+        pass  # A cache miss on the next read is harmless.
+    finally:
+        if tmp is not None:
+            with suppress(OSError):
+                tmp.unlink(missing_ok=True)
 
 
 def _result_trees(heads):
@@ -1024,9 +1035,10 @@ def recorded_on_heads():
             found.setdefault(job_id, head)
 
     if disk is not None:
-        # Keep the current trees first, including the canonical one. Evicting
-        # an active tree for a historical entry would dirty the next warm read.
-        keep = list(dict.fromkeys([*active, *reversed(disk)]))[:_RECORDED_CACHE_LIMIT]
+        # New saves put visible trees first, canonical first among them.
+        # Keep the remaining trees in that saved order across evictions.
+        # A hit alone never rewrites the file just to change the order.
+        keep = list(dict.fromkeys([*active, *disk]))[:_RECORDED_CACHE_LIMIT]
         if disk.keys() != set(keep):
             _save_recorded_cache(cache_path, {t: disk[t] if t in disk else sorted(active[t]) for t in keep})
     return found

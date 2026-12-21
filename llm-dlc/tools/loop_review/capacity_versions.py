@@ -194,6 +194,8 @@ _CLOCK_SCOPES = {
     "9e19be8a60d0259051c3060a5247dffa970ece6f4b1c7b5fd4fc20c24d76272e",
     # Wake after worker release. Reservations, step deadlines and memory pressure checks retain their clocks.
     "b004493be156f16d12bdfad970da6b54b536d66de7969adafca1ef92f46cc425",
+    # Keep visible results trees first across saves and isolate each temporary. Admission and clocks are unchanged.
+    "2ca29b03f0fee455ad6e32dadcd3d5ca80f7ed351a565e6b9ce03088eed3532a",
 }
 
 

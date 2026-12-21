@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-20T23:32:38.705Z",
-  "duration_seconds": 11556,
+  "ended": "2026-12-21T00:05:22.995Z",
+  "duration_seconds": 13521,
   "stats": {
-    "turns": 6,
-    "api_calls": 583,
-    "tool_calls": 992,
+    "turns": 7,
+    "api_calls": 626,
+    "tool_calls": 1059,
     "tool_errors": 23,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 1133571,
-      "output_tokens": 196625,
-      "cache_read_input_tokens": 175295667,
+      "input_tokens": 1613924,
+      "output_tokens": 209426,
+      "cache_read_input_tokens": 193968747,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 505,
-    "Bash": 452,
-    "followup_task": 27,
+    "exec": 541,
+    "Bash": 480,
+    "followup_task": 30,
     "send_message": 4,
     "spawn_agent": 3,
     "list_agents": 1
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-20T23:32:38.705Z",
-      "turns": 2,
-      "api_calls": 264,
+      "ended": "2026-12-21T00:05:22.995Z",
+      "turns": 3,
+      "api_calls": 307,
       "usage": {
-        "input_tokens": 558094,
-        "output_tokens": 91151,
-        "cache_read_input_tokens": 61569603,
+        "input_tokens": 1038447,
+        "output_tokens": 103952,
+        "cache_read_input_tokens": 80242683,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 426559
+      "peak_context_tokens": 472228
     }
   ],
   "log": {
-    "sha256": "a47a5760b8342cb91aa4c230b9fb09e15868af4756da14890b3e39a333ea9848",
-    "bytes": 8052899,
-    "lines": 4578,
+    "sha256": "567c6d88833a29e85879400ebb4d62b09d876aa2500ea07e903adb508974b563",
+    "bytes": 8480813,
+    "lines": 4916,
     "gzip_bytes": null,
-    "cutId": "72a2600b0d8014cb21e6eb8ceb2b2763d525390a55e9084cb1cba8142ad7224b",
+    "cutId": "a1b37a771be44d3e57dd6b7d256e8d2eac7b823719d4e182d24df998871f09aa",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -333,6 +333,14 @@
       "summary": "Refresh the private Wave A candidate against rendered metrics",
       "body": "The checkpoint at 8131f4199873 included an experiment manifest before its generated summary and metrics. Use the already checked local line through dfea0f244555 as the first parent and retain the fifteen Wave A changes through 5445cd58d1d3 as the second.\n\nThe merge had no conflicts. The repository renderer regenerated the aggregate pages. All application code, tests, inventories, change records and architecture files matched the Wave A candidate byte for byte.",
       "log_sha256": "a47a5760b8342cb91aa4c230b9fb09e15868af4756da14890b3e39a333ea9848"
+    },
+    {
+      "change_id": "ltkmrylyvwvyplmmxyuwvnqvotlzkyys",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve recent results trees through successive evictions",
+      "body": "Keep the canonical and visible trees first on each necessary save, then keep older entries in their saved order. A warm hit avoids rewriting the cache. Give each save an exclusive temporary so failure cannot discard the prior cache or another save. The runner admission rules and clocks are unchanged.\n\nAdapted review c6e43909c095. Both regressions failed on the Wave A candidate. The proposed cleanup also removed a pre-existing temporary. All 32 queue view tests and 14 inventory tests passed. Four concurrent saves with an injected replacement failure left one complete cache and no owned staging files.",
+      "log_sha256": "567c6d88833a29e85879400ebb4d62b09d876aa2500ea07e903adb508974b563"
     }
   ],
   "logs": {
@@ -621,6 +629,15 @@
       "lines": 4578,
       "gzip_bytes": null,
       "cutId": "72a2600b0d8014cb21e6eb8ceb2b2763d525390a55e9084cb1cba8142ad7224b",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "567c6d88833a29e85879400ebb4d62b09d876aa2500ea07e903adb508974b563": {
+      "url": null,
+      "bytes": 8480813,
+      "lines": 4916,
+      "gzip_bytes": null,
+      "cutId": "a1b37a771be44d3e57dd6b7d256e8d2eac7b823719d4e182d24df998871f09aa",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

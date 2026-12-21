@@ -188,6 +188,37 @@ class ResultsTreeCache(unittest.TestCase):
             self.assertEqual(len(json.loads(cache.read_text())), 3)
             self.assertIn("d"*40, self.p._RECORDED)
 
+    def test_successive_evictions_keep_the_last_visible_tree_and_then_reuse_it(self):
+        cache = self.p._recorded_cache_path()
+        cache.write_text(json.dumps({"1"*40: self.jobs, "2"*40: [], "3"*40: []}))
+        with mock.patch.object(self.p, "_RECORDED_CACHE_LIMIT", 3):
+            for tree, retained in (("4", "2"), ("5", "4"), ("6", "5")):
+                self.cold_process()
+                self.trees[self.other] = tree*40
+                self.p.recorded_on_heads()
+                self.assertEqual(list(json.loads(cache.read_text())), ["1"*40, tree*40, retained*40])
+
+            # A returning tree needs neither a fresh listing nor a rewrite.
+            self.cold_process()
+            self.listings.clear()
+            self.trees[self.other] = "5"*40
+            with mock.patch.object(self.p, "_save_recorded_cache") as save:
+                self.assertEqual(self.p.recorded_on_heads(), dict.fromkeys(self.jobs, self.canonical))
+                save.assert_not_called()
+            self.assertEqual(self.listings, [])
+
+    def test_failed_cache_save_preserves_the_previous_cache_and_unrelated_files(self):
+        cache = self.p._recorded_cache_path()
+        cache.write_bytes(b"previous")
+        other = cache.with_name(f".{cache.name}.{os.getpid()}.tmp")
+        other.write_bytes(b"another save")
+        with mock.patch.object(self.p.os, "replace", side_effect=OSError("disk full")) as replace:
+            self.p._save_recorded_cache(cache, {"1"*40: self.jobs})
+        replace.assert_called_once()
+        self.assertEqual(cache.read_bytes(), b"previous")
+        self.assertEqual(other.read_bytes(), b"another save")
+        self.assertEqual(list(cache.parent.glob("*.tmp")), [other])
+
     def test_unavailable_or_partial_tree_lookup_falls_back_and_failed_listings_are_retried(self):
         self.lookup.side_effect = [OSError("unavailable"), subprocess.CompletedProcess([], 0, "bad\n", "")]
         self.visible = []
