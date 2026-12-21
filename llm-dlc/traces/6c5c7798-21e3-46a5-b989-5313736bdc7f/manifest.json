@@ -12,31 +12,31 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-21T05:55:55.898Z",
-  "duration_seconds": 3068909,
+  "ended": "2026-12-21T07:44:29.081Z",
+  "duration_seconds": 3075422,
   "stats": {
-    "turns": 4563,
-    "api_calls": 20912,
-    "tool_calls": 18517,
-    "tool_errors": 178,
-    "compactions": 51,
+    "turns": 4573,
+    "api_calls": 21069,
+    "tool_calls": 18670,
+    "tool_errors": 184,
+    "compactions": 52,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 51460,
-      "output_tokens": 8933376,
-      "cache_read_input_tokens": 6550095610,
-      "cache_creation_input_tokens": 32358214
+      "input_tokens": 51788,
+      "output_tokens": 9024570,
+      "cache_read_input_tokens": 6579873301,
+      "cache_creation_input_tokens": 32625279
     }
   },
   "tools": {
-    "Bash": 17837,
+    "Bash": 17984,
     "SendMessage": 305,
     "Edit": 105,
     "ToolSearch": 54,
-    "Read": 52,
-    "AskUserQuestion": 50,
-    "Write": 44,
-    "TaskStop": 40,
+    "Read": 53,
+    "AskUserQuestion": 52,
+    "Write": 46,
+    "TaskStop": 41,
     "ListAgents": 10,
     "Skill": 6,
     "PushNotification": 4,
@@ -89,6 +89,7 @@
     "~/.claude/projects/-home-user-code-in-the-loop/memory/away-2026-12-15-north-star-doa.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/brief-generation-flow.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/filter-stop-no-fallback.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/itl-recording-global.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/next-briefs-queue.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/no-pane-capture-during-allow.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/orchestrate-run-layout.md",
@@ -103,6 +104,7 @@
     "~/.claude/projects/-home-user-code-in-the-loop/memory/wait-as-background-task.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/watcher-merge-resolution-authority.md",
     "~/.claude/settings.json",
+    "~/.local/share/in-the-loop/itl-recording/rec",
     "~/code/in-the-loop-checkpoint-review/llm-dlc/tools/checkpoint.py",
     "~/code/in-the-loop-checkpoint-review/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-checkpoint-review/llm-dlc/tools/test_checkpoint.py",
@@ -835,24 +837,38 @@
     {
       "index": 51,
       "started": "2026-12-20T19:52:51.337Z",
-      "ended": "2026-12-21T05:55:55.898Z",
-      "turns": 24,
-      "api_calls": 205,
+      "ended": "2026-12-21T06:37:15.464Z",
+      "turns": 25,
+      "api_calls": 214,
       "usage": {
-        "input_tokens": 460,
-        "output_tokens": 119213,
-        "cache_read_input_tokens": 57560016,
-        "cache_creation_input_tokens": 1055473
+        "input_tokens": 480,
+        "output_tokens": 125726,
+        "cache_read_input_tokens": 61399567,
+        "cache_creation_input_tokens": 1066382
       },
-      "peak_context_tokens": 420725
+      "peak_context_tokens": 431634
+    },
+    {
+      "index": 52,
+      "started": "2026-12-21T06:40:27.071Z",
+      "ended": "2026-12-21T07:44:29.081Z",
+      "turns": 9,
+      "api_calls": 148,
+      "usage": {
+        "input_tokens": 308,
+        "output_tokens": 84681,
+        "cache_read_input_tokens": 25938140,
+        "cache_creation_input_tokens": 256156
+      },
+      "peak_context_tokens": 269890
     }
   ],
   "log": {
-    "sha256": "4e4ccbf8741e717c09d43a335a180213203ddc0fabe87401797d65f2bc565cdf",
-    "bytes": 80443697,
-    "lines": 103625,
+    "sha256": "e6630f70cdc53643eac95c7b4d0c83af78e603c299993834125996d2f9a627ee",
+    "bytes": 81241653,
+    "lines": 104633,
     "gzip_bytes": null,
-    "cutId": "0b73f8322a6afe5d590f6d44a621aa6a90e4aa64394ad6c4e2072a07b12689ce",
+    "cutId": "396dc2cd3069f8c8e709f34d69b7defdbe92ea71e4add3c0426172fa6537741e",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -55247,6 +55263,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "4e4ccbf8741e717c09d43a335a180213203ddc0fabe87401797d65f2bc565cdf"
+    },
+    {
+      "change_id": "pzluppvzokvvxsnxrtuqyymmkkktrmvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Update the advance setup policy",
+      "body": "Keep the foreground turn and apply the preparation decision at the next watcher poll.",
+      "log_sha256": "e6630f70cdc53643eac95c7b4d0c83af78e603c299993834125996d2f9a627ee"
     }
   ],
   "logs": {
@@ -77768,6 +77792,15 @@
       "lines": 103625,
       "gzip_bytes": null,
       "cutId": "0b73f8322a6afe5d590f6d44a621aa6a90e4aa64394ad6c4e2072a07b12689ce",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "e6630f70cdc53643eac95c7b4d0c83af78e603c299993834125996d2f9a627ee": {
+      "url": null,
+      "bytes": 81241653,
+      "lines": 104633,
+      "gzip_bytes": null,
+      "cutId": "396dc2cd3069f8c8e709f34d69b7defdbe92ea71e4add3c0426172fa6537741e",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

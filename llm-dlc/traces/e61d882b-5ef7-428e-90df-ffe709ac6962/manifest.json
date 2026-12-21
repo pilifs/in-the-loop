@@ -12,37 +12,37 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-21T05:52:57.201Z",
-  "duration_seconds": 2913314,
+  "ended": "2026-12-21T07:43:37.650Z",
+  "duration_seconds": 2919954,
   "stats": {
-    "turns": 1001,
-    "api_calls": 11841,
-    "tool_calls": 10252,
+    "turns": 1007,
+    "api_calls": 11885,
+    "tool_calls": 10297,
     "tool_errors": 97,
-    "compactions": 46,
+    "compactions": 47,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 127993,
-      "output_tokens": 8414384,
-      "cache_read_input_tokens": 3697021787,
-      "cache_creation_input_tokens": 23644582
+      "input_tokens": 128091,
+      "output_tokens": 8465956,
+      "cache_read_input_tokens": 3706113966,
+      "cache_creation_input_tokens": 23880135
     }
   },
   "tools": {
-    "Bash": 9333,
+    "Bash": 9373,
     "SendMessage": 290,
     "Edit": 139,
-    "Read": 124,
-    "Write": 122,
-    "ToolSearch": 67,
+    "Read": 125,
+    "Write": 123,
+    "ToolSearch": 68,
     "AskUserQuestion": 29,
     "ListAgents": 23,
     "CronCreate": 22,
     "TaskStop": 22,
-    "CronDelete": 20,
+    "CronDelete": 21,
     "Agent": 18,
+    "CronList": 13,
     "Monitor": 13,
-    "CronList": 12,
     "Skill": 5,
     "mcp__claude_ai_Claude_Docs__update": 5,
     "PushNotification": 2,
@@ -60,6 +60,7 @@
     "/tmp/claude-1001/s/380260374133/scratchpad/inventory/slice2-notes-801-1600.md",
     "verification/findings.md",
     "~/.cache/in-the-loop/advisor/agent-started-runs-writeup.md",
+    "~/.cache/in-the-loop/advisor/boolean-predicates-itl-report-2026-12-21.md",
     "~/.cache/in-the-loop/advisor/boolean-predicates-progress-2026-12-21.md",
     "~/.cache/in-the-loop/advisor/brief-generation-quality-takeaway.md",
     "~/.cache/in-the-loop/advisor/brief-progress-2026-12-18.md",
@@ -853,24 +854,38 @@
     {
       "index": 46,
       "started": "2026-12-19T16:22:14.359Z",
-      "ended": "2026-12-21T05:52:57.201Z",
+      "ended": "2026-12-21T06:21:07.564Z",
       "turns": 19,
-      "api_calls": 188,
+      "api_calls": 194,
       "usage": {
-        "input_tokens": 436,
-        "output_tokens": 151332,
-        "cache_read_input_tokens": 52111867,
-        "cache_creation_input_tokens": 743522
+        "input_tokens": 450,
+        "output_tokens": 160412,
+        "cache_read_input_tokens": 54856104,
+        "cache_creation_input_tokens": 759689
       },
-      "peak_context_tokens": 450457
+      "peak_context_tokens": 466624
+    },
+    {
+      "index": 47,
+      "started": "2026-12-21T06:21:08.241Z",
+      "ended": "2026-12-21T07:43:37.650Z",
+      "turns": 6,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 84,
+        "output_tokens": 42492,
+        "cache_read_input_tokens": 6347942,
+        "cache_creation_input_tokens": 219386
+      },
+      "peak_context_tokens": 240560
     }
   ],
   "log": {
-    "sha256": "03bb493577cbc1855beea628ddc984102be0b6c26d793e2e5390244d506324ce",
-    "bytes": 57150899,
-    "lines": 54462,
+    "sha256": "8e4dc6cee096d5803e5155b84c4f6f65b6955c6be44b8923b7bf625ef1962e30",
+    "bytes": 57492963,
+    "lines": 54789,
     "gzip_bytes": null,
-    "cutId": "b71093e00722a636149c8fff24689b1d9d2d224b457cfd2a23ad0d767221b803",
+    "cutId": "6b978a6266cded183f10925021a4d4991b70192e9be36f90cd2c851a01e66c88",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -44796,6 +44811,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "03bb493577cbc1855beea628ddc984102be0b6c26d793e2e5390244d506324ce"
+    },
+    {
+      "change_id": "pzluppvzokvvxsnxrtuqyymmkkktrmvl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Update the advance setup policy",
+      "body": "Keep the foreground turn and apply the preparation decision at the next watcher poll.",
+      "log_sha256": "8e4dc6cee096d5803e5155b84c4f6f65b6955c6be44b8923b7bf625ef1962e30"
     }
   ],
   "logs": {
@@ -56016,6 +56039,15 @@
       "lines": 54462,
       "gzip_bytes": null,
       "cutId": "b71093e00722a636149c8fff24689b1d9d2d224b457cfd2a23ad0d767221b803",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "8e4dc6cee096d5803e5155b84c4f6f65b6955c6be44b8923b7bf625ef1962e30": {
+      "url": null,
+      "bytes": 57492963,
+      "lines": 54789,
+      "gzip_bytes": null,
+      "cutId": "6b978a6266cded183f10925021a4d4991b70192e9be36f90cd2c851a01e66c88",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
