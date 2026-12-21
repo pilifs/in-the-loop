@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-21T10:59:24.236Z",
-  "duration_seconds": 717929,
+  "ended": "2026-12-21T11:03:03.420Z",
+  "duration_seconds": 718148,
   "stats": {
     "turns": 10,
-    "api_calls": 740,
-    "tool_calls": 1396,
+    "api_calls": 758,
+    "tool_calls": 1430,
     "tool_errors": 23,
     "compactions": 5,
     "peak_context_tokens": 365118,
     "usage": {
-      "input_tokens": 1738418,
-      "output_tokens": 240779,
-      "cache_read_input_tokens": 147610267,
+      "input_tokens": 1768005,
+      "output_tokens": 249028,
+      "cache_read_input_tokens": 153549811,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 719,
-    "Bash": 604,
-    "apply_patch": 66,
+    "exec": 737,
+    "Bash": 619,
+    "apply_patch": 67,
     "wait": 7
   },
   "files_touched": [
@@ -66,6 +66,7 @@
     "llm-dlc/tools/test_durable_brief.py",
     "llm-dlc/tools/test_project_lean.py",
     "llm-dlc/tools/test_project_schedule_cover.py",
+    "verification/experiments/finite-words-and-schedule-checks/measure_310.py",
     "verification/experiments/lean-live-hardening-5/h1_h2_controls.py",
     "verification/experiments/lean-live-hardening-5/h5_jvm_replay.py",
     "verification/experiments/lean-live-hardening-5/readback.py"
@@ -144,24 +145,24 @@
     {
       "index": 5,
       "started": "2026-12-21T05:34:23.782Z",
-      "ended": "2026-12-21T10:59:24.236Z",
+      "ended": "2026-12-21T11:03:03.420Z",
       "turns": 2,
-      "api_calls": 131,
+      "api_calls": 149,
       "usage": {
-        "input_tokens": 340594,
-        "output_tokens": 40624,
-        "cache_read_input_tokens": 27729013,
+        "input_tokens": 370181,
+        "output_tokens": 48873,
+        "cache_read_input_tokens": 33668557,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 314545
+      "peak_context_tokens": 343991
     }
   ],
   "log": {
-    "sha256": "8deab4091f1bcaad852abc31f9f9eb65339872441d4ec7c3e6c63dd5fff8f774",
-    "bytes": 12955319,
-    "lines": 5796,
+    "sha256": "d924592b5139edcaf16d6d124789ac4256d472da931dda5160d8613b47c7b094",
+    "bytes": 13170183,
+    "lines": 5936,
     "gzip_bytes": null,
-    "cutId": "658004ac194b4f5033af27609fb1c19abfcc641a49fbfba5c9fe4033b47aed7b",
+    "cutId": "78a623b210834a838598022c733faedbe1b643d062c1cdab537f9691cb20535c",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -398,6 +399,14 @@
       "summary": "Check schedule producers, artifact members and timeout at admission",
       "body": "Reject missing, extra or overlapping finite rows before launching searches and recheck the registered producers at publication. Refuse ambiguous deployments and unsupported launch inputs. Require the named scenario in the compiled classes and check helper shadowing against the actual setup member map. Compare the job step timeout with its registration independently of the estimate.\n\nPassed 132 targeted tests with the proof-tier JVM sweep skipped and ran cost lint. Both original project jobs passed the offline input check at b27e4837077a and rejected a substituted timeout. Requalified both staged reviews with the registered producers.",
       "log_sha256": "8deab4091f1bcaad852abc31f9f9eb65339872441d4ec7c3e6c63dd5fff8f774"
+    },
+    {
+      "change_id": "ylqqkpuuvmnlmvryvkrzxmowumtmxtrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check ThreeTen strategy identity and JVM replay evidence",
+      "body": "Pass the exact Bitwuzla library measured by the driver to the checker and compare its reported digest, solver and diagram strategy. Require JVM replay for the parent counterexample and reject unexpected same-day violations. Keep one correct same-day execution pin.\n\nValidated all 26 collected measurements and six original execution digests, refused 64 altered controls and checked three install layouts with differing versioned and unversioned files. The changed-test selector found no suites for the standalone driver. No jobs were submitted.",
+      "log_sha256": "d924592b5139edcaf16d6d124789ac4256d472da931dda5160d8613b47c7b094"
     }
   ],
   "logs": {
@@ -611,6 +620,15 @@
       "lines": 5796,
       "gzip_bytes": null,
       "cutId": "658004ac194b4f5033af27609fb1c19abfcc641a49fbfba5c9fe4033b47aed7b",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "d924592b5139edcaf16d6d124789ac4256d472da931dda5160d8613b47c7b094": {
+      "url": null,
+      "bytes": 13170183,
+      "lines": 5936,
+      "gzip_bytes": null,
+      "cutId": "78a623b210834a838598022c733faedbe1b643d062c1cdab537f9691cb20535c",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }

@@ -56,18 +56,13 @@ RECEIPTS = {
     ),
     "same-day-observed": (
         "receipts/same-day-observed/20261120T215307Z-e4c9c400/records/execution.json",
-        "6897c22dfdf0d6c62ad5071054b648f404631fd1bcf8d482d3c7d5d5ff3bdad0",
+        "6897c22dfdf0d6c62ad5071054b648f404631fd1bcf8d482d3c7d5d2ff3bdad0",
     ),
     "clock-fix-short-crossings": (
         "receipts/clock-fix-short-crossings/20261120T001851Z-e0f10b94/records/execution.json",
         "42a127d09023d1c09bcc28883e3317ea080edcd05f4f2036f15515cbd8805a33",
     ),
 }
-# Exact SHA-256 of same-day-observed execution.json verified from checkout.
-RECEIPTS["same-day-observed"] = (
-    "receipts/same-day-observed/20261120T215307Z-e4c9c400/records/execution.json",
-    "6897c22dfdf0d6c62ad5071054b648f404631fd1bcf8d482d3c7d5d2ff3bdad0",
-)
 
 MAIN_TASKS = (
     "clock-fix-observed",
@@ -200,7 +195,8 @@ def resolve_bitwuzla(solver: str) -> tuple[str | None, str | None]:
     so = next((p for p in candidates if p.is_file()), None)
     if so is None:
         raise ValueError(f"Bitwuzla shared library not found under {chosen}")
-    return str(chosen), runtime.sha256(so)
+    # The checker's directory lookup may choose a different unversioned library.
+    return str(so.resolve()), runtime.sha256(so)
 
 
 def profile_outcome(row: dict) -> dict:
@@ -250,6 +246,8 @@ def profile_outcome(row: dict) -> dict:
 
 
 def verify_parent_witness_against_oracle(row: dict):
+    if row["replay"] is not True or row["replayBy"] != "jvm":
+        raise ValueError("clock-parent counterexample needs a successful original JVM replay")
     ce = row.get("counterexample") or {}
     inputs = {item["name"]: item["value"] for item in (ce.get("inputs") or []) if isinstance(item, dict)}
     if set(inputs) != {"startTick", "endTick"}:
@@ -331,9 +329,25 @@ def run_task(exe: str, work: Path, label: str, task: str, solver: str, require_n
         "stdoutSha256": runtime.sha256(out),
         **usage,
     }
+    check_strategy(result)
     if task == "clock-parent-observed" and result["verdict"] == "violation":
         result["oracleWitnessCheck"] = verify_parent_witness_against_oracle(result)
     return result
+
+
+def check_strategy(row: dict):
+    base = row["requestedSolver"].split(":", 1)[0]
+    sat = (row.get("checkerIdentity") or {}).get("sat") or {}
+    expected = "Bitwuzla" if base.startswith("bitwuzla") else "CaDiCaL" if base == "cadical" else base
+    if sat.get("solver") != expected:
+        raise ValueError(f"{row['label']}: checker solver differs from {base}")
+    if base.startswith("bitwuzla"):
+        sha = row.get("bitwuzlaLibrarySha256")
+        if not sha or f"sha256:{sha}" not in sat.get("source", ""):
+            raise ValueError(f"{row['label']}: checker loaded a different Bitwuzla library")
+    finite = base if base in ("finite-words", "cadical-finite", "bitwuzla-finite") else None
+    if (row.get("finiteQueries") or {}).get("strategy") != finite:
+        raise ValueError(f"{row['label']}: finite query strategy differs from {base}")
 
 
 def assert_chronology_visible(row: dict):
@@ -410,6 +424,8 @@ def validate_mode(mode: str, rows: list[dict]):
             if sameday["complete"] is not True or sameday["vacuity"] != "non-vacuous":
                 raise ValueError(f"same-day-observed verified but incomplete/vacuous: {sameday}")
             assert_chronology_visible(sameday)
+        elif sameday["verdict"] != "unverifiable" or sameday["complete"] is not False or not sameday.get("problem"):
+            raise ValueError(f"same-day-observed contradicts the JVM oracle or lacks an explicit refusal: {sameday}")
     elif mode == "bitwuzla-finite":
         assert_four_main(by_label, expect_backing_zero=True)
         sameday = by_label["same-day-observed"]
