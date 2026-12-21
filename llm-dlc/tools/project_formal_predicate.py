@@ -908,12 +908,12 @@ def qualify_review(
             sel = c["selector"]
             raw_case = within(out, c["raw"]).read_bytes()
             _require(digest(raw_case) == c.get("rawSha256"), f"{side}: raw selector proof digest mismatch at {sel}")
-            cdec, ccomp = jvmcontract_io.read(raw_case.decode(errors="replace"), "prove", c["exit"], rows=1)
-            _require(ccomp.ok, f"{side}: invalid selector outcome at {sel}: {ccomp.reason}")
-            (cout,) = cdec.outcomes
-            target_name = f"verificationselectors.Calls#{native_selectors.case_name(sel)}()"
-            disp, reason = native_selectors.disposition(cout, target_name, normalized["bounds"], c["exit"], "result")
-            per_selector[str(sel)] = (disp, reason, cout)
+            try:
+                per_selector[str(sel)] = native_selectors.retained_case(
+                    raw_case, c, normalized["bounds"], "result", batched=True
+                )
+            except ValueError as exc:
+                raise Problem(f"{side}: invalid selector outcome at {sel}: {exc}") from None
 
         bdec, bcomp = jvmcontract_io.read_batch(
             native_bytes.decode(errors="replace"),

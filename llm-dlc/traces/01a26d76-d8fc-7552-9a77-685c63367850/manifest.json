@@ -12,30 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-21T05:19:41.801Z",
-  "duration_seconds": 697546,
+  "ended": "2026-12-21T05:23:02.094Z",
+  "duration_seconds": 697746,
   "stats": {
     "turns": 8,
-    "api_calls": 543,
-    "tool_calls": 1030,
-    "tool_errors": 17,
+    "api_calls": 563,
+    "tool_calls": 1067,
+    "tool_errors": 18,
     "compactions": 4,
     "peak_context_tokens": 365118,
     "usage": {
-      "input_tokens": 1338395,
-      "output_tokens": 175774,
-      "cache_read_input_tokens": 107282662,
+      "input_tokens": 1361105,
+      "output_tokens": 182400,
+      "cache_read_input_tokens": 110613519,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 525,
-    "Bash": 461,
-    "apply_patch": 37,
+    "exec": 545,
+    "Bash": 473,
+    "apply_patch": 42,
     "wait": 7
   },
   "files_touched": [
     "ARCHITECTURE.md",
+    "examples/tools/targets/native_selectors.py",
+    "examples/tools/targets/test_proof_output.py",
     "jobs/lean.md",
     "lib/README.md",
     "lib/python/lean_application.py",
@@ -49,6 +51,7 @@
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/brief_records.py",
     "llm-dlc/tools/durable_brief.py",
+    "llm-dlc/tools/project_formal_predicate.py",
     "llm-dlc/tools/project_lean.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/test_durable_brief.py",
@@ -117,24 +120,24 @@
     {
       "index": 4,
       "started": "2026-12-21T05:15:06.862Z",
-      "ended": "2026-12-21T05:19:41.801Z",
+      "ended": "2026-12-21T05:23:02.094Z",
       "turns": 1,
-      "api_calls": 34,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 146858,
-        "output_tokens": 8598,
-        "cache_read_input_tokens": 3391983,
+        "input_tokens": 169568,
+        "output_tokens": 15224,
+        "cache_read_input_tokens": 6722840,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 156105
+      "peak_context_tokens": 178624
     }
   ],
   "log": {
-    "sha256": "e08bf440ef68edee4ac3b722da34ac67aba9ee2abe2176dfcb54b24c38013e65",
-    "bytes": 9917890,
-    "lines": 4226,
+    "sha256": "7aa72bd1bdad1347d412f7b2f875c27c96b4c8a4fa21dff4e3f662a1b1f44472",
+    "bytes": 10122199,
+    "lines": 4381,
     "gzip_bytes": null,
-    "cutId": "e13a2dc0b35e9801ae50c8c7f151bcc7415f71ecbdba5ae947a0298c1a42fbaf",
+    "cutId": "5c08d9757c012dbd7d0f119178ee34cd8a9722462e818ce24142d226de2524d9",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -315,6 +318,14 @@
       "summary": "Check the requested JVM descriptor before selector specialization",
       "body": "The emitter selected a Boolean member for Law#holds(I)I because method lookup treated a JVM descriptor as a bare name. Resolve the int overload once and check the exact descriptor before generating any calls. Keep Java parameter-list targets and integer specializations working.\n\nVerified all three Rust batch tests, the cross-language predicate replay test and cost lint. An emit-only CLI fixture with int and long overloads accepted (int) and (I)Z and refused (I)I, (J)Z, (long) and trailing text.",
       "log_sha256": "e08bf440ef68edee4ac3b722da34ac67aba9ee2abe2176dfcb54b24c38013e65"
+    },
+    {
+      "change_id": "svmtlszzxlxvzusotnqymswpovknxozp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck strict selector batch evidence in both publishers",
+      "body": "A versionless specialized Boolean proof could qualify on readback, as could one carrying an assumed or contracted gap. Check each saved batch outcome against its recorded version, target, exit, assumptions and status in the example and project readers. Check live partition types and require Boolean member metadata. Preserve older integer receipts.\n\nAdded two unit controls and refreshed the inventory. All 102 targeted Python tests passed, including the live CLI check. Cost estimate, tag and lint passed. Revalidated 208 integer archives with 13,739 checked rows and all eight Spring sides. All six staged Markdown reviews matched byte for byte.",
+      "log_sha256": "7aa72bd1bdad1347d412f7b2f875c27c96b4c8a4fa21dff4e3f662a1b1f44472"
     }
   ],
   "logs": {
@@ -465,6 +476,15 @@
       "lines": 4226,
       "gzip_bytes": null,
       "cutId": "e13a2dc0b35e9801ae50c8c7f151bcc7415f71ecbdba5ae947a0298c1a42fbaf",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "7aa72bd1bdad1347d412f7b2f875c27c96b4c8a4fa21dff4e3f662a1b1f44472": {
+      "url": null,
+      "bytes": 10122199,
+      "lines": 4381,
+      "gzip_bytes": null,
+      "cutId": "5c08d9757c012dbd7d0f119178ee34cd8a9722462e818ce24142d226de2524d9",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }

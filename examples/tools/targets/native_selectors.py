@@ -641,6 +641,8 @@ def disposition(answer, method, bounds, rc, expected_assert="result == 1"):
         or not _is(wire.at(answer, "search", "max_array_length"), bounds["maxArrayLength"])
     ):
         return "open", "the native checker returned a different statement"
+    if facts["assumedGaps"] or facts["contractGaps"]:
+        return "open", "the strict selector result relied on an assumption or contract for a gap"
     if (
         facts["verdict"] == "verified"
         and facts["complete"] is True
@@ -660,6 +662,25 @@ def disposition(answer, method, bounds, rc, expected_assert="result == 1"):
         if facts["replayedBy"] == "interpreter":
             return "needs-jvm-replay", None
     return "open", wire.text(answer.get("problem")) or wire.text(answer.get("output")) or str(answer.get("verdict"))
+
+
+def retained_case(raw, row, bounds, expected_assert, *, batched):
+    """Recheck one saved specialization against its selector, linked metadata and native outcome."""
+    decoded, completed = checker_output.wire.read(raw.decode(errors="replace"), "prove", row.get("exit"), rows=1)
+    if not decoded.ok or len(decoded.outcomes) != 1:
+        raise ValueError(decoded.reason or "the retained checker record is not one outcome")
+    if not completed.ok:
+        raise ValueError(f"native status does not follow from the retained checker record: {completed.reason}")
+    (answer,) = decoded.outcomes
+    (version,) = decoded.versions
+    if batched and (not version or not _is(row.get("wireVersion"), version)):
+        raise ValueError("the retained selector batch item lacks a matching wire version")
+    name = f"{PACKAGE}.Calls#{case_name(row['selector'])}()"
+    status, reason = disposition(answer, name, bounds, row["exit"], expected_assert)
+    if (row.get("target") != name or status != row.get("status")
+            or row.get("assumptions", []) != (answer.get("stated") or {}).get("assumptions", [])):
+        raise ValueError("native status does not follow from the retained checker record")
+    return status, reason, answer
 
 
 def direct_boolean_replay(exe, jdk, cp, owner, method, selector_value, work):
@@ -758,14 +779,19 @@ def selector_batch(exe, jdk, cp, owner, method, parameter, guard, lo, hi, bounds
         if not batch_completed.ok:
             raise ValueError(batch_completed.reason)
         answer = batch_decoded.envelope
-        info = answer["partition"]
-        if (info["lo"], info["hi"], info["parameter"], info["guard"], info["emitOnly"], info["entry"]) != (
-                lo, hi, parameter, guard, emit_only, f"{owner}#{method}(int)"):
+        info = answer.get("partition")
+        if (not isinstance(info, dict) or not _is(info.get("lo"), lo) or not _is(info.get("hi"), hi)
+                or info.get("emitOnly") is not emit_only or info.get("parameter") != parameter
+                or info.get("guard") != guard or info.get("entry") != f"{owner}#{method}(int)"):
             raise ValueError("the requested selector partition changed")
-        if "descriptor" in info and info["descriptor"] != descriptor:
+        # Only the original integer emitter predates descriptor and interface metadata.
+        if info.get("descriptor", "(I)I") != descriptor:
             raise ValueError("the requested selector target descriptor changed")
-        if interface is not None and "interface" in info and info["interface"] is not interface:
+        if ((descriptor == "(I)Z" and type(info.get("interface")) is not bool)
+                or (interface is not None and "interface" in info and info["interface"] is not interface)):
             raise ValueError("the requested selector interface flag changed")
+        if info.get("admitted") != independent_admitted or any(type(n) is not int for n in info["admitted"]):
+            raise ValueError("the requested selector admission changed")
         generated = scratch / "work/specialization" / PACKAGE
         gate = task_dir / "Admission.jvm-bytecode"
         file = shared_dir / "Calls.jvm-bytecode"
@@ -779,7 +805,7 @@ def selector_batch(exe, jdk, cp, owner, method, parameter, guard, lo, hi, bounds
             raise ValueError("different selector admission guard")
         bytecode_selectors(file.read_bytes(), "Calls", lo, hi, (owner, method, descriptor), interface=interface)
         admitted = bytecode_selectors(gate.read_bytes(), "Admission", lo, hi)
-        if not admitted or admitted != info["admitted"] or admitted != independent_admitted:
+        if admitted != independent_admitted:
             raise ValueError("different or empty selector admission")
         for item in batch_decoded.items:
             n = int(item.id)
@@ -1030,7 +1056,10 @@ def validate_result(folder, plan, path):
     low, high = selector_envelope(doc["guard"], parameter, doc.get("maxCases", finite_check.LIMIT))
     if doc["envelope"] != [low, high] or any(type(n) is not int for n in doc["envelope"]):
         raise ValueError("different proved envelope")
-    if doc.get("emitter") != "jvmcontract-batch-result/v1":
+    batched = doc.get("emitter") == checker_output.wire.BATCH_RESULT_SCHEMA
+    if parsed_entry[2] == "(I)Z" and not batched:
+        raise ValueError("a Boolean selector requires a versioned batch")
+    if not batched:
         source = workflow.inside(out, (path.parent / "Admission.java").relative_to(out))
         if source.read_text() != java_source(
             "Admission", admission_methods(plan.claim["assume"], parameter, low, high)
@@ -1061,19 +1090,8 @@ def validate_result(folder, plan, path):
         raw = case_pack.read(out, r["raw"])  # the file, or its member of the pack its cases are kept in
         if hashlib.sha256(raw).hexdigest() != r["rawSha256"]:
             raise ValueError("different raw checker output")
-        if r["status"] != "open":
-            decoded, completed = checker_output.wire.read(raw.decode(errors="replace"), "prove", r["exit"], rows=1)
-            if not decoded.ok or len(decoded.outcomes) != 1:
-                raise ValueError(decoded.reason or "the retained checker record is not one outcome")
-            (answer,) = decoded.outcomes
-            name = PACKAGE + ".Calls#" + case_name(r["selector"]) + "()"
-            if (
-                not completed.ok
-                or r["target"] != name
-                or disposition(answer, name, doc["bounds"], r["exit"], expected_assert)[0] != r["status"]
-                or r.get("assumptions", []) != (answer.get("stated") or {}).get("assumptions", [])
-            ):
-                raise ValueError("native status does not follow from the retained checker record")
+        if batched or r["status"] != "open":
+            retained_case(raw, r, doc["bounds"], expected_assert, batched=batched)
     status = doc["status"]
     if status not in {"established", "refuted", "sampled", "open"}:
         raise ValueError("unknown native selector disposition")

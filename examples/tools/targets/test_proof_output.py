@@ -226,6 +226,28 @@ class Distinctions(unittest.TestCase):
             self.assertEqual(self.status(row, 0), "open", (path, value))
         self.assertEqual(self.status(self.row(), 1), "open")   # verified at exit 1: no status follows
 
+    def test_retained_boolean_cases_require_versioned_strict_outcomes_matching_the_row(self):
+        outcome = {**self.row(), "assert": "result"}
+        row = {"selector": 6, "target": self.METHOD, "status": "established", "exit": 0, "wireVersion": 1}
+
+        def check(answer, metadata):
+            return native_selectors.retained_case(
+                json.dumps([answer]).encode(), metadata, self.BOUNDS, "result", batched=True
+            )
+
+        self.assertEqual(check(outcome, row), ("established", None, outcome))
+        for treatment in ("assumed", "contract"):
+            search = {**outcome["search"], "gaps": [{"id": "jdk:A", "treatment": treatment}]}
+            with self.assertRaisesRegex(ValueError, "native status"):
+                check({**outcome, "search": search}, row)
+        for change in ({"wireVersion": True}, {"wireVersion": 0}, {"selector": 5}, {"target": "Other#p6()"},
+                       {"assumptions": ["different"]}, {"status": "refuted"}):
+            with self.subTest(change), self.assertRaises(ValueError):
+                check(outcome, {**row, **change})
+        del outcome["wire_version"]
+        with self.assertRaisesRegex(ValueError, "wire version"):
+            check(outcome, row)
+
     def test_a_refutation_needs_a_replay_whose_reproduced_is_the_boolean_true(self):
         refuted = self.row(verdict="violation", proof=None, counterexample={"inputs": []}, replay={"by": "jvm", "reproduced": True})
         self.assertEqual(self.status(refuted, 1), "refuted")
@@ -346,6 +368,31 @@ class BatchEnvelopeAndBooleanPredicates(unittest.TestCase):
                 {"id": "falseControl", "seconds": 0.12, "exit": 1, "outcome": violation},
             ],
         }
+
+    def test_boolean_partition_rejects_mistyped_range_and_missing_member_metadata(self):
+        guard = "q == 1"
+        doc = self._batch_doc()
+        doc["items"] = []
+        partition = dict(lo=1, hi=1, emitOnly=True, parameter="q", guard=guard, entry="Law#test(int)",
+                         descriptor="(I)Z", interface=False, admitted=[1])
+
+        def emit(command, directory, raw, *args, **kwargs):
+            raw.write_text(json.dumps(doc))
+            return "exited", 0, 0.01
+
+        for key, bad in (("lo", True), ("hi", 1.0), ("emitOnly", 1), ("admitted", [True]),
+                         ("descriptor", None), ("interface", None)):
+            doc["partition"] = {**partition, key: bad}
+            if bad is None:
+                del doc["partition"][key]
+            with self.subTest(key), tempfile.TemporaryDirectory() as temp, mock.patch.object(runtime, "_run_one", emit):
+                root = Path(temp)
+                with self.assertRaisesRegex(ValueError, "requested selector"):
+                    native_selectors.selector_batch(
+                        "jvmcontract", {"home": temp}, [root], "Law", "test", "q", guard, 1, 1,
+                        {"unwind": 32, "maxArrayLength": 96}, 30, root, root / "task", root / "shared",
+                        {1: {}}, 1, descriptor="(I)Z", interface=False,
+                    )
 
     def test_shared_batch_reader_rejects_missing_duplicated_substituted_wrong_guard_and_mismatched_exit(self):
         wire = checker_output.wire
