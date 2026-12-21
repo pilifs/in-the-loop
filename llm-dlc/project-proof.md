@@ -309,7 +309,8 @@ A refuted parent can be the expected reproduction. A failed control can leave th
   The review side stays open and names the blocker. If the same registered side already has a
   qualified answer, a retry that repeats it without qualification or reaches no answer leaves the earlier
   receipt in force. The retry lists its own blocker and receipt. A retry with the opposite verdict,
-  qualified or not, stops collection.
+  qualified or not, stops collection. An earlier answer that did not qualify blocks nothing. A later
+  qualified answer replaces it, whatever it said, and the earlier attempt stays listed.
 - For [finite observations](tools/finite_review.py) check the registered histories and controls.
   For a [caller proof](tools/project_caller_qualification.py) check the class bindings and JVM readbacks too.
 - For a [bounded change](#consumer-evidence) inspect `changeOutcome` and the uniform property separately.

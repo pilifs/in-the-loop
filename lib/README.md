@@ -1543,17 +1543,19 @@ See [the graph example](../engine/README.md#check-the-graph-example) for the fea
 A Python test file runs before a commit when it uses the change directly:
 
 - The test file itself changed.
-- It imports a changed module, by name or by path, or still imports a deleted one.
+- It imports a changed module, by name or by path, or still imports a deleted or renamed one.
 - Its code names the changed file. For anything but a Python file, the code of a module it imports counts too.
 
 With `--indirect` it also runs when it reaches a changed module through other modules or through a script it runs.
 [Do that once, before a landing](../llm-dlc/operating-notes.md#a-commit-runs-the-direct-tests-and-a-landing-adds-the-rest).
+With it, a deleted or renamed module chooses every test file, because what reached it can no longer be told.
 
 A string names a file by its path or, from ten characters up, by its file name. A guide needs a string that is
 exactly its path or file name, so a message that points a reader to it chooses nothing.
 For a guide at the repository root only the test’s own strings count.
 Docstrings, ubiquitous generated records and `verification/findings.md` are excluded.
-After editing a finding, run `python3 llm-dlc/tools/retired.py check`.
+After editing a finding, run `python3 llm-dlc/tools/retired.py check` and
+`python3 llm-dlc/tools/doc_links.py --changed`.
 For ambiguous module names the selector looks beside the importer and in directories named by its code.
 It widens the search when it cannot disambiguate. A dependency can still escape static discovery.
 Run its test explicitly if the preview misses it.

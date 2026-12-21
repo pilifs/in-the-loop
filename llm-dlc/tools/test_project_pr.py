@@ -448,6 +448,7 @@ class ProjectComparison(unittest.TestCase):
             self.assertIs(choose(None, retry, attempt), retry)
             self.assertEqual(attempt, {})  # with nothing qualified the side itself says why it is open
         opposite = {**unresolved, "conclusion": "open", "checkerConclusion": "refuted"}
+        self.assertIs(choose(opposite, proof, {}), proof)  # what never qualified blocks no later answer
         for contrary in (opposite, {**side, "kind": "qualified counterexample", "conclusion": "refuted"}):
             with self.assertRaisesRegex(project_pr.Problem, "disagree"):
                 choose(proof, contrary, {})
