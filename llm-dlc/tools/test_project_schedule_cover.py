@@ -91,6 +91,26 @@ class Qualification(unittest.TestCase):
         self.assertEqual((wrong.qualify("fix")["kind"], wrong.qualify("fix")["conclusion"]), ("schedule counterexample", "unexpected difference"))
         self.assertEqual((wrong.qualify("parent")["kind"], wrong.qualify("parent")["conclusion"]), ("schedule cover", "unexpected difference"))
 
+    def test_an_observation_can_include_the_terminal_separator(self):
+        from targets import schedule_explorer
+
+        def run(schedule):
+            row = LOCKED.run(schedule)
+            row["terminal"]["observation"] = "x=2 | unexpected"
+            return row
+
+        records = []
+        core = schedule_explorer.cover(run, 2, records.append)
+        self.case.store("fix", {"schema": schedule_explorer.SCHEMA, "scenario": "program", "actors": 2, **core}, records)
+        answer = self.case.qualify("fix")
+        self.assertEqual(answer["kind"], "schedule counterexample")
+        self.assertEqual(answer["scheduleCover"]["witness"]["observation"], "x=2 | unexpected")
+        self.case.question["claims"][0]["allowed"] = ["x=2 | unexpected"]
+        self.case.write_question()
+        answer = self.case.qualify("fix")
+        self.assertEqual(answer["kind"], "schedule cover")
+        self.assertIn("`x=2 | unexpected`", project_schedule_cover.sentence(answer))
+
     def test_an_exploration_that_met_a_refusal_is_an_open_row_with_its_first_stop(self):
         receipt, records = covered(LOCKED)
         explored = [r for r in records if "replayOf" not in r][:1]

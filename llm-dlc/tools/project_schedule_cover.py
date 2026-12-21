@@ -1143,10 +1143,10 @@ def qualify(
     if summary["verdict"] == "refuted":
         witness_term = next(t for t in summary["terminals"] if t["terminal"] == summary["outside"][0])
         first_run = witness_term["first"]
-        obs_text, _, ends_text = witness_term["terminal"].partition(" | ")
+        end = explored[first_run]["terminal"]
         cover["witness"] = {
-            "observation": obs_text,
-            "ends": ends_text,
+            "observation": end["observation"],
+            "ends": end["ends"],
             "kind": witness_term["kind"],
             "transitions": len(explored[first_run]["choices"]),
             "run": first_run,
@@ -1177,7 +1177,7 @@ def sentence(row: dict) -> str:
         allowed_str = ", ".join(f"`{a}`" for a in extra["allowed"])
         extra_note = f" Separate check against {allowed_str}: {extra['verdict']} (predicted {extra['predicted']})."
     if cover["verdict"] == "established":
-        seen = ", ".join(f"`{t['terminal'].split(' | ')[0]}`" for t in cover["terminals"])
+        seen = ", ".join(f"`{t['terminal'].rpartition(' | ')[0]}`" for t in cover["terminals"])
         return f"Every schedule of {scope} ends in an allowed observation ({seen}).{extra_note}"
     if cover["verdict"] == "refuted":
         witness = cover["witness"]

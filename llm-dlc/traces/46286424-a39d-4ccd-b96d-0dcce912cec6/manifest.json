@@ -449,6 +449,14 @@
       "summary": "Preserve DIMACS variable one in finite-word reconstruction",
       "body": "A direct SAT caller could ask for the first input to be false and get an unsatisfiable answer only after diagram exhaustion. Fold the encoder's initial unit into the rebuilt circuits only when present. Read variable one from the model like any other input or defined gate and count variables used only as assumptions.\n\nReproduced the incorrect answer and the variable-count mismatch before the fix. All 28 targeted Rust tests for the solver, bit operations, finite words and bounded harness passed. Updated the test inventory and ran cost lint.",
       "log_sha256": "0d669bb19ba610908df1250f2951f3e8daca2ef3afc0a9152d413415f1bc3ed1"
+    },
+    {
+      "change_id": "znwwyznnnkpyuuzsnvonymkmmuxtnzvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check schedule prefixes, replay requests and full observations",
+      "body": "Compare the complete Java observation even when it contains the terminal separator. Require identical enabled actors before different choices from one prefix, check the schedule requested of a replay, and derive the last unsettled transition from a refusal. Reject malformed completion flags, terminal counts and witness indices.\n\nPassed 34 targeted tests with one proof-tier skip, inventory lint and six damaged-record controls. All ten historical Pool and JUnit summaries and the secondary check matched. Requalified all 58 finite and ten schedule sides from 49 collector outputs and matched both staged reviews byte for byte.",
+      "log_sha256": "0d669bb19ba610908df1250f2951f3e8daca2ef3afc0a9152d413415f1bc3ed1"
     }
   ],
   "logs": {

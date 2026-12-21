@@ -358,6 +358,18 @@ class Checker(unittest.TestCase):
         records[0]["events"][0]["en"] = [1]
         self.refused("not enabled at position 0", records=records)
 
+    def test_enabled_sets_belong_to_the_prefix_and_only_a_refusal_can_skip_a_footprint(self):
+        records = copy.deepcopy(self.records)
+        for record in records:
+            if record["choices"][0] == 1:
+                record["events"][0]["en"] = [1]  # consistent within one branch, differs across siblings
+        self.refused("differs at position 0", records=records)
+        records = copy.deepcopy(self.records)
+        for record in records:
+            for event in record["events"]:
+                event.update(last=True, fp=[])
+        self.refused("field access with no field", records=records)
+
     def test_a_receipt_that_says_more_than_its_records_is_refused(self):
         for change, pattern in ((lambda r: r.update(runs=r["runs"] + 1), "other runs"),
                                 (lambda r: r.update(transitions=r["transitions"] - 1), "other transitions"),
@@ -367,6 +379,13 @@ class Checker(unittest.TestCase):
             change(receipt)
             self.refused(pattern, receipt=receipt)
         self.refused("not run a second time", records=self.explored())
+        self.refused("completion flag", receipt={**self.receipt, "complete": "false"})
+        receipt = copy.deepcopy(self.receipt)
+        receipt["replays"][0]["of"] = 1
+        self.refused("different replay schedule", receipt=receipt)
+        records = copy.deepcopy(self.records)
+        next(r for r in records if "replayOf" in r)["given"] = []
+        self.refused("not run a second time", records=records)
         records = copy.deepcopy(self.records)
         next(r for r in records if "replayOf" in r)["events"][0]["at"] = "elsewhere"
         self.refused("not run a second time", records=records)
@@ -407,9 +426,10 @@ class Checker(unittest.TestCase):
 
         # 4. Changed earlyStop witness index in receipt is refused.
         bad_early_receipt = copy.deepcopy(early_receipt)
-        bad_early_receipt["earlyStop"]["witnessRun"] = 0
-        with self.assertRaisesRegex(ValueError, "early-stop witness index differs"):
-            schedule_cover.verify(bad_early_receipt, early_records, allowed=["x=2"])
+        for wrong in (0, True, 1.0):
+            bad_early_receipt["earlyStop"]["witnessRun"] = wrong
+            with self.assertRaisesRegex(ValueError, "early-stop witness index differs"):
+                schedule_cover.verify(bad_early_receipt, early_records, allowed=["x=2"])
 
         # 5. Conflicting or duplicate replays for the same explored run are refused.
         conflicting = copy.deepcopy(self.records)

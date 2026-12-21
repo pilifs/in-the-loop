@@ -177,7 +177,7 @@ def same_instructions(a, b):
 def same_execution(original, again):
     """Whether a replay from the initial state repeated every choice, instruction, local tail and terminal fact."""
     end_a, end_b = original["terminal"], again["terminal"]
-    return (again["choices"] == original["choices"]
+    return (again.get("given") == original["choices"] == again["choices"]
             and again["choices"] == [e["a"] for e in again["events"]]
             and again.get("preludes") == original.get("preludes")
             and end_b.get("kind") in ("complete", "blocked")

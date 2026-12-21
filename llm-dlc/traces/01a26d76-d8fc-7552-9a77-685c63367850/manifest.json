@@ -12,35 +12,38 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-21T10:44:38.460Z",
-  "duration_seconds": 717043,
+  "ended": "2026-12-21T10:49:23.829Z",
+  "duration_seconds": 717328,
   "stats": {
     "turns": 10,
-    "api_calls": 651,
-    "tool_calls": 1227,
+    "api_calls": 681,
+    "tool_calls": 1284,
     "tool_errors": 20,
     "compactions": 5,
     "peak_context_tokens": 365118,
     "usage": {
-      "input_tokens": 1615260,
-      "output_tokens": 209354,
-      "cache_read_input_tokens": 124790832,
+      "input_tokens": 1666103,
+      "output_tokens": 219378,
+      "cache_read_input_tokens": 131344339,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 630,
-    "Bash": 546,
-    "apply_patch": 44,
+    "exec": 660,
+    "Bash": 566,
+    "apply_patch": 51,
     "wait": 7
   },
   "files_touched": [
     "ARCHITECTURE.md",
     "examples/tools/targets/native_selectors.py",
+    "examples/tools/targets/schedule_explorer.py",
     "examples/tools/targets/test_proof_output.py",
+    "examples/tools/targets/test_schedule_explorer.py",
     "jobs/lean.md",
     "lib/README.md",
     "lib/python/lean_application.py",
+    "lib/python/schedule_cover.py",
     "lib/src/batch.rs",
     "lib/src/bmc/finite_words.rs",
     "lib/src/jvm_witness.rs",
@@ -54,9 +57,11 @@
     "llm-dlc/tools/durable_brief.py",
     "llm-dlc/tools/project_formal_predicate.py",
     "llm-dlc/tools/project_lean.py",
+    "llm-dlc/tools/project_schedule_cover.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/test_durable_brief.py",
     "llm-dlc/tools/test_project_lean.py",
+    "llm-dlc/tools/test_project_schedule_cover.py",
     "verification/experiments/lean-live-hardening-5/h1_h2_controls.py",
     "verification/experiments/lean-live-hardening-5/h5_jvm_replay.py",
     "verification/experiments/lean-live-hardening-5/readback.py"
@@ -135,24 +140,24 @@
     {
       "index": 5,
       "started": "2026-12-21T05:34:23.782Z",
-      "ended": "2026-12-21T10:44:38.460Z",
+      "ended": "2026-12-21T10:49:23.829Z",
       "turns": 2,
-      "api_calls": 42,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 217436,
-        "output_tokens": 9199,
-        "cache_read_input_tokens": 4909578,
+        "input_tokens": 268279,
+        "output_tokens": 19223,
+        "cache_read_input_tokens": 11463085,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 192494
+      "peak_context_tokens": 242959
     }
   ],
   "log": {
-    "sha256": "69def8de17c174996a218d44bbf844c1e8300cd74b806c80f671a50327f38f84",
-    "bytes": 11904750,
-    "lines": 5064,
+    "sha256": "70e71fb9f7a25e009f141452cdc131ab974d993624b8d07775eb61fd2806b444",
+    "bytes": 12350000,
+    "lines": 5307,
     "gzip_bytes": null,
-    "cutId": "527e4940b7c0d0003c1d6b3e5cfd20d0e9a546901681f2b785ac9114c0cdfe7a",
+    "cutId": "4fac27dc9378e55180a34fb9f11a01bf75e756eeff23df67d87ede60641298f0",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -357,6 +362,14 @@
       "summary": "Preserve DIMACS variable one in finite-word reconstruction",
       "body": "A direct SAT caller could ask for the first input to be false and get an unsatisfiable answer only after diagram exhaustion. Fold the encoder's initial unit into the rebuilt circuits only when present. Read variable one from the model like any other input or defined gate and count variables used only as assumptions.\n\nReproduced the incorrect answer and the variable-count mismatch before the fix. All 28 targeted Rust tests for the solver, bit operations, finite words and bounded harness passed. Updated the test inventory and ran cost lint.",
       "log_sha256": "69def8de17c174996a218d44bbf844c1e8300cd74b806c80f671a50327f38f84"
+    },
+    {
+      "change_id": "znwwyznnnkpyuuzsnvonymkmmuxtnzvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check schedule prefixes, replay requests and full observations",
+      "body": "Compare the complete Java observation even when it contains the terminal separator. Require identical enabled actors before different choices from one prefix, check the schedule requested of a replay, and derive the last unsettled transition from a refusal. Reject malformed completion flags, terminal counts and witness indices.\n\nPassed 34 targeted tests with one proof-tier skip, inventory lint and six damaged-record controls. All ten historical Pool and JUnit summaries and the secondary check matched. Requalified all 58 finite and ten schedule sides from 49 collector outputs and matched both staged reviews byte for byte.",
+      "log_sha256": "70e71fb9f7a25e009f141452cdc131ab974d993624b8d07775eb61fd2806b444"
     }
   ],
   "logs": {
@@ -534,6 +547,15 @@
       "lines": 5064,
       "gzip_bytes": null,
       "cutId": "527e4940b7c0d0003c1d6b3e5cfd20d0e9a546901681f2b785ac9114c0cdfe7a",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "70e71fb9f7a25e009f141452cdc131ab974d993624b8d07775eb61fd2806b444": {
+      "url": null,
+      "bytes": 12350000,
+      "lines": 5307,
+      "gzip_bytes": null,
+      "cutId": "4fac27dc9378e55180a34fb9f11a01bf75e756eeff23df67d87ede60641298f0",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }
