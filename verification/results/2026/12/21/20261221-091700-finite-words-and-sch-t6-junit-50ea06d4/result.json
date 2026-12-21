@@ -1,0 +1,672 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261221-091700-finite-words-and-sch-t6-junit-50ea06d4",
+  "title": "Review https://github.com/junit-team/junit-framework/pull/6261 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 16m12s, peak 6.0 GiB (estimated 35m00s, 8.0 GiB); 21 output file(s) changed",
+  "attention": [
+    "step 1 (Check registered project claims) was held back 9m21s by its 4-CPU quota in 16m12s: it would run faster with more CPUs (a JVM needs 2)"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/21/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4.json",
+    "sha256": "5a60efc600f296c1200e113ab0f89ac6d9cd9706b963c71db6acf8213d2db4b8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261221-091700-finite-words-and-sch-t6-junit-50ea06d4",
+      "title": "Review https://github.com/junit-team/junit-framework/pull/6261 on the pinned landed change",
+      "description": "Does the landed store reject its own creator before it waits in every sequentially consistent schedule, while allowing a different actor to receive the value?",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm",
+          "schedule-coverage:schedule-explorer"
+        ]
+      },
+      "expected": "Fresh original-JVM observations and registered schedule-cover explorations on each eligible side, with receipts, compressed run records, independent schedule_cover.py verification, and any first blocker.",
+      "case": "pr-junit-framework-6261-worker-sc1-v1",
+      "batch": {
+        "id": "finite-words-and-schedule-checks-worker-junit",
+        "row": "t6-junit",
+        "work": "50ea06d429ca31553a81efabd12d3bb93d787976f48988508263671ba4350ca3"
+      },
+      "submitted": {
+        "at": "2026-12-21T09:17:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "8G",
+        "duration": "35m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1 942433487f825eff2541a9ac116b5ad981b136400989b2c1062eee924c4fdebf",
+          "phase": "other",
+          "timeout": "8400s"
+        }
+      ],
+      "outputs": [
+        "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs"
+      ]
+    }
+  },
+  "sourceCommit": "5cd9f4668a760ccaf598509c8e2bf851ecc5bcd0",
+  "runnerRoles": {
+    "source": "5cd9f4668a760ccaf598509c8e2bf851ecc5bcd0",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "e0ac8caaa9ce0a499b71442d821be34b0a635207",
+        "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+        "formatLevel": 10
+      },
+      "inputs": [
+        {
+          "key": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a",
+          "bundleDigest": "bc8f4d3f841d25acdf9cdbea6704d48aaf65f6ee07de848332fe1081fbf4f9d4",
+          "resolvedBy": {
+            "job": "20261207-173201-resolve-1a72b5b98efb-t6-junit-6261-build",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "e0ac8caaa9ce0a499b71442d821be34b0a635207",
+        "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-21T10:08:54+00:00",
+  "finishedAt": "2026-12-21T10:25:32+00:00",
+  "wallSeconds": 998.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 249881,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "3afaa43b039b4e938bf234a7f912362d",
+      "sequence": 2,
+      "active": [
+        1
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 6.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 4.0,
+          "memoryBytes": 12884901888,
+          "availableBytes": 85382332416
+        }
+      ]
+    },
+    "code": {
+      "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+      "commit": "e0ac8caaa9ce0a499b71442d821be34b0a635207",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 8400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 2100.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 6475591680,
+    "wallSeconds": 973.0,
+    "cpuSeconds": 3507.9,
+    "memoryOfEstimate": 0.75,
+    "durationOfEstimate": 0.46
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1 942433487f825eff2541a9ac116b5ad981b136400989b2c1062eee924c4fdebf",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 972.7629748380277,
+        "truncated": false
+      },
+      "timeoutSeconds": 8400.0,
+      "cancelled": false,
+      "wallSeconds": 972.963,
+      "cpuSeconds": 3507.924,
+      "cpuThrottledSeconds": 561.605,
+      "peakMemoryBytes": 6475591680,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 643,
+        "bytes": 50218,
+        "sha256": "036c64b162e5c86c33b27d014a686af190a7443f5f088f450c50773c0f6f7fa9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "warning: unknown enum constant Status.MAINTAINED",
+        "11 warnings",
+        "pins parent T6.1 {'return': 'A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0'}",
+        "pins parent T6.2 {'return': 'outer=V|second=V|get=V|fallback=0'}",
+        "pins parent T6.3 {'return': 'events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1'}",
+        "pins parent T6.4 {'return': 'second-waiter-creator-first: A:creator(K)[S1,no runner field];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:end;B",
+        "pins parent T6.5 {'return': 'creator-returns: A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,no runner field];A:threw[E=Crea",
+        "pins parent T6.6 {'return': 'A:creator(K)[S1,no runner field];A:getOrThrow[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0'}",
+        "pins parent T6.7 {'return': 'A:getOrThrow[S1];A:task.get[T1:NORMAL];A:get[S1];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,no runner field];A:get[S2];A:task.get[T2:NEW,runner=A];A:parked[on=T2:NEW,runner=A,waiters=A,inside=T2,map={U:S2}]|outcome=self-",
+        "pins parent T6.9 {'return': 'compute-asks-older-compute: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0 || compute-asks-get: A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,r",
+        "pins parent T6.10 {'return': 'A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:S1}]|outcome=self-wait|fallback=0'}",
+        "pins parent T6.11 {'return': 'A:creator(K)[S1,no runner field];A:creator(L)[S2,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T2+T1,map={K:S1,L:S2}]|outcome=self-wait|fallback=0'}",
+        "pins parent T6.12 {'return': 'A:creator(K)[S1,no runner field];A:get[S1];A:task.get[T1:NEW,runner=A];A:parked[on=T1:NEW,runner=A,waiters=A,inside=T1,map={K:Value(X)}]|outcome=self-wait|fallback=0'}",
+        "pins parent T6.13 {'return': 'A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0'",
+        "pins parent T6.14 {'return': 'outer=V|put=V|get=X'}",
+        "pins fix T6.1 {'return': 'A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[co",
+        "pins fix T6.2 {'return': 'outer=V|second=V|get=V|fallback=0'}",
+        "pins fix T6.3 {'return': 'events=enter(K),enter(L),inner->W,outer->V|get(K)=V|get(L)=W|creators=K:1,L:1'}",
+        "pins fix T6.4 {'return': 'second-waiter-creator-first: A:creator(K)[S1,runner=A];B:get[S1,runner=A];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=none,map={K:S1}];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[compute",
+        "pins fix T6.5 {'return': 'creator-returns: A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:outer[computeIfAbsent(K)->V];A:read[get(K)->V];A:end|outcome=completed|fallback=0 || creator-throws: A:creator(K)[S1,runner=A];A:threw",
+        "pins fix T6.6 {'return': 'A:creator(K)[S1,runner=A];A:getOrThrow[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.getOrThrow];A:inner[get(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[",
+        "pins fix T6.7 {'return': 'A:getOrThrow[S1,runner=null];A:task.get[T1:NORMAL];A:get[S1,runner=null];A:task.get[T1:NORMAL];A:ordinary[computeIfAbsent(U)->V];A:ordinary[get(U)->V];A:creator(U)[S2,runner=A];A:get[S2,runner=A];A:threw[E=IllegalStateException@UndisplayableKey.toString<DeferredSupplier.lam",
+        "pins fix T6.9 {'return': 'compute-asks-older-compute: A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[getOrComputeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:ta",
+        "pins fix T6.10 {'return': 'A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[child.computeIfAbsent(K) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:o",
+        "pins fix T6.11 {'return': 'A:creator(K)[S1,runner=A];A:creator(L)[S2,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[computeIfAbsent(K) threw e1];A:getOrThrow[S2,runner=null];A:task.get",
+        "pins fix T6.12 {'return': 'A:creator(K)[S1,runner=A];A:get[S1,runner=A];A:threw[e1=PreconditionViolationException@Preconditions.condition<DeferredSupplier.rejectSimpleDeadlock<DeferredSupplier.get];A:inner[put(K,X) threw e1];A:getOrThrow[S1,runner=null];A:task.get[T1:EXCEPTIONAL];A:outer[computeIfAb",
+        "pins fix T6.13 {'return': 'A:creator(K)[S1];B:creator(L)[S2];A:get[S2];A:task.get[T2:NEW,runner=B];A:parked[on=T2:NEW,runner=B,waiters=A,inside=T1,map={K:S1,L:S2}];B:get[S1];B:task.get[T1:NEW,runner=A];B:parked[on=T1:NEW,runner=A,waiters=B,inside=T2,map={K:S1,L:S2}]|outcome=wait-cycle|fallback=0'}",
+        "pins fix T6.14 {'return': 'outer=V|put=V|get=X'}",
+        "  T6.15 parent: 50 runs, 53383 transitions, 101 s",
+        "  T6.15 fix: 50 runs, 56067 transitions, 103 s",
+        "  T6.15 parent: 100 runs, 106672 transitions, 194 s",
+        "  T6.15 fix: 100 runs, 112404 transitions, 200 s",
+        "  T6.15 parent: 150 runs, 159856 transitions, 287 s",
+        "  T6.15 fix: 150 runs, 168272 transitions, 295 s",
+        "  T6.15 parent: 200 runs, 213019 transitions, 377 s",
+        "  T6.15 fix: 200 runs, 224006 transitions, 387 s",
+        "  T6.15 parent: 250 runs, 266161 transitions, 466 s",
+        "  T6.15 fix: 250 runs, 279807 transitions, 479 s",
+        "  T6.15 parent: 300 runs, 319303 transitions, 555 s",
+        "  T6.15 fix: 300 runs, 335541 transitions, 568 s"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/execution.json",
+      "change": "added",
+      "bytes": 22481,
+      "sha256": "83164c2bda8f90a834156aceb86b5e52bfc7e1296a96ffc598e8e150c0e57015",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/fresh-builds.json",
+      "change": "added",
+      "bytes": 5331,
+      "sha256": "e9a4205ded52838ce4a4280edb6c4a6ccf8397051d325f25394747e600c93b2f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/observations.json",
+      "change": "added",
+      "bytes": 16991,
+      "sha256": "7390a16f6601fac87525389edb74352dfd9b6b8bf672b04df6934d4c83242f59",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/runtime.json",
+      "change": "added",
+      "bytes": 1491,
+      "sha256": "57dbdb26b072b02baef346764ff984da2255ef8dd9ddddf79b6936f561e654e9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/fix/classpath.json",
+      "change": "added",
+      "bytes": 1241,
+      "sha256": "febb8a290f670a4006d803f2697b48ab2364608061ec6841a58fac23ed2394e9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/fix/receipt.json",
+      "change": "added",
+      "bytes": 25886,
+      "sha256": "5998bb138d775d691a2057a0631a633478c358262ff4a1ad520c07d5cb46aed5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 3045434,
+      "sha256": "f220bf1eefc5da8549511602d5ceb7e7e03fb3198f6db711409a3c42370b9c43",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/fix/stage.json",
+      "change": "added",
+      "bytes": 571,
+      "sha256": "c60b12a28f08a7473189c5e2ce17a014aaea8cbb88e74ac1d12be6fa05fe93c2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/parent/classpath.json",
+      "change": "added",
+      "bytes": 1247,
+      "sha256": "c013b906e5c53784426847812ba750e7ea3e3f63e2e10c727a26be12106c1930",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/parent/receipt.json",
+      "change": "added",
+      "bytes": 24786,
+      "sha256": "70b670c12d329a6350ac05c2ded6f97a14e91c2175dfb6a9628ac121ef40fba5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 2949937,
+      "sha256": "6d6fa888efee4f05bed8d24965d0290a39c1f20a4bda01a641a89634a6c06e00",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/parent/stage.json",
+      "change": "added",
+      "bytes": 574,
+      "sha256": "ddecdb2fe445acc1a90d285359d5296ccdaf5930d4a7c45f32cbbbaf0b26aa0d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/fix/classpath.json",
+      "change": "added",
+      "bytes": 1297,
+      "sha256": "e9ae0e59e090124b229d965b31c5c8adec4557d9a1b7f6888a027770b23d1949",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/fix/receipt.json",
+      "change": "added",
+      "bytes": 57637,
+      "sha256": "dc127d8ae519a70334a291bd71f308a52f9fe8d4894a3512e462a9abae4ec744",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/fix/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 44676,
+      "sha256": "b4990df714ad059aefe7254350df0b6caf6c728e16606d9b89ccfa29cf0929d7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/fix/stage.json",
+      "change": "added",
+      "bytes": 576,
+      "sha256": "2298a9ccf39a3f910e11fdf6034644ce73aef10696dcfa994600566084037507",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/parent/classpath.json",
+      "change": "added",
+      "bytes": 1303,
+      "sha256": "0de1a9893a86d75eb4296a7b21478daf3cfca0e5ca68dee8fff45739894fe238",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/parent/receipt.json",
+      "change": "added",
+      "bytes": 24203,
+      "sha256": "2bf1ee2d91058f62e68bd7277ce503fd45c08b8d1676482ed36b55df0084b9ab",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/parent/runs.jsonl.gz",
+      "change": "added",
+      "bytes": 18041,
+      "sha256": "d69e4004f9383c3a2ca3bc15efca809eb8933bc42198371edd505ed37f624729",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/parent/stage.json",
+      "change": "added",
+      "bytes": 572,
+      "sha256": "e5ec1109430e56feaf029c4c44837fbe08aa213c0edc74e3810981aee94ca35f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover-summary.json",
+      "change": "added",
+      "bytes": 2887,
+      "sha256": "c9f96dfc46fe5fadb59026a93c63b0fc340077ba68b10e82c8a7dacca4c8edca",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-21T10:26:05+00:00",
+    "applied": [
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/execution.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/fresh-builds.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/observations.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/runtime.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/fix/classpath.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/fix/receipt.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/fix/runs.jsonl.gz",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/fix/stage.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/parent/classpath.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/parent/receipt.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/parent/runs.jsonl.gz",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.15/parent/stage.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/fix/classpath.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/fix/receipt.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/fix/runs.jsonl.gz",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/fix/stage.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/parent/classpath.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/parent/receipt.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/parent/runs.jsonl.gz",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover/T6.8/parent/stage.json",
+      "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/schedule-cover-summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "f05dc1c8fffeeb090eee9c47eb48c4a284d5113b4c7ff0a771867b481696b44f",
+    "disk": {
+      "resultBytes": 311296,
+      "retainedBytes": 3873501184
+    }
+  },
+  "attempt": {
+    "id": "20261221-091700-finite-words-and-sch-t6-junit-50ea06d4.001.b35989",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/001-b35989",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "1a72b5b98efb6ae9ed827770d9b6693a2b4a57f0d5571018f35b096164268c3a",
+      "view": "/srv/in-the-loop/proof-data/work/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4.001.b35989/readiness/1a72b5b98efb6ae9",
+      "env": "CT10_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4.001.b35989/readiness/1a72b5b98efb6ae9/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4.001.b35989/readiness/1a72b5b98efb6ae9/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4/20261221-091700-finite-words-and-sch-t6-junit-50ea06d4.001.b35989/readiness/1a72b5b98efb6ae9/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline"
+      },
+      "bundleDigest": "bc8f4d3f841d25acdf9cdbea6704d48aaf65f6ee07de848332fe1081fbf4f9d4",
+      "receiptAt": "2026-12-07T17:53:25+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/junit-framework.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.cache/in-the-loop/merged-pr-links/tools/jdk-24.0.2+12",
+          "verified": true,
+          "sha256": "edba122561645bff05eb9cc52e6627d45ee7676500a9f9b651a455fb7e50dfe6",
+          "files": 369,
+          "bytes": 310934554
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261207-173201-resolve-1a72b5b98efb-t6-junit-6261-build",
+        "host": "claude-vm"
+      },
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 23.9,
+  "declared": [
+    {
+      "path": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 21
+      },
+      "producer": "20261221-091700-finite-words-and-sch-t6-junit-50ea06d4.001.b35989"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3114.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 998.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 23.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 973.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3507.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 973.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-21T10:08:19+00:00",
+      "announcedAt": "2026-12-21T10:08:52+00:00",
+      "seenAt": "2026-12-21T10:08:52+00:00",
+      "admittedAt": "2026-12-21T10:08:54+00:00",
+      "startedAt": "2026-12-21T10:08:54+00:00",
+      "runnerAtWorkWhenAnnounced": true,
+      "writtenToAnnounced": {
+        "seconds": 33.0,
+        "state": "measured"
+      },
+      "announcedToSeen": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 35.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261221T102532Z-0993882bbba0d560",
+      "outputs": "20261221T102532Z-14441941bf7d6fc8",
+      "diff": "20261221T102532Z-164707165728e60c"
+    }
+  },
+  "storage": {
+    "allocation": "20261221-091700-finite-words-and-sch-t6-junit-50ea06d4.001.b35989",
+    "generation": "b1e8c56bbef0902cd0bb7f36b2c0c90b",
+    "access": "ordinary",
+    "review": {
+      "members": 105,
+      "bytes": 8927150,
+      "allocation": "56435f9d4bd31b34809fd32862091c40",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 376255877120,
+    "peakBytes": 5343338496,
+    "endBytes": 3873468416,
+    "retainedBytes": 3873468416,
+    "samples": 57,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 5343322112,
+        "bytes": 3873447936,
+        "inodes": 148370
+      }
+    }
+  }
+}
