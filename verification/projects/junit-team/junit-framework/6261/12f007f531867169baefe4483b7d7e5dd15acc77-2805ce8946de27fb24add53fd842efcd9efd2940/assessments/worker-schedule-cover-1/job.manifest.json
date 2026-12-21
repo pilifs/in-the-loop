@@ -1,6 +1,6 @@
 {
   "schema": "itl-job-batch/v1",
-  "batch": "finite-words-and-schedule-checks-junit",
+  "batch": "finite-words-and-schedule-checks-worker-junit",
   "created": "2026-12-21T09:17:00+00:00",
   "title": "Review https://github.com/junit-team/junit-framework/pull/6261 on the pinned landed change",
   "template": {},
@@ -12,7 +12,7 @@
         "description": "Does the landed store reject its own creator before it waits in every sequentially consistent schedule, while allowing a different actor to receive the value?",
         "purpose": "test",
         "workload": "generic",
-        "case": "pr-junit-framework-6261-worker-sc1",
+        "case": "pr-junit-framework-6261-worker-sc1-v1",
         "labels": {
           "capability": [
             "public:jvm",
@@ -30,10 +30,10 @@
         ],
         "projectWork": {
           "directory": "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1",
-          "key": "4ae817d3e751b316e169f6f8355934a9a39111accc17d72d840afb0ba38e4700",
+          "key": "942433487f825eff2541a9ac116b5ad981b136400989b2c1062eee924c4fdebf",
           "inputs": {
-            "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/comparison.json": "fd7e489fed922118243d32397dec3d53b59b5364991a119907a308fd75b29e58",
-            "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/plan.json": "f30479f518fa0f9f2c9cb3e13778ffd238e48617e678d3fe7593cfe1e378bbea",
+            "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/comparison.json": "9d24fef06dfe8b4494ede091f74bb3dc9c52e5d3c58a1b8180387bae95eb13bb",
+            "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/plan.json": "b6838fd58dd775c1e1e10a6af193469e446065d8f82f612a3134de6935df4b31",
             "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/handoff.json": "9c32ae3c56d94d15165e665994168e9124a8ef000551a66589f3ad5f2797bfbe",
             "llm-dlc/tools/project_worker.py": "dd0794c4badce82e71cfcff6b4e013374e4dccd07d32bdd9443d602f3e4be33b",
             "llm-dlc/tools/project_evidence.py": "f2193158b55a4f0cda95fa43e262c7e820a49e5d9af45ec462f62d109f8cf26b",
@@ -67,7 +67,7 @@
         "steps": [
           {
             "name": "Check registered project claims",
-            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1 4ae817d3e751b316e169f6f8355934a9a39111accc17d72d840afb0ba38e4700",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1 942433487f825eff2541a9ac116b5ad981b136400989b2c1062eee924c4fdebf",
             "phase": "other",
             "timeout": "8400s"
           }

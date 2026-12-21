@@ -188,10 +188,17 @@ def resolve_bitwuzla(solver: str) -> tuple[str | None, str | None]:
     if not solver.startswith("bitwuzla"):
         return None, None
     chosen = Path(os.environ.get("JVMCONTRACT_BITWUZLA") or BITWUZLA_DIR)
-    so = chosen if chosen.is_file() else chosen / "lib/libbitwuzla.so.0"
-    if not so.is_file():
-        so = chosen / "lib64/libbitwuzla.so.0"
-    if not so.is_file():
+    candidates = (
+        [chosen]
+        if chosen.is_file()
+        else [
+            chosen / "lib/libbitwuzla.so.0",
+            chosen / "lib/x86_64-linux-gnu/libbitwuzla.so.0",
+            chosen / "lib64/libbitwuzla.so.0",
+        ]
+    )
+    so = next((p for p in candidates if p.is_file()), None)
+    if so is None:
         raise ValueError(f"Bitwuzla shared library not found under {chosen}")
     return str(chosen), runtime.sha256(so)
 

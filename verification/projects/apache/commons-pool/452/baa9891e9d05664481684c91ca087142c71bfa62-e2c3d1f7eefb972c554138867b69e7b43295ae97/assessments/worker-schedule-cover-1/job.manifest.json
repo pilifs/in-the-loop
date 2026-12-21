@@ -1,6 +1,6 @@
 {
   "schema": "itl-job-batch/v1",
-  "batch": "finite-words-and-schedule-checks-pool",
+  "batch": "finite-words-and-schedule-checks-worker-pool",
   "created": "2026-12-21T09:05:00+00:00",
   "title": "Review https://github.com/apache/commons-pool/pull/452 on the pinned landed change",
   "template": {},
@@ -12,7 +12,7 @@
         "description": "Can two concurrent addObject() calls overfill one idle place, and does exploring the original JVM schedules establish the one-place bound after the landing?",
         "purpose": "test",
         "workload": "generic",
-        "case": "pr-commons-pool-452-worker-sc1",
+        "case": "pr-commons-pool-452-worker-sc1-v1",
         "labels": {
           "capability": [
             "public:jvm",
@@ -30,10 +30,10 @@
         ],
         "projectWork": {
           "directory": "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1",
-          "key": "a66b9e1aac41757b0f1ec576260afb5e665833880dd446b6d989bdef1ed210b2",
+          "key": "d3594bbab9ff7b36157908e4ebffb60f405ebd77a6299cde3b659747e511b050",
           "inputs": {
-            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/comparison.json": "e734395b27e0dd2f7d12e65b616af8d5508862c6476cf4d0528b9b5a372af837",
-            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/plan.json": "06f226d8f0403b2b36d3c10008fd77d355efe36ecf93bb722df017492f3adb2b",
+            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/comparison.json": "701373dd8623484ae032e7e7141c39e0b5e4ca2bef7cbd39ddaf5e283a80014b",
+            "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/plan.json": "3531c867ef1d29c97ef346913205c585eafb84fcd889ce5bf205f8b920fd2c98",
             "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/handoff.json": "01863e97f3f1e1bdde9409a296e004d1a138e16348793cf8594875bc9b433513",
             "llm-dlc/tools/project_worker.py": "dd0794c4badce82e71cfcff6b4e013374e4dccd07d32bdd9443d602f3e4be33b",
             "llm-dlc/tools/project_evidence.py": "f2193158b55a4f0cda95fa43e262c7e820a49e5d9af45ec462f62d109f8cf26b",
@@ -68,7 +68,7 @@
         "steps": [
           {
             "name": "Check registered project claims",
-            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1 a66b9e1aac41757b0f1ec576260afb5e665833880dd446b6d989bdef1ed210b2",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1 d3594bbab9ff7b36157908e4ebffb60f405ebd77a6299cde3b659747e511b050",
             "phase": "other",
             "timeout": "8400s"
           }

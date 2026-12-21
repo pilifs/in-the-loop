@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T09:21:39Z",
-  "duration_seconds": 538670,
+  "ended": "2026-12-21T10:07:57Z",
+  "duration_seconds": 541448,
   "stats": {
     "turns": 9,
-    "api_calls": 1147,
-    "tool_calls": 1722,
-    "tool_errors": 74,
+    "api_calls": 1205,
+    "tool_calls": 1797,
+    "tool_errors": 76,
     "compactions": 10,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 8134622,
-      "output_tokens": 1057065,
-      "cache_read_input_tokens": 328843668,
+      "input_tokens": 8333827,
+      "output_tokens": 1107704,
+      "cache_read_input_tokens": 345802738,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 823,
-    "Bash": 479,
-    "manage_task": 264,
-    "Edit": 125,
-    "Write": 31
+    "Read": 851,
+    "Bash": 511,
+    "manage_task": 269,
+    "Edit": 134,
+    "Write": 32
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -47,6 +47,7 @@
     "examples/tools/targets/test_schedule_explorer.py",
     "examples/tools/test_build.py",
     "jobs/project_inputs.py",
+    "jobs/schema/job-format.json",
     "lib/README.md",
     "lib/python/jvmcontract_io.py",
     "lib/python/lean_application.py",
@@ -85,16 +86,21 @@
     "verification/experiments/finite-words-and-schedule-checks/measure_310.py",
     "verification/experiments/finite-words-and-schedule-checks/schedule_cover_benchmark.manifest.json",
     "verification/experiments/finite-words-and-schedule-checks/threeten.manifest.json",
+    "verification/experiments/finite-words-and-schedule-checks/threeten_bitwuzla.manifest.json",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/evidence-notes.md",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/public/adapter/review_idle_place_schedules.py",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/repaired-attempt.json",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/review.json",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/schedule-cover.json",
+    "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/comparison.json",
+    "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/worker-schedule-cover-1/plan.json",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/evidence-notes.md",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/public/adapter/review_own_value_request_schedules.py",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/repaired-attempt.json",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/review.json",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/schedule-cover.json",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/comparison.json",
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/plan.json",
     "~/.cache/in-the-loop/lean-probe/WordLemmas.lean",
     "~/.cache/in-the-loop/lean-probe/probe_both.py",
     "~/.cache/in-the-loop/lean-probe/stage/check_links.py",
@@ -252,24 +258,24 @@
     {
       "index": 10,
       "started": "2026-12-21T09:11:12Z",
-      "ended": "2026-12-21T09:21:39Z",
+      "ended": "2026-12-21T10:07:57Z",
       "turns": 0,
-      "api_calls": 38,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 329612,
-        "output_tokens": 21698,
-        "cache_read_input_tokens": 5160988,
+        "input_tokens": 528817,
+        "output_tokens": 72337,
+        "cache_read_input_tokens": 22120058,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 212006
+      "peak_context_tokens": 368079
     }
   ],
   "log": {
-    "sha256": "fa55c24c92ee82a89eeefd23f1daf6a91ffee41f767a07f8ec8b4db4693be5dc",
-    "bytes": 15233187,
-    "lines": 2993,
+    "sha256": "cba197a944136ee04d10390abc61ef41d37b23b483e22ca818fa1bd6ad1cec9c",
+    "bytes": 15639558,
+    "lines": 3134,
     "gzip_bytes": null,
-    "cutId": "8a0fc5090664efcd5e4e3c2b9e89a306b8378e16f1cf998e6742ed4e37319e68",
+    "cutId": "1dac9d5c0e9c7c08339e601a70b46e2da48dad460991d04876a69ef5ba2545c3",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -410,6 +416,14 @@
       "summary": "Submit Pool #452, JUnit #6261, checker benchmark and ThreeTen v2 jobs",
       "body": "Queue all eight verification and benchmark jobs at source commit a531d9f32a015b93d0c15121c832197e0bb7fe52:\n- finite-words-and-schedule-checks-pool (20261221-090500-finite-words-and-sch-t1-commons-pool-60feeefd via project_worker.py)\n- finite-words-and-schedule-checks-junit (20261221-091700-finite-words-and-sch-t6-junit-0c690d55 via project_worker.py on frozen shared code)\n- finite-words-schedule-cover-benchmark (fresh-process old vs new schedule_cover.py benchmark + negative controls)\n- finite-words-310-strategies-v2 (5 ThreeTen strategy comparison jobs on fixed measure_310.py)",
       "log_sha256": "fa55c24c92ee82a89eeefd23f1daf6a91ffee41f767a07f8ec8b4db4693be5dc"
+    },
+    {
+      "change_id": "pvrxutornkrlqnpuxslyvtokrqsmlswz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix Bitwuzla multiarch lookup in measure_310 and add pre-landing worker manifests",
+      "body": "Keep all Priority 4 shared code (lib/, examples/, jobs/, llm-dlc/tools/) 100% frozen at 0803966bfad6c641f260bdaa61723ed7db71ef85:\n- verification/experiments/finite-words-and-schedule-checks/measure_310.py & threeten_bitwuzla.manifest.json: resolve lib/x86_64-linux-gnu/libbitwuzla.so.0 under readiness 042cc9534a0f (verified SHA-256 eac09e6d6f89...) so bitwuzla-finite runs on the identical jvmcontract binary (2868469e4c03...).\n- verification/projects/{apache/commons-pool/452,junit-team/junit-framework/6261}/.../assessments/worker-schedule-cover-1/{comparison,plan,job.manifest}.json & verification/experiments/finite-words-and-schedule-checks/prelanding_{pool,junit}.manifest.json: regenerate job.manifest.json via brief_queue.py project-job on frozen shared code and add pre-landing runner manifests executing the exact generated project_worker.py commands and 23/22-input work keys on the pre-landing develop runner.",
+      "log_sha256": "cba197a944136ee04d10390abc61ef41d37b23b483e22ca818fa1bd6ad1cec9c"
     }
   ],
   "logs": {
@@ -563,6 +577,15 @@
       "lines": 2993,
       "gzip_bytes": null,
       "cutId": "8a0fc5090664efcd5e4e3c2b9e89a306b8378e16f1cf998e6742ed4e37319e68",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "cba197a944136ee04d10390abc61ef41d37b23b483e22ca818fa1bd6ad1cec9c": {
+      "url": null,
+      "bytes": 15639558,
+      "lines": 3134,
+      "gzip_bytes": null,
+      "cutId": "1dac9d5c0e9c7c08339e601a70b46e2da48dad460991d04876a69ef5ba2545c3",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
