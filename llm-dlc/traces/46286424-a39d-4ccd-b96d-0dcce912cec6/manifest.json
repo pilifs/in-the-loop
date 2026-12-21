@@ -12,27 +12,27 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T03:30:32Z",
-  "duration_seconds": 517603,
+  "ended": "2026-12-21T03:33:55Z",
+  "duration_seconds": 517806,
   "stats": {
     "turns": 4,
-    "api_calls": 479,
-    "tool_calls": 789,
-    "tool_errors": 24,
+    "api_calls": 489,
+    "tool_calls": 800,
+    "tool_errors": 25,
     "compactions": 5,
     "peak_context_tokens": 512075,
     "usage": {
-      "input_tokens": 4418918,
-      "output_tokens": 555012,
-      "cache_read_input_tokens": 133559415,
+      "input_tokens": 4447169,
+      "output_tokens": 558071,
+      "cache_read_input_tokens": 138227598,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 453,
-    "Bash": 172,
-    "manage_task": 90,
-    "Edit": 54,
+    "Read": 456,
+    "Bash": 176,
+    "manage_task": 92,
+    "Edit": 56,
     "Write": 20
   },
   "files_touched": [
@@ -154,24 +154,24 @@
     {
       "index": 5,
       "started": "2026-12-21T02:59:57Z",
-      "ended": "2026-12-21T03:30:32Z",
+      "ended": "2026-12-21T03:33:55Z",
       "turns": 0,
-      "api_calls": 120,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 579646,
-        "output_tokens": 75272,
-        "cache_read_input_tokens": 37260223,
+        "input_tokens": 607897,
+        "output_tokens": 78331,
+        "cache_read_input_tokens": 41928406,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 463176
+      "peak_context_tokens": 475096
     }
   ],
   "log": {
-    "sha256": "fd2f0e3536943dca157e4e6f709984160211fdb2145c3f57b0bf45e1dfec4c61",
-    "bytes": 8753093,
-    "lines": 1320,
+    "sha256": "1bc6876d8110d0a764b845e7a58821c0e749ca9b0220407eb0d3b1b0a0093301",
+    "bytes": 8784747,
+    "lines": 1342,
     "gzip_bytes": null,
-    "cutId": "7ef1739e6c5e8b0e9f4903487346d465c28df5d24aa0ee29d77715571db1ce59",
+    "cutId": "647e880c2b6b7da70ab2488fc892169af68ecdd5e4d04c51f6f19d9161c5dbb1",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -224,6 +224,14 @@
       "summary": "Support direct (I)Z predicate replay, specialization and batch checks",
       "body": "Add direct original-JVM replay for public static (I)Z predicates (classes and interfaces, signed i32 selectors, private protocol channel isolating zero-byte stdout, class-load and CodeSource origin verification, jvmcontract-predicate-replay/v1), extend batch.rs and native_selectors.py with (I)Z -> ()Z specialization and independent signed-32-bit guard AST / disjunctive envelope verification, factor jvmcontract-batch-result/v1 envelope validation into jvmcontract_io.read_batch across native_selectors.py and interval_cover.py, and integrate preregistered independent controls with project_worker.py and project_review.py via project_formal_predicate.py. Verified with test_costs.py lint and test_costs.py run --changed (309 targets, 4,785 executed, 0 failures).",
       "log_sha256": "fd2f0e3536943dca157e4e6f709984160211fdb2145c3f57b0bf45e1dfec4c61"
+    },
+    {
+      "change_id": "qvoovuuwkltvprruzqkxruxoyxzntypy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register Spring Data D01 direct (I)Z assessments and 345 compatibility batch (verification pending)",
+      "body": "Register Spring Data Elasticsearch #2859 (D01) assessments boolean-predicates-v1 (claims batch) and boolean-predicates-selectors-v1 (selectors specialization) with FieldLaw.main removed and unchanged FieldControl.java preregistered under controls/, alongside the Example 345 312-selector compatibility check. Spring Data D07 (#3206) is held until D01 completes and Priority 1 shared code freezes. Pending jobs: 20261221-032000-boolean-predicates-w-d01-claims-44268375, 20261221-032000-boolean-predicates-w-d01-selectors-4114a36f, 20261221-032000-boolean-predicates-w-example-345-compat-50d6cdd1.",
+      "log_sha256": "1bc6876d8110d0a764b845e7a58821c0e749ca9b0220407eb0d3b1b0a0093301"
     }
   ],
   "logs": {
@@ -278,6 +286,15 @@
       "lines": 1320,
       "gzip_bytes": null,
       "cutId": "7ef1739e6c5e8b0e9f4903487346d465c28df5d24aa0ee29d77715571db1ce59",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "1bc6876d8110d0a764b845e7a58821c0e749ca9b0220407eb0d3b1b0a0093301": {
+      "url": null,
+      "bytes": 8784747,
+      "lines": 1342,
+      "gzip_bytes": null,
+      "cutId": "647e880c2b6b7da70ab2488fc892169af68ecdd5e4d04c51f6f19d9161c5dbb1",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
