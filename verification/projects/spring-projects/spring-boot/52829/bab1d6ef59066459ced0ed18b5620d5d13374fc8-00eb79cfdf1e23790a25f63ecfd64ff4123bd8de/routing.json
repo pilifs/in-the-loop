@@ -1,0 +1,79 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52829",
+  "revisions": {
+    "parent": "bab1d6ef59066459ced0ed18b5620d5d13374fc8",
+    "fix": "00eb79cfdf1e23790a25f63ecfd64ff4123bd8de"
+  },
+  "trees": {
+    "parent": "3279136ef7f0f5380656d88f18c11a00fefc2b53",
+    "fix": "c41e54068b93cbd4c659723e77291c7476e2d932"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/context/ResourceBasedMessageSourceConfigurer.java",
+          "blob": "2a1598da9ef2ec206bcdce943977b959b2abd568",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/context/ResourceBasedMessageSourceConfigurer.java",
+          "blob": "b97c5a6dbfdb05eb8489bbfaa0886a6ff730441f",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/spring-boot-autoconfigure/src/test/java/org/springframework/boot/autoconfigure/context/MessageSourceAutoConfigurationTests.java",
+          "blob": "5004731292ee8bcc40c2248550d38d4fbc89b6bf",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot-autoconfigure/src/test/java/org/springframework/boot/autoconfigure/context/MessageSourceAutoConfigurationTests.java",
+          "blob": "73ba571079d9713fb41246cc2853476238c68d2b",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
