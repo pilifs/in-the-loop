@@ -45,6 +45,25 @@ class Attempts(unittest.TestCase):
         saved.write_bytes(saved.read_bytes() + b" ")
         with self.assertRaises(ValueError):
             list(attempt_roster.calls(self.folder, self.stream))
+        saved.unlink()
+        bad_utc = self.base / "bad-utc"
+        bad_utc.mkdir(mode=0o700)
+        raw = attempt_roster.immutable.encoded(dict(
+            schema="itl-submission-attempt/v1", stream=self.stream, utc="",
+            route="direct", attempt="test", job="count", operation="submit", requestedSpec="a" * 64))
+        bad_file = bad_utc / (attempt_roster.immutable.digest(raw) + ".json")
+        attempt_roster.immutable.publish(bad_file, raw)
+        with self.assertRaisesRegex(ValueError, "damaged"):
+            list(attempt_roster.calls(bad_utc, self.stream))
+
+    def test_conflicting_roster_cannot_silently_supply_a_partial_answer(self):
+        attempt_roster.record(self.work, self.group.rows[0])
+        saved, = self.folder.iterdir()
+        with self.assertRaises(ValueError):
+            attempt_roster.immutable.publish(saved, b"other")
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            next(attempt_roster.calls(self.folder, self.stream))
+        self.assertEqual(len(list(self.folder.iterdir())), 2)
 
     def test_unsafe_destinations_and_fields_cannot_capture_details(self):
         row, = self.group.rows
@@ -93,6 +112,91 @@ class Attempts(unittest.TestCase):
         self.assertTrue(disputed["observations"][0]["rows"][0]["disputed"])
         dropped = answer(rows[1:])
         self.assertTrue(any(r["firstMissing"] == "durable start" for r in dropped["findings"]))
+
+    def test_malformed_due_start_is_invalid_even_before_a_submission(self):
+        attempt_roster.record(self.work, self.group.rows[0])
+        roster = list(attempt_roster.calls(self.folder, self.stream))
+        rows = materialize(self.group)
+        bad_start = [dict(rows[0], data=dict(rows[0]["data"], requestedSpec="short"))]
+        gaps = []
+        invalid_report = evidence_match.reconcile(
+            {self.stream: bad_start}, dict(calls=[dict(roster[0], due=True)], exhaustive=True),
+            lambda s, r: gaps.append((s, r["id"])))
+        self.assertEqual((invalid_report["calls"][0]["state"], invalid_report["counts"]["missingCalls"]), ("invalid", 0))
+        self.assertEqual(gaps, [(self.stream, rows[0]["id"])])
+        native = dict(legs=[], calls=[dict(roster[0], due=True)])
+        damaged = dict(rows[0], data={})
+        window, _ = evidence_projection.project({self.stream: [damaged]}, native, self.fail)
+        result = evidence_match.reconcile(window, native, lambda *_: None)
+        self.assertEqual(result["calls"][0]["state"], "invalid")
+
+    def test_selected_context_aliases_survive_cutoffs_without_inflating_totals(self):
+        scoped = Group(None)
+        sel = scoped.add("agent-client/agy", "t/selection", "ContextSelected",
+                         dict(attempt="t", session="s", invocation="i"), "i")
+        sup = scoped.add("agent-client/agy", "t/argv", "ContextSupplied", dict(attempt="t"), sel)
+        bound = scoped.add("agent-client/agy", "t/thread", "ThreadBound", dict(attempt="t", thread="session"), sup)
+        st = scoped.add("job-attempts/direct", "via-sup", "JobSubmissionAttempted",
+                        dict(operation="submit", attempt="via-sup", job="count", requestedSpec="a" * 64), sup)
+        sub = scoped.add("jobs/direct", "via-sup", "JobSubmitted",
+                         dict(attempt="via-sup", request="r", job="count", work=None), st, sup)
+        scoped.add("jobs/direct", "via-sup/result", "JobResolved",
+                   dict(returned=dict(job="count", work=None), spec="a" * 64, file_action="write"), sub)
+        scoped.rows[0]["data"].update(promptSha256="pin", number=1)
+        native = dict(legs=[], turns=[dict(stream=self.stream, session="s", client="agy",
+                                         number=1, promptSha256="pin", ref="selection")])
+        for link in (sel, sup, bound):
+            for cut in (0, 1, 2, 3, 4):
+                events = materialize(scoped)
+                events[3]["inputs"] = [link]
+                events[4]["inputs"] = [st, link]
+                for row in events[:cut]:
+                    row["_prior"] = True
+                for selected in (events, events[:4]) if cut < 4 else (events,):
+                    window, projected = evidence_projection.project({self.stream: selected}, native, self.fail)
+                    result = evidence_match.reconcile(window, native, self.fail)
+                    call, = result["observations"]
+                    self.assertEqual(call["publication"], "confirmed" if len(selected) > 4 else "unconfirmed")
+                    self.assertEqual(call["turns"], [sel])
+                    self.assertEqual(projected["clients"]["facts"], int(cut == 0))
+                    self.assertEqual(result["counts"]["recordedStarts"], int(cut < 4))
+
+    def test_native_command_disagreement_survives_a_lower_boundary(self):
+        import native_events
+        import native_session
+        inv = "c" * 32
+        cmd = "python3 -IB llm-dlc/tools/native_session.py command conflict01 -- true"
+        p_ev = native_events.make_event("codex", inv, dict(hook_event_name="UserPromptSubmit", session_id="s", turn_id="t"))
+        t_payload = dict(hook_event_name="PreToolUse", session_id="s", turn_id="t",
+                         tool_use_id="u", tool_name="Bash", tool_input=dict(command=cmd))
+        t_ev = native_events.make_event("codex", inv, t_payload)
+        m_ev = native_session._marker(t_ev, inv, t_payload)
+        t_id = identity(t_ev["source"], t_ev["key"])
+        m_id = identity(m_ev["source"], m_ev["key"])
+        tok = native_session._token(inv, "conflict01")
+        c_ev = native_events.event(native_session.SOURCE, "claim/" + tok, "CommandClaimed", {}, inputs=[inv, m_id])
+        mix = Group(None)
+        mix.rows.extend([p_ev, t_ev, m_ev, c_ev])
+        st_n = mix.add("job-attempts/direct", "nat", "JobSubmissionAttempted",
+                       dict(operation="submit", attempt="nat", job="count", requestedSpec="a" * 64), inv, t_id)
+        sub_n = mix.add("jobs/direct", "nat", "JobSubmitted",
+                        dict(attempt="nat", request="r", job="count", work=None), st_n, inv)
+        mix.add("jobs/direct", "nat/result", "JobResolved",
+                dict(returned=dict(job="count", work=None), spec="a" * 64, file_action="write"), sub_n)
+        for cut in (0, 1, 3, 4, 5):
+            for conflict in (True, False):
+                events = materialize(mix)
+                if not conflict:
+                    events[-2]["inputs"] = [st_n, inv, t_id]
+                for row in events[:cut]:
+                    row["_prior"] = True
+                window, _ = evidence_projection.project({self.stream: events}, {}, self.fail)
+                result = evidence_match.reconcile(window, {}, self.fail)
+                call, = result["observations"]
+                self.assertEqual(call["publication"], "conflict" if conflict else "confirmed")
+                self.assertEqual(bool(call["rows"][0].get("disputed")), conflict)
+                self.assertEqual(call["turns"], [] if conflict else [events[0]["id"]])
+                self.assertEqual(result["counts"]["writes"], int(not conflict))
 
     def test_batch_row_count_is_not_a_submission_count(self):
         group = Group(None)
@@ -198,3 +302,9 @@ class Attempts(unittest.TestCase):
         self.assertEqual((call["start"], call["turns"], call["publication"]), (self.start, [selection], "confirmed"))
         self.assertEqual((report["counts"]["recordedStarts"], projected["clients"]["facts"]), (0, 0))
         self.assertFalse(any(f["firstMissing"] == "durable start" for f in report["findings"]))
+        # An unconfirmed post-boundary start also retains its prior ContextSelected turn link.
+        unconfirmed_rows = [rows[0], dict(rows[2])]
+        unconfirmed_rows[1].pop("_prior", None)
+        scoped_u, _ = evidence_projection.project({self.stream: unconfirmed_rows}, native, lambda *_: self.fail())
+        report_u = evidence_match.reconcile(scoped_u, native, lambda *_: self.fail())
+        self.assertEqual(report_u["observations"][0]["turns"], [selection])

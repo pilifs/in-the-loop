@@ -74,6 +74,14 @@ The reader uses the factory validators on each stream. It keeps source observati
 projection gaps and independent references separate. A selected receipt without a
 matching qualified judgment cannot complete a review chain. No report grades proof correctness.
 
+For a managed brief, the reader uses the specific controller leg associated with
+each turn. An unfinished turn on a closed leg remains unknown while an open leg
+can still produce a result. Unrelated native hook gaps stay outside the brief.
+A submission can cite the selection, supplied context or thread binding of the
+same verified turn. An earlier observation can supply this context or the
+admission time for a new receipt across a lower boundary. It does not count
+as a new call. Disputed start and return contexts cannot establish a writer.
+
 ## Compare two cuts
 
 Use a later capture with the same scope and lower boundaries. This can also be the same
@@ -153,7 +161,10 @@ receipt there before writing an ITL observation or publishing work. A caller
 who has write access could alter or withhold records. The roster is independent
 of ITL append success, shares the submitting process and establishes a lower
 bound. It cannot demonstrate that every call was seen. A sandbox may deny
-either write. Do not loosen permissions to close a gap.
+either write. Do not loosen permissions to close a gap. A conflicting receipt
+file stops roster loading. Preserve both copies and verify their identities
+before using the roster. A malformed recorded start with the expected key is
+invalid and does not count as a missing call.
 
 The [observer](../jobs/job_attempt_events.py) records `JobSubmissionAttempted`
 and `BatchSubmissionAttempted` with a physical attempt ID. The later

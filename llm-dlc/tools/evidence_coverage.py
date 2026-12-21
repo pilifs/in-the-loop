@@ -28,11 +28,20 @@ def unique(pairs):
     return value
 
 
-def read(path, pin=None):
+def _read_bytes(path):
     info = path.lstat()
     require(path.resolve() == path and stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid()
             and not info.st_mode & 0o077, "expected an owner-only regular file")
-    data = path.read_bytes()
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as source:
+        opened = os.fstat(fd)
+        require(os.path.samestat(info, opened) and stat.S_ISREG(opened.st_mode) and opened.st_uid == os.getuid()
+                and not opened.st_mode & 0o077, "expected an owner-only regular file")
+        return source.read()
+
+
+def read(path, pin=None):
+    data = _read_bytes(path)
     require(pin is None or factory.digest(data) == pin, "independent input digest mismatch")
     return json.loads(data, object_pairs_hook=unique)
 
@@ -139,7 +148,8 @@ def analyze(report, streams, native):
     if "legs" not in native:
         import native_session
         for stream, rows in chosen.items():
-            sessions = native_session.reports(rows, on_gap=lambda row: gap(stream, row))
+            sessions = native_session.reports([r for r in rows if not r.get("_prior")],
+                                              on_gap=lambda row: gap(stream, row))
             report["nativeSessions"].extend(dict(stream=stream, **s) for s in sessions)
     findings = work["findings"]
 
@@ -183,8 +193,7 @@ def analyze(report, streams, native):
                   "controller selection", "Verify the exact controller input to this attempt.")
         if not item["binding"] or not item["supplied"] or not item["result"]:
             link = "supply" if not item["supplied"] else "binding" if not item["binding"] else "outcome"
-            ended = (item["result"] or "legs" not in native or not item["controllerBound"]
-                     or all(leg.get("ended") for leg in projected["controllers"] if leg["stream"] == item["stream"]))
+            ended = item["result"] or not item["controllerBound"] or item["controllerEnded"]
             reason = "interrupted" if item["interrupted"] else "unknown" if ended else "pending"
             issue("turn", item["event"], reason, [], [factory.fields(item, "stream event")], link,
                   "Check a later pinned cut. An unfinished turn may still be running.")
@@ -349,9 +358,11 @@ def build(paths, cli, out, *, rules=None, previous=None):
         tags = folder / "tags.json"
         if inputs[-1][1]:
             if previous:
-                read(previous.absolute())
-                tags.write_bytes(previous.read_bytes())
-                tags.chmod(0o600)
+                raw = _read_bytes(previous.absolute())
+                fd = os.open(tags, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(fd, "wb") as target:
+                    os.fchmod(fd, 0o600)
+                    target.write(raw)
             state = evidence_tags.update(tags, inputs[-1][1], rules=rules)
             reports[-1]["tags"] = dict(file=tags.name, scope="whole snapshots", sha256=state["sha256"],
                                        counts=dict(Counter(t["tag"] for t in state["tags"])))

@@ -71,7 +71,7 @@ def follow(path, roots, cli, *, polls=None, interval=5, rules=None, callback=Non
            agent=None, agent_version=None):
     """Yield the first complete projection and each change. Classifiers are explicit Python opt-ins."""
     require(polls is None or type(polls) is int and polls > 0, "poll count must be positive")
-    require(0.25 <= interval <= 3600, "interval must be 0.25 to 3600 seconds")
+    require(type(interval) in (int, float) and 0.25 <= interval <= 3600, "interval must be 0.25 to 3600 seconds")
     cli = Path(cli)
     require(cli.is_absolute(), "supply a trusted absolute ITL executable")
     cli = cli.resolve(strict=True)

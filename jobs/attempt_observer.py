@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -15,7 +16,9 @@ import attempts
 from job_events import spec_digest
 from itl_events import Events, event, identity
 
-JOB = re.compile(r"[0-9]{8}-[0-9]{6}-[a-z0-9][a-z0-9-]{0,60}")
+# Historical receipts predate the current timestamp-and-slug producer.
+# A selected ID must still be one safe directory name.
+JOB = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}")
 FOLDER = re.compile(r"([0-9]{3,9})-([a-f0-9]{6})")
 MAX_RECORDS = 256
 MAX_BYTES = 1 << 20
@@ -127,8 +130,9 @@ def _rows(job, name, raw):
 def observe(state, jobs, history):
     """Read only the named jobs under STATE/attempts. Append at most one bounded group."""
     state = Path(state)
-    if (not state.is_absolute() or ".." in state.parts or not 1 <= len(jobs) <= 64
-            or not all(JOB.fullmatch(job) for job in jobs) or len(set(jobs)) != len(jobs)):
+    if (not state.is_absolute() or ".." in state.parts or isinstance(jobs, (str, bytes))
+            or not 1 <= len(jobs) <= 64 or not all(isinstance(job, str) and JOB.fullmatch(job) for job in jobs)
+            or len(set(jobs)) != len(jobs)):
         raise ValueError("expected an absolute runner state and 1–64 distinct job IDs")
     rows, gaps, count = [], [], 0
     with ExitStack() as stack:
@@ -173,7 +177,7 @@ def main(argv=None):
         parser.error("expected an absolute ITL executable")
     try:
         result = observe(args.state, args.job, Events(Path.cwd(), args.itl, timeout=10))
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError) as error:
         parser.exit(2, f"Attempt import unconfirmed ({type(error).__name__}). Check selection and journal.\n")
     print(json.dumps(result))
     return 1 if result["gaps"] else 0

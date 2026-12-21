@@ -79,6 +79,60 @@ class Coverage(unittest.TestCase):
         self.assertTrue(lost["noLongerVisible"])
         self.assertFalse(lost["newlyRecovered"])
         self.assertEqual(lost["later"]["clients"]["comparisons"][0]["state"], "unavailable")
+        # Incomplete native turns/plans entries stay unknown instead of crashing.
+        incomplete = analyze(
+            {"w": rows(group)},
+            turns=[dict(stream="w", session="s", client="agy", number=1, ref="partial-turn")],
+            plans=[dict(stream="w", case="c", kind="PlanChecked", ref="partial-plan")],
+        )
+        self.assertEqual(incomplete["clients"]["comparisons"][0]["state"], "unknown")
+        self.assertEqual(incomplete["plans"]["comparisons"][0]["state"], "unknown")
+
+    def test_turn_outcome_depends_only_on_the_leg_owning_that_selection(self):
+        import run_events
+        import writer_events
+        brief = dict(briefId="b1", revision=1, definitionSha256="d" * 64)
+        multi = Group(None)
+        leg_rows = []
+        seq = 1
+        for idx, ended in ((1, True), (2, False)):
+            cmd = f"cmd-{idx}"
+            stages = run_events.STAGES if ended else run_events.STAGES[:-1]
+            records = []
+            for kind in stages:
+                ident = run_events.position("repo", "run1", cmd, kind)
+                payload = dict(id=ident, kind=kind, repository="repo", aggregate="run/run1")
+                if kind == "ContinueRun":
+                    payload.update(command=cmd, generation=idx,
+                                   payload=dict(run="run1", phase="p1", entry="e1", leg=idx,
+                                                memberGeneration=1, parent="par1", brief=brief))
+                elif kind == "LaunchAgentLeg":
+                    payload.update(cause=cmd, run="run1", leg=idx, reservation=cmd, parent="par1")
+                elif kind == "AgentLegStarted":
+                    payload.update(cause=cmd, run="run1", leg=idx, reservation=cmd, parent="par1")
+                else:
+                    payload.update(cause=cmd, run="run1", leg=idx, outcome="done", status=0)
+                records.append(dict(seq=seq, id=ident, kind=kind, payload=payload))
+                seq += 1
+            seen = writer_events.observe_records(multi, records)
+            start_ref = seen[run_events.position("repo", "run1", cmd, "AgentLegStarted")]
+            b = multi.add("writer-run/repo", cmd, "AgentLegBound",
+                          dict(repository="repo", command=cmd, run="run1", phase="p1", entry="e1", leg=idx,
+                               memberGeneration=1, parent="par1", session=f"s{idx}", brief=brief), start_ref)
+            sel = multi.add("agent-client/agy", f"a{idx}/selection", "ContextSelected",
+                            dict(attempt=f"a{idx}", session=f"s{idx}", invocation=f"i{idx}",
+                                 run="run1", phase="p1", legBinding=b), f"i{idx}", b)
+            sup = multi.add("agent-client/agy", f"a{idx}/argv", "ContextSupplied", dict(attempt=f"a{idx}"), sel)
+            multi.add("agent-client/agy", f"a{idx}/binding", "ThreadBound",
+                      dict(attempt=f"a{idx}", thread=f"t{idx}"), sup)
+            leg_rows.append(dict(ref=f"leg-{idx}", stream="w", repository="repo", command=cmd, run="run1",
+                                 phase="p1", session=f"s{idx}", parent="par1", memberGeneration=1,
+                                 brief=brief, due=True))
+        multi_report = analyze({"w": rows(multi)}, legs=leg_rows)
+        turn_reasons = {f["observed"][0]["event"]: f["reason"]
+                        for f in multi_report["findings"] if f["unit"] == "turn" and f["firstMissing"] == "outcome"}
+        obs = multi_report["clients"]["observations"]
+        self.assertEqual((turn_reasons[obs[0]["event"]], turn_reasons[obs[1]["event"]]), ("unknown", "pending"))
 
     def test_accepted_review_needs_matching_judgment_receipt_revision_and_separate_delivery(self):
         case = Java(ROOT, next(ROOT.glob("verification/projects/apache/commons-io/879/*-*")))
@@ -114,6 +168,31 @@ class Coverage(unittest.TestCase):
         self.assertEqual(analyze({"worker": no_judgment, "integration": rows(writer)})["reviews"][0]["firstMissing"],
                          "judgments")
 
+    def test_managed_scope_excludes_unrelated_native_gaps(self):
+        hooks = Group(None)
+        hooks.add("native/codex", "bad", "ToolStarted", {}, "other")
+        self.assertEqual(len(analyze({"w": rows(hooks)})["gaps"]), 1)
+        report = analyze({"w": rows(hooks)}, legs=[])
+        self.assertEqual(report["gaps"], [])
+        self.assertEqual(report["nativeSessions"], [])
+
+    def test_collector_cut_retains_admission_and_never_recounts_prior_receipts(self):
+        from factory_events import job_events
+        spec = dict(id="sample", resultInputs=[dict(job="earlier", canonicalCommit="a"*40, receiptSha256="b"*64)])
+        receipt = dict(id=spec["id"], status="passed", job=dict(spec=spec, sha256=job_events.spec_digest(spec)),
+                       sourceCommit="c"*40, startedAt="start", finishedAt="end", timing=dict(queue=dict(admittedAt="then")))
+        group = Group(None)
+        group.rows.extend(job_events.receipt_events(spec["id"], json.dumps(receipt).encode()))
+        admission, completed, inputs = rows(group)
+        admission["_prior"] = True
+        later = analyze({"w": [admission, completed, inputs]})
+        self.assertEqual(later["results"][0]["observed"][0]["admittedAt"], "then")
+        self.assertEqual(later["counts"]["admissions"], 1)
+        completed["_prior"] = True
+        suffix = analyze({"w": [admission, completed, inputs]})
+        self.assertFalse(suffix["results"])
+        self.assertEqual(suffix["counts"]["admissions"], 0)
+
     def test_checked_inputs_and_output_guard(self):
         with tempfile.TemporaryDirectory() as base:
             directory = Path(base)
@@ -143,6 +222,16 @@ class Coverage(unittest.TestCase):
                 reader.external(out / "new-report")
             with self.assertRaises(ValueError):
                 reader.read(duplicate_json(directory))
+            alias = directory / "alias.json"
+            alias.symlink_to(receipt)
+            with self.assertRaises(ValueError):
+                reader._read_bytes(alias)
+            with patch.object(reader.os, "fstat", return_value=manifest.stat()):
+                with self.assertRaises(ValueError):
+                    reader._read_bytes(receipt)
+            receipt.chmod(0o644)
+            with self.assertRaises(ValueError):
+                reader._read_bytes(receipt)
 
 
 def duplicate_json(folder):

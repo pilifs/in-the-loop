@@ -18,7 +18,8 @@ def _matches(stored, expected):
     # including input order and JSON types (false versus 0), must match.
     def same(row):
         actual = stored.get(_id(row))
-        if not actual or actual["id"] != _id(row) or "stdout" in actual:
+        if (not isinstance(actual, dict) or actual.get("id") != _id(row)
+                or "stdout" in actual or not row.keys() <= actual.keys()):
             return False
         return json.dumps({k: actual[k] for k in row}, sort_keys=True) == json.dumps(row, sort_keys=True)
     return all(map(same, expected))

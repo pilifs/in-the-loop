@@ -26,10 +26,14 @@ def _observed(stream, rows, on_gap, invalid):
     def gap(row):
         if row["id"] not in rejected:
             rejected.add(row["id"])
-            if row["kind"] == _ROUTES.get(row["source"]):
+            source, kind = row["source"], row["kind"]
+            if source in attempt_roster.ROUTES and kind == attempt_roster.ROUTES[source][0]:
+                # The occurrence key survives a missing or damaged payload.
+                invalid[stream, source.split("/", 1)[1], row["key"]].append(dict(stream=stream, event=row["id"]))
+            elif kind == _ROUTES.get(source):
                 attempt = row["data"].get("attempt")
                 if isinstance(attempt, str):
-                    invalid[stream, row["source"][5:], attempt].append(dict(stream=stream, event=row["id"]))
+                    invalid[stream, source[5:], attempt].append(dict(stream=stream, event=row["id"]))
             on_gap(stream, row)
 
     turns, groups = job_activity(rows, evidence=False, plans=False, on_gap=gap)
@@ -67,13 +71,20 @@ def _observed(stream, rows, on_gap, invalid):
         import native_session
         actions = {a["event"]: a for s in native_session.reports(rows, on_gap=gap) for a in s["actions"]}
         for call in observed:
-            context = actions.get(call["event"])
-            if not context or call.get("publication") == "conflict":
+            if call.get("publication") == "conflict":
                 continue
-            if call.get("start") and actions.get(call["start"], {}).get("tool") != context["tool"]:
+            context = actions.get(call["event"])
+            if call.get("start") and call["publication"] == "confirmed":
+                if actions.get(call["start"], {}).get("tool") != (context and context["tool"]):
+                    call["publication"] = "conflict"
+                    call["turns"] = []
+                    for resolution in call["rows"]:
+                        resolution["disputed"] = True
+                    continue
+            if not context:
                 continue
             call["nativeContext"] = fields(context, "tool prompt")
-            if context["prompt"]:
+            if context["prompt"] and context["prompt"] not in call["turns"]:
                 call["turns"].append(context["prompt"])
     return observed, results
 
@@ -84,7 +95,8 @@ def _combine(stream, rows, calls, turns, gap):
     A shared attempt ID needs the explicit input too. Never manufacture a
     submission, resolution or caller from an unconfirmed pre-publication row.
     """
-    known = {turn["selection"] for turn in turns if turn["selection"]}
+    known = {turn[field]: turn["selection"] for turn in turns if turn["selection"]
+             for field in ("selection", "supplied", "binding") if turn.get(field)}
     by_id = {row["id"]: row for row in rows}
     for row in rows:
         if row["source"] not in attempt_roster.ROUTES:
@@ -99,7 +111,7 @@ def _combine(stream, rows, calls, turns, gap):
         route, attempt, ref = start["route"], start["attempt"], row["id"]
         if route == "batch":
             start["requestedRows"] = start.pop("rows")
-        scoped = [i for i in row["inputs"] if i in known]
+        scoped = list(dict.fromkeys(known[i] for i in row["inputs"] if i in known))
         outcome = identity("jobs/" + route, attempt)
         call = calls.get(outcome)
         if call is None:

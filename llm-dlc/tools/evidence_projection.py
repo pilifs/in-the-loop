@@ -4,6 +4,8 @@ import re
 
 import factory_events as factory
 import claim_events
+import client_events
+import job_input_events
 import run_events
 import writer_events
 
@@ -53,16 +55,21 @@ def _match(unit, roster, observed, keys, available, *, shared=False):
 
 def plan_operations(rows, subjects, gap):
     """Only join an outcome to its exact earlier request in this stream."""
-    starts, observed = {}, {}
+    starts, start_ids, finished, observed = {}, set(), set(), {}
     for row in rows:
         if row["source"] != "plan-attempts":
             continue
         data, refs = row["data"], row["inputs"]
-        attempt, operation = data.get("attempt"), data.get("operation")
-        if subjects is not None and not subjects.intersection(refs):
+        attempt = data.get("attempt") if isinstance(data, dict) else None
+        operation = data.get("operation") if isinstance(data, dict) else None
+        valid_refs = isinstance(refs, list) and all(isinstance(i, str) for i in refs)
+        if (subjects is not None and not (isinstance(attempt, str) and attempt in starts)
+                and not (valid_refs and any(i in subjects or i in start_ids for i in refs))):
             continue
-        if (row["version"] != 1 or not isinstance(attempt, str) or not re.fullmatch("[0-9a-f]{32}", attempt)
-                or operation not in ("check", "revise") or row["id"] != factory.identity(row["source"], row["key"])):
+        if (not valid_refs or type(row["version"]) is not int or row["version"] != 1
+                or not isinstance(attempt, str) or not re.fullmatch("[0-9a-f]{32}", attempt)
+                or operation not in ("check", "revise") or not isinstance(row["key"], str)
+                or row["id"] != factory.identity(row["source"], row["key"])):
             gap(row)
             continue
         if row["kind"] == "PlanOperationAttempted":
@@ -71,28 +78,72 @@ def plan_operations(rows, subjects, gap):
                 gap(row)
                 continue
             starts[attempt] = row
+            start_ids.add(row["id"])
             if not row.get("_prior"):
                 observed[attempt] = dict(event=row["id"], operation=operation, outcome="unconfirmed")
             continue
         if row.get("_prior"):
+            if row["kind"] == "PlanOperationFinished" and row["key"] == attempt + "/result":
+                finished.add(attempt)
             continue
         start = starts.get(attempt)
         result = data.get("outcome")
         success = ("checked", "blocked") if operation == "check" else ("applied",)
         if (row["kind"] != "PlanOperationFinished" or row["key"] != attempt + "/result" or not start
-                or operation != start["data"]["operation"] or refs != [start["id"], *start["inputs"]]
+                or attempt in finished or operation != start["data"]["operation"]
+                or refs != [start["id"], *start["inputs"]]
+                or not data.keys() <= {"attempt", "operation", "outcome", "exit", "caseSha256", "planSha256", "revision"}
                 or result not in (*success, "rejected", "failed") or type(data.get("exit")) is not int
                 or data["exit"] != (0 if result in success else 2)
                 or any(not isinstance(data[k], str) or not re.fullmatch("[0-9a-f]{64}", data[k])
                        for k in ("caseSha256", "planSha256") if k in data)
+                or ("planSha256" in data and "caseSha256" not in data)
                 or (result in success and "caseSha256" not in data)
+                or ("revision" in data and result != "applied")
                 or (result == "applied" and (type(data.get("revision")) is not int or data["revision"] < 1
                                              or "planSha256" not in data))):
             gap(row)
             continue
+        finished.add(attempt)
         observed[attempt] = dict(event=start["id"], operation=operation, outcome=result, finish=row["id"],
                                  prior=bool(start.get("_prior")), **factory.fields(data, "caseSha256 planSha256"))
     return list(observed.values())
+
+
+def _with_context(history, rows, scoped):
+    """Keep only context for selected calls and receipts. Earlier observations are never new work."""
+    # The full history has already passed job_activity. Supplemental collector
+    # rows cannot stand alone when their receipt predates the interval.
+    rows = [r for r in rows if not (r["source"].startswith("collector/")
+                                   and r["kind"] in job_input_events.KINDS)]
+    needed = set()
+    for row in rows:
+        source, kind = row["source"], row["kind"]
+        if (source.startswith("job-attempts/")
+                or (source in ("jobs/direct", "jobs/batch") and kind in ("JobSubmitted", "BatchSubmitted"))
+                or (source.startswith("collector/") and kind == "JobCollected")):
+            needed.update(row["inputs"])
+    # Follow explicit dependencies in reverse journal order. Supply can
+    # reference a separate Claude stream. A binding can itself be post-cut.
+    keep = set()
+    for row in reversed(history):
+        if row["id"] not in needed:
+            continue
+        source, kind = row["source"], row["kind"]
+        if (source.startswith("job-attempts/")
+                or (source in client_events.CLIENTS and kind in ("ContextSelected", "ContextSupplied", "ThreadBound"))
+                or (source == client_events.STREAM and kind == "TurnObserved")
+                or (source.startswith("collector/") and kind == "JobAdmitted")):
+            keep.add(row["id"])
+            needed.update(row["inputs"])
+
+    # Ambiguity is decided at claim time. Include all earlier markers for
+    # an explicitly cited native invocation, including competing labels.
+    def referenced(row):
+        return (not scoped and (row["source"].startswith("native/") or row["source"] == "native-command")
+                and row["inputs"] and row["inputs"][0] in needed)
+
+    return [r for r in history if r.get("_prior") and (r["id"] in keep or referenced(r))] + rows
 
 
 def project(streams, native, on_gap):
@@ -101,9 +152,11 @@ def project(streams, native, on_gap):
     jobs = {item["job"] for group in ("jobs", "results", "history") for item in native.get(group, [])}
     roster = {(r["stream"], "jobs/" + r["route"], r["attempt"]) for r in native.get("calls", [])}
     jobs.update(r["job"] for r in native.get("calls", []) if r.get("job"))
-    cases = {(r["case"], r["planSha256"]) for group in ("registrations", "plans") for r in native.get(group, [])}
+    cases = {(r["case"], r["planSha256"]) for group in ("registrations", "plans")
+             for r in native.get(group, []) if r.get("case") is not None and r.get("planSha256") is not None}
     turn_keys = "stream session client number promptSha256"
-    candidates = {_key(row, turn_keys) for row in native.get("turns", [])}
+    candidates = {_key(row, turn_keys) for row in native.get("turns", [])
+                  if all(row.get(k) is not None for k in turn_keys.split())}
     scoped = "legs" in native
     local, job_sources, operations = {}, set(), []
     for stream, rows in streams.items():
@@ -111,9 +164,9 @@ def project(streams, native, on_gap):
             on_gap(stream, row)
 
         prior = {r["id"] for r in rows if r.get("_prior")}
-        clients, groups = factory.job_activity(rows, on_gap=gap)
+        clients, groups = factory.job_activity(rows, plans=False, on_gap=gap)
         legs = run_events.legs(rows, clients, on_gap=gap)
-        assigned = set()
+        assigned = {}
         subjects = set()
         for expected in native.get("legs", []):
             if expected["stream"] != stream:
@@ -132,7 +185,8 @@ def project(streams, native, on_gap):
                             and expected.get("leg", leg["leg"]) == leg["leg"]
                             and all(leg["brief"].get(k) == expected["brief"][k] for k in identity.split())):
                         state = "matched"
-                        assigned.update(t["selection"] for t in leg["turns"])
+                        for turn in leg["turns"]:
+                            assigned[turn["selection"]] = bool(leg["end"])
                     else:
                         state = "conflict"
             controllers.append(dict(stream=stream, expected=expected["ref"], state=state,
@@ -143,15 +197,17 @@ def project(streams, native, on_gap):
             if scoped and ident not in assigned:
                 if (stream, *(turn.get(k) for k in turn_keys.split()[1:])) not in candidates:
                     continue
-            subjects.add(ident)
+            # A new submission can belong to a turn selected before the lower boundary.
+            subjects.update(turn[k] for k in ("selection", "supplied", "binding") if turn.get(k))
+            job_sources.update((stream, sub) for sub in turn["submissions"] if sub not in prior)
             if ident in prior:
                 continue
-            job_sources.update((stream, sub) for sub in turn["submissions"])
             tools = turn["tools"]
             turns.append(dict(stream=stream, event=ident, supplied=turn.get("supplied"),
                               binding=turn.get("binding"), result=turn.get("result"),
                               interrupted=bool(turn.get("interruption")), tools=len(tools),
                               interruption=turn.get("interruption"), controllerBound=ident in assigned,
+                              controllerEnded=assigned.get(ident),
                               toolEvents=[t[k] for t in tools for k in ("start", "finish") if t.get(k)],
                               paired=sum(bool(t.get("start") and t.get("finish")) for t in tools),
                               **{k: turn.get(k) for k in ("client", "session", "promptSha256", "number")}))
@@ -164,12 +220,14 @@ def project(streams, native, on_gap):
                 if not scoped or action.get("selection") in subjects or (plan["case"], plan["planSha256"]) in cases:
                     actions.append(dict(stream=stream, case=plan["case"], **action))
         for row in rows:
-            if row.get("_prior"):
+            if row.get("_prior") or row["source"] not in (
+                    "job-attempts/direct", "job-attempts/batch", "jobs/direct", "jobs/batch"):
                 continue
-            attempt = row["data"].get("attempt")
+            start = row["source"].startswith("job-attempts/")
+            attempt = row["key"] if start else row["data"].get("attempt")
             source = row["source"].replace("job-attempts/", "jobs/", 1)
             if isinstance(attempt, str) and ((stream, source, attempt) in roster
-                    or (row["source"].startswith("job-attempts/") and subjects.intersection(row["inputs"]))):
+                    or (start and subjects.intersection(row["inputs"]))):
                 job_sources.add((stream, row["id"]))
         for group in groups:
             if any((stream, r["submission"]) in job_sources for r in group["requests"]):
@@ -186,6 +244,8 @@ def project(streams, native, on_gap):
         for stream, rows in local.items():
             submissions = {ref for name, ref in job_sources if name == stream}
             for row in rows:
+                if row["source"] not in ("jobs/direct", "jobs/batch"):
+                    continue
                 data = row["data"]
                 if (row["source"] == "jobs/direct" and row["kind"] == "JobSubmitted"
                         and isinstance(data.get("job"), str) and data["job"] in jobs):
@@ -202,6 +262,8 @@ def project(streams, native, on_gap):
                     submissions.update(row["inputs"])
 
             def included(row):
+                if row["source"].startswith("native/") or row["source"] == "native-command":
+                    return False
                 if row["source"].startswith("collector/"):
                     return row["source"][10:] in jobs
                 if row["source"] in ("jobs/direct", "jobs/batch", "job-attempts/direct", "job-attempts/batch"):
@@ -209,20 +271,9 @@ def project(streams, native, on_gap):
                                                          any(i in submissions for i in row["inputs"]))
                 return True
             local[stream] = [r for r in rows if included(r)]
-    # A lower boundary can fall between the attempt and its returned job.
-    # Keep just the explicitly referenced start and selection as context.
-    # They establish the link without becoming new calls at the later cut.
     for stream, rows in local.items():
-        prior = [r for r in streams[stream] if r.get("_prior")]
-        if not prior:
-            continue
-        inputs = {i for r in rows if r["source"] in ("jobs/direct", "jobs/batch")
-                  and r["kind"] in ("JobSubmitted", "BatchSubmitted") for i in r["inputs"]}
-        inputs.update(i for r in prior if r["id"] in inputs and r["source"].startswith("job-attempts/")
-                      for i in r["inputs"])
-        context = [r for r in prior if r["id"] in inputs and
-                   (r["source"].startswith("job-attempts/") or r["kind"] == "ContextSelected")]
-        local[stream] = context + rows
+        if any(r.get("_prior") for r in streams[stream]):
+            local[stream] = _with_context(streams[stream], rows, scoped)
     for leg in native.get("legs", []):
         if leg["stream"] not in streams:
             controllers.append(dict(stream=leg["stream"], expected=leg["ref"], state="unavailable"))

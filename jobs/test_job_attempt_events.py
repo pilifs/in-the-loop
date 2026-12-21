@@ -197,6 +197,9 @@ class Submissions(Batches):
         self.assertEqual(request["inputs"], ["local", "context"])
         self.assertIn("roster gap", errors.getvalue())
         self.assertNotIn("private", errors.getvalue())
+        import job_attempt_events
+        for damaged in ({"id": start["id"]}, ["bad"], {}, None):
+            self.assertFalse(job_attempt_events._matches({start["id"]: damaged}, [start]))
 
     def test_known_foreign_launch_refusal_drops_ambient_context_on_both_groups(self):
         foreign = mock.Mock()

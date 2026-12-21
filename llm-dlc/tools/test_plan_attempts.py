@@ -84,6 +84,18 @@ class PlanAttempts(Checkout):
         actions = evidence_projection.plan_operations([first, second, forged, mixed], None, gaps.append)
         self.assertEqual([r["outcome"] for r in actions], ["unconfirmed", "unconfirmed"])
         self.assertEqual(gaps, [forged, mixed])
+        scoped_gaps = []
+        dropped = dict(end, inputs=[first["id"]])
+        extra = dict(end, data=dict(end["data"], revision=1))
+        duplicate = dict(end, data=dict(end["data"], outcome="blocked"))
+        rechecked = evidence_projection.plan_operations([first, dropped, end, duplicate, extra],
+                                                        {self.context}, scoped_gaps.append)
+        self.assertEqual([r["outcome"] for r in rechecked], ["checked"])
+        self.assertEqual(scoped_gaps, [dropped, duplicate, extra])
+        prior_gaps = []
+        self.assertEqual(evidence_projection.plan_operations(
+            [prior, dict(end, _prior=True), end], {self.context}, prior_gaps.append), [])
+        self.assertEqual(prior_gaps, [end])
 
     def test_blocked_zero_exit_and_invalid_plan_have_distinct_results(self):
         document = plan()

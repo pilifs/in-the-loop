@@ -105,8 +105,9 @@ class Follow(unittest.TestCase):
             for location in (self.store, self.worker):
                 with self.assertRaisesRegex(ValueError, "outside checkouts"):
                     list(reader.follow(location / "unsafe", [self.worker], self.cli, polls=1))
-            for options in (dict(interval=0), dict(interval=float("nan")), dict(polls=-1), dict(polls=0)):
-                with self.assertRaises(ValueError):
+            for options in (dict(interval=0), dict(interval=float("nan")), dict(interval=True),
+                            dict(interval=None), dict(polls=-1), dict(polls=0)):
+                with self.assertRaises(reader.evidence_tags.TagError):
                     self.follow(**options)
         self.assertFalse(self.output.exists())
         self.sleep.assert_not_called()

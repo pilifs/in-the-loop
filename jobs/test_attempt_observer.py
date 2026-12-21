@@ -115,7 +115,7 @@ class RunnerAttempts(unittest.TestCase):
         self.assertFalse(self.history.rows)
 
     def test_cli_requires_explicit_scope_and_does_not_attach_ambient_invocation(self):
-        for selection in ([], [JOB, JOB], ["../other"], [JOB + "\n"]):
+        for selection in ([], [JOB, JOB], JOB, [123], ["../other"], [".."], [JOB + "\n"]):
             with self.assertRaises(ValueError):
                 observer.observe(self.state, selection, self.history)
         with self.assertRaises(ValueError):
@@ -123,6 +123,10 @@ class RunnerAttempts(unittest.TestCase):
         with patch.object(observer, "MAX_RECORDS", 0), self.assertRaises(ValueError):
             self.observe()
         self.assertFalse(self.history.rows)
+        legacy = "20261211T232343Z-af3015d0"
+        attempts.begin(self.state, legacy, None, "private-host").finished("passed")
+        self.assertEqual(self.observe(legacy), dict(attempts=1, added=3, gaps=[]))
+        self.history.rows.clear()
         cli = Path(sys.executable)
         with patch.object(observer, "Events", return_value=self.history) as build, \
                 patch.dict(os.environ, ITL_EVENT_INVOCATION="private", ITL_EVENT_INPUT="private"), \

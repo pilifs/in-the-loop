@@ -68,18 +68,34 @@ def calls(folder, stream):
     """Use a dedicated operator-selected directory. No count inferred from this roster is exhaustive."""
     folder = Path(folder)
     private(folder)
-    for path in sorted(folder.glob("*.json")):
-        info = path.lstat()
-        if not stat.S_ISREG(info.st_mode) or info.st_mode & 0o077 or info.st_uid != os.geteuid():
+    entries = sorted(folder.iterdir())
+    if any(path.match("*.json.conflict-*") for path in entries):
+        raise ValueError("conflicting attempt receipts")
+    for path in entries:
+        if path.suffix != ".json":
+            continue
+        before = path.lstat()
+        if not stat.S_ISREG(before.st_mode):
             raise ValueError("unsafe receipt")
-        raw = path.read_bytes()
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as source:
+            info = os.fstat(fd)
+            if not os.path.samestat(before, info) or info.st_mode & 0o077 or info.st_uid != os.geteuid():
+                raise ValueError("unsafe receipt")
+            raw = source.read()
         doc = json.loads(raw)
-        if (immutable.digest(raw) != path.stem or doc["schema"] != "itl-submission-attempt/v1"
-                or raw != immutable.encoded(doc)):
+        if (immutable.digest(raw) != path.stem or not isinstance(doc, dict)
+                or doc.get("schema") != "itl-submission-attempt/v1" or raw != immutable.encoded(doc)
+                or not isinstance(doc.get("stream"), str) or not re.fullmatch("[0-9a-f]{64}", doc["stream"])
+                or "utc" not in doc or (doc["utc"] is not None and
+                                         (not isinstance(doc["utc"], str) or not doc["utc"].strip()))):
             raise ValueError("damaged attempt receipt")
         if doc["stream"] == stream:
-            source = "job-attempts/" + doc["route"]
-            data = checked(dict(version=1, source=source, kind=ROUTES[source][0], key=doc["attempt"], data=doc))
+            try:
+                route = "job-attempts/" + doc["route"]
+                data = checked(dict(version=1, source=route, kind=ROUTES[route][0], key=doc["attempt"], data=doc))
+            except (KeyError, TypeError) as exc:
+                raise ValueError("damaged attempt receipt") from exc
             if data["route"] == "batch":
                 data["requestedRows"] = data.pop("rows")
             yield dict(ref=path.stem, stream=stream, utc=doc["utc"], expectStart=True, **data)
