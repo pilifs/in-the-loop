@@ -180,6 +180,9 @@ impl View {
         // An unfinished line ends the log. The journal still has its entry.
         for text in log.split_inclusive(|b| *b == b'\n') {
             let Some(line) = Line::read(text) else { break };
+            // Each line accounts for one entry. A valid later line cannot
+            // replace a missing one. Recover the suffix from the journal.
+            if view.head.next.checked_add(1) != Some(line.head.next) || line.end <= view.end { break; }
             view.absorb(line);
             view.logged += text.len() as u64;
         }
@@ -188,7 +191,9 @@ impl View {
             return Err(Trouble::Journal("entries that were recorded are missing at its end".into()));
         }
         while let Some(group) = part.group::<Entry>(view.end)? {
-            if group.parent != view.head.sha256 { return Err(Trouble::Journal("a group does not follow the last".into())); }
+            if group.parent != view.head.sha256 || group.first != view.head.next {
+                return Err(Trouble::Journal("a group does not follow the last".into()));
+            }
             let line = Line { rows: view.derive(&only(group.events)?)?, head: group.head, end: group.end };
             view.late.push(line.clone());
             view.absorb(line);
@@ -447,12 +452,24 @@ impl Shared {
 
     /// Remove what follows from the journal and is no longer in use.
     fn sweep(&self, tip: &Tip) -> Result<()> {
-        let rows = self.dir.join("rows");
-        for file in fs::read_dir(&rows)?.chain(fs::read_dir(&self.dir)?) {
+        // Only names produced by Tip::save, Tip::log and table::write belong to us.
+        let hex = |s: &str, len| s.len() == len && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+        let log = tip.log();
+        for file in fs::read_dir(self.dir.join("rows"))? {
             let file = file?;
-            let name = file.file_name().to_string_lossy().into_owned();
-            let used = name == tip.log() || tip.tables.iter().any(|listing| listing.name == name);
-            if name.starts_with("new-") || (!used && (name.ends_with(".table") || name.ends_with(".log"))) { fs::remove_file(file.path())?; }
+            let name = file.file_name();
+            let Some(name) = name.to_str() else { continue };
+            let stale_log = name != log && name.strip_suffix(".log").is_some_and(|s| hex(s, 16));
+            let stale_table = name.strip_suffix(".table").is_some_and(|s| hex(s, 32))
+                && !tip.tables.iter().any(|listing| listing.name == name);
+            if (stale_log || stale_table) && file.file_type()?.is_file() { fs::remove_file(file.path())?; }
+        }
+        for file in fs::read_dir(&self.dir)? {
+            let file = file?;
+            let name = file.file_name();
+            if name.to_str().and_then(|s| s.strip_prefix("new-")).is_some_and(|s| hex(s, 32)) && file.file_type()?.is_file() {
+                fs::remove_file(file.path())?;
+            }
         }
         Ok(())
     }

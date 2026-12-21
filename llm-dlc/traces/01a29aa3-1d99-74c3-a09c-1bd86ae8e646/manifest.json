@@ -12,31 +12,37 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-21T22:44:53.018Z",
-  "duration_seconds": 2320,
+  "ended": "2026-12-21T22:48:00.894Z",
+  "duration_seconds": 2508,
   "stats": {
     "turns": 1,
-    "api_calls": 191,
-    "tool_calls": 362,
+    "api_calls": 214,
+    "tool_calls": 405,
     "tool_errors": 5,
     "compactions": 0,
-    "peak_context_tokens": 264288,
+    "peak_context_tokens": 282704,
     "usage": {
-      "input_tokens": 256080,
-      "output_tokens": 50564,
-      "cache_read_input_tokens": 30060473,
+      "input_tokens": 274702,
+      "output_tokens": 54968,
+      "cache_read_input_tokens": 36339656,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 186,
-    "Bash": 153,
-    "apply_patch": 18,
+    "exec": 209,
+    "Bash": 168,
+    "apply_patch": 23,
     "sleep": 5
   },
   "files_touched": [
+    "engine/local/src/work.rs",
+    "engine/local/src/work/copies.rs",
+    "engine/local/src/work/repository.rs",
+    "engine/local/src/work/tests.rs",
     "engine/python/itl_work.py",
     "engine/python/test_work.py",
+    "engine/src/journal/segments.rs",
+    "engine/tests/event_engine.rs",
     "engine/work/src/rules.rs",
     "engine/work/src/view.rs",
     "engine/work/tests/ledger.rs",
@@ -60,24 +66,24 @@
     {
       "index": 0,
       "started": "2026-12-21T22:06:12.973Z",
-      "ended": "2026-12-21T22:44:53.018Z",
+      "ended": "2026-12-21T22:48:00.894Z",
       "turns": 1,
-      "api_calls": 191,
+      "api_calls": 214,
       "usage": {
-        "input_tokens": 256080,
-        "output_tokens": 50564,
-        "cache_read_input_tokens": 30060473,
+        "input_tokens": 274702,
+        "output_tokens": 54968,
+        "cache_read_input_tokens": 36339656,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 264288
+      "peak_context_tokens": 282704
     }
   ],
   "log": {
-    "sha256": "af2cbe66a1f638099077ede2e8460ce32abab2e6ff682a47a026818516690d3c",
-    "bytes": 2148607,
-    "lines": 1460,
+    "sha256": "fbf300cd94c54e2d01542e8031514b02f207d4da542bdc419105cd56430db898",
+    "bytes": 2328166,
+    "lines": 1640,
     "gzip_bytes": null,
-    "cutId": "6036b2a1f2617f4c1959ddd8b5ed2c31742f553b38ec517e08b346e064f46150",
+    "cutId": "24d47104ea6d58600a8715069c9dd8065fe3899eba05746713943c4618a75b75",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -114,6 +120,14 @@
       "summary": "Keep Python work retries safe after an unreadable reply",
       "body": "Treat a malformed success response as an uncertain outcome and send identical request bytes on retry. Reject invalid attempt counts, preserve an explicitly supplied request ID and let the JSON encoder detect cycles before walking keys.\n\nReproduced the nonterminating cycle walk, zero-attempt failure and lost-reply exception with a stand-in. All four client tests passed and the changed selection ran 309 tests with no skips.",
       "log_sha256": "af2cbe66a1f638099077ede2e8460ce32abab2e6ff682a47a026818516690d3c"
+    },
+    {
+      "change_id": "qylqqrrzmxtnnoownwpuroxnurtxywql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Validate work recovery and backups before changing stored data",
+      "body": "Check the complete prefix under the active generation lock before trimming a torn write. Recover missing row log lines from the journal, and limit cleanup to the files the store generates. Require a matching backup head, check every snapshot needed to export or resume it and validate the restored repository ID.\n\nBefore the change a refused reopen trimmed a test file, a missing log line hid a value, cleanup removed an unrelated file and the backup check accepted another head or a missing snapshot. The changed selection now passes 488 tests with zero skips. The test inventory and guide links also passed.",
+      "log_sha256": "fbf300cd94c54e2d01542e8031514b02f207d4da542bdc419105cd56430db898"
     }
   ],
   "logs": {
@@ -150,6 +164,15 @@
       "lines": 1460,
       "gzip_bytes": null,
       "cutId": "6036b2a1f2617f4c1959ddd8b5ed2c31742f553b38ec517e08b346e064f46150",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "fbf300cd94c54e2d01542e8031514b02f207d4da542bdc419105cd56430db898": {
+      "url": null,
+      "bytes": 2328166,
+      "lines": 1640,
+      "gzip_bytes": null,
+      "cutId": "24d47104ea6d58600a8715069c9dd8065fe3899eba05746713943c4618a75b75",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

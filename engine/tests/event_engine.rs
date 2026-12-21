@@ -488,6 +488,11 @@ fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
             assert_eq!(fs::read(&events).unwrap(), &whole[..size(finished)]);
         }
         // Damage and wrong boundaries are refused, and the file stays as it was.
+        let torn = &whole[..size(2) - 1];
+        fs::write(&events, torn).unwrap();
+        let wrong = Identity { stream: "other", ..ID };
+        assert!(segments::follow(&path, wrong, rule, &pin, &seen.0, seen.1).is_err());
+        assert_eq!(fs::read(&events).unwrap(), torn);
         let mut damaged = whole.clone();
         damaged[size(1) + 90] ^= 1;
         let elsewhere = (seen.0.clone(), seen.1 + 1);

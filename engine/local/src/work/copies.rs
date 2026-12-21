@@ -38,8 +38,11 @@ pub fn verify(backup: &Path) -> Result<Audited> {
     let head = walk(&journal, &segments, label.end, |at, entry| draft.enter(at, entry).map_err(certain))?;
     if head != label.head { return Err(Trouble::Journal("the backup does not end at the head on its label".into())); }
     // The engine reads the same bytes in its own way, up to the last one.
-    let bytes = BufReader::with_capacity(1 << 16, segments::reader(&journal, &segments[segments.len() - 1].1)?);
-    journal::recover(bytes, Entries::identity(&label.id), Entries, Some(&head))?;
+    let active = &segments[segments.len() - 1].1;
+    let id = Entries::identity(&label.id);
+    let bytes = BufReader::with_capacity(1 << 16, segments::reader(&journal, active)?);
+    journal::recover(bytes, id, Entries, Some(&head))?;
+    segments::check_snapshots(&journal, id, Entries, active, &head)?;
     let rows = draft.changed().values().flatten().count() as u64;
     Ok(Audited { head: head.sha256, entries: head.next, segments: segments.len(), rows })
 }
@@ -56,7 +59,13 @@ impl Shared {
         let view = View::load(&self.dir)?;
         drop(lock);
         let path = into.join(format!("{}-{}", self.id, &view.head.sha256[..16]));
-        if path.symlink_metadata().is_ok() { return Ok(Copied { audited: verify(&path)?, path, new: false }); }
+        if path.symlink_metadata().is_ok() {
+            let audited = verify(&path)?;
+            if audited.head != view.head.sha256 {
+                return Err(setup(format!("{} holds a backup of another head", path.display())));
+            }
+            return Ok(Copied { audited, path, new: false });
+        }
         let staging = into.join(format!(".new-{}", fresh()?));
         folder(&staging)?;
         let make = || -> Result<Audited> {
@@ -81,6 +90,9 @@ impl Shared {
     pub fn restore(start: &Path, backup: &Path, now: u64) -> Result<(Self, Audited)> {
         let site = Site::new(start)?;
         let label = Label::read(backup)?;
+        if !super::repository::valid_id(&label.id) {
+            return Err(setup("the backup has an invalid repository ID"));
+        }
         if let Some(id) = site.id()?.filter(|id| *id != label.id) {
             return Err(setup(format!("this repository uses another journal, {id}")));
         }
@@ -110,9 +122,11 @@ impl Shared {
         let made = make();
         let _ = fs::remove_dir_all(&staging);
         made?;
-        if site.id()?.is_none() && !site.point(&label.id, false)? {
+        if site.id()?.is_none() { site.point(&label.id, false)?; }
+        let shared = Self::find(start)?;
+        if shared.id() != label.id {
             return Err(setup("another journal was created meanwhile"));
         }
-        Ok((Self::find(start)?, audited))
+        Ok((shared, audited))
     }
 }

@@ -127,6 +127,10 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
     let applied = shared.apply(&script[4], 0).unwrap();
     let after = sizes(&shared);
     let (events, log) = (active(&shared), named(&shared.path().join("rows"), ".log").remove(0));
+    // Later lines can be intact even if a complete earlier line was lost.
+    let second = after.1.iter().position(|&b| b == b'\n').unwrap() + 1;
+    fs::write(&log, &after.1[second..]).unwrap();
+    assert_eq!(shared.audit().unwrap().head, applied.head);
     let restore = |cut: usize, rows: usize| { fs::write(&events, &after.0[..cut]).unwrap(); fs::write(&log, &after.1[..rows]).unwrap(); };
     // Cut the journal anywhere in the new entry, or the log anywhere in its new line.
     let (e, l) = (before.0.len()..after.0.len(), before.1.len()..after.1.len());
@@ -190,6 +194,8 @@ fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
 fn upkeep_keeps_few_files_and_hidden_rows_disappear() {
     let temp = Temp::new();
     let shared = temp.journal();
+    let keep = [shared.path().join("operator.log"), shared.path().join("new-notes")];
+    for path in &keep { fs::write(path, b"keep").unwrap(); }
     for i in 0..60 {
         let id = format!("e{i}");
         shared.apply(&request(3 * i, json!([{"record": {"id": id, "kind": "K", "item": "i", "consumers": ["c"]}}])), 0).unwrap();
@@ -197,6 +203,7 @@ fn upkeep_keeps_few_files_and_hidden_rows_disappear() {
         shared.apply(&request(3 * i + 2, json!([{"settle": {"consumer": "c", "event": id, "claim": format!("r{}", 3 * i + 1), "outcome": "done"}}])), 0).unwrap();
     }
     assert_eq!(shared.audit().unwrap().segments, 61);
+    for path in &keep { assert_eq!(fs::read(path).unwrap(), b"keep"); }
     let view = shared.read(|_, view| Ok((view.tables.len(), view.recent.len()))).unwrap().0;
     assert!(view.0 <= 4 && view.1 == 0, "{view:?}");
     assert_eq!(fs::read_dir(shared.path().join("rows")).unwrap().count(), view.0);
@@ -206,6 +213,29 @@ fn upkeep_keeps_few_files_and_hidden_rows_disappear() {
         Ok(rows.sum::<Result<usize>>()?)
     }).unwrap().0;
     assert_eq!(open, 0);
+}
+
+#[test]
+fn a_backup_needs_the_requested_head_and_its_snapshots() {
+    let (temp, into) = (Temp::new(), Temp::new());
+    let shared = temp.journal();
+    let empty = shared.backup(&into.0).unwrap();
+    for request in &script()[..3] { shared.apply(request, 0).unwrap(); }
+    let full = shared.backup(&into.0).unwrap();
+    assert!(!shared.backup(&into.0).unwrap().new);
+
+    // A different, valid backup at the right path is not a copy of this head.
+    let other = Temp::new();
+    copy(&empty.path, &other.0.join(full.path.file_name().unwrap()));
+    assert!(shared.backup(&other.0).is_err());
+
+    // The original event stream can still be read without the snapshot,
+    // but a restore cannot copy and resume this generation without it.
+    let snapshot = full.path.join("journal/0000000000000001/snapshot");
+    fs::write(&snapshot, b"short").unwrap();
+    assert!(verify(&full.path).is_err());
+    fs::remove_file(snapshot).unwrap();
+    assert!(verify(&full.path).is_err());
 }
 
 #[test]

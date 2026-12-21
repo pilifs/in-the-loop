@@ -83,6 +83,10 @@ pub enum Start {
 
 pub(super) struct Site { pub git: PathBuf, home: PathBuf, pub journals: PathBuf }
 
+pub(super) fn valid_id(id: &str) -> bool {
+    id.len() == 32 && id.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
 impl Site {
     pub fn new(start: &Path) -> Result<Self> {
         let (root, git) = locate(start)?;
@@ -97,7 +101,7 @@ impl Site {
     pub fn id(&self) -> Result<Option<String>> {
         let Some(id) = text(&self.pointer())? else { return Ok(None) };
         let id = id.trim_end_matches('\n');
-        if id.len() != 32 || !id.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')) {
+        if !valid_id(id) {
             return Err(setup(format!("{} does not hold an ID", self.pointer().display())));
         }
         Ok(Some(id.to_owned()))
