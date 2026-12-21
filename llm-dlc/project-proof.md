@@ -286,6 +286,9 @@ precondition, assertion, array bound and independent JVM predicates. Keep the in
 and classpath order fixed. A refutation requires JVM replay or the independent original JVM
 returning false on the same integer witness. The review links both receipts.
 
+The [Commons Codec #455 registration](../verification/projects/apache/commons-codec/455/7ab7a26bde60a0de8ab8b67a51844247ad321fed-1b087286f8b755a8c9776670d424f693b2e21e4e/assessments/strict-hex-1/caller-target.json)
+increased unwind from 32 to 96 while retaining the array bound of 96. The initializer needed 65 iterations.
+
 For a quick check run `python3 llm-dlc/tools/test_exhausted_unwinding.py`.
 It uses a simulated checker and compiler. The [retry test](tools/test_exhausted_unwinding.py)
 accepts 65 and rejects 48 when the receipt offers 65.

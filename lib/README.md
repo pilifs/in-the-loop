@@ -614,6 +614,10 @@ The `jvmcontract-batch-result/v1` envelope includes the deployment digest, parti
 
 ### Retry a property after an initializer stops it
 
+First check for [exhausted unwinding](#when-unwinding-runs-out) in the initializer.
+A different startup premise changes the claim. Keep any conditional result separate and
+[queue the check](../CLAUDE.md#verification-jobs) with the registered deployment.
+
 A strict native property that stops at a class initializer can be retried on the original JVM deployment. The startup workflow derives the root from the checker's diagnostic and records the first refusal, launch settings, actual observations, consumed premise IDs and remaining gap. A charset retry can execute the original initializer's bytecode using the measured default. A reflective or live-table capture can qualify a particular heap under its recorded prestate. The JSON property outcome lists completed recordings under `startup_evidence`. The statement's library assumptions identify the ones actually used. [Startup workflow](../examples/tools/targets/startup_facts.py)
 
 For example, with the setting countermodel classes compiled in `classes`, these commands retain the unrestricted result and the conditional result on JDK 21.
@@ -1186,6 +1190,9 @@ On supported Integer cache images the checker boxes arbitrary signed ints, inclu
 For a strict property that reads the process time zone, `--observed-initializer CLASS --observed-runtime '{"fixedZone":"GMT+10:00"}'` launches the original JVM under the named fixed offset and witnesses the root's first active use. On the qualified Temurin 21 image, each default read produces a fresh copy. Installing a non-null fixed zone copies the supplied value into that execution path. A later raw-offset mutation of a returned or supplied object therefore has its own observable result. The statement identifies the initial-offset receipt when the claim consumes it. `expectedZoneReceipt` pins that receipt on a retry. Resetting to the host default or inspecting an unqualified zone field leaves a named gap.
 
 ## Library use
+
+This crate verifies JVM bytecode. For event histories and `Graph::frontiers`, see
+[the engine’s Rust example](../engine/README.md#check-the-graph-example).
 
 Run the [public Rust API example](tests/library_use.rs) from the repository root.
 It builds one class in a temporary directory without a JDK, compiler or solver process.

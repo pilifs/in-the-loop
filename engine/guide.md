@@ -2,6 +2,7 @@
 
 | Goal | Start here | What you can leave out |
 |---|---|---|
+| Extend the Rust dependency graph | [Test a public graph example and check its links](README.md#check-the-graph-example) | The verifier, a factory build and a running journal |
 | Follow a change across two sessions | [Record a handoff and confirm a contribution](cli/README.md#reopen-a-session) | A transcript or factory setup |
 | Build a local pipeline | [Record a document edit](python/events.md) and [run a second step](python/events.md#run-a-step-after-a-successful-handler) | A scheduler, provider and Java project |
 | Follow a PR from discovery to review | [Watch the local factory](../llm-dlc/factory-events.md) or [reopen a retained merge](../llm-dlc/factory-events.md#follow-a-retained-merge-through-review) | Live queues, provider accounts and new proofs |

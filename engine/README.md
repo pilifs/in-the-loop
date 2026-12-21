@@ -17,6 +17,11 @@ The Python factory remains authoritative.
 
 ## Try it
 
+For a small Rust example [check the dependency graph](#check-the-graph-example).
+To [check a public sample](../.itl/README.md#ask-a-question-about-this-checkout), use the local CLI.
+The throughput benchmark below belongs in a [measurement job](../jobs/README.md#a-job-of-the-second-format)
+when working in this repository.
+
 From the repository root with Rust 1.89+ and Python 3.11+, run
 
 ```sh

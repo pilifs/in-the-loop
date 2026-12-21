@@ -2,6 +2,8 @@
 
 With [`itl` installed](../engine/cli/README.md#install-one-binary) and Python 3.11+ on PATH,
 try these read-only commands anywhere in this Git worktree. They use a pinned public sample offline.
+Check `command -v itl` first. If you already built a trusted local CLI, you can replace `itl`
+with its path, for example `./engine/target/debug/itl` from the repository root.
 
 ```sh
 itl questions list --project java
