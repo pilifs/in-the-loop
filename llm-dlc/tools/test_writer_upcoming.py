@@ -328,7 +328,25 @@ class PrivateCache(unittest.TestCase):
             path = writer.directory / upcoming.CACHE
             path.chmod(0o644)
             self.assertEqual(upcoming.read(writer, options())["state"], "unknown")
-            path.chmod(0o600)
+            with mock.patch.object(upcoming, "_attempt", None):
+                self.assertNotIn("ageSeconds", upcoming.health(writer, time.time()))
+                path.chmod(0o600)
+                saved = path.with_suffix(".saved")
+                path.rename(saved)
+                path.symlink_to(saved)
+                with mock.patch.object(upcoming.sqlite3, "connect", side_effect=AssertionError):
+                    self.assertNotIn("ageSeconds", upcoming.health(writer, time.time()))
+                    self.assertFalse(upcoming._unchanged(writer, writer.root, time.time(), {}))
+                path.unlink()
+                with contextlib.closing(sqlite3.connect(path)) as db:
+                    path.chmod(0o600)
+                    db.execute("CREATE TABLE header(meta TEXT)")
+                    for bad in (json.dumps(dict(schema=upcoming.SCHEMA, observedAt=True)), "["*2000 + "]"*2000):
+                        db.execute("DELETE FROM header")
+                        db.execute("INSERT INTO header VALUES (?)", (bad,))
+                        db.commit()
+                        self.assertNotIn("observedAt", upcoming.health(writer, time.time()))
+                saved.replace(path)
             with mock.patch.object(upcoming, "IMPLEMENTATION", "another"):
                 self.assertEqual(upcoming.read(writer, options())["state"], "unknown")
             writer.set_mode("paused")

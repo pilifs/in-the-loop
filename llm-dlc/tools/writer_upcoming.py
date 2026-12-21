@@ -42,17 +42,26 @@ class _Moved(InterruptedError):
         self.sources = sorted(sources)
 
 
-def _installed_observed_at(writer, now):
+def _private_cache(path):
+    st = path.lstat()
+    return stat.S_ISREG(st.st_mode) and st.st_uid == os.geteuid() and not st.st_mode & 0o077
+
+
+def _installed_header(writer, now):
+    """Health may run on a paused owner. Never create a file or wait on a writer."""
     path = writer.directory / CACHE
     try:
-        with contextlib.closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+        if not _private_cache(path):
+            return None
+        with contextlib.closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True, timeout=0)) as db:
             db.execute("PRAGMA trusted_schema=OFF")
             db.execute("PRAGMA query_only=ON")
             meta = json.loads(db.execute("SELECT meta FROM header").fetchone()[0])
-        if meta["schema"] == SCHEMA and 0 <= meta["observedAt"] <= now:
-            return meta["observedAt"]
-    except (sqlite3.Error, OSError, ValueError, TypeError, KeyError):
-        return None
+        stamp = meta["observedAt"]
+        if meta["schema"] == SCHEMA and type(stamp) in (int, float) and 0 <= stamp <= now:
+            return meta
+    except (sqlite3.Error, OSError, ValueError, TypeError, KeyError, RecursionError):
+        pass
     return None
 
 
@@ -62,10 +71,8 @@ def health(writer, now):
     report = dict(attempt[1]) if attempt and attempt[0] == writer.directory else {"outcome": "unknown"}
     report["refreshing"] = busy()
     stamp = report.get("observedAt")
-    if stamp is None:
-        stamp = _installed_observed_at(writer, now)
-        if stamp is not None:
-            report["observedAt"] = stamp
+    if stamp is None and (meta := _installed_header(writer, now)):
+        stamp = report["observedAt"] = meta["observedAt"]
     if stamp is not None and now >= stamp:
         report["ageSeconds"] = int(now - stamp)
         report["expired"] = now - stamp >= EXPIRE
@@ -372,19 +379,16 @@ def _publish(writer, root, clock, meta, rows):
 
 def _unchanged(writer, root, now, detail):
     """Coalesce service copies using the installed boundary, with an idle ceiling."""
-    path = writer.directory / CACHE
+    meta = _installed_header(writer, now)
+    if not meta:
+        return False
+    detail["observedAt"] = meta["observedAt"]
     try:
-        with contextlib.closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
-            db.execute("PRAGMA trusted_schema=OFF")
-            db.execute("PRAGMA query_only=ON")
-            meta = json.loads(db.execute("SELECT meta FROM header").fetchone()[0])
-        if meta["schema"] == SCHEMA and 0 <= meta["observedAt"] <= now:
-            detail["observedAt"] = meta["observedAt"]
-        return (meta["schema"] == SCHEMA and 0 <= now - meta["observedAt"] < IDLE_INTERVAL
+        return (now - meta["observedAt"] < IDLE_INTERVAL
                 and now < meta["nextDeadline"] and now - meta["jobWatermark"]["observedAt"] < IDLE_INTERVAL
                 and all(health in ("ok", "not-installed") for health in meta["sources"].values())
                 and meta["boundary"] == _boundary(writer, root, meta["runNames"]))
-    except (sqlite3.Error, OSError, ValueError, TypeError, KeyError):
+    except (AttributeError, sqlite3.Error, OSError, ValueError, TypeError, KeyError):
         return False
 
 
@@ -393,6 +397,7 @@ def _refresh(writer, *, clock=time.time, read_jobs=_read_jobs, detail=None):
 
     detail = {} if detail is None else detail
     detail.update(outcome="unavailable")
+    detail.pop("sources", None)
     root = queue_state.watcher_root(writer.root)
     if root.resolve() != writer.root.resolve() or not writer.directory.is_dir():
         return False
@@ -501,8 +506,7 @@ def read(writer, args, *, clock=time.time):
     try:
         if not path.exists():
             return _unknown("writer uninitialized" if not writer.ref(BASE) else "snapshot unavailable")
-        st = path.lstat()
-        if not stat.S_ISREG(st.st_mode) or st.st_uid != os.geteuid() or st.st_mode & 0o077:
+        if not _private_cache(path):
             return _unknown("snapshot permissions")
         root = queue_state.watcher_root(writer.root)
         uri = path.absolute().as_uri() + "?mode=ro&immutable=1"
@@ -515,7 +519,7 @@ def read(writer, args, *, clock=time.time):
             boundary = meta["boundary"]
             observed = meta["observedAt"]
             now = clock()
-            if not 0 <= now - observed or not observed < meta["expiresAt"] <= observed + EXPIRE:
+            if type(observed) not in (int, float) or not 0 <= observed <= now or not observed < meta["expiresAt"] <= observed + EXPIRE:
                 return _unknown("clock or expiry invalid")
             current = _boundary(writer, root, meta.pop("runNames", ()))
             if any(current[k] != boundary[k] for k in ("base", "repository", "protected", "control", "implementation")):
