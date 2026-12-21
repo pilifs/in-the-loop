@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T22:41:09.876Z",
-  "duration_seconds": 94867,
+  "ended": "2026-12-21T22:41:20.379Z",
+  "duration_seconds": 94878,
   "stats": {
     "turns": 61,
-    "api_calls": 3004,
-    "tool_calls": 5392,
+    "api_calls": 3006,
+    "tool_calls": 5395,
     "tool_errors": 77,
     "compactions": 10,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 6165468,
-      "output_tokens": 1219817,
-      "cache_read_input_tokens": 863693280,
+      "input_tokens": 6166588,
+      "output_tokens": 1220017,
+      "cache_read_input_tokens": 864359929,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2611,
-    "exec": 2607,
+    "Bash": 2612,
+    "exec": 2609,
     "followup_task": 65,
     "send_message": 42,
     "spawn_agent": 41,
@@ -192,24 +192,24 @@
     {
       "index": 10,
       "started": "2026-12-21T20:09:15.123Z",
-      "ended": "2026-12-21T22:41:09.876Z",
+      "ended": "2026-12-21T22:41:20.379Z",
       "turns": 6,
-      "api_calls": 170,
+      "api_calls": 172,
       "usage": {
-        "input_tokens": 553015,
-        "output_tokens": 60757,
-        "cache_read_input_tokens": 35613866,
+        "input_tokens": 554135,
+        "output_tokens": 60957,
+        "cache_read_input_tokens": 36280515,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 332953
+      "peak_context_tokens": 334026
     }
   ],
   "log": {
-    "sha256": "e7829204a1b94a18c3ad8b17c3bcdf7824d0129d827789d550249f027df6e6db",
-    "bytes": 45705252,
-    "lines": 24065,
+    "sha256": "4294405b873be6e93736d0e0ca611ee0d61bb800e921e22ba55e16665550940d",
+    "bytes": 45712381,
+    "lines": 24080,
     "gzip_bytes": null,
-    "cutId": "a5acd5346072fa505b8529905cfa1cb1121fa856e7db035ed247012491aa53e4",
+    "cutId": "36b9bddd76cc5c7f3cd6aca34864495f573828376a31e8ca04f50a57c0866c70",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1214,6 +1214,14 @@
       "summary": "Close the temporary sink after redirecting a broken turn stream",
       "body": "The cancellation path duplicated an open file onto stdout and retained the original descriptor. Close it immediately after duplication. The broken-pipe test now checks descriptor count as well as a single cancellation signal. A Codex stand-in exited 143 and recorded error_cancelled with its thread bound. All 232 tests in nine directly affected suites passed without retries.",
       "log_sha256": "e7829204a1b94a18c3ad8b17c3bcdf7824d0129d827789d550249f027df6e6db"
+    },
+    {
+      "change_id": "txnmuksuostmvpqmkxmrxvwvpyzpnmom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a restarted run’s evidence separate from its predecessor",
+      "body": "A restart binds the queue to the successor before the old run is closed. With missing local records, preserve an unknown predecessor revision and exit time. Use the restart marker even without leg metadata and distinguish an unmeasured run from one with a measured zero cost.\n\nVerified with isolated restart and missing-record replays. All 232 tests in nine directly selected suites passed with no retries, including the new restart and zero-cost assertions.",
+      "log_sha256": "4294405b873be6e93736d0e0ca611ee0d61bb800e921e22ba55e16665550940d"
     }
   ],
   "logs": {
@@ -2330,6 +2338,15 @@
       "lines": 24065,
       "gzip_bytes": null,
       "cutId": "a5acd5346072fa505b8529905cfa1cb1121fa856e7db035ed247012491aa53e4",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "4294405b873be6e93736d0e0ca611ee0d61bb800e921e22ba55e16665550940d": {
+      "url": null,
+      "bytes": 45712381,
+      "lines": 24080,
+      "gzip_bytes": null,
+      "cutId": "36b9bddd76cc5c7f3cd6aca34864495f573828376a31e8ca04f50a57c0866c70",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

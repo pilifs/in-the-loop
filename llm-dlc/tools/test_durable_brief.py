@@ -893,6 +893,26 @@ class QueueAndWatcherIntegration(unittest.TestCase):
                          [("sample", "stopped", doc["definitionSha256"]), ("sample-r1", "running", amended["definitionSha256"])])
         self.assertEqual(brief_records._collect_run_records(self.root, self.root, entry)[0][0]["attemptKind"], "restart")
 
+        # A reconstruction may have only the queue decision, with neither local watch file.
+        elsewhere = self.root / "elsewhere"
+        elsewhere.mkdir()
+        missing, = brief_records._collect_run_records(elsewhere, elsewhere, entry)[0]
+        self.assertEqual(missing["attemptKind"], "restart")
+        sparse = durable_brief.amend(doc, expected=1, body="# Again", actor="tester", reason="Restart")
+        (elsewhere / path.name).write_text(sparse["raw"])
+        entry["ranWith"] = {"domain": again}
+        brief_records.record_launch_on_file(elsewhere, entry, "domain", "sample-r1", again, {})
+        prior = next(r for r in durable_brief.parse((elsewhere / path.name).read_text())["delivery"]["runs"]
+                     if r["runId"] == "sample")
+        self.assertEqual(prior["status"], "stopped")
+        for field in ("definitionSha256", "briefRevision", "endedAt"):
+            self.assertIsNone(prior.get(field))
+        for unknown in (True, False):
+            total = {"usd": 0, "turns": 1, "unknownTurns": int(unknown)}
+            with mock.patch.object(brief_records.session_costs, "spent", return_value=total):
+                row, = brief_records._collect_run_records(self.root, self.root, entry)[0]
+                self.assertEqual(row["usage"] is None, unknown)
+
     def test_final_pass_reuses_the_domain_session_without_changing_the_definition(self):
         doc = _sample_doc(root=self.root, flat_settings={"session": "new"})
         path = self.root / "copy.md"

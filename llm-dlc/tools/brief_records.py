@@ -201,6 +201,12 @@ def _session_rule(phase: str, settings: dict) -> str:
     return settings.get("session" if phase == "domain" else f"{phase}Session", "previous")
 
 
+def _measured_spend(folder: Path) -> dict | None:
+    """A known zero costs nothing. An entirely unmeasured run has no price to display."""
+    spent = session_costs.spent(folder) if folder.is_dir() else None
+    return spent if spent and spent["unknownTurns"] < spent["turns"] else None
+
+
 def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict], list[dict]]:
     """Collect per-phase, per-attempt runs and runtime bindings from watch.json, turns.jsonl, and attempts."""
     runs_out: list[dict] = []
@@ -228,7 +234,7 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
         session_id = wdata.get("session")
         binding_info = _session_binding_info(home, folder, client, session_id)
         attempts_given = _attempt_receipts(home, folder, session_id)
-        spent = session_costs.spent(run_obj.dir) if run_obj.dir.is_dir() else None
+        spent = _measured_spend(run_obj.dir)
         legs = wdata.get("legs") or []
         selection = _session_rule(phase, entry.get("settings") or {})
         if not legs:
@@ -257,7 +263,7 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
                 "runId": run_name,
                 "phase": phase,
                 "attempt": 1,
-                "attemptKind": "original",
+                "attemptKind": _attempt_kind(entry, phase, run_name, 1),
                 "status": "established" if is_landed else "unknown",
                 "definitionSha256": rw.get("definitionSha256"),
                 "briefRevision": rw.get("briefRevision"),
@@ -1115,15 +1121,17 @@ def _end_attempt(root: Path, doc: dict, entry: dict, phase: str, run_name: str, 
     leg = (wdata.get("legs") or [{}])[-1]
     launch = next((r for r in doc["delivery"].get("runs", [])
                    if (r.get("runId"), r.get("phase"), r.get("attempt")) == (run_name, phase, attempt)), {})
-    queued = wdata.get("queue") or (entry.get("ranWith") or {}).get(phase) or {}
+    # At a restart the queue already points to the successor. It cannot identify the old input.
+    queued = wdata.get("queue") or {}
+    if not queued and not replaced:
+        queued = (entry.get("ranWith") or {}).get(phase) or {}
     consumed = leg.get("definitionSha256") or launch.get("definitionSha256") or queued.get("definitionSha256")
     revision = leg.get("briefRevision") or launch.get("briefRevision") or queued.get("briefRevision")
     failed = leg.get("status", (wdata.get("loop") or {}).get("status")) not in (None, 0)
-    spent = session_costs.spent(run_obj.dir) if run_obj.dir.is_dir() else None
-    if spent and spent["unknownTurns"] == spent["turns"]:
-        spent = None  # no turn was measured, and the page would show $0.00 for it
-    ended = (wdata.get("loop") or {}).get("ended") or stamp
-    how, stamp = ("stop", ended) if replaced else ("land", stamp)  # a stopped run ended before its successor began
+    spent = _measured_spend(run_obj.dir)
+    # The successor's launch can date the observation, never the predecessor's exit.
+    ended = (wdata.get("loop") or {}).get("ended") or leg.get("ended") or (None if replaced else stamp)
+    how, stamp = ("stop", ended or stamp) if replaced else ("land", stamp)
     ev_key = hashlib.sha256(durable_brief.canonical_json_bytes(
         [entry["name"], phase, run_name, attempt, "replaced" if replaced else landed_commit or "landed"])).hexdigest()[:14]
     landed = {} if replaced else {"landedRevision": landed_commit}
