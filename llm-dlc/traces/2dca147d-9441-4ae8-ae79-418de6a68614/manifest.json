@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-21T14:52:11.641Z",
-  "duration_seconds": 1651600,
+  "ended": "2026-12-21T15:00:21.808Z",
+  "duration_seconds": 1652091,
   "stats": {
-    "turns": 206,
-    "api_calls": 4686,
-    "tool_calls": 5024,
+    "turns": 209,
+    "api_calls": 4698,
+    "tool_calls": 5038,
     "tool_errors": 61,
-    "compactions": 40,
+    "compactions": 41,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 260597,
-      "output_tokens": 6649955,
-      "cache_read_input_tokens": 1342605390,
-      "cache_creation_input_tokens": 18613938
+      "input_tokens": 260621,
+      "output_tokens": 6664375,
+      "cache_read_input_tokens": 1344571683,
+      "cache_creation_input_tokens": 18703259
     }
   },
   "tools": {
-    "Bash": 4221,
+    "Bash": 4235,
     "Read": 381,
     "Write": 170,
     "Edit": 131,
@@ -790,24 +790,38 @@
     {
       "index": 40,
       "started": "2026-12-21T14:31:07.763Z",
-      "ended": "2026-12-21T14:52:11.641Z",
+      "ended": "2026-12-21T14:56:03.492Z",
       "turns": 0,
-      "api_calls": 83,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 166,
-        "output_tokens": 82078,
-        "cache_read_input_tokens": 15481593,
-        "cache_creation_input_tokens": 272064
+        "input_tokens": 176,
+        "output_tokens": 86134,
+        "cache_read_input_tokens": 16915086,
+        "cache_creation_input_tokens": 278362
       },
-      "peak_context_tokens": 283967
+      "peak_context_tokens": 290265
+    },
+    {
+      "index": 41,
+      "started": "2026-12-21T14:57:56.917Z",
+      "ended": "2026-12-21T15:00:21.808Z",
+      "turns": 3,
+      "api_calls": 7,
+      "usage": {
+        "input_tokens": 14,
+        "output_tokens": 10364,
+        "cache_read_input_tokens": 532800,
+        "cache_creation_input_tokens": 83023
+      },
+      "peak_context_tokens": 94926
     }
   ],
   "log": {
-    "sha256": "5deca93fbdc6d7100bc61fed21ed4e4e54c5d89f09abc2647fe33dc8f62df90b",
-    "bytes": 42107683,
-    "lines": 24614,
+    "sha256": "9931c48a7d3d8c7482138de8de87c90213a4541f13464a4349955dac9657fe5d",
+    "bytes": 42220129,
+    "lines": 24754,
     "gzip_bytes": null,
-    "cutId": "88e9ebe0d92ab492d4fc28c306bc3ffb6ad17fa704e494afa48f436a6133bf5b",
+    "cutId": "3ecf8289004cea20d44766d88769a1b0a6475af0cb8bb79d163df335cdadc325",
     "generation": 1,
     "stream": "2dca147d-9441-4ae8-ae79-418de6a68614"
   },
@@ -3417,6 +3431,14 @@
       "summary": "Report the five Spring Boot message and property comparisons: 32 histories, all as predicted",
       "body": "Results page for the brief boot-u11-u15-messages (llm-dlc/loops/boot-u11-u15-messages-results.md). The five observation jobs of the batch boot-u11-u15-messages-observations passed on their first attempt (6m17s, 6m05s, 6m07s, 6m23s and 3m46s) and the watcher's runner collected them in caf7140c09f2 and dabbb97fd585. All 64 observed outcomes, 32 histories on the parent and on the landing of Spring Boot #51484, #52872, #52829, #52180 and #52270, equal the values registered before measurement in 60c3a13afa9e: the brief's 21 rows and eleven added rows, four of them sweeps of a named finite set (16 whitespace separators, 165 charsets, 3,905 templates, 726 property documents). 23 histories changed and 9 stayed the same, six of them controls. Nothing differed unexpectedly.\n\nOne row, U13.5, was registered as a remaining defect and matched: after #52829 a message source keeps its common messages when the property is set to null and the source is configured again, where the parent cleared them. It is assessed once as a question of intent introduced by the merge's polish commit, with no upstream report (candidate RC-1962e6ae62; the frozen request waits outside the checkout for recording from integration after landing). No bounded proof was attempted, and the page says why.\n\nVerified by a script that compares every side of the five staged reviews with the registered answers (64 of 64) and the raw collected outcomes with the committed comparisons (64 of 64), by comparing the 640 ordered launch entries with the digests the setup handoff recorded (640 of 640), by a recomputation with Python's codecs and string operations, by staging the reviews twice (same digests, except U13's, which gained its link to the notes), and by test_costs.py run --changed (nothing to run for a results page). The scratch allocation a986de94de7cd10b03fbcdbd04731837 is reviewed and not released. Nothing was pushed.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "5deca93fbdc6d7100bc61fed21ed4e4e54c5d89f09abc2647fe33dc8f62df90b"
+    },
+    {
+      "change_id": "knznxyllqpnvxvkplwxzyturuzywrwtx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for boot-u11-u15-messages",
+      "body": "Audited commits d65483e27961..bc9bdefa3cc2 (nnrurzlu..lylvlkllp, 4 commits, 60 files) against briefs/accepted/boot-u11-u15-messages.md and attached the pre-landing Review & Fixer Notes annotation via brief_records.py review-notes. No fixes were required; verified all 5 project_plan.py checks, all 64 collected JVM observations, all 640 launch classpath entries, all plan/routing/receipt/staged-review SHA-256 digests, test_costs.py lint, jobs/test_script_inventory.py, retired.py check, finding_numbers.py check, and sync.py check.",
+      "log_sha256": "9931c48a7d3d8c7482138de8de87c90213a4541f13464a4349955dac9657fe5d"
     }
   ],
   "logs": {
@@ -4935,6 +4957,15 @@
       "lines": 24614,
       "gzip_bytes": null,
       "cutId": "88e9ebe0d92ab492d4fc28c306bc3ffb6ad17fa704e494afa48f436a6133bf5b",
+      "stream": "2dca147d-9441-4ae8-ae79-418de6a68614",
+      "generation": 1
+    },
+    "9931c48a7d3d8c7482138de8de87c90213a4541f13464a4349955dac9657fe5d": {
+      "url": null,
+      "bytes": 42220129,
+      "lines": 24754,
+      "gzip_bytes": null,
+      "cutId": "3ecf8289004cea20d44766d88769a1b0a6475af0cb8bb79d163df335cdadc325",
       "stream": "2dca147d-9441-4ae8-ae79-418de6a68614",
       "generation": 1
     }

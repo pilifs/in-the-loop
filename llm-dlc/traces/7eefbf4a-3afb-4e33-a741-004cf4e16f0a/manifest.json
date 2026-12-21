@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-15T19:00:46Z",
-  "duration_seconds": 238705,
+  "ended": "2026-12-21T15:08:11Z",
+  "duration_seconds": 743150,
   "stats": {
-    "turns": 22,
-    "api_calls": 623,
-    "tool_calls": 1016,
-    "tool_errors": 42,
-    "compactions": 5,
+    "turns": 23,
+    "api_calls": 649,
+    "tool_calls": 1051,
+    "tool_errors": 54,
+    "compactions": 6,
     "peak_context_tokens": 510136,
     "usage": {
-      "input_tokens": 6438839,
-      "output_tokens": 608396,
-      "cache_read_input_tokens": 165432772,
+      "input_tokens": 6995039,
+      "output_tokens": 647383,
+      "cache_read_input_tokens": 176013304,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 445,
-    "Read": 402,
+    "Bash": 469,
+    "Read": 413,
     "manage_task": 121,
     "Edit": 47,
     "Write": 1
@@ -153,24 +153,38 @@
     {
       "index": 5,
       "started": "2026-12-15T16:13:09Z",
-      "ended": "2026-12-15T19:00:46Z",
-      "turns": 3,
-      "api_calls": 73,
+      "ended": "2026-12-21T15:07:41Z",
+      "turns": 4,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 550723,
-        "output_tokens": 80394,
-        "cache_read_input_tokens": 16219159,
+        "input_tokens": 1077724,
+        "output_tokens": 118850,
+        "cache_read_input_tokens": 26755233,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 399131
+      "peak_context_tokens": 508288
+    },
+    {
+      "index": 6,
+      "started": "2026-12-21T15:07:41Z",
+      "ended": "2026-12-21T15:08:11Z",
+      "turns": 0,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 29199,
+        "output_tokens": 531,
+        "cache_read_input_tokens": 44458,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 27140
     }
   ],
   "log": {
-    "sha256": "2292c18d133754010dab4c3315f8d58fb4756f533af03ad7f812ed6df34a8b2d",
-    "bytes": 8038969,
-    "lines": 1764,
+    "sha256": "93a4eeff672cf0c79ea06174789340cfd00add14b128ea7e38fe9216c124c718",
+    "bytes": 8428006,
+    "lines": 1828,
     "gzip_bytes": null,
-    "cutId": "343c9e095a28530f9ceb463bbee6247632dd8836097f8f6c7a2a2d8678fe79e6",
+    "cutId": "00f3855fba31b836928f0a60438d94510d869e1d381d76a447345f93ac097e6b",
     "generation": 1,
     "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
   },
@@ -351,6 +365,14 @@
       "summary": "Keep maintenance diagnostics tied to the current writer and code",
       "body": "Isolate the dated backlog preview by writer, ledger and control identity. Clear a prior handover intervention as soon as its candidate or restart condition changes while retaining the one-attempt limit. Reproduced both stale answers before fixing them. All 38 targeted observer, maintenance, backlog, private writer, workflow and gate tests passed along with test cost lint.",
       "log_sha256": "2292c18d133754010dab4c3315f8d58fb4756f533af03ad7f812ed6df34a8b2d"
+    },
+    {
+      "change_id": "knznxyllqpnvxvkplwxzyturuzywrwtx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for boot-u11-u15-messages",
+      "body": "Audited commits d65483e27961..bc9bdefa3cc2 (nnrurzlu..lylvlkllp, 4 commits, 60 files) against briefs/accepted/boot-u11-u15-messages.md and attached the pre-landing Review & Fixer Notes annotation via brief_records.py review-notes. No fixes were required; verified all 5 project_plan.py checks, all 64 collected JVM observations, all 640 launch classpath entries, all plan/routing/receipt/staged-review SHA-256 digests, test_costs.py lint, jobs/test_script_inventory.py, retired.py check, finding_numbers.py check, and sync.py check.",
+      "log_sha256": "93a4eeff672cf0c79ea06174789340cfd00add14b128ea7e38fe9216c124c718"
     }
   ],
   "logs": {
@@ -507,6 +529,15 @@
       "lines": 1764,
       "gzip_bytes": null,
       "cutId": "343c9e095a28530f9ceb463bbee6247632dd8836097f8f6c7a2a2d8678fe79e6",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "93a4eeff672cf0c79ea06174789340cfd00add14b128ea7e38fe9216c124c718": {
+      "url": null,
+      "bytes": 8428006,
+      "lines": 1828,
+      "gzip_bytes": null,
+      "cutId": "00f3855fba31b836928f0a60438d94510d869e1d381d76a447345f93ac097e6b",
       "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
       "generation": 1
     }
