@@ -250,6 +250,149 @@
    "observedSha256": "c7a80e8d2af4301c4561a3db646cf62e473db2cd0ca87be505f36d2f5c9ce16d",
    "evidence": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/review.md"
   },
+  "RC-ce6290b337": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+     "at": "2026-12-21T12:41:22.773745+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "link-only",
+      "assessor": "Claude Fable 5.2, domain session of boot-u06-u10-json-conversion, review of recorded evidence",
+      "basis": "RFC 8259 section 7 defines the escape as the code unit it names. The class documentation says the parser has limitations with respect to the JSON specification and gives string-only values as its example, which is the strongest reading against a defect. The landing's shared parser tests cover the escaped quote and backslash and no other escape. The maintainers settled the reading by merging #52528, labelled type: bug for 4.0.10, which decodes the remaining escapes.",
+      "checks": [
+       {
+        "detail": "Two elements. The first is the five characters u007b and the second is baz. Input length 16, backslash at index 2.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+        "result": "reproduced",
+        "target": "Parent 14793c32c8e1"
+       },
+       {
+        "detail": "Two elements. The first is the five characters u007b and the second is baz. Input length 16, backslash at index 2.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+        "result": "reproduced",
+        "target": "Merge ff4b7a2f6004"
+       },
+       {
+        "detail": "The class documentation limits JSON support. At the top level the tokenizer drops a backslash and copies the next character, so the letter u and four hex digits stay as text.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/ff4b7a2f6004207d08693c8115dacb47a9e1f758/core/spring-boot/src/main/java/org/springframework/boot/json/BasicJsonParser.java",
+        "result": "source-only",
+        "target": "Contract and source at the merge"
+       },
+       {
+        "detail": "Merged on 2026-11-02 and labelled a bug. Its tokenizer converts the four hex digits of a top-level string in the method both readers use.",
+        "evidence": "https://github.com/spring-projects/spring-boot/pull/52528",
+        "result": "source-only",
+        "target": "Later repair #52528"
+       },
+       {
+        "detail": "The list witness was not run on the later landing. Its comparison ran map values, a separate history that settles nothing here.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52528/26538599508a0a95c00c41298f8f2356a5a0436b-a8113be3b9b1263fbebafcf50c6c17d9341c68e6/review.json",
+        "result": "not-run",
+        "target": "Later landing a8113be3b9b1"
+       }
+      ],
+      "control": "U07.3 returns x then baz on both pins. U07.1 returns the literal brace then baz on the landing. U07.6 keeps an escaped quote as data on the landing. The caller records the input length 16 and the backslash at index 2 on both sides.",
+      "date": "2026-12-21",
+      "fixes": [
+       "https://github.com/spring-projects/spring-boot/pull/52528"
+      ],
+      "id": "RC-ce6290b337",
+      "impact": "demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/plan.json",
+       "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/original-deployment.json",
+       "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/public/comparison.json",
+       "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/public/caller/Recorder.java",
+       "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/evidence-notes.md"
+      ],
+      "interpretation": "breach",
+      "issues": [
+       "https://github.com/spring-projects/spring-boot/issues/52533",
+       "https://github.com/spring-projects/spring-boot/issues/52534"
+      ],
+      "lastTested": "2026-12-21",
+      "limits": "One witness: one escape, the list reader, Temurin 25.0.5+8 and the two reconstructed 4.0.10-SNAPSHOT archives. No released artifact was run. The witness was not run on a8113be3b9b1, the landing of #52528, whose own comparison ran map values. That the later change repairs this list element is read from its source only.",
+      "obligation": "Does the Unicode escape inside a quoted JSON string reach the caller as the character it encodes?",
+      "origin": "pre-existing",
+      "prediction": "On both pins the list has two elements, the five characters u007b and then baz. Neither gives the one-character brace that the literal spelling gives on the landing. The remaining-defect row was registered before any run and both observations matched it.",
+      "public": true,
+      "rationale": "The defect is real at both pins, older than this pull request and already repaired upstream by a change the maintainers label a bug. Link the repair. Nothing is left to report.",
+      "reach": "A caller passes JSON text to the public parseList or parseMap of the public class BasicJsonParser. JsonParserFactory returns this parser when neither Jackson nor Gson is on the class path, and Spring Boot then reads SPRING_APPLICATION_JSON and the Cloud Foundry service variables with it. The receipt is of the direct call to the list reader. No application was started.",
+      "review": "reviewed",
+      "revisit": "A successor assessment runs the same list witness and the U07.3 control on a8113be3b9b1 or on a release that contains #52528.",
+      "scope": "The list reader of Spring Boot's basic JSON parser on the two #52182 builds, called directly with a 16-character text whose first element is the six-character escape of an opening brace.",
+      "search": "Searched open and closed issues and pull requests of spring-projects/spring-boot on 2026-12-21 for BasicJsonParser, alone and with escape and unicode. Exact matches: pull request #52528 (merged 2026-11-02, type: bug, milestone 4.0.10) and its forward ports #52533 (4.1.3) and #52534 (4.2.0-RC2). Related and distinct: #51907 to #51909 (escapes inside nested lists and maps), #14348 (an escaped quote), and the pull requests on colons in keys #52545, #52665 and #52794. Release notes were not searched.",
+      "subject": "spring-projects/spring-boot #52182 · U07.5 · RC-ce6290b337 · original · 14793c32c8e1 → ff4b7a2f6004",
+      "summary": "Both builds return the five characters u007b where JSON means an opening brace. The quoted-brace change neither caused nor repaired it. The project repaired every remaining escape in a separate change twelve days later.",
+      "surface": "public-api",
+      "title": "The basic JSON parser returns the text of a Unicode escape in a list element instead of its character",
+      "upstream": "fix-merged"
+     },
+     "binding": {
+      "id": "RC-ce6290b337",
+      "revisions": {
+       "parent": "14793c32c8e17333b38dbc52b751054ed1ad0951",
+       "fix": "ff4b7a2f6004207d08693c8115dacb47a9e1f758"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/52182",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/review.json",
+      "claim": "U07.5",
+      "kind": "remaining-defect",
+      "statement": "Both are predicted to give `u007b` then `baz`, losing equivalence to the literal-brace spelling.",
+      "question": null,
+      "domain": "Replace the original literal opening brace by its JSON escape in `[\"\\u007b\",\"baz\"]`. Pass a literal backslash followed by `u007b` to the parser.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+       },
+       "fix": {
+        "return": "inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "7a94867b0a9dc1b48fbc669da58b5692ed0c51d5f1693187f8be0f83f1d0437f",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "faeb28670986dec97260226af23c66c6db092d2ae19886024a373d0d0caeacb7",
+      "controlHeld": true,
+      "controls": "898675a28a18c53d99598dfec1c583a299948eeb56ed91b689c9286f9a81ccef",
+      "deployment": "d620d9863d3ead12fbf3829e52f2221b4d672ad4594d176c08e3b6862c588581",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/evidence-notes.md": "6f4216f9ed2002f696ae21ff1d3227090f6fd86c639fe590dce73b82b1e794e1",
+       "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/original-deployment.json": "8c15c51bc5b9009ac464b730616e6a718a7bb3ed485726d80afcbae309ef683e",
+       "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/plan.json": "c4a8b7f5eccdaec17bcbd45257c5dd8c88f480f5e0cedffcdd972473d4b5ee89",
+       "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/public/caller/PublicCaller.java": "54c828a9083163031b66dc536b932662a666072fec35465bdb5d4a5b878222e3",
+       "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+       "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/public/comparison.json": "44d5c880409555f59b1244aa648bf95822f15aa1460b09f01ccbb1d3265a98e4",
+       "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json": "0629376998174ef3779d6454379a865d8092fe73c4c0b92948ba66d4379c17e4",
+       "verification/projects/spring-projects/spring-boot/52528/26538599508a0a95c00c41298f8f2356a5a0436b-a8113be3b9b1263fbebafcf50c6c17d9341c68e6/review.json": "920ea78eb7cad210f54e0642b29fcebc935b1f49839924f7708d68be6d296f6f"
+      }
+     },
+     "evidenceSha256": "b4bbcaa7524647102ad84e39787c61a5a8b81baa135569fb9bc45e62f5ddc49d",
+     "revision": "975c221b86e89d636514e4082309b9dade505dcc70b1c22fdff1e118aa66f95d"
+    }
+   ]
+  },
   "RC-dbd43d3cf7": {
    "at": "2026-12-13",
    "by": "proof-follow-ups-2",
