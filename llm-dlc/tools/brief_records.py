@@ -39,6 +39,13 @@ FINAL_WARNING = "The final pass by the original domain agent could not complete.
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 
 
+def _attempt_kind(entry: dict, phase: str, run_name: str, attempt: int) -> str:
+    restart = (entry.get("intake") or {}).get("domainRestart") or {}
+    if attempt > 1:
+        return "continuation"
+    return "restart" if phase == "domain" and restart.get("run") == run_name else "original"
+
+
 def _watcher_home(root: Path, override: Path | None = None) -> Path:
     if override is not None:
         return override.expanduser().resolve()
@@ -194,6 +201,12 @@ def _session_rule(phase: str, settings: dict) -> str:
     return settings.get("session" if phase == "domain" else f"{phase}Session", "previous")
 
 
+def _measured_spend(folder: Path) -> dict | None:
+    """A known zero costs nothing. An entirely unmeasured run has no price to display."""
+    spent = session_costs.spent(folder) if folder.is_dir() else None
+    return spent if spent and spent["unknownTurns"] < spent["turns"] else None
+
+
 def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict], list[dict]]:
     """Collect per-phase, per-attempt runs and runtime bindings from watch.json, turns.jsonl, and attempts."""
     runs_out: list[dict] = []
@@ -221,7 +234,7 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
         session_id = wdata.get("session")
         binding_info = _session_binding_info(home, folder, client, session_id)
         attempts_given = _attempt_receipts(home, folder, session_id)
-        spent = session_costs.spent(run_obj.dir) if run_obj.dir.is_dir() else None
+        spent = _measured_spend(run_obj.dir)
         legs = wdata.get("legs") or []
         selection = _session_rule(phase, entry.get("settings") or {})
         if not legs:
@@ -250,7 +263,7 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
                 "runId": run_name,
                 "phase": phase,
                 "attempt": 1,
-                "attemptKind": "original",
+                "attemptKind": _attempt_kind(entry, phase, run_name, 1),
                 "status": "established" if is_landed else "unknown",
                 "definitionSha256": rw.get("definitionSha256"),
                 "briefRevision": rw.get("briefRevision"),
@@ -341,7 +354,7 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
                 "runId": run_name,
                 "phase": phase,
                 "attempt": idx,
-                "attemptKind": "original" if idx == 1 else "continuation",
+                "attemptKind": _attempt_kind(entry, phase, run_name, idx),
                 "status": r_status,
                 "client": leg_client,
                 "model": leg_model,
@@ -1033,6 +1046,11 @@ def record_launch_on_file(root: Path, entry: dict, phase: str, run_name: str, ra
     binding_info = _session_binding_info(root, folder, client, session_id)
     if forked and isinstance(binding_info, dict):
         binding_info["forkOf"] = forked
+    closed = False
+    if _attempt_kind(entry, phase, run_name, attempt) == "restart":
+        # The run this one replaces never lands, and a landing is what closes a row. Until 2026-12-21 a restarted
+        # brief listed its stopped run as running for good.
+        doc, closed, _ = _end_attempt(root, doc, entry, phase, entry["intake"]["domainRestart"]["domain"], stamp, replaced=True)
 
     ev_key = hashlib.sha256(durable_brief.canonical_json_bytes([entry["name"], phase, run_name, attempt, consumed])).hexdigest()[:14]
     doc, ch1 = durable_brief.deliver_event(doc, {
@@ -1074,7 +1092,7 @@ def record_launch_on_file(root: Path, entry: dict, phase: str, run_name: str, ra
             "runId": run_name,
             "phase": phase,
             "attempt": attempt,
-            "attemptKind": "original" if attempt == 1 else "continuation",
+            "attemptKind": _attempt_kind(entry, phase, run_name, attempt),
             "status": "running",
             "definitionSha256": consumed,
             "briefRevision": revision,
@@ -1087,10 +1105,71 @@ def record_launch_on_file(root: Path, entry: dict, phase: str, run_name: str, ra
             "startedAt": stamp,
         },
     })
-    if ch1 or ch2:
+    if closed or ch1 or ch2:
         durable_brief.write_atomic(path, doc["raw"])
         return True
     return False
+
+
+def _end_attempt(root: Path, doc: dict, entry: dict, phase: str, run_name: str, stamp: str, *,
+                 landed_commit: str | None = None, replaced: bool = False) -> tuple[dict, bool, dict]:
+    """Deliver how a run's last attempt ended to its binding and its row: landed, or stopped and REPLACED by a fresh
+    start. Returns the document, whether it changed, and what the attempt was."""
+    run_obj = single_run.Run(root, run_name)
+    wdata = run_obj.read()
+    attempt = max(1, len(wdata.get("legs") or []))
+    leg = (wdata.get("legs") or [{}])[-1]
+    launch = next((r for r in doc["delivery"].get("runs", [])
+                   if (r.get("runId"), r.get("phase"), r.get("attempt")) == (run_name, phase, attempt)), {})
+    # At a restart the queue already points to the successor. It cannot identify the old input.
+    queued = wdata.get("queue") or {}
+    if not queued and not replaced:
+        queued = (entry.get("ranWith") or {}).get(phase) or {}
+    consumed = leg.get("definitionSha256") or launch.get("definitionSha256") or queued.get("definitionSha256")
+    revision = leg.get("briefRevision") or launch.get("briefRevision") or queued.get("briefRevision")
+    failed = leg.get("status", (wdata.get("loop") or {}).get("status")) not in (None, 0)
+    spent = _measured_spend(run_obj.dir)
+    # The successor's launch can date the observation, never the predecessor's exit.
+    ended = (wdata.get("loop") or {}).get("ended") or leg.get("ended") or (None if replaced else stamp)
+    how, stamp = ("stop", ended or stamp) if replaced else ("land", stamp)
+    ev_key = hashlib.sha256(durable_brief.canonical_json_bytes(
+        [entry["name"], phase, run_name, attempt, "replaced" if replaced else landed_commit or "landed"])).hexdigest()[:14]
+    landed = {} if replaced else {"landedRevision": landed_commit}
+    doc, ch1 = durable_brief.deliver_event(doc, {
+        "eventId": f"{how}-bind-{ev_key}",
+        "causalOrder": [stamp, f"1-{how}", ev_key],
+        "kind": "runtime-binding",
+        "at": stamp,
+        "recordChangelog": False,
+        "payload": {
+            "phase": phase,
+            "attempt": attempt,
+            "state": "stopped" if replaced else "failed" if failed else "completed",
+            "definitionSha256": consumed,
+            "revision": revision,
+            "run": run_name,
+            **landed,
+        },
+    })
+    doc, ch2 = durable_brief.deliver_event(doc, {
+        "eventId": f"{how}-run-{ev_key}",
+        "causalOrder": [stamp, f"1-{how}", ev_key],
+        "kind": "run-recorded",
+        "at": stamp,
+        "recordChangelog": False,
+        "payload": {
+            "runId": run_name,
+            "phase": phase,
+            "attempt": attempt,
+            "status": "stopped" if replaced else "failed" if failed else "established",
+            "definitionSha256": consumed,
+            "briefRevision": revision,
+            **landed,
+            "endedAt": ended,
+            **({"usage": {"usd": round(spent["usd"], 4), "unknownTurns": spent.get("unknownTurns", 0), "source": f"single-{run_name}/turns.jsonl"}} if spent else {}),
+        },
+    })
+    return doc, ch1 or ch2, {"key": ev_key, "failed": failed, "consumed": consumed, "revision": revision}
 
 
 def record_landing_on_file(root: Path, entry: dict, phase: str, run_name: str, landed_commit: str | None, *,
@@ -1107,73 +1186,27 @@ def record_landing_on_file(root: Path, entry: dict, phase: str, run_name: str, l
         return False
     doc = durable_brief.parse(raw, strict=True, root=root)
     stamp = at or durable_brief.now_utc()
-    run_obj = single_run.Run(root, run_name)
-    wdata = run_obj.read()
-    attempt = max(1, len(wdata.get("legs") or []))
-    leg = (wdata.get("legs") or [{}])[-1]
-    launch = next((r for r in doc["delivery"].get("runs", [])
-                   if (r.get("runId"), r.get("phase"), r.get("attempt")) == (run_name, phase, attempt)), {})
-    queued = wdata.get("queue") or (entry.get("ranWith") or {}).get(phase) or {}
-    consumed = leg.get("definitionSha256") or launch.get("definitionSha256") or queued.get("definitionSha256")
-    revision = leg.get("briefRevision") or launch.get("briefRevision") or queued.get("briefRevision")
-    failed = leg.get("status", (wdata.get("loop") or {}).get("status")) not in (None, 0)
-    spent = session_costs.spent(run_obj.dir) if run_obj.dir.is_dir() else None
-    ev_key = hashlib.sha256(durable_brief.canonical_json_bytes([entry["name"], phase, run_name, attempt, landed_commit or "landed"])).hexdigest()[:14]
-
-    doc, ch1 = durable_brief.deliver_event(doc, {
-        "eventId": f"land-bind-{ev_key}",
-        "causalOrder": [stamp, "1-land", ev_key],
-        "kind": "runtime-binding",
-        "at": stamp,
-        "recordChangelog": False,
-        "payload": {
-            "phase": phase,
-            "attempt": attempt,
-            "state": "failed" if failed else "completed",
-            "definitionSha256": consumed,
-            "revision": revision,
-            "run": run_name,
-            "landedRevision": landed_commit,
-        },
-    })
-    doc, ch2 = durable_brief.deliver_event(doc, {
-        "eventId": f"land-run-{ev_key}",
-        "causalOrder": [stamp, "1-land", ev_key],
-        "kind": "run-recorded",
-        "at": stamp,
-        "recordChangelog": False,
-        "payload": {
-            "runId": run_name,
-            "phase": phase,
-            "attempt": attempt,
-            "status": "failed" if failed else "established",
-            "definitionSha256": consumed,
-            "briefRevision": revision,
-            "landedRevision": landed_commit,
-            "endedAt": (wdata.get("loop") or {}).get("ended") or stamp,
-            **({"usage": {"usd": round(spent["usd"], 4), "unknownTurns": spent.get("unknownTurns", 0), "source": f"single-{run_name}/turns.jsonl"}} if spent else {}),
-        },
-    })
-    ch3 = False
+    doc, changed, ended = _end_attempt(root, doc, entry, phase, run_name, stamp, landed_commit=landed_commit)
+    result = False
     if phase == "domain":
         warning = (entry.get("finalNote") or {}).get("status") == "warning"
-        doc, ch3 = durable_brief.deliver_event(doc, {
-            "eventId": f"land-res-{ev_key}",
+        doc, result = durable_brief.deliver_event(doc, {
+            "eventId": f"land-res-{ended['key']}",
             "kind": "result-recorded",
             "at": stamp,
             "actor": "brief_queue.py",
             "reason": f"Landed {run_name} at {landed_commit or 'HEAD'}",
             "payload": {
-                "status": "failed" if failed else "completed-with-caveats" if warning else "completed",
+                "status": "failed" if ended["failed"] else "completed-with-caveats" if warning else "completed",
                 **({"caveats": [FINAL_WARNING]} if warning else {}),
                 "summary": f"Domain run {run_name} landed at {landed_commit or 'current line'}.",
-                "consumedDefinitionSha256": consumed,
-                "consumedRevision": revision,
+                "consumedDefinitionSha256": ended["consumed"],
+                "consumedRevision": ended["revision"],
                 "resultRevision": landed_commit,
                 "publicationState": "pending-publication",
             },
         })
-    if ch1 or ch2 or ch3:
+    if changed or result:
         durable_brief.write_atomic(path, doc["raw"])
         return True
     return False

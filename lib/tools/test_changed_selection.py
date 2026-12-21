@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Tests for what `test_costs.py run --changed` chooses when a case's own file changed, on made-up trees: a case's
-helper or record (under `verification/projects/OWNER/REPO/NUMBER/`) is not every file of its name, and a shared
-module still chooses its consumers. No test is run here, only chosen.
+"""Tests for what `test_costs.py run --changed` chooses, on made-up trees: the tests that use the changed file
+directly, and with `--indirect` the ones that reach it through other modules. A case's helper or record (under
+`verification/projects/OWNER/REPO/NUMBER/`) is not every file of its name. No test is run here, only chosen.
 Run: python3 lib/tools/test_changed_selection.py"""
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -57,19 +58,22 @@ class CaseLocal(unittest.TestCase):
             (self.root / rel).write_text(text)
         self.doc = {"python": [{"file": rel, "name": "T.test", "tier": "unit"} for rel in FILES if "/test_" in rel]}
 
-    def chosen(self, *changed):
-        return tc.changed_selection(self.root, self.doc, list(changed))[1]
+    def chosen(self, *changed, indirect=False):
+        return tc.changed_selection(self.root, self.doc, list(changed), indirect)[1]
 
     def test_a_case_s_own_helper_chooses_the_tests_of_its_case_not_every_file_that_imports_its_name(self):
         # 2026-12-03: a one-line fix of jsoup #2615's public/adapters/qualify.py chose 92 of 93 test files, every one
         # that imports a module called qualify or takes a function of that name from another module.
         helper = CASE + "/public/adapters/qualify.py"
-        self.assertEqual(self.chosen(helper), {
-            CASE + "/public/adapters/test_review.py": f"it imports {helper}",
+        expected = {
+            CASE + "/public/adapters/test_review.py": f"it is a test of the case of {helper}",
             CASE + "/test_case.py": f"it is a test of the case of {helper}",
             "tools/test_fixture.py": f"it names the case of {helper}",
             "tools/test_by_address.py": f"it names the case of {helper}",
-        })
+        }
+        self.assertEqual(self.chosen(helper), expected)
+        expected[CASE + "/public/adapters/test_review.py"] = f"it imports {helper}"  # through review.py, beside it
+        self.assertEqual(self.chosen(helper, indirect=True), expected)
 
     def test_a_case_s_record_is_not_chosen_for_by_a_file_name_every_case_has(self):
         # The same day a report of that case chose 89 test files, 69 of them because their code names `result.json`.
@@ -119,11 +123,11 @@ class CaseLocal(unittest.TestCase):
             "tools/test_shared_qualify.py": "it imports tools/qualify.py",
             "tools/test_names_a_file.py": "it names tools/qualify.py",
         })
-        # Through another module, and by taking a name from it.
-        self.assertEqual(self.chosen("tools/project_environment.py"), {
-            "tools/test_environment.py": "it imports tools/project_environment.py",
-            "tools/test_transitive.py": "it imports tools/project_environment.py",
-        })
+        # By taking a name from it and, for a landing, through another module.
+        direct = {"tools/test_environment.py": "it imports tools/project_environment.py"}
+        self.assertEqual(self.chosen("tools/project_environment.py"), direct)
+        self.assertEqual(self.chosen("tools/project_environment.py", indirect=True),
+                         {**direct, "tools/test_transitive.py": "it imports tools/project_environment.py"})
         # A shared record is still chosen for by its file name.
         self.assertEqual(self.chosen("data/result.json"), {"tools/test_names_a_file.py": "it names data/result.json"})
 
@@ -155,6 +159,115 @@ class CaseLocal(unittest.TestCase):
         self.assertIsNone(tc.case_of("tools/qualify.py"))
         self.assertEqual(tc.case_of(self.root / CASE / "x.py", self.root), "verification/projects/made-org/up-lib/7")
         self.assertIsNone(tc.case_of(Path("/elsewhere") / CASE / "x.py", self.root))
+
+
+NAMED_FILES = {
+    # Guides: one read by its path, one a message points at, the root guide, and a helper that makes one up.
+    "tools/test_reads_guide.py": 'GUIDE = "jobs/README.md"\n',
+    "tools/test_reads_notes.py": 'from pathlib import Path\nNOTES = Path("llm-dlc") / "operating-notes.md"\n',
+    "tools/test_points_at_guides.py": 'HELP = "see jobs/README.md, llm-dlc/operating-notes.md and README.md"\n',
+    "tools/test_root_guide.py": 'from pathlib import Path\nGUIDE = Path("..") / "README.md"\n',
+    "tools/test_numbers_findings.py": 'PAGE = "verification/findings.md"\n',
+    "tools/checkout.py": 'PAGE = "README.md"\nSCRIPT = "tools/script.py"\nRECORD = "data/record.json"\n',
+    "tools/test_made_up_checkout.py": "import checkout\n",
+    # Examples: every one has an example.json.
+    "tools/test_any_example.py": 'FORM = "example.json"\n',
+    "tools/test_one_example.py": 'CASE = "060-made-up"\n',
+    "tools/script.py": "x = 1\n",
+    "tools/test_script.py": 'SCRIPT = "tools/script.py"\n',
+}
+
+
+class DirectNames(unittest.TestCase):
+    """What counts as a test's code naming the changed file."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        for rel, text in NAMED_FILES.items():
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / rel).write_text(text)
+        self.doc = {"python": [{"file": rel, "name": "T.test", "tier": "unit"} for rel in NAMED_FILES if "/test_" in rel]}
+
+    def chosen(self, *changed, indirect=False):
+        return set(tc.changed_selection(self.root, self.doc, list(changed), indirect)[1])
+
+    def test_a_guide_chooses_the_tests_that_read_it_not_those_that_point_at_it_or_read_another(self):
+        # 2026-12-21: one line of the root README.md chose 126 of 348 test files, because its name ends the path of
+        # every other guide, and CLAUDE.md chose 63 for the messages that send a reader to it.
+        for indirect in (False, True):
+            self.assertEqual(self.chosen("README.md", indirect=indirect), {"tools/test_root_guide.py"})
+            self.assertEqual(self.chosen("jobs/README.md", indirect=indirect), {"tools/test_reads_guide.py"})
+            self.assertEqual(self.chosen("llm-dlc/operating-notes.md", indirect=indirect), {"tools/test_reads_notes.py"})
+            # A record that dozens of made-up checkouts hold is read by none of them.
+            self.assertEqual(self.chosen("verification/findings.md", indirect=indirect), set())
+
+    def test_a_guide_edit_and_import_change_are_visible_on_the_next_selection(self):
+        test = "tools/test_reads_guide.py"
+        self.assertIn(test, self.chosen("jobs/README.md"))
+        self.assertNotIn(test, self.chosen("tools/checkout.py"))
+        (self.root / test).write_text('import checkout\nGUIDE = "engine/README.md"\n')
+        self.assertNotIn(test, self.chosen("jobs/README.md"))
+        self.assertIn(test, self.chosen("engine/README.md"))
+        self.assertIn(test, self.chosen("tools/checkout.py"))
+
+    def test_an_example_s_file_chooses_the_tests_that_name_the_example(self):
+        self.assertEqual(self.chosen("examples/060-made-up/example.json"), {"tools/test_one_example.py"})
+        self.assertEqual(self.chosen("examples/061-another/example.json"), set())
+
+    def test_a_script_that_only_a_helper_names_waits_for_the_landing_and_a_record_does_not(self):
+        self.assertEqual(self.chosen("tools/script.py"), {"tools/test_script.py"})
+        self.assertEqual(self.chosen("tools/script.py", indirect=True), {"tools/test_script.py", "tools/test_made_up_checkout.py"})
+        self.assertEqual(self.chosen("data/record.json"), {"tools/test_made_up_checkout.py"})
+
+    def test_a_deleted_module_chooses_what_still_imports_it_and_every_test_at_the_landing(self):
+        (self.root / "tools/checkout.py").unlink()
+        self.assertEqual(self.chosen("tools/checkout.py"), {"tools/test_made_up_checkout.py"})
+        self.assertEqual(self.chosen("tools/checkout.py", indirect=True), {row["file"] for row in self.doc["python"]})
+
+
+class KeptFacts(unittest.TestCase):
+    """What parsing a file says is kept by its content, and a damaged cache costs time, never an answer."""
+
+    def test_a_file_is_worked_out_again_when_its_text_changes_and_at_no_other_time(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        page, kept, asked = root / "a.py", root / "cache/facts.json", []
+        length = lambda text: asked.append(text) or len(text)
+        page.write_text("one")
+        facts = tc.Facts()
+        self.assertEqual([facts.of(page, "length", length) for _ in range(2)], [3, 3])
+        facts.save(kept)
+        later = tc.Facts()
+        later.load(kept)
+        (root / "copy.py").write_text("one")
+        self.assertEqual([later.of(page, "length", length), later.of(root / "copy.py", "length", length)], [3, 3])
+        self.assertEqual(asked, ["one"])
+        page.write_text("four")
+        self.assertEqual((later.of(page, "length", length), later.of(page, "other", len)), (4, 4))
+        self.assertEqual(asked, ["one", "four"])
+        self.assertEqual(later.of(root / "missing.py", "length", length), 0)
+
+    def test_a_damaged_or_foreign_cache_is_ignored_and_a_large_one_keeps_what_was_read(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        page, kept = root / "a.py", root / "facts.json"
+        page.write_text("one")
+        for content in ("{", "[1]"):
+            kept.write_text(content)
+            facts = tc.Facts()
+            facts.load(kept)
+            self.assertEqual(facts.known, {})
+            self.assertEqual(facts.of(page, "length", len), 3)
+        facts.LIMIT, facts.known["left by another run"] = 1, 7
+        facts.save(kept)
+        self.assertEqual(list(json.loads(kept.read_bytes())["facts"].values()), [3])
+        # Even a parseable cache can be damaged. Never let a changed answer hide a test.
+        damaged = json.loads(kept.read_bytes())
+        damaged["facts"][next(iter(damaged["facts"]))] = 9
+        kept.write_text(json.dumps(damaged))
+        later = tc.Facts()
+        later.load(kept)
+        self.assertEqual(later.of(page, "length", len), 3)
 
 
 SHARED_FILES = {
@@ -196,8 +309,8 @@ class SharedNames(unittest.TestCase):
             (self.root / rel).write_text(text)
         self.doc = {"python": [{"file": rel, "name": "T.test", "tier": "unit"} for rel in SHARED_FILES if "/test_" in rel]}
 
-    def chosen(self, *changed):
-        return tc.changed_selection(self.root, self.doc, list(changed))[1]
+    def chosen(self, *changed, indirect=True):
+        return tc.changed_selection(self.root, self.doc, list(changed), indirect)[1]
 
     def test_a_name_means_the_neighbour_or_the_folder_the_file_names_and_every_file_when_neither_shows(self):
         # 2026-12-04: a change to any shared tool chose 93 of 134 test files, because jobs/readiness.py's import of
@@ -212,7 +325,10 @@ class SharedNames(unittest.TestCase):
         # chose the pipeline's tests only where a shared name happened to lead there.
         chosen = self.chosen("tools/leaf.py")
         self.assertEqual(chosen, {"tools/test_loads.py": "it imports tools/leaf.py", "tools/test_wrapper.py": "it imports tools/leaf.py"})
-        self.assertEqual(set(self.chosen("tools/loaded.py")), {"tools/test_loads.py", "tools/test_wrapper.py"})
+        readers = {"tools/test_loads.py", "tools/test_wrapper.py"}
+        self.assertEqual(set(self.chosen("tools/loaded.py")), readers)
+        (self.root / "tools/loaded.py").unlink()
+        self.assertEqual(set(self.chosen("tools/loaded.py", indirect=False)), readers)
 
     def test_a_script_a_test_runs_chooses_the_test_for_what_the_script_imports(self):
         self.assertEqual(self.chosen("tools/leaf2.py"),
@@ -222,6 +338,8 @@ class SharedNames(unittest.TestCase):
 
     def test_a_test_file_in_a_package_imports_the_package(self):
         self.assertEqual(self.chosen("pkg/__init__.py"), {"pkg/test_inside.py": "it imports pkg/__init__.py"})
+        (self.root / "pkg/__init__.py").unlink()
+        self.assertEqual(set(self.chosen("pkg/__init__.py", indirect=False)), {"pkg/test_inside.py"})
 
 
 if __name__ == "__main__":

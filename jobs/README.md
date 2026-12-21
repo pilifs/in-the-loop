@@ -800,9 +800,10 @@ Commit the request, generated files, jobs and batch map with [verification pendi
 
 Register both manifests from the [phase owner’s workspace](../llm-dlc/whole-brief.md#set-up-and-prove)
 using `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY setup all FILE`.
-The setup command uses the launch context to suggest this route. If a resumed whole-brief session
-shows an ordinary submission instead, check the assigned workspace and phase before proceeding.
-The [runner](../llm-dlc/tools/batch_evidence.py) rejects a raw shared manifest. The queue checks
+The setup command uses the launch context (`ITL_BRIEF_PHASE`) to suggest this route. If a resumed whole-brief
+session shows an ordinary submission instead, the context is missing. Stop and return to the phase owner’s session.
+With the context, `pipeline.py submit` rejects a raw shared manifest. Without it nothing does, and the jobs
+run without being recorded for their positions. The queue checks
 per-position source and resource limits, registers
 the same manifest digest at each position and records only that position's job IDs. The frozen generation
 includes profile repositories, Ivy URLs and input repositories. These limits confer no source grants.

@@ -119,8 +119,8 @@ The model-checking techniques each have a tag: [tla-liveness](#tag-tla-liveness)
   interleaving within the stated bounds. An intended change passes once its contract is regenerated or its scope is
   declared, and that diff or declaration is what the reviewer approves. A model-checking verdict whose changed rows
   no run takes is labelled *vacuously*.
-- **⚠ Unverifiable** leaves the property open. Check the [execution status](#execution-and-verdict)
-  and the checker’s explanation. A timeout can leave the run without a verdict. For a successful
+- **⚠ Unverifiable** leaves the property open and fails the build. “We could not check” must not read as “fine”.
+  Check the [execution status](#execution-and-verdict) and the checker’s explanation. A timeout can leave the run without a verdict. For a successful
   proof check the bounds and vacuity, then [qualify it against the original claim](#follow-the-evidence).
 
 The *Existing tests* column reports the module tests run against the patch. **Missed** means
@@ -1222,7 +1222,8 @@ kept for the examples a user added in a released copy of the repository on their
    [285](285-spring-boot-cve-2023-34055-unbounded-http-method-labels/README.md) is a worked one, and
    `python3 examples/tools/find.py --readiness executable` lists the others.
 2. `python3 examples/tools/build.py --plan NNN` prints each task's plan offline. [Queue proof tasks](../verification/README.md#queue-a-numbered-example)
-   with `--example NNN --task T`. Check [the job rules](../CLAUDE.md#verification-jobs) before a replay. Each completed attempt
+   with `--example NNN --task T`. A replay that takes under a minute and 1 GB can run inline with
+   `python3 examples/tools/build.py NNN --task T`. Queue a larger one ([job rules](../CLAUDE.md#verification-jobs)). Each completed attempt
    leaves a receipt under `receipts/T/`. [Reopen the task](#reopen-a-target-task) to see what the next attempt needs.
    When a class reads a JDK class the tool has no model of, a violation is an artifact
    until there is one: the tool's [models](../lib/models/README.md) are on the class path by themselves

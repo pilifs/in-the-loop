@@ -942,13 +942,19 @@ The solver's work moves rather than vanishes: on a merged path the question at a
 The native checker supports methods over `int`, `long`, `short`, `byte`, `char` and `boolean`, and records of such components as the regression proofs build them (an object with fields, its constructor inlined, so the proofs of [examples 126 to 131](../examples/README.md#tag-record-components) run through it); arrays of those primitives, an array parameter of every length up to `--max-array-length` with symbolic elements and an array the method makes of a constant size or of one the solver proves within that bound (a copy of a parameter, say); arrays of references, made the same way, whose cells hold an object, `null`, or a symbolic reference, which an `aastore` stores as it is when every object it may be is of the array's element type (as `List.of`'s varargs array holds a harness's picks) and splits the path per object otherwise (an index that is an input splits the path per cell, since a reference is not a choice among bits), and an array's `clone()`; enums, their constants made through the model of `java.lang.Enum` (`name()`, `ordinal()`, `toString()`, `equals`), `$VALUES`, and javac's `$SwitchMap` classes; Strings bounded and with content (below), other objects only as opaque values (a message built for an exception); application classes' static fields, and their initializers run where the JVM runs them (JVMS §5.5: superclasses and superinterfaces with a default method first, `ExceptionInInitializerError` from one that throws, `NoClassDefFoundError` at a later use), unless an initializer is outside the fragment. Bounded multidimensional arrays have independent rows. Float and double constants, fields and array cells retain their raw bits. Native comparisons implement the two zeroes and both JVM NaN comparison biases. Widening an int to double is exact for every int. For other numeric conversions, arithmetic and square root, the checker evaluates each reachable operand tuple and requires a proof that none were missed. It reports a limit beyond 64 distinct tuples or for unspecified NaN result bits. Lengths computed with `hypot` use the selected JDK image’s scaling algorithm. Floor, ceiling, `atan2` on a nonzero axis, and sine and cosine at signed zero preserve their specified bits. A sine or cosine outside this scope names a reachable argument in hexadecimal. The raw-bit conversions require exclusion of signaling NaNs, and `Math.min` and `Math.max` require operands outside NaN. See [the native instruction table](src/bmc/mod.rs) for supported JDK calls, including `System.arraycopy`.
 
 A refusal leaves the native attempt unverifiable. For `auto`, check the restrictions above
-before assuming a second engine ran. Review violations against [replay evidence](#shrink-and-replay-a-counterexample).
-The [native tests](src/bmc/mod.rs) compare arithmetic circuits with Rust on edge cases.
+before assuming a second engine ran.
+
+A native violation is [replayed](#shrink-and-replay-a-counterexample), so a mistake in the checker shows
+as a counterexample that does not reproduce. A native proof has no such check. It rests on the arithmetic
+circuits. [Unit tests](src/bmc/bits.rs) compare those with Rust on edge cases, and an ignored
+[integration test](tests/integration.rs) compares integer proofs with JBMC.
+To have JBMC prove a statement again, use [`--confirm`](#confirm-a-native-proof-with-jbmc).
 See [conformance tests](tests/conformance.rs) for comparisons with the JVM.
 
 A computed array length must stay within the supported bound. For a reference array, a known
-incompatible in-bounds store throws `ArrayStoreException` before any cell changes. Unknown
-component types can still block the check. [Heap merging](#merging-different-heaps) depends on
+incompatible in-bounds store throws `ArrayStoreException` before any cell changes. The check still
+stops at a store of an object whose class is unknown, such as one a JDK call returned under `--gaps assume`.
+[Heap merging](#merging-different-heaps) depends on
 the size of the search. Floating-point arithmetic has the limits below.
 
 A direct `int[][]` or `long[][]` parameter can have independently sized rows through `--max-array-length`. Each row can be null or share any earlier row. Equal-valued rows can also be distinct. `--nullable` includes a null outer array. Native constructs this graph symbolically. Integrated JBMC builds the graph from primitive parameters and checks the original harness. Replays preserve row identities and all cell bits, including long values beyond the exact range of a JSON number in JavaScript. The current domain has one reference root. [Direct row example](../examples/394-caller-owned-ragged-arrays/README.md)
@@ -1458,8 +1464,10 @@ every warm verdict is the cold one. It is heavy, so it runs as a pipeline job.
 
 ## Tests
 
-Before a commit, run `python3 lib/tools/test_costs.py run --changed`. Add `--from REV` to include
-a series or `--dry-run` to inspect [which tests the change selects](#how-changed-tests-are-selected).
+Before a commit, run `python3 lib/tools/test_costs.py run --changed`. It takes only the tests that use
+the change directly. Add `--from REV` to include a series or `--dry-run` to inspect
+[which tests the change selects](#how-changed-tests-are-selected). When the finished work is ready to land,
+[run the indirect tests once](../llm-dlc/operating-notes.md#a-commit-runs-the-direct-tests-and-a-landing-adds-the-rest).
 Check that the tests you need actually ran. An empty selection can exit zero.
 [Register new tests](#writing-a-test) and [queue affected proofs](#which-tier-to-run).
 A [whole default run](../llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing) is due at promotion.
@@ -1472,7 +1480,7 @@ Keep the run ID and first diagnostic. The final `ITL test evidence` line disting
 For a regression, correct the cause and run the affected tests on the fixed tree.
 
 A first-attempt failure in a checker or evidence test can leave a pending investigation on the original tree.
-A later passing run alone does not clear it. For a recorded investigation, reproduce the original input
+It holds up that tree’s promotion. A later passing run alone does not clear it. For a recorded investigation, reproduce the original input
 and record the conclusion with `python3 lib/tools/test_costs.py investigate ORIGINAL --replay CLEAN_RUN --reason TEXT`.
 Use an independent later `clean-pass` on the same tree and seed, with the failed cases passing
 in the same target and tier profile. A run after changing the tested inputs cannot serve as that replay.
@@ -1510,7 +1518,8 @@ Every test, Rust and Python, has a cost tier, listed in [`tests/costs.json`](tes
 ```bash
 python3 lib/tools/test_costs.py run               # the default run: the unit and tool tiers and the retier-pending tests
 python3 lib/tools/test_costs.py run --tier unit   # the unit tier alone
-python3 lib/tools/test_costs.py run --changed      # the tests of what changed in @ (for a merge, against any parent); --from REV for a line of commits
+python3 lib/tools/test_costs.py run --changed      # the tests that use what changed in @ directly (for a merge, against any parent); --from REV for a line of commits
+python3 lib/tools/test_costs.py run --changed --from BASE --indirect   # and the tests that reach it through other modules, once, before a landing
 ```
 
 ### How changed tests are selected
@@ -1521,7 +1530,7 @@ The [selector](tools/test_costs.py) explains which paths chose each Python suite
 | Change | Cargo selection |
 |---|---|
 | Only integration tests in `lib/tests/*.rs` | The affected test binaries |
-| Library source | Library package including doctests |
+| Anything else under `lib/`, except `lib/tools/` and Markdown | Library package including doctests |
 | Engine outside Markdown | Engine workspace, including CLI adoption tests |
 | Only Markdown or `lib/tests/costs.json` | None |
 
@@ -1531,17 +1540,32 @@ A targeted integration test skips doctests. To check an API example, run the own
 `cargo test --doc` and check its name in the output. A README fence alone is illustrative.
 See [the graph example](../engine/README.md#check-the-graph-example) for the feature and Rustdoc checks.
 
-Python selection follows imports transitively, including recognized script invocations and modules
-loaded by path. A test or a direct import can also name the changed path in a string or name a file
-with a basename of at least ten characters. Docstrings and ubiquitous generated records are excluded.
+A Python test file runs before a commit when it uses the change directly:
+
+- The test file itself changed.
+- It imports a changed module, by name or by path, or still imports a deleted or renamed one.
+- Its code names the changed file. For anything but a Python file, the code of a module it imports counts too.
+
+With `--indirect` it also runs when it reaches a changed module through other modules or through a script it runs.
+[Do that once, before a landing](../llm-dlc/operating-notes.md#a-commit-runs-the-direct-tests-and-a-landing-adds-the-rest).
+With it, a deleted or renamed module chooses every test file, because what reached it can no longer be told.
+
+A string names a file by its path or, from ten characters up, by its file name. A guide needs a string that is
+exactly its path or file name, so a message that points a reader to it chooses nothing.
+For a guide at the repository root only the test’s own strings count.
+Docstrings, ubiquitous generated records and `verification/findings.md` are excluded.
+After editing a finding, run `python3 llm-dlc/tools/retired.py check` and
+`python3 llm-dlc/tools/doc_links.py --changed`.
 For ambiguous module names the selector looks beside the importer and in directories named by its code.
-It widens the search when it cannot disambiguate. An indirect dependency can escape static discovery.
+It widens the search when it cannot disambiguate. A dependency can still escape static discovery.
 Run its test explicitly if the preview misses it.
+What the selector parsed is kept by content in `~/.cache/in-the-loop/test-selection.json`. Without that file it only takes longer.
 
 A file under `verification/projects/OWNER/REPO/NUMBER/` selects the case’s tests, imports and callers
 naming its path, directory or repository. A generic name such as `result.json` would otherwise select
-unrelated projects. A case’s Python file also selects the check of all case helpers. For a numbered example,
-[validate the example](../examples/README.md#run-an-example) and test any shared code separately.
+unrelated projects. A case’s Python file also selects the check of all case helpers. A numbered example’s file
+selects only the tests that name its folder. [Validate the example](../examples/README.md#run-an-example)
+and test any shared code separately.
 
 ### Reader comparisons
 
@@ -1553,7 +1577,8 @@ The full default run, single-language and individual target selections keep thei
 ### Which tier to run
 
 - **The default run** includes `cargo test --manifest-path lib/Cargo.toml --profile test-fast`, `cargo test --manifest-path engine/Cargo.toml --workspace --locked` and every Python suite, with nothing skipped that ran before the tiers. `test-fast` ([`Cargo.toml`](Cargo.toml)) is the dev profile, its checks kept, at the first optimisation level: the tests that run the tool's own engine are several times faster in it, and a build after an edit takes about twice as long. Plain `cargo test` is still the dev profile, in its own folder of `target/`, so the two don't rebuild each other. The default run is much more expensive than the tests of one change, so it is not run for every commit:
-  - **While iterating and before a commit**, run the tests of what you changed: `run --changed`, or `cargo test --test NAME`, `python3 FILE`, and `examples/tools/validate_example.py` for an example's files.
+  - **While iterating and before a commit**, run the tests that use what you changed: `run --changed`, or `cargo test --test NAME`, `python3 FILE`, and `examples/tools/validate_example.py` for an example's files.
+  - **When finished work is ready to land**, [add the indirect tests once](../llm-dlc/operating-notes.md#a-commit-runs-the-direct-tests-and-a-landing-adds-the-rest).
   - **At promotion** the gate requires a passing run covering the selected tree. See
     [when a run is due](../llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing).
     A checkpoint, completed example or merge incurs no such requirement.
@@ -1581,8 +1606,8 @@ The full default run, single-language and individual target selections keep thei
   The minimum rejects a run that executed nothing. Check the executed and skipped counts against
   the intended selection. To narrow the Rust selection use `--test heap` (repeatable).
   For a single test a job can run `cargo test --release --test heap -- --ignored computed_equations`
-  from `lib/`. Declare JBMC and the JDK as requirements. This test can return early if they are
-  absent. Use the [Cargo evidence route](../verification/README.md#queue-a-test-command) for a direct Cargo step.
+  from `lib/`. Declare JBMC and the JDK as requirements. The JBMC tests in `heap.rs` return early
+  and pass when JBMC is absent. Use the [Cargo evidence route](../verification/README.md#queue-a-test-command) for a direct Cargo step.
 
 ### Writing a test
 
@@ -1596,7 +1621,7 @@ python3 lib/tools/test_costs.py tag FILE
 python3 lib/tools/test_costs.py lint
 ```
 
-The [Rust API example](#library-use) needs no Java tools. The Java integration tests compile fixtures in [`tests/fixtures`](tests/fixtures) with `javac`; the regression tests also need `jbmc`, and the model-checking test needs TLC. A missing tool fails the tests that need it, so a passing run means they ran. To skip them instead, set `JVMCONTRACT_SKIP_MISSING_TOOLS=1`, and expect a passing run to prove less. The **conformance corpus** ([`tests/conformance.rs`](tests/conformance.rs), over [`Conformance.java`](tests/conformance/conformance/Conformance.java)) holds the tool to a real JVM rather than to itself, since the interpreter and the engines share models. Each case is a small method with claims about it: the gaps and their reproducers, identity and class initialization, exceptions, aliasing, `null` arrays, record constructors, dispatch, and arithmetic edge cases (`MIN_VALUE / -1`, negative remainders, shift counts out of range, narrowing). A [runner](tests/conformance/Runner.java) executes each case's calls on the JVM, each in a class loader of its own, and each claim's generated harness on them and on every witness an engine found. The test fails on: a call where the interpreter and the JVM disagree; a `Verified` under `--gaps strict` for a claim the JVM refutes, or one under `--gaps assume` that names no gap; a violation the JVM does not reproduce; and a native verdict other than the one recorded. JBMC, `--engine auto`, and `--engine auto --confirm` under strict and assume run the same corpus in an ignored test, `cargo test --release --test conformance -- --ignored`, which is a pipeline job; there a JBMC confirmation of a claim the JVM refutes fails the test, and so does a disagreement over one it does not. What `--confirm` does with each of JBMC's answers is tested inline, with a script standing in for JBMC. The conformance corpus is also the first group of the **benchmark corpus** ([`benchmark/`](benchmark/README.md), step 5a of the brief), with real regressions (a documented bug's broken and fixed versions) and held-out performance cases; `benchmark/run.py` runs each on both engines under each gap mode and keeps correctness, coverage, time and memory apart, with every expected answer and every witness checked on the JVM. Inside this repository they also derive the Box Office contracts and check that they are identical to the ones the Java tool committed, and that the generated TLA+ operator is identical to the one the Python generator wrote.
+The [Rust API example](#library-use) needs no Java tools. The Java integration tests compile fixtures in [`tests/fixtures`](tests/fixtures) with `javac`; the regression tests also need `jbmc`, and the model-checking test needs TLC. A missing tool fails most tests that need it. The JBMC tests in [`tests/heap.rs`](tests/heap.rs) are the exception. Without JBMC they return at once and pass, so check that it was there before relying on them. To skip the other tests too, set `JVMCONTRACT_SKIP_MISSING_TOOLS=1`, and expect a passing run to prove less. The **conformance corpus** ([`tests/conformance.rs`](tests/conformance.rs), over [`Conformance.java`](tests/conformance/conformance/Conformance.java)) holds the tool to a real JVM rather than to itself, since the interpreter and the engines share models. Each case is a small method with claims about it: the gaps and their reproducers, identity and class initialization, exceptions, aliasing, `null` arrays, record constructors, dispatch, and arithmetic edge cases (`MIN_VALUE / -1`, negative remainders, shift counts out of range, narrowing). A [runner](tests/conformance/Runner.java) executes each case's calls on the JVM, each in a class loader of its own, and each claim's generated harness on them and on every witness an engine found. The test fails on: a call where the interpreter and the JVM disagree; a `Verified` under `--gaps strict` for a claim the JVM refutes, or one under `--gaps assume` that names no gap; a violation the JVM does not reproduce; and a native verdict other than the one recorded. JBMC, `--engine auto`, and `--engine auto --confirm` under strict and assume run the same corpus in an ignored test, `cargo test --release --test conformance -- --ignored`, which is a pipeline job; there a JBMC confirmation of a claim the JVM refutes fails the test, and so does a disagreement over one it does not. What `--confirm` does with each of JBMC's answers is tested inline, with a script standing in for JBMC. The conformance corpus is also the first group of the **benchmark corpus** ([`benchmark/`](benchmark/README.md), step 5a of the brief), with real regressions (a documented bug's broken and fixed versions) and held-out performance cases; `benchmark/run.py` runs each on both engines under each gap mode and keeps correctness, coverage, time and memory apart, with every expected answer and every witness checked on the JVM. Inside this repository they also derive the Box Office contracts and check that they are identical to the ones the Java tool committed, and that the generated TLA+ operator is identical to the one the Python generator wrote.
 
 ### Measure a test
 
@@ -1605,14 +1630,16 @@ For everyday registration use [estimate, tag and lint](#writing-a-test). To coll
 [the pinned nextest](tools/install-nextest.sh) available. The example previews a measurement.
 The [measurement profile](.config/nextest.toml) uses wrapper scripts, so check the nextest version
 and [resolve missing inputs](../jobs/README.md#setup-a-running-case-asks-for) before committing.
+Cargo finds nextest in `~/.cargo/bin`, where the runner’s check of `--requires` doesn’t look. Leave it out of
+the requirements and let the step check it first.
 
 ```sh
 python3 jobs/pipeline.py submit --dry-run --purpose maintenance --workload verification \
   --title "Measure individual Rust and Python test costs" \
   --description "Collect fresh timings for tier estimates, including the ignored proofs. Check both nextest profiles and the Python results." \
-  --capability tests:cost --requires cargo --requires cargo-nextest --requires javac --requires java --requires jbmc --requires tlc \
+  --capability tests:cost --requires cargo --requires javac --requires java --requires jbmc --requires tlc \
   --phase test --tests 1 --test-reports 'lib/target/test-costs/junit-*.xml' \
-  --step "measure" "python3 lib/tools/test_costs.py measure --out lib/target/test-costs" \
+  --step "measure" "cargo nextest --version && python3 lib/tools/test_costs.py measure --out lib/target/test-costs" \
   --output verification/test-costs/observations --optional-output verification/test-costs/file-errors \
   --cpus 8 --memory 8G --duration 3h
 ```

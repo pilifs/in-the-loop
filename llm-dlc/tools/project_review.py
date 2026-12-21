@@ -397,15 +397,17 @@ def verify_supporting_providers(root, task, receipt, primary, deploy, questions,
 def select_side(previous, answer, attempt):
     """Select between attempts already bound to this registration and handoff."""
     raw = answer.get("checkerConclusion")
-    if raw and answer["kind"] == "open":
+    qualified = previous and previous["kind"] != "open"
+    if answer["kind"] == "open" and (raw or qualified):
         attempt.setdefault("openTargets", []).append({
-            k: answer[k] for k in ("claim", "side", "receipt", "checkerConclusion", "blocker")
+            k: answer[k] for k in ("claim", "side", "receipt", "checkerConclusion", "blocker") if k in answer
         })
-        # The retry recorded the same verdict but failed qualification. Keep
-        # the supporting receipt and leave the failed attempt in the history.
-        if previous and previous["kind"] != "open" and previous["conclusion"] == raw:
+        # The retry recorded the same verdict without qualifying it, or reached none (a timeout, a failed operation).
+        # Neither contradicts the answer an earlier attempt qualified. Keep that answer and its receipt, and leave
+        # this attempt in the history.
+        if qualified and raw in (None, previous["conclusion"]):
             return previous
-    if previous and previous["kind"] != "open" and previous["conclusion"] != answer["conclusion"]:
+    if qualified and previous["conclusion"] != answer["conclusion"]:
         key = answer["claim"], answer["side"]
         raise Problem(f"successful attempts disagree on {key}")
     return answer
@@ -996,8 +998,9 @@ def render(review, directory=Path(".")):
         if attempt.get("firstStopReceipt"):
             lines += ["", f"[First failed operation]({attempt['firstStopReceipt']})"]
         for target in attempt.get("openTargets", []):
-            lines += ["", f"Attempt `{attempt['job']}` left `{target['claim']}` on {target['side']} open. "
-                      f"{target['blocker']} [Checker receipt]({target['receipt']})"]
+            lines += ["", " ".join(filter(None, (
+                f"Attempt `{attempt['job']}` left `{target['claim']}` on {target['side']} open.", target.get("blocker"),
+                f"[Checker receipt]({target['receipt']})" if target.get("receipt") else None)))]
         if attempt.get("openPairedClaims"):
             first = next(iter(attempt["openPairedClaims"].values()))
             lines += ["", f"The change-plan attempt `{attempt['job']}` first stopped at {first['firstOperation']}. "

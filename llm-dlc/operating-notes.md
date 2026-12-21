@@ -104,6 +104,25 @@ selects tests from it.
 **Why:** the run takes minutes and gigabytes, and it ran after every merge; a `--changed` run that took in all
 of `cargo test` because `costs.json` had changed filled a stream's memory and got it killed (VF-037).
 
+## A commit runs the direct tests and a landing adds the rest
+
+The user's decision, 2026-12-21. Before a commit, `python3 lib/tools/test_costs.py run --changed` takes only the
+tests that use the change directly ([what counts](../lib/README.md#how-changed-tests-are-selected)).
+The tests that reach it through other modules run once, on the finished series:
+
+```sh
+python3 lib/tools/test_costs.py run --changed --from BASE --indirect
+```
+
+`BASE` is the commit the work started from. The agent that hands the work over runs this. In a reviewed run the
+pre-landing reviewer does. Say in the handoff that it ran and how it ended. A watcher asked to land work that
+doesn't say so runs it on that revision first. For a merge resolved by hand, leave out `--from`. The run then
+compares the result with each parent. Fix what fails before the landing.
+
+**Why:** changing any shared tool chose about 200 of 348 test files, five minutes or more before every commit. The
+documentation run of 2026-12-21 spent 97 of its 180 active minutes choosing and running tests. The price is that
+a break in an indirect consumer shows at the landing, not at the commit that caused it.
+
 ## Checkpoints and the private archive
 
 - `sync.py checkpoint --rev REV` is how code reaches the remote between promotions, and it is the watcher's to
@@ -627,7 +646,8 @@ update-stale` then resets the files on disk: edits jj had not yet seen were sile
 again 2026-11-17), and the working-copy change can be left in two copies.
 
 - Run `python3 llm-dlc/tools/unstale.py` at the workspace root. If it cannot reconcile copies,
-  keep its backup, inspect `jj log -r 'change_id(@)'` and report the diagnostic to a person.
+  keep its backup, list the copies with `jj --ignore-working-copy log -r 'change_id(ID)'`, where `ID` is the
+  change ID of `@`, and report the diagnostic to a person.
   Do not abandon either set of edits or try `update-stale` directly.
 - A loop does this itself. `feature-loop.sh` reads `@-` before and after each turn, while its agent isn't working.
   On a stale working copy it runs `unstale.py` there, and says so in its log and summary. It stops for a person
@@ -819,7 +839,7 @@ Leave the producer checkout and the integration working copy alone.
    Resolve the source conflicts there.
    If `pendingGenerated` lists paths, rerun `python3 llm-dlc/tools/merge_resolution.py resolve` there after the source parses.
    Stop if a generated file still cannot be reconciled. Never edit a manifest, cost inventory or generated page to get past a refusal.
-3. Check `jj status` and `jj diff --stat` in that folder, then run `python3 lib/tools/test_costs.py run --changed`.
+3. Check `jj status` and `jj diff --stat` in that folder, then run `python3 lib/tools/test_costs.py run --changed --indirect`.
    Commit the entire merge with `python3 llm-dlc/tools/sync.py commit -m "Merge …" -m "…"`, recording both intents and the verification.
    Omit `--only` to keep the two parents.
 4. From integration, use `python3 llm-dlc/tools/sync.py writer land-candidate WATCHER_WORKSPACE --prepare-on-conflict` with the returned workspace name.

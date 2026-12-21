@@ -102,7 +102,10 @@ def recover(where: Path, check: bool = False) -> tuple[int, list[str]]:
         said.append("ran jj workspace update-stale")
     others = siblings(where)
     if len(others) > 1:
-        return 1, said + [f"the working-copy change has {len(others) + 1} copies: compare them by hand (jj log -r 'change_id(@)')"]
+        # A bare `@` names one copy, and jj takes no expression inside change_id(). Give the change's own ID.
+        ident = jj(where, "--ignore-working-copy", "log", "--no-graph", "-r", "@", "-T", "change_id.short(12)").stdout.strip()
+        return 1, said + [f"the working-copy change has {len(others) + 1} copies: compare them by hand "
+                          f"(jj --ignore-working-copy log -r 'change_id({ident})')"]
     for other in others:
         theirs, mine = changed(where, other), changed(where, "@")
         if stale:

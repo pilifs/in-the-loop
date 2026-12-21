@@ -274,7 +274,17 @@ def child_env(session: str | None = None) -> tuple[dict, dict | None]:
 
 
 def emit(event: dict) -> None:
-    print(json.dumps(event), flush=True)
+    """Print one event of the turn's stream. When nobody reads it any more, the loop that started the turn is gone:
+    the turn then ends as that loop's own stop would end it, so that its record says how it ended. Until 2026-12-21
+    the broken pipe ended this process first, and the turn stayed open in the journal."""
+    try:
+        print(json.dumps(event), flush=True)
+    except BrokenPipeError:
+        # Python flushes stdout once more as it exits, and a failure there replaces the turn's own status with 120.
+        with open(os.devnull, "wb") as sink:
+            os.dup2(sink.fileno(), sys.stdout.fileno())
+        if callable(signal.getsignal(signal.SIGTERM)):  # a turn is running (compacting and forking set no handler)
+            signal.raise_signal(signal.SIGTERM)
 
 
 def usage_of(u: dict) -> dict:

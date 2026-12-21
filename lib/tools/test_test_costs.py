@@ -560,7 +560,11 @@ class Changed(unittest.TestCase):
             self.assertEqual(chosen, {"tools/test_edited.py": "it changed", "tools/test_imports.py": "it imports tools/helper.py",
                                       "tools/test_reads.py": "it names data/thing.json"})
             self.assertIsNone(rust, "the inventory chooses nothing: a new row is no reason to run cargo test")
-            self.assertEqual(tc.changed_selection(root, doc, ["lib/tests/costs.json"]), (None, {}))
+            from unittest.mock import patch
+            with patch.object(tc, "_python_modules", side_effect=AssertionError("empty selection walked the checkout")):
+                for indirect in (False, True):
+                    for changed in ([], ["lib/tests/costs.json"]):
+                        self.assertEqual(tc.changed_selection(root, doc, changed, indirect), (None, {}))
             self.assertEqual(tc.changed_selection(root, doc, ["lib/src/thing.rs", "lib/tests/costs.json"])[0], [])
             self.assertEqual(tc.changed_selection(root, doc, ["lib/tests/pairing.rs"])[0], ["pairing"])
             self.assertEqual(tc.changed_selection(root, doc, ["lib/tools/test_costs.py", "lib/tests/pairing.rs"])[0], ["pairing", "tiers"])
@@ -600,6 +604,12 @@ class Changed(unittest.TestCase):
                 jj("new")
                 (root / "edit.py").write_text("z = 3\n")
                 self.assertEqual(tc.changed_paths(root), ["edit.py"])  # an ordinary @ is unchanged
+                (root / "test_line.py").write_text("import line\n")
+                jj("commit", "-m", "a reader of the old name")
+                (root / "line.py").rename(root / "moved.py")
+                for changed in (tc.changed_paths(root), tc.changed_paths(root, since="@-")):
+                    self.assertEqual(changed, ["line.py", "moved.py"])
+                    self.assertIn("test_line.py", tc.changed_selection(root, {"python": [{"file": "test_line.py"}]}, changed)[1])
             finally:
                 os.environ.clear()
                 os.environ.update(old)

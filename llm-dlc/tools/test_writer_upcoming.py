@@ -398,6 +398,48 @@ class PrivateCache(unittest.TestCase):
             self.assertEqual(upcoming.read(writer, options())["state"], "stale")
 
     @cost("tool")
+    def test_a_new_commit_or_an_open_merge_in_a_run_s_workspace_calls_for_no_attention(self):
+        # 2026-12-21: each commit of a run at work, and a merge being resolved, showed as "required job head
+        # unavailable" until the next refresh, because the view of the jobs was older or knew one parent at most.
+        with benchmark_upcoming.fixture(0, 1) as (writer, jobs):
+            root = writer.root
+            base = subprocess.check_output(["git", "rev-parse", "refs/itl/writer/v1/line"], cwd=root, text=True).strip()
+            self.assertEqual(base, jobs["snapshot"]["revision"])
+            (root / ".jj").mkdir()
+            with queue_state.locked(root, "start a run") as queue:
+                queue["entries"][0].update(state="domain", settings={"setup": "none"}, runs={"domain": "at-work"},
+                                           done=["domain-start"])
+            run_record.Run(root, "at-work").update(session="session", workspace="studio", legs=[{}])
+            stands_on, known, real = [], [base], subprocess.run
+            view = mock.Mock(side_effect=lambda _: {**jobs, "snapshot": {**jobs["snapshot"], "queueHeads": known[:]}})
+
+            def run(argv, **kwargs):
+                if argv[0] != "jj":
+                    return real(argv, **kwargs)
+                answer = str(root) if "root" in argv else " ".join(["studio", *stands_on])
+                return subprocess.CompletedProcess(argv, 0, stdout=answer + "\n", stderr="")
+
+            def flagged(reads):
+                before = view.call_count
+                (writer.directory / upcoming.CACHE).unlink(missing_ok=True)
+                with mock.patch.object(upcoming.subprocess, "run", side_effect=run):
+                    self.assertTrue(upcoming._refresh(writer, read_jobs=view))
+                    shown = upcoming.read(writer, options())
+                self.assertEqual(view.call_count - before, reads)
+                row, = (row for row in shown["items"] if row.get("run") == "at-work")
+                return row["reason"] == "required job head unavailable"
+
+            stands_on[:] = [base]
+            self.assertFalse(flagged(reads=1))
+            stands_on[:] = ["b" * 40]  # it commits, and the kept view is older
+            known.append("b" * 40)
+            self.assertFalse(flagged(reads=1))
+            stands_on[:] = ["b" * 40, base]  # an open merge
+            self.assertFalse(flagged(reads=0))
+            stands_on[:] = ["c" * 40]  # a commit that no view holds
+            self.assertTrue(flagged(reads=1))
+
+    @cost("tool")
     def test_read_refuses_permission_change_mixed_version_and_pause_generation(self):
         with benchmark_upcoming.fixture(0, 1) as (writer, jobs):
             head = subprocess.check_output(["git", "rev-parse", "refs/itl/writer/v1/line"], cwd=writer.root, text=True)

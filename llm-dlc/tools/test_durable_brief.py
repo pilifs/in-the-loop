@@ -866,6 +866,53 @@ class QueueAndWatcherIntegration(unittest.TestCase):
         self.assertEqual(after_land["delivery"]["results"]["consumedRevision"], 2)
         self.assertEqual(after_land["delivery"]["results"]["publicationState"], "pending-publication")
 
+    def test_a_restarted_domain_closes_the_run_it_replaces_and_says_it_is_a_restart(self):
+        # 2026-12-21: the documentation brief's first run was stopped after three minutes and replaced. Its row said
+        # running for good, and the run that replaced it called itself the original.
+        doc = _sample_doc(root=self.root)
+        path = self.root / "copy.md"
+        path.write_text(doc["raw"])
+        ran = {"phase": "domain", "settings": {}, "definitionSha256": doc["definitionSha256"], "briefRevision": 1}
+        entry = {"name": "sample-brief", "copy": path.name, "runs": {"domain": "sample"}}
+        ended = {"ended": "2026-12-21T17:56:34Z", "status": 130}
+        first = single_run.Run(self.root, "sample")
+        first.update(session="first", legs=[{"started": "2026-12-21T17:53:55Z"}])
+        self.assertTrue(brief_records.record_launch_on_file(self.root, entry, "domain", "sample", ran, {}))
+        first.update(legs=[{"started": "2026-12-21T17:53:55Z", **ended}], loop=ended)
+        amended = durable_brief.amend(durable_brief.parse(path.read_text()), expected=1, body="# Again", actor="tester", reason="Restart")
+        durable_brief.write_atomic(path, amended["raw"])
+        entry.update(runs={"domain": "sample-r1"}, intake={"domainRestart": {"domain": "sample", "run": "sample-r1"}})
+        single_run.Run(self.root, "sample-r1").update(session="second", legs=[{"started": "2026-12-21T18:15:06Z"}])
+        again = {**ran, "definitionSha256": amended["definitionSha256"], "briefRevision": 2}
+        self.assertTrue(brief_records.record_launch_on_file(self.root, entry, "domain", "sample-r1", again, {}))
+        self.assertFalse(brief_records.record_launch_on_file(self.root, entry, "domain", "sample-r1", again, {}))
+        delivery = durable_brief.parse(path.read_text())["delivery"]
+        self.assertEqual([(r["runId"], r["attemptKind"], r["status"], r.get("endedAt"), r["briefRevision"]) for r in delivery["runs"]],
+                         [("sample", "original", "stopped", ended["ended"], 1), ("sample-r1", "restart", "running", None, 2)])
+        self.assertEqual([(b["run"], b["state"], b["definitionSha256"]) for b in delivery["runtimeBindings"] if b["phase"] == "domain"],
+                         [("sample", "stopped", doc["definitionSha256"]), ("sample-r1", "running", amended["definitionSha256"])])
+        self.assertEqual(brief_records._collect_run_records(self.root, self.root, entry)[0][0]["attemptKind"], "restart")
+
+        # A reconstruction may have only the queue decision, with neither local watch file.
+        elsewhere = self.root / "elsewhere"
+        elsewhere.mkdir()
+        missing, = brief_records._collect_run_records(elsewhere, elsewhere, entry)[0]
+        self.assertEqual(missing["attemptKind"], "restart")
+        sparse = durable_brief.amend(doc, expected=1, body="# Again", actor="tester", reason="Restart")
+        (elsewhere / path.name).write_text(sparse["raw"])
+        entry["ranWith"] = {"domain": again}
+        brief_records.record_launch_on_file(elsewhere, entry, "domain", "sample-r1", again, {})
+        prior = next(r for r in durable_brief.parse((elsewhere / path.name).read_text())["delivery"]["runs"]
+                     if r["runId"] == "sample")
+        self.assertEqual(prior["status"], "stopped")
+        for field in ("definitionSha256", "briefRevision", "endedAt"):
+            self.assertIsNone(prior.get(field))
+        for unknown in (True, False):
+            total = {"usd": 0, "turns": 1, "unknownTurns": int(unknown)}
+            with mock.patch.object(brief_records.session_costs, "spent", return_value=total):
+                row, = brief_records._collect_run_records(self.root, self.root, entry)[0]
+                self.assertEqual(row["usage"] is None, unknown)
+
     def test_final_pass_reuses_the_domain_session_without_changing_the_definition(self):
         doc = _sample_doc(root=self.root, flat_settings={"session": "new"})
         path = self.root / "copy.md"
