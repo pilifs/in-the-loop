@@ -1,5 +1,10 @@
 # Review a change to the factory
 
+If a command reports `stale engine`, the [compiled reader](../../../engine/README.md#use-the-engine-from-python)
+does not match this checkout. In a prepared checkout rebuild just that reader with
+`cargo build --locked --offline --release --manifest-path engine/Cargo.toml -p itl-bridge`.
+Repeat the original check with the same reader selection.
+
 ## Review a worker and publisher change together
 
 ```sh
