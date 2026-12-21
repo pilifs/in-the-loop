@@ -851,7 +851,9 @@ def _verify_worker_classpath_and_sources(
         raise Problem("the compiled scenario entry in classpath.json does not match the registered scenario sources")
 
     compiled_classes = scen_entry.get("classes")
-    if (not isinstance(compiled_classes, list) or "ScheduleMain.class" in compiled_classes
+    launcher_classes = {"ScheduleMain.class", "ScheduleMain$Call.class", "ScheduleMain$Observer.class"}
+    if (not isinstance(compiled_classes, list) or not all(isinstance(name, str) for name in compiled_classes)
+            or not launcher_classes.isdisjoint(compiled_classes)
             or entry["scenario"]["class"].replace(".", "/") + ".class" not in compiled_classes
             or scen_entry.get("file") != "build/scenario" or not _HEX64.fullmatch(str(scen_entry.get("sha256")))):
         raise Problem("the compiled scenario classes are missing or shadow ScheduleMain")

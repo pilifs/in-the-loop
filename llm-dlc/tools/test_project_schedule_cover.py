@@ -744,6 +744,18 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
         with patch.object(project_schedule_cover.job_setup, "shown", return_value=None):
             with self.assertRaisesRegex(Problem, "missing registered schedule input"):
                 read(source_commit="a" * 40)
+        # The launcher precedes the compiled scenario. Matching stage digests
+        # must not allow a second copy of any launcher class.
+        cp_path = stage_path.with_name("classpath.json")
+        cp_bytes = cp_path.read_bytes()
+        for helper in ("ScheduleMain.class", "ScheduleMain$Call.class", "ScheduleMain$Observer.class"):
+            listing = json.loads(cp_bytes)
+            listing[-1]["classes"].append(helper)
+            cp_path.write_text(json.dumps(listing))
+            stage_path.write_text(json.dumps({**original, "classpathSha256": sha(cp_path.read_bytes())}))
+            with self.subTest(helper=helper), self.assertRaisesRegex(Problem, "shadow ScheduleMain"):
+                read()
+        cp_path.write_bytes(cp_bytes)
         stage_path.unlink()
         with self.assertRaisesRegex(Problem, "missing schedule-cover output"):
             read()

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-21T11:27:09.691Z",
-  "duration_seconds": 719594,
+  "ended": "2026-12-21T11:27:53.181Z",
+  "duration_seconds": 719637,
   "stats": {
     "turns": 11,
-    "api_calls": 869,
-    "tool_calls": 1642,
-    "tool_errors": 28,
+    "api_calls": 874,
+    "tool_calls": 1659,
+    "tool_errors": 29,
     "compactions": 6,
     "peak_context_tokens": 366745,
     "usage": {
-      "input_tokens": 2051342,
-      "output_tokens": 289962,
-      "cache_read_input_tokens": 178889363,
+      "input_tokens": 2054236,
+      "output_tokens": 290684,
+      "cache_read_input_tokens": 180241520,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 846,
-    "Bash": 717,
-    "apply_patch": 72,
+    "exec": 851,
+    "Bash": 727,
+    "apply_patch": 74,
     "wait": 7
   },
   "files_touched": [
@@ -159,24 +159,24 @@
     {
       "index": 6,
       "started": "2026-12-21T11:09:54.630Z",
-      "ended": "2026-12-21T11:27:09.691Z",
+      "ended": "2026-12-21T11:27:53.181Z",
       "turns": 1,
-      "api_calls": 84,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 260230,
-        "output_tokens": 26698,
-        "cache_read_input_tokens": 15684853,
+        "input_tokens": 263124,
+        "output_tokens": 27420,
+        "cache_read_input_tokens": 17037010,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 269130
+      "peak_context_tokens": 271952
     }
   ],
   "log": {
-    "sha256": "f20ede0544cfabaaa030f592fde579ef911b4e84e9db90a8d63b27c5e530d9ca",
-    "bytes": 15507471,
-    "lines": 6806,
+    "sha256": "f1bfe31bf14b527e50e73f1318709906c7742878d5948b87c272b92401b6ef0c",
+    "bytes": 15545869,
+    "lines": 6854,
     "gzip_bytes": null,
-    "cutId": "01e2ddbdc3c080dba664dc623699ac16be38428d8c837b82b3b0bcc848b55b33",
+    "cutId": "240fb8112cd6fdb3e6f452e53b74a7fe70ac7eab419e2031e25f34e13da32da7",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -445,6 +445,14 @@
       "summary": "Check actor state on schedule replay and bind controller refusals",
       "body": "A replay that disabled its own chosen actor still refuted the claim. Compare enabled sets and waiting actors on both paths, reject non-integer actor IDs and malformed instruction sequences, and require a reported controller refusal to match the last explored run. Update the guides, controls and test inventory.\n\nAll 50 selected schedule, architecture and writer tests passed with one proof-tier sweep skipped. Cost inventory lint passed. The ten historical summaries, secondary T1.17 check, six negative controls and 63 small archives kept their outcomes. Reopening 49 collector outputs reproduced all 68 finite and schedule rows and both staged Markdown reviews.\n\nThe changed-test selection 7e3495f332c0441e97b8c196b0c7f6ff passed 208 of 210 targets. Both errors also reproduced on an isolated export of 3833d92373a6. test_loop_inventory.py lacks contractSha256 and test_writer_upcoming.py reads an absent queue_keeping.COLLECTION_WINDOW. Leave both outside this review.",
       "log_sha256": "f20ede0544cfabaaa030f592fde579ef911b4e84e9db90a8d63b27c5e530d9ca"
+    },
+    {
+      "change_id": "opqzmuknzssnmqxzklwzwqrovyrkkzlu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reject duplicate schedule launcher helpers on review readback",
+      "body": "The explorer refused classes sharing names with ScheduleMain, Call or Observer, but the review accepted either nested helper when the classpath and stage digests agreed. Check all three compiled names in the independent reader. The regression fixture failed on both nested names before this change and an unrelated class remains acceptable.\n\nAll 77 tests across the project schedule, PR, plan and observation reuse suites passed. Cost inventory lint passed. Verified all 49 collector outputs at 1029a0338ac4 and rederived 58 finite observations and ten schedule sides. Both staged JSON sets of conclusions and the rendered Markdown still match.",
+      "log_sha256": "f1bfe31bf14b527e50e73f1318709906c7742878d5948b87c272b92401b6ef0c"
     }
   ],
   "logs": {
@@ -694,6 +702,15 @@
       "lines": 6806,
       "gzip_bytes": null,
       "cutId": "01e2ddbdc3c080dba664dc623699ac16be38428d8c837b82b3b0bcc848b55b33",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "f1bfe31bf14b527e50e73f1318709906c7742878d5948b87c272b92401b6ef0c": {
+      "url": null,
+      "bytes": 15545869,
+      "lines": 6854,
+      "gzip_bytes": null,
+      "cutId": "240fb8112cd6fdb3e6f452e53b74a7fe70ac7eab419e2031e25f34e13da32da7",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }
