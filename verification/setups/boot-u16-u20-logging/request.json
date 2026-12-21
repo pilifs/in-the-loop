@@ -223,7 +223,7 @@
             "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
             "spec": {
               "path": "verification/setups/boot-u16-u20-logging/cases/U16-jars.json",
-              "sha256": "414a2d23373332583e0bdc5cbf5fc1d5f0f4e2788a8ece0953b3aa0f46e0836f"
+              "sha256": "22f490a69eeb5da6b72041ae04351d7fdaa1a0567dd28b4fddd8b49a5861e183"
             },
             "build": "gradle on JDK 25",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
@@ -237,7 +237,7 @@
             },
             "tests": "none run: the landed test classes org.springframework.boot.logging.log4j2.Log4J2LoggingSystemTests, org.springframework.boot.logging.logback.LogbackLoggingSystemTests are skipped (skipTests), since @ClassPathOverrides / @ConfigureClasspathToPreferLog4j2 resolve from Maven Central inside the test JVM"
           },
-          "missing": "the jars of core/spring-boot at both pins and its runtime closure, which landed-tests never kept because its landed Log4j2 and jbossLogging tests resolve from Maven Central inside the test JVM (readiness d5a1e525ea6e withheld)",
+          "missing": "the jars of core/spring-boot at both pins and its runtime closure (landed-tests withheld: its landed tests resolve from Maven Central inside the test JVM); this replaces the first jars-offline task, whose spec digest was written over the file's bytes and not over the spec as the step reads it, so the step refused it before building",
           "askedBy": "setup agent of boot-u16-u20-logging (Claude Opus 5.5)"
         }
       ]
@@ -574,7 +574,7 @@
             "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
             "spec": {
               "path": "verification/setups/boot-u16-u20-logging/cases/U18-jars.json",
-              "sha256": "a188de3f491eb06221b3650ddb0565834e7679f2ce5b477cbc45b35fb7491e87"
+              "sha256": "a0111a9c1ddace29f26ccd14e562d6cb144de444577c83c8fabb8eacf9b7bec3"
             },
             "build": "gradle on JDK 25",
             "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
@@ -588,7 +588,7 @@
             },
             "tests": "none run: the landed test classes org.springframework.boot.logging.log4j2.Log4J2LoggingSystemTests are skipped (skipTests), since @ClassPathOverrides / @ConfigureClasspathToPreferLog4j2 resolve from Maven Central inside the test JVM"
           },
-          "missing": "the jars of core/spring-boot at both pins and its runtime closure, which landed-tests never kept because its only landed class, Log4J2LoggingSystemTests, resolves from Maven Central inside the test JVM (readiness 46a2faa50008 withheld)",
+          "missing": "the jars of core/spring-boot at both pins and its runtime closure (landed-tests withheld: its landed tests resolve from Maven Central inside the test JVM); this replaces the first jars-offline task, whose spec digest was written over the file's bytes and not over the spec as the step reads it, so the step refused it before building",
           "askedBy": "setup agent of boot-u16-u20-logging (Claude Opus 5.5)"
         }
       ]

@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-15T17:30:29.948Z",
-  "ended": "2026-12-21T08:12:15.185Z",
-  "duration_seconds": 484905,
+  "ended": "2026-12-21T08:16:50.200Z",
+  "duration_seconds": 485180,
   "stats": {
-    "turns": 11,
-    "api_calls": 120,
-    "tool_calls": 124,
+    "turns": 12,
+    "api_calls": 130,
+    "tool_calls": 134,
     "tool_errors": 2,
     "compactions": 2,
-    "peak_context_tokens": 171720,
+    "peak_context_tokens": 183323,
     "usage": {
-      "input_tokens": 250,
-      "output_tokens": 64612,
-      "cache_read_input_tokens": 12953512,
-      "cache_creation_input_tokens": 467352
+      "input_tokens": 272,
+      "output_tokens": 70839,
+      "cache_read_input_tokens": 14722278,
+      "cache_creation_input_tokens": 478955
     }
   },
   "tools": {
-    "Bash": 114,
+    "Bash": 123,
     "Read": 4,
-    "Edit": 2,
+    "Edit": 3,
     "ToolSearch": 2,
     "TaskStop": 1,
     "Write": 1
@@ -71,24 +71,24 @@
     {
       "index": 2,
       "started": "2026-12-15T18:30:55.660Z",
-      "ended": "2026-12-21T08:12:15.185Z",
-      "turns": 5,
-      "api_calls": 42,
+      "ended": "2026-12-21T08:16:50.200Z",
+      "turns": 6,
+      "api_calls": 52,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 21554,
-        "cache_read_input_tokens": 5055915,
-        "cache_creation_input_tokens": 214442
+        "input_tokens": 112,
+        "output_tokens": 27781,
+        "cache_read_input_tokens": 6824681,
+        "cache_creation_input_tokens": 226045
       },
-      "peak_context_tokens": 171720
+      "peak_context_tokens": 183323
     }
   ],
   "log": {
-    "sha256": "954c5b243195416fb188adfa5f10d7859af100ff6692314800d3659c0069a4d8",
-    "bytes": 929648,
-    "lines": 689,
+    "sha256": "c0dc0bc7057b809b44ca6e920495959681e378eb9a1118b551f39059e9218dd2",
+    "bytes": 979791,
+    "lines": 756,
     "gzip_bytes": null,
-    "cutId": "55fbf31ab94f8aefd6270d663293e7bc89458afdc2cd22950aa2cb8e9805e874",
+    "cutId": "8eef0ff6a1979b97dcc098fddd99071d087b37edb3c383bfb1a8231b30b5dfa2",
     "generation": 1,
     "stream": "c415d5a6-2dc0-420a-ac52-9fcd75fdf5e2"
   },
@@ -133,6 +133,14 @@
       "summary": "Build-only tasks for U16 and U18 of boot-u16-u20-logging; U17, U19, U20 task jobs passed (verification pending)",
       "body": "The task jobs of U17, U19 and U20 came back passed, so the setup record now shows their transplant results. Running the landed tests on the parent's code fails for U17 (2 of 14) and U19 (1 of 15), so those tests tell the fix from the parent. U20's pass on the parent too (32), which the brief predicts for an optimization; that is judgment J7. U16 and U18 stay withheld at tests-run (J3, J4): their landed Log4j2 and jbossLogging tests resolve artifacts from Maven Central inside the test JVM. So each gets a second task, jars-offline, at the level builds (J6, retry 1 of 2). It is added with setup.py add and runs the template's case_task.py step with every landed class skipped (cases/U16-jars.json, cases/U18-jars.json), to keep the jars of both pins and the runtime closure of core/spring-boot. The record was rewritten by setup.py record --into: 7 tasks asked, 3 ready, 4 withheld until the new jobs settle, 7 judgments.\n\nJobs: 20261215-173156-boot-u16-u20-logging-u16-jars-offline-a1a19714 (readiness 16d87705f484) and 20261215-173156-boot-u16-u20-logging-u18-jars-offline-79ee2ece (readiness 87fcedc0570d).",
       "log_sha256": "954c5b243195416fb188adfa5f10d7859af100ff6692314800d3659c0069a4d8"
+    },
+    {
+      "change_id": "qztkykkonnzskuysnvyonmltoppkrpxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replace U16 and U18's build-only tasks with the spec digest corrected (verification pending)",
+      "body": "The first jars-offline operations of boot-u16-u20-logging (16d87705f484, 87fcedc0570d) stated the spec's digest over the file's bytes, but case_task.py checks it over the spec as sorted JSON, so both resolutions refused the step before it built anything. The tasks were replaced with setup.py add --replace with the digest corrected, and judgment J8 replaces J6 for its operations and jobs. The setup record was rewritten by setup.py record --into.\n\nJobs: 20261215-173156-boot-u16-u20-logging-u16-jars-offline-537c249e (readiness 13cf9ce955c3) and 20261215-173156-boot-u16-u20-logging-u18-jars-offline-0d8b23fe (readiness 5163561cbb35); they supersede -u16-jars-offline-a1a19714 and -u18-jars-offline-79ee2ece.",
+      "log_sha256": "c0dc0bc7057b809b44ca6e920495959681e378eb9a1118b551f39059e9218dd2"
     }
   ],
   "logs": {
@@ -178,6 +186,15 @@
       "lines": 689,
       "gzip_bytes": null,
       "cutId": "55fbf31ab94f8aefd6270d663293e7bc89458afdc2cd22950aa2cb8e9805e874",
+      "stream": "c415d5a6-2dc0-420a-ac52-9fcd75fdf5e2",
+      "generation": 1
+    },
+    "c0dc0bc7057b809b44ca6e920495959681e378eb9a1118b551f39059e9218dd2": {
+      "url": null,
+      "bytes": 979791,
+      "lines": 756,
+      "gzip_bytes": null,
+      "cutId": "8eef0ff6a1979b97dcc098fddd99071d087b37edb3c383bfb1a8231b30b5dfa2",
       "stream": "c415d5a6-2dc0-420a-ac52-9fcd75fdf5e2",
       "generation": 1
     }

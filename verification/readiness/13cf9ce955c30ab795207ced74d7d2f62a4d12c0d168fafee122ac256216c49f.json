@@ -1,0 +1,123 @@
+{
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "No cache of an earlier campaign, as in spring-03-boot and boot-u01-u05/u06-u10: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the Gradle distribution as a pinned input in the view."
+  },
+  "view": {
+    "env": "BOOTU16_VIEW"
+  },
+  "door": {
+    "tools": [
+      "gradle"
+    ]
+  },
+  "repositories": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "schema": "itl-readiness-operation/v1",
+  "title": "U16: build the jars and keep the runtime closure of core/spring-boot, at the fix and at the parent, with the landed test classes skipped (they resolve artifacts from Maven Central inside the test JVM)",
+  "consumer": "U16",
+  "describes": {
+    "batch": "boot-u16-u20-logging",
+    "case": "U16",
+    "project": "https://github.com/spring-projects/spring-boot.git",
+    "pullRequest": "https://github.com/spring-projects/spring-boot/pull/50779",
+    "revisions": {
+      "parent": "2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d",
+      "fix": "b75932f259ccabfa8d2c628e82c8f0ce854fb225"
+    },
+    "task": "jars-offline",
+    "jdk": "jdk-25.0.5-8-LTS",
+    "platform": "linux-x86_64",
+    "start": "empty dependency caches, the S batch's mirror first",
+    "template": "jobs/case_task.py",
+    "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+    "spec": {
+      "path": "verification/setups/boot-u16-u20-logging/cases/U16-jars.json",
+      "sha256": "22f490a69eeb5da6b72041ae04351d7fdaa1a0567dd28b4fddd8b49a5861e183"
+    },
+    "build": "gradle on JDK 25",
+    "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+    "gradleHome": "the step's own, kept between a resolution's rounds",
+    "runtime": "the runtime closure of core/spring-boot is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+    "profile": {
+      "repository": "spring-projects/spring-boot",
+      "settings": [
+        "skip-buildsrc-tests"
+      ]
+    },
+    "tests": "none run: the landed test classes org.springframework.boot.logging.log4j2.Log4J2LoggingSystemTests, org.springframework.boot.logging.logback.LogbackLoggingSystemTests are skipped (skipTests), since @ClassPathOverrides / @ConfigureClasspathToPreferLog4j2 resolve from Maven Central inside the test JVM"
+  },
+  "level": "builds",
+  "reads": [
+    "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+    {
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    }
+  ],
+  "pinned": [
+    {
+      "path": "downloads/gradle-9.6.1-bin.zip",
+      "url": "https://services.gradle.org/distributions/gradle-9.6.1-bin.zip",
+      "sha256": "9c0f7faeeb306cb14e4279a3e084ca6b596894089a0638e68a07c945a32c9e14"
+    }
+  ],
+  "lock": {
+    "file": "verification/setups/boot-u16-u20-logging/input-lock.json",
+    "entries": [
+      "revision:spring-boot@2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d",
+      "revision:spring-boot@b75932f259ccabfa8d2c628e82c8f0ce854fb225",
+      "tool:gradle-9.6.1",
+      "tool:jdk-25.0.5-8-LTS"
+    ]
+  },
+  "task": {
+    "steps": [
+      {
+        "name": "fix",
+        "run": "python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U16-jars.json fix \"$ITL_READINESS_OUT\""
+      },
+      {
+        "name": "parent",
+        "run": "python3 jobs/case_task.py verification/setups/boot-u16-u20-logging/cases/U16-jars.json parent \"$ITL_READINESS_OUT\""
+      }
+    ],
+    "timeout": 5400,
+    "independent": true
+  },
+  "outputs": [
+    {
+      "path": "tests-fix.json"
+    },
+    {
+      "path": "artifacts-fix.json",
+      "archives": true
+    },
+    {
+      "path": "tests-parent.json"
+    },
+    {
+      "path": "artifacts-parent.json",
+      "archives": true
+    },
+    {
+      "path": "artifacts",
+      "tree": true,
+      "optional": true
+    }
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "20m"
+  },
+  "requestedBy": {
+    "missing": "the jars of core/spring-boot at both pins and its runtime closure (landed-tests withheld: its landed tests resolve from Maven Central inside the test JVM); this replaces the first jars-offline task, whose spec digest was written over the file's bytes and not over the spec as the step reads it, so the step refused it before building",
+    "askedBy": "setup agent of boot-u16-u20-logging (Claude Opus 5.5)"
+  }
+}

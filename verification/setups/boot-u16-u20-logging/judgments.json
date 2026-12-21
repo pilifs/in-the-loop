@@ -51,5 +51,14 @@
     "case": "U20",
     "rely": "may",
     "at": "2026-12-21T08:11:48+00:00"
+  },
+  {
+    "by": "setup agent of boot-u16-u20-logging (Claude Opus 5.5)",
+    "what": "U16 and U18 get a second task, jars-offline, at the level builds (retry 1 of 2 for each case): the template's case_task.py step at both pins with every landed test class skipped (U16: Log4J2LoggingSystemTests and LogbackLoggingSystemTests; U18: Log4J2LoggingSystemTests), so the jars of both pins and the runtime closure of core/spring-boot are kept although no test runs. landed-tests stays withheld as J3 and J4 say. Replaces J6 for its operations and jobs only",
+    "why": "Same decision and reasons as J6: the brief's U16 and U18 rows are caller observations that need the module built at both pins and its runtime classpath, not the landed tests, which resolve artifacts from Maven Central inside the test JVM (J3, J4); the template holds any landing with test classes to tests-run, so the task is added by hand (setup.py add) with the case's own spec plus skipTests (cases/U16-jars.json, cases/U18-jars.json). The first pair of operations (16d87705f484, 87fcedc0570d) stated the spec's digest over the file's bytes, not over the spec as case_task.py reads it (sorted JSON), so their resolutions refused the step before it built anything; that was a setup error, not the case's, and the tasks were replaced with the digest corrected (operations 13cf9ce955c3 for U16 and 5163561cbb35 for U18; jobs 20261215-173156-boot-u16-u20-logging-u16-jars-offline-537c249e and -u18-jars-offline-0d8b23fe). A domain agent may rely on the kept jars and runtime closure once a receipt is ready, and may not count any landed test of U16 or U18 as seen to run.",
+    "case": "U16",
+    "rely": "may",
+    "supersedes": 6,
+    "at": "2026-12-21T08:16:40+00:00"
   }
 ]
