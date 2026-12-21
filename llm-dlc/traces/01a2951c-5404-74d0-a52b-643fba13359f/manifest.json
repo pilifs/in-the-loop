@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T05:04:13.233Z",
-  "duration_seconds": 31451,
+  "ended": "2026-12-21T05:21:36.640Z",
+  "duration_seconds": 32494,
   "stats": {
-    "turns": 34,
-    "api_calls": 1544,
-    "tool_calls": 2555,
-    "tool_errors": 35,
+    "turns": 35,
+    "api_calls": 1581,
+    "tool_calls": 2614,
+    "tool_errors": 36,
     "compactions": 4,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 3100696,
-      "output_tokens": 606034,
-      "cache_read_input_tokens": 444823516,
+      "input_tokens": 3158767,
+      "output_tokens": 619485,
+      "cache_read_input_tokens": 456947039,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1268,
-    "Bash": 1161,
+    "exec": 1298,
+    "Bash": 1187,
     "followup_task": 63,
     "send_message": 29,
-    "spawn_agent": 14,
+    "spawn_agent": 17,
     "request_user_input_async": 10,
     "list_agents": 5,
     "sleep": 3,
@@ -107,24 +107,24 @@
     {
       "index": 4,
       "started": "2026-12-21T04:29:49.794Z",
-      "ended": "2026-12-21T05:04:13.233Z",
-      "turns": 1,
-      "api_calls": 149,
+      "ended": "2026-12-21T05:21:36.640Z",
+      "turns": 2,
+      "api_calls": 186,
       "usage": {
-        "input_tokens": 300868,
-        "output_tokens": 54725,
-        "cache_read_input_tokens": 25099718,
+        "input_tokens": 358939,
+        "output_tokens": 68176,
+        "cache_read_input_tokens": 37223241,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 299576
+      "peak_context_tokens": 354601
     }
   ],
   "log": {
-    "sha256": "7f5cc2ad5b7eecf02282ad8f099bf6b5acd7ed2ad5f828335f17c45aef76897f",
-    "bytes": 20544403,
-    "lines": 12084,
+    "sha256": "8518bec46ab86203e109e3610b0de81c0f2208880e2aec3a91053dc49ec39061",
+    "bytes": 21024727,
+    "lines": 12387,
     "gzip_bytes": null,
-    "cutId": "6c55508d98c50469b820e5e08ad158a391dc73ac74b0a50c739152c41135af96",
+    "cutId": "63aa464e02b241524fbebc0e99d47f259ff421218f94322b2560f401617d606b",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -593,6 +593,14 @@
       "summary": "Retain verified attribution and admission context across evidence cutoffs",
       "body": "Resolve managed context aliases, scope pending turns to their controller and withhold conflicting native tool links. Preserve earlier claims and admission times for later submissions and results without counting older activity. Distinguish invalid starts from missing calls, reject conflicting rosters, guard private tag resumption and accept historical runner job IDs.\n\nPassed 240 tests in 26 focused Python suites without skips or retries and eight separate client hook tests. The inventory lint passed. Two offline replays of the pinned Boolean comparison yielded identical private files. Counts and tags match the earlier report, with only the per-turn controller completion field added to the JSON. Verified job ID acceptance against 4,904 stored result paths.",
       "log_sha256": "7f5cc2ad5b7eecf02282ad8f099bf6b5acd7ed2ad5f828335f17c45aef76897f"
+    },
+    {
+      "change_id": "tlnwnpomswxzwzznylktzwynqouwvvlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse writer scan indexes and JSON encoders while preserving exact observations",
+      "body": "Compare decoded writer fields without re-encoding every pair, distinguishing scalar types and signed zero. Keep one ordered index per verified read, reject duplicate IDs and reuse the reference for each writer event across consumers. Preserve the three separate JSON encoding contracts for factory keys, ledger documents and ITL batches.\n\nVerified 261 tests across 14 targeted suites and the 47-kind writer sweep. Three encoder probes matched bytes and failure behavior over 5,021 inputs per encoder. Eight paired synthetic scans with 5,000 events returned identical outputs. Median times fell 12 percent on initial observation and 35 percent on repeat.",
+      "log_sha256": "8518bec46ab86203e109e3610b0de81c0f2208880e2aec3a91053dc49ec39061"
     }
   ],
   "logs": {
@@ -1115,6 +1123,15 @@
       "lines": 12084,
       "gzip_bytes": null,
       "cutId": "6c55508d98c50469b820e5e08ad158a391dc73ac74b0a50c739152c41135af96",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "8518bec46ab86203e109e3610b0de81c0f2208880e2aec3a91053dc49ec39061": {
+      "url": null,
+      "bytes": 21024727,
+      "lines": 12387,
+      "gzip_bytes": null,
+      "cutId": "63aa464e02b241524fbebc0e99d47f259ff421218f94322b2560f401617d606b",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

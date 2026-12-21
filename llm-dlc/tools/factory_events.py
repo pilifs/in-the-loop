@@ -14,12 +14,15 @@ import job_events
 import job_input_events
 
 
+_KEY_ENCODE = json.JSONEncoder(sort_keys=True, separators=(",", ":")).encode
+
+
 def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
 def key(*parts):
-    return digest(json.dumps(parts, sort_keys=True, separators=(",", ":")).encode())
+    return digest(_KEY_ENCODE(parts).encode())
 
 
 def fields(row, names):

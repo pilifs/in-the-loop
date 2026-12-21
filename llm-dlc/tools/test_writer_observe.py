@@ -195,3 +195,18 @@ class Parity(unittest.TestCase):
         self.history.rows[ident]["data"]["payload"]["submission"] = "different"
         with self.assertRaises(ValueError):
             self.capture()
+
+    def test_only_journal_metadata_can_differ_on_repeat_import(self):
+        self.assertTrue(observer._same({"a": 1, "b": [True, {"c": 0}]},
+                                       {"a": 1, "b": [True, {"c": 0}], "extra": "ignored"}))
+        for left, right in (({"a": 1}, {"a": True}), ({"a": 0}, {"a": False}),
+                            ({"a": 0.0}, {"a": -0.0}), ({"a": 1}, {"a": 1.0}),
+                            ({"a": [1]}, {"a": [True]}), ({"a": {"x": 1}}, {"a": {"x": 1, "y": 2}})):
+            self.assertFalse(observer._same(left, right))
+        self.assertFalse(observer._same({"a": [1, 2]}, {"a": [2, 1]}))
+        self.assertTrue(observer._same({"a": {"b": 1, "c": 2}}, {"a": {"c": 2, "b": 1}}))
+        self.capture()
+        rows = self.history.read()
+        with patch.object(self.history, "read", return_value=[*rows, rows[0]]):
+            with self.assertRaisesRegex(ValueError, "duplicate writer observation"):
+                self.capture()

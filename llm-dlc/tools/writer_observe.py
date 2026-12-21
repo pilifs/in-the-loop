@@ -139,16 +139,45 @@ def _check_columns(rows):
                     "unexpected nested command payload")
 
 
-def _same(a, b):
-    return all(k in b for k in a) and json.dumps(a, sort_keys=True) == json.dumps(
-        {k: b[k] for k in a}, sort_keys=True)
+def _equal(left, right):
+    """Compare decoded JSON values without conflating booleans, integers or signed zeros."""
+    kind = type(left)
+    if kind is not type(right):
+        return False
+    if kind is dict:
+        return len(left) == len(right) and _same(left, right)
+    if kind is list:
+        if len(left) != len(right):
+            return False
+        for x, y in zip(left, right):
+            if not _equal(x, y):
+                return False
+        return True
+    if kind is float:
+        return repr(left) == repr(right)
+    return left == right
 
 
-def _delivery_cut(prior, progress, cut):
+def _same(expected, recorded):
+    """Only the outer record may have extra journal metadata."""
+    for field, value in expected.items():
+        if field not in recorded or not _equal(value, recorded[field]):
+            return False
+    return True
+
+
+def _index(rows):
+    """Keep journal order for reverse lookups and one ID index for the verified head."""
+    index = {row["id"]: row for row in rows}
+    require(len(index) == len(rows), "duplicate writer observation")
+    return index
+
+
+def _delivery_cut(existing, progress, cut):
     # A delivery can go pending -> leased -> pending with the original
     # try count. Reusing its old cut alone would leave the leased state
     # last in the legacy progress reader. Record a distinct return to it.
-    last = next((r for r in reversed(prior) if writer_events._is_cut(r)
+    last = next((r for r in reversed(existing.values()) if writer_events._is_cut(r)
                  and r["data"]["source"] == progress["data"]["source"]), None)
     if not last or last["id"] == cut:
         return cut
@@ -156,7 +185,7 @@ def _delivery_cut(prior, progress, cut):
     if last["data"].get("revisit") == cut:
         progress.update(data=last["data"], key=last["key"])
         return last["id"]
-    if any(r["id"] == cut for r in prior):
+    if cut in existing:
         data = dict(progress["data"], revisit=cut, previous=last["id"])
         label = "pages" if progress["version"] == 2 else "revisit"
         progress.update(data=data, key=key(label, data, progress["inputs"]))
@@ -164,17 +193,21 @@ def _delivery_cut(prior, progress, cut):
     return cut
 
 
-def _publish(history, prior, group, cut, source, states, pending):
+def _publish(history, existing, group, cut, source, states, pending):
     """Only the final pair announces completion. Identical state can return after an intervening change."""
     progress = group.rows.pop()
+    writer_source = "writer/" + source[len(STATE):]
+    writer_refs = {}
     pages, refs = [], []
     for owner, kind, data in states:
-        ref = identity("writer/" + source[len(STATE):], owner)
+        ref = writer_refs.get(owner)
+        if ref is None:
+            ref = writer_refs[owner] = identity(writer_source, owner)
         refs.append(group.add(source, key(kind, ref, data), kind, data, ref))
     for start in range(0, len(refs), 256):
         chunk = refs[start:start + 256]
         pages.append(group.add(source, key("state-page", chunk), "WriterStatePage", {}, *chunk))
-    previous = next((row for row in reversed(prior) if row["source"] == source
+    previous = next((row for row in reversed(existing.values()) if row["source"] == source
                      and row["kind"] == "WriterScanCompleted"), None)
     data = dict(through=progress["data"]["through"], journalPending=pending, entries=len(refs))
     inputs = [cut, *pages]
@@ -185,7 +218,6 @@ def _publish(history, prior, group, cut, source, states, pending):
         inputs.append(previous["id"])
     group.rows.append(progress)
     completed = group.add(source, key("state", data, inputs), "WriterScanCompleted", data, *inputs)
-    existing = {r["id"]: r for r in prior}
     new = []
     for row in group.rows:
         ref = identity(row["source"], row["key"])
@@ -207,8 +239,8 @@ def _publish(history, prior, group, cut, source, states, pending):
     return completed, len(added)
 
 
-def _checked_state(rows, source, completed=None):
-    index = {row["id"]: row for row in rows}
+def _checked_state(index, source, completed=None):
+    rows = index.values()
     closing = next((r for r in reversed(rows) if r["source"] == source and r["kind"] == "WriterScanCompleted"
                     and (completed is None or r["id"] == completed)), None)
     require(closing, "missing completed writer scan")
@@ -254,7 +286,7 @@ def read(history, *, at=None, offline=None, scan=None):
     sources = {r["source"] for r in rows if r["kind"] == "WriterScanCompleted" and r["source"].startswith(STATE)
                and (scan is None or r["id"] == scan)}
     require(len(sources) == 1, "choose exactly one writer scan")
-    return _checked_state(rows, sources.pop(), scan)
+    return _checked_state(_index(rows), sources.pop(), scan)
 
 
 def observe(authority, history, *, reviews=False, queue=False, execution_jobs=()):
@@ -266,20 +298,21 @@ def observe(authority, history, *, reviews=False, queue=False, execution_jobs=()
     source = STATE + repo
     prior = history.read(source_prefixes=["writer/", "writer-detail/", STATE, "java/", "collector/"],
                          sources="writer-progress")
+    existing = _index(prior)
     links = writer_events.evidence_links(prior, records, deliveries)
     group = Group(history)
     cut = writer_events.snapshot(group, records, deliveries, links=links)
     # Add context without changing v1 occurrence identities or provenance.
     progress = group.rows.pop()
     _check_columns(group.rows)
-    cut = _delivery_cut(prior, progress, cut)
+    cut = _delivery_cut(existing, progress, cut)
     details = writer_details.details(group, records)
     group.rows.append(progress)
-    scan, added = _publish(history, prior, group, cut, source, states, pending)
+    scan, added = _publish(history, existing, group, cut, source, states, pending)
     # The first read verified a single journal head. Reuse it only when
     # it already contained this scan. A concurrent import can also add zero.
-    if not added and any(row["id"] == scan for row in prior):
-        checked = _checked_state(prior, source, scan)
+    if not added and scan in existing:
+        checked = _checked_state(existing, source, scan)
     else:
         checked = read(history, scan=scan)
     require(checked["consumers"] == consumers and len(checked["states"]) == len(states)
