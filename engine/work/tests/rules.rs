@@ -66,6 +66,7 @@ fn a_clock_set_back_neither_extends_nor_revives_a_claim() {
     j.send("r1", 1000, json!([record("e", json!({}))])).unwrap();
     j.send("r2", 1000, claim(10)).unwrap();
     j.send("r3", 12_000, json!([record("later", json!({"consumers": []}))])).unwrap();
+    refused!(j.send("r2", 2000, claim(10)), LeaseLost);
     refused!(j.send("r4", 2000, settle("r2", "done")), LeaseLost);
     assert_eq!(j.send("r5", 2000, claim(10)).unwrap()["until"], 22_000);
 }
@@ -126,11 +127,18 @@ fn an_impossible_history_is_refused() {
     };
     let recorded = |event: &str| json!([{"recorded": {"event": {"id": event, "kind": "K", "item": "i", "data": 1}, "consumers": [{"name": "c"}]}}]);
     let leased = json!([{"leased": {"consumer": "c", "events": ["e"], "until": 9}}]);
+    let pause = json!({"paused": {"generation": 1}});
     let cases = [
         ("an event twice", entry("r2", 5, recorded("e"))),
         ("a request twice", entry("r1", 5, recorded("f"))),
         ("time backwards", entry("r2", 4, recorded("f"))),
         ("work nobody has", entry("r2", 5, json!([{"leased": {"consumer": "d", "events": ["e"], "until": 9}}]))),
+        ("a lease already expired", entry("r2", 9, leased.clone())),
+        ("a lease while paused", entry("r2", 5, json!([pause, leased[0]]))),
+        ("completion across a pause", entry("r2", 5, json!([
+            leased[0], pause, {"activated": {"generation": 2}},
+            {"settled": {"consumer": "c", "event": "e", "claim": "r2", "outcome": "done", "due": 0, "detail": null}}
+        ]))),
         ("a result without a claim", entry("r2", 5, json!([{"settled": {
             "consumer": "c", "event": "e", "claim": "r1", "outcome": "done", "due": 0, "detail": null}}]))),
         ("a skipped generation", entry("r2", 5, json!([{"paused": {"generation": 2}}]))),

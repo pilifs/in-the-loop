@@ -193,6 +193,8 @@ impl<S: Rows> Draft<S> {
     pub fn decide(&self, request: &Request, head: &str, now: u64) -> Result<Decision, Failed<S::Error>> {
         request.check().map_err(Fault::Invalid)?;
         let asked = request.digest();
+        // A repeated claim must also respect the last recorded time if the clock went back.
+        let now = now.max(self.meta()?.at);
         let at = |i| move |fault| Failed { change: Some(i), fault };
         if let Some(past) = self.find::<Asked>(&keys::asked(&request.id))? {
             if past.digest != asked {
@@ -207,7 +209,6 @@ impl<S: Rows> Draft<S> {
         if request.expect.as_ref().is_some_and(|expect| expect != head) {
             return Err(Fault::Refused(Reason::HeadMoved, format!("the journal is now at {head}")).into());
         }
-        let now = now.max(self.meta()?.at);
         let mut draft = Draft::new(self, self.next());
         let mut replies = Vec::with_capacity(request.changes.len());
         for (i, ask) in request.changes.iter().enumerate() {
@@ -493,7 +494,10 @@ impl<S: Rows> Draft<S> {
                 Ok(())
             }
             Change::Leased { consumer, events, until } => {
-                let under = self.meta()?.generation;
+                let Meta { paused, generation: under, .. } = self.meta()?;
+                if paused || *until <= at {
+                    return Err(Fault::Damaged("lease began while paused or already expired".into()));
+                }
                 events.iter().try_for_each(|id| self.move_to(id, consumer, |row| claimable(row, at), |row| Delivery {
                     state: State::Leased, tries: row.tries + 1, claim: Some(claim.into()), until: *until, under, ..row
                 }))
@@ -502,7 +506,9 @@ impl<S: Rows> Draft<S> {
                 self.move_to(id, consumer, |row| held(row, claim, at), |row| Delivery { until: *until, ..row })
             }),
             Change::Settled { consumer, event, claim, outcome, due, .. } => {
-                self.move_to(event, consumer, |row| held(row, claim, at), |row| Delivery {
+                let generation = if *outcome == Outcome::Done { Some(self.meta()?.generation) } else { None };
+                let allowed = |row: &Delivery| held(row, claim, at) && generation.is_none_or(|g| row.under == g);
+                self.move_to(event, consumer, allowed, |row| Delivery {
                     state: State::from(*outcome), due: *due, said: Some(place), ..row
                 })
             }
