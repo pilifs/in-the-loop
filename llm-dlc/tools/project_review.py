@@ -600,6 +600,10 @@ def collect(root, pair, view):
                         paired[ident] = answer
         if raw.get("inventory"):
             inventory = {**load(out / "inventory.json"), "receipt": relative(out / "inventory.json", directory)}
+        import project_schedule_cover
+        if not retained and project_schedule_cover.is_worker_execution(plan):
+            _, producers = project_schedule_cover.validate_worker_registration(root, directory, plan)
+            project_schedule_cover.check_execution_completeness(raw["rows"], producers, blocked, plan["revisions"])
         kinds = {}
         for row in raw["rows"]:
             key = (row["claim"], row["side"])
@@ -622,7 +626,6 @@ def collect(root, pair, view):
                 answer = finite(directory, row, plan, raw, observations, runtime=runtime)
             elif row["kind"] == "schedule-cover":
                 # every schedule of a registered scenario on the original classes, read again from its run records
-                import project_schedule_cover
                 answer = project_schedule_cover.qualify(
                     root,
                     directory,

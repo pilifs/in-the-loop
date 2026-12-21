@@ -386,7 +386,9 @@ def explore_case(jdk, sources, scenario, actors, entries, out, **options):
         rel_class = path.relative_to(classes).as_posix()
         compiled_classes.append(rel_class)
         compiled.update(rel_class.encode() + b"\0" + path.read_bytes())
-    archive_classes = {"ScheduleMain.class"}
+    if scenario.replace(".", "/") + ".class" not in compiled_classes:
+        raise Stop(f"registered sources did not compile the scenario class {scenario}")
+    archive_classes = {"ScheduleMain.class", "ScheduleMain$Call.class", "ScheduleMain$Observer.class"}
     for entry in entries:
         entry_path = Path(entry["file"])
         if entry_path.is_dir():

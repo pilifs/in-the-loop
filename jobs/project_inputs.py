@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import shlex
 
+DEFAULT_SCHEDULE_TIMEOUT_SECONDS = 8400
+
 
 def relative(value):
     path = Path(value)
@@ -12,7 +14,7 @@ def relative(value):
     return path
 
 
-def inputs(directory, read, inventory):
+def inputs(directory, read, inventory, *, step=None):
     directory = relative(directory)
     plan_path = directory / "plan.json"
     plan = json.loads(read([plan_path])[plan_path])
@@ -24,6 +26,9 @@ def inputs(directory, read, inventory):
     if isinstance(schedule_pin, dict) and "execution" in schedule_pin:
         if route.get("kind") != "public-comparison" or schedule_pin["execution"] != "project-worker/v1":
             raise ValueError(f"unsupported scheduleCover.execution: {schedule_pin.get('execution')!r}")
+        timeout = schedule_pin.get("timeoutSeconds", DEFAULT_SCHEDULE_TIMEOUT_SECONDS)
+        if type(timeout) is not int or timeout < 1 or (step is not None and step.get("timeout") != f"{timeout}s"):
+            raise ValueError("the project step timeout differs from the registered schedule timeout")
         worker_schedules = True
     consumed = [directory / n for n in ("comparison.json", "plan.json", "handoff.json")]
     caller = directory / "caller-target.json"
@@ -128,7 +133,7 @@ def admission(job, source, show_many, list_files):
         def inventory(optional, folders):
             return {Path(p) for p in list_files(source, [str(p) for p in [*optional, *folders]])}
 
-        actual = inputs(directory, read, inventory)
+        actual = inputs(directory, read, inventory, step=job["steps"][0])
         recorded = declared["inputs"]
         have = dict(actual)
         for path, expected in recorded.items():

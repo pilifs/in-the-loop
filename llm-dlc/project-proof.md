@@ -360,6 +360,11 @@ enables early witness stop on a single-property claim (exhaustive search remains
 the policy). Each `(claim, side)` belongs to at most one producer across finite observations, schedule questions and
 strict attempts.
 
+Give each finite question one deployment when several are registered. The schedule worker uses the ordered
+archives and the scenario classes. It rejects deployments that need package overlays, a source slice, upstream
+test inputs, opened modules or a service. A v2 caller target replaces the public comparison and needs its own job.
+Admission checks the registered step timeout independently of the duration estimate.
+
 With `"execution": "project-worker/v1"`, no per-PR Python script is needed: `brief_queue.py project-job URL --assessment KEY`
 and `jobs/project_inputs.py` bind the question file, scenario Java files, explorer, controller, launcher and checker,
 and `project_worker.py` runs `targets.schedule_explorer.explore_case` directly on the verified ordered deployment and

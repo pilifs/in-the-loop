@@ -602,6 +602,9 @@ class OnTheJvm(unittest.TestCase):
             )
             helper_src = work / "scen/Target.java"
             helper_src.write_text("package pkg;\npublic final class Target { public static int v() { return 99; } }\n")
+            with self.assertRaisesRegex(schedule_explorer.Stop, "did not compile the scenario class"):
+                schedule_explorer.explore_case(jdk, [scen_src], "pkg.Target", 1,
+                                               [{"file": str(jar_path), "role": "original"}], work / "missing")
             with self.assertRaisesRegex(schedule_explorer.Stop, r"shadows classpath class pkg/Target\.class"):
                 schedule_explorer.explore_case(
                     jdk,

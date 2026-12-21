@@ -648,6 +648,15 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
                 project_worker.main(self.directory)
         self.assertEqual(len(self.explore_calls), 0)
 
+        # Unknown observations and missing finite results also fail before starting searches.
+        for rows, pattern in (([{"claim": "unknown", "side": "parent", "kind": "finite"}], "unregistered producer"),
+                              ([], "missing finite result")):
+            with self.assertRaisesRegex(Problem, pattern):
+                project_schedule_cover.run_worker_schedules(
+                    self.root, self.directory, self.plan, {"F.1", "C.1"}, {}, self.handoff_doc, {},
+                    self.directory / "runs/invalid", {"rows": rows},
+                )
+
         # 3. Invalid bounds, unknown claim ID, missing source, and unsupported early-stop + secondary check combinations.
         bad_cases = [
             (lambda q: q["claims"][0].update(actors=0), "register the scenario"),
@@ -656,6 +665,7 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
             (lambda q: q["claims"][0].update(runLimits=None), "runLimits must assign positive integers"),
             (lambda q: q["claims"][0].update(maxTransitions=0), "maxTransitions must be a positive integer"),
             (lambda q: q["claims"][0].update(claim="UNKNOWN.99"), "register the scenario"),
+            (lambda q: q["claims"][0].update(claim="../other"), "single directory name"),
             (
                 lambda q: q["claims"][0].update(
                     objective="first-outside-witness",
@@ -856,6 +866,9 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
 
         base_blobs = tree_blobs()
         self.assertEqual(check_admission(base_blobs), [])
+        job_spec["steps"][0]["timeout"] = "2100s"  # The 35-minute estimate is not the registered timeout.
+        self.assertIn("step timeout", check_admission(base_blobs)[0])
+        job_spec["steps"][0]["timeout"] = "8400s"
 
         # 1. Changed scenario source fails admission immediately.
         b1 = dict(base_blobs)
@@ -909,7 +922,8 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
                     "name": "engine.jar",
                     "sha256": sha(eng.read_bytes()),
                     "changedClasses": ["org/junit/Engine.class"],
-                    "entries": [{"name": "org/junit/Engine.class", "sha256": "1" * 64}],
+                    "entries": {"count": 1, "sha256": "1" * 64},
+                    "members": {"org/junit/Engine.class": sha(f"eng-{side}".encode())},
                 },
                 {
                     "name": "commons.jar",

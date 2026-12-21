@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-21T10:55:52.564Z",
-  "duration_seconds": 717717,
+  "ended": "2026-12-21T10:59:24.236Z",
+  "duration_seconds": 717929,
   "stats": {
     "turns": 10,
-    "api_calls": 722,
-    "tool_calls": 1362,
+    "api_calls": 740,
+    "tool_calls": 1396,
     "tool_errors": 23,
     "compactions": 5,
     "peak_context_tokens": 365118,
     "usage": {
-      "input_tokens": 1708090,
-      "output_tokens": 232903,
-      "cache_read_input_tokens": 142213865,
+      "input_tokens": 1738418,
+      "output_tokens": 240779,
+      "cache_read_input_tokens": 147610267,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 701,
-    "Bash": 593,
-    "apply_patch": 61,
+    "exec": 719,
+    "Bash": 604,
+    "apply_patch": 66,
     "wait": 7
   },
   "files_touched": [
@@ -41,6 +41,7 @@
     "examples/tools/targets/test_proof_output.py",
     "examples/tools/targets/test_schedule_explorer.py",
     "jobs/lean.md",
+    "jobs/project_inputs.py",
     "lib/README.md",
     "lib/python/lean_application.py",
     "lib/python/schedule_cover.py",
@@ -143,24 +144,24 @@
     {
       "index": 5,
       "started": "2026-12-21T05:34:23.782Z",
-      "ended": "2026-12-21T10:55:52.564Z",
+      "ended": "2026-12-21T10:59:24.236Z",
       "turns": 2,
-      "api_calls": 113,
+      "api_calls": 131,
       "usage": {
-        "input_tokens": 310266,
-        "output_tokens": 32748,
-        "cache_read_input_tokens": 22332611,
+        "input_tokens": 340594,
+        "output_tokens": 40624,
+        "cache_read_input_tokens": 27729013,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 284371
+      "peak_context_tokens": 314545
     }
   ],
   "log": {
-    "sha256": "39ed14727c2ac882b6772965093b2b40e37dc99d4433f7ab93c8b6a73f791aff",
-    "bytes": 12721115,
-    "lines": 5656,
+    "sha256": "8deab4091f1bcaad852abc31f9f9eb65339872441d4ec7c3e6c63dd5fff8f774",
+    "bytes": 12955319,
+    "lines": 5796,
     "gzip_bytes": null,
-    "cutId": "2df1e12a5a31a4542eaa3c91aa6132cd0ffc3ad65dc19ec25d914224deba247f",
+    "cutId": "658004ac194b4f5033af27609fb1c19abfcc641a49fbfba5c9fe4033b47aed7b",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -389,6 +390,14 @@
       "summary": "Verify the registered schedule stage and deployment on readback",
       "body": "Check collector records against their claim, side, exact source revision, JVM version and execution mode, ordered runtime, compiled scenario, search limits, digests and rederived outcome. Reject malformed resource and run limit mappings. Check publication order independently of the order concurrent workers happen to start.\n\nReproduced accepted substitutions and verified their rejection. All 111 targeted Python tests and cost lint passed after fixing a flaky ordering assertion. Reopened all 49 Pool and JUnit outputs and reproduced the 58 finite observations, ten schedule sides and both staged Markdown reviews.",
       "log_sha256": "39ed14727c2ac882b6772965093b2b40e37dc99d4433f7ab93c8b6a73f791aff"
+    },
+    {
+      "change_id": "kpzkxwpspyrmvnszwnlmlnonxsrtrrnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check schedule producers, artifact members and timeout at admission",
+      "body": "Reject missing, extra or overlapping finite rows before launching searches and recheck the registered producers at publication. Refuse ambiguous deployments and unsupported launch inputs. Require the named scenario in the compiled classes and check helper shadowing against the actual setup member map. Compare the job step timeout with its registration independently of the estimate.\n\nPassed 132 targeted tests with the proof-tier JVM sweep skipped and ran cost lint. Both original project jobs passed the offline input check at b27e4837077a and rejected a substituted timeout. Requalified both staged reviews with the registered producers.",
+      "log_sha256": "8deab4091f1bcaad852abc31f9f9eb65339872441d4ec7c3e6c63dd5fff8f774"
     }
   ],
   "logs": {
@@ -593,6 +602,15 @@
       "lines": 5656,
       "gzip_bytes": null,
       "cutId": "2df1e12a5a31a4542eaa3c91aa6132cd0ffc3ad65dc19ec25d914224deba247f",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "8deab4091f1bcaad852abc31f9f9eb65339872441d4ec7c3e6c63dd5fff8f774": {
+      "url": null,
+      "bytes": 12955319,
+      "lines": 5796,
+      "gzip_bytes": null,
+      "cutId": "658004ac194b4f5033af27609fb1c19abfcc641a49fbfba5c9fe4033b47aed7b",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }

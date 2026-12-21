@@ -33,6 +33,7 @@ from project_evidence import (
     load,
     original_jars,
     pinned_runtime,
+    project_inputs,
     route_task,
     scoped_runtime,
     verify_public_runtime,
@@ -52,7 +53,6 @@ OBJECTIVES = ("exhaustive", "first-outside-witness")
 STAGES = ("before-receipt", "controller-refusal", "limit-reached", "early-stop-witness", "checker-rejection", "completed-search")
 DEFAULT_RUN_LIMIT = 20000
 DEFAULT_ESTIMATED_DURATION = "35m"
-DEFAULT_TIMEOUT_SECONDS = 8400
 DEFAULT_CPUS = 6
 DEFAULT_MEMORY = "6G"
 SHARED_FILES = (
@@ -98,7 +98,7 @@ def worker_route_options(plan: dict) -> dict:
     estimated = pin.get("estimatedDuration", DEFAULT_ESTIMATED_DURATION)
     if not isinstance(estimated, str) or not _DURATION.fullmatch(estimated):
         raise Problem(f"invalid route.scheduleCover.estimatedDuration: {estimated!r}")
-    timeout_seconds = pin.get("timeoutSeconds", DEFAULT_TIMEOUT_SECONDS)
+    timeout_seconds = pin.get("timeoutSeconds", project_inputs.DEFAULT_SCHEDULE_TIMEOUT_SECONDS)
     if not _is_int(timeout_seconds) or timeout_seconds < 1:
         raise Problem(f"invalid route.scheduleCover.timeoutSeconds: {timeout_seconds!r}")
     raw_res = pin.get("resources", {})
@@ -160,6 +160,9 @@ def registration(directory: Path, plan: dict) -> dict[str, dict]:
             raise Problem("each schedule-cover claim registration must be an object")
         claim_id = entry.get("claim")
         if worker:
+            if (not isinstance(claim_id, str) or not job_setup.inside(claim_id)
+                    or "/" in claim_id or "\\" in claim_id or "\0" in claim_id):
+                raise Problem("a schedule claim ID must be a single directory name")
             extra_keys = sorted(set(entry) - allowed_entry_keys)
             if extra_keys:
                 raise Problem(f"{claim_id}: unsupported schedule-cover field(s): {', '.join(extra_keys)}")
@@ -301,8 +304,8 @@ def validate_worker_registration(root: Path, directory: Path, plan: dict) -> tup
         raise Problem("public-comparison route needs comparison.json in its asset directory")
     public = load(comp_path)
     questions = public.get("questions")
-    if not isinstance(questions, list):
-        raise Problem("public comparison.json must list questions")
+    if not isinstance(questions, list) or not questions:
+        raise Problem("public comparison.json must list at least one finite question")
 
     runtime = pinned_runtime(root, plan)
     if runtime is None and (asset / "runtime.json").is_file():
@@ -319,6 +322,8 @@ def validate_worker_registration(root: Path, directory: Path, plan: dict) -> tup
             raise Problem(f"duplicate public comparison question {qid!r}")
         seen_finite_ids.add(qid)
         q_dep = q.get("deployment")
+        if q_dep is None and len(deployments) > 1:
+            raise Problem(f"{qid}: select one finite deployment to avoid duplicate observations")
         if q_dep is not None and q_dep not in deployments:
             raise Problem(f"{qid}: unknown deployment {q_dep!r}")
         omit = q.get("omit") or {}
@@ -340,6 +345,8 @@ def validate_worker_registration(root: Path, directory: Path, plan: dict) -> tup
     caller_target = directory / "caller-target.json"
     if caller_target.is_file():
         ct_doc = load(caller_target)
+        if ct_doc.get("schema") == "project-caller-target/v2":
+            raise Problem("a v2 caller target replaces the public comparison and cannot run shared schedules")
         ct_claim = ct_doc.get("claim")
         if not formal or ct_claim != formal.get("claim"):
             raise Problem("caller-target.json must match route.formalAttempt.claim")
@@ -348,6 +355,9 @@ def validate_worker_registration(root: Path, directory: Path, plan: dict) -> tup
         dep = entry.get("deployment", "pins")
         if dep not in deployments:
             raise Problem(f"{claim_id}: schedule deployment {dep!r} is not in runtime.json")
+        deployment = (runtime or {}).get("deployments", {}).get(dep, {})
+        if any(deployment.get(field) for field in ("overlayPackages", "sourceSlice", "upstreamTestInputs", "openModules", "service")):
+            raise Problem(f"{claim_id}: schedule exploration cannot reproduce this deployment's extra launch inputs")
         for side in entry["expected"]:
             key = (claim_id, side)
             if key in producers:
@@ -359,33 +369,15 @@ def validate_worker_registration(root: Path, directory: Path, plan: dict) -> tup
     return entries, producers
 
 
-def check_post_finite_uniqueness(
-    existing_rows: list[dict],
-    schedule_pairs: list[tuple[str, str]],
-    blocked_claims: dict[str, str],
-) -> None:
-    """Re-verify `(claim, side)` uniqueness after the finite step and BEFORE starting any schedule search."""
-    seen: dict[tuple[str, str], str] = {}
-    scheduled = set(schedule_pairs)
-    for row in existing_rows:
-        key = (row["claim"], row["side"])
-        kind = row.get("kind", "unknown")
-        if key in seen:
-            raise Problem(f"duplicate row for {key} ({seen[key]} and {kind}) before schedule execution")
-        if row["claim"] in blocked_claims:
-            raise Problem(f"withheld claim {row['claim']} emitted a {kind} row before schedule execution")
-        if key in scheduled:
-            raise Problem(f"{key} already has a {kind} row before schedule execution; refusing duplicate producer")
-        seen[key] = kind
-
-
 def check_execution_completeness(
     rows: list[dict],
     producers: dict[tuple[str, str], str],
     blocked_claims: dict[str, str],
     revisions: dict[str, str],
+    *,
+    before_search: bool = False,
 ) -> None:
-    """Verify before writing results that every registered or withheld `(claim, side)` has exactly one row."""
+    """Check producer assignments before the first search and again before writing or qualifying results."""
     seen: dict[tuple[str, str], dict] = {}
     for row in rows:
         key = (row["claim"], row["side"])
@@ -393,20 +385,31 @@ def check_execution_completeness(
             raise Problem(f"execution row has unknown revision side {key[1]!r}")
         if key in seen:
             raise Problem(f"execution produced duplicate rows for {key}: {seen[key].get('kind')} and {row.get('kind')}")
+        producer = producers.get(key)
+        if key[0] in blocked_claims:
+            if before_search:
+                raise Problem(f"withheld claim {key[0]} emitted a row before schedule execution")
+        elif before_search and producer == "schedule-cover":
+            raise Problem(f"{key} already has a row before schedule execution, refusing duplicate producer")
+        else:
+            kinds = ("open", "qualified-formal") if producer == "formalAttempt" else (producer,)
+            if producer is None or row.get("kind") not in kinds:
+                raise Problem(f"unregistered producer for {key}: {row.get('kind')}")
         seen[key] = row
 
+    for key, producer in producers.items():
+        if key[0] in blocked_claims or (before_search and producer == "schedule-cover"):
+            continue
+        if key not in seen:
+            raise Problem(f"incomplete execution: missing {producer} result for {key}")
+    if before_search:
+        return
     for claim_id, reason in blocked_claims.items():
         for side in revisions:
             key = (claim_id, side)
             row = seen.get(key)
             if row is None or row.get("kind") != "open" or row.get("blocker") != reason or row.get("receipt"):
                 raise Problem(f"withheld side {key} must have exactly one open row with its admission reason")
-
-    for key, producer in producers.items():
-        if key[0] in blocked_claims:
-            continue
-        if key not in seen:
-            raise Problem(f"incomplete execution: missing {producer} result for {key}")
 
 
 def derive_deployment_entries(
@@ -488,7 +491,7 @@ def run_worker_schedules(
         for side in ("parent", "fix")
         if side in entry["expected"]
     ]
-    check_post_finite_uniqueness(result["rows"], ordered_pairs, blocked_claims)
+    check_execution_completeness(result["rows"], producers, blocked_claims, full_plan["revisions"], before_search=True)
     if not ordered_pairs:
         return
 
@@ -895,21 +898,19 @@ def _verify_worker_classpath_and_sources(
                 "the schedule exploration's ordered classpath, roles or archive digests differ from the verified deployment"
             )
 
-    # Cross-check against setup archive class inventories when present in handoff outputs so no helper shadows a project class.
+    # Setup stores member names in the members map. Its entries summary can
+    # contain just a count and digest. Older inventories list entries directly.
     archive_classes: set[str] = set()
+    originals = {Path(e["logicalFile"]).name for e in expected_entries if e["role"] == "original"}
+    archives = [jar for jar in originals_map[side] if jar["name"] in originals]
     for output in task.get("outputs") or ():
-        contents = output.get("contents") or {}
-        if contents.get("step") in (None, side):
-            for jar_info in contents.get("jars") or ():
-                for member in jar_info.get("entries") or ():
-                    name = member if isinstance(member, str) else (member.get("name") if isinstance(member, dict) else None)
-                    if name and name.endswith(".class"):
-                        archive_classes.add(name)
-        for arch_info in output.get("archives") or ():
-            for member in arch_info.get("entries") or ():
-                name = member if isinstance(member, str) else (member.get("name") if isinstance(member, dict) else None)
-                if name and name.endswith(".class"):
-                    archive_classes.add(name)
+        if (output.get("contents") or {}).get("step") in (None, side):
+            archives.extend(output.get("archives") or ())
+    for jar in archives:
+        for member in jar.get("members") or jar.get("entries") or ():
+            name = member.get("name") if isinstance(member, dict) else member
+            if isinstance(name, str) and name.endswith(".class"):
+                archive_classes.add(name)
     if archive_classes and (set(compiled_classes) & archive_classes):
         shadowed = sorted(set(compiled_classes) & archive_classes)[0]
         raise Problem(f"scenario helper shadows project class {shadowed}")
