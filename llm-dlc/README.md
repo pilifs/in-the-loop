@@ -587,15 +587,16 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 4545 | 6786 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 988 | 5399 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 4549 | 6787 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 990 | 5400 | open |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
 | 2026-12-20 21:54 UTC | [2774e682-ffde-4472-a4e5-b735f1c59d3b](traces/2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) | 11 | 6 | open |
-| 2026-12-20 20:20 UTC | [01a2951c-5404-74d0-a52b-643fba13359f](traces/01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | 17 | 43 | open |
+| 2026-12-20 20:20 UTC | [01a2951c-5404-74d0-a52b-643fba13359f](traces/01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | 26 | 44 | open |
+| 2026-12-20 00:48 UTC | [Events review and itl refactor](traces/4aaf3a48-4aae-4dc9-9431-14df13f213f3/summary.md) | 63 | 1 | open |
 | 2026-12-19 23:28 UTC | [01a290a2-756e-7441-8e2e-e8e2cddf2275](traces/01a290a2-756e-7441-8e2e-e8e2cddf2275/summary.md) | 44 | 113 | open |
 | 2026-12-19 16:16 UTC | [01a28f14-626d-74e2-bfd5-5f18cfccbe5f](traces/01a28f14-626d-74e2-bfd5-5f18cfccbe5f/summary.md) | 6 | 12 | open |
 | 2026-12-19 15:43 UTC | [9dd51b4f-c1ae-47c9-bd67-5fe48c59fcd4](traces/9dd51b4f-c1ae-47c9-bd67-5fe48c59fcd4/summary.md) | 1 | 1 | open |
