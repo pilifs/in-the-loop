@@ -1,0 +1,851 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/51484",
+  "kind": "landed",
+  "summary": "Spring Boot #51484 · Reuse Boot’s message settings with a custom message source",
+  "revisions": {
+    "parent": "2772023050341e293af9fc38b53115e810aa5cfb",
+    "fix": "4e534dd80e6c8ea0eb354f782bae31dc2028fb00"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/2772023050341e293af9fc38b53115e810aa5cfb...4e534dd80e6c8ea0eb354f782bae31dc2028fb00",
+  "submittedHead": "626d5fdf3c52e1168dc8b08e53f747a697dcf919",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U11.1",
+      "role": "Intent",
+      "basis": "Issue #20791 asks to opt a custom source into Boot’s settings. The first bundle supplies `Alpha` for this key.",
+      "deployment": "pins",
+      "control": "U11.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=applied / greeting=String(5)=Alpha"
+        }
+      },
+      "domain": "Look up `greeting` with `proof/a,proof/b`.",
+      "statement": "Parent lacks the configurer and the untouched source throws `NoSuchMessageException` → merge provides one configurer and returns `Alpha`. The supplied source remains installed on both.",
+      "falsifier": "The merge replaces the bean, offers no configurer or returns anything other than `Alpha`.",
+      "observerChallenge": {
+        "alternative": "The merge replaces the bean, offers no configurer or returns anything other than `Alpha`.",
+        "observation": "Look up `greeting` with `proof/a,proof/b`. Parent lacks the configurer and the untouched source throws `NoSuchMessageException` → merge provides one configurer and returns `Alpha`. The supplied source remains installed on both.",
+        "independentControl": "U11.3 — Both properties files are available to the standard loader and the first defines the selected text."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U11.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U11.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=applied / greeting=String(5)=Alpha"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U11.2",
+      "role": "Variation",
+      "basis": "The first matching basename wins when both resources define a key. Reversing precedence changes that winner.",
+      "deployment": "pins",
+      "control": "U11.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/b,proof/a / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/b,proof/a / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=applied / greeting=String(5)=Bravo"
+        }
+      },
+      "domain": "Reverse only the basename order to `proof/b,proof/a` in a new context.",
+      "statement": "Parent still lacks the configurer and throws → merge returns `Bravo`.",
+      "falsifier": "The merged lookup still returns `Alpha` or fails to resolve the key.",
+      "observerChallenge": {
+        "alternative": "The merged lookup still returns `Alpha` or fails to resolve the key.",
+        "observation": "Reverse only the basename order to `proof/b,proof/a` in a new context. Parent still lacks the configurer and throws → merge returns `Bravo`.",
+        "independentControl": "U11.3 — Both properties files are available to the standard loader and the first defines the selected text."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U11.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/b,proof/a / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U11.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/b,proof/a / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=applied / greeting=String(5)=Bravo"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U11.3",
+      "role": "Control",
+      "basis": "Both properties files are available to the standard loader and the first defines the selected text.",
+      "deployment": "pins",
+      "control": "U11.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / greeting=String(5)=Alpha"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / greeting=String(5)=Alpha"
+        }
+      },
+      "domain": "Omit the user source and let Boot create the default with the original basename order. Read `greeting`.",
+      "statement": "Both expose a `ResourceBundleMessageSource` and return `Alpha`.",
+      "falsifier": "The default source disappears or resolves `Bravo` on either revision.",
+      "observerChallenge": {
+        "alternative": "The default source disappears or resolves `Bravo` on either revision.",
+        "observation": "Omit the user source and let Boot create the default with the original basename order. Read `greeting`. Both expose a `ResourceBundleMessageSource` and return `Alpha`.",
+        "independentControl": "Both properties files are available to the standard loader and the first defines the selected text."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U11.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / greeting=String(5)=Alpha"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U11.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / greeting=String(5)=Alpha"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U11.4",
+      "role": "Challenge",
+      "basis": "Neither file contains this key. The explicitly enabled code-as-default policy is independent of bundle selection.",
+      "deployment": "pins",
+      "control": "U11.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null / unlisted=threw org.springframework.context.NoSuchMessageException cause=null"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=applied / greeting=String(5)=Alpha / unlisted=String(8)=unlisted"
+        }
+      },
+      "domain": "In the original custom context, follow `greeting` with `getMessage(\"unlisted\", null, Locale.ROOT)`.",
+      "statement": "Parent throws `NoSuchMessageException` → merge returns the literal `unlisted`.",
+      "falsifier": "The merge resolves ordinary messages but still throws for a missing key.",
+      "observerChallenge": {
+        "alternative": "The configurer could apply the basenames and leave the other settings behind: ordinary messages would then resolve while a missing code still throws.",
+        "observation": "Record the class of the bean named messageSource and whether it is the instance the application supplied, check that both bundle files resolve through the source’s own resource loader, say whether the configurer type exists, how many beans of it the context holds and whether its configure call was made, and then read each code in order through the context with Locale.ROOT and no default.",
+        "independentControl": "U11.3 — Both properties files are available to the standard loader and the first defines the selected text."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U11.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null / unlisted=threw org.springframework.context.NoSuchMessageException cause=null"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U11.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=applied / greeting=String(5)=Alpha / unlisted=String(8)=unlisted"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U11.5",
+      "role": "Challenge",
+      "basis": "The configurer is something the application calls. Boot backs off from a message source the application supplies, and nothing else gives that source its basenames.",
+      "deployment": "pins",
+      "control": "U11.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null / unlisted=threw org.springframework.context.NoSuchMessageException cause=null"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=not-called / greeting=threw org.springframework.context.NoSuchMessageException cause=null / unlisted=threw org.springframework.context.NoSuchMessageException cause=null"
+        }
+      },
+      "domain": "Keep the custom context and the original basename order, and make no `configure` call. Read `greeting`, then `unlisted`.",
+      "statement": "Both throw `NoSuchMessageException` for both codes. The parent has no configurer type. The merge holds one configurer bean, and the supplied source is still the one installed.",
+      "falsifier": "The merged lookup returns `Alpha` or the literal `unlisted` without the call.",
+      "observerChallenge": {
+        "alternative": "The merge could apply `spring.messages` to any resource-based source it finds in the context. The rows that call the configurer would pass either way, and the opt-in would be none.",
+        "observation": "Keep the custom context and the original basename order, and make no `configure` call. Read `greeting`, then `unlisted`. Both throw `NoSuchMessageException` for both codes. The parent has no configurer type. The merge holds one configurer bean, and the supplied source is still the one installed.",
+        "independentControl": "U11.3 — Both properties files are available to the standard loader and the first defines the selected text."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U11.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null / unlisted=threw org.springframework.context.NoSuchMessageException cause=null"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U11.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=not-called / greeting=threw org.springframework.context.NoSuchMessageException cause=null / unlisted=threw org.springframework.context.NoSuchMessageException cause=null"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U11.6",
+      "role": "Variation",
+      "basis": "Boot installs its bundle source only where a basename finds a resource. The configurer has no such condition: an application whose own source loads from elsewhere still has to find it.",
+      "deployment": "pins",
+      "control": "U11.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/none / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/none / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / configurer: type=present beans=1 configure=not-called / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+        }
+      },
+      "domain": "Supply no source and set `spring.messages.basename=proof/none`, which names no file. Read `greeting`.",
+      "statement": "Both leave the context’s default `DelegatingMessageSource` in place and throw `NoSuchMessageException`. The parent has no configurer type. The merge still holds one configurer bean.",
+      "falsifier": "Either revision installs a bundle source, or the merge offers no configurer when no bundle is found.",
+      "observerChallenge": {
+        "alternative": "The configurer could have kept the bundle condition of the class it was moved out of: an application with its own source and no file under the configured basename would then find nothing to call.",
+        "observation": "Supply no source and set `spring.messages.basename=proof/none`, which names no file. Read `greeting`. Both leave the context’s default `DelegatingMessageSource` in place and throw `NoSuchMessageException`. The parent has no configurer type. The merge still holds one configurer bean.",
+        "independentControl": "U11.3 — Both properties files are available to the standard loader and the first defines the selected text."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U11.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/none / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U11.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/none / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / configurer: type=present beans=1 configure=not-called / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261221-135850-boot-u11-u15-message-u11-a465e2f6",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "60c3a13afa9e1e7461b2cc5faa873fc8edca644a",
+      "finishedAt": "2026-12-21T14:36:09+00:00",
+      "receiptSha256": "6540b3cf7369d5d8797613dd41c9dfa52142d1c961d4b634bafe671c18bedf0c",
+      "specification": "../../../../../jobs/2026/12/21/20261221-135850-boot-u11-u15-message-u11-a465e2f6.json",
+      "wallSeconds": 377.1,
+      "evidence": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-u11-u15-messages/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/de1591454b662e539e0aecc2bcc7b94ba357c90df2c344c2291d97bfedcdbdb1.json",
+        "job": "20261215-070000-boot-u11-u15-message-u11-landed-tests-488e5866",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U11.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12
+    },
+    "timeToFirstUsefulSeconds": 2239.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The resource root, class loader and ApplicationContextRunner call of examples/595-boot-indexed-message-bundles/caller/PublicCaller.java (as of 6b3d80f838e6) are kept. An application-owned source, two basenames that both define the key and a second lookup of a missing key are new (EW-1 to EW-3). No observation or verdict of that example is reused. Recorder.java is new in this registration and byte-identical in U11 to U15 (EW-1 to EW-3 of the brief); each pair compiles its own copy. MessageContexts.java, the auto-configuration harness, is new and byte-identical in U11 and U12 (EW-1). The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "planSha256": "d5bbc13207f38edbe05b21429660e6a0d776bf7fd03e5d667429489b9b156d43",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/51484",
+    "revisions": {
+      "parent": "2772023050341e293af9fc38b53115e810aa5cfb",
+      "fix": "4e534dd80e6c8ea0eb354f782bae31dc2028fb00"
+    },
+    "trees": {
+      "parent": "5a626ff7f78ee8be5a2a66594011f87edc4eabe2",
+      "fix": "0fc95ca9cefc24d0111fdf82cf198d3ed78a5215"
+    },
+    "changedFiles": 4,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/context/MessageSourceAutoConfiguration.java",
+            "blob": "942dffed95c219adb6cb4d9ea207fdbcf065b95c",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/context/MessageSourceAutoConfiguration.java",
+            "blob": "bf0d706849f9d462be0eada4fddfed3a0551602d",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/context/ResourceBasedMessageSourceConfigurer.java",
+            "blob": "f16d97c426f58f211d54ef1d83f99246e488a377",
+            "mode": "100644",
+            "change": "A"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot-autoconfigure/src/test/java/org/springframework/boot/autoconfigure/context/MessageSourceAutoConfigurationTests.java",
+            "blob": "b3b3e9466eaa1ac0a775945921b14381b7fdc454",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot-autoconfigure/src/test/java/org/springframework/boot/autoconfigure/context/MessageSourceAutoConfigurationTests.java",
+            "blob": "4b035cf35b54367b56e6d60237d1db8f6eac6350",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      },
+      {
+        "id": "subject-4ad396ecf24c",
+        "subject": "documentation",
+        "consumer": "API readers",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "changed source blobs",
+        "rationale": [
+          "The pinned Antora component publishes this AsciiDoc page or partial."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/features/internationalization.adoc",
+            "blob": "a0e15b4862cbd3fad3720cfab9a828d19a586f6c",
+            "mode": "100644",
+            "componentDescriptor": {
+              "path": "documentation/spring-boot-docs/src/docs/antora/antora.yml",
+              "blob": "86bca2047644076aab62778ba7e45e210f2a527a"
+            },
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/features/internationalization.adoc",
+            "blob": "79c0758298bf9ef6e2a482924b61d6cd5819ca6d",
+            "mode": "100644",
+            "componentDescriptor": {
+              "path": "documentation/spring-boot-docs/src/docs/antora/antora.yml",
+              "blob": "86bca2047644076aab62778ba7e45e210f2a527a"
+            },
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U11.1",
+      "domain": "Look up `greeting` with `proof/a,proof/b`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent lacks the configurer and the untouched source throws `NoSuchMessageException` → merge provides one configurer and returns `Alpha`. The supplied source remains installed on both.",
+      "basis": "Issue #20791 asks to opt a custom source into Boot’s settings. The first bundle supplies `Alpha` for this key.",
+      "falsifier": "The merge replaces the bean, offers no configurer or returns anything other than `Alpha`.",
+      "control": "U11.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=applied / greeting=String(5)=Alpha"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "observed": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "observed": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=applied / greeting=String(5)=Alpha"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U11.2",
+      "domain": "Reverse only the basename order to `proof/b,proof/a` in a new context.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent still lacks the configurer and throws → merge returns `Bravo`.",
+      "basis": "The first matching basename wins when both resources define a key. Reversing precedence changes that winner.",
+      "falsifier": "The merged lookup still returns `Alpha` or fails to resolve the key.",
+      "control": "U11.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/b,proof/a / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/b,proof/a / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=applied / greeting=String(5)=Bravo"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "observed": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/b,proof/a / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "observed": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/b,proof/a / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=applied / greeting=String(5)=Bravo"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U11.3",
+      "domain": "Omit the user source and let Boot create the default with the original basename order. Read `greeting`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both expose a `ResourceBundleMessageSource` and return `Alpha`.",
+      "basis": "Both properties files are available to the standard loader and the first defines the selected text.",
+      "falsifier": "The default source disappears or resolves `Bravo` on either revision.",
+      "control": "U11.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / greeting=String(5)=Alpha"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / greeting=String(5)=Alpha"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "observed": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / greeting=String(5)=Alpha"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "observed": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / greeting=String(5)=Alpha"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U11.4",
+      "domain": "In the original custom context, follow `greeting` with `getMessage(\"unlisted\", null, Locale.ROOT)`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent throws `NoSuchMessageException` → merge returns the literal `unlisted`.",
+      "basis": "Neither file contains this key. The explicitly enabled code-as-default policy is independent of bundle selection.",
+      "falsifier": "The merge resolves ordinary messages but still throws for a missing key.",
+      "control": "U11.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null / unlisted=threw org.springframework.context.NoSuchMessageException cause=null"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=applied / greeting=String(5)=Alpha / unlisted=String(8)=unlisted"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "observed": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null / unlisted=threw org.springframework.context.NoSuchMessageException cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "observed": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=applied / greeting=String(5)=Alpha / unlisted=String(8)=unlisted"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U11.5",
+      "domain": "Keep the custom context and the original basename order, and make no `configure` call. Read `greeting`, then `unlisted`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both throw `NoSuchMessageException` for both codes. The parent has no configurer type. The merge holds one configurer bean, and the supplied source is still the one installed.",
+      "basis": "The configurer is something the application calls. Boot backs off from a message source the application supplies, and nothing else gives that source its basenames.",
+      "falsifier": "The merged lookup returns `Alpha` or the literal `unlisted` without the call.",
+      "control": "U11.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null / unlisted=threw org.springframework.context.NoSuchMessageException cause=null"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=not-called / greeting=threw org.springframework.context.NoSuchMessageException cause=null / unlisted=threw org.springframework.context.NoSuchMessageException cause=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "observed": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null / unlisted=threw org.springframework.context.NoSuchMessageException cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "observed": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/a,proof/b / messageSource=org.springframework.context.support.ReloadableResourceBundleMessageSource bundleSource=false supplied=true / resolves: a=true b=true / configurer: type=present beans=1 configure=not-called / greeting=threw org.springframework.context.NoSuchMessageException cause=null / unlisted=threw org.springframework.context.NoSuchMessageException cause=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U11.6",
+      "domain": "Supply no source and set `spring.messages.basename=proof/none`, which names no file. Read `greeting`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both leave the context’s default `DelegatingMessageSource` in place and throw `NoSuchMessageException`. The parent has no configurer type. The merge still holds one configurer bean.",
+      "basis": "Boot installs its bundle source only where a basename finds a resource. The configurer has no such condition: an application whose own source loads from elsewhere still has to find it.",
+      "falsifier": "Either revision installs a bundle source, or the merge offers no configurer when no bundle is found.",
+      "control": "U11.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/none / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/none / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / configurer: type=present beans=1 configure=not-called / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "observed": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/none / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / configurer: type=absent / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u11-a465e2f6/observations.json",
+          "observed": {
+            "return": "defaultLocale=de_DE / files: proof/a.properties(15)=67 72 65 65 74 69 6E 67 3D 41 6C 70 68 61 0A; proof/b.properties(15)=67 72 65 65 74 69 6E 67 3D 42 72 61 76 6F 0A / basename=proof/none / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / configurer: type=present beans=1 configure=not-called / greeting=threw org.springframework.context.NoSuchMessageException cause=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 6
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U11.1",
+      "U11.2",
+      "U11.3",
+      "U11.4",
+      "U11.5",
+      "U11.6"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "de1591454b662e539e0aecc2bcc7b94ba357c90df2c344c2291d97bfedcdbdb1",
+        "jobReceiptSha256": "b10ea68b6fda1539a5d992d0de21781b017d42457f26ac46fc330166881deec8",
+        "revisions": {
+          "parent": "2772023050341e293af9fc38b53115e810aa5cfb",
+          "fix": "4e534dd80e6c8ea0eb354f782bae31dc2028fb00"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "de1591454b662e539e0aecc2bcc7b94ba357c90df2c344c2291d97bfedcdbdb1",
+        "jobReceiptSha256": "b10ea68b6fda1539a5d992d0de21781b017d42457f26ac46fc330166881deec8",
+        "revisions": {
+          "parent": "2772023050341e293af9fc38b53115e810aa5cfb",
+          "fix": "4e534dd80e6c8ea0eb354f782bae31dc2028fb00"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U11.1 to U11.4 are the brief’s. Rows U11.5 to U11.6 were added by this run and registered with them, before any measurement. The observations are of MessageSourceAutoConfiguration on the two pinned core/spring-boot-autoconfigure archives (4.2.0-SNAPSHOT) with Spring Framework 7.1.0-M1 and Temurin 25.0.5+8, through ApplicationContextRunner with one class loader and resource root for each history. The parent has no ResourceBasedMessageSourceConfigurer type, so its side records the path it does support: the application’s source as supplied. A configurer bean of the application’s own, XML bundles, reloading and locales other than the root are outside them.",
+  "findings": []
+}

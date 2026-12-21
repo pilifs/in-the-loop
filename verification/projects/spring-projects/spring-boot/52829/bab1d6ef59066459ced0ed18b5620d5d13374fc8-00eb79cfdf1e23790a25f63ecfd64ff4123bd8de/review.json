@@ -1,0 +1,948 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52829",
+  "kind": "landed",
+  "summary": "Spring Boot #52829 · Decode common messages with the selected charset",
+  "revisions": {
+    "parent": "bab1d6ef59066459ced0ed18b5620d5d13374fc8",
+    "fix": "00eb79cfdf1e23790a25f63ecfd64ff4123bd8de"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/bab1d6ef59066459ced0ed18b5620d5d13374fc8...00eb79cfdf1e23790a25f63ecfd64ff4123bd8de",
+  "submittedHead": "cf778e5b353782023f481e1df6342af68b15d763",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U13.1",
+      "role": "Intent",
+      "basis": "B overwrites A. Decoding B’s UTF-8 value as Latin-1 yields two characters, while UTF-8 yields one.",
+      "deployment": "pins",
+      "control": "U13.3",
+      "expected": {
+        "parent": {
+          "return": "encoding=UTF-8 / A(4)=6B 3D C3 A9 / B(4)=6B 3D C3 B6 / order=[A, B] / k[en_GB]=String(2)=\\u00C3\\u00B6 codePoints=U+00C3 U+00B6"
+        },
+        "fix": {
+          "return": "encoding=UTF-8 / A(4)=6B 3D C3 A9 / B(4)=6B 3D C3 B6 / order=[A, B] / k[en_GB]=String(1)=\\u00F6 codePoints=U+00F6"
+        }
+      },
+      "domain": "Configure `[A, B]` and read `k`.",
+      "statement": "`U+00C3 U+00B6` → `ö`",
+      "falsifier": "The merge returns two characters, `é` or a fallback.",
+      "observerChallenge": {
+        "alternative": "The merge returns two characters, `é` or a fallback.",
+        "observation": "Configure `[A, B]` and read `k`. `U+00C3 U+00B6` → `ö`",
+        "independentControl": "U13.3 — The explicit charset agrees with the legacy properties reader."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U13.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "encoding=UTF-8 / A(4)=6B 3D C3 A9 / B(4)=6B 3D C3 B6 / order=[A, B] / k[en_GB]=String(2)=\\u00C3\\u00B6 codePoints=U+00C3 U+00B6"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U13.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "encoding=UTF-8 / A(4)=6B 3D C3 A9 / B(4)=6B 3D C3 B6 / order=[A, B] / k[en_GB]=String(1)=\\u00F6 codePoints=U+00F6"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U13.2",
+      "role": "Variation",
+      "basis": "A now supplies the last definition. The expected character is the string used to encode A.",
+      "deployment": "pins",
+      "control": "U13.3",
+      "expected": {
+        "parent": {
+          "return": "encoding=UTF-8 / B(4)=6B 3D C3 B6 / A(4)=6B 3D C3 A9 / order=[B, A] / k[en_GB]=String(2)=\\u00C3\\u00A9 codePoints=U+00C3 U+00A9"
+        },
+        "fix": {
+          "return": "encoding=UTF-8 / B(4)=6B 3D C3 B6 / A(4)=6B 3D C3 A9 / order=[B, A] / k[en_GB]=String(1)=\\u00E9 codePoints=U+00E9"
+        }
+      },
+      "domain": "Reverse only the common file order to `[B, A]`.",
+      "statement": "`U+00C3 U+00A9` → `é`",
+      "falsifier": "The last file loses or the merged text is garbled.",
+      "observerChallenge": {
+        "alternative": "The last file loses or the merged text is garbled.",
+        "observation": "Reverse only the common file order to `[B, A]`. `U+00C3 U+00A9` → `é`",
+        "independentControl": "U13.3 — The explicit charset agrees with the legacy properties reader."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U13.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "encoding=UTF-8 / B(4)=6B 3D C3 B6 / A(4)=6B 3D C3 A9 / order=[B, A] / k[en_GB]=String(2)=\\u00C3\\u00A9 codePoints=U+00C3 U+00A9"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U13.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "encoding=UTF-8 / B(4)=6B 3D C3 B6 / A(4)=6B 3D C3 A9 / order=[B, A] / k[en_GB]=String(1)=\\u00E9 codePoints=U+00E9"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U13.3",
+      "role": "Control",
+      "basis": "The explicit charset agrees with the legacy properties reader.",
+      "deployment": "pins",
+      "control": "U13.3",
+      "expected": {
+        "parent": {
+          "return": "encoding=ISO-8859-1 / resource(3)=6B 3D F6 / k[en_GB]=String(1)=\\u00F6 codePoints=U+00F6"
+        },
+        "fix": {
+          "return": "encoding=ISO-8859-1 / resource(3)=6B 3D F6 / k[en_GB]=String(1)=\\u00F6 codePoints=U+00F6"
+        }
+      },
+      "domain": "Configure ISO-8859-1 and supply a single resource encoded in ISO-8859-1 with `k=ö`.",
+      "statement": "Both return `ö`.",
+      "falsifier": "Either revision returns a replacement character or fails to load.",
+      "observerChallenge": {
+        "alternative": "Either revision returns a replacement character or fails to load.",
+        "observation": "Configure ISO-8859-1 and supply a single resource encoded in ISO-8859-1 with `k=ö`. Both return `ö`.",
+        "independentControl": "The explicit charset agrees with the legacy properties reader."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U13.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "encoding=ISO-8859-1 / resource(3)=6B 3D F6 / k[en_GB]=String(1)=\\u00F6 codePoints=U+00F6"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U13.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "encoding=ISO-8859-1 / resource(3)=6B 3D F6 / k[en_GB]=String(1)=\\u00F6 codePoints=U+00F6"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U13.4",
+      "role": "Challenge",
+      "basis": "The Windows code page decodes the euro sign differently from Latin-1 and UTF-8. Common messages are independent of locale.",
+      "deployment": "pins",
+      "control": "U13.3",
+      "expected": {
+        "parent": {
+          "return": "encoding=windows-1252 / resource(3)=6B 3D 80 / k[en_GB]=String(1)=\\u0080 codePoints=U+0080 / k[ja_JP]=String(1)=\\u0080 codePoints=U+0080"
+        },
+        "fix": {
+          "return": "encoding=windows-1252 / resource(3)=6B 3D 80 / k[en_GB]=String(1)=\\u20AC codePoints=U+20AC / k[ja_JP]=String(1)=\\u20AC codePoints=U+20AC"
+        }
+      },
+      "domain": "Set `windows-1252`, supply `k=€` encoded in that charset, then read `k` for `Locale.UK` and `Locale.JAPAN`.",
+      "statement": "Before, each returns `U+0080`. After, each returns `€`.",
+      "falsifier": "The merge assumes UTF-8 for every charset or changes the answer with locale.",
+      "observerChallenge": {
+        "alternative": "The merge could read every common message as UTF-8 whatever charset was selected: the byte 80 is not valid UTF-8 and would come back as U+FFFD. Or the answer could depend on the locale asked.",
+        "observation": "Record the bytes of every resource, the configured charset and the order, then read k with the fallback text missing and compare the returned UTF-16 units and code points.",
+        "independentControl": "U13.3 — The explicit charset agrees with the legacy properties reader."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U13.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "encoding=windows-1252 / resource(3)=6B 3D 80 / k[en_GB]=String(1)=\\u0080 codePoints=U+0080 / k[ja_JP]=String(1)=\\u0080 codePoints=U+0080"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U13.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "encoding=windows-1252 / resource(3)=6B 3D 80 / k[en_GB]=String(1)=\\u20AC codePoints=U+20AC / k[ja_JP]=String(1)=\\u20AC codePoints=U+20AC"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U13.5",
+      "role": "Remaining defect",
+      "basis": "The parent explicitly applies the cleared value. The merged [property mapper](https://github.com/spring-projects/spring-boot/blob/00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/core/spring-boot/src/main/java/org/springframework/boot/context/properties/PropertyMapper.java) skips nulls. A fresh source with no resources has no such key.",
+      "deployment": "pins",
+      "control": "U13.6",
+      "expected": {
+        "parent": {
+          "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+        },
+        "fix": {
+          "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064"
+        }
+      },
+      "domain": "Configure a single ASCII `k=old` resource, read `k`, then call `setCommonMessages(null)` and configure the same source again. Read `k` a second time.",
+      "statement": "`[old, missing]` → `[old, old]` predicted. Reconfiguration may leave a stale key.",
+      "falsifier": "The second merged read falls back to `missing`, or the parent also retains `old`.",
+      "observerChallenge": {
+        "alternative": "The mapper could pass a null list on as a value, and the source would be cleared as the parent cleared it: the second read would then fall back to `missing` on both revisions.",
+        "observation": "Configure a single ASCII `k=old` resource, read `k`, then call `setCommonMessages(null)` and configure the same source again. Read `k` a second time. `[old, missing]` → `[old, old]` predicted. Reconfiguration may leave a stale key.",
+        "independentControl": "U13.6 — An empty list is a value. The parent maps it to no properties, and the merge loads no file into an empty set. Either way the earlier key is gone."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U13.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U13.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U13.6",
+      "role": "Control",
+      "basis": "An empty list is a value. The parent maps it to no properties, and the merge loads no file into an empty set. Either way the earlier key is gone.",
+      "deployment": "pins",
+      "control": "U13.3",
+      "expected": {
+        "parent": {
+          "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=empty list, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+        },
+        "fix": {
+          "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=empty list, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+        }
+      },
+      "domain": "Repeat the reconfiguration history of U13.5 with `setCommonMessages(List.of())` in place of `null`.",
+      "statement": "Both return `[old, missing]`.",
+      "falsifier": "Either revision still returns `old` on the second read: the stale key of U13.5 would then come from configuring twice, and not from the null.",
+      "observerChallenge": {
+        "alternative": "Either revision still returns `old` on the second read: the stale key of U13.5 would then come from configuring twice, and not from the null.",
+        "observation": "Repeat the reconfiguration history of U13.5 with `setCommonMessages(List.of())` in place of `null`. Both return `[old, missing]`.",
+        "independentControl": "U13.3 — The explicit charset agrees with the legacy properties reader."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U13.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=empty list, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U13.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=empty list, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "U13.7",
+      "role": "Challenge",
+      "basis": "The JDK’s own decoder for the selected charset gives the probe for all 165. For 28 of them the bytes of this line are the same as in ISO-8859-1.",
+      "deployment": "pins",
+      "control": "U13.3",
+      "expected": {
+        "parent": {
+          "return": "charsets=173 cannotEncode=2 noProbe=6 swept=165 / readAsSelectedCharset=28 readAsLatin1=165 neither=0 / firstNotSelected=Big5"
+        },
+        "fix": {
+          "return": "charsets=173 cannotEncode=2 noProbe=6 swept=165 / readAsSelectedCharset=165 readAsLatin1=28 neither=0 / firstNotSelected=none"
+        }
+      },
+      "domain": "For every charset of the JDK that has an encoder and carries `k=` and one probe character unchanged, configure that charset with a single resource encoded in it and read `k`. The probe is the first of é, €, ж, あ, 中, א, ก, 가 and A that the charset carries.",
+      "statement": "Of 173 charsets, 165 are swept. Parent: 28 return the probe, and all 165 return what `Properties.load` reads from the same bytes as ISO-8859-1. Merge: all 165 return the probe.",
+      "falsifier": "A count differs: a charset the merge reads with another decoder, or one the parent already honoured.",
+      "observerChallenge": {
+        "alternative": "The merge could honour UTF-8 and some single-byte charsets only. UTF-16, EBCDIC or a stateful Japanese encoding would then still come back garbled, and three examples would not show it.",
+        "observation": "For every charset of the JDK that has an encoder and carries `k=` and one probe character unchanged, configure that charset with a single resource encoded in it and read `k`. The probe is the first of é, €, ж, あ, 中, א, ก, 가 and A that the charset carries. Of 173 charsets, 165 are swept. Parent: 28 return the probe, and all 165 return what `Properties.load` reads from the same bytes as ISO-8859-1. Merge: all 165 return the probe.",
+        "independentControl": "U13.3 — The explicit charset agrees with the legacy properties reader."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U13.7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "charsets=173 cannotEncode=2 noProbe=6 swept=165 / readAsSelectedCharset=28 readAsLatin1=165 neither=0 / firstNotSelected=Big5"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "U13.7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "charsets=173 cannotEncode=2 noProbe=6 swept=165 / readAsSelectedCharset=165 readAsLatin1=28 neither=0 / firstNotSelected=none"
+          },
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261221-135850-boot-u11-u15-message-u13-bfd1e090",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "60c3a13afa9e1e7461b2cc5faa873fc8edca644a",
+      "finishedAt": "2026-12-21T14:36:10+00:00",
+      "receiptSha256": "dcdebcf7a0d034e6d418c217a317c96d0f293f25a39ad0631eae459d1ef611f7",
+      "specification": "../../../../../jobs/2026/12/21/20261221-135850-boot-u11-u15-message-u13-bfd1e090.json",
+      "wallSeconds": 367.9,
+      "evidence": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-u11-u15-messages/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/7bcac12b5b18ab12d9b01bf92f2fe1e9a98e12db78382c895fa0d1d044553ed0.json",
+        "job": "20261215-070000-boot-u11-u15-message-u13-landed-tests-23e852f4",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U13.3",
+      "U13.6"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 14
+    },
+    "timeToFirstUsefulSeconds": 2240.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The ordered property resources of examples/595-boot-indexed-message-bundles/caller/PublicCaller.java (as of 6b3d80f838e6) are the model for A and B; here they are ByteArrayResources given to the public configurer, with an explicit charset and one source across a reconfiguration (EW-2 and EW-3). No observation or verdict of that example is reused. Recorder.java is new in this registration and byte-identical in U11 to U15 (EW-1 to EW-3 of the brief); each pair compiles its own copy. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "planSha256": "a457c2ded455bb88d01261346461ec9138a0ad487a35a20a509455bccb02f24d",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "649ccdbc5ca10df07973272b685623e2f41fcc2073ba8f86d1954296489d70c5"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52829",
+    "revisions": {
+      "parent": "bab1d6ef59066459ced0ed18b5620d5d13374fc8",
+      "fix": "00eb79cfdf1e23790a25f63ecfd64ff4123bd8de"
+    },
+    "trees": {
+      "parent": "3279136ef7f0f5380656d88f18c11a00fefc2b53",
+      "fix": "c41e54068b93cbd4c659723e77291c7476e2d932"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/context/ResourceBasedMessageSourceConfigurer.java",
+            "blob": "2a1598da9ef2ec206bcdce943977b959b2abd568",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/context/ResourceBasedMessageSourceConfigurer.java",
+            "blob": "b97c5a6dbfdb05eb8489bbfaa0886a6ff730441f",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot-autoconfigure/src/test/java/org/springframework/boot/autoconfigure/context/MessageSourceAutoConfigurationTests.java",
+            "blob": "5004731292ee8bcc40c2248550d38d4fbc89b6bf",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot-autoconfigure/src/test/java/org/springframework/boot/autoconfigure/context/MessageSourceAutoConfigurationTests.java",
+            "blob": "73ba571079d9713fb41246cc2853476238c68d2b",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U13.1",
+      "domain": "Configure `[A, B]` and read `k`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "`U+00C3 U+00B6` → `ö`",
+      "basis": "B overwrites A. Decoding B’s UTF-8 value as Latin-1 yields two characters, while UTF-8 yields one.",
+      "falsifier": "The merge returns two characters, `é` or a fallback.",
+      "control": "U13.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "encoding=UTF-8 / A(4)=6B 3D C3 A9 / B(4)=6B 3D C3 B6 / order=[A, B] / k[en_GB]=String(2)=\\u00C3\\u00B6 codePoints=U+00C3 U+00B6"
+        },
+        "fix": {
+          "return": "encoding=UTF-8 / A(4)=6B 3D C3 A9 / B(4)=6B 3D C3 B6 / order=[A, B] / k[en_GB]=String(1)=\\u00F6 codePoints=U+00F6"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "observed": {
+            "return": "encoding=UTF-8 / A(4)=6B 3D C3 A9 / B(4)=6B 3D C3 B6 / order=[A, B] / k[en_GB]=String(2)=\\u00C3\\u00B6 codePoints=U+00C3 U+00B6"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "observed": {
+            "return": "encoding=UTF-8 / A(4)=6B 3D C3 A9 / B(4)=6B 3D C3 B6 / order=[A, B] / k[en_GB]=String(1)=\\u00F6 codePoints=U+00F6"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U13.2",
+      "domain": "Reverse only the common file order to `[B, A]`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "`U+00C3 U+00A9` → `é`",
+      "basis": "A now supplies the last definition. The expected character is the string used to encode A.",
+      "falsifier": "The last file loses or the merged text is garbled.",
+      "control": "U13.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "encoding=UTF-8 / B(4)=6B 3D C3 B6 / A(4)=6B 3D C3 A9 / order=[B, A] / k[en_GB]=String(2)=\\u00C3\\u00A9 codePoints=U+00C3 U+00A9"
+        },
+        "fix": {
+          "return": "encoding=UTF-8 / B(4)=6B 3D C3 B6 / A(4)=6B 3D C3 A9 / order=[B, A] / k[en_GB]=String(1)=\\u00E9 codePoints=U+00E9"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "observed": {
+            "return": "encoding=UTF-8 / B(4)=6B 3D C3 B6 / A(4)=6B 3D C3 A9 / order=[B, A] / k[en_GB]=String(2)=\\u00C3\\u00A9 codePoints=U+00C3 U+00A9"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "observed": {
+            "return": "encoding=UTF-8 / B(4)=6B 3D C3 B6 / A(4)=6B 3D C3 A9 / order=[B, A] / k[en_GB]=String(1)=\\u00E9 codePoints=U+00E9"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U13.3",
+      "domain": "Configure ISO-8859-1 and supply a single resource encoded in ISO-8859-1 with `k=ö`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return `ö`.",
+      "basis": "The explicit charset agrees with the legacy properties reader.",
+      "falsifier": "Either revision returns a replacement character or fails to load.",
+      "control": "U13.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "encoding=ISO-8859-1 / resource(3)=6B 3D F6 / k[en_GB]=String(1)=\\u00F6 codePoints=U+00F6"
+        },
+        "fix": {
+          "return": "encoding=ISO-8859-1 / resource(3)=6B 3D F6 / k[en_GB]=String(1)=\\u00F6 codePoints=U+00F6"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "observed": {
+            "return": "encoding=ISO-8859-1 / resource(3)=6B 3D F6 / k[en_GB]=String(1)=\\u00F6 codePoints=U+00F6"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "observed": {
+            "return": "encoding=ISO-8859-1 / resource(3)=6B 3D F6 / k[en_GB]=String(1)=\\u00F6 codePoints=U+00F6"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U13.4",
+      "domain": "Set `windows-1252`, supply `k=€` encoded in that charset, then read `k` for `Locale.UK` and `Locale.JAPAN`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Before, each returns `U+0080`. After, each returns `€`.",
+      "basis": "The Windows code page decodes the euro sign differently from Latin-1 and UTF-8. Common messages are independent of locale.",
+      "falsifier": "The merge assumes UTF-8 for every charset or changes the answer with locale.",
+      "control": "U13.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "encoding=windows-1252 / resource(3)=6B 3D 80 / k[en_GB]=String(1)=\\u0080 codePoints=U+0080 / k[ja_JP]=String(1)=\\u0080 codePoints=U+0080"
+        },
+        "fix": {
+          "return": "encoding=windows-1252 / resource(3)=6B 3D 80 / k[en_GB]=String(1)=\\u20AC codePoints=U+20AC / k[ja_JP]=String(1)=\\u20AC codePoints=U+20AC"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "observed": {
+            "return": "encoding=windows-1252 / resource(3)=6B 3D 80 / k[en_GB]=String(1)=\\u0080 codePoints=U+0080 / k[ja_JP]=String(1)=\\u0080 codePoints=U+0080"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "observed": {
+            "return": "encoding=windows-1252 / resource(3)=6B 3D 80 / k[en_GB]=String(1)=\\u20AC codePoints=U+20AC / k[ja_JP]=String(1)=\\u20AC codePoints=U+20AC"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U13.5",
+      "domain": "Configure a single ASCII `k=old` resource, read `k`, then call `setCommonMessages(null)` and configure the same source again. Read `k` a second time.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "`[old, missing]` → `[old, old]` predicted. Reconfiguration may leave a stale key.",
+      "basis": "The parent explicitly applies the cleared value. The merged [property mapper](https://github.com/spring-projects/spring-boot/blob/00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/core/spring-boot/src/main/java/org/springframework/boot/context/properties/PropertyMapper.java) skips nulls. A fresh source with no resources has no such key.",
+      "falsifier": "The second merged read falls back to `missing`, or the parent also retains `old`.",
+      "control": "U13.6",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+        },
+        "fix": {
+          "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "observed": {
+            "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "observed": {
+            "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U13.6",
+      "domain": "Repeat the reconfiguration history of U13.5 with `setCommonMessages(List.of())` in place of `null`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return `[old, missing]`.",
+      "basis": "An empty list is a value. The parent maps it to no properties, and the merge loads no file into an empty set. Either way the earlier key is gone.",
+      "falsifier": "Either revision still returns `old` on the second read: the stale key of U13.5 would then come from configuring twice, and not from the null.",
+      "control": "U13.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=empty list, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+        },
+        "fix": {
+          "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=empty list, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "observed": {
+            "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=empty list, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "observed": {
+            "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=empty list, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U13.7",
+      "domain": "For every charset of the JDK that has an encoder and carries `k=` and one probe character unchanged, configure that charset with a single resource encoded in it and read `k`. The probe is the first of é, €, ж, あ, 中, א, ก, 가 and A that the charset carries.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Of 173 charsets, 165 are swept. Parent: 28 return the probe, and all 165 return what `Properties.load` reads from the same bytes as ISO-8859-1. Merge: all 165 return the probe.",
+      "basis": "The JDK’s own decoder for the selected charset gives the probe for all 165. For 28 of them the bytes of this line are the same as in ISO-8859-1.",
+      "falsifier": "A count differs: a charset the merge reads with another decoder, or one the parent already honoured.",
+      "control": "U13.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "charsets=173 cannotEncode=2 noProbe=6 swept=165 / readAsSelectedCharset=28 readAsLatin1=165 neither=0 / firstNotSelected=Big5"
+        },
+        "fix": {
+          "return": "charsets=173 cannotEncode=2 noProbe=6 swept=165 / readAsSelectedCharset=165 readAsLatin1=28 neither=0 / firstNotSelected=none"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "observed": {
+            "return": "charsets=173 cannotEncode=2 noProbe=6 swept=165 / readAsSelectedCharset=28 readAsLatin1=165 neither=0 / firstNotSelected=Big5"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+          "observed": {
+            "return": "charsets=173 cannotEncode=2 noProbe=6 swept=165 / readAsSelectedCharset=165 readAsLatin1=28 neither=0 / firstNotSelected=none"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 7
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U13.1",
+      "U13.2",
+      "U13.3",
+      "U13.4",
+      "U13.5",
+      "U13.6",
+      "U13.7"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "7bcac12b5b18ab12d9b01bf92f2fe1e9a98e12db78382c895fa0d1d044553ed0",
+        "jobReceiptSha256": "8562f2056f114658423571814e145de55caa9a7bffceb07ed49f1270634d9b67",
+        "revisions": {
+          "parent": "bab1d6ef59066459ced0ed18b5620d5d13374fc8",
+          "fix": "00eb79cfdf1e23790a25f63ecfd64ff4123bd8de"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "7bcac12b5b18ab12d9b01bf92f2fe1e9a98e12db78382c895fa0d1d044553ed0",
+        "jobReceiptSha256": "8562f2056f114658423571814e145de55caa9a7bffceb07ed49f1270634d9b67",
+        "revisions": {
+          "parent": "bab1d6ef59066459ced0ed18b5620d5d13374fc8",
+          "fix": "00eb79cfdf1e23790a25f63ecfd64ff4123bd8de"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U13.1 to U13.5 are the brief’s. Rows U13.6 to U13.7 were added by this run and registered with them, before any measurement. The observations are of ResourceBasedMessageSourceConfigurer on the two pinned core/spring-boot-autoconfigure archives (4.2.1-SNAPSHOT) with Spring Framework 7.1.0 and Temurin 25.0.5+8, called directly with no application context and no basenames. XML common messages, bundle files and their own decoding are outside them. U13.7 covers every charset of this JDK that carries its probe unchanged (165 of 173), with one character for each.",
+  "findings": [
+    {
+      "id": "RC-1962e6ae62",
+      "kind": "remaining-defect",
+      "shape": "changed",
+      "claim": "U13.5",
+      "role": "Remaining defect",
+      "statement": "`[old, missing]` → `[old, old]` predicted. Reconfiguration may leave a stale key.",
+      "domain": "Configure a single ASCII `k=old` resource, read `k`, then call `setCommonMessages(null)` and configure the same source again. Read `k` a second time.",
+      "observed": {
+        "parent": {
+          "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+        },
+        "fix": {
+          "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+        "fix": "runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json"
+      },
+      "observedSha256": "0e94ad110951e1cd71adadbe4b4500c9e3ef65e07e6d95fee0cd1553c3616934",
+      "expected": {
+        "parent": {
+          "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+        },
+        "fix": {
+          "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064"
+        }
+      }
+    }
+  ]
+}
