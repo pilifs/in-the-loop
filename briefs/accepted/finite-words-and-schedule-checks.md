@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: finite-words-and-schedule-checks
-revision: 1
-definitionSha256: 9f704d4407978ffa8c615bfd89630e1f7fba833f33defd9a414cece7a457f3a3
-predecessor: null
+revision: 2
+definitionSha256: b3e1f9eab81c8c120b78cfc7b757c2daf19ef94ac5373a35d2c8474fb11378c1
+predecessor: 9f704d4407978ffa8c615bfd89630e1f7fba833f33defd9a414cece7a457f3a3
 recordKind: runnable
 ---
 
@@ -162,11 +162,11 @@ Stop once every work item has its comparison or a reproducible first blocker wit
     "family": null,
     "intent": "product",
     "lineage": {
-      "kind": "commissioned"
+      "kind": "amendment"
     },
-    "predecessor": null,
+    "predecessor": "9f704d4407978ffa8c615bfd89630e1f7fba833f33defd9a414cece7a457f3a3",
     "queueName": "finite-words-and-schedule-checks",
-    "revision": 1
+    "revision": 2
   },
   "members": {},
   "prompts": {
@@ -289,7 +289,7 @@ Stop once every work item has its comparison or a reproducible first blocker wit
       "aimsToUnblock": [],
       "cycles": "0",
       "earlySetup": "no",
-      "holdAfter": "yes",
+      "holdAfter": "no",
       "kind": "product",
       "memory": "20G",
       "placement": {
@@ -316,7 +316,7 @@ Stop once every work item has its comparison or a reproducible first blocker wit
       "generatedBrief": "built-in",
       "handover": "kind product",
       "handoverCompactAt": "review override",
-      "holdAfter": "front matter",
+      "holdAfter": "amended",
       "kind": "front matter",
       "memory": "built-in",
       "model": "front matter",
@@ -399,8 +399,8 @@ Stop once every work item has its comparison or a reproducible first blocker wit
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `finite-words-and-schedule-checks` · **Revision:** `1` · **Record kind:** `runnable`
-- **Definition SHA-256:** `9f704d4407978ffa8c615bfd89630e1f7fba833f33defd9a414cece7a457f3a3`
+- **Brief ID:** `finite-words-and-schedule-checks` · **Revision:** `2` · **Record kind:** `runnable`
+- **Definition SHA-256:** `b3e1f9eab81c8c120b78cfc7b757c2daf19ef94ac5373a35d2c8474fb11378c1` · **Predecessor:** `9f704d4407978ffa8c615bfd89630e1f7fba833f33defd9a414cece7a457f3a3`
 
 ### Runs and Results
 
@@ -422,6 +422,7 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-21T04:40:02Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Items 3-4 of registered-schedule-checks split into their own brief to run after boolean-predicates-and-word-lemmas; same settings as that br… |
+| 2026-12-21T07:48:49Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, settings.execution.holdAfter, settings.origins.holdAfter | Operator removed all holds; the queue continues after this brief |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -430,6 +431,10 @@ Not yet executed.
 {
   "annotations": [],
   "appliedEvents": {
+    "ev-c508577def78d7b5": {
+      "at": "2026-12-21T07:48:49Z",
+      "kind": "settings-change"
+    },
     "ev-c58029c57f975b0e": {
       "at": "2026-12-21T04:40:02Z",
       "kind": "created"
@@ -453,9 +458,43 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "Items 3-4 of registered-schedule-checks split into their own brief to run after boolean-predicates-and-word-lemmas; same settings as that brief (agy Carbon high, Codex Astra 6.3 max review x2); the same agy session is compacted before the first text (handoverCompactAt 1k); the queue holds after it."
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "identity.lineage.kind",
+        "settings.execution.holdAfter",
+        "settings.origins.holdAfter"
+      ],
+      "at": "2026-12-21T07:48:49Z",
+      "changes": [
+        {
+          "after": "amendment",
+          "before": "commissioned",
+          "field": "identity.lineage.kind"
+        },
+        {
+          "after": "no",
+          "before": "yes",
+          "field": "settings.execution.holdAfter"
+        },
+        {
+          "after": "amended",
+          "before": "front matter",
+          "field": "settings.origins.holdAfter"
+        }
+      ],
+      "eventId": "ev-c508577def78d7b5",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "b3e1f9eab81c8c120b78cfc7b757c2daf19ef94ac5373a35d2c8474fb11378c1",
+      "newRevision": 2,
+      "priorDefinitionSha256": "9f704d4407978ffa8c615bfd89630e1f7fba833f33defd9a414cece7a457f3a3",
+      "priorRevision": 1,
+      "reason": "Operator removed all holds; the queue continues after this brief"
     }
   ],
-  "definitionSha256": "9f704d4407978ffa8c615bfd89630e1f7fba833f33defd9a414cece7a457f3a3",
+  "definitionSha256": "b3e1f9eab81c8c120b78cfc7b757c2daf19ef94ac5373a35d2c8474fb11378c1",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
