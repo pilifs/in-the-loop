@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 import retired
+import session_table
 
 ROOT = Path(__file__).resolve().parents[2]
 LINK = re.compile(r'(?<!\\)\[[^\]\n]*\]\((?:<([^>]+)>|((?:\\.|[^()\s\\]|\([^()\s]*\))+))(?:\s+"[^"]*")?\)')
@@ -133,6 +134,11 @@ def read_guide(root: Path, target: str) -> str:
     text = retired.text_of(page, root)
     if text is None:
         raise ValueError(f"{path}: cannot read guide")
+    # retired.text_of preserves line positions. On damaged markers its scanner
+    # deliberately sees everything. A section reader must never dump the index.
+    sessions = page == root / "llm-dlc/README.md"
+    if sessions and session_table.bounds(text) is None:
+        raise ValueError(f"{path}: cannot isolate the generated session table. Check the index markers.")
     outline = list(headings(text))
     if not fragment:
         if not outline:
@@ -153,7 +159,8 @@ def read_guide(root: Path, target: str) -> str:
             children.append(f"{number:4}  #{child}")
         if children:
             output.extend(["Subsections (open separately)", *children])
-        return "\n".join(output).rstrip()
+        section = "\n".join(output).rstrip()
+        return session_table.outside_table(section) if sessions else section
     raise ValueError(f"{target}: no such Markdown heading. List headings with --read {path}")
 
 

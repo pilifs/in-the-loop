@@ -1299,9 +1299,11 @@ tests and release for ignored tests, then measures Python tests individually.
 The wrapper measures CPU and memory and samples processes every 20 ms. Tests in a binary share a fixture
 directory and run one at a time. A test failure can fail the job.
 
-Look for `run.json`, both JUnit reports and `inventory.json` under the requested `--out` directory
-in the job workspace. The minimum test count only checks that some Rust tests ran.
-With a job attempt and source commit, the tool also writes [immutable observations](#cost-history-and-worker-inventories).
+After collection use `python3 jobs/pipeline.py report ID` for the outcome. Check the execution
+counts and [retained observations](#cost-history-and-worker-inventories) for each language and profile.
+The minimum test count only checks that some Rust tests ran. The runner can release a successful
+job’s workspace. Its `--out` directory holds `run.json`, JUnit reports and `inventory.json` during
+execution. Declare any of those files you need to keep as outputs when preparing the job.
 When those observations are applied, collection runs `estimate` to refresh the public `lib/tests/costs.json`.
 Check [collection status](../jobs/README.md#the-state-of-every-job-and-its-reason) for retained outputs
 or a failed hook before relying on that inventory.

@@ -263,7 +263,17 @@ class TheCheck(unittest.TestCase):
         self.assertEqual(read_guide(self.root, "llm-dlc/README.md#try-1"),
                          "llm-dlc/README.md:4\n## Try\nUse this.\n~~~md\n## Sample\n~~~\n"
                          "Subsections (open separately)\n   9  #next")
-        self.assertNotIn("Generated", read_guide(self.root, "llm-dlc/README.md#end"))
+        end = read_guide(self.root, "llm-dlc/README.md#end")
+        self.assertNotIn("Generated", end)
+        self.assertIn(INDEX_BEGIN + INDEX_END, end)
+        original = page.read_text()
+        for damaged in (original.replace(INDEX_END, ""), original + INDEX_BEGIN,
+                        original.replace(INDEX_BEGIN, "").replace(INDEX_END, "")):
+            page.write_text(damaged)
+            for fragment in ("", "#end", "#generated"):
+                with self.assertRaisesRegex(ValueError, "index markers"):
+                    read_guide(self.root, "llm-dlc/README.md" + fragment)
+        page.write_text(original)
         other = self.put("records/log.md", "# Log")
         (page.parent / "alias.md").symlink_to(other)
         for target in ("llm-dlc/README.md#missing", "records/log.md", "llm-dlc/alias.md", str(page)):
