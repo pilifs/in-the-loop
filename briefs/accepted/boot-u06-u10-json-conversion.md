@@ -458,14 +458,15 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `4fe587d38bcb760bf8b5cfa3b806b7be40cc68a0`
 
-Not yet executed.
+Domain run boot-u06-u10-json-conversion landed at 4fe587d38bcb760bf8b5cfa3b806b7be40cc68a0.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | setup | 3 | continuation | established | claude / claude-opus-5-5 (high) | `fabcd3c4-a38` | $7.19 | `8361f9f2aff4` |
 | domain | 1 | original | running | claude / claude-fable-5-2 (xhigh) | `32b29a4a-e6c` | unknown | `ptyuksrnpuxp` |
+| domain | 2 | original | established | ? / ? (?) | `—` | $35.93 | `4fe587d38bcb` |
 
 ### Runtime Bindings
 
@@ -474,6 +475,7 @@ Not yet executed.
 | generate | inactive | disabled | admission | `—` | — |
 | setup | completed | new | phase-start | `fabcd3c4-a384-489d-bac6-e17bd9dfd57e` | — |
 | domain | running | new | phase-start | `32b29a4a-e6cb-40be-96fe-241a08dda1a8` | — |
+| domain | completed | — | — | `—` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -484,6 +486,7 @@ Not yet executed.
 | 2026-12-15T06:11:08Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Record the previous settings before the reviewed update |
 | 2026-12-15T09:29:36Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.rule, runtimeRules.phases.domain.session.scope.client, runtimeRules.phases.domain.session.value, settings… | The user moved the remaining Boot U briefs' domain work to Claude Fable 5.2 at xhigh after boot-u01's Codex filter stop (VF-061). U06 starts… |
 | 2026-12-15T17:28:58Z | 3 → 3 | setup-handoff | prep-boot-u06-u10-json-conversion-9a885ba00aa1 | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u06-u10-json-conversion-setup.md |
+| 2026-12-21T13:04:05Z | 3 → 3 | result-recorded | brief_queue.py | result-recorded | Landed boot-u06-u10-json-conversion at 4fe587d38bcb760bf8b5cfa3b806b7be40cc68a0 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -526,12 +529,38 @@ Not yet executed.
       ],
       "kind": "runtime-binding"
     },
+    "land-bind-cadd553cbd708c": {
+      "at": "2026-12-21T13:04:05Z",
+      "causalOrder": [
+        "2026-12-21T13:04:05Z",
+        "1-land",
+        "cadd553cbd708c"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-cadd553cbd708c": {
+      "at": "2026-12-21T13:04:05Z",
+      "causalOrder": [
+        "2026-12-21T13:04:05Z",
+        "land-res-cadd553cbd708c"
+      ],
+      "kind": "result-recorded"
+    },
     "land-run-9ca2287a9c6c5e": {
       "at": "2026-12-15T17:28:58Z",
       "causalOrder": [
         "2026-12-15T17:28:58Z",
         "1-land",
         "9ca2287a9c6c5e"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-cadd553cbd708c": {
+      "at": "2026-12-21T13:04:05Z",
+      "causalOrder": [
+        "2026-12-21T13:04:05Z",
+        "1-land",
+        "cadd553cbd708c"
       ],
       "kind": "run-recorded"
     },
@@ -734,21 +763,67 @@ Not yet executed.
       "priorDefinitionSha256": "221370682efb9fc9505358df60a6e12c06765a0074a11d6a6bf936b687511747",
       "priorRevision": 3,
       "reason": "Attached setup record annotation from llm-dlc/loops/boot-u06-u10-json-conversion-setup.md"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-21T13:04:05Z",
+      "causalOrder": [
+        "2026-12-21T13:04:05Z",
+        "land-res-cadd553cbd708c"
+      ],
+      "changes": [],
+      "eventId": "land-res-cadd553cbd708c",
+      "eventRef": "land-res-cadd553cbd708c",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "221370682efb9fc9505358df60a6e12c06765a0074a11d6a6bf936b687511747",
+      "newRevision": 3,
+      "priorDefinitionSha256": "221370682efb9fc9505358df60a6e12c06765a0074a11d6a6bf936b687511747",
+      "priorRevision": 3,
+      "reason": "Landed boot-u06-u10-json-conversion at 4fe587d38bcb760bf8b5cfa3b806b7be40cc68a0"
     }
   ],
   "definitionSha256": "221370682efb9fc9505358df60a6e12c06765a0074a11d6a6bf936b687511747",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-21T13:04:05Z",
+        "land-res-cadd553cbd708c"
+      ],
+      "consumedRevision": [
+        "2026-12-21T13:04:05Z",
+        "land-res-cadd553cbd708c"
+      ],
+      "publicationState": [
+        "2026-12-21T13:04:05Z",
+        "land-res-cadd553cbd708c"
+      ],
+      "resultRevision": [
+        "2026-12-21T13:04:05Z",
+        "land-res-cadd553cbd708c"
+      ],
+      "status": [
+        "2026-12-21T13:04:05Z",
+        "land-res-cadd553cbd708c"
+      ],
+      "summary": [
+        "2026-12-21T13:04:05Z",
+        "land-res-cadd553cbd708c"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "221370682efb9fc9505358df60a6e12c06765a0074a11d6a6bf936b687511747",
+    "consumedRevision": 3,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "4fe587d38bcb760bf8b5cfa3b806b7be40cc68a0",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run boot-u06-u10-json-conversion landed at 4fe587d38bcb760bf8b5cfa3b806b7be40cc68a0."
   },
   "runs": [
     {
@@ -803,6 +878,28 @@ Not yet executed.
       "startedAt": "2026-12-15T21:23:21Z",
       "status": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-21T13:04:05Z",
+      "attempt": 2,
+      "briefRevision": 3,
+      "causalOrder": [
+        "2026-12-21T13:04:05Z",
+        "1-land",
+        "cadd553cbd708c"
+      ],
+      "definitionSha256": "221370682efb9fc9505358df60a6e12c06765a0074a11d6a6bf936b687511747",
+      "endedAt": "2026-12-21T13:01:33Z",
+      "eventId": "land-run-cadd553cbd708c",
+      "landedRevision": "4fe587d38bcb760bf8b5cfa3b806b7be40cc68a0",
+      "phase": "domain",
+      "runId": "boot-u06-u10-json-conversion",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-u06-u10-json-conversion/turns.jsonl",
+        "unknownTurns": 1,
+        "usd": 35.9295
+      }
     }
   ],
   "runtimeBindings": [
@@ -890,6 +987,22 @@ Not yet executed.
       "selectionRule": "new",
       "state": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-21T13:04:05Z",
+      "attempt": 2,
+      "causalOrder": [
+        "2026-12-21T13:04:05Z",
+        "1-land",
+        "cadd553cbd708c"
+      ],
+      "definitionSha256": "221370682efb9fc9505358df60a6e12c06765a0074a11d6a6bf936b687511747",
+      "eventId": "land-bind-cadd553cbd708c",
+      "landedRevision": "4fe587d38bcb760bf8b5cfa3b806b7be40cc68a0",
+      "phase": "domain",
+      "revision": 3,
+      "run": "boot-u06-u10-json-conversion",
+      "state": "completed"
     },
     {
       "bindingPoint": "admission",
