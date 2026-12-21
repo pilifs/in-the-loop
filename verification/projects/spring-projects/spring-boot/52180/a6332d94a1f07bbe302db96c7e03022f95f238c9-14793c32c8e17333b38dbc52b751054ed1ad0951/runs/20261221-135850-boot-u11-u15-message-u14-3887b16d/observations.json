@@ -1,0 +1,118 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "d2bad4317c423b099455afe2f37004ff9b689108888022964321e19f1cbcbc4c",
+  "runtimeSha256": "08b39e9ff99405e0bb6c3ee01eb964661e680d004c9e64bf72e5f582fba2fcc9",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "a40197c1e536040c0fa738d3103c38959ab09495bd7d7f443590f9a109199bbd",
+    "caller/Recorder.java": "40c90865a22c60ec866167cfb6ed8f6e04010ec579343007963ee84ceeee6313"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller$1.class": "422dcb6e931f38cbf7b0de02b7fb91960626bd6d34a954e96518737beaf64a16",
+        "PublicCaller.class": "5c300c00b6cb9cef9e9c2a042652a9268c370583300dda6e9350cc39d7594f80",
+        "Recorder.class": "f71f1e7564cadf771484eeb3500ca30ed9c6ace645515066a3ce9b80e2e0b5cf",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U14.1",
+          "outcome": {
+            "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(6)={top}} / result=threw java.lang.StringIndexOutOfBoundsException cause=null / providerAlone(String(6)=other})=String(6)=other} / resultEqualsProviderAlone=false / afterwards, the same interpolator on {top}: String(5)=other"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U14.2",
+          "outcome": {
+            "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=plain other=otherValue / template=String(6)={top}} / result=String(6)=plain} / providerAlone(String(6)=plain})=String(6)=plain} / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=plain"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U14.3",
+          "outcome": {
+            "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(5)={top} / result=String(5)=other / providerAlone(String(5)=other)=String(5)=other / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=other"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U14.4",
+          "outcome": {
+            "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(6)=other} / result=threw java.lang.StringIndexOutOfBoundsException cause=null / providerAlone(String(6)=other})=String(6)=other} / resultEqualsProviderAlone=false / afterwards, the same interpolator on {top}: String(5)=other"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U14.5",
+          "outcome": {
+            "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(7)={top}\\\\} / result=String(6)=other} / providerAlone(String(6)=other})=String(6)=other} / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=other"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U14.6",
+          "outcome": {
+            "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: t=o o=v / templates=3905 returned=3587 outOfBounds=318 otherThrown=0 / withoutOpeningBrace=1364 threw=170 equalsProviderAlone=1194 / firstOutOfBounds=String(2)=t}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U14.1",
+          "outcome": {
+            "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(6)={top}} / result=String(6)=other} / providerAlone(String(6)=other})=String(6)=other} / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=other"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U14.2",
+          "outcome": {
+            "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=plain other=otherValue / template=String(6)={top}} / result=String(6)=plain} / providerAlone(String(6)=plain})=String(6)=plain} / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=plain"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U14.3",
+          "outcome": {
+            "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(5)={top} / result=String(5)=other / providerAlone(String(5)=other)=String(5)=other / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=other"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U14.4",
+          "outcome": {
+            "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(6)=other} / result=String(6)=other} / providerAlone(String(6)=other})=String(6)=other} / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=other"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U14.5",
+          "outcome": {
+            "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(7)={top}\\\\} / result=String(6)=other} / providerAlone(String(6)=other})=String(6)=other} / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=other"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U14.6",
+          "outcome": {
+            "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: t=o o=v / templates=3905 returned=3905 outOfBounds=0 otherThrown=0 / withoutOpeningBrace=1364 threw=0 equalsProviderAlone=1364 / firstOutOfBounds=none"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

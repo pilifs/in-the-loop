@@ -1,0 +1,119 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "1e9ab7fbf51ec331f4dfe79368b8ec99bad431582a328d17b58a19f24f71bf66",
+  "runtimeSha256": "4f19ac8cead7fa7a156cb24da97f095036c148bb70233347f41e090da169bd05",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/MessageContexts.java": "3748781515c6041db1b451d25262c59157a0217b0221b5da3e21c1547510a7a6",
+    "caller/PublicCaller.java": "475e37d209a4c43fbc0ea9f083ce5a8ac1ebaac968d97d3320809e995b7d649c",
+    "caller/Recorder.java": "40c90865a22c60ec866167cfb6ed8f6e04010ec579343007963ee84ceeee6313"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "MessageContexts.class": "4e05bfbf1324c96a21cbaa9c48b05fc622b7f99ebffabd79561d6fd96e50c63d",
+        "PublicCaller.class": "86c8561f6fe1f38a53c1a0b4545600b509e997bd7d1ac63e19f5d9326740c59a",
+        "Recorder.class": "f71f1e7564cadf771484eeb3500ca30ed9c6ace645515066a3ce9b80e2e0b5cf",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U12.1",
+          "outcome": {
+            "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / foo=String(7)=missing"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U12.2",
+          "outcome": {
+            "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/other, test/my messages / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / foo=String(7)=missing"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U12.3",
+          "outcome": {
+            "return": "defaultLocale=de_DE / files: test/plain.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/plain / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U12.4",
+          "outcome": {
+            "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A; test/other.properties(23)=66 6F 6F 3D 6F 74 68 65 72 0A 65 78 74 72 61 3D 73 65 63 6F 6E 64 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar / extra=String(6)=second"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U12.5",
+          "outcome": {
+            "return": "defaultLocale=de_DE / files: test/mymessages.properties(10)=66 6F 6F 3D 61 6C 69 61 73 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(7)=missing"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U12.6",
+          "outcome": {
+            "return": "defaultLocale=de_DE / characters=U+0009 U+000B U+000C U+001C U+001D U+001E U+001F U+0020 separators=16 / activated=0 bar=0 missing=16 other=0 / firstNotRead=U+0009"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U12.1",
+          "outcome": {
+            "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U12.2",
+          "outcome": {
+            "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/other, test/my messages / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U12.3",
+          "outcome": {
+            "return": "defaultLocale=de_DE / files: test/plain.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/plain / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U12.4",
+          "outcome": {
+            "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A; test/other.properties(23)=66 6F 6F 3D 6F 74 68 65 72 0A 65 78 74 72 61 3D 73 65 63 6F 6E 64 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar / extra=String(6)=second"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U12.5",
+          "outcome": {
+            "return": "defaultLocale=de_DE / files: test/mymessages.properties(10)=66 6F 6F 3D 61 6C 69 61 73 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / foo=String(7)=missing"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U12.6",
+          "outcome": {
+            "return": "defaultLocale=de_DE / characters=U+0009 U+000B U+000C U+001C U+001D U+001E U+001F U+0020 separators=16 / activated=16 bar=16 missing=0 other=0 / firstNotRead=none"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
