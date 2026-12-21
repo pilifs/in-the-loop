@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: itl-documentation-north-star
-revision: 3
-definitionSha256: ef8b62025487b714e9ecf017cf6ae6bfafd5cbc6a5599e1339ea0ccb1839e80c
-predecessor: 747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4
+revision: 4
+definitionSha256: a57e3883a1ce0312e9d60f9c3c7c02b2bbce5d141835bba9c2254ed73dd93dad
+predecessor: ef8b62025487b714e9ecf017cf6ae6bfafd5cbc6a5599e1339ea0ccb1839e80c
 recordKind: runnable
 ---
 
@@ -95,9 +95,9 @@ Start with itl-documentation-renovation.md (audit, examples, proposed checks, ac
     "lineage": {
       "kind": "amendment"
     },
-    "predecessor": "747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4",
+    "predecessor": "ef8b62025487b714e9ecf017cf6ae6bfafd5cbc6a5599e1339ea0ccb1839e80c",
     "queueName": "itl-documentation-north-star",
-    "revision": 3
+    "revision": 4
   },
   "members": {},
   "prompts": {
@@ -111,9 +111,9 @@ Start with itl-documentation-renovation.md (audit, examples, proposed checks, ac
       "placeholders": [
         "brief"
       ],
-      "templateName": "aspirational-product",
-      "templatePath": "llm-dlc/loops/domain-prompt-aspirational-product.md",
-      "templateSha256": "e86aca12b336281e47a37c5adc9fa11758e36fc5bc0355e029b6fd7eebad8229"
+      "templateName": "verbatim",
+      "templatePath": "llm-dlc/loops/domain-prompt-verbatim.md",
+      "templateSha256": null
     }
   },
   "recordKind": "runnable",
@@ -239,7 +239,7 @@ Start with itl-documentation-renovation.md (audit, examples, proposed checks, ac
       "kind": "front matter",
       "memory": "review override",
       "model": "review override",
-      "prompt": "review override",
+      "prompt": "amended",
       "proofMode": "review override",
       "review": "review override",
       "reviewClient": "kind product",
@@ -250,7 +250,7 @@ Start with itl-documentation-renovation.md (audit, examples, proposed checks, ac
       "reviewFirst": "built-in",
       "reviewHandover": "kind product",
       "reviewSession": "kind product",
-      "session": "review override",
+      "session": "amended",
       "setup": "kind product",
       "setupClient": "built-in",
       "setupContinue": "built-in",
@@ -266,7 +266,7 @@ Start with itl-documentation-renovation.md (audit, examples, proposed checks, ac
         "handover": "compact",
         "handoverCompactAt": "450k",
         "model": "gpt-6.3-astra",
-        "prompt": "aspirational-product",
+        "prompt": "verbatim",
         "proofMode": "single-parent",
         "session": "new"
       },
@@ -318,8 +318,8 @@ Start with itl-documentation-renovation.md (audit, examples, proposed checks, ac
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `itl-documentation-north-star` · **Revision:** `3` · **Record kind:** `runnable`
-- **Definition SHA-256:** `ef8b62025487b714e9ecf017cf6ae6bfafd5cbc6a5599e1339ea0ccb1839e80c` · **Predecessor:** `747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4`
+- **Brief ID:** `itl-documentation-north-star` · **Revision:** `4` · **Record kind:** `runnable`
+- **Definition SHA-256:** `a57e3883a1ce0312e9d60f9c3c7c02b2bbce5d141835bba9c2254ed73dd93dad` · **Predecessor:** `ef8b62025487b714e9ecf017cf6ae6bfafd5cbc6a5599e1339ea0ccb1839e80c`
 
 ### Runs and Results
 
@@ -347,6 +347,7 @@ Not yet executed.
 | 2026-12-21T13:59:58Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | The user's documentation north star, queued after Boot u11 with the settings of the earlier long-running north stars. |
 | 2026-12-21T14:18:54Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | body, identity.lineage.kind | The user asked for absolute paths on this machine in place of the brief's relative attachment links. |
 | 2026-12-21T17:53:25Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.domain.continue, prompts.domain.continueInline, prompts.domain.first, prompts.domain.firstInline, prompts.domain.inlineContinue, pro… | The user's start and continue texts for the documentation foundation run |
+| 2026-12-21T18:14:44Z | 3 → 4 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.domain.templateName, prompts.domain.templatePath, prompts.domain.templateSha256, settings.origins.prompt, settings.origins.session, … | Use the supplied texts and allow native subagents |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -366,6 +367,10 @@ Not yet executed.
     "ev-aa74d982e87414d9": {
       "at": "2026-12-21T13:59:58Z",
       "kind": "created"
+    },
+    "ev-dc569ea178842091": {
+      "at": "2026-12-21T18:14:44Z",
+      "kind": "settings-change"
     },
     "launch-bind-4b5db581601ca4": {
       "at": "2026-12-21T17:53:55Z",
@@ -504,9 +509,61 @@ Not yet executed.
       "priorDefinitionSha256": "747220eeb975cd700fd9276acf1a27a7165470f601cc55fb40ebd55119f55ea4",
       "priorRevision": 2,
       "reason": "The user's start and continue texts for the documentation foundation run"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "prompts.domain.templateName",
+        "prompts.domain.templatePath",
+        "prompts.domain.templateSha256",
+        "settings.origins.prompt",
+        "settings.origins.session",
+        "settings.phases.domain.prompt"
+      ],
+      "at": "2026-12-21T18:14:44Z",
+      "changes": [
+        {
+          "after": "verbatim",
+          "before": "aspirational-product",
+          "field": "prompts.domain.templateName"
+        },
+        {
+          "after": "llm-dlc/loops/domain-prompt-verbatim.md",
+          "before": "llm-dlc/loops/domain-prompt-aspirational-product.md",
+          "field": "prompts.domain.templatePath"
+        },
+        {
+          "after": null,
+          "before": "e86aca12b336281e47a37c5adc9fa11758e36fc5bc0355e029b6fd7eebad8229",
+          "field": "prompts.domain.templateSha256"
+        },
+        {
+          "after": "amended",
+          "before": "review override",
+          "field": "settings.origins.prompt"
+        },
+        {
+          "after": "amended",
+          "before": "review override",
+          "field": "settings.origins.session"
+        },
+        {
+          "after": "verbatim",
+          "before": "aspirational-product",
+          "field": "settings.phases.domain.prompt"
+        }
+      ],
+      "eventId": "ev-dc569ea178842091",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "a57e3883a1ce0312e9d60f9c3c7c02b2bbce5d141835bba9c2254ed73dd93dad",
+      "newRevision": 4,
+      "priorDefinitionSha256": "ef8b62025487b714e9ecf017cf6ae6bfafd5cbc6a5599e1339ea0ccb1839e80c",
+      "priorRevision": 3,
+      "reason": "Use the supplied texts and allow native subagents"
     }
   ],
-  "definitionSha256": "ef8b62025487b714e9ecf017cf6ae6bfafd5cbc6a5599e1339ea0ccb1839e80c",
+  "definitionSha256": "a57e3883a1ce0312e9d60f9c3c7c02b2bbce5d141835bba9c2254ed73dd93dad",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
