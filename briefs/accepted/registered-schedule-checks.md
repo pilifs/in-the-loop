@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: registered-schedule-checks
-revision: 3
-definitionSha256: fe1f775e6b43605d9e75a0c8aabbcf8eef5eb761fc02ee939734e4cc4e580bb8
-predecessor: a833055eb0f729ed0ea969f338bf32c2a0fe3fd6e6f03a1503489f99185f89bb
+revision: 4
+definitionSha256: c8bddce89b90377fcba8656a0ceda4ecf5328b3089418b901746e3c470a267b8
+predecessor: fe1f775e6b43605d9e75a0c8aabbcf8eef5eb761fc02ee939734e4cc4e580bb8
 recordKind: runnable
 ---
 
@@ -22,7 +22,7 @@ Items 1 and 2 of this brief's first revision, Boolean predicates with direct JVM
 
 Treat these as separately verifiable changes. While jobs are pending, advance independent work. Bound the work to the named operations and fixtures. Record the next unsupported operation if a complete proof still needs a broader model.
 
-Read `ARCHITECTURE.md` and the library’s [proof output and ownership rules][libdocs]. Check the starting revision and reuse later fixes. In particular [Brief 20][b20] already advanced the initializer, charset, atomic array and JDK 8 models. The accepted [proof backlog stages 2–3][backlog] own the unchanged Jackson #1698 and example 341 replays and their own quantified cases. Keep those baselines independent and use new assessment identities for this work.
+Read `docs/architecture.md` and the library’s [proof output and ownership rules][libdocs]. Check the starting revision and reuse later fixes. In particular [Brief 20][b20] already advanced the initializer, charset, atomic array and JDK 8 models. The accepted [proof backlog stages 2–3][backlog] own the unchanged Jackson #1698 and example 341 replays and their own quantified cases. Keep those baselines independent and use new assessment identities for this work.
 
 ## 5. Close two recurring strict JDK gaps
 
@@ -61,7 +61,7 @@ Keep these independent of the two deliverables.
 
 ## Stopping point
 
-Return a results page with one row per work item, linked to the implementation, registered inputs, test or job receipts, strongest conclusion, cost and first remaining blocker. Include before/after timings under matched conditions, how much case code the author still needs and which second consumer worked without changes. Update `lib/README.md`, `ARCHITECTURE.md` and `llm-dlc/project-proof.md` where their contracts change, with minimal usage examples. Verify JSON and Markdown through normal review preparation and readback. Distinguish prepared from published.
+Return a results page with one row per work item, linked to the implementation, registered inputs, test or job receipts, strongest conclusion, cost and first remaining blocker. Include before/after timings under matched conditions, how much case code the author still needs and which second consumer worked without changes. Update `lib/README.md`, `docs/architecture.md` and `llm-dlc/project-proof.md` where their contracts change, with minimal usage examples. Verify JSON and Markdown through normal review preparation and readback. Distinguish prepared from published.
 
 Stop once every work item has its comparison or a reproducible first blocker with the next experiment named. Never relax a guard, add trust, treat a job exit as proof or increase a bound to meet a target. Resolve faulty controls before crediting the affected route.
 
@@ -113,9 +113,9 @@ Stop once every work item has its comparison or a reproducible first blocker wit
     "lineage": {
       "kind": "amendment"
     },
-    "predecessor": "a833055eb0f729ed0ea969f338bf32c2a0fe3fd6e6f03a1503489f99185f89bb",
+    "predecessor": "fe1f775e6b43605d9e75a0c8aabbcf8eef5eb761fc02ee939734e4cc4e580bb8",
     "queueName": "registered-schedule-checks",
-    "revision": 3
+    "revision": 4
   },
   "members": {},
   "prompts": {
@@ -348,8 +348,8 @@ Stop once every work item has its comparison or a reproducible first blocker wit
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `registered-schedule-checks` · **Revision:** `3` · **Record kind:** `runnable`
-- **Definition SHA-256:** `fe1f775e6b43605d9e75a0c8aabbcf8eef5eb761fc02ee939734e4cc4e580bb8` · **Predecessor:** `a833055eb0f729ed0ea969f338bf32c2a0fe3fd6e6f03a1503489f99185f89bb`
+- **Brief ID:** `registered-schedule-checks` · **Revision:** `4` · **Record kind:** `runnable`
+- **Definition SHA-256:** `c8bddce89b90377fcba8656a0ceda4ecf5328b3089418b901746e3c470a267b8` · **Predecessor:** `fe1f775e6b43605d9e75a0c8aabbcf8eef5eb761fc02ee939734e4cc4e580bb8`
 
 ### Runs and Results
 
@@ -373,6 +373,7 @@ Not yet executed.
 | 2026-12-15T09:12:02Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | The user chose Carbon for the domain work and Astra 6.3 xhigh for two review cycles, placed before the organic Boot brief. |
 | 2026-12-20T22:22:52Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | body, identity.lineage.kind | Items 1-2 moved to boolean-predicates-and-word-lemmas, which runs first; this brief keeps items 3-6 under their original numbers. Settings a… |
 | 2026-12-21T04:40:53Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | body | Items 3-4 moved to finite-words-and-schedule-checks (items 1-2 earlier to boolean-predicates-and-word-lemmas); this brief keeps items 5-6 un… |
+| 2026-12-21T22:51:35Z | 3 → 4 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | body | The root ARCHITECTURE.md was split up on 2026-12-21. Point both mentions at the design principles. |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -388,6 +389,10 @@ Not yet executed.
     "ev-619ca329a589b346": {
       "at": "2026-12-15T09:12:02Z",
       "kind": "created"
+    },
+    "ev-c5dea1207abfb72c": {
+      "at": "2026-12-21T22:51:35Z",
+      "kind": "settings-change"
     },
     "ev-fcfc79ef152cd34a": {
       "at": "2026-12-20T22:22:52Z",
@@ -722,9 +727,47 @@ Not yet executed.
       "priorDefinitionSha256": "a833055eb0f729ed0ea969f338bf32c2a0fe3fd6e6f03a1503489f99185f89bb",
       "priorRevision": 2,
       "reason": "Items 3-4 moved to finite-words-and-schedule-checks (items 1-2 earlier to boolean-predicates-and-word-lemmas); this brief keeps items 5-6 under their original numbers with a title that names them. Settings and position unchanged."
+    },
+    {
+      "actor": "Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931",
+      "affected": [
+        "body"
+      ],
+      "at": "2026-12-21T22:51:35Z",
+      "bodyDiff": [
+        "--- rev-3",
+        "+++ rev-4",
+        "@@ -13,7 +13,7 @@",
+        " ",
+        " Treat these as separately verifiable changes. While jobs are pending, advance independent work. Bound the work to the named operations and fixtures. Record the next unsupported operation if a complete proof still needs a broader model.",
+        " ",
+        "-Read `ARCHITECTURE.md` and the library’s [proof output and ownership rules][libdocs]. Check the starting revision and reuse later fixes. In particular [Brief 20][b20] already advanced the initializer, charset, atomic array and JDK 8 models. The accepted [proof backlog stages 2–3][backlog] own the unchanged Jackson #1698 and example 341 replays and their own quantified cases. Keep those baselines independent and use new assessment identities for this work.",
+        "+Read `docs/architecture.md` and the library’s [proof output and ownership rules][libdocs]. Check the starting revision and reuse later fixes. In particular [Brief 20][b20] already advanced the initializer, charset, atomic array and JDK 8 models. The accepted [proof backlog stages 2–3][backlog] own the unchanged Jackson #1698 and example 341 replays and their own quantified cases. Keep those baselines independent and use new assessment identities for this work.",
+        " ",
+        " ## 5. Close two recurring strict JDK gaps",
+        " ",
+        "@@ -52,7 +52,7 @@",
+        " ",
+        " ## Stopping point",
+        " ",
+        "-Return a results page with one row per work item, linked to the implementation, registered inputs, test or job receipts, strongest conclusion, cost and first remaining blocker. Include before/after timings under matched conditions, how much case code the author still needs and which second consumer worked without changes. Update `lib/README.md`, `ARCHITECTURE.md` and `llm-dlc/project-proof.md` where their contracts change, with minimal usage examples. Verify JSON and Markdown through normal review preparation and readback. Distinguish prepared from published.",
+        "+Return a results page with one row per work item, linked to the implementation, registered inputs, test or job receipts, strongest conclusion, cost and first remaining blocker. Include before/after timings under matched conditions, how much case code the author still needs and which second consumer worked without changes. Update `lib/README.md`, `docs/architecture.md` and `llm-dlc/project-proof.md` where their contracts change, with minimal usage examples. Verify JSON and Markdown through normal review preparation and readback. Distinguish prepared from published.",
+        " ",
+        " Stop once every work item has its comparison or a reproducible first blocker with the next experiment named. Never relax a guard, add trust, treat a job exit as proof or increase a bound to meet a target. Resolve faulty controls before crediting the affected route.",
+        " "
+      ],
+      "changes": [],
+      "eventId": "ev-c5dea1207abfb72c",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "c8bddce89b90377fcba8656a0ceda4ecf5328b3089418b901746e3c470a267b8",
+      "newRevision": 4,
+      "priorDefinitionSha256": "fe1f775e6b43605d9e75a0c8aabbcf8eef5eb761fc02ee939734e4cc4e580bb8",
+      "priorRevision": 3,
+      "reason": "The root ARCHITECTURE.md was split up on 2026-12-21. Point both mentions at the design principles."
     }
   ],
-  "definitionSha256": "fe1f775e6b43605d9e75a0c8aabbcf8eef5eb761fc02ee939734e4cc4e580bb8",
+  "definitionSha256": "c8bddce89b90377fcba8656a0ceda4ecf5328b3089418b901746e3c470a267b8",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],

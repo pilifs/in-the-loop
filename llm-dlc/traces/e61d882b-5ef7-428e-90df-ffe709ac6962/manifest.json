@@ -13,36 +13,36 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-21T22:10:20.844Z",
-  "duration_seconds": 2971958,
+  "ended": "2026-12-21T22:50:40.382Z",
+  "duration_seconds": 2974377,
   "stats": {
-    "turns": 1029,
-    "api_calls": 12161,
-    "tool_calls": 10529,
-    "tool_errors": 100,
+    "turns": 1031,
+    "api_calls": 12171,
+    "tool_calls": 10540,
+    "tool_errors": 101,
     "compactions": 49,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 128743,
-      "output_tokens": 8727881,
-      "cache_read_input_tokens": 3787397768,
-      "cache_creation_input_tokens": 24519790
+      "input_tokens": 128767,
+      "output_tokens": 8733209,
+      "cache_read_input_tokens": 3788226918,
+      "cache_creation_input_tokens": 24533204
     }
   },
   "tools": {
-    "Bash": 9592,
+    "Bash": 9600,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
     "Read": 125,
-    "ToolSearch": 70,
+    "ToolSearch": 71,
     "AskUserQuestion": 29,
     "CronCreate": 26,
-    "CronDelete": 24,
+    "CronDelete": 25,
     "ListAgents": 23,
     "TaskStop": 22,
     "Agent": 18,
-    "CronList": 13,
+    "CronList": 14,
     "Monitor": 13,
     "Skill": 5,
     "mcp__claude_ai_Claude_Docs__update": 5,
@@ -901,24 +901,24 @@
     {
       "index": 49,
       "started": "2026-12-21T21:54:45.256Z",
-      "ended": "2026-12-21T22:10:20.844Z",
-      "turns": 4,
-      "api_calls": 4,
+      "ended": "2026-12-21T22:50:40.382Z",
+      "turns": 6,
+      "api_calls": 14,
       "usage": {
-        "input_tokens": 8,
-        "output_tokens": 2557,
-        "cache_read_input_tokens": 235354,
-        "cache_creation_input_tokens": 59546
+        "input_tokens": 32,
+        "output_tokens": 7885,
+        "cache_read_input_tokens": 1064504,
+        "cache_creation_input_tokens": 72960
       },
-      "peak_context_tokens": 78567
+      "peak_context_tokens": 92355
     }
   ],
   "log": {
-    "sha256": "b4d903aea9384ed71f318a6b8fdfef4902ba7ece1b3cd07c935115b49fa0bd82",
-    "bytes": 59008809,
-    "lines": 56743,
+    "sha256": "5f6feced1a09f2ab2413fc605d224fb0e52e55550f36d80e6616bb1ea74062bb",
+    "bytes": 59060362,
+    "lines": 56818,
     "gzip_bytes": null,
-    "cutId": "ecdb5a4e14c3619fc9636e2dfe0ee6ea98305fb941982775cacd497bb75ee1d1",
+    "cutId": "4eca38e387b6692cdfd03a74f24d313d905751b169b19689b2f4103a2bdbd9fd",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -45060,6 +45060,14 @@
       "summary": "Run the Opus and Sonnet roles on Claude 5.6 and price it",
       "body": "The user moved every live Opus and Sonnet invocation from 5.5 to 5.6 on 2026-12-21. The default setup model of pull-request and Proof Workflow briefs, the setup phase's built-in model, the watcher's skill, the event demo and the pelican benchmark's Sonnet now name 5.6. Codex and agy run the same models for Opus 5.6 as they did for 5.5. The 5.5 names stay in those equivalences and in the price list for runs and queue entries that already name them. agy offers only the 5.5 Claude models, so its own limits are unchanged. Past records and the frozen external-upgrades benchmark are untouched.\n\nPrices come from Anthropic's pricing page, read 2026-12-21: Opus 5.6 is 4 in and 20 out, Sonnet 5.6 is 2 in and 10 out, in USD per million tokens, with the cache rates of 5.5. The workflow replay's version-1 fixture records the new default setup model, which is the only difference it observed.\n\nVerified with test_costs.py run --changed: 250 of 252 suites passed. test_workflow_replay.py passes with the recorded difference. test_plan_attempts.py fails only in a colour terminal, as VF-NEW-closed-output-test-colour records, and passes with NO_COLOR=1. One live call to each new model answered. Link check and test lint pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b4d903aea9384ed71f318a6b8fdfef4902ba7ece1b3cd07c935115b49fa0bd82"
+    },
+    {
+      "change_id": "mrkztzmxkrzsqvzlusvqrsynssqlqwts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief registered-schedule-checks",
+      "body": "Admit revision 4 of registered-schedule-checks with its frozen plan and queue decision.",
+      "log_sha256": "5f6feced1a09f2ab2413fc605d224fb0e52e55550f36d80e6616bb1ea74062bb"
     }
   ],
   "logs": {
@@ -56424,6 +56432,15 @@
       "lines": 56743,
       "gzip_bytes": null,
       "cutId": "ecdb5a4e14c3619fc9636e2dfe0ee6ea98305fb941982775cacd497bb75ee1d1",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "5f6feced1a09f2ab2413fc605d224fb0e52e55550f36d80e6616bb1ea74062bb": {
+      "url": null,
+      "bytes": 59060362,
+      "lines": 56818,
+      "gzip_bytes": null,
+      "cutId": "4eca38e387b6692cdfd03a74f24d313d905751b169b19689b2f4103a2bdbd9fd",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
