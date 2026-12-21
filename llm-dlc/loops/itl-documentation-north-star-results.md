@@ -74,8 +74,8 @@ None of 4,282 sides in 343 stored project reviews had the mismatch.
 - A missing marker in a disposable session table caused a focused read to emit 180,898 bytes. It now gives a diagnostic with empty stdout. A scoped example patch applied cleanly without including an unrelated edit.
 - The seven implementation selections passed 13, 368, 3,428, 3,977, 1,075, 129 and 3,429 tests respectively. Counts overlap. The largest selection skipped six verifier or fixture checks without a local release `jvmcontract`. Cost lint, retirement, the original audit and offline job previews passed.
 
-## Stopping point
+## Direction in progress
 
-Reached in the private workspace. The live routes work without the old manual and earlier admissions still resolve. Integration checks remain with the writer.
+This works in the private workspace. The live routes work without the old manual and earlier admissions still resolve. Integration checks remain with the writer.
 The [result lookup](../../briefs/README.md#explore-the-result) can show the brief’s original stopping point when given a digest filename. Use this named page for the outcome.
 No tracker changes, history rewrite, new service or publication was performed.
