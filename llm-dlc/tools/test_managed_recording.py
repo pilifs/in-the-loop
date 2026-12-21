@@ -121,4 +121,3 @@ class Recording(unittest.TestCase):
         history.changes.return_value = {"head":"1"*64}
         with patch.object(archive, "Events", return_value=history), self.assertRaises(ValueError):
             archive.preserve(self.root, worker)
-

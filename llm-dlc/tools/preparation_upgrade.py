@@ -38,6 +38,8 @@ def evidence_base(root, p, head):
     if host.ancestor(doc["candidate"], head):
         require(host.ancestor(doc["line"], doc["candidate"]), "unverified preparation baseline")
         return doc["line"]
+    require(host.ancestor(doc["previous"], head) and host.ancestor(doc["previousBase"], head),
+            "the worker no longer descends from its recovery head")
     return doc["previousBase"]
 
 
@@ -168,6 +170,9 @@ def command(api, root, args):
     require(args.confirm == details["confirm"], "preview the current upgrade and supply its exact --confirm digest")
     target = details["target"]
     if not rollback:
+        # Retain the last verified cut even for an interrupted continuation.
+        import recording_archive
+        recording_archive.preserve(home, run.folder)
         target = writer_workspace.merge_candidate(home, details["previous"], details["line"],
                          [f"Continue private setup of {name} with the current factory"])
         check_candidate(host, details["previous"], details["line"], target, owned)
@@ -180,4 +185,3 @@ def command(api, root, args):
         switch(run.folder, details["workingCopy"], target, rollback=rollback)
         require(rollback or not managed_recording.capabilities(run.folder), "worker protocol check failed after selection")
     return dict(**details, selected=target, recovery=str(path))
-

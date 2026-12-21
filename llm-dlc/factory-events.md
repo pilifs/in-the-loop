@@ -344,7 +344,13 @@ unset for ordinary operation. The controller copies just the selected writer
 rows. Only a matching admission and predecessor already in that journal
 become direct inputs. The writer still owns scheduling and delivery.
 
-If that initial observation fails, the controller reports a gap and continues
+A [host-local policy](early-setup.md#recording-managed-work) can also select
+managed legs and verification keeper work. `ManagedRecordingSelected` or
+`ManagedRecordingGap` names the binding and worker protocol. The legs and
+coverage readers report missing capabilities. A completed managed leg with
+zero selections also warrants investigation.
+
+In optional mode, if that initial observation fails, the controller reports a gap and continues
 without wrapping the client. Once enabled, the loop uses
 [`itl run --events-if-available`](../engine/cli/README.md#record-a-domain-event)
 for each Codex, Claude Code or agy text turn, including the summary. It checks

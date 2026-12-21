@@ -18,6 +18,7 @@ from run_record import Problem
 
 GRANT = "AGENT_CLIENT_ITL_JOURNAL_WRITE"
 SCHEMA = "managed-recording/v1"
+PROTOCOL = "managed-worker/v1"
 # Check the worker protocol at the selected checkout. Never execute
 # code from a private head to decide whether it is compatible.
 TOOLS = {
@@ -69,6 +70,11 @@ def write(path, data):
         stream.flush()
         os.fsync(stream.fileno())
     os.replace(stream.name, path)
+    directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
 
 
 def read(path):
@@ -144,7 +150,7 @@ class Selection:
             raise Problem("required ITL recording unavailable (" + self.gap + "). Check managed_recording.py status")
 
     def describe(self):
-        return dict(required=self.required, binarySha256=self.digest, gap=self.gap,
+        return dict(protocol=PROTOCOL, required=self.required, binarySha256=self.digest, gap=self.gap,
                     attempts=self.env.get("ITL_EVENT_ATTEMPTS") == "1",
                     roster=bool(self.env.get("ITL_EVENT_ATTEMPT_ROSTER")),
                     journalWrite=bool(self.env.get(GRANT)))
@@ -220,7 +226,8 @@ def main():
     try:
         if args.command == "status":
             doc = policy(root)
-            status = dict(policy=doc or "legacy-environment", workerMissing=capabilities(args.worker or root))
+            status = dict(policy=doc or "legacy-environment", protocol=PROTOCOL,
+                          workerMissing=capabilities(args.worker or root))
             if doc and doc["enabled"]:
                 status["pinMatches"] = pin(doc["binary"]) == doc["sha256"]
             print(json.dumps(status, indent=2))

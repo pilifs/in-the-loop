@@ -2,6 +2,7 @@
 import contextlib
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -11,10 +12,15 @@ from unittest.mock import patch, Mock
 import preparation_upgrade as upgrade
 import managed_recording
 from commit_writer import Authority
-from test_prune_workspaces import sh
 import writer_workspace
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+
+def fixture_jj(folder, *args):
+    subprocess.run(["jj", *args], cwd=folder, check=True, capture_output=True, timeout=10)
 
 
 class Upgrade(unittest.TestCase):
@@ -31,30 +37,31 @@ class Upgrade(unittest.TestCase):
             with self.assertRaisesRegex(upgrade.Problem, "private setup file changed"):
                 upgrade.check_candidate(host, "old", "line", "candidate", {"own"})
 
+    @cost("tool")
     def test_preview_select_and_restore_preserve_the_private_line(self):
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.enterContext(patch.dict(os.environ, JJ_USER="Local", JJ_EMAIL="test@example.invalid",
                                      HOME=str(tmp), JJ_CONFIG=os.devnull))
         root, folder = tmp / "source", tmp / "worker"
         root.mkdir()
-        sh(root, "jj", "git", "init", "--colocate")
+        fixture_jj(root, "git", "init", "--colocate")
         (root / "brief.md").write_text("unmodified")
-        sh(root, "jj", "describe", "-m", "base")
-        sh(root, "jj", "new")
+        fixture_jj(root, "describe", "-m", "base")
+        fixture_jj(root, "new")
         base = upgrade.run_common.working_parents(root)[0]
-        sh(root, "jj", "workspace", "add", "--name", "worker", "--colocate", "-r", "@-", str(folder))
+        fixture_jj(root, "workspace", "add", "--name", "worker", "--colocate", "-r", "@-", str(folder))
         task = folder / "verification/jobs/test.json"
         task.parent.mkdir(parents=True)
         task.write_text("private")
-        sh(folder, "jj", "describe", "-m", "private setup")
-        sh(folder, "jj", "new")
+        fixture_jj(folder, "describe", "-m", "private setup")
+        fixture_jj(folder, "new")
         old = upgrade.run_common.working_parents(folder)[0]
         for rel, marker in managed_recording.TOOLS.values():
             target = root / rel
             target.parent.mkdir(exist_ok=True, parents=True)
             target.write_text(marker)
-        sh(root, "jj", "describe", "-m", "new toolchain")
-        sh(root, "jj", "new")
+        fixture_jj(root, "describe", "-m", "new toolchain")
+        fixture_jj(root, "new")
         line = upgrade.run_common.working_parents(root)[0]
         host = Authority(root)
         api = SimpleNamespace(read=lambda _: {}, line=lambda _: line, watcher_root=lambda _: root,
@@ -91,4 +98,3 @@ class Upgrade(unittest.TestCase):
         self.assertEqual(upgrade.run_common.working_parents(folder), [old])
         self.assertTrue(managed_recording.capabilities(folder))
         self.assertEqual(task.read_text(), "private")
-

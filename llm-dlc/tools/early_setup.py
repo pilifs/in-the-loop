@@ -96,6 +96,8 @@ def held_selection(data, entry):
             or not re.fullmatch("[0-9a-f]{32}", selection["generation"])):
         return None
     p = entry.get("preparation")
+    if p and p.get("retry") and p["state"] not in ("cancelled", "stale", "blocked"):
+        return None
     if p and not p.get("retry"):
         if (p["state"] not in BUSY or p["generation"] != selection["generation"]
                 or p["family"] != selection["family"] or p["input"] != selection["input"]):

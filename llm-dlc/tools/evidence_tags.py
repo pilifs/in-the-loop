@@ -109,6 +109,8 @@ def _default(row):
     source, kind, data = row["source"], row["kind"], row["data"]
     if row["version"] != 1:
         return
+    if source == "managed-recording" and kind == "ManagedRecordingGap":
+        return "recording-gap"
     if source in ("jobs/direct", "jobs/batch") and kind == "JobResolved" and data.get("file_action") == "reuse":
         return "job-reuse"
     if source.startswith("java/") and kind == "PlanCheckBlocked":

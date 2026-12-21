@@ -372,7 +372,8 @@ class Advance(unittest.TestCase):
         self.poll()
         record = run_record.Run(self.root, name)
         p = self.entry("one")["preparation"]
-        key = "d"*64
+        import readiness
+        key = readiness.key({})
         task = dict(id="job", case="U1", needs=[dict(readiness=key)], batch=dict(id="setup", row="one"),
                     labels=dict(setup=["setup"]))
         family_gate.attach(task, early_setup.permit(p))
@@ -414,6 +415,12 @@ class Advance(unittest.TestCase):
         with self.assertRaisesRegex(q.Problem, "preview"):
             self.control(*args, "--confirm", "wrong", "--reason", "cannot provide this input")
         self.control(*args, "--confirm", preview["confirm"], "--reason", "consumer requires an unavailable classpath")
+        revoke = ("--revoke-withheld", "one", "--job", "job")
+        withdrawal = self.control(*revoke, "--preview")
+        self.control(*revoke, "--confirm", withdrawal["confirm"], "--reason", "inspect the cause again")
+        with self.assertRaisesRegex(q.Problem, "blocked"):
+            early_dispatch.accept(q, self.root, name)
+        self.control(*args, "--confirm", preview["confirm"], "--reason", "consumer remains unavailable")
         self.assertEqual(view["jobs"][0]["state"], "blocked")
         work = self.budget.jobs_by_run[name]
         work["outstanding"] = ["another"]

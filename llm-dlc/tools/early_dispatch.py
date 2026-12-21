@@ -631,7 +631,7 @@ def cli(api, root, args):
             raise Problem("specify only the upgrade operation and its preview or confirmation")
         try:
             return print(json.dumps(preparation_upgrade.command(api, root, args), indent=2))
-        except (run_record.Problem, run_common.Problem, OSError, ValueError, subprocess.SubprocessError) as exc:
+        except (run_record.Problem, run_common.Problem, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
             raise Problem(str(exc)) from exc
     if args.confirm:
         raise Problem("--confirm requires an upgrade or withheld disposition")

@@ -149,12 +149,28 @@ def legs(rows, turns, *, on_gap=None):
                 raise ValueError("invalid controller outcome")
             leg.update(end=dict(event=ref, outcome=p["outcome"], status=p["status"]))
 
+    def recording(row):
+        from managed_recording import PROTOCOL, TOOLS
+        data = row["data"]
+        binding, = row["inputs"]
+        leg = bindings[binding]
+        gap = data.get("gap")
+        if (binding != row["key"] or "recording" in leg or data["protocol"] != PROTOCOL
+                or row["kind"] != ("ManagedRecordingGap" if gap else "ManagedRecordingSelected")
+                or any(type(data[k]) is not bool for k in ("attempts", "roster", "journalWrite", "required"))
+                or gap is not None and (not isinstance(gap, str) or not gap.startswith("worker-missing-")
+                                        or set(gap.removeprefix("worker-missing-").split(",")) - TOOLS.keys())):
+            raise ValueError("invalid managed recording declaration")
+        leg["recording"] = dict(event=row["id"], **fields(data, "protocol required attempts roster journalWrite gap"))
+
     progress = []
     for row in rows:
         if row["version"] != 1:
             continue
         source, kind = row["source"], row["kind"]
-        if source == "feature-loop":
+        if source == "managed-recording":
+            checked_link(row, recording, on_gap=on_gap)
+        elif source == "feature-loop":
             progress.append(row)
         elif source == "intake" and kind == "BriefAdmitted":
             admissions[row["id"]] = row
@@ -210,6 +226,8 @@ def describe(reports):
             describe_submissions(turn, "    ")
         for item in leg.get("compactions", []):
             print("  compaction", item["invocation"], json.dumps(item.get("results", item.get("decision"))))
+        if (leg.get("recording") or {}).get("gap"):
+            print("  recording gap", leg["recording"]["gap"])
         if not leg["turns"]:
             print("  no linked client attempts")
         if end := leg["end"]:

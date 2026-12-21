@@ -175,6 +175,11 @@ def analyze(report, streams, native):
         if leg["state"] == "matched" and leg.get("expectedEnd") and not leg["ended"]:
             issue("leg", leg["expected"], "unknown", [leg["expected"]], [leg],
                   "controller end", "Verify both cutoffs against the independent completion.")
+        if recording := leg.get("recording"):
+            if recording.get("gap") or (leg["ended"] and not leg["selections"]):
+                issue("leg", leg["expected"], "unknown", [leg["expected"]], [leg],
+                      recording.get("gap") or "no bound selections",
+                      "Check worker capabilities and the controller log before the next launch.")
         if leg["state"] != "matched":
             issue("leg", leg["expected"], leg["state"], [leg["expected"]], [leg],
                   "controller binding", "Check the controller command, brief revision and session.")

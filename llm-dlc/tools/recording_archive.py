@@ -104,6 +104,8 @@ def seal(root, path, *, retiring=False, ended=None):
     saved = {**row, **row.get("retirement", {})}
     if "head" in saved and saved["head"] == history.changes()["head"]:
         _stored(root, saved, cli)
+        if ended is not None:
+            managed.write(path, row)
         return row
     cut = _capture(root, folder, cli, row["sha256"], stream)
     copy = Path(cut["copy"])
@@ -112,10 +114,11 @@ def seal(root, path, *, retiring=False, ended=None):
     history.changes(after=row["started"], offline=copy, groups=1)
     if retiring:
         require(history.changes()["head"] == cut["head"], "journal moved during retirement")
-    if row.get("head"):
+    if row.get("head") and ended is None:
         # Preserve the original end of the leg if the worker later did more work.
         row["retirement"] = cut
     else:
+        row.pop("retirement", None)
         row.update(cut)
         turns = history.read(kinds="ContextSelected", offline=copy)
         row["selections"] = sum(t["data"].get("legBinding") == row["binding"] and

@@ -33,6 +33,7 @@ def digest(raw):
 def evidence(host, folder, head, line, prep, view, job):
     """Check the actual blocked dependency against both immutable histories."""
     import family_gate
+    import readiness
     require(re.fullmatch("[A-Za-z0-9][A-Za-z0-9._-]*", job), "invalid job ID")
     row = single((r for r in view["jobs"] if r["id"] == job), "setup job")
     require(row["state"] == "blocked" and not any(row.get(k) for k in ("attempts", "result", "supersededBy"))
@@ -47,7 +48,8 @@ def evidence(host, folder, head, line, prep, view, job):
     resolver = single(request["resolvers"], "resolver")
     result = single((r for r in view["jobs"] if r["id"] == resolver), "resolver result")
     outcome = result.get("result") or {}
-    require(result["state"] == "collected" and outcome.get("status") == "failed"
+    require(resolver not in (view.get("collectedNotCommitted") or []) and resolver not in (view.get("stagedForRelease") or [])
+            and result["state"] == "collected" and outcome.get("status") == "failed"
             and not result.get("supersededBy") and outcome.get("path", "").startswith("verification/results/"),
             "expected a committed failed resolution")
 
@@ -79,7 +81,8 @@ def evidence(host, folder, head, line, prep, view, job):
             and item["operation"] == f"verification/readiness/{key}.json"
             and not any(r.get("key") == key for r in doc["ready"]), "task is not exclusively documented as withheld")
     operation = committed(head, item["operation"], local=True)
-    require(committed(line, item["operation"]) == operation, "readiness operation differs on the integration line")
+    require(readiness.key(json.loads(operation)) == key and committed(line, item["operation"]) == operation,
+            "readiness operation differs from the registered key or integration line")
     receipt = committed(line, outcome["path"] + "/result.json")
     collected = json.loads(receipt)
     spec = collected["job"]["spec"]
