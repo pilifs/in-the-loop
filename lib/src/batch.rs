@@ -101,7 +101,7 @@ fn load(options: &property::Options) -> Result<ClassPath, Error> {
     Ok(cp)
 }
 
-fn parameter(cp: &ClassPath, target: &str) -> Result<(String, String, String, bool), Error> {
+fn parameter(cp: &ClassPath, target: &str) -> Result<(String, String, String, bool, String), Error> {
     let (owner, name) = crate::verifier::parse_target(target).ok_or_else(|| Error::new("missing batch target"))?;
     let class = cp.application(&owner)?.ok_or_else(|| Error::new("missing batch class"))?;
     let m = crate::verifier::select_method(&class, target).map_err(Error::new)?;
@@ -110,7 +110,7 @@ fn parameter(cp: &ClassPath, target: &str) -> Result<(String, String, String, bo
         return Err(Error::new("partition requires a public static method with one int parameter"));
     }
     let names = m.parameter_names(&class.pool);
-    Ok((owner, name, names[0].clone(), class.is_interface()))
+    Ok((owner, name, names[0].clone(), class.is_interface(), m.descriptor.clone()))
 }
 
 fn selector_name(i: i32) -> String {
@@ -139,9 +139,15 @@ fn specialize(options: &mut property::Options, root: &Path, lo: i32, hi: i32, em
     if cp.exists(CALLS) || cp.exists("verificationselectors/Admission") {
         return Err(Error::new("specialization would shadow an application class"));
     }
-    let (owner, name, param, interface) = parameter(&cp, &options.target)?;
-    let target_desc = cp.application(&owner)?.and_then(|c| crate::verifier::select_method(&c, &options.target)
-        .ok().map(|m| m.descriptor.clone())).ok_or_else(|| Error::new("missing batch method"))?;
+    // select_method understands Java parameter lists. A JVM descriptor also
+    // specifies the return type, which must agree with the selected member.
+    let target = options.target.trim();
+    let descriptor_at = target.find('(').filter(|_| !target.ends_with(')'));
+    let by_parameter = descriptor_at.map(|at| format!("{}(int)", &target[..at]));
+    let (owner, name, param, interface, target_desc) = parameter(&cp, by_parameter.as_deref().unwrap_or(target))?;
+    if descriptor_at.is_some_and(|at| target[at..] != target_desc) {
+        return Err(Error::new(format!("selector target {target} does not match descriptor {target_desc}")));
+    }
     let (call_desc, required_post) = match target_desc.as_str() {
         "(I)I" => ("()I", "result == 1"),
         "(I)Z" => ("()Z", "result"),
@@ -199,7 +205,7 @@ fn claims(options: &mut property::Options, root: &Path, plan: Plan) -> Result<(V
         Plan::Selectors { lo, hi, emit_only } => specialize(options, root, lo, hi, emit_only),
         Plan::Intervals { lo, hi, cells } => {
             cover(lo, hi, &cells)?;
-            let (_, _, param, _) = parameter(&load(options)?, &options.target)?;
+            let (_, _, param, ..) = parameter(&load(options)?, &options.target)?;
             let original = options.assume.as_deref().unwrap_or("true");
             let post = options.assert.clone().ok_or_else(|| Error::new("intervals require an assertion"))?;
             let items = cells.iter().map(|c| {
@@ -381,6 +387,13 @@ mod tests {
         options.gaps = crate::bmc::gaps::GapMode::Strict;
         options.assume = Some("arg0 == -2 || arg0 == 1 || arg0 == 5".into());
         options.assert = Some("result".into());
+        for suffix in ["(I)I", "(int)bad"] {
+            let mut wrong = options.clone();
+            wrong.target = format!("Law#holds{suffix}");
+            let err = run(wrong, Plan::range("-3:6", false).unwrap(), 1).unwrap_err();
+            assert!(err.to_string().contains("does not match descriptor (I)Z"), "{err}");
+        }
+        options.target = "Law#holds(I)Z".into();
         let (data, exit) = run(options, Plan::range("-3:6", false).unwrap(), 2).unwrap();
         assert_eq!(exit, 1);
         assert_eq!(data["partition"]["descriptor"], "(I)Z");

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-21T05:12:38.797Z",
-  "duration_seconds": 697123,
+  "ended": "2026-12-21T05:19:41.801Z",
+  "duration_seconds": 697546,
   "stats": {
-    "turns": 7,
-    "api_calls": 505,
-    "tool_calls": 966,
-    "tool_errors": 16,
-    "compactions": 3,
-    "peak_context_tokens": 363809,
+    "turns": 8,
+    "api_calls": 543,
+    "tool_calls": 1030,
+    "tool_errors": 17,
+    "compactions": 4,
+    "peak_context_tokens": 365118,
     "usage": {
-      "input_tokens": 1190174,
-      "output_tokens": 163325,
-      "cache_read_input_tokens": 102433083,
+      "input_tokens": 1338395,
+      "output_tokens": 175774,
+      "cache_read_input_tokens": 107282662,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 489,
-    "Bash": 434,
-    "apply_patch": 36,
+    "exec": 525,
+    "Bash": 461,
+    "apply_patch": 37,
     "wait": 7
   },
   "files_touched": [
@@ -39,6 +39,7 @@
     "jobs/lean.md",
     "lib/README.md",
     "lib/python/lean_application.py",
+    "lib/src/batch.rs",
     "lib/src/jvm_witness.rs",
     "llm-dlc/durable-briefs.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent.md",
@@ -102,24 +103,38 @@
     {
       "index": 3,
       "started": "2026-12-15T06:04:15.198Z",
-      "ended": "2026-12-21T05:12:38.797Z",
+      "ended": "2026-12-21T05:15:06.853Z",
       "turns": 2,
-      "api_calls": 151,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 399954,
-        "output_tokens": 53534,
-        "cache_read_input_tokens": 38412000,
+        "input_tokens": 401317,
+        "output_tokens": 57385,
+        "cache_read_input_tokens": 39869596,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 363809
+      "peak_context_tokens": 365118
+    },
+    {
+      "index": 4,
+      "started": "2026-12-21T05:15:06.862Z",
+      "ended": "2026-12-21T05:19:41.801Z",
+      "turns": 1,
+      "api_calls": 34,
+      "usage": {
+        "input_tokens": 146858,
+        "output_tokens": 8598,
+        "cache_read_input_tokens": 3391983,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 156105
     }
   ],
   "log": {
-    "sha256": "5e9b7374d03bdbd7445dc6d19ddfed98cd0ba63b7f9a8e141a223ad60bc8bfcd",
-    "bytes": 8749714,
-    "lines": 3935,
+    "sha256": "e08bf440ef68edee4ac3b722da34ac67aba9ee2abe2176dfcb54b24c38013e65",
+    "bytes": 9917890,
+    "lines": 4226,
     "gzip_bytes": null,
-    "cutId": "1d277b6716f288410d600d6451b7d492ffa4227d384f7d7a72a9dfbddc85b512",
+    "cutId": "e13a2dc0b35e9801ae50c8c7f151bcc7415f71ecbdba5ae947a0298c1a42fbaf",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -292,6 +307,14 @@
       "summary": "Record the Boolean predicates and word lemmas review",
       "body": "Added the review fixes, prepared revision IDs, verification and follow-ups through the durable brief delivery annotation. Confirmed the prepared input and definition are byte-identical and the review section round-trips. All 131 targeted Python tests, 12 Rust tests and three durable review tests passed on the stable tree. The brief alone selected no tests and cost lint passed.",
       "log_sha256": "5e9b7374d03bdbd7445dc6d19ddfed98cd0ba63b7f9a8e141a223ad60bc8bfcd"
+    },
+    {
+      "change_id": "uxspvsxztnrlmlkpppqqtknxtvrnkvxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the requested JVM descriptor before selector specialization",
+      "body": "The emitter selected a Boolean member for Law#holds(I)I because method lookup treated a JVM descriptor as a bare name. Resolve the int overload once and check the exact descriptor before generating any calls. Keep Java parameter-list targets and integer specializations working.\n\nVerified all three Rust batch tests, the cross-language predicate replay test and cost lint. An emit-only CLI fixture with int and long overloads accepted (int) and (I)Z and refused (I)I, (J)Z, (long) and trailing text.",
+      "log_sha256": "e08bf440ef68edee4ac3b722da34ac67aba9ee2abe2176dfcb54b24c38013e65"
     }
   ],
   "logs": {
@@ -433,6 +456,15 @@
       "lines": 3935,
       "gzip_bytes": null,
       "cutId": "1d277b6716f288410d600d6451b7d492ffa4227d384f7d7a72a9dfbddc85b512",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "e08bf440ef68edee4ac3b722da34ac67aba9ee2abe2176dfcb54b24c38013e65": {
+      "url": null,
+      "bytes": 9917890,
+      "lines": 4226,
+      "gzip_bytes": null,
+      "cutId": "e13a2dc0b35e9801ae50c8c7f151bcc7415f71ecbdba5ae947a0298c1a42fbaf",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }
