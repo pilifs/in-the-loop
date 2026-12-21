@@ -427,6 +427,10 @@ class Coverage(unittest.TestCase):
                 multi.add("managed-recording", b, "ManagedRecordingGap",
                           dict(protocol="managed-worker/v1", required=False, gap="worker-missing-batch",
                                roster=False, attempts=False, journalWrite=False), b)
+            else:
+                multi.add("managed-recording", b, "ManagedRecordingSelected",
+                          dict(protocol="managed-worker/v1", required=False, gap=None,
+                               roster=True, attempts=True, journalWrite=True, workerFeatures={"planReceipts": False}), b)
             sel = multi.add("agent-client/agy", f"a{idx}/selection", "ContextSelected",
                             dict(attempt=f"a{idx}", session=f"s{idx}", invocation=f"i{idx}",
                                  run="run1", phase="p1", legBinding=b), f"i{idx}", b)
@@ -445,11 +449,18 @@ class Coverage(unittest.TestCase):
         turn_reasons = {f["observed"][0]["event"]: f["reason"]
                         for f in multi_report["findings"] if f["unit"] == "turn" and f["firstMissing"] == "outcome"}
         self.assertEqual(multi_report["controllers"][0]["recording"]["gap"], "worker-missing-batch")
+        self.assertNotIn("workerFeatures", multi_report["controllers"][0]["recording"])
+        self.assertEqual(multi_report["controllers"][1]["recording"]["workerFeatures"], {"planReceipts": False})
         self.assertIn("worker-missing-batch", [f["firstMissing"] for f in multi_report["findings"]])
         obs = multi_report["clients"]["observations"]
         self.assertEqual([r["candidate"] for r in obs[0]["candidates"]], ["c"*40])
         self.assertEqual(obs[1]["candidates"], [])
         self.assertEqual((turn_reasons[obs[0]["event"]], turn_reasons[obs[1]["event"]]), ("unknown", "pending"))
+
+        event = next(r for r in multi.rows if r["kind"] == "ManagedRecordingSelected")
+        event["data"]["workerFeatures"]["planReceipts"] = 1
+        invalid = analyze({"w": rows(multi)}, legs=leg_rows)
+        self.assertEqual([r["kind"] for r in invalid["gaps"]], ["ManagedRecordingSelected"])
 
     def test_accepted_review_needs_matching_judgment_receipt_revision_and_separate_delivery(self):
         case = Java(ROOT, next(ROOT.glob("verification/projects/apache/commons-io/879/*-*")))

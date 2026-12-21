@@ -33,6 +33,36 @@ TOOLS = {
 }
 
 
+# Advisory source markers only. A worker may predate these additions while
+# still meeting the launch contract. Check both the caller and its adapter.
+FEATURES = {
+    "claudeProgress": (("loop-common.sh", "loop_events.ClaudeProgress("), ("loop_events.py", "class ClaudeProgress:")),
+    "claudePolicy": (("claude_events.py", "permissionMode=permission_mode("), ("client_events.py", '"LaunchPolicy", _claude_policy(')),
+    "loopResults": (("loop-common.sh", "recording.result("), ("loop_events.py", '"LoopTurnResult"')),
+    "dispatchReceipts": (("client_events.py", "observation_roster.save("), ("observation_roster.py", "def save(")),
+    "planReceipts": (("project_plan.py", "observation_roster.plan("), ("observation_roster.py", "def plan(")),
+}
+
+
+def worker_features(folder):
+    tools = Path(folder).resolve() / "llm-dlc/tools"
+    sources = {}
+    for checks in FEATURES.values():
+        for name, _ in checks:
+            if name in sources:
+                continue
+            path = tools / name
+            sources[name] = b""
+            try:
+                if path.resolve() == path and path.is_file():
+                    with path.open("rb") as source:
+                        sources[name] = source.read(1 << 20)
+            except (OSError, RuntimeError):
+                pass
+    return {key: all(marker.encode() in sources[name] for name, marker in checks)
+            for key, checks in FEATURES.items()}
+
+
 def capabilities(folder):
     folder = Path(folder).resolve()
     missing = []
@@ -144,6 +174,7 @@ class Selection:
     required: bool = False
     digest: str | None = None
     gap: str | None = None
+    features: dict | None = None
 
     def require(self):
         if self.required and self.gap:
@@ -153,6 +184,7 @@ class Selection:
         return dict(protocol=PROTOCOL, required=self.required, binarySha256=self.digest, gap=self.gap,
                     attempts=self.env.get("ITL_EVENT_ATTEMPTS") == "1",
                     roster=bool(self.env.get("ITL_EVENT_ATTEMPT_ROSTER")),
+                    **({"workerFeatures": self.features} if self.features is not None else {}),
                     journalWrite=bool(self.env.get(GRANT)))
 
 
@@ -189,6 +221,7 @@ def select(root, queue=None, *, folder=None, keeper=False, environ=None):
         if config["journalWrite"] and not keeper:
             stripped[GRANT] = config["binary"]
     if not keeper and folder and result.env.get("ITL_EVENT_LEGS"):
+        result.features = worker_features(folder)
         if missing := capabilities(folder):
             result.gap = "worker-missing-" + ",".join(missing)
     return result
@@ -227,7 +260,8 @@ def main():
         if args.command == "status":
             doc = policy(root)
             status = dict(policy=doc or "legacy-environment", protocol=PROTOCOL,
-                          workerMissing=capabilities(args.worker or root))
+                          workerMissing=capabilities(args.worker or root),
+                          workerFeatures=worker_features(args.worker or root))
             if doc and doc["enabled"]:
                 status["pinMatches"] = pin(doc["binary"]) == doc["sha256"]
             print(json.dumps(status, indent=2))

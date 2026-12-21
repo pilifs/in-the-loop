@@ -41,6 +41,7 @@ class Recording(unittest.TestCase):
             got.require()
             self.assertEqual(got.env["ITL_EVENT_LEGS"], str(self.bin))
             self.assertTrue(got.describe()["roster"])
+            self.assertEqual(got.describe()["workerFeatures"], dict.fromkeys(m.FEATURES, True))
             for k in ("ITL_EVENT_CLI", "ITL_EVENT_INVOCATION", "ITL_EVENT_INPUT", m.GRANT):
                 self.assertNotIn(k, got.env)
         self.assertEqual(self.select(dict(entry="setup")).env, {"PATH": "/bin"})
@@ -59,6 +60,25 @@ class Recording(unittest.TestCase):
         self.save()
         with self.assertRaises(m.Problem):
             self.select(self.owner, folder=self.root).require()
+        # A review can inherit a domain head that predates optional features.
+        for rel, marker in m.TOOLS.values():
+            target = self.root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(marker)
+        old = self.select(dict(entry="chosen", phase="review"), folder=self.root)
+        old.require()
+        self.assertEqual(old.describe()["workerFeatures"], dict.fromkeys(m.FEATURES, False))
+        for name in ("loop-common.sh", "loop_events.py"):
+            path = Path("llm-dlc/tools") / name
+            (self.root / path).write_bytes((m.ROOT / path).read_bytes())
+        mixed = self.select(self.owner, folder=self.root)
+        mixed.require()
+        self.assertEqual({k for k, v in mixed.features.items() if v}, {"loopResults", "claudeProgress"})
+        self.assertFalse(any(old.features.values()))
+        link = self.root / "llm-dlc/tools/loop-common.sh"
+        link.unlink()
+        link.symlink_to(m.ROOT / "llm-dlc/tools/loop-common.sh")
+        self.assertFalse(any(m.worker_features(self.root).values()))
         self.save(journalWrite=True)
         self.assertEqual(self.select(self.owner).env[m.GRANT], str(self.bin))
         self.bin.write_bytes(b"changed")

@@ -67,6 +67,15 @@ A missing file stays unknown. Only exact receipt bytes and matching work identit
 can yield a verified result. This selection cannot find a call missing from both sources.
 The output contains whole journals, which may include other work. Keep the directory private.
 
+Use `python3 llm-dlc/tools/managed_recording.py status --worker FOLDER` from
+integration to inspect a proposed worker, including the original domain checkout
+for a review. `workerMissing` covers the required protocol. `workerFeatures`
+reports whether the controller found optional source markers for both the
+caller and adapter. A false value includes unreadable or indirect files.
+The launch freezes these hints in the leg policy and recording declaration.
+A missing field in a historical leg means unknown. These checks neither
+execute worker code nor authorize new paths.
+
 When attempt recording is enabled for a managed worker, a separate private
 activity directory stores one dispatch receipt per client attempt and one
 receipt per plan check with questions or applied revision. The roster retains
