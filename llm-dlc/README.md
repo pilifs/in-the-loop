@@ -430,6 +430,7 @@ python3 llm-dlc/tools/doc_links.py --read jobs/README.md#gradle-readiness-with-a
 
 The first command lists Markdown headings with line numbers. The second prints the heading and its
 text up to the next heading, then lists any subsections to open separately. Follow those that apply.
+Reading works offline even if the checkout lacks the job and run tools. Checking the live prompts needs their readers.
 Use the original page for HTML anchors, full procedures and pages outside the maintained set.
 
 Use `python3 llm-dlc/tools/doc_links.py --changed` for local links, including callers of moved pages.

@@ -8,10 +8,7 @@ import subprocess
 from pathlib import Path
 from urllib.parse import unquote
 
-import queue_settings
 import retired
-import run_record
-import single_run
 
 ROOT = Path(__file__).resolve().parents[2]
 LINK = re.compile(r'(?<!\\)\[[^\]\n]*\]\((?:<([^>]+)>|((?:\\.|[^()\s\\]|\([^()\s]*\))+))(?:\s+"[^"]*")?\)')
@@ -147,6 +144,11 @@ def read_guide(root: Path, target: str) -> str:
 
 def prompt_errors(root: Path) -> list[str]:
     """Check future prompts only. An admission can still bind older texts and handoff bytes."""
+    # Opening a guide in a partial checkout must work before the phase tools do.
+    import queue_settings
+    import run_record
+    import single_run
+
     errors = []
 
     def check(name, required, optional=()):

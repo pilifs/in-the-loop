@@ -32,7 +32,6 @@ import argparse
 import re
 import sys
 from pathlib import Path
-import queue_state
 import session_table
 
 REPO = Path(__file__).resolve().parents[2]
@@ -211,6 +210,8 @@ def still_here(root: Path, found: list[dict], planned: bool = False) -> list[dic
 
 def queue_copies(root: Path) -> set[str]:
     """The pages the queue's log names: its copies of the user's briefs, and the briefs written for it."""
+    import queue_state
+
     try:
         text = queue_state.journal_bytes(root).decode(errors="replace")
     except OSError:

@@ -226,6 +226,21 @@ class TheCheck(unittest.TestCase):
         errors = [error for p in guides(self.root) for error in broken(p, self.root, {target})]
         self.assertCountEqual([error.split(':')[0] for error in errors], callers)
 
+    @cost("tool")
+    def test_read_guide_before_the_job_and_run_tools_are_available(self):
+        for tool in ("doc_links.py", "retired.py", "session_table.py"):
+            self.put("llm-dlc/tools/" + tool, (TOOLS / tool).read_text())
+        self.put("jobs/README.md", "## Offline\nFirst step\n## Later\nAnother step\n")
+        cmd = [sys.executable, "-E", "-S", "llm-dlc/tools/doc_links.py", "--read"]
+        result = subprocess.run([*cmd, "jobs/README.md#offline"], cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("First step", result.stdout)
+        self.assertNotIn("Another step", result.stdout)
+        missing = subprocess.run([*cmd, "jobs/README.md#lost"], cwd=self.root, capture_output=True, text=True)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("jobs/README.md#lost", missing.stderr)
+        self.assertNotIn("Traceback", missing.stderr)
+
     def test_read_one_heading_without_printing_its_children_or_the_session_table(self):
         page = self.put("llm-dlc/README.md", "# Guide\n## Try\nFirst\n## Try\nUse this.\n~~~md\n## Sample\n~~~\n"
                         "### Next\nOmitted\n## End\n" + INDEX_BEGIN + "\n## Generated\n" + INDEX_END)

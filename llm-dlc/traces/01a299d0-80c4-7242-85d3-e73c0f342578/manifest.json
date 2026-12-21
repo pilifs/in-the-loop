@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T18:15:08.729Z",
-  "ended": "2026-12-21T19:18:05.869Z",
-  "duration_seconds": 3777,
+  "ended": "2026-12-21T19:19:06.748Z",
+  "duration_seconds": 3838,
   "stats": {
     "turns": 2,
-    "api_calls": 346,
-    "tool_calls": 610,
+    "api_calls": 354,
+    "tool_calls": 624,
     "tool_errors": 9,
     "compactions": 1,
     "peak_context_tokens": 406070,
     "usage": {
-      "input_tokens": 1154834,
-      "output_tokens": 129190,
-      "cache_read_input_tokens": 82531995,
+      "input_tokens": 1158500,
+      "output_tokens": 130076,
+      "cache_read_input_tokens": 85215882,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 290,
-    "Bash": 278,
+    "exec": 298,
+    "Bash": 283,
     "spawn_agent": 20,
-    "apply_patch": 15,
+    "apply_patch": 16,
     "followup_task": 3,
     "list_agent_models": 2,
     "send_message": 2
@@ -50,6 +50,7 @@
     "llm-dlc/tools/doc_links.py",
     "llm-dlc/tools/loop_review/README.md",
     "llm-dlc/tools/loop_review/native.py",
+    "llm-dlc/tools/retired.py",
     "llm-dlc/tools/test_architecture.py",
     "llm-dlc/tools/test_brief_batch.py",
     "llm-dlc/tools/test_loop_engine.py",
@@ -81,24 +82,24 @@
     {
       "index": 1,
       "started": "2026-12-21T18:49:23.604Z",
-      "ended": "2026-12-21T19:18:05.869Z",
+      "ended": "2026-12-21T19:19:06.748Z",
       "turns": 1,
-      "api_calls": 163,
+      "api_calls": 171,
       "usage": {
-        "input_tokens": 342546,
-        "output_tokens": 56997,
-        "cache_read_input_tokens": 35673901,
+        "input_tokens": 346212,
+        "output_tokens": 57883,
+        "cache_read_input_tokens": 38357788,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 333955
+      "peak_context_tokens": 337520
     }
   ],
   "log": {
-    "sha256": "a3fb9e091cda9b9a051a1181c1c7a7d20390bb874ac78c1e62b2b3a3b17b3ca9",
-    "bytes": 5919068,
-    "lines": 2688,
+    "sha256": "344da0b6f6d2d211e97814fe214ce5c408acf5fe50a50b1ccbee36f1a48d5f43",
+    "bytes": 5957482,
+    "lines": 2750,
     "gzip_bytes": null,
-    "cutId": "b18208ecd3a83690acdaf8d55a0e1a5e9c6876807714e2f7cdbd8dcda45fa8c5",
+    "cutId": "f94201dd413282774ba28e5848be6e0a3b5a641d99715707452623afeb25b3ff",
     "generation": 1,
     "stream": "01a299d0-80c4-7242-85d3-e73c0f342578"
   },
@@ -183,6 +184,14 @@
       "summary": "Distinguish position manifests from ordinary readiness requests",
       "body": "An ordinary job takes the operation file on the command line. A whole-brief domain job registers a manifest for a ready position and names a prepared view by its operation key. Make that choice visible at startup, when setup emits a task, and when an agent resumes mid-proof.\n\nVerified the emitted operation, key and manifest against each other. A disposable queue with a stand-in runner admitted a registered ready position and refused an unregistered or withheld one. The ordinary preview, client checks, guidance checks, cost lint and 3,425 selected tests passed.",
       "log_sha256": "a3fb9e091cda9b9a051a1181c1c7a7d20390bb874ac78c1e62b2b3a3b17b3ca9"
+    },
+    {
+      "change_id": "okwykxyqxrvovzptnqxyszplztqqlmtz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Open guide sections before the queue tools are available",
+      "body": "A partial checkout failed to open a guide because importing the live prompt reader loaded the job controller. Load it for prompt checks and load the queue store only when the retirement scanner needs historical records.\n\nVerified the reader using only the guide and three local Python files with site packages disabled. A missing heading returned a diagnostic. All 38 shared instruction heading links opened, the full guide and prompt scan passed, and all 24 selected tests and cost lint passed.",
+      "log_sha256": "344da0b6f6d2d211e97814fe214ce5c408acf5fe50a50b1ccbee36f1a48d5f43"
     }
   ],
   "logs": {
@@ -273,6 +282,15 @@
       "lines": 2688,
       "gzip_bytes": null,
       "cutId": "b18208ecd3a83690acdaf8d55a0e1a5e9c6876807714e2f7cdbd8dcda45fa8c5",
+      "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
+      "generation": 1
+    },
+    "344da0b6f6d2d211e97814fe214ce5c408acf5fe50a50b1ccbee36f1a48d5f43": {
+      "url": null,
+      "bytes": 5957482,
+      "lines": 2750,
+      "gzip_bytes": null,
+      "cutId": "f94201dd413282774ba28e5848be6e0a3b5a641d99715707452623afeb25b3ff",
       "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
       "generation": 1
     }
