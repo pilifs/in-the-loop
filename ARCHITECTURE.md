@@ -682,7 +682,9 @@ any individual step or confirm delivery to the archive.
 The [plan operation observer](llm-dlc/tools/plan_attempts.py) records individual
 checks and revision requests under the attempt opt-in. The projection joins
 outcomes to their exact starts within a stream. Repeated checks can share a
-recorded plan fact. The independent roster remains the source of known calls.
+recorded plan fact. A command that fails while printing its result can still
+have checked a plan or applied a revision. The action and the command outcome
+remain separate. The independent roster remains the source of known calls.
 
 The [offline reconciliation reader](llm-dlc/tools/evidence_match.py) counts physical
 submission attempts independently of resolutions. It uses the same direct

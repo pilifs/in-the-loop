@@ -369,7 +369,10 @@ def _operation(root, operation, dry_run=False):
         yield attempt
     except (ValueError, OSError) as exc:
         if attempt is not None:
-            attempt.finish("failed" if isinstance(exc, OSError) else "rejected")
+            # Writing to a closed text stream raises ValueError. Once the
+            # check or revision completed, an output error cannot reject it.
+            failed = isinstance(exc, OSError) or attempt.result is not None
+            attempt.finish("failed" if failed else "rejected")
         raise
     else:
         # A command whose result could not be written also exits unsuccessfully.

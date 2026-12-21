@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T16:09:47.175Z",
-  "duration_seconds": 71385,
+  "ended": "2026-12-21T16:10:36.181Z",
+  "duration_seconds": 71434,
   "stats": {
     "turns": 52,
-    "api_calls": 2768,
-    "tool_calls": 4923,
+    "api_calls": 2774,
+    "tool_calls": 4938,
     "tool_errors": 72,
     "compactions": 9,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 5428466,
-      "output_tokens": 1126265,
-      "cache_read_input_tokens": 797762064,
+      "input_tokens": 5433078,
+      "output_tokens": 1127652,
+      "cache_read_input_tokens": 799952862,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2376,
-    "Bash": 2374,
+    "Bash": 2383,
+    "exec": 2382,
     "followup_task": 65,
     "send_message": 42,
     "spawn_agent": 41,
@@ -178,24 +178,24 @@
     {
       "index": 9,
       "started": "2026-12-21T15:23:52.627Z",
-      "ended": "2026-12-21T16:09:47.175Z",
+      "ended": "2026-12-21T16:10:36.181Z",
       "turns": 3,
-      "api_calls": 158,
+      "api_calls": 164,
       "usage": {
-        "input_tokens": 361475,
-        "output_tokens": 55857,
-        "cache_read_input_tokens": 35969156,
+        "input_tokens": 366087,
+        "output_tokens": 57244,
+        "cache_read_input_tokens": 38159954,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 362944
+      "peak_context_tokens": 367474
     }
   ],
   "log": {
-    "sha256": "c166d0a033fded14161c6d3a5780feb6a960845923eec3a426584887e5f6dd4c",
-    "bytes": 41214002,
-    "lines": 22158,
+    "sha256": "f4f4b94967b962f79a76f3f4a6bce0a5af9811c35c39c52ef4e9fca1e0d70f75",
+    "bytes": 41275441,
+    "lines": 22213,
     "gzip_bytes": null,
-    "cutId": "d684096ce5724d25f1efc0ec75189b5250b144ef8dcf580aaa87d6b2bebba5ea",
+    "cutId": "94933611ab5e6a84287f9b5b21904af5968cc9c49158001a8e70f2068b64f7be",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1136,6 +1136,14 @@
       "summary": "Withhold attribution when a submission cites a rejected start",
       "body": "A malformed attempt could erase a disagreement between two turns and let the later submission claim the write. Track rejected inputs across the read boundary, preserve independently verified results and keep disputed returns out of write counts. Leave submissions without those references usable.\n\nPassed 87 focused matching, attempt, coverage and factory tests. The new direct and batch regressions reproduce the attribution error before the fix and cover prior starts, absent rosters and legacy returns. U06 and U11 report and tag replays were byte-identical.",
       "log_sha256": "c166d0a033fded14161c6d3a5780feb6a960845923eec3a426584887e5f6dd4c"
+    },
+    {
+      "change_id": "ssklkpksplomukqyzurrmotppurtpnpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Distinguish closed plan output from a validation rejection",
+      "body": "A closed text stream raises ValueError after a plan check or revision has already completed. Record command failure once a result exists, retaining the plan action and independent receipt diagnostic. Earlier validation failures remain rejections.\n\nReproduced a closed output stream after a denied receipt write. Passed 153 focused factory tests and 21 job tests, inventory lint, and fresh and incremental U06 and U11 replay with identical reports, summaries and tags.",
+      "log_sha256": "f4f4b94967b962f79a76f3f4a6bce0a5af9811c35c39c52ef4e9fca1e0d70f75"
     }
   ],
   "logs": {
@@ -2189,6 +2197,15 @@
       "lines": 22158,
       "gzip_bytes": null,
       "cutId": "d684096ce5724d25f1efc0ec75189b5250b144ef8dcf580aaa87d6b2bebba5ea",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "f4f4b94967b962f79a76f3f4a6bce0a5af9811c35c39c52ef4e9fca1e0d70f75": {
+      "url": null,
+      "bytes": 41275441,
+      "lines": 22213,
+      "gzip_bytes": null,
+      "cutId": "94933611ab5e6a84287f9b5b21904af5968cc9c49158001a8e70f2068b64f7be",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

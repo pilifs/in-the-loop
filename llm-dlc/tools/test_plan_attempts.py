@@ -177,6 +177,20 @@ class PlanAttempts(Checkout):
         self.assertEqual([r["kind"] for r in self.operations()], ["PlanOperationAttempted"] * 2)
         self.assertIn("ITL plan outcome gap", self.err.getvalue())
 
+    def test_closed_output_after_a_check_is_a_failure_even_with_a_denied_receipt(self):
+        from test_evidence_coverage import analyze
+        closed = StringIO()
+        closed.close()
+        with (patch.dict(os.environ, ITL_EVENT_ATTEMPT_ROSTER="/unused"),
+              patch("observation_roster.plan", side_effect=PermissionError("private")),
+              redirect_stdout(closed)):
+            self.assertEqual(project_plan.main(["check", URL], self.root), 2)
+        report = analyze({"w": list(self.history.rows.values())})
+        self.assertEqual(report["plans"]["facts"], 1)
+        self.assertEqual(self.results()[0]["outcome"], "failed")
+        self.assertEqual(report["gaps"], [])
+        self.assertEqual(report["reasons"]["denied"], 1)
+
     def test_output_failure_keeps_applied_revision_but_reports_command_failure(self):
         from test_evidence_coverage import analyze
         with (patch.dict(os.environ, ITL_EVENT_ATTEMPT_ROSTER="/unused"),

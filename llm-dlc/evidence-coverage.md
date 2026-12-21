@@ -370,8 +370,11 @@ machine-specific identities from the new file. All tags are advisory.
 When both `ITL_EVENT_CLI` and `ITL_EVENT_ATTEMPTS=1` are set, a plan check
 or revision gets a fresh `PlanOperationAttempted` occurrence. A matching
 `PlanOperationFinished` records the outcome. A blocked check can exit zero.
-Rejections, failures and applications are distinct. The observer pins the
-case and stable plan where available. An interrupted command or changing plan
+Rejections, failures and applications are distinct. If the command cannot
+write its output after a check or revision, the operation reports `failed`.
+The original plan fact and any receipt denial remain visible. Check the
+plan in force before retrying a revision. The observer pins the case and
+stable plan where available. An interrupted command or changing plan
 can leave the result unconfirmed. Reading a plan and previewing an edit
 produce no operation pair.
 
