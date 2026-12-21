@@ -6,15 +6,25 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**155 candidates** from 88 reviews of 80 pull requests: 39 regression candidate(s) on a merged revision, 88 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
+**155 candidates** from 88 reviews of 80 pull requests: 38 regression candidate(s) on a merged revision, 88 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
 
-**Confirmation coverage** · 0 of 126 eligible candidates reviewed · 0 confirmed external findings from 0 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
+**Confirmation coverage** · 1 of 126 eligible candidates reviewed · 0 confirmed external findings from 0 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
+
+## Assessed candidates
+
+Each decision names its scope. A review may leave impact open.
+
+- <a id="rc-1962e6ae62"></a>**`RC-1962e6ae62`** · [spring-projects/spring-boot #52829](https://github.com/spring-projects/spring-boot/pull/52829) · `U13.5` (Remaining defect) · registered as a defect; the two revisions differ
+  `[old, missing]` → `[old, old]` predicted. Reconfiguration may leave a stale key.
+  Parent `bab1d6ef5906` returned `encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+00…`. Merge `00eb79cfdf1e` returned `encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064`.
+  [Review](projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/review.md#remaining-defect--u135) · [Evidence](projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json)
+  **question** · 2026-12-21 · On the parent the second configure call clears the common messages and the key falls back. On the landing the call is skipped for a null property and the key still returns its old text. An empty list clears it on both. No document says which the method owes, so this is a question of intent. (The public message source configurer of Spring Boot on the two #52829 builds, called directly on one resource bundle message source: configured with one common messages resource, read, then configured again after the common messages property was set to null.)
 
 ## Regression candidates on a merged revision
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (39)
+### Changed by the merge, not yet classified (38)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -152,10 +162,6 @@ The merge changed each of these. One classified a regression is ready to be conf
   The lazy owner changes from text/html to text/x-demo. Expect the view to return null then text/x-demo on the parent, and text/html twice on the landing. Under live view semantics each revision misses one read.
   Parent `6e3602f4a3d2` returned `view=null -> text/x-demo / owner=text/html -> text/x-demo / previous=text/html original=text/html`. Merge `aaca41eb4262` returned `view=text/html -> text/html / owner=text/html -> text/x-demo / previous=text/html original=text/html`.
   [Review](projects/spring-projects/spring-boot/52282/6e3602f4a3d208d15e48e250d28653c85d324d76-aaca41eb4262b0570d610d97e30857fb3cb17089/review.md#remaining-defect--b085) · [Evidence](projects/spring-projects/spring-boot/52282/6e3602f4a3d208d15e48e250d28653c85d324d76-aaca41eb4262b0570d610d97e30857fb3cb17089/runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json)
-- <a id="rc-1962e6ae62"></a>**`RC-1962e6ae62`** · [spring-projects/spring-boot #52829](https://github.com/spring-projects/spring-boot/pull/52829) · `U13.5` (Remaining defect) · registered as a defect; the two revisions differ
-  `[old, missing]` → `[old, old]` predicted. Reconfiguration may leave a stale key.
-  Parent `bab1d6ef5906` returned `encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+00…`. Merge `00eb79cfdf1e` returned `encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064`.
-  [Review](projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/review.md#remaining-defect--u135) · [Evidence](projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json)
 - <a id="rc-f31935a20c"></a>**`RC-f31935a20c`** · [spring-projects/spring-data-elasticsearch #3023](https://github.com/spring-projects/spring-data-elasticsearch/pull/3023) · `D10.5` (Variation) · the fix side did not behave as predicted
   Predict [null,ok] on the parent and ["",ok] on the landing.
   Parent `5f297f1dc3da` returned `[null, "ok"]`. Merge `944e7e81ddf0` returned `["bronze", "ok"]`, predicted to return `["", "ok"]`.

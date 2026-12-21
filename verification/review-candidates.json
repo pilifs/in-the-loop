@@ -13,6 +13,155 @@
     "entry": 31
    }
   },
+  "RC-1962e6ae62": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 2dca147d-9441-4ae8-ae79-418de6a68614",
+     "at": "2026-12-21T14:46:09.156081+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "draft-question",
+      "assessor": "Claude Fable 5.2, domain session of boot-u11-u15-messages, review of recorded evidence",
+      "basis": "The parent calls the source's setter on every configure call, with null for a null or empty list. The landing maps the property through the property mapper, whose documentation says null values are filtered and not applied. The configurer's documentation says it applies sensible defaults tuned by the configuration properties and that the source can be tuned further. It promises no reset. The strongest reading against a defect is that an unset property should leave the application's own value alone, which is the usual Spring Boot idiom and what the landing does. The mapper came with the maintainer's polish commit of the pull request, not with the contributor's encoding fix.",
+      "checks": [
+       {
+        "detail": "First read old. After the property was set to null and the same source configured again, the second read is the fallback text missing.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+        "result": "absent",
+        "target": "Parent bab1d6ef5906"
+       },
+       {
+        "detail": "First read old. After the property was set to null and the same source configured again, the second read is still old.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+        "result": "reproduced",
+        "target": "Merge 00eb79cfdf1e"
+       },
+       {
+        "detail": "U13.6: with an empty list in place of null the second read is the fallback text on the parent and on the merge.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+        "result": "absent",
+        "target": "Control with an empty list, both pins"
+       },
+       {
+        "detail": "The configure method maps the common messages property through the property mapper, which does not call the setter for a null value. An empty list is loaded as empty properties and applied.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/context/ResourceBasedMessageSourceConfigurer.java",
+        "result": "source-only",
+        "target": "Source at the merge"
+       },
+       {
+        "detail": "The configure method calls the setter on every call, with null when the list is null or empty.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/bab1d6ef59066459ced0ed18b5620d5d13374fc8/core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/context/ResourceBasedMessageSourceConfigurer.java",
+        "result": "source-only",
+        "target": "Source at the parent"
+       },
+       {
+        "detail": "The second of the two merged commits, by a maintainer, rewrote the configure method with the property mapper. The contributor's commit changed the resource decoding alone.",
+        "evidence": "https://github.com/spring-projects/spring-boot/commit/cf778e5b353782023f481e1df6342af68b15d763",
+        "result": "source-only",
+        "target": "Polish commit of the pull request"
+       },
+       {
+        "detail": "A source that holds common messages of the application's own and is configured once with the property unset was not run. By source reading the parent clears them and the merge keeps them.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/core/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/context/ResourceBasedMessageSourceConfigurer.java",
+        "result": "not-run",
+        "target": "Reverse history, the application's own common messages"
+       }
+      ],
+      "control": "U13.6 is the same history with an empty list in place of null. It returns old and then the fallback text on both pins, so the second call reaches the source on the landing and null alone is skipped. U13.3 reads one resource in the selected charset and agrees on both pins.",
+      "date": "2026-12-21",
+      "fixes": [],
+      "id": "RC-1962e6ae62",
+      "impact": "demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/plan.json",
+       "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/original-deployment.json",
+       "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/public/comparison.json",
+       "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/public/caller/Recorder.java",
+       "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/evidence-notes.md"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-21",
+      "limits": "One witness: one ASCII resource, one key, a resource bundle message source with no basenames, Temurin 25.0.5+8 and the two reconstructed 4.2.1-SNAPSHOT archives with Spring Framework 7.1.0. No released artifact was run. The reverse history, a source holding the application's own common messages and configured once with the property unset, was read from source and not run. The other mapped settings were not asked.",
+      "obligation": "Does configuring a message source again, after the common messages property was set to null, remove the common messages an earlier call put there?",
+      "origin": "introduced",
+      "prediction": "The parent returns old and then the fallback text. The landing returns old twice. The remaining-defect row was registered before any run and both observations matched it.",
+      "public": true,
+      "rationale": "The difference is real, came with this merge and reaches application code only through a second configure call on a source that already holds common messages. The landing follows the documented rule of the mapper and may be the intended behavior. A short question to the maintainers would settle what configure owes a source it configured before. It is low priority, and filing it is the user's choice.",
+      "reach": "The configurer and the properties class are public, the setter takes a nullable list, and the class documentation offers the configurer to application code. The history is therefore a legal sequence of public calls. Spring Boot's own caller, the auto-configured bean method, configures a source it has just constructed, so it cannot meet a stale value. The receipt is of the direct calls. No application was started.",
+      "review": "reviewed",
+      "revisit": "A maintainer states what configure owes a previously configured source, the method documentation gains or loses a promise about unset properties, or a successor assessment runs the reverse history on both pins.",
+      "scope": "The public message source configurer of Spring Boot on the two #52829 builds, called directly on one resource bundle message source: configured with one common messages resource, read, then configured again after the common messages property was set to null.",
+      "search": "Searched open and closed issues and pull requests of spring-projects/spring-boot on 2026-12-21 for ResourceBasedMessageSourceConfigurer, common-messages, commonMessages, setCommonMessages and MessageSourceProperties PropertyMapper. No issue or pull request reports this behavior. Related and distinct: #51484 and its issue #20791, which added the configurer, #52829 itself, and #42472, an earlier pull request on the property. The configure method on the main branch that day has the same mapper line. Release notes were not searched.",
+      "subject": "spring-projects/spring-boot #52829 · U13.5 · RC-1962e6ae62 · original · bab1d6ef5906 → 00eb79cfdf1e",
+      "summary": "On the parent the second configure call clears the common messages and the key falls back. On the landing the call is skipped for a null property and the key still returns its old text. An empty list clears it on both. No document says which the method owes, so this is a question of intent.",
+      "surface": "public-api",
+      "title": "A message source keeps its common messages when it is configured again after the property was cleared",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-1962e6ae62",
+      "revisions": {
+       "parent": "bab1d6ef59066459ced0ed18b5620d5d13374fc8",
+       "fix": "00eb79cfdf1e23790a25f63ecfd64ff4123bd8de"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/52829",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/review.json",
+      "claim": "U13.5",
+      "kind": "remaining-defect",
+      "statement": "`[old, missing]` → `[old, old]` predicted. Reconfiguration may leave a stale key.",
+      "question": null,
+      "domain": "Configure a single ASCII `k=old` resource, read `k`, then call `setCommonMessages(null)` and configure the same source again. Read `k` a second time.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+0069 U+006E U+0067"
+       },
+       "fix": {
+        "return": "encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "0e94ad110951e1cd71adadbe4b4500c9e3ef65e07e6d95fee0cd1553c3616934",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "2a32c1c8771a5aab89077dc7e26cc45311a692f47ea97c739307798df3d97bc8",
+      "controlHeld": true,
+      "controls": "07f7d8a7cdc4e4c41696acf13cbc6566e51cc28a91f20aebdf48cc648e04cb53",
+      "deployment": "0dcfc86d69d0be5eb04d5faa025e26b371fa3c61ecb05292cbb41b72934a7b3f",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/evidence-notes.md": "649ccdbc5ca10df07973272b685623e2f41fcc2073ba8f86d1954296489d70c5",
+       "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/original-deployment.json": "647cc8084491ecbcb6dd002bde76ada30163f7cb9104b89c4ceeb8fa4244de0d",
+       "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/plan.json": "a457c2ded455bb88d01261346461ec9138a0ad487a35a20a509455bccb02f24d",
+       "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/public/caller/PublicCaller.java": "f15649f93ff550094e4571d51252aeddbabd5b278d7848e206454ca38b0e588b",
+       "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/public/caller/Recorder.java": "40c90865a22c60ec866167cfb6ed8f6e04010ec579343007963ee84ceeee6313",
+       "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/public/comparison.json": "193fee612b42bdd2e29fe0759e47a2ee43850fb40c0a4cfa8689b1e7a8deb593",
+       "verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json": "370d070999b8ae62118cd49a9672520ee08e55185e9d762a031439af23378855"
+      }
+     },
+     "evidenceSha256": "6bcbf896b2c0c165166134292db83b9cab0b8824b43a6277c2c881e1d0750d89",
+     "revision": "aaf87d3d799c8835afd8f324b3fc027d2b7b898a0104e9050aa5bdf75c8e5aba"
+    }
+   ]
+  },
   "RC-211eda77b2": {
    "at": "2026-12-13",
    "by": "proof-follow-ups-2",
