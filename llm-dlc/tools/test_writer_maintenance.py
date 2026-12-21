@@ -116,7 +116,16 @@ class Maintenance(unittest.TestCase):
               mock.patch.object(queue_keeping, "detached", side_effect=AssertionError)):
             # An ordinary active run keeps its original thirty-minute window.
             self.run_record.update(loop={})
-            cycle()
+            with mock.patch("writer_observe.observe") as reader:
+                with mock.patch.dict(os.environ, ITL_EVENT_WRITER=""):
+                    cycle()
+                reader.assert_not_called()
+                reader.side_effect = TimeoutError("private")
+                with mock.patch.dict(os.environ, ITL_EVENT_WRITER="/fixture/itl"):
+                    state = cycle()
+                self.assertEqual(state["health"]["itl"], {"gap": "TimeoutError"})
+                self.assertEqual(state["state"], "complete")
+                reader.assert_called_once()
             collect.assert_not_called()
             row["purpose"] = "resolve"
             self.run_record.update(loop={"ended": True})

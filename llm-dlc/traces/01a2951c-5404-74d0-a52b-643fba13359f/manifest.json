@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T04:19:23.748Z",
-  "duration_seconds": 28761,
+  "ended": "2026-12-21T04:26:39.207Z",
+  "duration_seconds": 29197,
   "stats": {
     "turns": 33,
-    "api_calls": 1354,
-    "tool_calls": 2218,
-    "tool_errors": 34,
+    "api_calls": 1390,
+    "tool_calls": 2274,
+    "tool_errors": 35,
     "compactions": 3,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 2742208,
-      "output_tokens": 527279,
-      "cache_read_input_tokens": 398363284,
+      "input_tokens": 2792413,
+      "output_tokens": 542555,
+      "cache_read_input_tokens": 416997398,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1099,
-    "Bash": 999,
-    "followup_task": 61,
+    "exec": 1126,
+    "Bash": 1026,
+    "followup_task": 63,
     "send_message": 29,
     "request_user_input_async": 10,
     "spawn_agent": 10,
@@ -93,24 +93,24 @@
     {
       "index": 3,
       "started": "2026-12-21T02:42:05.138Z",
-      "ended": "2026-12-21T04:19:23.748Z",
+      "ended": "2026-12-21T04:26:39.207Z",
       "turns": 7,
-      "api_calls": 311,
+      "api_calls": 347,
       "usage": {
-        "input_tokens": 544752,
-        "output_tokens": 126489,
-        "cache_read_input_tokens": 85217372,
+        "input_tokens": 594957,
+        "output_tokens": 141765,
+        "cache_read_input_tokens": 103851486,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 497059
+      "peak_context_tokens": 542812
     }
   ],
   "log": {
-    "sha256": "545a1fa09b00bdf62840b8db6f341e3e61477c46a5109ce90b48e18841df2934",
-    "bytes": 17597453,
-    "lines": 10608,
+    "sha256": "bcd4301c453de2c586a993d3b56abb0945cdbaa74c9797a26ecf17021c3c3c81",
+    "bytes": 17994869,
+    "lines": 10904,
     "gzip_bytes": null,
-    "cutId": "6264dbcb47cda0cb1994c59b4b5a7e5f60a38c27773e37e8e01ee9599cbf8420",
+    "cutId": "c92bf1413504e42575580699b51143009eb4ccbaa6c61e0da0025fc13edd5c6b",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -531,6 +531,14 @@
       "summary": "Record resolver submissions and verify collector observations like retained receipts",
       "body": "A resolver job now uses the same attempt and returned specification as the direct publication path. Pin selected receipt bytes under the collector locks, then check historical retry registrations and readiness outputs after release. Withhold a changed supplemental input without losing the authoritative collection. Verified the submission, batch and job input tests, including lock boundaries and changed output probes.",
       "log_sha256": "545a1fa09b00bdf62840b8db6f341e3e61477c46a5109ce90b48e18841df2934"
+    },
+    {
+      "change_id": "zmuyupyoxqprqvvkkoyzloulpzzxxyzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mirror canonical writer events and verify committed queue and review evidence",
+      "body": "Sample one private SQLite boundary without reconciling or leasing work. Preserve historical inputs, tie the current attempt, command and delivery states to a complete scan and add bounded writer details. Opt into the maintenance sampler with ITL_EVENT_WRITER or run the standalone reader. Additional readers check queue shards and accepted review pins on immutable revisions without opening the live queue or running handlers.\n\nThirty focused checks passed. A disposable writer covered all 47 inventoried kinds, 20 consumers and six delivery states. The isolated queue and accepted Java controls repeated with no new observations. A separate private readback matched native progress and all 6,467 delivery records, with zero new observations on a repeated scan.",
+      "log_sha256": "bcd4301c453de2c586a993d3b56abb0945cdbaa74c9797a26ecf17021c3c3c81"
     }
   ],
   "logs": {
@@ -999,6 +1007,15 @@
       "lines": 10608,
       "gzip_bytes": null,
       "cutId": "6264dbcb47cda0cb1994c59b4b5a7e5f60a38c27773e37e8e01ee9599cbf8420",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "bcd4301c453de2c586a993d3b56abb0945cdbaa74c9797a26ecf17021c3c3c81": {
+      "url": null,
+      "bytes": 17994869,
+      "lines": 10904,
+      "gzip_bytes": null,
+      "cutId": "c92bf1413504e42575580699b51143009eb4ccbaa6c61e0da0025fc13edd5c6b",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

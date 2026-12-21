@@ -1,0 +1,147 @@
+"""Writer observation from private WAL fixtures, with no live authority or ITL calls."""
+from copy import deepcopy
+import json
+from pathlib import Path
+from types import SimpleNamespace
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from commit_writer import BASE, JOURNAL
+from factory_events import identity
+from test_factory_events import History
+import writer_events
+from writer_ledger import Ledger
+import writer_observe as observer
+
+
+class Local(History):
+    def read(self, **options):
+        return list(self.rows.values())
+
+
+class Parity(unittest.TestCase):
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        git = root / ".git"
+        git.mkdir()
+        self.authority = SimpleNamespace(root=root, directory=git, read=lambda _: ({"repository": "fixture"}, []))
+        self.refs = {JOURNAL: "current", BASE: "base"}
+        self.authority.ref = self.refs.get
+        self.writer = self.enterContext(Ledger(git / "events.sqlite"))
+        self.history = Local(root)
+        self.request = dict(id="a"*64, repository="fixture", kind="SubmissionRecorded", submission="sample",
+                            attempt="one", before="a", candidate="b", tree="t")
+        self.writer.insert_event(self.request, [])
+        self.writer.observe_attempt(self.request, "recorded", {"reason": "private"})
+        self.command = "c" * 64
+        self.writer.issue("fixture", self.command, "RequestCheckpoint", "remote/origin/develop",
+                          {"target": "b"*40, "privateSample": "private"}, ["checkpoint"], select=False)
+        self.writer.db.execute("INSERT INTO progress VALUES ('journal','current')")
+
+    def capture(self):
+        return observer.observe(self.authority, self.history)
+
+    def test_snapshot_is_repeatable_and_never_claims_or_advances_writer(self):
+        prior = list(self.writer.db.iterdump())
+        self.assertFalse(self.capture()["journalPending"])
+        self.assertEqual(self.capture()["added"], 0)
+        self.assertEqual(prior, list(self.writer.db.iterdump()))
+        self.assertEqual(observer.read(self.history)["consumers"], self.writer.consumer_progress())
+        self.writer.observe_attempt(self.request, "stale", {"reason": "private"})
+        result = self.capture()
+        self.assertGreater(result["added"], 0)
+        self.assertIn("stale", [r["state"] for r in observer.read(self.history)["states"]])
+        self.writer.answer(self.command, "completed", dict(state="subsumed", individualTransition="unconfirmed",
+                                                          privateSample="private"))
+        self.refs[JOURNAL] = "later"
+        self.assertTrue(self.capture()["journalPending"])
+        states = observer.read(self.history)["states"]
+        self.assertEqual(states[0]["outcome"], "subsumed")
+        self.assertEqual(states[0]["individualTransition"], "unconfirmed")
+        self.assertNotIn("DevelopCheckpointPublished", json.dumps(self.history.rows))
+        self.assertNotIn("private", json.dumps(self.history.rows))
+
+    def test_all_delivery_states_and_a_repeated_pending_state_replay_at_each_cut(self):
+        def state(expected):
+            self.capture()
+            snapshot = observer.read(self.history)
+            self.assertEqual(snapshot["states"][-1]["state"], expected)
+            progress = writer_events.progress(self.history.read())
+            self.assertEqual(progress["deliveries"][0]["state"], expected)
+            self.assertEqual(progress["consumers"], self.writer.consumer_progress())
+            return snapshot["scan"]
+        first = state("pending")
+        lease = self.writer.claim("checkpoint")
+        state("leased")
+        self.assertTrue(self.writer.release_lease(lease))
+        returned = state("pending")
+        self.assertNotEqual(returned, first)
+        self.assertEqual(self.capture()["added"], 0)
+        for outcome in ("retry", "waiting", "blocked", "done"):
+            lease = self.writer.claim("checkpoint")
+            self.assertTrue(self.writer.settle(lease, outcome, {"lease": "private"}))
+            state(outcome)
+            if outcome != "done":
+                self.assertTrue(self.writer.retry(lease["event"]["id"], "checkpoint"))
+        self.assertEqual(observer.read(self.history, scan=first)["states"][-1]["state"], "pending")
+        self.assertNotIn("private", json.dumps(self.history.rows))
+
+    def test_large_gapped_sequence_preserves_launch_and_partial_append_has_no_new_cut(self):
+        original = self.capture()
+        with self.writer.transaction():
+            for i in range(508):
+                self.writer.fact("fixture", "InterventionObserved", "intervention", str(i), {}, ["notify"])
+        # Native cursors can be sparse. Leave a deliberate gap in this fixture.
+        self.writer.db.execute("UPDATE events SET seq=seq+3 WHERE seq=(SELECT max(seq) FROM events)")
+        self.writer.fact("fixture", "InterventionObserved", "intervention", "last", {}, ["notify"])
+        def interrupt(rows, *, final):
+            self.history.append(rows[:20])
+            raise TimeoutError()
+        with patch.object(self.history, "append_batches", side_effect=interrupt), self.assertRaises(TimeoutError):
+            self.capture()
+        self.assertEqual(observer.read(self.history)["scan"], original["scan"])
+        answer = self.capture()
+        self.assertEqual(answer["records"], 511)
+        self.assertGreater(answer["through"], answer["records"])
+        self.assertEqual(observer.read(self.history)["consumers"], self.writer.consumer_progress())
+        self.assertEqual(self.capture()["added"], 0)
+
+    def test_wrong_source_and_corrupt_state_pages_are_refused(self):
+        self.capture()
+        before = deepcopy(self.history.rows)
+        page = next(r for r in self.history.rows.values() if r["kind"] == "WriterStatePage")
+        page["inputs"].reverse()
+        with self.assertRaises(ValueError):
+            observer.read(self.history)
+        self.history.rows = before
+        for extra in (dict(files={"review.json": {"raw": "private"}}),
+                      dict(receipts={"job": {"source": "s", "receipt": "p", "private": "private"}}),
+                      dict(payload={"source": {"raw": "private"}})):
+            with self.assertRaises(ValueError):
+                observer._check_columns([dict(source="writer/fixture", data=dict(payload=extra))])
+        self.writer.fact("other", "AgentLegEnded", "run/a", "bad", {})
+        with self.assertRaises(ValueError):
+            self.capture()
+        self.assertEqual(self.history.rows, before)
+
+    def test_only_changed_sources_are_polled_and_a_replaced_baseline_is_rejected(self):
+        with patch.object(observer.time, "sleep"):
+            self.assertEqual(len(list(observer.follow(self.authority, self.history, polls=2))), 1)
+            visits = observer.follow(self.authority, self.history, polls=2)
+            next(visits)
+            self.refs[BASE] = "other"
+            with self.assertRaises(ValueError):
+                next(visits)
+
+    def test_reuse_keeps_original_invocation_and_rejects_changed_evidence(self):
+        # An explicit submission from a live invocation can precede catch-up.
+        with (patch.object(writer_events.factory_launch, "destination", return_value=self.history),
+              patch.dict("os.environ", ITL_EVENT_INVOCATION="prior", ITL_EVENT_INPUT="", ITL_EVENT_START="")):
+            writer_events.record_submission(self.history.root, 1, self.request)
+        self.capture()
+        ident = identity("writer/fixture", self.request["id"])
+        self.assertEqual(self.history.rows[ident]["inputs"], ["prior"])
+        self.history.rows[ident]["data"]["payload"]["submission"] = "different"
+        with self.assertRaises(ValueError):
+            self.capture()

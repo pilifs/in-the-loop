@@ -689,6 +689,10 @@ detail. Neither the report nor a replay authorizes a new release.
 
 ## Import other sources
 
+[Record or follow the indexed writer](writer-observation.md) to capture complete
+scans without exporting intermediate files. Select the additional queue and
+accepted-review checks only when those committed source objects are available.
+
 For an existing writer copy, run `factory_events.py --itl "$itl" import-writer FOLDER` from a separate Git worktree
 using the script's absolute path. Supply the [lab](../briefs/artifacts/getintheloop-events-north-star/lab/README.md)
 format with ordered `events.json` and `deliveries.json` from the same cut.
@@ -1186,4 +1190,5 @@ still refers to its own handoff.
 The opt-in path keeps scheduler policy, proof judgment, Git admission and disclosure authority with their original owners.
 The historical status command no longer needs a checkout of the writer line, delivery leases or a reconstructed SQLite database.
 A snapshot describes current delivery state at its cutoff. It cannot recover every earlier lease transition.
-Automatic catch-up, unbounded imports, cross-worktree joins and operational cutover remain outside this path.
+The optional writer reader catches up from the local index. Cross-worktree
+reconciliation uses [separate verified cuts](evidence-coverage.md).

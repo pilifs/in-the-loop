@@ -980,6 +980,22 @@ from a local or saved journal, checks application kinds and versions, and prints
 The ordinary tier runner and the writer's separate cost renderer isolate their children
 from this option. A local estimate cannot settle a writer projection.
 
+The [writer observer](llm-dlc/tools/writer_observe.py) reads one stable private ledger
+copy, scans every source page and uses the existing importer to preserve
+first-observation inputs. [Writer details](llm-dlc/tools/writer_details.py)
+add checked pins and causal references under a separate source. Command,
+submission and delivery state observations are selected by a complete scan.
+The [maintenance service](llm-dlc/tools/writer_service.py) can sample these
+states with a separate worker when the operator opts in. No observation
+takes a lease, reconciles the writer, authorizes a delivery or dispatches a handler.
+The [operator guide](llm-dlc/writer-observation.md) distinguishes recorded
+states from transitions between scans. The optional
+[queue reader](llm-dlc/tools/queue_events.py) validates committed audit shards
+on accepted revisions. The [review reader](llm-dlc/tools/review_observer.py)
+reopens exact accepted editions and their collector receipts, using the Java
+adapter only for supported qualification routes. Missing or disputed evidence
+cannot turn a publication into a verified judgment.
+
 [Writer observations](llm-dlc/tools/writer_events.py) project the outstanding deliveries, select viewer invalidations
 and bind disclosure decisions to local delivery receipts. On a guard-backed scan the adapter
 matches the finding confirmation by revision, checks the decision history against writer facts
