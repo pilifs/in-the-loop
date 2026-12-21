@@ -635,7 +635,9 @@ judgments, accepted revisions and separate acknowledgments. The
 preserves the earlier answer. A managed export with `--integration` selects the observed
 jobs, reads their files from one admitted tree and pins the independent receipts.
 The [brief reader](llm-dlc/tools/brief_evidence.py) keeps direct writer outcomes, Git
-ancestry and active invocation assertions separate. Only a uniquely attributed write
+ancestry and active invocation assertions separate. The receipt summary counts
+each execution status once and reports withheld readiness separately.
+Loop tags use the same decision and compaction vocabulary as the observer. Only a uniquely attributed write
 or resubmission can attach a matched receipt to a client turn. Tags have no role in evidence matching.
 
 Before publication, the [optional attempt observer](jobs/job_attempt_events.py)

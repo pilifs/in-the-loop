@@ -215,6 +215,7 @@ def export(root, brief, cli, out, *, integration=False):
         if collector:
             import brief_evidence
             brief_evidence.enrich(root, collector, native, histories, scratch=out.parent)
+            evidence_coverage.validate_native(native, scope)
             save()
         work.rename(out)
     return out / "manifest.json"

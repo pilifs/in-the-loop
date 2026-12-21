@@ -99,6 +99,43 @@ class Tags(unittest.TestCase):
             tags.update(self.path, [self.first], rules=rule, **options)
         self.assertEqual(json.loads(self.path.read_bytes()), result)
 
+    def test_loop_tags_are_bounded_replayable_and_isolate_agent_metadata(self):
+        def loop(i, kind, **data):
+            return event(i, "feature-loop", kind, reason="private text", **data)
+
+        events = [loop(1, "CycleDecision", cycle=1, decision="stop", basis="timeout", committed=False),
+                  loop(2, "CompactionPolicy", cycle=0, client="agy", outcome="skipped-auto"),
+                  loop(3, "LoopTurnResult", outcome="failed", steps=9, turnUsd=5),
+                  loop(4, "CycleDecision", cycle=1, decision="stop", basis="count", committed=True),
+                  loop(5, "CompactionPolicy", cycle=0, client="codex", outcome="skipped-auto"),
+                  loop(6, "LoopTurnResult", outcome=["private text"]),
+                  event(7, "other", "LoopTurnResult", outcome="failed"),
+                  loop(8, "CompactionPolicy", cycle=1, client="claude", outcome="failed"),
+                  loop(9, "CycleDecision", cycle=2, decision="not-asked", basis="count", committed=True)]
+        history = Snapshot(events[:2], events[2:])
+        received = []
+        options = dict(agent=lambda data: received.append(data) or [], agent_version="fixture.v1")
+        tags.update(self.path, [history.at(self.folder, group=1)], **options)
+        later = [history.at(self.folder)]
+        state = tags.update(self.path, later, **options)
+        self.assertEqual([tag["tag"] for tag in state["tags"]],
+                         ["cycle-timeout-stop", "compaction-skipped-auto", "loop-turn-failed",
+                          "compaction-failed", "cycle-not-asked"])
+        self.assertEqual(received[0], {"category": "cycle-timeout-stop", "kind": "CycleDecision"})
+        self.assertEqual(received[2], {"category": "loop-turn-failed", "kind": "LoopTurnResult"})
+        self.assertNotIn("private text", json.dumps([received, state]))
+        self.assertEqual(state, tags.update(self.folder / "replay.json", later, **options))
+
+        # The prerelease v4 cursor classified admission refusals alone.
+        import hashlib
+        state.pop("sha256")
+        state["policy"].pop("loop")
+        state["sha256"] = hashlib.sha256(tags._encode(state)).hexdigest()
+        self.path.write_text(json.dumps(state))
+        with self.assertRaisesRegex(ValueError, "fresh file"):
+            tags.update(self.path, later, **options)
+        self.assertEqual(json.loads(self.path.read_bytes()), state)
+
     def test_invalid_declarations_warn_without_leaking_data_or_disabling_other_rules(self):
         self.reuse["data"]["itlTags"] = ["unsafe label"]
         self.blocked["data"]["itlTags"] = ["overflow"] * 9

@@ -78,18 +78,8 @@ def checked_head(cli, copy, head, *, replay=False):
     require(check("impact", "--head", "--offline", copy) == head.encode(), "snapshot head mismatch")
 
 
-def load(path, cli):
-    """The executable is chosen by the operator, never by the manifest."""
-    path = path.absolute()
-    external(path.parent)
-    private(path.parent)
-    manifest = read(path)
-    require(manifest["schema"] == "itl-evidence/v1" and isinstance(manifest["scope"], dict)
-            and manifest["scope"] and manifest["utc"], "expected a versioned capture and scope")
-    require(cli.is_absolute() and cli.is_file() and factory.digest(cli.read_bytes()) == manifest["binary"],
-            "supply the pinned, trusted executable")
-    require(re.fullmatch("[0-9a-f]{64}", manifest["nativeSha256"]), "missing independent input digest")
-    native = read(child(path.parent, manifest["native"]), manifest["nativeSha256"])
+def validate_native(native, scope):
+    """Validate independent record envelopes without rereading the journal snapshots."""
     require(isinstance(native, dict) and isinstance(native.get("calls"), list)
             and type(native.get("exhaustive")) is bool, "expected a call roster and explicit completeness")
     for section in ("calls", "turns", "plans", "jobs", "results", "legs", "sources", "history",
@@ -104,9 +94,27 @@ def load(path, cli):
                 and "included" in pin and (pin["included"] is None or type(pin["included"]) is bool),
                 "invalid or duplicate candidate ancestry")
         candidates.add(pin["candidate"])
+    for result in native.get("results", []):
+        require("readinessVerdict" not in result or result["readinessVerdict"] in ("ready", "withheld", "none"),
+                "invalid readiness verdict")
     for leg in native.get("legs", []):
-        require(all(leg["brief"][k] == manifest["scope"][k] for k in ("briefId", "revision", "definitionSha256")),
+        require(all(leg["brief"][k] == scope[k] for k in ("briefId", "revision", "definitionSha256")),
                 "controller differs from scoped brief")
+
+
+def load(path, cli):
+    """The executable is chosen by the operator, never by the manifest."""
+    path = path.absolute()
+    external(path.parent)
+    private(path.parent)
+    manifest = read(path)
+    require(manifest["schema"] == "itl-evidence/v1" and isinstance(manifest["scope"], dict)
+            and manifest["scope"] and manifest["utc"], "expected a versioned capture and scope")
+    require(cli.is_absolute() and cli.is_file() and factory.digest(cli.read_bytes()) == manifest["binary"],
+            "supply the pinned, trusted executable")
+    require(re.fullmatch("[0-9a-f]{64}", manifest["nativeSha256"]), "missing independent input digest")
+    native = read(child(path.parent, manifest["native"]), manifest["nativeSha256"])
+    validate_native(native, manifest["scope"])
     histories, rows, sources = [], {}, {}
     history = factory.Events(factory.ROOT, cli, timeout=45)
     for source in manifest["streams"]:
@@ -395,9 +403,17 @@ def summary(report):
     if report["results"]:
         verified = [r for r in report["results"] if r["state"] == "matched"]
         attributed = sum(r["origin"] == "attributed" for r in verified)
-        outcomes = Counter(r.get("status") for r in verified)
+        # Never echo arbitrary receipt text. Keep the two common counts
+        # visible even when zero and account for every other matched receipt.
+        statuses = ("passed", "failed", "error", "timeout", "out-of-memory", "cancelled", "withheld")
+        outcomes = Counter(r["status"] if r.get("status") in statuses else "unknown" for r in verified)
+        breakdown = " · ".join(f"{outcomes[k]} {k}" for k in (*statuses, "unknown")
+                               if outcomes[k] or k in ("passed", "failed"))
         yield (f"{len(verified)} independently matched receipts · {attributed} with a submitting turn · "
-               f"{outcomes['passed']} passed · {outcomes['failed']} failed · {c['executionRetries']} execution retries.")
+               f"{breakdown} · {c['executionRetries']} execution retries.")
+        withheld = sum(r.get("readinessVerdict") == "withheld" for r in verified)
+        if withheld:
+            yield f"Readiness withheld on {count(withheld, 'matched receipt')} included above."
     decisions = sum(len(row.get("decisions", ())) for row in report["results"])
     if decisions or report.get("admissionRefusals"):
         yield (f"Admission history · {len(report['admissionRefusals'])} live refusal observations · "

@@ -127,8 +127,15 @@ class BriefEvidence(unittest.TestCase):
         brief_evidence.attach_work(report)
         self.assertEqual([len(t["work"]) for t in turns], [1, 0])
         self.assertEqual(turns[0]["work"][0]["resolution"], "written")
+
+    def test_summary_keeps_cycle_zero_and_counts_all_verified_outcomes(self):
+        results = [dict(state="matched", origin="attributed", status=value)
+                   for value in ("passed", "failed", "error", "timeout", "out-of-memory", "cancelled",
+                                 "withheld", None, "unrecognized private status")]
+        results.append(dict(state="unverified", origin="unknown", status="timeout"))
+        results[1]["readinessVerdict"] = "withheld"
         rendered = "\n".join(reader.summary(dict(
-            status="reconciled", reasons={}, nativeSessions=[], results=[], reviews=[], queue=[],
+            status="partial", reasons={}, nativeSessions=[], results=results, reviews=[], queue=[],
             counts=dict(unconfirmedSubmissions=0, missingCalls=0, totalCalls=0, exhaustive=True,
                         observedCalls=0, resolutions=0, jobs=0, results=0, executionRetries=0),
             plans=dict(facts=0, observations=[], operations=[], observedCalls=0),
@@ -141,6 +148,33 @@ class BriefEvidence(unittest.TestCase):
                      cycle=None, paired=1, candidates=[], work=[])]))))
         self.assertIn("claude compact 0 ·", rendered)
         self.assertIn("codex cycle ? ·", rendered)
+        self.assertIn("9 independently matched receipts", rendered)
+        self.assertIn("1 passed · 1 failed · 1 error · 1 timeout · 1 out-of-memory · 1 cancelled · 1 withheld · 2 unknown", rendered)
+        self.assertIn("Readiness withheld on 1 matched receipt", rendered)
+        self.assertNotIn("unrecognized private status", rendered)
+
+    def test_readiness_is_distinct_from_the_receipt_status(self):
+        import brief_evidence
+        from factory_events import job_events
+        spec = dict(id="resolve", workload="resolution", labels={"readiness": ["d"*64]})
+        conclusion = dict(verdict="withheld", readiness=[dict(key="d"*64, verdict="withheld", why="private")])
+        receipt = dict(id="resolve", status="failed", sourceCommit="a"*40, startedAt="then", finishedAt="later",
+                       job=dict(spec=spec, sha256=job_events.spec_digest(spec)), outputs=[], conclusion=conclusion)
+        native = dict(jobs=[], results=[])
+        raw = json.dumps(receipt).encode()
+        brief_evidence._job(native, "receiver", "resolve", None, raw, ROOT)
+        group = Group(None)
+        group.rows.extend(job_events.receipt_events("resolve", raw))
+        result, = analyze({"receiver": rows(group)}, **native)["results"]
+        self.assertEqual((result["status"], result["readinessVerdict"]), ("failed", "withheld"))
+        self.assertNotIn("private", json.dumps(native))
+        native.update(calls=[], exhaustive=False)
+        reader.validate_native(native, {})
+        with self.assertRaisesRegex(ValueError, "already supplied"):
+            brief_evidence.enrich(ROOT, "receiver", native, {})
+        native["results"][0]["readinessVerdict"] = "bad"
+        with self.assertRaisesRegex(ValueError, "invalid readiness verdict"):
+            reader.validate_native(native, {})
 
 
 class Coverage(unittest.TestCase):

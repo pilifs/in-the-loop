@@ -163,6 +163,14 @@ class LoopHistory(unittest.TestCase):
                 loop._observe("decision", session, "2", "unused.turn", inv, selection, "not-asked", "count", "maybe")
             with self.assertRaises(ValueError):
                 loop._observe("decision", session, "2", "unused.turn", inv, selection, "continue", "watcher", "yes")
+            with self.assertRaises(ValueError):
+                loop._observe("decision", session, "2", "unused.turn", inv, selection, "stop", "timeout", "no")
+            fallback = History(Path("."))
+            with patch.object(loop.factory_launch, "destination", return_value=fallback):
+                loop._observe("decision", session, "2", "unused.turn", inv, selection, "stop", "unavailable", "no")
+            row, = fallback.rows.values()
+            self.assertEqual(row["data"], dict(cycle=2, decision="stop", basis="unavailable",
+                                               committed=False, question=None))
         legs = {leg: {}}
         loop.attach(journal.rows.values(), legs, [turn], None)
         policy, = legs[leg]["compactionPolicy"]

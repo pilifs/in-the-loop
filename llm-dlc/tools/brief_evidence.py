@@ -65,11 +65,16 @@ def _job(native, integration, name, spec_raw, receipt_raw, root):
     outputs = spec.get("outputs") or []
     experiment = (not spec.get("projectWork") and outputs and
                   all(isinstance(path, str) and path.startswith("verification/experiments/") for path in outputs))
+    readiness = {}
+    if spec.get("workload") == "resolution":
+        verdict = (raw.get("conclusion") or {}).get("verdict")
+        if verdict in ("ready", "withheld", "none"):
+            readiness["readinessVerdict"] = verdict
     pin = result["receiptSha256"]
     native["results"].append(dict(ref=f"receipt/{name}/{pin}", stream=integration,
                                   **factory.fields(result, "job spec sourceCommit attempt status batch"),
                                   **({"assessment": "inapplicable"} if experiment else {}),
-                                  receipt=result["receiptSha256"], admittedAt=queue.get("admittedAt"),
+                                  **readiness, receipt=pin, admittedAt=queue.get("admittedAt"),
                                   collectedAt=(raw.get("collected") or {}).get("at"), decisions=prior))
 
 
@@ -80,6 +85,9 @@ def enrich(root, integration, native, streams, *, scratch=None):
     import evidence_match
     import evidence_projection
     import writer_outputs
+
+    if any(native.get(section) for section in ("jobs", "results", "candidateAncestry")):
+        raise ValueError("admitted evidence already supplied")
 
     def gap(*_):
         # The report diagnoses gaps against the same copies. Never use a
