@@ -18,6 +18,23 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-closed-output-test-colour: a new plan-attempts test fails under Python 3.14 when the terminal allows colour, and a stale `jvmcontract` fails a proof-output test in the default checkout
+
+- **Status**: open. Neither failure comes from the merge it was found on.
+- **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`). After landing main:2's docs foundation as the merge `506b90e9` (main:9's evidence-coverage stack `49e65592` × docs-foundation `106cd283`), `test_costs.py run --changed --from 49e65592` ran in the default checkout: 263 of 267 suites passed. The other two failures are VF-136.
+- **Found**:
+  - **`test_plan_attempts.PlanAttempts.test_closed_output_after_a_check_is_a_failure_even_with_a_denied_receipt`** (added by `49e65592`) raises `io.UnsupportedOperation: fileno`.
+    - Python 3.14's `argparse.ArgumentParser.__init__` calls `_colorize.can_colorize`, which calls `fileno()` on the test's replaced output stream.
+    - The test fails at `49e65592` alone and passes with `NO_COLOR=1` or `TERM=dumb`. It fails here under `TERM=tmux-256color`.
+    - The author's 174 focused passes most likely ran in a shell without colour.
+  - **`targets.test_proof_output.BatchEnvelopeAndBooleanPredicates.test_sparse_guard_negative_selectors_interface_specialization_and_live_replay`** raises `ValueError: the batch verifier failed with exit code 2`.
+    - It runs only where `lib/target/release/jvmcontract` is built, and skips elsewhere. The default checkout's binary was built on 2026-11-24, while `lib/src` last changed on 2026-12-21 (`3b0baae6`).
+    - Neither side of the merge touched `lib/`, `native_selectors.py` or the test. The stale build is the likely cause.
+- **Needs**:
+  - The test, or `project_plan.main`, should not depend on whether the terminal allows colour: build the parser before the stream is replaced, or give the test a stream with a `fileno`.
+  - The default checkout's `jvmcontract` should be rebuilt, or the test should refuse a binary older than its sources, before a default run here is trusted.
+- **Closes when**: the plan-attempts test passes under a colour terminal, and `test_proof_output.py` passes in the default checkout.
+
 ### VF-137: a started Brief Workflow brief cannot take a review (or any setting) before it lands
 
 - **Status**: implemented for a stopped, unlanded domain. Focused tests cover preview, confirmation, interrupted publication, queue hold and review launch. Awaiting watcher confirmation on a real handover. [Procedure](../llm-dlc/durable-briefs.md#adding-a-review-after-the-domain-stops) For the owner of the brief queue (`brief_queue.py`, `brief_intake.py`). The user asked for a review leg on Boot u06 after its domain had started. No supported path could add it, so u06 landed without one at the user's word.
@@ -48,7 +65,12 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - **The neighbouring failure.** `test_writer_upcoming` failed in the same selection because `78e64647` removed `queue_keeping.COLLECTION_WINDOW`. That one is fixed by `1849c681`, which re-exports the batch's value.
 - **Correction**: `6ce33ef0` was recognized. `64dbcf61` introduced the first unrecognized scope. Commit `74a0fff12a` registers the exact reviewed scopes for submission observation, post-release recording, collection waits and keeper inventory. Commit `b66b24fc70` adds the scope that reports admission refusals. They retain the same clock contract. The actual runner digests remain distinct.
 - **Checked**: all 14 loop inventory tests passed, including rejection of altered timeout and submission code. The adjacent script inventory projection landed in `7835be4ea0`.
-- **Needs**: confirm in the next default run before closing.
+- **Recurred** (2026-12-21 17:10Z, the watcher):
+  - The same test raises `KeyError: 'contractSha256'` again. It fails at `49e65592`, the tip of the main:9 evidence-coverage stack landed at 16:14Z, and at the merge `506b90e9`.
+  - It passes at `106cd283`, the docs-foundation tip built on `6732ce79`.
+  - In that stack, `4441df49` ("Clarify handover, CPU quota and comparison evidence checks") is the one commit that changes `jobs/pipeline.py`. It probably adds a scope the inventory has not registered.
+  - This showed up in `test_costs.py run --changed --from 49e65592` on the merged tree.
+- **Needs**: register the scope `4441df49` changed, as `74a0fff12a` did. Then confirm in the next default run before closing.
 - **Closes when**: `test_loop_inventory.py` passes in the default run.
 
 ### VF-135: tests that download their own dependencies at run time cannot be made ready, so their cases fall back to jars alone

@@ -12,31 +12,31 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-21T15:10:53.704Z",
-  "duration_seconds": 3102207,
+  "ended": "2026-12-21T17:07:50.732Z",
+  "duration_seconds": 3109224,
   "stats": {
-    "turns": 4609,
-    "api_calls": 21469,
-    "tool_calls": 19067,
-    "tool_errors": 191,
-    "compactions": 53,
+    "turns": 4619,
+    "api_calls": 21548,
+    "tool_calls": 19144,
+    "tool_errors": 192,
+    "compactions": 54,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 52656,
-      "output_tokens": 9236913,
-      "cache_read_input_tokens": 6692529978,
-      "cache_creation_input_tokens": 33270592
+      "input_tokens": 52830,
+      "output_tokens": 9276198,
+      "cache_read_input_tokens": 6707938089,
+      "cache_creation_input_tokens": 33427543
     }
   },
   "tools": {
-    "Bash": 18361,
+    "Bash": 18430,
     "SendMessage": 305,
-    "Edit": 114,
-    "Read": 58,
+    "Edit": 116,
+    "Read": 61,
     "AskUserQuestion": 56,
-    "ToolSearch": 55,
-    "Write": 47,
-    "TaskStop": 41,
+    "ToolSearch": 56,
+    "Write": 48,
+    "TaskStop": 42,
     "ListAgents": 10,
     "Skill": 6,
     "PushNotification": 4,
@@ -97,6 +97,7 @@
     "~/.claude/projects/-home-user-code-in-the-loop/memory/pr-entry-matching-check.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/product-brief-model-choice.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/product-briefs-permissive-continue.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/queue-priorities-2026-12-21.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/queue-sequence-2026-12-09.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/resume-on-5xx.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/run-7-verdict-test.md",
@@ -870,24 +871,38 @@
     {
       "index": 53,
       "started": "2026-12-21T08:54:35.237Z",
-      "ended": "2026-12-21T15:10:53.704Z",
-      "turns": 27,
-      "api_calls": 243,
+      "ended": "2026-12-21T15:54:32.984Z",
+      "turns": 30,
+      "api_calls": 268,
       "usage": {
-        "input_tokens": 534,
-        "output_tokens": 124001,
-        "cache_read_input_tokens": 57679123,
-        "cache_creation_input_tokens": 482092
+        "input_tokens": 592,
+        "output_tokens": 138043,
+        "cache_read_input_tokens": 67029149,
+        "cache_creation_input_tokens": 507093
       },
-      "peak_context_tokens": 363169
+      "peak_context_tokens": 388170
+    },
+    {
+      "index": 54,
+      "started": "2026-12-21T15:56:54.879Z",
+      "ended": "2026-12-21T17:07:50.732Z",
+      "turns": 7,
+      "api_calls": 54,
+      "usage": {
+        "input_tokens": 116,
+        "output_tokens": 25243,
+        "cache_read_input_tokens": 6058085,
+        "cache_creation_input_tokens": 131950
+      },
+      "peak_context_tokens": 146059
     }
   ],
   "log": {
-    "sha256": "6dff17165bd7a0c6f02b87220cdede387bce85720dfd4465f1e8c367dc5d892f",
-    "bytes": 83174179,
-    "lines": 107269,
+    "sha256": "e45103b7c409b5cccf6c7548697ff5a35e65e1d8348d43da0f9e221576361df6",
+    "bytes": 83553734,
+    "lines": 107807,
     "gzip_bytes": null,
-    "cutId": "32300b23dde85ddd19e82b9278f5ac41c1bc8e3b858f98ab677049296d8c7d81",
+    "cutId": "ed24581cdaafdbb6ca89cfe9e595c31e9b2a299520538cd42bb5b758e70f8957",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -55722,6 +55737,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "6dff17165bd7a0c6f02b87220cdede387bce85720dfd4465f1e8c367dc5d892f"
+    },
+    {
+      "change_id": "tqxltkylxmyqkmtyuxvuukvpooztnmtq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record test failures found after landing the docs foundation",
+      "body": "After main:2's docs foundation landed as the merge 506b90e9, the changed-file selection (test_costs.py run --changed --from 49e65592) passed 263 of 267 suites in the default checkout. None of the four failures comes from the merge. VF-136 recurred: test_loop_inventory fails from 49e65592 on and passes at the docs-foundation tip, and 4441df49 is the one commit in that stack that changes jobs/pipeline.py. The new VF-NEW-closed-output-test-colour covers two more. A new plan-attempts test from 49e65592 fails under Python 3.14 when the terminal allows colour, because argparse probes the replaced stream's fileno; it passes with NO_COLOR=1 or TERM=dumb. A proof-output test fails against the default checkout's jvmcontract, which was built on 2026-11-24 and skips where no build exists. Each was rerun on both sides' tips to place it.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "e45103b7c409b5cccf6c7548697ff5a35e65e1d8348d43da0f9e221576361df6"
     }
   ],
   "logs": {
@@ -78576,6 +78599,15 @@
       "lines": 107269,
       "gzip_bytes": null,
       "cutId": "32300b23dde85ddd19e82b9278f5ac41c1bc8e3b858f98ab677049296d8c7d81",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "e45103b7c409b5cccf6c7548697ff5a35e65e1d8348d43da0f9e221576361df6": {
+      "url": null,
+      "bytes": 83553734,
+      "lines": 107807,
+      "gzip_bytes": null,
+      "cutId": "ed24581cdaafdbb6ca89cfe9e595c31e9b2a299520538cd42bb5b758e70f8957",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
