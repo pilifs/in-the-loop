@@ -359,7 +359,19 @@ decisions. A proposed downgrade from executable work to source-only scope first 
 
 ### Select a registered Lean theorem
 
-For an algebraic subproblem search `python3 jobs/lean.py find --algorithm ALGORITHM --property TEXT`, then select the exact declaration, proposition and domain in the recipe. Two original Java bindings may share a model. Their deployment evidence and qualification remain separate. [Commands, controls and trust profiles](../jobs/lean.md)
+For an algebraic subproblem search `python3 jobs/lean.py find --algorithm ALGORITHM --property TEXT`, then select the exact declaration, proposition and domain in the recipe. Multi-module `lean-kernel-recipe/v1` registrations can declare [`lib/lean/WordLemmas.lean`](../lib/lean/WordLemmas.lean) ahead of a consumer or generated bridge module to discharge sign-extended byte masking, 1–4 byte little-endian packing, 32-bit word splitting/rejoining, rotations by 13 and 15 and XOR unit laws under [`foundational-v1`](../lib/lean/foundational-v1.json):
+
+```json
+{
+  "name": "WordLemmas",
+  "source": "lib/lean/WordLemmas.lean",
+  "sha256": "<64 hex>",
+  "imports": [],
+  "open": ["WordLemmas"]
+}
+```
+
+Two original Java bindings may share a model. Their deployment evidence and qualification remain separate. [Commands, controls and trust profiles](../jobs/lean.md)
 
 ## Whole-brief phase ownership
 

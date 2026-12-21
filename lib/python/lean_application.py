@@ -208,9 +208,11 @@ def _verify_lucene_release(root, side, seq):
 
 
 def wire_records_binding(root, side, recipe):
-    calc = load(checked(root / WIRE_CALCULUS, side["archiveSha256"]))
+    calc_path = inside(root, side["calculusPath"]) if "calculusPath" in side else root / WIRE_CALCULUS
+    calc = load(checked(calc_path, side["archiveSha256"]))
     seq = load(checked(root / WIRE_SEQUENCE, side["sequenceArchiveSha256"]))
-    require(calc["sourceSha256"] == recipe["modules"][0]["sha256"], "WireRecords source digest differs from archive")
+    wire_mod = next((m for m in recipe["modules"] if m["name"] == "WireRecords"), recipe["modules"][0])
+    require(calc["sourceSha256"] == wire_mod["sha256"], "WireRecords source digest differs from archive")
     artifact, members = _verify_lucene_release(root, side, seq)
     return {
         "release": side["release"],

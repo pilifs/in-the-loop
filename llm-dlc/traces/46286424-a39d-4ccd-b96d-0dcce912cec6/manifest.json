@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T03:33:55Z",
-  "duration_seconds": 517806,
+  "ended": "2026-12-21T03:50:54Z",
+  "duration_seconds": 518825,
   "stats": {
     "turns": 4,
-    "api_calls": 489,
-    "tool_calls": 800,
-    "tool_errors": 25,
-    "compactions": 5,
+    "api_calls": 555,
+    "tool_calls": 901,
+    "tool_errors": 29,
+    "compactions": 6,
     "peak_context_tokens": 512075,
     "usage": {
-      "input_tokens": 4447169,
-      "output_tokens": 558071,
-      "cache_read_input_tokens": 138227598,
+      "input_tokens": 4740371,
+      "output_tokens": 583664,
+      "cache_read_input_tokens": 154936279,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 456,
-    "Bash": 176,
-    "manage_task": 92,
-    "Edit": 56,
-    "Write": 20
+    "Read": 488,
+    "Bash": 206,
+    "manage_task": 123,
+    "Edit": 63,
+    "Write": 21
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -44,6 +44,7 @@
     "examples/tools/targets/test_proof_output.py",
     "lib/README.md",
     "lib/python/jvmcontract_io.py",
+    "lib/python/lean_application.py",
     "lib/python/test_jvmcontract_io.py",
     "lib/src/batch.rs",
     "lib/src/jvm_witness.rs",
@@ -60,6 +61,7 @@
     "llm-dlc/tools/project_review.py",
     "llm-dlc/tools/project_worker.py",
     "llm-dlc/tools/test_first_evidence.py",
+    "llm-dlc/tools/test_project_lean.py",
     "verification/experiments/concurrency-transfer-10/14b-schedule-cover-2.manifest.json",
     "verification/experiments/concurrency-transfer-10/turn-14-handoff.md",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/evidence-notes.md",
@@ -75,6 +77,7 @@
     "~/.cache/in-the-loop/lean-probe/WordLemmas.lean",
     "~/.cache/in-the-loop/lean-probe/probe_both.py",
     "~/.cache/in-the-loop/lean-probe/stage/codec_word_lemmas_source.py",
+    "~/.cache/in-the-loop/lean-probe/stage/inspect_collected.py",
     "~/.cache/in-the-loop/lean-probe/stage/prepare_d07_wave2.py",
     "~/.cache/in-the-loop/lean-probe/stage/prepare_lucene_wave2.py",
     "~/.cache/in-the-loop/lean-probe/stage/prepare_murmur_v2.py",
@@ -154,24 +157,38 @@
     {
       "index": 5,
       "started": "2026-12-21T02:59:57Z",
-      "ended": "2026-12-21T03:33:55Z",
+      "ended": "2026-12-21T03:41:57Z",
       "turns": 0,
-      "api_calls": 130,
+      "api_calls": 154,
       "usage": {
-        "input_tokens": 607897,
-        "output_tokens": 78331,
-        "cache_read_input_tokens": 41928406,
+        "input_tokens": 676970,
+        "output_tokens": 91031,
+        "cache_read_input_tokens": 53656407,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 475096
+      "peak_context_tokens": 512001
+    },
+    {
+      "index": 6,
+      "started": "2026-12-21T03:41:57Z",
+      "ended": "2026-12-21T03:50:54Z",
+      "turns": 0,
+      "api_calls": 42,
+      "usage": {
+        "input_tokens": 224129,
+        "output_tokens": 12893,
+        "cache_read_input_tokens": 4980680,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 176376
     }
   ],
   "log": {
-    "sha256": "1bc6876d8110d0a764b845e7a58821c0e749ca9b0220407eb0d3b1b0a0093301",
-    "bytes": 8784747,
-    "lines": 1342,
+    "sha256": "a0ea9d9e4542df5e1d51de7591786dc70572a9eac369cd568a5317f57e0d978d",
+    "bytes": 9367985,
+    "lines": 1514,
     "gzip_bytes": null,
-    "cutId": "647e880c2b6b7da70ab2488fc892169af68ecdd5e4d04c51f6f19d9161c5dbb1",
+    "cutId": "86e13d771c3f0c8c34128232244195f7865158bb090715f07d8422b803ec962d",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -232,6 +249,14 @@
       "summary": "Register Spring Data D01 direct (I)Z assessments and 345 compatibility batch (verification pending)",
       "body": "Register Spring Data Elasticsearch #2859 (D01) assessments boolean-predicates-v1 (claims batch) and boolean-predicates-selectors-v1 (selectors specialization) with FieldLaw.main removed and unchanged FieldControl.java preregistered under controls/, alongside the Example 345 312-selector compatibility check. Spring Data D07 (#3206) is held until D01 completes and Priority 1 shared code freezes. Pending jobs: 20261221-032000-boolean-predicates-w-d01-claims-44268375, 20261221-032000-boolean-predicates-w-d01-selectors-4114a36f, 20261221-032000-boolean-predicates-w-example-345-compat-50d6cdd1.",
       "log_sha256": "1bc6876d8110d0a764b845e7a58821c0e749ca9b0220407eb0d3b1b0a0093301"
+    },
+    {
+      "change_id": "nokrlvsqskmxruxsotuytpospztowpwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add shared Lean WordLemmas and Murmur v2 recipe for Commons Codec (verification pending)",
+      "body": "Add lib/lean/WordLemmas.lean with kernel-checked foundational proofs of sign-extended byte masking, 1-4 byte little-endian packing, 32-bit and 16-bit byte splitting/rejoining, rotations by 13 and 15, and XOR units under foundational-v1. Build murmur-stream-v2.lean-recipe.json (murmur3-x86-32-chunks/v2) keeping StreamHash.lean byte-identical in modules[0] and replacing bv_decide in codec_word_lemmas_source.py across rot13, rot15, pack1-pack4, and end0. Extend lean_application.wire_records_binding to locate WireRecords by module name in multi-module recipes and verify fresh calculusPath archives. Update lib/README.md, ARCHITECTURE.md, and llm-dlc/project-proof.md, verify test_project_lean.py (21/21), test_costs.py lint, and changed tests, and queue Commons Codec 1.14->1.15 Lean verification job 20261221-032200-lean-codec-word-lemm-first-ab54c89c.",
+      "log_sha256": "a0ea9d9e4542df5e1d51de7591786dc70572a9eac369cd568a5317f57e0d978d"
     }
   ],
   "logs": {
@@ -295,6 +320,15 @@
       "lines": 1342,
       "gzip_bytes": null,
       "cutId": "647e880c2b6b7da70ab2488fc892169af68ecdd5e4d04c51f6f19d9161c5dbb1",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "a0ea9d9e4542df5e1d51de7591786dc70572a9eac369cd568a5317f57e0d978d": {
+      "url": null,
+      "bytes": 9367985,
+      "lines": 1514,
+      "gzip_bytes": null,
+      "cutId": "86e13d771c3f0c8c34128232244195f7865158bb090715f07d8422b803ec962d",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
