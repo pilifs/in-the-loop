@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-21T23:36:32.256Z",
-  "duration_seconds": 526390,
+  "ended": "2026-12-21T23:37:14.125Z",
+  "duration_seconds": 526432,
   "stats": {
     "turns": 7,
-    "api_calls": 227,
-    "tool_calls": 237,
-    "tool_errors": 5,
+    "api_calls": 232,
+    "tool_calls": 242,
+    "tool_errors": 6,
     "compactions": 2,
     "peak_context_tokens": 559210,
     "usage": {
-      "input_tokens": 454,
-      "output_tokens": 246035,
-      "cache_read_input_tokens": 59150902,
-      "cache_creation_input_tokens": 1149902
+      "input_tokens": 464,
+      "output_tokens": 249153,
+      "cache_read_input_tokens": 60069936,
+      "cache_creation_input_tokens": 1156794
     }
   },
   "tools": {
-    "Bash": 224,
+    "Bash": 229,
     "Read": 7,
     "Edit": 5,
     "Write": 1
@@ -73,24 +73,24 @@
     {
       "index": 2,
       "started": "2026-12-21T12:59:29.077Z",
-      "ended": "2026-12-21T23:36:32.256Z",
+      "ended": "2026-12-21T23:37:14.125Z",
       "turns": 4,
-      "api_calls": 26,
+      "api_calls": 31,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 21462,
-        "cache_read_input_tokens": 3445889,
-        "cache_creation_input_tokens": 240626
+        "input_tokens": 64,
+        "output_tokens": 24580,
+        "cache_read_input_tokens": 4364923,
+        "cache_creation_input_tokens": 247518
       },
-      "peak_context_tokens": 180877
+      "peak_context_tokens": 187769
     }
   ],
   "log": {
-    "sha256": "385cb433d69ff684cea791097c543f9bc6aa57c455aeb37b0e236c64971e570b",
-    "bytes": 2325734,
-    "lines": 1498,
+    "sha256": "606bb647868856794acedd45db7e9c1e53bc9d09d1b81c1a03fb8bccc47388ba",
+    "bytes": 2350453,
+    "lines": 1528,
     "gzip_bytes": null,
-    "cutId": "3c2cdf1a380c72d31d78187b4c3a7ca1b6f93947f77cf750c87ea5c0ededa30d",
+    "cutId": "c3eae5ca679f5b2896057919a3a400705dbc425b1fcfa3ba539a71a0355cf0b9",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -151,6 +151,14 @@
       "summary": "Register a case once when setup prepared it with two tasks",
       "body": "brief_queue.py project-register refused the completed setup of boot-u16-u20-logging with “setup must match all cases of the admitted comparison index in order”. Its setup record has one row for each task asked, and U16 and U18 have two: the landed-tests task that was withheld and the jars-offline task that replaced it, on the same pins. The check compared the number of record rows with the number of cases, so any case set up again by a second task stopped the whole registration.\n\nThe count is dropped. What it guarded is still checked row by row: every asked row must belong to a requested case and carry that case’s source, pull request and revisions, every requested case must be asked, and the request’s cases must equal the comparison index in order. A second task on other pins, or for a case nobody requested, is still refused.\n\nVerified by the new unit test AsBriefed.test_a_case_set_up_by_two_tasks_registers_once (registers five cases from six rows, reserves five paths, refuses the two bad rows), the four existing AsBriefed tests, and python3 lib/tools/test_costs.py run --changed (5 of 5 suites, 115 tests, clean pass). The test is registered in lib/tests/costs.json (estimate, tag, lint agree). llm-dlc/project-proof.md says a case with several setup tasks is registered once.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "385cb433d69ff684cea791097c543f9bc6aa57c455aeb37b0e236c64971e570b"
+    },
+    {
+      "change_id": "svlpqvqztnkvputwolpvkolvrlvtylky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin five Spring Boot logging comparisons",
+      "body": "Register the five merge pairs of the brief boot-u16-u20-logging in its order (U16 #50779, U17 #52826, U18 #52434, U19 #53029, U20 #52228) with brief_queue.py project-register on the completed setup request verification/setups/boot-u16-u20-logging/request.json. The command reopened the input lock, found each parent one first-parent step before its landing in the local mirror and reproduced each routing decision from both pinned trees. It wrote comparison.json and routing.json for each pair and the ordered submission record 1f203685f432, and created no queue entry, job or review.\n\nAll five routing digests equal the Decision SHA-256 values of the brief’s comparison index, the changed-file counts match (4, 2, 2, 2, 2), and the implementation blob the brief names is the changed main source on each side (for U16 the Logback one; its Log4j2 system changed too). Nothing was fetched and nothing was measured.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "606bb647868856794acedd45db7e9c1e53bc9d09d1b81c1a03fb8bccc47388ba"
     }
   ],
   "logs": {
@@ -214,6 +222,15 @@
       "lines": 1498,
       "gzip_bytes": null,
       "cutId": "3c2cdf1a380c72d31d78187b4c3a7ca1b6f93947f77cf750c87ea5c0ededa30d",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "606bb647868856794acedd45db7e9c1e53bc9d09d1b81c1a03fb8bccc47388ba": {
+      "url": null,
+      "bytes": 2350453,
+      "lines": 1528,
+      "gzip_bytes": null,
+      "cutId": "c3eae5ca679f5b2896057919a3a400705dbc425b1fcfa3ba539a71a0355cf0b9",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
