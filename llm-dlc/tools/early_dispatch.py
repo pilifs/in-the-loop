@@ -239,7 +239,10 @@ def _reserve(api, root, data, e, budget):
     prior = list(previous.get("prior", []))
     if previous:
         prior.append({k: v for k, v in previous.items() if k != "prior"})
-    generation = uuid.uuid4().hex
+    grant = early.held_selection(data, e)
+    if grant and grant["input"] != input_digest:
+        return "held setup inputs changed"
+    generation = grant["generation"] if grant else uuid.uuid4().hex
     run = _run_name(e["name"], generation)
     p = {"generation": generation, "run": run, "family": families.key_of(e),
          "workspace": early.PREFIX + generation, "state": "reserved", "started": api.now(),
@@ -506,6 +509,9 @@ def parser(sub):
     action = command.add_mutually_exclusive_group()
     for flag in ("pause", "resume"):
         action.add_argument("--" + flag, action="store_true")
+    action.add_argument("--allow-held", metavar="NAME",
+                        help="allow only this future setup under this hold, including across holdAfter and preparation pause")
+    action.add_argument("--revoke-held", action="store_true", help="withdraw the named setup exception")
     action.add_argument("--retry", metavar="NAME")
     action.add_argument("--skip", metavar="NAME")
     command.add_argument("--reason")
@@ -521,6 +527,30 @@ def configure(api, root, data, args):
             limits[key] = count
     if args.pause or args.resume:
         limits["paused"] = args.pause
+    if args.pause or args.resume or getattr(args, "revoke_held", False):
+        limits.pop("whileHeld", None)
+    if selected := getattr(args, "allow_held", None):
+        e = _entry(data, selected)
+        if not data.get("hold") or not e or not early.enabled(e) or not early.head(data) or early.head(data) is e:
+            raise Problem("select an enabled future setup while the queue is held")
+        p = e.get("preparation") or {}
+        if (p.get("draining") or (p and not p.get("retry") and p["state"] not in early.BUSY)
+                or any(e.get(k) for k in ("project", "member", "wholeBrief", "agent", "view", "brief",
+                                          "generatorRun", "awaiting", "deadLetter", "runs", "done"))):
+            raise Problem("this entry cannot receive a held preparation permit")
+        if (grant := limits.get("whileHeld")) and grant["name"] != selected:
+            raise Problem("revoke the current held selection before choosing another")
+        generation = p.get("generation") if not p.get("retry") else None
+        if not generation:
+            generation = (grant or {}).get("generation") or uuid.uuid4().hex
+        limits["whileHeld"] = dict(name=selected, generation=generation, family=early.families.key_of(e),
+                                   input=early.inputs(root, data, e), boundary=early.hold_boundary(data))
+        proposed = {**data, "earlySetup": limits}
+        if not early.held_selection(proposed, e) or (why := early.barrier(proposed, e)):
+            raise Problem("held preparation is not eligible under the current family and input policy")
+        if not p or p.get("retry"):
+            if why := early.eligible(proposed, e):
+                raise Problem("held preparation cannot reserve: " + why)
     if limits != early.policy(data):
         store.set_preparation_policy(data, limits)
     if name := args.skip or args.retry:
@@ -565,7 +595,7 @@ def configure(api, root, data, args):
 
 
 def cli(api, root, args):
-    change = any((args.pause, args.resume, args.retry, args.skip)) or args.concurrency is not None or args.ahead is not None
+    change = any((args.pause, args.resume, args.retry, args.skip, args.allow_held, args.revoke_held)) or args.concurrency is not None or args.ahead is not None
     home = api.watcher_root(root)
     if change and not args.preview:
         api.person_or_watcher("changing early setup")

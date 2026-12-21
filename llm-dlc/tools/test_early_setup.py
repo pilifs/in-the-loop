@@ -212,6 +212,74 @@ class Advance(unittest.TestCase):
         self.assertTrue(self.entry("one")["preparation"]["draining"])
         self.assertEqual(len(self.starts), 1)
 
+    def hold_front(self):
+        with q.locked(self.root) as data:
+            queue_state.settings_of(data["entries"][0])["holdAfter"] = "yes"
+            queue_state.transition(data, "hold", "person", "stop before more work",
+                                   record={"since": q.now(), "by": "watcher", "reason": "inspect"})
+        self.control("--pause")
+
+    def test_one_named_setup_can_start_without_releasing_either_hold(self):
+        self.hold_front()
+        before = q.read(self.root)
+        self.assertEqual(self.control("--allow-held", "two", "--preview")["whileHeld"]["name"], "two")
+        self.assertEqual(q.read(self.root), before)
+        with self.assertRaises(q.Problem):
+            self.control("--allow-held", "active")
+        chosen = self.control("--allow-held", "two")["whileHeld"]
+        run = self.prepare("two")
+        self.assertEqual(self.poll(), [])
+        data = q.read(self.root)
+        self.assertEqual(data["hold"], before["hold"])
+        self.assertTrue(early_setup.policy(data)["paused"])
+        ticket = early_setup.permit(self.entry("two")["preparation"])
+        self.assertEqual((ticket["generation"], ticket["run"]), (chosen["generation"], run))
+        self.assertEqual(early_setup.permits(data), ([ticket], []))
+        with self.assertRaises(q.Problem):
+            self.control("--allow-held", "one")
+        self.control("--revoke-held")
+        self.assertEqual(early_setup.permits(q.read(self.root)), ([], []))
+        self.assertEqual(self.alive, {run})
+
+    def test_writer_rechecks_the_one_held_preparation_at_launch(self):
+        import writer_runs
+        from unittest.mock import Mock
+        self.hold_front()
+        self.control("--allow-held", "one")
+        name = self.prepare()
+        entry = self.entry("one")
+        prep = entry["preparation"]
+        run = run_record.Run(self.root, name)
+        authority, ledger = Mock(), Mock()
+        authority.mode.return_value = dict(mode="active")
+        ledger.selected.side_effect = lambda key: dict(command="cmd" if key == "run/" + name else None, generation=0)
+        def blocked(**fields):
+            payload = dict(entry="one", memberGeneration=entry.get("generation") or 0,
+                           workspace=prep["workspace"], phase="setup", earlySetup=early_setup.permit(prep))
+            command = dict(id="cmd", aggregate="run/" + name, payload={**payload, **fields})
+            return writer_runs.blocked(authority, ledger, run, command)
+        self.assertIsNone(blocked())
+        self.assertTrue(blocked(earlySetup=None))
+        self.assertTrue(blocked(phase="domain"))
+        self.assertTrue(blocked(workspace="another"))
+        self.control("--revoke-held")
+        self.assertTrue(blocked())
+
+    def test_existing_setup_permit_cannot_cross_generations_or_a_replaced_hold(self):
+        run = self.prepare()
+        self.hold_front()
+        self.control("--allow-held", "one")
+        data = q.read(self.root)
+        grant = early_setup.permits(data)[0][0]
+        self.assertEqual(grant["run"], run)
+        data["hold"]["reason"] = "different stop"
+        self.assertEqual(early_setup.permits(data), ([], []))
+        data = q.read(self.root)
+        data["entries"][1]["preparation"]["generation"] = "0"*32
+        self.assertEqual(early_setup.permits(data), ([], []))
+        self.control("--pause")
+        self.assertNotIn("whileHeld", early_setup.policy(q.read(self.root)))
+
     def test_select_only_opted_in_and_respect_hold_boundaries(self):
         with q.locked(self.root) as data:
             queue_state.settings_of(data["entries"][0])["holdAfter"] = "yes"

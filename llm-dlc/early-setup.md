@@ -50,7 +50,27 @@ The job view's `earlySetup` counts and deferral reasons help distinguish these c
 Early setup skips pending intake, generation, parked and excluded families, later work
 behind a hold, and workflows with a separate owner or worker view. Project entries and
 round members retain their own admission rules. [Whole-brief rosters](whole-brief.md)
-keep their separate `batch prepare` procedure. A global queue hold still applies.
+keep their separate `batch prepare` procedure. A global queue hold applies unless the operator authorizes one preparation below.
+
+## One preparation under a hold
+
+When the foreground must remain stopped, preview one future, enabled setup.
+
+```sh
+python3 llm-dlc/tools/brief_queue.py preparation --allow-held NAME --preview
+python3 llm-dlc/tools/brief_queue.py preparation --allow-held NAME
+python3 llm-dlc/tools/brief_queue.py preparation --revoke-held
+```
+
+The second command grants one generation an exception to the current queue
+hold, preparation pause and earlier `holdAfter` boundaries. The third withdraws
+it. Configuration never launches an agent, but the permit can immediately
+make that owner's queued jobs runnable. A normal watcher poll can reserve
+a fresh setup. An existing stopped worker still needs an explicit continuation.
+A changed hold or family turn, replacement, withdrawal, pause, resume or
+handoff invalidates the exception. Parked and excluded families, other
+owners, capacity limits and budget checks remain in force. Running jobs
+can finish. The foreground hold and ordinary landing rules stay intact.
 
 ## Control and recovery
 

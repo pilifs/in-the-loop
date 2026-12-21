@@ -685,18 +685,18 @@ def blocked(authority, ledger, run, command):
     entry = next((r for r in data.get("entries", []) if r["name"] == payload.get("entry")), None)
     if why := _parked_restart(data, entry, run, payload.get("phase")):
         return why
-    if (
-        data.get("hold")
-        or entry
-        and (entry.get("hold") or entry.get("parked") or entry.get("state") in ("removed", "dead-letter"))
-    ):
+    if entry and (entry.get("hold") or entry.get("parked") or entry.get("state") in ("removed", "dead-letter")):
         return "queue held or prerequisite not met"
+    # Recheck the exact preparation, generation, hold and workspace at
+    # reservation time. A setup-shaped payload alone grants nothing.
     if ticket := payload.get("earlySetup"):
         import early_setup
         if payload.get("phase") != "setup" or not payload.get("workspace"):
             return "invalid preparation launch"
         if why := early_setup.launch_refusal(run.root, data, entry, run.name, ticket, payload["workspace"]):
             return why
+    elif data.get("hold"):
+        return "queue held or prerequisite not met"
     if entry and entry.get("intake", {}).get("pending"):
         return "brief admission still needs the matching commit receipt"
     if entry and entry.get("budgetStop"):

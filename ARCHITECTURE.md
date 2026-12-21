@@ -2420,6 +2420,10 @@ offline export can combine worker cuts with an explicit integration snapshot.
 selects eligible future briefs and counts active and ready work. The [watcher](llm-dlc/tools/early_dispatch.py)
 reserves one owner per brief against the assembly budget and launches setup in a private workspace.
 `brief_queue.py preparation` inspects progress, bounds advance work and records recovery decisions.
+The preparation command can grant one explicit exception under a global
+hold. It binds the hold, queue turn, brief inputs, family and preparation
+generation (`preparation --allow-held` and `--revoke-held`). Selection, worker permits and writer reservation check the same
+identity. The exception cannot start or land foreground work.
 The watcher accepts a named preparation with `next --finished RUN`. The queue checks it again and the
 [writer](llm-dlc/tools/writer_workspace.py) admits that exact revision only on the brief's foreground turn.
 The [family gate](jobs/family_gate.py) scopes format 9 jobs to a run, family and preparation generation.
