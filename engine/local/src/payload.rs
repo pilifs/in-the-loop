@@ -46,7 +46,7 @@ pub(super) fn save(dir: &Path, bytes: &[u8]) -> Result<[u8; 32]> {
     Ok(digest)
 }
 
-fn install(temp: &Path, path: &Path, write: impl FnOnce(&mut File) -> std::io::Result<()>) -> std::io::Result<()> {
+pub(super) fn install(temp: &Path, path: &Path, write: impl FnOnce(&mut File) -> std::io::Result<()>) -> std::io::Result<()> {
     let mut file = File::options().write(true).create_new(true).mode(0o600).open(temp)?;
     write(&mut file)
         .and_then(|()| file.sync_all())

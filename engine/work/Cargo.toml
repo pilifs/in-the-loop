@@ -1,0 +1,13 @@
+[package]
+name = "itl-work"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Shared work for one repository, as recorded changes and the rules that allow them"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+itl-engine = { path = "..", default-features = false, features = ["journal"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip", "raw_value"] }

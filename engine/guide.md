@@ -5,6 +5,7 @@
 | Extend the Rust dependency graph | [Test a public graph example and check its links](README.md#check-the-graph-example) | The verifier, a factory build and a running journal |
 | Follow a change across two sessions | [Record a handoff and confirm a contribution](cli/README.md#reopen-a-session) | A transcript or factory setup |
 | Build a local pipeline | [Record a document edit](python/events.md) and [run a second step](python/events.md#run-a-step-after-a-successful-handler) | A scheduler, provider and Java project |
+| Hand out work, or keep a decision for every checkout | [Use the shared journal](work/README.md) | Sessions, the worktree journal and the factory |
 | Follow a PR from discovery to review | [Watch the local factory](../llm-dlc/factory-events.md) or [reopen a retained merge](../llm-dlc/factory-events.md#follow-a-retained-merge-through-review) | Live queues, provider accounts and new proofs |
 | Find a project question | [Check a reviewer’s answer offline](../.itl/README.md#ask-a-question-about-this-checkout) or [test a new rule](cli/README.md#keep-examples-that-can-fail) | Project imports, live agents and providers |
 | Compare the last two attempts | [Run `itl inference`](cli/README.md#why-did-todays-run-differ) | Transcript access and a model account |

@@ -370,7 +370,7 @@ fn recovery_path(name: &str) -> std::path::PathBuf {
 
 #[test]
 fn rotation_keeps_one_writer_and_all_earlier_request_identities_across_generations() {
-    use journal::{segments, simulation::Simulation};
+    use journal::{segments, simulation::Simulation, Head};
     use std::{fs, io::Read};
 
     let path = recovery_path("rotating");
@@ -432,10 +432,92 @@ fn rotation_keeps_one_writer_and_all_earlier_request_identities_across_generatio
     let mut bytes = Vec::new();
     segments::reader(&path, &last).unwrap().read_to_end(&mut bytes).unwrap();
     assert_eq!(bytes, control.bytes());
+    // A copy as of an earlier boundary in the same generation, beside the writer.
+    let (copied, end) = (recovery_path("exported"), writer.committed_bytes());
+    let before = Head { next: 4, sha256: segments::part(&path, &last).unwrap().start().unwrap().0.to_owned() };
+    let start = segments::part(&path, &last).unwrap().start().unwrap().1;
+    segments::export(&path, &last, start, &copied).unwrap();
+    assert_eq!(segments::resume(&copied, id, rule, &last, &before).unwrap().committed_bytes(), start);
+    let mut copy = Vec::new();
+    segments::reader(&copied, &last).unwrap().read_to_end(&mut copy).unwrap();
+    assert_eq!(copy, bytes[..start as usize]);
+    assert!(segments::export(&path, &last, end, &copied).is_err());
+    fs::remove_dir_all(&copied).unwrap();
+    assert!(segments::export(&path, &last, end + 1, &copied).is_err());
+    fs::remove_dir_all(copied).unwrap();
     let mut checkpoint = Vec::new();
     let snapshot = writer.snapshot(&mut checkpoint).unwrap();
     journal::Replica::open(id, rule, io::Cursor::new(checkpoint), &snapshot,
                            io::empty(), control.head()).unwrap();
+    drop(writer);
+    fs::remove_dir_all(path).unwrap();
+}
+
+#[test]
+fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
+    use journal::segments;
+    use std::fs;
+
+    let path = recovery_path("following");
+    let rule = StepProgress::new(1.0, 100.0, 2.0).unwrap();
+    let batches = [[poll(0, 3.)], [sample(0, 0, None)], [poll(0, 7.)]];
+    let mut writer = segments::create(&path, ID, rule).unwrap();
+    let mut number = 0;
+    // Once in the first segment, which starts with a header, and once after a rotation.
+    for (round, first) in [(0, 0), (1, 2)] {
+        let seen = (writer.head().clone(), writer.committed_bytes());
+        let pin = writer.generation().clone();
+        let mut ends = vec![seen.clone()];
+        for i in 0..2 {
+            writer = writer.commit(first + i, &batches[(first + i) as usize % 3]).unwrap().0;
+            ends.push((writer.head().clone(), writer.committed_bytes()));
+        }
+        drop(writer);
+        let events = path.join(format!("{number:016x}/events"));
+        let whole = fs::read(&events).unwrap();
+        let follow = |(head, end): &(journal::Head, u64)| segments::follow(&path, ID, rule, &pin, head, *end);
+        let size = |n: usize| whole.len() - (ends[2].1 - ends[n].1) as usize;
+        // Cut at the boundaries, beside them, and inside the length and digest.
+        let cuts = [size(0), size(0) + 1, size(0) + 9, size(1) - 1, size(1), size(1) + 3, size(1) + 80, size(2) - 64, size(2) - 1, size(2)];
+        for cut in cuts {
+            fs::write(&events, &whole[..cut]).unwrap();
+            let finished = (0..=2).rev().find(|&n| size(n) <= cut).unwrap();
+            let (writer, later) = follow(&seen).unwrap();
+            assert_eq!((writer.head(), writer.committed_bytes()), (&ends[finished].0, ends[finished].1), "round {round}, cut {cut}");
+            assert!(later.iter().map(|g| (&g.head, g.end)).eq(ends[1..=finished].iter().map(|(h, n)| (h, *n))));
+            assert_eq!(fs::read(&events).unwrap(), &whole[..size(finished)]);
+        }
+        // Damage and wrong boundaries are refused, and the file stays as it was.
+        let torn = &whole[..size(2) - 1];
+        fs::write(&events, torn).unwrap();
+        let wrong = Identity { stream: "other", ..ID };
+        assert!(segments::follow(&path, wrong, rule, &pin, &seen.0, seen.1).is_err());
+        assert_eq!(fs::read(&events).unwrap(), torn);
+        let mut damaged = whole.clone();
+        damaged[size(1) + 90] ^= 1;
+        let elsewhere = (seen.0.clone(), seen.1 + 1);
+        let ahead = (ends[1].0.clone(), ends[2].1);
+        // From here the last bytes look like a write that never completed.
+        let inside = (ends[2].0.clone(), ends[2].1 - 2);
+        for (bytes, from) in [(&damaged, &seen), (&whole, &elsewhere), (&whole, &ahead), (&whole, &inside)] {
+            fs::write(&events, bytes).unwrap();
+            assert!(follow(from).is_err());
+            assert_eq!(&fs::read(&events).unwrap(), bytes);
+        }
+        fs::write(&events, &whole[..size(1)]).unwrap();
+        assert!(follow(&ends[2]).is_err());
+        fs::write(&events, &whole).unwrap();
+
+        // One group by position, without the lock or the ones before it.
+        writer = follow(&ends[2]).unwrap().0;
+        let part = segments::part(&path, &pin).unwrap();
+        let group = part.group::<Input>(ends[1].1).unwrap().unwrap();
+        assert_eq!((&group.parent, group.events.as_slice()), (&ends[1].0.sha256, &batches[(first + 1) as usize % 3][..]));
+        assert!(part.group::<Input>(ends[2].1).unwrap().is_none());
+        assert_eq!(part.previous().is_some(), round == 1);
+        writer = writer.stage().unwrap().activate().unwrap();
+        number += 1;
+    }
     drop(writer);
     fs::remove_dir_all(path).unwrap();
 }

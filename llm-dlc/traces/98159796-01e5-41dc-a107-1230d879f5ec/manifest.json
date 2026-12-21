@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-21T22:51:33.993Z",
-  "duration_seconds": 7911,
+  "ended": "2026-12-21T23:21:15.068Z",
+  "duration_seconds": 9692,
   "stats": {
-    "turns": 11,
-    "api_calls": 122,
-    "tool_calls": 244,
-    "tool_errors": 3,
-    "compactions": 2,
+    "turns": 14,
+    "api_calls": 162,
+    "tool_calls": 318,
+    "tool_errors": 4,
+    "compactions": 3,
     "peak_context_tokens": 565225,
     "usage": {
-      "input_tokens": 248,
-      "output_tokens": 503321,
-      "cache_read_input_tokens": 42739484,
-      "cache_creation_input_tokens": 1562054
+      "input_tokens": 332,
+      "output_tokens": 594110,
+      "cache_read_input_tokens": 52703131,
+      "cache_creation_input_tokens": 1919846
     }
   },
   "tools": {
-    "Bash": 235,
-    "Read": 8,
+    "Bash": 305,
+    "Read": 12,
     "Write": 1
   },
   "files_touched": [
@@ -78,14 +78,28 @@
         "cache_creation_input_tokens": 489903
       },
       "peak_context_tokens": 511454
+    },
+    {
+      "index": 3,
+      "started": "2026-12-21T22:54:05.569Z",
+      "ended": "2026-12-21T23:21:15.068Z",
+      "turns": 3,
+      "api_calls": 40,
+      "usage": {
+        "input_tokens": 84,
+        "output_tokens": 90789,
+        "cache_read_input_tokens": 9963647,
+        "cache_creation_input_tokens": 357792
+      },
+      "peak_context_tokens": 379343
     }
   ],
   "log": {
-    "sha256": "e2d275f6f19920ced7a6baa30df72311ac8d4025b747d30527cbeafdcbee86c8",
-    "bytes": 2978615,
-    "lines": 1687,
+    "sha256": "cbc32ecb0e548c16b3827a0fb8687e19b66688921a420725ba8c62a44e935b7a",
+    "bytes": 3814479,
+    "lines": 2199,
     "gzip_bytes": null,
-    "cutId": "d5702e860f9ab82c91909113c56bbbedd6e1f322d2c2f1bff7bba9725c1fce6d",
+    "cutId": "cdffdbfc91bcd3c0d94d683adced8f1a903e53e346b88712ed1b9c00fa07be6d",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -114,23 +128,141 @@
       "summary": "Record the reviewed brief registered-schedule-checks",
       "body": "Admit revision 4 of registered-schedule-checks with its frozen plan and queue decision.",
       "log_sha256": "e2d275f6f19920ced7a6baa30df72311ac8d4025b747d30527cbeafdcbee86c8"
+    },
+    {
+      "change_id": "smvwrouyyvwuyrzzlmtrqvuwtwtqqtsu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add rules for work shared by a repository",
+      "body": "ITL could record what a session did, but not hand out work. The new itl-work crate decides which changes to events, claims, results and commands are allowed. It reads no files and no clock, so the same history always gives the same answer. Storage and commands follow, and nothing uses the crate yet.\n\nThe writer's SQLite ledger is the reference. A test sends the same random requests through both and compares every answer and the final state. 2,000 cases of 60 requests agree. The default run checks 60 cases in half a second. Two differences are deliberate. A worker may repeat its own result after a lost reply, and 1, 1.0 and true count as different values in a repeated command.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "672fb1407abfb368fd11d3627ef0cacfe015ebf7478bac93136ba0f0b53a59a9"
+    },
+    {
+      "change_id": "utwwwummlxtonlrqqomxnpqzulvtkuvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Continue a journal segment from the last head its caller saved",
+      "body": "A writer can stop between a commit and saving its new head. Until now the caller had to save each batch first, which costs two more disk syncs. follow() returns the groups that were finished after the saved head and removes a final write that never completed. It checks that the saved position really was the end of a group, so a wrong one cannot cut the file.\n\nAlso read one group by position, and export a copy while the writer goes on. Tests cut the file at ten places, damage it and pass wrong positions, in the first segment and after a rotation.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "176cfc15df37d050f030818a2a703c8a0421882d329577bfa2f604d496584c49"
+    },
+    {
+      "change_id": "mwsvkmoxklowvytrpuposywwrpvsykoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Store shared work in one journal per repository",
+      "body": "Every checkout of a repository can now use the same journal. A request costs one disk sync, for the journal entry itself. The tip, sorted tables and a log of recent rows follow from the journal, and damaged ones are made again from it. The Git folder that all checkouts share holds the journal's ID, so a moved repository keeps its history and a copied one is refused until someone chooses.\n\nA test freezes the folder after every write of 15 requests, including those that switch segments. Each frozen copy repeats its request, finishes the rest and ends with the same digest as an uninterrupted run. Others cut or damage each file, and let four workers compete. Backups are checked completely, and a restored copy starts paused.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "989e41d6ecfbc11feabc9e8b3e82e72b789418170a5092144b457e326d53239e"
+    },
+    {
+      "change_id": "nkpwllxutwpvosvupmywlrwupyvuyxrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add itl work and its Python client",
+      "body": "itl work creates the shared journal, claims and settles work, issues commands, looks things up, pauses, audits, backs up and restores. Every command prints JSON, and the exit code says whether to stop, correct the request, read again or repeat with the same ID. itl_work.py builds changes as plain data and raises for every failure. Nothing uses it yet, and the Python writer is unchanged.\n\nOne test drives the real binary through the client in two linked checkouts, a moved repository, a copy and a restored backup, in 0.2 seconds.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "989e41d6ecfbc11feabc9e8b3e82e72b789418170a5092144b457e326d53239e"
+    },
+    {
+      "change_id": "llookllxnonktxqnmlvoyqotqkwqylnq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden the shared journal against failed writes",
+      "body": "A full disk during a switch of segments no longer leaves a stray folder for each request, and a long session reads its files again after failed upkeep. A missing journal file counts as damage, and a missing rows folder is made again. One wrong time in the far future no longer keeps every later claim from running out.\n\nA test fails the store at each write in turn and expects the same final digest. 34 deliberate faults in the rules, tables, store and engine were tried. The tests now notice all of them. The client's filter for a command's state has its own name, because it was easy to confuse with the key called command.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "af926d316819b66fcbc6c7935b0c231868ca3362ade85b0a8b64c2a081f2ec82"
+    },
+    {
+      "change_id": "pkqztmnzwuntlstourktkzsxxymonmvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare the shared journal with the real ledger and document it",
+      "body": "ledger_load.py loads a copy of the writer's ledger and compares every event, delivery, command, view and consumer position. All 11,439 events matched. work_probe.py kills commands at random moments and times them on long histories. Of 1,184 kills, 115 came after the change was recorded, and each piece of work was finished once. An append takes about 9 ms at 1,000 and at 100,000 events.\n\nThe guide says when to use the journal, what it guarantees and what it does not cover. The broad default tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "af926d316819b66fcbc6c7935b0c231868ca3362ade85b0a8b64c2a081f2ec82"
+    },
+    {
+      "change_id": "yuronntqyotnquxoxxzqzomsrwlvwpyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell a repeated request what it was told first",
+      "body": "A caller repeats a request when it lost the reply. The repeat returned the present head and, for a named value, its present generation. If somebody else had recorded something in between, the caller could pass those on as expect and replace a change it had never read. The repeat now returns the head and the generation that the request left behind, so such a write is refused.\n\nWork a claim still holds, a command's state and whether work is paused are still told as they are now, and the guide says so.\n\nChecked with two callers on one value and on the head. Both overwrote the other's change before and are refused now. The same case is part of the live client check. The changed selection passed 311 tests with none skipped.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6be490bf3bbb5273fd6e28cf5e279e53ee58d20146d20569d8b7858604324c8c"
+    },
+    {
+      "change_id": "kwlzqmvlskuzlzvmkmvnpwqormkylqzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare every work filter with a full scan",
+      "body": "Follow-ups to the review of the shared journal. One test now tries 792 combinations of filters against a plain scan of all events, in place of a few examples. The backup check damages each snapshot in turn, a leftover of an interrupted save has to disappear, and a backup label that names another folder has to be refused.\n\nTaking over a journal now waits for its writer, which could otherwise clear away the file being saved. The compiler refuses to share a segment reader between threads, since each read moves its one position. The cleanup keeps the review's rule, to remove only names this code makes, in fewer lines.\n\nThe live client check gave the program 0.1 ms and then relied on nothing having been recorded. An optimized build is fast enough to record it, so the check failed every time there. It now sends a request that never changes anything, and passed 25 of 25 times.\n\nEach of 37 fixes was taken out in turn and a test noticed every one. The changed selection passed 462 tests with none skipped. A copy of the real ledger with 11,476 events and 2,000 random histories showed no difference. 1,005 commands were killed at random moments, and each of 1,000 pieces of work was finished once.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cbc32ecb0e548c16b3827a0fb8687e19b66688921a420725ba8c62a44e935b7a"
     }
   ],
   "logs": {
-    "d541ae5778a8e3eaf62b1b32d3f33569d3db7267bda1520a668fd6e89f77762a": {
+    "176cfc15df37d050f030818a2a703c8a0421882d329577bfa2f604d496584c49": {
+      "bytes": 2702434,
+      "lines": 1456,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "fdc018dc68838883fa1d7017af68e7464c65b84eedcf0efe2ea8b7a76251cff4",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "672fb1407abfb368fd11d3627ef0cacfe015ebf7478bac93136ba0f0b53a59a9": {
+      "bytes": 2246018,
+      "lines": 1204,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4a5d20be8174ca68bf8493732ba694b000ecbcaadfd3003846a9fbaaa04c99c6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "6be490bf3bbb5273fd6e28cf5e279e53ee58d20146d20569d8b7858604324c8c": {
+      "bytes": 3805942,
+      "lines": 2187,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dcc1f9db8578c852e5f10304b18554cf7d4bfac2c867a3fe0a96e7f8cf80ee3b",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "989e41d6ecfbc11feabc9e8b3e82e72b789418170a5092144b457e326d53239e": {
+      "bytes": 2710022,
+      "lines": 1462,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3b255fbf6476adbdf1c36265e7e2b18284d8e2cb69b1173b875587784a50914a",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "af926d316819b66fcbc6c7935b0c231868ca3362ade85b0a8b64c2a081f2ec82": {
+      "bytes": 2922856,
+      "lines": 1629,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d6ba04c6282a431c12372b780672bd14dce371a5af00ced2111937b391e50bae",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "cbc32ecb0e548c16b3827a0fb8687e19b66688921a420725ba8c62a44e935b7a": {
+      "bytes": 3814479,
+      "lines": 2199,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "cdffdbfc91bcd3c0d94d683adced8f1a903e53e346b88712ed1b9c00fa07be6d",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "d541ae5778a8e3eaf62b1b32d3f33569d3db7267bda1520a668fd6e89f77762a": {
       "bytes": 1728556,
       "lines": 894,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "c82cf07b076112b417ac3932962699ee13c9618ced6aabdbbf9bd4ea6ffcb0bd",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
     "e2d275f6f19920ced7a6baa30df72311ac8d4025b747d30527cbeafdcbee86c8": {
-      "url": null,
       "bytes": 2978615,
       "lines": 1687,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "d5702e860f9ab82c91909113c56bbbedd6e1f322d2c2f1bff7bba9725c1fce6d",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
