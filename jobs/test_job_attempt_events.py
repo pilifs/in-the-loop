@@ -196,10 +196,23 @@ class Submissions(Batches):
         self.assertEqual(start["key"], request["key"])
         self.assertEqual(request["inputs"], ["local", "context"])
         self.assertIn("roster gap", errors.getvalue())
+        self.assertEqual(start["data"]["rosterError"], "unconfirmed")
         self.assertNotIn("private", errors.getvalue())
         import job_attempt_events
         for damaged in ({"id": start["id"]}, ["bad"], {}, None):
             self.assertFalse(job_attempt_events._matches({start["id"]: damaged}, [start]))
+
+    def test_denied_roster_does_not_block_the_job_or_its_journal(self):
+        import errno
+        self.roster.record.side_effect = OSError(errno.EROFS, "private path")
+        with redirect_stderr(StringIO()) as errors:
+            batch.submit(self.manifest, pipeline)
+        (start,), (request, a, b) = self.groups
+        self.assertEqual(len(self.job_files()), 2)
+        self.assertEqual(start["data"]["rosterError"], "denied")
+        self.assertEqual(request["inputs"][0], start["id"])
+        self.assertEqual([r["data"]["file_action"] for r in (a, b)], ["write", "write"])
+        self.assertNotIn("private path", errors.getvalue() + json.dumps(self.groups))
 
     def test_known_foreign_launch_refusal_drops_ambient_context_on_both_groups(self):
         foreign = mock.Mock()

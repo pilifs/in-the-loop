@@ -1,4 +1,5 @@
 """Optional launch attribution for the factory's local observation hooks."""
+import errno
 import os
 from pathlib import Path
 import sys
@@ -8,6 +9,13 @@ from itl_events import Events, LaunchUnavailable, event, identity
 # Allow the journal's two-second lock wait plus time for verification.
 # This applies to each optional observation, never to the observed command.
 OBSERVER_TIMEOUT = 5
+
+
+def roster_error(exc):
+    """The journal may outlive the failed receipt. Retain no path or provider text."""
+    if isinstance(exc, PermissionError) or isinstance(exc, OSError) and exc.errno == errno.EROFS:
+        return "denied"
+    return "unconfirmed"
 
 
 def destination(root, cli=None):

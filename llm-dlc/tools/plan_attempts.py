@@ -27,14 +27,22 @@ class Attempt:
         self.invocation = Invocation(key, key, os.environ.get("ITL_EVENT_INVOCATION"))
         self.data = dict(attempt=key, operation=operation)
         self.result = None
+        self.roster_error = None
         row = event(SOURCE, key, "PlanOperationAttempted", self.data,
                     occurred=datetime.now(timezone.utc).isoformat())
         job_attempt_events.send(self.history, [row], self.invocation)
+
+    def roster_failed(self, exc):
+        # A second check may reuse the same semantic plan fact. Only this
+        # physical operation can report what happened to its own receipt.
+        self.roster_error = factory_launch.roster_error(exc)
 
     def finish(self, outcome, directory=None, pin=None, revision=None):
         try:
             key = self.invocation.attempt
             data = dict(self.data, outcome=outcome, exit=2 if outcome in ("rejected", "failed") else 0)
+            if self.roster_error:
+                data["rosterError"] = self.roster_error
             if directory is not None:
                 case = directory.relative_to(self.root).as_posix()
                 data["caseSha256"] = sha256(case.encode()).hexdigest()

@@ -97,6 +97,23 @@ class PlanAttempts(Checkout):
             [prior, dict(end, _prior=True), end], {self.context}, prior_gaps.append), [])
         self.assertEqual(prior_gaps, [end])
 
+    def test_denied_roster_only_marks_the_affected_physical_plan_operation(self):
+        from test_evidence_coverage import analyze
+        import evidence_coverage
+        with (patch.dict(os.environ, ITL_EVENT_ATTEMPT_ROSTER="/unused"),
+              patch("observation_roster.plan", side_effect=[PermissionError("private path"), None])):
+            for _ in range(2):
+                self.assertEqual(project_plan.main(["check", URL], self.root), 0)
+        first, second = self.results()
+        self.assertEqual(first["rosterError"], "denied")
+        self.assertNotIn("rosterError", second)
+        self.assertNotIn("private path", self.err.getvalue() + json.dumps(self.operations()))
+        report = analyze({"w": list(self.history.rows.values())})
+        self.assertEqual(report["plans"]["facts"], 1)
+        self.assertEqual([r["outcome"] for r in report["plans"]["operations"]], ["checked", "checked"])
+        self.assertIn("1 plan denied", " ".join(evidence_coverage.summary(report)))
+        self.assertEqual(report["reasons"]["denied"], 1)
+
     def test_blocked_zero_exit_and_invalid_plan_have_distinct_results(self):
         document = plan()
         document["claims"].pop()

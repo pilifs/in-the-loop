@@ -336,14 +336,16 @@ def renamed(plan: dict, pairs: dict[str, str]) -> dict:
     return out
 
 
-def observe_plan(root, directory, pin, action):
+def observe_plan(root, directory, pin, action, *, attempt=None):
     """Optional history after checking or revising a plan. Reading a plan has no effects."""
     if os.environ.get("ITL_EVENT_CLI"):
         if os.environ.get("ITL_EVENT_ATTEMPT_ROSTER") and os.environ.get("ITL_EVENT_INPUT"):
             try:
                 import observation_roster
                 observation_roster.plan(root, os.environ, directory, pin, action)
-            except Exception:
+            except Exception as exc:
+                if attempt is not None:
+                    attempt.roster_failed(exc)
                 print("ITL plan attempt roster gap", file=sys.stderr)
         try:
             import claim_events
@@ -431,7 +433,7 @@ def _revise(root, pair, successor, *, phase, run, what, why, dry_run, attempt, a
 
 
 def _applied(root, directory, record, attempt):
-    observe_plan(root, directory, record["planSha256"], "PlanRevisionApplied")
+    observe_plan(root, directory, record["planSha256"], "PlanRevisionApplied", attempt=attempt)
     if attempt is not None:
         attempt.result = ("applied", directory, record["planSha256"], record["revision"])
 
@@ -482,7 +484,8 @@ def _execute(root, args, attempt):
         pin = digest((directory / "plan.json").read_bytes()) if os.environ.get("ITL_EVENT_CLI") else None
         result = registered_questions(root, {"project": str(directory.relative_to(root))}, "")
         if pin and result["questions"]:
-            observe_plan(root, directory, pin, "PlanCheckBlocked" if "firstBlocker" in result else "PlanChecked")
+            observe_plan(root, directory, pin, "PlanCheckBlocked" if "firstBlocker" in result else "PlanChecked",
+                         attempt=attempt)
         if attempt is not None:
             attempt.result = ("blocked" if "firstBlocker" in result else "checked", directory, pin if result["questions"] else None)
         print(json.dumps(result, indent=2))

@@ -107,7 +107,10 @@ def plan_operations(rows, subjects, gap):
         if (row["kind"] != "PlanOperationFinished" or row["key"] != attempt + "/result" or not start
                 or attempt in finished or operation != start["data"]["operation"]
                 or refs != [start["id"], *start["inputs"]]
-                or not data.keys() <= {"attempt", "operation", "outcome", "exit", "caseSha256", "planSha256", "revision"}
+                or not data.keys() <= {"attempt", "operation", "outcome", "exit", "caseSha256", "planSha256",
+                                       "revision", "rosterError"}
+                or ("rosterError" in data and (data["rosterError"] not in ("denied", "unconfirmed")
+                                               or result not in success or "planSha256" not in data))
                 or result not in (*success, "rejected", "failed") or type(data.get("exit")) is not int
                 or data["exit"] != (0 if result in success else 2)
                 or any(not isinstance(data[k], str) or not re.fullmatch("[0-9a-f]{64}", data[k])
@@ -121,7 +124,7 @@ def plan_operations(rows, subjects, gap):
             continue
         finished.add(attempt)
         observed[attempt] = dict(event=start["id"], operation=operation, outcome=result, finish=row["id"],
-                                 prior=bool(start.get("_prior")), **factory.fields(data, "caseSha256 planSha256"))
+                                 prior=bool(start.get("_prior")), **factory.fields(data, "caseSha256 planSha256 rosterError"))
     return list(observed.values())
 
 
@@ -255,7 +258,7 @@ def project(streams, native, on_gap):
                               interruption=turn.get("interruption"), controllerBound=ident in assigned,
                               controllerEnded=assigned.get(ident), policy=turn.get("policy"),
                               candidates=submitted.get((turn.get("invocation"), ident), []),
-                              **factory.fields(turn, "invocation itlSession cycle purpose legBinding streamStatus progress captureFailure"),
+                              **factory.fields(turn, "invocation itlSession cycle purpose legBinding streamStatus progress captureFailure rosterError"),
                               toolEvents=[t[k] for t in tools for k in ("start", "finish") if t.get(k)],
                               paired=sum(bool(t.get("start") and t.get("finish")) for t in tools),
                               **{k: turn.get(k) for k in ("client", "session", "promptSha256", "number")}))

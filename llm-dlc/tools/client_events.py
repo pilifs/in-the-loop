@@ -117,13 +117,15 @@ class Recording:
         client = given.get("client", "codex")
         self.source = "agent-client/" + client
         attempt = env.get("ITL_EVENT_INVOCATION") if self.source == CLAUDE else uuid.uuid4().hex
+        roster_error = None
         if env.get("ITL_EVENT_LEG") and env.get("ITL_EVENT_ATTEMPT_ROSTER"):
             try:
                 import observation_roster
                 observation_roster.save(cwd, env, client=client, session=session, number=number,
                     promptSha256=given["prompt"]["sha256"], legBinding=env["ITL_EVENT_LEG"],
                     invocation=env["ITL_EVENT_INVOCATION"], selection=identity(self.source, attempt + "/selection"))
-            except Exception:
+            except Exception as exc:
+                roster_error = factory_launch.roster_error(exc)
                 print("ITL client attempt roster gap", file=sys.stderr)
         self.history, invocation = Events.launched(cwd, timeout=factory_launch.OBSERVER_TIMEOUT)
         if self.source not in CLIENTS:
@@ -145,6 +147,8 @@ class Recording:
         selected = dict(invocation=invocation, session=session, number=number,
                         model=given["model"], effort=given["effort"], resume=given["resumed"],
                         promptSha256=self.prompt, run=env.get("ITL_EVENT_RUN"), phase=env.get("ITL_EVENT_PHASE"))
+        if roster_error:
+            selected["rosterError"] = roster_error
         if self.source == CLAUDE:
             selected["purpose"] = given["purpose"]
         binding = env.pop("ITL_EVENT_LEG", None)
@@ -374,6 +378,8 @@ def _valid_attempt(data):
 def valid_selection(row):
     data = row["data"]
     binding = data.get("legBinding")
+    if "rosterError" in data and data["rosterError"] not in ("denied", "unconfirmed"):
+        return False
     if not _valid_attempt(data) or not isinstance(data.get("session"), str) or not data["session"]:
         return False
     if data.get("invocation") is None:
@@ -539,7 +545,7 @@ def turns(rows, *, on_gap=None):
         attempt = data["attempt"]
         if kind == "ContextSelected":
             names = ("attempt", "invocation", "launch", "session", "number", "model", "effort", "resume",
-                     "promptSha256", "run", "phase", "purpose", "legBinding", "itlSession", "cycle")
+                     "promptSha256", "run", "phase", "purpose", "legBinding", "itlSession", "cycle", "rosterError")
             selected = {k: v for k, v in data.items() if k in names}
             report = dict(selected, client=CLIENTS[source], selection=ident, inputs=row["inputs"][1:],
                           supplied=None, thread=None, result=None, binding=None, tools=[],

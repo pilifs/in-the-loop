@@ -109,6 +109,11 @@ def _combine(stream, rows, calls, turns, gap):
             gap(row)
             continue
         route, attempt, ref = start["route"], start["attempt"], row["id"]
+        if not row.get("_prior") and "rosterError" in row["data"]:
+            if row["data"]["rosterError"] in ("denied", "unconfirmed"):
+                start["rosterError"] = row["data"]["rosterError"]
+            else:
+                gap(row)
         if route == "batch":
             start["requestedRows"] = start.pop("rows")
         scoped = list(dict.fromkeys(known[i] for i in row["inputs"] if i in known))
@@ -129,7 +134,7 @@ def _combine(stream, rows, calls, turns, gap):
         if route == "batch":
             exact &= submitted["data"].get("manifest") == start["manifest"]
         call.update(start=ref, publication="confirmed" if exact else "conflict",
-                    **fields(start, "requestedSpec operation requestedRows manifest"))
+                    **fields(start, "requestedSpec operation requestedRows manifest rosterError"))
         if not exact:
             call["turns"] = []
             for resolution in call["rows"]:

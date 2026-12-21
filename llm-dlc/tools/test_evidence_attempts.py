@@ -52,6 +52,14 @@ class Attempts(unittest.TestCase):
         with (patch.object(client.Events, "launched", return_value=(history, step)),
               patch.object(client, "active_leg", return_value={"run":"r"})):
             turn = client.Recording(environment(step), self.work, "s", 1, given)
+        other_history = History(self.work)
+        with (patch.object(client.Events, "launched", return_value=(other_history, "a"*32)),
+              patch.object(client, "active_leg", return_value={"run":"r"}),
+              patch.object(observation_roster, "save", side_effect=PermissionError("private path")),
+              redirect_stderr(StringIO())):
+            rejected = client.Recording(environment("a"*32), self.work, "s", 2, given)
+        observed, = client.turns(list(other_history.rows.values()))
+        self.assertEqual((observed["selection"], observed["rosterError"]), (rejected.selection, "denied"))
         # Identical prompt in the same leg and then an unrelated leg in this worktree.
         for other, owner in (("f"*32, binding), ("d"*32, "c"*32)):
             with patch.object(client.Events, "launched", side_effect=TimeoutError), self.assertRaises(TimeoutError):
@@ -178,6 +186,13 @@ class Attempts(unittest.TestCase):
         self.assertEqual(matched["counts"]["unconfirmedSubmissions"], 0)
         self.assertEqual(matched["observations"][0]["publication"], "confirmed")
         self.assertEqual(matched["counts"]["reuse"], 1)
+        from test_evidence_coverage import analyze
+        rows[0]["data"]["rosterError"] = "denied"
+        denied = analyze({self.stream: rows})
+        self.assertEqual(denied["observations"][0]["publication"], "confirmed")
+        self.assertEqual(denied["reasons"]["denied"], 1)
+        self.assertNotIn("denied", analyze({self.stream: [dict(rows[0], _prior=True), *rows[1:]]})["reasons"])
+        del rows[0]["data"]["rosterError"]
         rows[1]["inputs"] = []
         disputed = answer(rows)
         self.assertEqual(disputed["observations"][0]["publication"], "conflict")

@@ -658,6 +658,10 @@ Export filters by worker identity, leg, session and cutoff. Repeated calls can
 share a plan fact. A legacy prompt receipt in a mixed roster cannot count
 a selection already identified by an exact dispatch. A private receipt alone
 never proves a successful launch.
+A failed private receipt write can mark the dispatch selection, physical
+plan outcome or submission intent with `rosterError`. The coverage reader
+counts these diagnostics separately from absent matches. No extra journal
+append or change of worker permissions is needed.
 Both stores are optional. A start alone says nothing about publication.
 Confirmed submissions cite their exact start. An uncertain append permits one
 exact readback of the whole group, never a repeat of the side effect.

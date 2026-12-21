@@ -210,6 +210,15 @@ def analyze(report, streams, native):
         for ref in data["unmatched"]:
             issue(data["unit"], ref["event"], "unmatched", [], [ref], "independent call",
                   "Verify the call against a native record.")
+    # A missing match alone says nothing about file access. Only a scoped
+    # physical attempt can report a write error, including on a repeated check.
+    for unit, attempts, key in (("dispatch", projected["clients"]["observations"], "event"),
+                                ("plan", projected["plans"]["operations"], "finish"),
+                                ("job", work["observations"], "start")):
+        for item in attempts:
+            if error := item.get("rosterError"):
+                issue("receipt write", item[key], error, [], [dict(stream=item["stream"], event=item[key])],
+                      unit, "Check the attempt directory from the observer's environment. Do not rerun the action.")
     for item in projected["clients"]["observations"]:
         if "legs" in native and not item["controllerBound"]:
             issue("turn", item["event"], "unknown", [], [factory.fields(item, "stream event")],
@@ -468,6 +477,11 @@ def summary(report):
     if report["reviews"]:
         supported = Counter(row["strongest"] for row in report["reviews"])
         yield "Strongest journal evidence per chain · " + ", ".join(f"{n} at {level}" for level, n in supported.items())
+    writes = Counter((f["firstMissing"], f["reason"]) for f in report.get("findings", [])
+                     if f["unit"] == "receipt write")
+    if writes:
+        yield "Independent receipt writes · " + " · ".join(
+            f"{n} {unit} {reason}" for (unit, reason), n in sorted(writes.items())) + "."
     yield report["status"].capitalize() + "".join(f" · {n} {k}" for k, n in reasons.items())
 
 

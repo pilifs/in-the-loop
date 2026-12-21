@@ -89,6 +89,20 @@ A denied roster write reports a gap and leaves the command running. Missing
 or rejected plan requests without an action remain in the operation counts
 where observed. Neither roster guarantees completeness.
 
+The adapter records a failed dispatch receipt on `ContextSelected`, a plan
+receipt failure on the physical `PlanOperationFinished`, and a job receipt
+failure on the direct or batch attempt. `rosterError` is `denied` on a permission
+or read-only filesystem error and `unconfirmed` for other write failures.
+No paths or exception text are recorded. A repeated plan check can share
+a plan fact while only one receipt write fails. The report counts these
+write failures separately from observations with no independent match.
+An absent match by itself cannot diagnose a permission error.
+
+In a workspace-write sandbox the worker can have access to its journal
+while the private receipt directory remains read-only. The controller's
+dispatch observer runs outside that sandbox. Check the two sources separately.
+Do not repeat a plan revision or job submission to fill a recording gap.
+
 A `commits[].suggestedLink` is an argument list for a person to review in the
 original worktree. It requires a unique submission on a bound, completed turn,
 a full commit on the admitted line and no known assertion history for that

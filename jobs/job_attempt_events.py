@@ -67,7 +67,8 @@ def before(root, invocation, *, job=None, resubmit=False, observation=None):
         try:
             from attempt_roster import record as save_attempt
             save_attempt(root, row)
-        except Exception:
+        except Exception as exc:
+            row["data"]["rosterError"] = factory_launch.roster_error(exc)
             print("ITL attempt roster gap. Independent record unconfirmed.", file=sys.stderr)
     try:
         send(job_events.destination(root), [row], invocation)
