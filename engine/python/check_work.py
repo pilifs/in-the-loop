@@ -63,7 +63,7 @@ def check(program, base):
     assert two.one(release("c", "e", two.one(claim("c", 60), id="k2")["claim"]))["changed"]
     assert one.value("cursor") == ([1], 1) and one.value("none") == (None, 0)
     assert [e["event"]["id"] for e in one.events(run="a")] == ["e"] == [e["event"]["id"] for e in one.events(consumer="c", state="pending")]
-    assert [e["event"]["id"] for e in one.events(command="started")] == ["x"]
+    assert [e["event"]["id"] for e in one.events(command_state="started")] == ["x"]
     assert [(i["item"], i["generation"], i["latest"]["event"]["id"]) for i in one.items("run/")] == [("run/a", 1, "e")]
 
     # Every refusal has its own class, and none of them records anything.
@@ -84,7 +84,7 @@ def check(program, base):
     journal = path / "journal"
     raises(Unrecorded, lambda: Work(main / "one", program=program, timeout=0.0001, attempts=1).apply(PAUSE))
     journal.rename(path / "gone")
-    raises(Unrecorded, lambda: Work(main / "one", program=program, attempts=1).apply(PAUSE))
+    raises(Unavailable, lambda: one.apply(PAUSE), "damaged journal")
     (path / "gone").rename(journal)
     raises(Unavailable, Work(main / "one", program=str(base / "none")).status)
 

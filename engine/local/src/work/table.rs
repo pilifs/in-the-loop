@@ -189,8 +189,10 @@ fn a_table_answers_like_a_sorted_map_and_notices_damage() {
 
     let path = dir.join("t");
     let bytes = std::fs::read(&path).unwrap();
+    // Change one value. The block is still well-formed, but not what was saved.
+    let at = bytes.windows(5).position(|w| w == b"[2,2]").unwrap();
     let mut damaged = bytes.clone();
-    damaged[20] ^= 1;
+    damaged[at + 1] = b'3';
     std::fs::write(&path, damaged).unwrap();
     let table = Table::open(&dir, &listing).unwrap();
     assert!(matches!(table.get("k\t00000é"), Err(Trouble::Rows(_))));

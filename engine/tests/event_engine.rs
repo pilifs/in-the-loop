@@ -492,7 +492,9 @@ fn following_a_segment_keeps_finished_groups_and_cuts_an_unfinished_one() {
         damaged[size(1) + 90] ^= 1;
         let elsewhere = (seen.0.clone(), seen.1 + 1);
         let ahead = (ends[1].0.clone(), ends[2].1);
-        for (bytes, from) in [(&damaged, &seen), (&whole, &elsewhere), (&whole, &ahead)] {
+        // From here the last bytes look like a write that never completed.
+        let inside = (ends[2].0.clone(), ends[2].1 - 2);
+        for (bytes, from) in [(&damaged, &seen), (&whole, &elsewhere), (&whole, &ahead), (&whole, &inside)] {
             fs::write(&events, bytes).unwrap();
             assert!(follow(from).is_err());
             assert_eq!(&fs::read(&events).unwrap(), bytes);

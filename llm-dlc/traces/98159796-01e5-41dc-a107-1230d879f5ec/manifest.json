@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-21T22:38:50.674Z",
-  "duration_seconds": 7147,
+  "ended": "2026-12-21T22:49:15.205Z",
+  "duration_seconds": 7772,
   "stats": {
     "turns": 11,
-    "api_calls": 95,
-    "tool_calls": 215,
+    "api_calls": 115,
+    "tool_calls": 237,
     "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 565225,
     "usage": {
-      "input_tokens": 194,
-      "output_tokens": 442812,
-      "cache_read_input_tokens": 30237655,
-      "cache_creation_input_tokens": 1465936
+      "input_tokens": 234,
+      "output_tokens": 492155,
+      "cache_read_input_tokens": 39231888,
+      "cache_creation_input_tokens": 1543853
     }
   },
   "tools": {
-    "Bash": 206,
+    "Bash": 228,
     "Read": 8,
     "Write": 1
   },
@@ -68,24 +68,24 @@
     {
       "index": 2,
       "started": "2026-12-21T22:07:32.923Z",
-      "ended": "2026-12-21T22:38:50.674Z",
+      "ended": "2026-12-21T22:49:15.205Z",
       "turns": 0,
-      "api_calls": 39,
+      "api_calls": 59,
       "usage": {
-        "input_tokens": 78,
-        "output_tokens": 205183,
-        "cache_read_input_tokens": 10880335,
-        "cache_creation_input_tokens": 393785
+        "input_tokens": 118,
+        "output_tokens": 254526,
+        "cache_read_input_tokens": 19874568,
+        "cache_creation_input_tokens": 471702
       },
-      "peak_context_tokens": 415336
+      "peak_context_tokens": 493253
     }
   ],
   "log": {
-    "sha256": "989e41d6ecfbc11feabc9e8b3e82e72b789418170a5092144b457e326d53239e",
-    "bytes": 2710022,
-    "lines": 1462,
+    "sha256": "af926d316819b66fcbc6c7935b0c231868ca3362ade85b0a8b64c2a081f2ec82",
+    "bytes": 2922856,
+    "lines": 1629,
     "gzip_bytes": null,
-    "cutId": "3b255fbf6476adbdf1c36265e7e2b18284d8e2cb69b1173b875587784a50914a",
+    "cutId": "d6ba04c6282a431c12372b780672bd14dce371a5af00ced2111937b391e50bae",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -138,6 +138,14 @@
       "summary": "Add itl work and its Python client",
       "body": "itl work creates the shared journal, claims and settles work, issues commands, looks things up, pauses, audits, backs up and restores. Every command prints JSON, and the exit code says whether to stop, correct the request, read again or repeat with the same ID. itl_work.py builds changes as plain data and raises for every failure. Nothing uses it yet, and the Python writer is unchanged.\n\nOne test drives the real binary through the client in two linked checkouts, a moved repository, a copy and a restored backup, in 0.2 seconds.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "989e41d6ecfbc11feabc9e8b3e82e72b789418170a5092144b457e326d53239e"
+    },
+    {
+      "change_id": "llookllxnonktxqnmlvoyqotqkwqylnq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Harden the shared journal against failed writes",
+      "body": "A full disk during a switch of segments no longer leaves a stray folder for each request, and a long session reads its files again after failed upkeep. A missing journal file counts as damage, and a missing rows folder is made again. One wrong time in the far future no longer keeps every later claim from running out.\n\nA test fails the store at each write in turn and expects the same final digest. 34 deliberate faults in the rules, tables, store and engine were tried. The tests now notice all of them. The client's filter for a command's state has its own name, because it was easy to confuse with the key called command.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "af926d316819b66fcbc6c7935b0c231868ca3362ade85b0a8b64c2a081f2ec82"
     }
   ],
   "logs": {
@@ -174,6 +182,15 @@
       "lines": 1462,
       "gzip_bytes": null,
       "cutId": "3b255fbf6476adbdf1c36265e7e2b18284d8e2cb69b1173b875587784a50914a",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "af926d316819b66fcbc6c7935b0c231868ca3362ade85b0a8b64c2a081f2ec82": {
+      "url": null,
+      "bytes": 2922856,
+      "lines": 1629,
+      "gzip_bytes": null,
+      "cutId": "d6ba04c6282a431c12372b780672bd14dce371a5af00ced2111937b391e50bae",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

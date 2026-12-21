@@ -2,7 +2,7 @@
 //! only truth and gets the only sync of a request. The tip, the tables and the
 //! log of recent rows follow from it. A writer that stops at any point leaves
 //! at most those behind, and the next one catches up.
-use super::{directory_lock, fresh, payload, private};
+use super::{directory_lock, folder, fresh, payload, private};
 use itl_engine::{digest_hex, journal::{segments::{self, Part, Pin}, Head}, sha256, Event};
 use itl_work::{Draft, Entries, Entry, Failed, Fault, Memory, Reply, Request, Row, Rows};
 use serde::{Deserialize, Serialize};
@@ -52,9 +52,10 @@ impl std::error::Error for Trouble {}
 
 impl From<io::Error> for Trouble {
     // The engine reports a digest, link or format that does not fit this way.
+    // Files of the journal are never removed, so a missing one is damage too.
     fn from(e: io::Error) -> Self {
         match e.kind() {
-            io::ErrorKind::InvalidData | io::ErrorKind::UnexpectedEof => Self::Journal(e.to_string()),
+            io::ErrorKind::InvalidData | io::ErrorKind::UnexpectedEof | io::ErrorKind::NotFound => Self::Journal(e.to_string()),
             _ => Self::Io(e),
         }
     }
@@ -80,10 +81,12 @@ impl From<Fault<Trouble>> for Trouble {
     }
 }
 
-/// Tests stop a writer at each of these points. Elsewhere they do nothing.
-fn reached(_point: &str) {
+/// Tests look at the files or fail a writer at each of these points. In use
+/// they do nothing.
+fn reached(_point: &str) -> Result<()> {
     #[cfg(test)]
-    tests::STOP.with_borrow_mut(|stop| if let Some(stop) = stop { stop(_point); });
+    tests::STOP.with_borrow_mut(|stop| stop.as_mut().map_or(Ok(()), |stop| stop(_point)))?;
+    Ok(())
 }
 
 const FORMAT: u32 = 1;
@@ -131,7 +134,7 @@ impl Tip {
 
 /// The rows one entry changed, as the log keeps them.
 #[derive(Clone, Serialize, Deserialize)]
-struct Line { end: u64, head: Head, rows: Vec<Pair> }
+struct Line { from: u64, end: u64, head: Head, rows: Vec<Pair> }
 
 impl Line {
     fn text(&self) -> String {
@@ -177,9 +180,9 @@ impl View {
             dir: dir.to_owned(), head: tip.head.clone(), end: tip.active().0, tip, tables, recent: BTreeMap::new(),
             entries: 0, logged: 0, late: vec![], parts: RefCell::default(), read: RefCell::default(),
         };
-        // An unfinished line ends the log. The journal still has its entry.
+        // Anything but the next line ends the log. The journal has the rest.
         for text in log.split_inclusive(|b| *b == b'\n') {
-            let Some(line) = Line::read(text) else { break };
+            let Some(line) = Line::read(text).filter(|line| line.from == view.end) else { break };
             view.absorb(line);
             view.logged += text.len() as u64;
         }
@@ -189,7 +192,7 @@ impl View {
         }
         while let Some(group) = part.group::<Entry>(view.end)? {
             if group.parent != view.head.sha256 { return Err(Trouble::Journal("a group does not follow the last".into())); }
-            let line = Line { rows: view.derive(&only(group.events)?)?, head: group.head, end: group.end };
+            let line = Line { rows: view.derive(&only(group.events)?)?, from: view.end, end: group.end, head: group.head };
             view.late.push(line.clone());
             view.absorb(line);
         }
@@ -424,23 +427,25 @@ impl Shared {
     /// Keep the lock for many requests, such as an import. Others wait.
     pub fn session(&self) -> Result<Session<'_>> {
         let lock = self.lock(true)?;
-        Ok(Session { shared: self, view: View::load(&self.dir)?, writer: None, _lock: lock })
+        Ok(Session { shared: self, view: View::load(&self.dir)?, stale: false, writer: None, _lock: lock })
     }
 
     /// Seal the active segment and move its rows to a table.
     fn rotate(&self, view: &View, writer: segments::Writer<Entries>) -> Result<segments::Writer<Entries>> {
+        // The larger file first. If the disk is full, nothing is staged yet.
+        let tables = view.compact()?;
+        reached("compacted")?;
         let stage = writer.stage()?;
-        reached("staged");
+        reached("staged")?;
         let mut segments = view.tip.segments.clone();
         segments.push((view.end, stage.generation().clone()));
-        let next = Tip { format: FORMAT, segments, head: view.head.clone(), tables: view.compact()?, next: None };
-        reached("compacted");
+        let next = Tip { format: FORMAT, segments, head: view.head.clone(), tables, next: None };
         Tip { next: Some(Box::new(next.clone())), ..view.tip.clone() }.save(&self.dir)?;
-        reached("prepared");
+        reached("prepared")?;
         let writer = stage.activate()?;
-        reached("activated");
+        reached("activated")?;
         next.save(&self.dir)?;
-        reached("switched");
+        reached("switched")?;
         self.sweep(&next)?;
         Ok(writer)
     }
@@ -466,6 +471,7 @@ impl Shared {
         // Replay the sealed segments. Loading the view replays the active one.
         let head = walk(&journal, &segments, segments[segments.len() - 1].0, |at, entry| draft.enter(at, entry).map_err(certain))?;
         let rows = self.dir.join("rows");
+        folder(&rows)?;
         let made = table::write(&rows, format!("{}.table", fresh()?), present(&draft).map(Ok))?;
         let tip = Tip { format: FORMAT, segments, head, tables: made.into_iter().collect(), next: None };
         match fs::remove_file(rows.join(tip.log())) {
@@ -538,6 +544,8 @@ fn walk(journal: &Path, segments: &[(u64, Pin)], end: u64, mut visit: impl FnMut
 pub struct Session<'a> {
     shared: &'a Shared,
     view: View,
+    /// Upkeep stopped halfway, so look at the files again.
+    stale: bool,
     // Opened by the first request that has something to record.
     writer: Option<segments::Writer<Entries>>,
     _lock: File,
@@ -545,18 +553,24 @@ pub struct Session<'a> {
 
 impl Session<'_> {
     pub fn apply(&mut self, request: &Request, now: u64) -> Answer<Applied> {
+        if self.stale {
+            (self.writer, self.view) = (None, View::load(&self.shared.dir).map_err(Fault::Storage)?);
+            self.stale = false;
+        }
         let decision = Draft::new(&self.view).decide(request, self.view.head(), now)?;
         let (replies, repeated) = (decision.replies, decision.repeated);
         let Some(entry) = decision.entry else {
             return Ok(Applied { replies, repeated, head: self.view.head().to_owned(), warning: None });
         };
         let rows = self.view.derive(&entry)?;
-        reached("decided");
+        reached("decided").map_err(Fault::Storage)?;
         self.commit(entry, rows).map_err(Fault::Storage)?;
-        reached("committed");
+        reached("committed").map_err(Fault::Storage)?;
         // The request is done. Nothing below can undo it or change the answer.
         let head = self.view.head().to_owned();
-        Ok(Applied { replies, repeated, head, warning: self.upkeep().err().map(|e| e.to_string()) })
+        let warning = self.upkeep().err().map(|e| e.to_string());
+        self.stale = warning.is_some();
+        Ok(Applied { replies, repeated, head, warning })
     }
 
     fn commit(&mut self, entry: Entry, rows: Vec<Pair>) -> Result<()> {
@@ -571,7 +585,7 @@ impl Session<'_> {
             }
         };
         let (writer, _) = writer.commit(view.head.next, &[Event { run: 0, input: entry }])?;
-        let line = Line { end: writer.committed_bytes(), head: writer.head().clone(), rows };
+        let line = Line { from: view.end, end: writer.committed_bytes(), head: writer.head().clone(), rows };
         self.writer = Some(writer);
         view.late.push(line.clone());
         view.absorb(line);
@@ -580,7 +594,7 @@ impl Session<'_> {
 
     fn upkeep(&mut self) -> Result<()> {
         self.view.log()?;
-        reached("logged");
+        reached("logged")?;
         let (view, limits) = (&self.view, self.shared.limits);
         if view.entries < limits.entries && view.end - view.tip.active().0 < limits.bytes { return Ok(()); }
         let writer = self.writer.take().expect("a commit leaves its writer");

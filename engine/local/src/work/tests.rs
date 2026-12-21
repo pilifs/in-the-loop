@@ -4,7 +4,7 @@ use serde_json::{json, Value};
 
 thread_local! {
     #[allow(clippy::type_complexity)]
-    pub(super) static STOP: RefCell<Option<Box<dyn FnMut(&str)>>> = const { RefCell::new(None) };
+    pub(super) static STOP: RefCell<Option<Box<dyn FnMut(&str) -> Result<()>>>> = const { RefCell::new(None) };
 }
 
 // Syncs cost nothing in memory. No test here can show what a power cut does.
@@ -83,6 +83,7 @@ fn a_writer_that_stops_at_any_point_loses_and_repeats_nothing() {
             DirBuilder::new().mode(0o700).create(&folder).unwrap();
             copy(&live, &folder.join("j"));
             stops.push((i, point.to_owned(), folder.join("j")));
+            Ok(())
         })));
         control.push(shared.apply(request, 0).unwrap());
         assert!(control[i].warning.is_none(), "{:?}", control[i].warning);
@@ -90,7 +91,7 @@ fn a_writer_that_stops_at_any_point_loses_and_repeats_nothing() {
     STOP.set(None);
     let end = shared.audit().unwrap();
     assert_eq!((end.entries as usize, end.segments), (script.len(), 6));
-    let points = ["decided", "committed", "logged", "staged", "compacted", "prepared", "activated", "switched"];
+    let points = ["decided", "committed", "logged", "compacted", "staged", "prepared", "activated", "switched"];
     for point in points { assert!(stops.borrow().iter().filter(|(_, p, _)| p == point).count() >= 5, "{point}"); }
 
     for (i, point, folder) in stops.borrow().iter() {
@@ -100,6 +101,7 @@ fn a_writer_that_stops_at_any_point_loses_and_repeats_nothing() {
             // Only the interrupted request can already be there.
             assert_eq!(applied.repeated, n == *i && point != "decided", "request {n} after {point} in {i}");
             assert_eq!(replies(&applied), replies(&control[n]), "request {n} after {point} in {i}");
+            assert_eq!(applied.warning, None, "request {n} after {point} in {i}");
         }
         // The same digest means the same entries in the same order.
         assert_eq!(again.audit().unwrap().head, end.head, "after {point} in {i}");
@@ -126,6 +128,7 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
     let before = sizes(&shared);
     let applied = shared.apply(&script[4], 0).unwrap();
     let after = sizes(&shared);
+    let next = shared.apply(&script[5], 0).unwrap().head;
     let (events, log) = (active(&shared), named(&shared.path().join("rows"), ".log").remove(0));
     let restore = |cut: usize, rows: usize| { fs::write(&events, &after.0[..cut]).unwrap(); fs::write(&log, &after.1[..rows]).unwrap(); };
     // Cut the journal anywhere in the new entry, or the log anywhere in its new line.
@@ -136,8 +139,17 @@ fn unfinished_writes_are_redone_and_lost_entries_are_noticed() {
         restore(cut, rows);
         let again = shared.apply(&script[4], 0).unwrap();
         assert_eq!((again.repeated, &again.head, replies(&again)), (repeated, &applied.head, replies(&applied)), "{cut} {rows}");
+        // The next request leaves a log that needs no more help.
+        assert_eq!(shared.apply(&script[5], 0).unwrap().head, next);
+        assert_eq!(shared.read(|_, view| Ok(view.late.len())).unwrap().0, 0, "{cut} {rows}");
         shared.audit().unwrap();
     }
+    // A log without its second line is good only up to there.
+    restore(e.end, l.end);
+    let lines: Vec<_> = after.1.split_inclusive(|b| *b == b'\n').collect();
+    fs::write(&log, [&lines[..1], &lines[2..]].concat().concat()).unwrap();
+    assert_eq!(shared.read(|_, view| Ok(view.late.len())).unwrap().0, lines.len() - 1);
+    shared.audit().unwrap();
     // The log shows that the entry was there, so its loss is damage.
     restore(before.0.len(), after.1.len());
     let lost = shared.apply(&script[5], 0).unwrap_err();
@@ -165,6 +177,7 @@ fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
         ("missing table", Box::new(|| for table in named(&rows, ".table") { fs::remove_file(table).unwrap() })),
         ("tip", Box::new(|| { flip(&shared.path().join("tip"), 0); })),
         ("missing tip", Box::new(|| fs::remove_file(shared.path().join("tip")).unwrap())),
+        ("everything but the journal", Box::new(|| { fs::remove_file(shared.path().join("tip")).unwrap(); fs::remove_dir_all(&rows).unwrap(); })),
     ] {
         damage();
         let (answer, warning) = ask();
@@ -184,6 +197,47 @@ fn damaged_rows_are_made_again_and_a_damaged_journal_is_refused() {
     flip(&events, fs::metadata(&events).unwrap().len() as usize - 100);
     let request = request(99, json!([{"pause": {}}]));
     assert!(matches!(shared.apply(&request, 0).unwrap_err().fault, Fault::Storage(Trouble::Journal(_))));
+}
+
+#[test]
+fn a_write_that_fails_at_any_point_changes_nothing_in_the_end() {
+    let temp = Temp::new();
+    let script = script();
+    let run = |name: String, broken: usize| {
+        let folder = temp.0.join(name);
+        DirBuilder::new().mode(0o700).create(&folder).unwrap();
+        let shared = limit(Shared::create(&folder.join("j")).unwrap());
+        let passed = Rc::new(RefCell::new(0));
+        let count = passed.clone();
+        STOP.set(Some(Box::new(move |_| {
+            *count.borrow_mut() += 1;
+            if *count.borrow() == broken { Err(Trouble::Io(io::Error::other("full"))) } else { Ok(()) }
+        })));
+        let (mut session, mut errors, mut warnings) = (Some(shared.session().unwrap()), 0, 0);
+        for request in &script {
+            let applied = session.as_mut().unwrap().apply(request, 0).ok();
+            // The caller cannot tell whether it was recorded, so it asks again.
+            let applied = applied.unwrap_or_else(|| {
+                errors += 1;
+                session = None;
+                session.insert(shared.session().unwrap()).apply(request, 0).unwrap()
+            });
+            warnings += usize::from(applied.warning.is_some());
+        }
+        drop(session);
+        STOP.set(None);
+        let audited = shared.audit().unwrap();
+        fs::remove_dir_all(folder).unwrap();
+        (audited.head, Rc::into_inner(passed).unwrap().into_inner(), errors, warnings)
+    };
+    let (head, points, _, _) = run("control".into(), 0);
+    let mut seen = (0, 0);
+    for broken in 1..=points {
+        let (end, _, errors, warnings) = run(format!("broken-{broken}"), broken);
+        assert_eq!((end, errors + warnings), (head.clone(), 1), "point {broken}");
+        seen = (seen.0 + errors, seen.1 + warnings);
+    }
+    assert_eq!(seen, (2 * script.len(), points - 2 * script.len()));
 }
 
 #[test]

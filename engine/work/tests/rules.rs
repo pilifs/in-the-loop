@@ -72,6 +72,11 @@ fn a_clock_set_back_neither_extends_nor_revives_a_claim() {
     j.send("r3", 12_000, json!([record("later", json!({"consumers": []}))])).unwrap();
     refused!(j.send("r4", 2000, settle("r2", "done")), LeaseLost);
     assert_eq!(j.send("r5", 2000, claim(10)).unwrap()["until"], 22_000);
+    // One wrong time in the far future does not stop later claims from running out.
+    let future = 4_000_000_000_000;
+    j.send("r6", future, json!([record("f", json!({}))])).unwrap();
+    assert_eq!(j.send("r7", 30_000, claim(10)).unwrap()["until"], 40_000);
+    assert_eq!(j.send("r8", 40_000, claim(10)).unwrap()["work"][0]["try"], 4);
 }
 
 #[test]

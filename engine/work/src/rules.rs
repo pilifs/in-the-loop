@@ -11,6 +11,13 @@ use std::collections::BTreeSet;
 
 const RECORDED: &str = "recorded";
 const COMPLETED: &str = "completed";
+/// Clocks are set back by moments. Anything longer corrects a wrong time.
+const STEP: u64 = 5 * 60 * 1000;
+
+/// Hold a clock that steps back a little, so that no claim gains or loses by
+/// it. Believe one that is far behind, or a single wrong reading in the far
+/// future would keep every later claim from running out.
+fn settled(last: u64, now: u64) -> u64 { if now < last && last - now <= STEP { last } else { now } }
 
 /// Why a well-formed request was not carried out. Read again before retrying.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -207,7 +214,7 @@ impl<S: Rows> Draft<S> {
         if request.expect.as_ref().is_some_and(|expect| expect != head) {
             return Err(Fault::Refused(Reason::HeadMoved, format!("the journal is now at {head}")).into());
         }
-        let now = now.max(self.meta()?.at);
+        let now = settled(self.meta()?.at, now);
         let mut draft = Draft::new(self);
         let mut replies = Vec::with_capacity(request.changes.len());
         for (i, ask) in request.changes.iter().enumerate() {
@@ -451,7 +458,7 @@ impl<S: Rows> Draft<S> {
     /// Apply the next entry, recorded at `at`. Discard the draft on an error.
     pub fn enter(&mut self, at: u64, entry: &Entry) -> Result<(), Fault<S::Error>> {
         let known = self.row(&keys::asked(&entry.request))?.is_some();
-        if known || entry.at < self.meta()?.at {
+        if known || entry.at != settled(self.meta()?.at, entry.at) {
             return Err(Fault::Damaged(format!("the entry at {at} is out of order or repeats a request")));
         }
         for (i, change) in entry.changes.iter().enumerate() {

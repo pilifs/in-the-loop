@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Entry {
-    /// Unix milliseconds, never earlier than the entry before.
+    /// Unix milliseconds. Never a little earlier than the entry before.
     pub at: u64,
     /// The caller's ID for the request. It also names any work claimed by it.
     pub request: String,
