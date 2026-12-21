@@ -222,7 +222,9 @@ def _backlog(writer, now, boundary):
     return summary
 
 
-def _materialize(writer, root, clock, read_jobs):
+def _materialize(writer, root, clock, read_jobs, last=True):
+    """Read every source once. LAST is false when the caller will read again after a `_Moved`."""
+    global _jobs
     import queue_state
     import upcoming_work as work
     import writer_ledger
@@ -280,10 +282,16 @@ def _materialize(writer, root, clock, read_jobs):
             for run in runs:
                 try:
                     record = run_record.Run(root, run).read()
-                    required = heads.get(record.get("workspace"), [])
-                    if listed.returncode or (record.get("workspace") and not record.get("landed") and (
-                            len(required) != 1 or required[0] not in jobs["snapshot"]["queueHeads"])):
+                    # The view has to hold every commit the run stands on: each parent of an open merge.
+                    required = set(heads.get(record.get("workspace"), ()))
+                    if listed.returncode or (record.get("workspace") and not record.get("landed") and not (
+                            required and required <= set(jobs["snapshot"]["queueHeads"]))):
+                        if required and not last:
+                            _jobs = None  # The run committed after the view was read. Read it again first.
+                            raise _Moved("jobs")
                         raise ValueError("required head absent")
+                except _Moved:
+                    raise
                 except Exception:
                     sources["jobs"] = "partial"
                     for row in qrows:
@@ -291,6 +299,8 @@ def _materialize(writer, root, clock, read_jobs):
                             row.update(group="attention", state="unknown", reason="required job head unavailable",
                                        eligible=None)
         rows.extend(qrows)
+    except _Moved:
+        raise
     except Exception:
         sources.update(queue="unavailable", runs="unknown")
     try:
@@ -410,9 +420,9 @@ def _refresh(writer, *, clock=time.time, read_jobs=_read_jobs, detail=None):
         if _unchanged(writer, root, clock(), detail):
             detail["outcome"] = "reused"
             return True
-        for _ in range(2):
+        for last in (False, True):
             try:
-                document = _materialize(writer, root, clock, read_jobs)
+                document = _materialize(writer, root, clock, read_jobs, last)
                 if not document:
                     detail.update(outcome="unavailable")
                     detail.pop("sources", None)

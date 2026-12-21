@@ -244,6 +244,14 @@
       "summary": "Record how a turn ended when its reader is gone",
       "body": "Stopping a run closes the stream that the loop reads before the client adapter has finished. The adapter then raised BrokenPipeError on its next event, so the turn's finish was never recorded, the turn stayed open in the journal, and the process exited 120 instead of 143.\n\nA closed stream now ends the turn the way the loop's own stop does. The client is terminated, the finish is recorded, and the exit status says the turn was stopped. Codex and Antigravity turns share the function that prints events, so both are covered. Compacting and forking set no stop handler and finish as before.\n\nVerified by stopping a stand-in client whose reader was already closed: exit 120 with a traceback on the landed code, 143 without one here. The new test covers the closed pipe directly.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c0fdbf86b1b5056bcf4dd1a160579d1cf2608628b3cb9b5972e2ee3505ae93d4"
+    },
+    {
+      "change_id": "npqsmvqwrmrpvtpqzkvyrzzvlzzwkmxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop flagging a run that has just committed",
+      "body": "The view of upcoming work marked a run 'required job head unavailable' after each of its commits, and for as long as a merge was open in its workspace. The view compares the commit the run stands on with a kept copy of the job queue. That copy was read before the commit, and an open merge has two parents where the check allowed one.\n\nA run now needs every parent of its working copy in the job view. When one is missing, the job view is read again once before the row asks for attention. A commit that no fresh view holds is still flagged.\n\nVerified through the real refresh on a disposable queue. The landed code flags the new commit and the open merge. This version flags neither, reads the job view once more for the commit and not at all for the merge, and still flags a commit that stays missing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c0fdbf86b1b5056bcf4dd1a160579d1cf2608628b3cb9b5972e2ee3505ae93d4"
     }
   ],
   "logs": {
