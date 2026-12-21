@@ -4,8 +4,8 @@ use itl_engine::{journal::{self, Head, History, Journal, Local, LocalResume}, Ev
 use itl_standard::{project, Archive, Decision, Id, Index, Record, View};
 use serde::{Deserialize, Serialize};
 use std::{
-    env, fs::{self, DirBuilder, File}, io::{BufReader, Write},
-    os::unix::{ffi::OsStrExt, fs::{DirBuilderExt, MetadataExt, OpenOptionsExt}},
+    env, fs::{self, DirBuilder, File}, io::{self, BufReader, Read, Write},
+    os::unix::{ffi::OsStrExt, fs::{DirBuilderExt, FileExt, MetadataExt, OpenOptionsExt}},
     path::{Component, Path, PathBuf}, time::{Duration, Instant},
 };
 
@@ -52,13 +52,57 @@ fn private(path: &Path, directory: bool) -> Result<bool> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
         Err(e) => return Err(e.into()),
     };
+    check_private(&meta, directory)?;
+    Ok(true)
+}
+
+fn check_private(meta: &fs::Metadata, directory: bool) -> Result<()> {
     // SAFETY: geteuid has no arguments or preconditions.
     if meta.uid() != unsafe { libc::geteuid() } || meta.mode() & 0o077 != 0
         || (directory && !meta.is_dir()) || (!directory && (!meta.is_file() || meta.nlink() != 1))
     {
         return Err("expected private, owner-only local state".into());
     }
-    Ok(true)
+    Ok(())
+}
+
+// A writer may extend this file after capture. Never reopen it by name
+// or infer its physical end from a requested revision.
+struct Captured {
+    head: Head,
+    file: File,
+    length: u64,
+}
+
+impl Captured {
+    fn open(path: &Path, head: Head) -> Result<Self> {
+        let file = File::options().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path)?;
+        let meta = file.metadata()?;
+        check_private(&meta, false)?;
+        Ok(Self { head, file, length: meta.len() })
+    }
+
+    fn reader(&self) -> Prefix<'_> { Prefix { source: self, offset: 0 } }
+}
+
+// File::try_clone shares the seek position. Independent rechecks instead
+// address each read by its own offset, even when sharing one capture.
+struct Prefix<'a> {
+    source: &'a Captured,
+    offset: u64,
+}
+
+impl Read for Prefix<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let limit = (self.source.length - self.offset).min(buf.len() as u64) as usize;
+        if limit == 0 { return Ok(0); }
+        let n = self.source.file.read_at(&mut buf[..limit], self.offset)?;
+        if n == 0 {
+            return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "journal truncated after capture"));
+        }
+        self.offset += n as u64;
+        Ok(n)
+    }
 }
 
 fn folder(path: &Path) -> Result<()> {
