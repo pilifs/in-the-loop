@@ -127,6 +127,24 @@ class SessionStatus(unittest.TestCase):
         self.assertNotIn("Standing sessions", table)
         self.assertIn("Its first topic", table)
 
+        # A repeat render changes nothing outside or inside the table. An ambiguous table owns no prose.
+        sync.write_index()
+        self.assertEqual(sync.CHANGES_README.read_text(), table)
+        opening, closing = sync.INDEX_BEGIN, sync.INDEX_END
+        before = mock.Mock(returncode=0, stdout=README)
+        with mock.patch.object(sync, "jj", return_value=before):
+            self.assertFalse(sync.readme_edited_by_hand("@-"))
+            for broken in ("", opening, closing, closing + opening, opening * 2 + closing,
+                           opening + closing + "Another session's edit." + closing):
+                with self.subTest(markers=broken):
+                    page = README.replace(opening + "\n" + closing, broken)
+                    sync.CHANGES_README.write_text(page)
+                    self.assertTrue(sync.readme_edited_by_hand("@-"))
+                    with mock.patch.object(sync, "write_if_changed") as write:
+                        with self.assertRaisesRegex(sync.TraceInputError, "llm-dlc/README.md"):
+                            sync.write_index()
+                        write.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

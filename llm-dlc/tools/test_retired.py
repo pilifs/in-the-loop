@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 
 import retired
+from session_table import INDEX_BEGIN, INDEX_END
 
 REGISTER = """# Retired
 
@@ -111,10 +112,13 @@ class TheRegister(Fixture):
         self.assertEqual(retired.still_here(self.root, found), [])
         self.put("llm-dlc/tools/old_run.py", "pass\n")
         self.assertEqual(retired.still_here(self.root, found), [{"entry": "old-run", "file": "llm-dlc/tools/old_run.py"}])
-        self.put("llm-dlc/README.md", "Intro.\n\n<!-- index:begin (generated) -->\n| a session that ran old_run.py |\n"
-                                      "<!-- index:end -->\n\nAfter the table, old_run.py again.\n")
+        page = f"Intro.\n\n{INDEX_BEGIN}\n| a session that ran old_run.py |\n{INDEX_END}\n\nAfter the table, old_run.py again.\n"
+        self.put("llm-dlc/README.md", page)
         rows = retired.scan(self.root, found)
         self.assertEqual([(r["file"], r["line"]) for r in rows if r["file"] == "llm-dlc/README.md"], [("llm-dlc/README.md", 7)])
+        # A duplicate close must never mask the instruction between the two closes.
+        self.put("llm-dlc/README.md", page + "\n" + INDEX_END)
+        self.assertIn(7, [r["line"] for r in retired.scan(self.root, found) if r["file"] == "llm-dlc/README.md"])
         said = io.StringIO()
         with contextlib.redirect_stdout(said):
             self.assertEqual(retired.main(["check"], root=self.root), 1)
@@ -160,6 +164,9 @@ class HistoricalPages(Fixture):
         self.found = retired.register(self.root)
 
     def test_a_historical_page_and_a_finding_that_name_something_retired_lack_one_dated_line(self):
+        # Neither a pinned handoff nor today's replacement may acquire a historical banner.
+        for name in ("product-planning-handoff", "product-planning-handoff-v2", "brief-generation-handoff"):
+            self.put(f"llm-dlc/loops/{name}.md", "A pinned mention of old_run.py.\n")
         rows = retired.scan_historical(self.root, self.found)
         self.assertEqual([(r["file"], r.get("entry"), r["names"]) for r in rows],
                          [("llm-dlc/loops/old-brief.md", None, ["old_run.py"]),

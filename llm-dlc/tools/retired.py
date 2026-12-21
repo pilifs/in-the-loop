@@ -33,6 +33,7 @@ import re
 import sys
 from pathlib import Path
 import queue_state
+import session_table
 
 REPO = Path(__file__).resolve().parents[2]
 REGISTER = "llm-dlc/retired.md"
@@ -42,9 +43,11 @@ FIELDS = ("Status", "What it was", "Replaced by", "Names", "Files", "Removed in"
 
 # The files an agent acts on, as patterns from the repository's root. Everything else is history or a record.
 LIVE = (
-    "CLAUDE.md", "README.md", "ARCHITECTURE.md", ".gitignore",
+    "CLAUDE.md", "GEMINI.md", "README.md", "docs/architecture.md", ".gitignore",
     ".claude/settings.json", ".claude/skills/**/*", ".agents/skills/*", ".codex/**/*", ".claude-plugin/**/*", "plugins/**/*",
     "llm-dlc/*.md", "llm-dlc/*.schema.json", "llm-dlc/tools/*",
+    "llm-dlc/loops/product-planning-template.md", "llm-dlc/loops/product-planning-handoff*.md",
+    "llm-dlc/loops/brief-generation-handoff.md",
     "llm-dlc/loops/brief-generation-template.md", "llm-dlc/loops/setup-agent-template.md",
     "llm-dlc/loops/review-agent-template.md", "llm-dlc/loops/domain-prompt-*.md",
     "verification/README.md", "verification/*.py", "verification/pipeline.toml",
@@ -56,6 +59,7 @@ LIVE = (
 # Live files that name retired things because that is their work.
 EXEMPT = {
     REGISTER: "the register itself",
+    "llm-dlc/loops/product-planning-handoff.md": "frozen for earlier admissions",
     "llm-dlc/tools/retired.py": "this tool",
     "llm-dlc/tools/test_retired.py": "its test",
     "llm-dlc/tools/loop_stats.py": "adds up every loop the repository ever ran, the retired kinds included",
@@ -63,8 +67,6 @@ EXEMPT = {
     "llm-dlc/tools/tool_time.py": "says where the loops' time went from their logs, the retired kinds' commands included",
     "llm-dlc/tools/test_tool_time.py": "tests that, on commands of retired loops",
 }
-# llm-dlc/README.md's table of sessions is generated from the sessions' own prompts (sync.py): a record.
-INDEX_BEGIN, INDEX_END = "<!-- index:begin", "<!-- index:end -->"
 # Pages agents still open, whose text is left as it was written: one that names something retired carries one
 # dated line among its first lines. The ones that are live (above) are held to the stricter rule instead.
 HISTORICAL = ("llm-dlc/loops/*.md",)
@@ -150,9 +152,7 @@ def text_of(path: Path, root: Path) -> str | None:
     except (OSError, UnicodeDecodeError):
         return None
     if path.relative_to(root).as_posix() == "llm-dlc/README.md":
-        start, end = text.find(INDEX_BEGIN), text.rfind(INDEX_END)
-        if 0 <= start < end:
-            text = text[:start] + "\n" * text[start:end].count("\n") + text[end:]
+        return session_table.outside_table(text, keep_lines=True)
     return text
 
 

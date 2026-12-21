@@ -1607,7 +1607,7 @@ class Fingerprints(unittest.TestCase):
                     self.assertEqual(json.loads(verifier.communicate("\n")[0]), b)
                 self.assertEqual(json.loads(old.communicate("\n")[0]), a)
     SOURCES = ("sync.py", "redactor.py", "cache_files.py", "verified_bytes.py", "redaction_rules.py", "measure.py", "metrics.py", "loop_stats.py",
-               "trace_uploader.py", "trace_literals.py", "trace_publisher.py", "trace_publication.py", "repo_context.py", "git_objects.py", "served_logs.py", "trace_store.py", "decisions_store.py", "sync_interfaces.py", "decisions.py", "codex_rollout.py", "agy_transcript.py", "transfers.py", "transfer_budget.py", "artifacts.py", "policy_client.py", "detections.py")
+               "trace_uploader.py", "trace_literals.py", "trace_publisher.py", "session_table.py", "trace_publication.py", "repo_context.py", "git_objects.py", "served_logs.py", "trace_store.py", "decisions_store.py", "sync_interfaces.py", "decisions.py", "codex_rollout.py", "agy_transcript.py", "transfers.py", "transfer_budget.py", "artifacts.py", "policy_client.py", "detections.py")
 
     def imports(self, name: str) -> set[str]:
         tree = ast.parse((self.TOOLS / name).read_text())
@@ -1705,7 +1705,7 @@ class Fingerprints(unittest.TestCase):
         self.assertEqual(self.fingerprints(None), before)  # by content, not by path
         for edited, redactor_changes, tools_change in (("sync.py", False, True), ("sync_commands/scan.py", False, True), ("metrics.py", False, True),
                                                      *((name + ".py", False, True) for name in ("agy_transcript", "repo_context", "git_objects", "served_logs",
-                                                                                              "trace_store", "decisions_store", "sync_interfaces", "trace_publisher", "trace_uploader", "trace_literals")),
+                                                                                              "trace_store", "decisions_store", "sync_interfaces", "trace_publisher", "session_table", "trace_uploader", "trace_literals")),
                                                        ("measure.py", False, False), ("verified_bytes.py", False, False), ("redactor.py", True, False),
                                                        ("redaction_rules.py", True, False)):
             after = self.fingerprints(edited)
