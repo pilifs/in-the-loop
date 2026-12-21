@@ -96,6 +96,11 @@ in supplemental evidence leaves an already verified writer scan intact.
   For qualified Boolean selectors this includes rechecking the direct replay,
   independent control and native batch with the source and setup lock pinned.
   A mismatch rejects the edition before the append. No checker is rerun.
+  A legacy publisher could leave a bare `qualified-formal` worker row open.
+  That exact shape stays open. The local conclusion is a separate
+  `SelectorRechecked` observation. The scan reports these as `openSelectors`.
+  If publication preceded the landing notification, the checked marker
+  links both after the matching receipt appears. Earlier history stays intact.
   Retained or historical assessments, unsupported routes including Lean, and reports
   that have not reached qualification can remain at `pins-only`. Gaps, skipped
   projections and verified judgments have separate counts. A signed destination

@@ -138,6 +138,8 @@ def _support(row, by_id, workers):
                     item["formalConclusion"] = observed["formalConclusion"]
                 if caller := observed.get("qualification"):
                     item["qualification"] = caller["event"]
+                if recheck := observed.get("recheck"):
+                    item["recheck"] = recheck
                 if selector := observed.get("selectorQualification"):
                     item["selectorQualification"] = selector["event"]
                 if census := observed.get("population"):

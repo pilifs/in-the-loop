@@ -26,6 +26,17 @@ from cost_tier import cost  # noqa: E402
 
 
 class PublishedReviews(unittest.TestCase):
+    def test_selector_implementation_changes_only_the_boolean_command_identity(self):
+        ordinary = dict(route=dict(formalAttempt={"claim": "old"}))
+        selector = dict(route=dict(formalAttempt={"claim": "new", "selectors": [1, 2]}))
+        self.assertIsNone(writer_reviews.selector_version({}))
+        self.assertIsNone(writer_reviews.selector_version(ordinary))
+        version = writer_reviews.selector_version(selector)
+        self.assertEqual(version, writer_reviews.selector_version(selector))
+        with mock.patch.object(writer_reviews, "HANDLER", "another-version"):
+            self.assertNotEqual(version, writer_reviews.selector_version(selector))
+            self.assertIsNone(writer_reviews.selector_version(ordinary))
+
     def test_policy_branch_receipts_never_schedule_a_project_review(self):
         host = mock.MagicMock()
         host.call.return_value = b""

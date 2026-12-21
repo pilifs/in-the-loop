@@ -389,6 +389,16 @@ def reviewed(row, by_id):
                     any(data[k] != selection[k] for k in ("planSha256", "reviewSha256"))):
                 raise ValueError("retained attempt belongs to a different review")
             result["retained"] = dict(**selection, event=ref)
+    if data.get("kind") == "qualified-formal" and data["conclusion"] == "open":
+        recheck = by_id.get(identity(row["source"], key("recheck", row["id"])))
+        if recheck:
+            info = recheck["data"]
+            if (recheck["kind"] != "SelectorRechecked" or recheck["source"] != row["source"]
+                    or len(row["inputs"]) != 2 or recheck["inputs"] != [row["id"], row["inputs"][1]]
+                    or any(info[k] != data[k] for k in ("claim", "side", "reviewSha256", "planSha256"))
+                    or info["reconstructed"] not in ("established", "refuted", "open")):
+                raise ValueError("selector recheck does not identify the published open side")
+            result["recheck"] = dict(event=recheck["id"], reconstructed=info["reconstructed"])
     if "selectorQualificationSha256" in data:
         ref = identity(row["source"], selector_key(data))
         selector = by_id[ref]
@@ -667,6 +677,8 @@ def describe_side(side):
     if retained := side.get("retained"):
         origin = retained["origin"]
         print("    retained", retained["job"], "from", origin["case"], "revision", origin["revision"], retained["event"])
+    if check := side.get("recheck"):
+        print("    published open · separate selector recheck", check["reconstructed"], check["event"])
     if q := side.get("qualification"):
         print("    caller", q["status"], q["job"], q["event"])
         blocker = q.get("firstOperation")

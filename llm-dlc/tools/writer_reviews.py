@@ -119,6 +119,19 @@ def brief_path(plan):
     return None
 
 
+def selector_version(plan):
+    """Do not reuse a writer command issued before the Boolean qualifier was available."""
+    spec = (plan.get("route") or {}).get("formalAttempt")
+    if not spec:
+        return None
+    import project_formal_predicate as predicate
+    if not predicate.is_qualified_predicate(spec):
+        return None
+    return key(["qualified-formal/v1", HANDLER, predicate.project_first_evidence.IMPLEMENTATION,
+                *(hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
+                  for module in (predicate, predicate.native_selectors, predicate.jvmcontract_io))])
+
+
 def register(authority, pair, view, *, revision=None):
     generation = authority.mode()
     revision = revision or authority.ref(LINE)
@@ -178,6 +191,9 @@ def register(authority, pair, view, *, revision=None):
     if plan.get("route", {}).get("kind") == "lean-kernel":
         import project_lean
         basis["leanQualifierSha256"] = hashlib.sha256(Path(project_lean.__file__).read_bytes()).hexdigest()
+    selector = selector_version(plan)
+    if selector:
+        basis["selectorQualifierSha256"] = selector
     logical = key([aggregate, basis])
     repo = authority.baseline()["repository"]
     with authority.lock(), authority.ledger() as ledger:
@@ -202,6 +218,7 @@ def register(authority, pair, view, *, revision=None):
             "registration": snap["registration"],
             "receipts": sorted(snap["receipts"]),
             "handler": HANDLER,
+            **({"selectorQualifierSha256": selector} if selector else {}),
             "brief": brief_path(plan),
         }
         return ledger.issue(
@@ -282,9 +299,16 @@ def _prepare(authority, ledger, event, before):
             if read(frozen / "input.json")["inputSha256"] != snap["inputSha256"]:
                 raise WriterError("restored proof inputs differ from the authorized review")
         options = {"runtime_root": runtime} if runtime is not None else {}
-        if plan.get("firstEvidence") or plan.get("finiteDomains") or plan.get("route", {}).get("kind") == "lean-kernel":
+        selector = selector_version(plan)
+        if selector != cmd["payload"].get("selectorQualifierSha256"):
+            raise WriterError("selector implementation changed. Register a fresh review for this plan")
+        if selector or plan.get("firstEvidence") or plan.get("finiteDomains") or plan.get("route", {}).get("kind") == "lean-kernel":
             options["repository"] = authority.root
         review, manifest = preparation.prepare(frozen, stage, **options)
+        if selector and any(isinstance(side, dict) and side.get("kind") == "qualified-formal"
+                            and side.get("conclusion") == "open"
+                            for claim in review["claims"] for side in claim["sides"].values()):
+            raise WriterError("the review handler did not qualify the registered selector batch")
         files = {}
         for name, sha in manifest["files"].items():
             path = stage / case / name

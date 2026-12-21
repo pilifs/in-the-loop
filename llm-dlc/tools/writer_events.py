@@ -327,6 +327,7 @@ def _cut(group, repository, through, last, deliveries, seen):
 def submissions(rows, *, on_gap=None):
     """One entry per attempt. A request alone says nothing about admission."""
     attempts, accepted = {}, {}
+    publications, late = [], {}
     editions = review_editions(rows, on_gap=on_gap, include_unpinned=True)
     receipts = {r["id"]: dict(job=r["data"]["job"], receipt=r["key"], event=r["id"])
                 for r in rows if r["version"] == 1 and _collector(r)}
@@ -335,16 +336,16 @@ def submissions(rows, *, on_gap=None):
         if row["version"] != 1:
             continue
         source, kind, data = row["source"], row["kind"], row["data"]
+        if source.startswith("writer-review/") and kind == "AcceptedReviewChecked" and data.get("landing"):
+            if row["inputs"] and row["inputs"][-1] == data["landing"]:
+                late[row["inputs"][0]] = row
         if not source.startswith("writer/") or kind not in (
                 "SubmissionRecorded", "CommitLanded", "SubmissionSatisfied", "JobReceiptObserved", "ViewPublished"):
             continue
         if kind == "ViewPublished":
             # Never fall back to an unpinned link for a rejected edition.
             if review := editions.get(row["id"]):
-                p = data["payload"]
-                result = accepted.get((source, p.get("submission"), p.get("revision")))
-                if result and result["event"] in row["inputs"]:
-                    result["reviews"].append(review)
+                publications.append((row, review))
             continue
         p = data["payload"]
         if source != "writer/" + p["repository"]:
@@ -372,6 +373,16 @@ def submissions(rows, *, on_gap=None):
                 landed[source, p["after"]] = result
             target["result"] = result
             accepted[source, p["submission"], p["after"]] = result
+    for row, review in publications:
+        p = row["data"]["payload"]
+        result = accepted.get((row["source"], p.get("submission"), p.get("revision")))
+        marker = late.get(row["id"])
+        if result and (result["event"] in row["inputs"] or
+                       (marker and marker["source"] == "writer-review/" + p["repository"]
+                        and marker["key"] == row["key"] and marker["data"]["landing"] == result["event"]
+                        and marker["data"].get("revision") == p.get("revision")
+                        and marker["data"].get("reviewSha256") == review.get("reviewSha256"))):
+            result["reviews"].append(review)
     for attempt in attempts.values():
         if result := attempt["result"]:
             result["receipts"] = list(result["receipts"].values())

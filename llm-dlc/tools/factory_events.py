@@ -386,8 +386,14 @@ class Java:
                     raise ValueError("missing worker evidence for reviewed claim and side")
                 if receipt and not matches:
                     raise ValueError("review references a different receipt")
+                # An older publisher preserved the raw worker row with
+                # conclusion=open. Only the exact fallback shape is eligible
+                # for a separate recheck. Never upgrade the published verdict.
+                ungraded = (len(matches) == 1 and "selectorQualification" in (matches[0][1] or {})
+                            and answer == dict(claim=name, side=side, kind="qualified-formal",
+                                               receipt=receipt, conclusion="open"))
                 for _, checked in matches:
-                    if checked and fields(checked, "kind conclusion checkedEntry bounds assume assert") != fields(
+                    if checked and not ungraded and fields(checked, "kind conclusion checkedEntry bounds assume assert") != fields(
                             answer, "kind conclusion checkedEntry bounds assume assert"):
                         raise ValueError("retained review disagrees with the qualified target")
                 if answer.get("kind") == "complete finite original JVM":
@@ -395,7 +401,7 @@ class Java:
                     refs.append(selectors(group, self, name, side, answer, support))
                 selector = ("selectorQualification" in answer or
                             any(checked and "selectorQualification" in checked for _, checked in matches))
-                if selector:
+                if selector and not ungraded:
                     refs.append(selector_qualification(group, self, name, side, answer, matches))
                 elif "targetQualification" in answer:
                     refs.append(qualification(group, self, name, side, answer, refs, support))
@@ -406,11 +412,17 @@ class Java:
                 # An open side can carry the claim's own reason. Pending
                 # jobs and unavailable executions describe the whole review.
                 detail = fields(answer, "kind conclusion formalConclusion checkerBlocker blocker checkedEntry bounds assume assert receipt")
-                if selector:
+                if selector and not ungraded:
                     detail["selectorQualificationSha256"] = key(answer["selectorQualification"])
                 conclusions.append(group.add(self.source, key(review_pin, name, side), "ClaimReviewed",
                     dict(**detail, claim=name, side=side, planSha256=pin, reviewSha256=review_pin),
                     self.claims[pin, name], *refs))
+                if ungraded:
+                    worker, checked = matches[0]
+                    group.add(self.source, key("recheck", conclusions[-1]), "SelectorRechecked",
+                              dict(claim=name, side=side, reviewSha256=review_pin, planSha256=pin,
+                                   reconstructed=checked["formalConclusion"], qualificationSha256=key(checked)),
+                              conclusions[-1], worker)
             if "paired" in claim:
                 conclusions.append(paired_review(group, self, name, claim["paired"], pairs, support))
         return conclusions

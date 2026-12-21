@@ -155,29 +155,39 @@ def observe(authority, records, history):
     repository = authority.baseline()["repository"]
     source = "writer-review/" + repository
     prior = {row["key"]: row for row in history.read(sources=source)}
-    commands, receipts = {}, {}
+    # The publisher can write ViewPublished before the integration service
+    # mirrors CommitLanded. Only join immutable identities in this same cut.
+    commands, receipts, views = {}, {}, []
     for row in records:
         p = row["payload"]
         _require(p["repository"] == repository and row["id"] == p["id"] and row["kind"] == p["kind"])
         if p["kind"] == "PrepareReview":
             commands[p["command"]] = p
         if p["kind"] in ("CommitLanded", "SubmissionSatisfied"):
-            receipts[p["submission"], p["after"]] = p
-        if p["kind"] != "ViewPublished" or not p.get("aggregate", "").startswith("review/"):
-            continue
+            target = p["submission"], p["after"]
+            receipts[target] = p if target not in receipts else None
+        if p["kind"] == "ViewPublished" and p.get("aggregate", "").startswith("review/"):
+            views.append((p, commands.get(p.get("cause")), (p.get("submission"), p.get("revision")) not in receipts))
+    for p, command, late in views:
         report["published"] += 1
         stage = "writer-pins"
         try:
-            pins = _pins(p, commands[p["cause"]], receipts[p["submission"], p["revision"]])
+            receipt = receipts[p["submission"], p["revision"]]
+            _require(receipt and command)
+            pins = _pins(p, command, receipt)
+            landing = identity("writer/" + repository, receipt["id"])
             writer = identity("writer/" + repository, p["id"])
             if p["id"] in prior:
                 marker = prior[p["id"]]
                 _require(marker["version"] == 1 and marker["kind"] == "AcceptedReviewChecked"
                          and marker["inputs"][:1] == [writer]
                          and all(marker["data"][k] == v for k, v in pins.items()))
-                skip = marker["data"]["skip"]
-                _require(marker["data"]["projection"] == ("pins-only" if skip else "java")
-                         and marker["data"]["judgmentCount"] == len(marker["inputs"]) - 1
+                data = marker["data"]
+                skip = data["skip"]
+                if "landing" in data:
+                    _require(data["landing"] == landing and marker["inputs"][-1] == landing)
+                _require(data["projection"] == ("pins-only" if skip else "java")
+                         and data["judgmentCount"] == len(marker["inputs"]) - 1 - int("landing" in data)
                          and skip in (None, "unsupported-route", "retained-assessment", "not-reported",
                                       "requires-historical-inputs"))
             else:
@@ -189,9 +199,18 @@ def observe(authority, records, history):
                     judgments, skip = _java(authority, Path(folder), group, pins, plan, result)
                 data = dict(**pins, projection="pins-only" if skip else "java", skip=skip,
                             receiptCount=len(p["receipts"]), judgmentCount=len(judgments))
-                group.add(source, p["id"], "AcceptedReviewChecked", data, writer, *judgments)
+                rechecks = sum(row["kind"] == "SelectorRechecked" for row in group.rows)
+                if rechecks:
+                    data["openSelectors"] = rechecks
+                # Preserve an earlier marker shape when the publication
+                # itself already cites its matching landing.
+                if late:
+                    data["landing"] = landing
+                group.add(source, p["id"], "AcceptedReviewChecked", data, writer, *judgments, data.get("landing"))
                 stage = "append"
                 report["added"] += len(group.flush())
+            if data.get("openSelectors"):
+                report.setdefault("openSelectors", []).append(dict(event=p["id"], sides=data["openSelectors"]))
             report["checked"] += 1
             report["skipped" if skip else "java"] += 1
             if skip:

@@ -129,6 +129,32 @@ class Reviews(unittest.TestCase):
         with self.assertRaises(ValueError):
             claim_events.reviewed(rows[ref], rows)
 
+    def test_old_open_worker_fallback_keeps_publication_distinct_from_recheck(self):
+        import claim_events
+        from factory_events import Java
+        case = Java.__new__(Java)
+        case.source, case.force, case.review_pin = "java/" + self.case, {"planSha256": self.pin}, "b"*64
+        case.finite, case.jobs, case.plan, case.claims = {}, {}, self.plan, {(self.pin, "q"): "3"*32}
+        item = dict(claim="q", side="fix", receipt="runs/count/formal-fix.json")
+        published = dict(item, kind="qualified-formal", conclusion="open")
+        checked = dict(item, kind="formal proof", conclusion="established", formalConclusion="established",
+                       selectorQualification={"selectorCount": 1})
+        case.report = dict(attempts=[dict(job=self.job, receiptSha256="a"*64)],
+                           claims=[dict(id="q", sides={"fix": published})])
+        case.read_review = Mock()
+        case.execution = Mock(return_value=({("q", "fix", item["receipt"]): [("4"*32, checked)]}, None))
+        group = Group(self.history)
+        ref, = case.collect(group)
+        group.flush()
+        rows = self.history.rows
+        side = claim_events.reviewed(rows[ref], rows)
+        self.assertEqual((side["conclusion"], side["recheck"]["reconstructed"]), ("open", "established"))
+        self.assertNotIn("formalConclusion", side)
+        self.assertNotIn("selectorQualification", side)
+        published["formalConclusion"] = "established"
+        with self.assertRaises(ValueError):
+            case.collect(group)
+
     def test_exact_case_in_review_batch_is_enriched_once(self):
         records = self.records(batch=True)
         group = Group(self.history)
@@ -146,6 +172,24 @@ class Reviews(unittest.TestCase):
         self.materialize_mock.reset_mock()
         self.assertEqual(observer.observe(self.authority, records, self.history)["added"], 0)
         self.materialize_mock.assert_not_called()
+
+    def test_publication_before_landing_needs_exact_later_evidence_at_this_cut(self):
+        command, landing, publication = self.records()
+        records = [command, dict(publication, seq=2), dict(landing, seq=3)]
+        group = Group(self.history)
+        writer_events.observe_records(group, records)
+        group.flush()
+        before = dict(self.history.rows)
+        self.assertEqual(observer.observe(self.authority, records[:2], self.history)["checked"], 0)
+        self.assertEqual(observer.observe(self.authority, records + [landing], self.history)["checked"], 0)
+        self.assertEqual(before, self.history.rows)
+        self.assertFalse(writer_events.submissions(list(before.values()))[0]["result"]["reviews"])
+        self.assertEqual(observer.observe(self.authority, records, self.history)["checked"], 1)
+        self.assertEqual(observer.observe(self.authority, records, self.history)["added"], 0)
+        attempt, = writer_events.submissions(list(self.history.rows.values()))
+        review, = attempt["result"]["reviews"]
+        self.assertEqual(review["case"], self.case)
+        self.assertEqual(before, {k: self.history.rows[k] for k in before})
 
     def test_wrong_source_command_approval_or_receipt_is_a_gap_without_partial_writes(self):
         for section, field in ((0,"generation"),(1,"after"),(2,"input"),(2,"registration"),(2,"revision")):

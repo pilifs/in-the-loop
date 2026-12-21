@@ -421,6 +421,9 @@ def main():
             if args.json:
                 print(json.dumps(result, sort_keys=True), flush=True)
             else:
+                if opened := result.get("reviews", {}).get("openSelectors"):
+                    print("Published open selector sides", sum(r["sides"] for r in opened),
+                          "· separate local rechecks only", flush=True)
                 if "executions" in result:
                     extra = result["executions"]
                     print("Receipts checked", extra["receipts"], "· executions checked", extra["checked"],

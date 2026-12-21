@@ -1020,7 +1020,12 @@ reopens exact accepted editions and their collector receipts, using the Java
 adapter only for supported qualification routes. A Boolean selector judgment
 requires the registered qualifier to reproduce the entire side from the pinned
 sources, setup and collected outputs. Its separate `SelectorQualification`
-links that review to the exact worker row. Missing or disputed evidence
+links that review to the exact worker row. An old publisher's ungraded
+selector stays open. Only a separate `SelectorRechecked` reports the local
+reconstruction. The review command identity now includes the selector reader
+and handler version, so a new registration can qualify the same retained
+evidence. A late landing receipt can confirm its exact publication in a
+subsequent observation without changing earlier inputs. Missing or disputed evidence
 cannot turn a publication into a verified judgment.
 
 [Writer observations](llm-dlc/tools/writer_events.py) project the outstanding deliveries, select viewer invalidations
