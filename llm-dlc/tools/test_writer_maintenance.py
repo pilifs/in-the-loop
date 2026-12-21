@@ -158,7 +158,23 @@ class Maintenance(unittest.TestCase):
         path.parent.mkdir(exist_ok=True)
         path.write_text("# edit")
         self.assertEqual(service.restart_reason(a, worker.loaded)[0], "dirty-or-unrefreshed")
+        with a.ledger() as ledger:
+            ledger.db.execute("INSERT INTO events(id,kind,payload) VALUES('cut','example','{}')")
+            ledger.db.execute("INSERT INTO deliveries(event,consumer,created) VALUES('cut','private-transfer',1)")
+        with mock.patch.object(writer_upcoming, "refresh", side_effect=AssertionError):
+            paused = worker.run(None, [], once=True, log=lambda _: None)
+        self.assertEqual(paused["state"], "blocked")
+        self.assertEqual(paused["health"]["restart"], "dirty-or-unrefreshed")
+        self.assertEqual(paused["health"]["privateTransfers"].get("pending"), 1)
         path.unlink()
+        with (mock.patch("writer_effects.maintenance", return_value=[]),
+              mock.patch.object(writer_upcoming, "_job_snapshot", side_effect=ValueError("private"))):
+            resumed = worker.run(None, [], once=True, log=self.fail)
+        self.assertEqual(resumed["state"], "complete")
+        detail = resumed["health"]["upcoming"]
+        self.assertEqual(detail["outcome"], "partial")
+        self.assertIn("jobs", detail["sources"])
+        self.assertLessEqual(detail["ageSeconds"], 5)
         expected = worker.loaded
         called = mock.Mock()
         self.assertEqual(service.handover(a, expected, [], {}, run=lambda *a, **k: mock.Mock(returncode=1),

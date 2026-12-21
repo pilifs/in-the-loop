@@ -287,7 +287,17 @@ class PrivateCache(unittest.TestCase):
                 calls.append(1)
                 (spool / str(len(calls))).mkdir()
                 return jobs
-            self.assertFalse(upcoming._refresh(writer, read_jobs=racing))
+            detail = {}
+            self.assertFalse(upcoming._refresh(writer, read_jobs=racing, detail=detail))
+            self.assertEqual((detail["outcome"], detail["sources"]), ("superseded", ["jobs"]))
+            with mock.patch.object(upcoming, "_attempt", (writer.directory, detail)), mock.patch.object(
+                    upcoming, "_refresh", side_effect=RuntimeError("private-text")):
+                upcoming.refresh(writer, wait=True)
+                health = upcoming.health(writer, detail["observedAt"] + 130)
+                self.assertEqual(health["outcome"], "failed")
+                self.assertEqual(health["ageSeconds"], 130)
+                self.assertTrue(health["expired"])
+                self.assertNotIn("private-text", json.dumps(health))
             self.assertEqual(len(calls), 2)
             self.assertEqual(path.read_bytes(), before)
             self.assertEqual(upcoming.read(writer, options())["state"], "stale")

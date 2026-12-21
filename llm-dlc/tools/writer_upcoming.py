@@ -27,11 +27,30 @@ MAX_ROWS = 50000
 IMPLEMENTATION = key([hashlib.sha256(source.read_bytes()).hexdigest() for source in
                       (Path(__file__), Path(__file__).with_name("upcoming_work.py"))])
 FILTERS = ("brief", "run", "job", "consumer")
-FALLBACK = [INTAKE + "list", JOBS, STATUS]
+FALLBACK = [INTAKE + "list", JOBS, STATUS, "python3 llm-dlc/tools/sync.py writer verification status"]
 _REFRESH = threading.Lock()
 _last = None
 _jobs = None
 _preview = None
+_attempt = None
+
+
+class _Moved(InterruptedError):
+    """Only expose names from our boundary, never exception text."""
+
+    def __init__(self, *sources):
+        self.sources = sorted(sources)
+
+
+def health(writer, now):
+    """The last completed attempt by this owner. A retry never renews the snapshot."""
+    attempt = _attempt
+    report = dict(attempt[1]) if attempt and attempt[0] == writer.directory else {"outcome": "unknown"}
+    report["refreshing"] = busy()
+    if (stamp := report.get("observedAt")) is not None and now >= stamp:
+        report["ageSeconds"] = int(now - stamp)
+        report["expired"] = now - stamp >= EXPIRE
+    return report
 
 
 def _limit(value):
@@ -144,7 +163,7 @@ def _job_snapshot(writer, root, now, read_jobs):
             or not snap.get("queueHeads") or not snap.get("revision")):
         raise ValueError("incomplete lifecycle view")
     if signature != _job_version(_boundary(writer, root, [])):
-        raise InterruptedError("job inputs moved")
+        raise _Moved("jobs")
     _jobs = signature, now, doc
     return doc, now
 
@@ -208,7 +227,7 @@ def _materialize(writer, root, clock, read_jobs):
     now = clock()
     before = _boundary(writer, root, [])
     if initial != {k: before[k] for k in initial} or jobs and _jobs[0] != _job_version(before):
-        raise InterruptedError("a job snapshot is no longer current")
+        raise _Moved(*([k for k in initial if before[k] != initial[k]] or ["jobs"]))
     runs, owners = {}, {}
     try:
         data = queue_state.read(root) if before["queue"] else None
@@ -324,13 +343,15 @@ def _publish(writer, root, clock, meta, rows):
                            (row["key"], row["id"], row["group"], *(row.get(k) for k in FILTERS), encoded(row)))
             db.commit()
         path.chmod(0o600)
-        if (boundary != _boundary(writer, root, meta.get("runNames", ())) or
-                not now <= clock() < meta["expiresAt"]):
-            raise InterruptedError("superseded observation")
+        current = _boundary(writer, root, meta.get("runNames", ()))
+        if boundary != current:
+            raise _Moved(*(k for k in current if current[k] != boundary.get(k)))
+        if not now <= clock() < meta["expiresAt"]:
+            raise _Moved("clock")
         os.replace(path, filename)
 
 
-def _unchanged(writer, root, now):
+def _unchanged(writer, root, now, detail):
     """Coalesce service copies using the installed boundary, with an idle ceiling."""
     path = writer.directory / CACHE
     try:
@@ -338,6 +359,8 @@ def _unchanged(writer, root, now):
             db.execute("PRAGMA trusted_schema=OFF")
             db.execute("PRAGMA query_only=ON")
             meta = json.loads(db.execute("SELECT meta FROM header").fetchone()[0])
+        if meta["schema"] == SCHEMA and 0 <= meta["observedAt"] <= now:
+            detail["observedAt"] = meta["observedAt"]
         return (meta["schema"] == SCHEMA and 0 <= now - meta["observedAt"] < IDLE_INTERVAL
                 and now < meta["nextDeadline"] and now - meta["jobWatermark"]["observedAt"] < IDLE_INTERVAL
                 and all(health in ("ok", "not-installed") for health in meta["sources"].values())
@@ -346,9 +369,11 @@ def _unchanged(writer, root, now):
         return False
 
 
-def _refresh(writer, *, clock=time.time, read_jobs=_read_jobs):
+def _refresh(writer, *, clock=time.time, read_jobs=_read_jobs, detail=None):
     import queue_state
 
+    detail = {} if detail is None else detail
+    detail.update(outcome="unavailable")
     root = queue_state.watcher_root(writer.root)
     if root.resolve() != writer.root.resolve() or not writer.directory.is_dir():
         return False
@@ -356,8 +381,10 @@ def _refresh(writer, *, clock=time.time, read_jobs=_read_jobs):
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
+            detail["outcome"] = "busy"
             return False
-        if _unchanged(writer, root, clock()):
+        if _unchanged(writer, root, clock(), detail):
+            detail["outcome"] = "reused"
             return True
         for _ in range(2):
             try:
@@ -365,9 +392,15 @@ def _refresh(writer, *, clock=time.time, read_jobs=_read_jobs):
                 if not document:
                     return False
                 _publish(writer, root, clock, *document)
+                meta, _ = document
+                partial = sorted(k for k, v in meta["sources"].items() if v not in ("ok", "not-installed"))
+                detail.update(outcome="partial" if partial else "published", observedAt=meta["observedAt"],
+                              sources=partial)
                 return True
+            except _Moved as exc:
+                detail.update(outcome="superseded", sources=exc.sources)
             except InterruptedError:
-                continue
+                detail.update(outcome="interrupted")
         return False
 
 
@@ -382,16 +415,22 @@ def refresh(writer, *, wait=False):
         return
 
     def observe():
-        global _last
+        global _last, _attempt
         # Rate-limit on start. Long reads must not cost an extra idle interval.
         started = time.monotonic()
+        previous = _attempt
+        detail = {}
+        if previous and previous[0] == writer.directory:
+            detail.update({k: previous[1][k] for k in ("lastSuccess", "observedAt") if k in previous[1]})
         try:
-            _refresh(writer)
+            if _refresh(writer, detail=detail):
+                detail["lastSuccess"] = time.time()
         except Exception:
             # Observability must not prevent queue work. Existing readers see
             # the original timestamp and eventual expiry, never a fresh idle.
-            pass
+            detail.update(outcome="failed")
         finally:
+            _attempt = (writer.directory, dict(detail, checkedAt=time.time()))
             _last = (started, writer.directory)
             _REFRESH.release()
     if (not wait and _last and _last[1] == writer.directory and

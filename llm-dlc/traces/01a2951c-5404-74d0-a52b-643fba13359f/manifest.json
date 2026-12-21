@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T13:53:09.768Z",
-  "duration_seconds": 63187,
+  "ended": "2026-12-21T14:07:01.708Z",
+  "duration_seconds": 64019,
   "stats": {
-    "turns": 46,
-    "api_calls": 2390,
-    "tool_calls": 4237,
-    "tool_errors": 62,
-    "compactions": 7,
+    "turns": 48,
+    "api_calls": 2456,
+    "tool_calls": 4346,
+    "tool_errors": 63,
+    "compactions": 8,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 4666341,
-      "output_tokens": 994628,
-      "cache_read_input_tokens": 706764769,
+      "input_tokens": 4855099,
+      "output_tokens": 1019688,
+      "cache_read_input_tokens": 714892574,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2053,
-    "Bash": 2033,
+    "exec": 2104,
+    "Bash": 2082,
     "followup_task": 65,
-    "send_message": 36,
-    "spawn_agent": 25,
+    "send_message": 39,
+    "spawn_agent": 31,
     "request_user_input_async": 12,
     "list_agents": 6,
     "sleep": 3,
@@ -150,24 +150,38 @@
     {
       "index": 7,
       "started": "2026-12-21T12:43:10.233Z",
-      "ended": "2026-12-21T13:53:09.768Z",
+      "ended": "2026-12-21T13:54:21.440Z",
       "turns": 3,
-      "api_calls": 278,
+      "api_calls": 279,
       "usage": {
-        "input_tokens": 522255,
-        "output_tokens": 99844,
-        "cache_read_input_tokens": 87218965,
+        "input_tokens": 522576,
+        "output_tokens": 103248,
+        "cache_read_input_tokens": 87733714,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 514765
+      "peak_context_tokens": 515070
+    },
+    {
+      "index": 8,
+      "started": "2026-12-21T13:54:21.446Z",
+      "ended": "2026-12-21T14:07:01.708Z",
+      "turns": 2,
+      "api_calls": 65,
+      "usage": {
+        "input_tokens": 188437,
+        "output_tokens": 21656,
+        "cache_read_input_tokens": 7613056,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 193123
     }
   ],
   "log": {
-    "sha256": "644c9cfccf40cbfb6e09be3de2bf86a945e0786e02ba12bb625fb5f4d3e21ad1",
-    "bytes": 34516786,
-    "lines": 19127,
+    "sha256": "10f87a395144c96a6115c3d8e422c186c77579407961edd6625f791739df30d3",
+    "bytes": 35987052,
+    "lines": 19629,
     "gzip_bytes": null,
-    "cutId": "7fa442d7881ff29bb07e2165fcaaf07ab148227da2bd52dd2a1380dcc6480343",
+    "cutId": "c31f59c25bb6de3ddf9b82294690a1c9f048845e8537bd565825c6a590030629",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -956,6 +970,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "644c9cfccf40cbfb6e09be3de2bf86a945e0786e02ba12bb625fb5f4d3e21ad1"
+    },
+    {
+      "change_id": "rwstzlvqlzyysswmlxzxuzlnnmwyxswm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain stale forecasts and private transfer delays",
+      "body": "Expose changed inputs, refresh outcomes, snapshot age and outstanding private transfers in maintenance health. A pause never advances the snapshot or relaxes trace checks.\n\nRan 18 focused maintenance and forecast tests, including a paused owner with a pending transfer, partial recovery and a superseded refresh.",
+      "log_sha256": "10f87a395144c96a6115c3d8e422c186c77579407961edd6625f791739df30d3"
     }
   ],
   "logs": {
@@ -1838,6 +1860,15 @@
       "lines": 19127,
       "gzip_bytes": null,
       "cutId": "7fa442d7881ff29bb07e2165fcaaf07ab148227da2bd52dd2a1380dcc6480343",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "10f87a395144c96a6115c3d8e422c186c77579407961edd6625f791739df30d3": {
+      "url": null,
+      "bytes": 35987052,
+      "lines": 19629,
+      "gzip_bytes": null,
+      "cutId": "c31f59c25bb6de3ddf9b82294690a1c9f048845e8537bd565825c6a590030629",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

@@ -2684,6 +2684,12 @@ Both watcher paths use [one verification keeper](llm-dlc/tools/queue_keeping.py)
 
 [Upcoming work](llm-dlc/tools/writer_upcoming.py) publishes one replaceable private SQLite snapshot outside the checkout. [Row selection](llm-dlc/tools/upcoming_work.py) projects the queue, job lifecycle, active waits and writer receipts using the existing policy readers. `sync.py writer upcoming` checks the identity and age of that generation from any colocated workspace. It can neither reserve work nor advance a cursor. Queue and run records, the pipeline, the admission journal and the delivery ledger remain authoritative.
 
+A stale forecast directs the watcher to `sync.py writer verification status`.
+Its health report gives the last forecast attempt, changed sources, the age of the snapshot
+and the reason for a maintenance pause. Private transfers awaiting work, retry or lease
+completion are counted even during a pause when the ledger can be read. An unavailable
+count stays unknown. A failed refresh preserves the previous observation time.
+
 [Review input classification](llm-dlc/tools/writer_review_inputs.py) binds a comparison to its registered project folder on the admitted tree. A public caller or first registration can notify its parent. It cannot open another review. For a named caller under an assessment, the collector event retains the caller directory and submitting project entry. [Review intake](llm-dlc/tools/writer_reviews.py) checks that relationship before registration and again before crediting coverage. Historical supporting triggers have a separate operator preview, `sync.py writer reconcile-backlog --non-cases --dry-run`. A matching plan digest permits the operator to mark those triggers inapplicable. The ledger keeps that disposition separate from coverage by a published review. Script scheduling compares literal paths and executable modes on both sides of the landing.
 
 [Retention](llm-dlc/tools/writer_gc.py) owns `sync.py writer gc [--dry-run] [--keep-days N]`.
