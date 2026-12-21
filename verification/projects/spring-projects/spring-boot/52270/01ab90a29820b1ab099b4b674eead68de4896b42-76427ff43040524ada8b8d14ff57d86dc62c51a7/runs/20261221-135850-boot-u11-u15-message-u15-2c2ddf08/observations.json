@@ -1,0 +1,133 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "70ca1e287d5e37f8c4df9850993aa559a510c9c03b2a7c3184ae1ab7ba830651",
+  "runtimeSha256": "84470c3772ac34292460a0e486569d57d8d8e245505c1ce5f0e9d9e82cfb3721",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "91e574167ed8a9211d2098d88f4c317ad1da1af6853b27827561920cb8df14d9",
+    "caller/Recorder.java": "40c90865a22c60ec866167cfb6ed8f6e04010ec579343007963ee84ceeee6313"
+  },
+  "deployments": {
+    "pins": {
+      "callerClasses": {
+        "PublicCaller.class": "a9863592fb75d0c70e9394b2b27fa21c23fbdda53ff6f4604ebcc20fc7e71af6",
+        "Recorder.class": "f71f1e7564cadf771484eeb3500ca30ed9c6ace645515066a3ce9b80e2e0b5cf",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U15.1",
+          "outcome": {
+            "return": "bytes(20)=23 5C 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=null keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U15.2",
+          "outcome": {
+            "return": "bytes(20)=23 5C 0A 6B 65 65 70 3D 6F 6B 0A 6B 65 79 3D 76 61 6C 75 65 / sources=1 / source[0](case): key=String(5)=value keep=null / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U15.3",
+          "outcome": {
+            "return": "bytes(19)=23 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U15.4",
+          "outcome": {
+            "return": "bytes(13)=61 3D 61 0A 23 2D 2D 2D 5C 0A 62 3D 62 / sources=1 / source[0](case): a=String(1)=a b=null / jdk: a=String(1)=a b=String(1)=b / equalsJdk=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U15.5",
+          "outcome": {
+            "return": "bytes(25)=23 5C 75 73 65 72 73 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / load threw java.lang.IllegalStateException cause=null message=Malformed \\\\uxxxx encoding. / jdk: key=String(5)=value keep=String(2)=ok / afterwards, the same loader on a plain comment: probe=String(2)=ok"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U15.6",
+          "outcome": {
+            "return": "bytes(13)=61 3D 61 0A 23 5C 2D 2D 2D 0A 62 3D 62 / sources=2 / source[0](case (document #0)): a=String(1)=a b=null / source[1](case (document #1)): a=null b=String(1)=b / jdk: a=String(1)=a b=String(1)=b / equalsJdk=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U15.7",
+          "outcome": {
+            "return": "documents=726 jdkReadsBoth=726 / sources: one=702 two=24 other=0 / equalsJdk=636 bLost=90 otherDifference=0 threw=0 / firstLost=String(2)=#\\\\ before String(1)=\\u000A"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U15.1",
+          "outcome": {
+            "return": "bytes(20)=23 5C 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U15.2",
+          "outcome": {
+            "return": "bytes(20)=23 5C 0A 6B 65 65 70 3D 6F 6B 0A 6B 65 79 3D 76 61 6C 75 65 / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U15.3",
+          "outcome": {
+            "return": "bytes(19)=23 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U15.4",
+          "outcome": {
+            "return": "bytes(13)=61 3D 61 0A 23 2D 2D 2D 5C 0A 62 3D 62 / sources=1 / source[0](case): a=String(1)=a b=String(1)=b / jdk: a=String(1)=a b=String(1)=b / equalsJdk=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U15.5",
+          "outcome": {
+            "return": "bytes(25)=23 5C 75 73 65 72 73 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U15.6",
+          "outcome": {
+            "return": "bytes(13)=61 3D 61 0A 23 5C 2D 2D 2D 0A 62 3D 62 / sources=1 / source[0](case): a=String(1)=a b=String(1)=b / jdk: a=String(1)=a b=String(1)=b / equalsJdk=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U15.7",
+          "outcome": {
+            "return": "documents=726 jdkReadsBoth=726 / sources: one=720 two=6 other=0 / equalsJdk=726 bLost=0 otherDifference=0 threw=0 / firstLost=none"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
