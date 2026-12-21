@@ -1291,6 +1291,8 @@ def changed_selection(root, doc, changed, indirect=False):
     run."""
     root = Path(root)
     changed = [c for c in changed if c != INVENTORY_PATH]
+    if not changed:  # An empty diff or the inventory alone cannot select any tests.
+        return None, {}
     rust_changed = [c for c in changed if RUST_INPUTS.search(c)]
     rust = None
     if rust_changed:

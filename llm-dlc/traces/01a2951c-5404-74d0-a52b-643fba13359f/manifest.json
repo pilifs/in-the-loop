@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T22:31:53.151Z",
-  "duration_seconds": 94311,
+  "ended": "2026-12-21T22:33:57.461Z",
+  "duration_seconds": 94435,
   "stats": {
     "turns": 61,
-    "api_calls": 2942,
-    "tool_calls": 5271,
+    "api_calls": 2954,
+    "tool_calls": 5295,
     "tool_errors": 77,
     "compactions": 10,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 6098315,
-      "output_tokens": 1200307,
-      "cache_read_input_tokens": 845039925,
+      "input_tokens": 6114881,
+      "output_tokens": 1204785,
+      "cache_read_input_tokens": 848310075,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2552,
-    "exec": 2545,
+    "Bash": 2564,
+    "exec": 2557,
     "followup_task": 65,
     "send_message": 42,
     "spawn_agent": 41,
@@ -192,24 +192,24 @@
     {
       "index": 10,
       "started": "2026-12-21T20:09:15.123Z",
-      "ended": "2026-12-21T22:31:53.151Z",
+      "ended": "2026-12-21T22:33:57.461Z",
       "turns": 6,
-      "api_calls": 108,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 485862,
-        "output_tokens": 41247,
-        "cache_read_input_tokens": 16960511,
+        "input_tokens": 502428,
+        "output_tokens": 45725,
+        "cache_read_input_tokens": 20230661,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 266280
+      "peak_context_tokens": 282723
     }
   ],
   "log": {
-    "sha256": "bc353f4ae750d70f4982dff23a55cfa7096955d5f08b8010d33f100dce01d450",
-    "bytes": 45053251,
-    "lines": 23580,
+    "sha256": "1e81734e0168a23904ba85655462fc8d35f128f0482e9ae54ce00ccbfa62feac",
+    "bytes": 45208776,
+    "lines": 23680,
     "gzip_bytes": null,
-    "cutId": "4ce309bbb3c8902f627162f75aa728c4db91b8069410d5007cb6a476ccd20db5",
+    "cutId": "b2e905507309363403a1d5afe593e2bed557fe40913535c548f454aebdbe89b4",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1198,6 +1198,14 @@
       "summary": "Keep changed-test selection accurate across edits and renames",
       "body": "Scope path lookups to one selection and verify persisted parser facts before trusting them. Include both sides of a jj rename, direct path loaders and package tests after deletions. Share parsed guide names within each suite so a large documentation change only splits each scope once.\n\nAll 145 tests in 11 direct suites passed without retries. Three paired warm comparisons on the same tree kept identical choices and reasons across five workloads. The 49-guide selection fell from a median 5.59 s to 0.87 s. A repeated single-guide selection took 0.68 s versus 0.56 s with the old process-wide path cache.",
       "log_sha256": "bc353f4ae750d70f4982dff23a55cfa7096955d5f08b8010d33f100dce01d450"
+    },
+    {
+      "change_id": "mpmvruuxwtqqwmywmrrnopruyrnrprto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Skip dependency discovery when no changed path can select tests",
+      "body": "Return the empty selection before scanning any modules for an empty or inventory-only diff. On this checkout an inventory-only selection took 9.25 seconds cold and 5.56 seconds to add indirect parsing. Both now finish below a millisecond. All 145 tests in 11 directly selected suites passed without retries, including checks that neither mode walks the tree.",
+      "log_sha256": "1e81734e0168a23904ba85655462fc8d35f128f0482e9ae54ce00ccbfa62feac"
     }
   ],
   "logs": {
@@ -2296,6 +2304,15 @@
       "lines": 23580,
       "gzip_bytes": null,
       "cutId": "4ce309bbb3c8902f627162f75aa728c4db91b8069410d5007cb6a476ccd20db5",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "1e81734e0168a23904ba85655462fc8d35f128f0482e9ae54ce00ccbfa62feac": {
+      "url": null,
+      "bytes": 45208776,
+      "lines": 23680,
+      "gzip_bytes": null,
+      "cutId": "b2e905507309363403a1d5afe593e2bed557fe40913535c548f454aebdbe89b4",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
