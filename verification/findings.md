@@ -18,6 +18,28 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-test-time-dependency-downloads: tests that download their own dependencies at run time cannot be made ready, so their cases fall back to jars alone
+
+- **Status**: open. For a product brief: setup should provide every dependency a test needs before the test runs. The user's principle (2026-12-21): tests have no side effects, and their dependencies are set up in advance.
+- **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`), from the early setup of `boot-u16-u20-logging` (run `prep-boot-u16-u20-logging-3ac20591b10b`, Claude Opus 5.5).
+  - Resolutions `20261215-175019-resolve-d5a1e525ea6e-u16-build-the-jars` and `20261215-175019-resolve-46a2faa50008-u18-build-the-jars` were withheld at the consumer stage.
+  - So were the retries `20261221-081243-resolve-16d87705f484-u16-build-the-jars` and `…-87fcedc0570d-u18-build-the-jars`.
+- **Found**:
+  - **What the tests do.** The landed `Log4J2LoggingSystemTests` of U16 (spring-boot #50779) and U18 (#52434) carry `@ConfigureClasspathToPreferLog4j2`, a `@ClassPathOverrides` of `log4j-core` and `log4j-slf4j-impl` 2.24.3. U16's `LogbackLoggingSystemTests` has two `jbossLogging*` tests with `@ClassPathOverrides` too.
+  - **Why setup cannot serve them.** Spring Boot's `ModifiedClassPathClassLoader` resolves those artifacts inside the test JVM, from `~/.m2/repository` and then Maven Central directly. It never asks the build's repository door, so the fetch run cannot see the request and the bundle never holds the artifacts.
+    - Offline, all 112 such test results failed with `UnknownHostException`, already in the fetch run.
+    - `skipTests` drops only whole classes, so a retry fails the same way.
+  - **What the cases got instead.** Setup gave U16 and U18 a second task, `jars-offline`, at level `builds` (receipts `13cf9ce955c3`, `5163561cbb35`): the jars of both pins and the runtime closure of `core/spring-boot`, with no landed test run.
+  - **The watcher's acknowledgment.** Under the user's delegation, the watcher acknowledged both withheld landed-tests jobs for handoff only (`brief_queue.py preparation --acknowledge-withheld`, 2026-12-21). The domain agent must not count any U16 or U18 landed test as seen to run. The blocked jobs stay visible.
+  - **Same class as S19.** S19 of the setup-as-a-tool batch also needed the network while its test ran (`llm-dlc/loops/in-the-loop-setup-as-a-tool-brief-results.md`, *The whole batch*). [VF-076](#vf-076-a-domain-run-meets-offline-gaps-the-setup-never-resolved-and-only-a-job-that-fails-finds-each-one) covers the neighbouring problem: dependencies a domain run reaches that setup never resolved.
+- **Needs**: a way for setup to provide test-time dependencies, so the test runs with no network and no side effects. Options to explore:
+  1. **Static discovery.** Read `@ClassPathOverrides` (and similar annotations, such as Testcontainers image names) from the landed test sources at the pin. Add the coordinates to the readiness request, so the fetch run resolves them through the door. The offline run then serves them from a `~/.m2/repository` seeded from the bundle, which `ModifiedClassPathClassLoader` reads first.
+  2. **Route the test JVM's traffic through the door during the fetch run.** Use a proxy or a host override for `repo.maven.apache.org`, or the resolver's own settings, so the door sees and records what the test asks for and the bundle holds it.
+  3. **A container per test step** (Testcontainers or a network namespace). Its only egress is a recording cache or the door. A test's network use is then prepared in advance, recorded and replayable rather than refused, and anything that is not a dependency (S19's server) is reported as a side effect.
+  - All three keep the rule that a test run reads only what setup prepared. None allows the network while the test runs.
+- **Tracked in**: the setup record `llm-dlc/loops/boot-u16-u20-logging-setup.md` (J3, J4, J6, J8, on the setup's private line until Boot's turn lands it).
+- **Closes when**: U16's and U18's landed tests reach `tests-run` offline from prepared inputs, or a product change makes such tests ready by one of the options above and a rerun of their tasks shows it.
+
 ### VF-134: seven of proof-backlog-stages-2-3's eight pilot project reviews fail staging and land unstaged
 
 - **Status**: open. For a follow-up brief: find the mismatch, then publish the seven reviews or run their public jobs again.
