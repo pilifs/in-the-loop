@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-21T14:28:24.620Z",
-  "duration_seconds": 1650173,
+  "ended": "2026-12-21T14:45:04.361Z",
+  "duration_seconds": 1651173,
   "stats": {
     "turns": 206,
-    "api_calls": 4602,
-    "tool_calls": 4935,
+    "api_calls": 4663,
+    "tool_calls": 5001,
     "tool_errors": 61,
-    "compactions": 39,
+    "compactions": 40,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 260429,
-      "output_tokens": 6567171,
-      "cache_read_input_tokens": 1326559049,
-      "cache_creation_input_tokens": 18340157
+      "input_tokens": 260551,
+      "output_tokens": 6611660,
+      "cache_read_input_tokens": 1336815971,
+      "cache_creation_input_tokens": 18555090
     }
   },
   "tools": {
-    "Bash": 4139,
-    "Read": 379,
-    "Write": 165,
+    "Bash": 4200,
+    "Read": 381,
+    "Write": 168,
     "Edit": 131,
     "Agent": 60,
     "SendMessage": 28,
@@ -45,6 +45,8 @@
     ".claude/skills/orchestrate-run/redaction.md",
     ".claude/skills/publish/SKILL.md",
     ".claude/skills/review-findings/SKILL.md",
+    "/srv/in-the-loop/proof-data/scratch/boot-u11-u15-messages/a986de94de7cd10b03fbcdbd04731837/audit.py",
+    "/srv/in-the-loop/proof-data/scratch/boot-u11-u15-messages/a986de94de7cd10b03fbcdbd04731837/independent.py",
     "ARCHITECTURE.md",
     "CLAUDE.md",
     "examples/tools/targets/java/schedules/ScheduleController.java",
@@ -179,6 +181,7 @@
     "~/.cache/in-the-loop/run-lessons/fill_results.py",
     "~/.cache/in-the-loop/run-lessons/replays/tika_job.py",
     "~/.cache/in-the-loop/run-lessons/results-draft.md",
+    "~/.cache/in-the-loop/u11-u15/confirmation/U13.5.evidence-notes.draft.md",
     "~/.cache/in-the-loop/vf097-lessons/commit-1.sh",
     "~/.cache/in-the-loop/vf097-lessons/commit-12.sh",
     "~/.cache/in-the-loop/vf097-lessons/commit-2.sh",
@@ -771,24 +774,38 @@
     {
       "index": 39,
       "started": "2026-12-09T04:37:50.692Z",
-      "ended": "2026-12-21T14:28:24.620Z",
+      "ended": "2026-12-21T14:28:43.787Z",
       "turns": 6,
-      "api_calls": 85,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 168,
-        "output_tokens": 204485,
-        "cache_read_input_tokens": 27906304,
-        "cache_creation_input_tokens": 800163
+        "input_tokens": 170,
+        "output_tokens": 205191,
+        "cache_read_input_tokens": 28471052,
+        "cache_creation_input_tokens": 801880
       },
-      "peak_context_tokens": 564750
+      "peak_context_tokens": 566467
+    },
+    {
+      "index": 40,
+      "started": "2026-12-21T14:31:07.763Z",
+      "ended": "2026-12-21T14:45:04.361Z",
+      "turns": 0,
+      "api_calls": 60,
+      "usage": {
+        "input_tokens": 120,
+        "output_tokens": 43783,
+        "cache_read_input_tokens": 9692174,
+        "cache_creation_input_tokens": 213216
+      },
+      "peak_context_tokens": 225119
     }
   ],
   "log": {
-    "sha256": "f3fae4ed9647c585a46ea1d8d0d3bc4aa433a68dd556242f5df394b60c4f6d68",
-    "bytes": 41444692,
-    "lines": 23995,
+    "sha256": "0c2c8ceeb66c35d6a3d5be476336b1e4df7bfbf723ab4eb6459e66cc44aa3092",
+    "bytes": 41941824,
+    "lines": 24456,
     "gzip_bytes": null,
-    "cutId": "a6b862bf903be54725b542a8db554e1888b48a349aaf900a67049ab12b78c6ab",
+    "cutId": "7abbbbc81b69405e00823b1730427b1e7ddfcaecbffe1e652fd057a914c1eb86",
     "generation": 1,
     "stream": "2dca147d-9441-4ae8-ae79-418de6a68614"
   },
@@ -3382,6 +3399,14 @@
       "summary": "Register 32 Spring Boot message and property histories (verification pending)",
       "body": "Freeze the predictions for both revisions of five pull requests before anything is measured: the 21 rows of boot-u11-u15-messages and eleven rows this run adds. Each case has one caller, compiled once against the landing and run on both pinned deployments in a new JVM for each history, with an unchanged control and, for every challenge, the alternative it tells apart. U11 and U12 start the message auto-configuration through ApplicationContextRunner over a resource root and class loader of their own, and record which bean is installed apart from the value it returns. U13 calls the public configurer on byte resources and compares code points. U14 asks the interpolator of MessageInterpolatorFactory beside Hibernate Validator alone. U15 loads through the public properties loader beside java.util.Properties on the same bytes.\n\nFour added rows turn single examples into counts over a named finite set: sixteen names with each ASCII whitespace character inside (U12.6), every charset of the JDK that carries a probe character, 165 of 173 (U13.7), all 3,905 templates of up to five characters over five symbols (U14.6), and 726 documents with every short comment line after either prefix and each line terminator (U15.7). The others ask whether Boot configures a custom source without being asked and whether the configurer is offered when no bundle is found (U11.5, U11.6), what happens with only the misspelled file present (U12.5), reconfiguration with an empty list (U13.6, the control of U13.5), an escaped closing brace (U14.5), a comment that begins like a Unicode escape (U15.5) and a marker with a backslash before its hyphens (U15.6). U13.5 is registered as the brief’s remaining defect: the merge is predicted to keep a stale common message when the list is set to null.\n\nThe predictions of the two larger sweeps come from line-by-line transliterations of the changed methods at each pin, which reproduce the upstream regression tests and the brief’s rows. Two references were computed without any Spring Boot class: the charset counts with the pinned JDK alone, and the texts Hibernate Validator returns alone. All 32 rows cleared admission on the setup handoffs, with every provider class at its class path position and all five plans accepted by the plan checker. The callers type-check against the pinned landing sources. None was run on a pinned archive before this commit. U14 adds four files of the pin’s own test runtime class path to the launch as declared extras. Writing the manifest again selected the same five jobs, and the tests chosen for the change passed (199 in 9 suites).\n\nBatch boot-u11-u15-messages-observations holds 20261221-135850-boot-u11-u15-message-u11-a465e2f6, 20261221-135850-boot-u11-u15-message-u12-6629738d, 20261221-135850-boot-u11-u15-message-u13-bfd1e090, 20261221-135850-boot-u11-u15-message-u14-3887b16d and 20261221-135850-boot-u11-u15-message-u15-2c2ddf08.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "f3fae4ed9647c585a46ea1d8d0d3bc4aa433a68dd556242f5df394b60c4f6d68"
+    },
+    {
+      "change_id": "vyrrryvktuwvkvrmonokznzooxqwtypz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain the common messages both Spring Boot #52829 builds treat differently when the property is cleared",
+      "body": "Evidence notes for row U13.5 of the brief boot-u11-u15-messages (verification/projects/spring-projects/spring-boot/52829/bab1d6ef5906...-00eb79cfdf1e.../evidence-notes.md). The row was registered as a remaining defect before any run: a message source configured with common messages, then configured again after the property was set to null. The observation job 20261221-135850-boot-u11-u15-message-u13-bfd1e090 passed and both sides matched the prediction: the parent returns old and then the fallback text, the landing returns old twice. The added control U13.6, an empty list in place of null, clears the messages on both pins.\n\nThe notes give the calls that reproduce it, the source lines that explain it (the landing maps the property through Boot's property mapper, which filters null; the mapper came with the maintainer's polish commit cf778e5b3537, not with the contributor's encoding fix), the reading for and against calling it a defect, who can reach it (public calls from application code; Boot's own caller configures a fresh source), the upstream search of 2026-12-21 (no matching issue or pull request) and what would reopen the question. The conclusion is a question of intent and not a breach. Verified by reading the pinned sources in the local mirror at both revisions for every cited line range, by the staged review of the collected receipt (candidate RC-1962e6ae62, matched-defect), and by test_costs.py run --changed (9 of 9 suites, 199 tests).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "0c2c8ceeb66c35d6a3d5be476336b1e4df7bfbf723ab4eb6459e66cc44aa3092"
     }
   ],
   "logs": {
@@ -4882,6 +4907,15 @@
       "lines": 23995,
       "gzip_bytes": null,
       "cutId": "a6b862bf903be54725b542a8db554e1888b48a349aaf900a67049ab12b78c6ab",
+      "stream": "2dca147d-9441-4ae8-ae79-418de6a68614",
+      "generation": 1
+    },
+    "0c2c8ceeb66c35d6a3d5be476336b1e4df7bfbf723ab4eb6459e66cc44aa3092": {
+      "url": null,
+      "bytes": 41941824,
+      "lines": 24456,
+      "gzip_bytes": null,
+      "cutId": "7abbbbc81b69405e00823b1730427b1e7ddfcaecbffe1e652fd057a914c1eb86",
       "stream": "2dca147d-9441-4ae8-ae79-418de6a68614",
       "generation": 1
     }
