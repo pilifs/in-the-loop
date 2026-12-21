@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-started-brief-review-setting: a started Brief Workflow brief cannot take a review (or any setting) before it lands
+### VF-137: a started Brief Workflow brief cannot take a review (or any setting) before it lands
 
 - **Status**: open. For the owner of the brief queue (`brief_queue.py`, `brief_intake.py`). The user asked for a review leg on Boot u06 after its domain had started. No supported path could add it, so u06 landed without one at the user's word.
 - **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`), on `boot-u06-u10-json-conversion`.
