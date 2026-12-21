@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-21T21:32:15.964Z",
-  "duration_seconds": 3125089,
+  "ended": "2026-12-21T21:32:40.275Z",
+  "duration_seconds": 3125114,
   "stats": {
     "turns": 4632,
-    "api_calls": 21676,
-    "tool_calls": 19272,
+    "api_calls": 21678,
+    "tool_calls": 19274,
     "tool_errors": 193,
     "compactions": 54,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 53116,
-      "output_tokens": 9366054,
-      "cache_read_input_tokens": 6739210618,
-      "cache_creation_input_tokens": 33625875
+      "input_tokens": 53120,
+      "output_tokens": 9367042,
+      "cache_read_input_tokens": 6739901568,
+      "cache_creation_input_tokens": 33627675
     }
   },
   "tools": {
-    "Bash": 18551,
+    "Bash": 18553,
     "SendMessage": 305,
     "Edit": 116,
     "Read": 62,
@@ -889,24 +889,24 @@
     {
       "index": 54,
       "started": "2026-12-21T15:56:54.879Z",
-      "ended": "2026-12-21T21:32:15.964Z",
+      "ended": "2026-12-21T21:32:40.275Z",
       "turns": 20,
-      "api_calls": 182,
+      "api_calls": 184,
       "usage": {
-        "input_tokens": 402,
-        "output_tokens": 115099,
-        "cache_read_input_tokens": 37330614,
-        "cache_creation_input_tokens": 330282
+        "input_tokens": 406,
+        "output_tokens": 116087,
+        "cache_read_input_tokens": 38021564,
+        "cache_creation_input_tokens": 332082
       },
-      "peak_context_tokens": 344884
+      "peak_context_tokens": 346684
     }
   ],
   "log": {
-    "sha256": "70e61e1e6d54479347d3d31a12721370bf67ef787f37a58523e9a86fbc6dde68",
-    "bytes": 84299985,
-    "lines": 108669,
+    "sha256": "209b30f23ae82277d6855bab5dc239a54b451ab5fcf15b40a7a1d94c3f560cfb",
+    "bytes": 84309498,
+    "lines": 108682,
     "gzip_bytes": null,
-    "cutId": "a3a0672ae064eb0bb4d2fa6b4f1b26b48a86bcddca8c01b8c609c64753553403",
+    "cutId": "c3eb68b1890c278831c5feb02b511b5c765d6b7b84b778324e781010ff9441b1",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -55813,6 +55813,14 @@
       "summary": "Merge the documentation north star with the open-ending change",
       "body": "The north star (itl-documentation-north-star, run r6aadea8ad17b, tip 3b1092a1) deleted the root ARCHITECTURE.md. The line meanwhile gained e1cc08fe, which added a domain-ending pointer and a table wording change to that file. Following the user's integration plan, the deletion stands and both e1cc08fe hunks are dropped. The open ending is documented in its owners (llm-dlc/durable-briefs.md, briefs/README.md, llm-dlc/README.md and the intake and orchestrate-run skills), so nothing was added to docs/architecture.md or CLAUDE.md. Because nothing else linked to llm-dlc/durable-briefs.md#domain-ending after the deletion, briefs/README.md's open-ended briefs section now links the declaration to it. merge_resolution.py resolve regenerated the trace manifest; nothing generated was edited by hand.\n\nChecked on the merged tree: doc_links.py (221 guides, 0 unresolved links, 0 prompt errors), retired.py check (0 problems), test_costs.py lint, and test_costs.py run --changed --from 7c3a6c0a (273 of 274 suites, 4,550 tests, 6 skipped). The one failure is test_plan_attempts' closed-output test, which already fails on the line in a colour terminal (VF-NEW-closed-output-test-colour); it is not from this merge. test_single_run, test_brief_intake, test_durable_brief and both test_loop_inventory runs pass.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
       "log_sha256": "70e61e1e6d54479347d3d31a12721370bf67ef787f37a58523e9a86fbc6dde68"
+    },
+    {
+      "change_id": "lxnuysmpzmpuzwtnynxvqqnyurmnsszp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "209b30f23ae82277d6855bab5dc239a54b451ab5fcf15b40a7a1d94c3f560cfb"
     }
   ],
   "logs": {
@@ -78739,6 +78747,15 @@
       "lines": 108669,
       "gzip_bytes": null,
       "cutId": "a3a0672ae064eb0bb4d2fa6b4f1b26b48a86bcddca8c01b8c609c64753553403",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "209b30f23ae82277d6855bab5dc239a54b451ab5fcf15b40a7a1d94c3f560cfb": {
+      "url": null,
+      "bytes": 84309498,
+      "lines": 108682,
+      "gzip_bytes": null,
+      "cutId": "c3eb68b1890c278831c5feb02b511b5c765d6b7b84b778324e781010ff9441b1",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

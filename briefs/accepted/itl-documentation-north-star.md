@@ -323,14 +323,14 @@ Start with itl-documentation-renovation.md (audit, examples, proposed checks, ac
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `0fec2d1641d1f4e02c188f0bb83a834b2c5992a3`
 
-Not yet executed.
+Domain run itl-documentation-north-star-r6aadea8ad17b landed at 0fec2d1641d1f4e02c188f0bb83a834b2c5992a3.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `1a970fa2-6ae` | unknown | `rownlrvvlsxw` |
-| domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `33cde24c-762` | unknown | `nlouwnvluupz` |
+| domain | 1 | original | established | codex / gpt-6.3-astra (ultra) | `33cde24c-762` | $162.17 | `0fec2d1641d1` |
 
 ### Runtime Bindings
 
@@ -339,7 +339,7 @@ Not yet executed.
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
 | domain | running | new | phase-start | `1a970fa2-6aeb-4105-b295-c003a12d70de` | — |
-| domain | running | new | phase-start | `33cde24c-762e-49af-ab20-2ffdbff8385a` | — |
+| domain | completed | new | phase-start | `33cde24c-762e-49af-ab20-2ffdbff8385a` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -350,6 +350,7 @@ Not yet executed.
 | 2026-12-21T14:18:54Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | body, identity.lineage.kind | The user asked for absolute paths on this machine in place of the brief's relative attachment links. |
 | 2026-12-21T17:53:25Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.domain.continue, prompts.domain.continueInline, prompts.domain.first, prompts.domain.firstInline, prompts.domain.inlineContinue, pro… | The user's start and continue texts for the documentation foundation run |
 | 2026-12-21T18:14:44Z | 3 → 4 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.domain.templateName, prompts.domain.templatePath, prompts.domain.templateSha256, settings.origins.prompt, settings.origins.session, … | Use the supplied texts and allow native subagents |
+| 2026-12-21T21:32:54Z | 4 → 4 | result-recorded | brief_queue.py | result-recorded | Landed itl-documentation-north-star-r6aadea8ad17b at 0fec2d1641d1f4e02c188f0bb83a834b2c5992a3 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -373,6 +374,32 @@ Not yet executed.
     "ev-dc569ea178842091": {
       "at": "2026-12-21T18:14:44Z",
       "kind": "settings-change"
+    },
+    "land-bind-2f806a97e301f2": {
+      "at": "2026-12-21T21:32:54Z",
+      "causalOrder": [
+        "2026-12-21T21:32:54Z",
+        "1-land",
+        "2f806a97e301f2"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-2f806a97e301f2": {
+      "at": "2026-12-21T21:32:54Z",
+      "causalOrder": [
+        "2026-12-21T21:32:54Z",
+        "land-res-2f806a97e301f2"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-2f806a97e301f2": {
+      "at": "2026-12-21T21:32:54Z",
+      "causalOrder": [
+        "2026-12-21T21:32:54Z",
+        "1-land",
+        "2f806a97e301f2"
+      ],
+      "kind": "run-recorded"
     },
     "launch-bind-00b86957404141": {
       "at": "2026-12-21T18:15:06Z",
@@ -581,21 +608,67 @@ Not yet executed.
       "priorDefinitionSha256": "ef8b62025487b714e9ecf017cf6ae6bfafd5cbc6a5599e1339ea0ccb1839e80c",
       "priorRevision": 3,
       "reason": "Use the supplied texts and allow native subagents"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-21T21:32:54Z",
+      "causalOrder": [
+        "2026-12-21T21:32:54Z",
+        "land-res-2f806a97e301f2"
+      ],
+      "changes": [],
+      "eventId": "land-res-2f806a97e301f2",
+      "eventRef": "land-res-2f806a97e301f2",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "a57e3883a1ce0312e9d60f9c3c7c02b2bbce5d141835bba9c2254ed73dd93dad",
+      "newRevision": 4,
+      "priorDefinitionSha256": "a57e3883a1ce0312e9d60f9c3c7c02b2bbce5d141835bba9c2254ed73dd93dad",
+      "priorRevision": 4,
+      "reason": "Landed itl-documentation-north-star-r6aadea8ad17b at 0fec2d1641d1f4e02c188f0bb83a834b2c5992a3"
     }
   ],
   "definitionSha256": "a57e3883a1ce0312e9d60f9c3c7c02b2bbce5d141835bba9c2254ed73dd93dad",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-21T21:32:54Z",
+        "land-res-2f806a97e301f2"
+      ],
+      "consumedRevision": [
+        "2026-12-21T21:32:54Z",
+        "land-res-2f806a97e301f2"
+      ],
+      "publicationState": [
+        "2026-12-21T21:32:54Z",
+        "land-res-2f806a97e301f2"
+      ],
+      "resultRevision": [
+        "2026-12-21T21:32:54Z",
+        "land-res-2f806a97e301f2"
+      ],
+      "status": [
+        "2026-12-21T21:32:54Z",
+        "land-res-2f806a97e301f2"
+      ],
+      "summary": [
+        "2026-12-21T21:32:54Z",
+        "land-res-2f806a97e301f2"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "a57e3883a1ce0312e9d60f9c3c7c02b2bbce5d141835bba9c2254ed73dd93dad",
+    "consumedRevision": 4,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "0fec2d1641d1f4e02c188f0bb83a834b2c5992a3",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run itl-documentation-north-star-r6aadea8ad17b landed at 0fec2d1641d1f4e02c188f0bb83a834b2c5992a3."
   },
   "runs": [
     {
@@ -622,26 +695,33 @@ Not yet executed.
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-21T18:15:06Z",
+      "at": "2026-12-21T21:32:54Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "nlouwnvluupzvwpqlrlkquoqvwnrpzrn",
       "briefRevision": 4,
       "causalOrder": [
-        "2026-12-21T18:15:06Z",
-        "0-launch",
-        "00b86957404141"
+        "2026-12-21T21:32:54Z",
+        "1-land",
+        "2f806a97e301f2"
       ],
       "client": "codex",
       "definitionSha256": "a57e3883a1ce0312e9d60f9c3c7c02b2bbce5d141835bba9c2254ed73dd93dad",
       "effort": "ultra",
-      "eventId": "launch-run-00b86957404141",
+      "endedAt": "2026-12-21T21:17:32Z",
+      "eventId": "land-run-2f806a97e301f2",
+      "landedRevision": "0fec2d1641d1f4e02c188f0bb83a834b2c5992a3",
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "runId": "itl-documentation-north-star-r6aadea8ad17b",
       "session": "33cde24c-762e-49af-ab20-2ffdbff8385a",
       "startedAt": "2026-12-21T18:15:06Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-itl-documentation-north-star-r6aadea8ad17b/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 162.1674
+      },
       "workspace": "foundation-domain-streams"
     }
   ],
@@ -698,19 +778,19 @@ Not yet executed.
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-21T18:15:06Z",
+      "at": "2026-12-21T21:32:54Z",
       "attempt": 1,
       "baseRevision": "nlouwnvluupzvwpqlrlkquoqvwnrpzrn",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-21T18:15:06Z",
-        "0-launch",
-        "00b86957404141"
+        "2026-12-21T21:32:54Z",
+        "1-land",
+        "2f806a97e301f2"
       ],
       "client": "codex",
       "definitionSha256": "a57e3883a1ce0312e9d60f9c3c7c02b2bbce5d141835bba9c2254ed73dd93dad",
       "effort": "ultra",
-      "eventId": "launch-bind-00b86957404141",
+      "eventId": "land-bind-2f806a97e301f2",
       "hostAdmission": {
         "admitted": {
           "cycles": null,
@@ -722,6 +802,7 @@ Not yet executed.
           "memory": "30G"
         }
       },
+      "landedRevision": "0fec2d1641d1f4e02c188f0bb83a834b2c5992a3",
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "resolvedSession": {
@@ -732,7 +813,7 @@ Not yet executed.
       "revision": 4,
       "run": "itl-documentation-north-star-r6aadea8ad17b",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     },
     {
