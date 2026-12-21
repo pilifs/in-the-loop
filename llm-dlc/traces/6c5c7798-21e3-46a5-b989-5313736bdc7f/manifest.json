@@ -12,29 +12,29 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-21T07:49:54.641Z",
-  "duration_seconds": 3075748,
+  "ended": "2026-12-21T08:03:57.554Z",
+  "duration_seconds": 3076591,
   "stats": {
-    "turns": 4574,
-    "api_calls": 21096,
-    "tool_calls": 18696,
-    "tool_errors": 185,
+    "turns": 4575,
+    "api_calls": 21144,
+    "tool_calls": 18746,
+    "tool_errors": 187,
     "compactions": 52,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 51846,
-      "output_tokens": 9038998,
-      "cache_read_input_tokens": 6587510497,
-      "cache_creation_input_tokens": 32652019
+      "input_tokens": 51944,
+      "output_tokens": 9067065,
+      "cache_read_input_tokens": 6603059424,
+      "cache_creation_input_tokens": 32704862
     }
   },
   "tools": {
-    "Bash": 18009,
+    "Bash": 18052,
     "SendMessage": 305,
-    "Edit": 105,
+    "Edit": 109,
+    "Read": 55,
     "ToolSearch": 55,
-    "Read": 53,
-    "AskUserQuestion": 52,
+    "AskUserQuestion": 53,
     "Write": 46,
     "TaskStop": 41,
     "ListAgents": 10,
@@ -108,6 +108,8 @@
     "~/code/in-the-loop-checkpoint-review/llm-dlc/tools/checkpoint.py",
     "~/code/in-the-loop-checkpoint-review/llm-dlc/tools/sync.py",
     "~/code/in-the-loop-checkpoint-review/llm-dlc/tools/test_checkpoint.py",
+    "~/code/in-the-loop-keeper-ignored-outputs/jobs/pipeline.py",
+    "~/code/in-the-loop-keeper-ignored-outputs/jobs/test_view.py",
     "~/code/in-the-loop-prove-setup/verification/default_tests.py",
     "~/code/in-the-loop-prove-setup/verification/pipeline.py",
     "~/code/in-the-loop-prove-setup/verification/test_default_tests.py",
@@ -851,24 +853,24 @@
     {
       "index": 52,
       "started": "2026-12-21T06:40:27.071Z",
-      "ended": "2026-12-21T07:49:54.641Z",
-      "turns": 10,
-      "api_calls": 175,
+      "ended": "2026-12-21T08:03:57.554Z",
+      "turns": 11,
+      "api_calls": 223,
       "usage": {
-        "input_tokens": 366,
-        "output_tokens": 99109,
-        "cache_read_input_tokens": 33575336,
-        "cache_creation_input_tokens": 282896
+        "input_tokens": 464,
+        "output_tokens": 127176,
+        "cache_read_input_tokens": 49124263,
+        "cache_creation_input_tokens": 335739
       },
-      "peak_context_tokens": 297298
+      "peak_context_tokens": 350141
     }
   ],
   "log": {
-    "sha256": "3da8ff32f9146ddcfd1b9ee847a82d7be3590dcb2d2b4abcc7e59d22af61f079",
-    "bytes": 81354622,
-    "lines": 104793,
+    "sha256": "343f4c76a9d6292efed1143611e531ddcec080a3002a1c53d989da310b1f4eb2",
+    "bytes": 81582956,
+    "lines": 105098,
     "gzip_bytes": null,
-    "cutId": "5ca1f35e220bf9eead97c853200d70df7dfff2f0ea664a469ecf1b9b1ae7ebfb",
+    "cutId": "076d33695112b2150df78e02156c8e804fd67ffa4e265e81efe4c52769c62f5c",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -55295,6 +55297,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "3da8ff32f9146ddcfd1b9ee847a82d7be3590dcb2d2b4abcc7e59d22af61f079"
+    },
+    {
+      "change_id": "mmvwymsonxyvsnvukzunpoxtvvstpqvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave ignored, untracked outputs out of a keeper collection's inventory",
+      "body": "A setup job's reports under an ignored out/ folder (verification/setups/NAME/out/) are applied to disk for setup.py to read, but no commit can hold them. keeper_inventory named them anyway, so the writer's snapshot never matched the inventory and every keeper collection of such jobs failed with 'keeper file inventory changed before admission', leaving an uncertain pending record that blocked all later collections (Boot U17/U19/U20 on 2026-12-21). The inventory now drops paths that git check-ignore reports (index-aware, so tracked files are kept); the files stay on disk.\n\nVerified: a new tool-tier test (ARunnersCode.test_keeper_inventory_leaves_out_ignored_untracked_outputs) fails on the previous code and passes now; jobs/test_view.py (34), test_queue_keeping.py and test_early_setup.py (61) pass; test_costs.py lint is clean. The wider --changed selection (210 files, since pipeline.py is widely imported) was not run before this commit.",
+      "log_sha256": "343f4c76a9d6292efed1143611e531ddcec080a3002a1c53d989da310b1f4eb2"
     }
   ],
   "logs": {
@@ -77852,6 +77862,15 @@
       "lines": 104793,
       "gzip_bytes": null,
       "cutId": "5ca1f35e220bf9eead97c853200d70df7dfff2f0ea664a469ecf1b9b1ae7ebfb",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "343f4c76a9d6292efed1143611e531ddcec080a3002a1c53d989da310b1f4eb2": {
+      "url": null,
+      "bytes": 81582956,
+      "lines": 105098,
+      "gzip_bytes": null,
+      "cutId": "076d33695112b2150df78e02156c8e804fd67ffa4e265e81efe4c52769c62f5c",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

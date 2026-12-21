@@ -1063,6 +1063,25 @@ class ARunnersCode(View):
         self.assertIn(second, [row["id"] for row in recovered["collected"]])
 
     @cost("tool")
+    def test_keeper_inventory_leaves_out_ignored_untracked_outputs(self):
+        # A setup's reports under an ignored `out/` are applied for their reader, but no commit can hold
+        # them: an inventory naming them never matches the writer's snapshot (Boot U17, 2026-12-21).
+        repo = self.repo()
+        (repo.dir / ".gitignore").write_text("out/\n")
+        job = repo.submit2("Setup report", "build", "--output", "out/report.json", "--output", "kept.txt",
+                           "--run", "mkdir -p out && echo 1 > out/report.json && echo 2 > kept.txt")
+        repo.commit("a job with an ignored output")
+        repo.pipeline("run", "--rev", "HEAD")
+        taken = json.loads(repo.pipeline("collect", "--json", "--keep-staged", "--keeper", job).stdout)
+        paths = taken["inventory"]
+        self.assertIn("kept.txt", paths)
+        self.assertNotIn("out/report.json", paths)
+        self.assertEqual((repo.dir / "out/report.json").read_text(), "1\n")
+        self.assertEqual(subprocess.check_output(["git", "check-ignore", "out/report.json"], cwd=repo.dir, text=True),
+                         "out/report.json\n")
+        self.assertTrue(all((repo.dir / name).is_file() for name in paths))
+
+    @cost("tool")
     def test_keep_staged_defers_release_until_release_staged_and_batched_sources_match(self):
         import pipeline
         from unittest import mock

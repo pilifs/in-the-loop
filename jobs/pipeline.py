@@ -5724,7 +5724,23 @@ def keeper_inventory(report, spool):
         paths.update(ROOT / p for p in collectors_own()[1:] if (ROOT / p).is_file())
     if "python3 lib/tools/test_costs.py estimate" in commands and (ROOT / "lib/tests/costs.json").is_file():
         paths.add(ROOT / "lib/tests/costs.json")
-    return {p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()) for p in sorted(paths)}
+    names = {p.relative_to(ROOT).as_posix(): p for p in sorted(paths)}
+    # An applied output the repository ignores and does not track (a setup's
+    # `out/` reports) stays on disk for its reader. No commit can hold it, so
+    # the writer's snapshot would never match an inventory that names it.
+    local = ignored_untracked(names)
+    return {name: sha256(p.read_bytes()) for name, p in names.items() if name not in local}
+
+
+def ignored_untracked(names):
+    """The given paths that Git ignores and does not track, as the working copy's snapshot leaves them out."""
+    if not names:
+        return set()
+    r = subprocess.run(["git", "check-ignore", "-z", "--stdin"], cwd=ROOT, input="\0".join(names).encode(),
+                       capture_output=True)
+    if r.returncode not in (0, 1):
+        raise ValueError("git check-ignore failed: " + r.stderr.decode(errors="replace").strip()[-300:])
+    return set(filter(None, r.stdout.decode().split("\0")))
 
 
 def collect_locked(args, config, receipts):
