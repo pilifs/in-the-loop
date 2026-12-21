@@ -12,27 +12,27 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T09:20:47Z",
-  "duration_seconds": 538618,
+  "ended": "2026-12-21T09:21:39Z",
+  "duration_seconds": 538670,
   "stats": {
     "turns": 9,
-    "api_calls": 1145,
-    "tool_calls": 1719,
-    "tool_errors": 73,
+    "api_calls": 1147,
+    "tool_calls": 1722,
+    "tool_errors": 74,
     "compactions": 10,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 8128522,
-      "output_tokens": 1055358,
-      "cache_read_input_tokens": 328427248,
+      "input_tokens": 8134622,
+      "output_tokens": 1057065,
+      "cache_read_input_tokens": 328843668,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 823,
-    "Bash": 477,
+    "Bash": 479,
     "manage_task": 264,
-    "Edit": 124,
+    "Edit": 125,
     "Write": 31
   },
   "files_touched": [
@@ -252,24 +252,24 @@
     {
       "index": 10,
       "started": "2026-12-21T09:11:12Z",
-      "ended": "2026-12-21T09:20:47Z",
+      "ended": "2026-12-21T09:21:39Z",
       "turns": 0,
-      "api_calls": 36,
+      "api_calls": 38,
       "usage": {
-        "input_tokens": 323512,
-        "output_tokens": 19991,
-        "cache_read_input_tokens": 4744568,
+        "input_tokens": 329612,
+        "output_tokens": 21698,
+        "cache_read_input_tokens": 5160988,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 207955
+      "peak_context_tokens": 212006
     }
   ],
   "log": {
-    "sha256": "86d25dd712e45ee8082cb0f0f05695a7978125a6c40a16f51c95608ac3ca6173",
-    "bytes": 15220505,
-    "lines": 2988,
+    "sha256": "fa55c24c92ee82a89eeefd23f1daf6a91ffee41f767a07f8ec8b4db4693be5dc",
+    "bytes": 15233187,
+    "lines": 2993,
     "gzip_bytes": null,
-    "cutId": "b19042e8eb37b9b8eef888c9b02a99fcaf64f6002fb5e44bbe9a57873c6253c6",
+    "cutId": "8a0fc5090664efcd5e4e3c2b9e89a306b8378e16f1cf998e6742ed4e37319e68",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -402,6 +402,14 @@
       "summary": "Register JUnit #6261 on frozen shared code and fix measure_310 oracle record",
       "body": "Second-consumer transfer and ThreeTen oracle record fix:\n- verification/projects/junit-team/junit-framework/6261/.../assessments/worker-schedule-cover-1/**: register JUnit #6261 as unchanged second consumer on frozen Priority 4 shared code (0803966bfad6c641f260bdaa61723ed7db71ef85) via project_plan.py check, brief_queue.py project-setup and brief_queue.py project-job with zero case-specific Python runners and zero shared-code or command edits.\n- verification/experiments/finite-words-and-schedule-checks/measure_310.py & threeten.manifest.json: persist prepared.json and workdir in prepare_threeten for runtime.run_controls, check exact parent clock mismatch count (6,912 of 36,864 pairs), and record proofEnding alongside run endings; verified locally against all 36,864 pairs and wrong-unit mutant on both revisions.\n- verification/experiments/finite-words-and-schedule-checks/schedule_cover_benchmark.manifest.json: offline batch manifest for fresh-process schedule_cover.py prefix-sharing benchmark.",
       "log_sha256": "86d25dd712e45ee8082cb0f0f05695a7978125a6c40a16f51c95608ac3ca6173"
+    },
+    {
+      "change_id": "ptzykskyxnlrsurzxvxlqtxpllxwmvkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Submit Pool #452, JUnit #6261, checker benchmark and ThreeTen v2 jobs",
+      "body": "Queue all eight verification and benchmark jobs at source commit a531d9f32a015b93d0c15121c832197e0bb7fe52:\n- finite-words-and-schedule-checks-pool (20261221-090500-finite-words-and-sch-t1-commons-pool-60feeefd via project_worker.py)\n- finite-words-and-schedule-checks-junit (20261221-091700-finite-words-and-sch-t6-junit-0c690d55 via project_worker.py on frozen shared code)\n- finite-words-schedule-cover-benchmark (fresh-process old vs new schedule_cover.py benchmark + negative controls)\n- finite-words-310-strategies-v2 (5 ThreeTen strategy comparison jobs on fixed measure_310.py)",
+      "log_sha256": "fa55c24c92ee82a89eeefd23f1daf6a91ffee41f767a07f8ec8b4db4693be5dc"
     }
   ],
   "logs": {
@@ -546,6 +554,15 @@
       "lines": 2988,
       "gzip_bytes": null,
       "cutId": "b19042e8eb37b9b8eef888c9b02a99fcaf64f6002fb5e44bbe9a57873c6253c6",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "fa55c24c92ee82a89eeefd23f1daf6a91ffee41f767a07f8ec8b4db4693be5dc": {
+      "url": null,
+      "bytes": 15233187,
+      "lines": 2993,
+      "gzip_bytes": null,
+      "cutId": "8a0fc5090664efcd5e4e3c2b9e89a306b8378e16f1cf998e6742ed4e37319e68",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
