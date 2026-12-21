@@ -251,16 +251,142 @@
         "parent": {
           "claim": "D01.law",
           "side": "parent",
-          "kind": "qualified-formal",
           "receipt": "runs/20261221-032000-boolean-predicates-w-d01-claims-44268375/formal-parent.json",
-          "conclusion": "open"
+          "bytecode": [
+            "51e4738712c1b096bc24c4727f62312b5d202da0ea1e5ed46ae99f15fd4f2272"
+          ],
+          "checkedEntry": "FieldLaw#reciprocal(int)",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "choice >= 0 && choice <= 1",
+          "assert": "result",
+          "jdk": "21.0.13+9-LTS",
+          "engine": "native",
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": false
+            },
+            {
+              "args": [
+                "1"
+              ],
+              "value": true
+            }
+          ],
+          "witnesses": [
+            [
+              "0"
+            ]
+          ],
+          "selectorQualification": {
+            "qualifier": "first-attempt-evidence/v1",
+            "batchMode": "claims",
+            "selectorCount": 2,
+            "census": [
+              {
+                "selector": "0",
+                "property": false
+              },
+              {
+                "selector": "1",
+                "property": true
+              }
+            ],
+            "falseAt": [
+              0
+            ],
+            "nativeGrade": "original JVM refutation",
+            "falseControlWitness": "0",
+            "reportedWitness": "0",
+            "summary": "All 2 registered selector(s) observed on fresh original JVMs; property false at 0.",
+            "independentControl": {
+              "class": "FieldControl",
+              "source": "controls/FieldControl.java",
+              "field": "property",
+              "summary": "Fresh HashMap<SimpleField, Integer> lookup on independent SimpleField keys plus reflexive and non-null checks."
+            },
+            "replayReceipt": "runs/20261221-032000-boolean-predicates-w-d01-claims-44268375/replay-parent.json",
+            "controlReceipt": "runs/20261221-032000-boolean-predicates-w-d01-claims-44268375/control-parent.json",
+            "nativeReceipt": "runs/20261221-032000-boolean-predicates-w-d01-claims-44268375/native-parent.json"
+          },
+          "kind": "qualified counterexample",
+          "conclusion": "refuted",
+          "formalConclusion": "refuted",
+          "witness": [
+            {
+              "input": "0",
+              "actual": false
+            }
+          ]
         },
         "fix": {
           "claim": "D01.law",
           "side": "fix",
-          "kind": "qualified-formal",
           "receipt": "runs/20261221-032000-boolean-predicates-w-d01-claims-44268375/formal-fix.json",
-          "conclusion": "open"
+          "bytecode": [
+            "a13ac20ab561b74604aab5bda2cb484736080b28bed8176fa7ef34ea76c5ccfe"
+          ],
+          "checkedEntry": "FieldLaw#reciprocal(int)",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "choice >= 0 && choice <= 1",
+          "assert": "result",
+          "jdk": "21.0.13+9-LTS",
+          "engine": "native",
+          "observations": [
+            {
+              "args": [
+                "0"
+              ],
+              "value": true
+            },
+            {
+              "args": [
+                "1"
+              ],
+              "value": true
+            }
+          ],
+          "witnesses": [],
+          "selectorQualification": {
+            "qualifier": "first-attempt-evidence/v1",
+            "batchMode": "claims",
+            "selectorCount": 2,
+            "census": [
+              {
+                "selector": "0",
+                "property": true
+              },
+              {
+                "selector": "1",
+                "property": true
+              }
+            ],
+            "falseAt": [],
+            "nativeGrade": "qualified bounded proof",
+            "falseControlWitness": "0",
+            "reportedWitness": null,
+            "summary": "All 2 registered selector(s) observed on fresh original JVMs; property held at each selector.",
+            "independentControl": {
+              "class": "FieldControl",
+              "source": "controls/FieldControl.java",
+              "field": "property",
+              "summary": "Fresh HashMap<SimpleField, Integer> lookup on independent SimpleField keys plus reflexive and non-null checks."
+            },
+            "replayReceipt": "runs/20261221-032000-boolean-predicates-w-d01-claims-44268375/replay-fix.json",
+            "controlReceipt": "runs/20261221-032000-boolean-predicates-w-d01-claims-44268375/control-fix.json",
+            "nativeReceipt": "runs/20261221-032000-boolean-predicates-w-d01-claims-44268375/native-fix.json"
+          },
+          "kind": "formal proof",
+          "conclusion": "established",
+          "formalConclusion": "established"
         }
       }
     }
@@ -333,7 +459,8 @@
   "metrics": {
     "sideConclusions": {
       "finite original JVM": 8,
-      "qualified-formal": 2
+      "qualified counterexample": 1,
+      "formal proof": 1
     },
     "timeToFirstUsefulSeconds": 1321.0,
     "maintainerQuestions": 0,
@@ -590,30 +717,56 @@
       "falsifier": "Any admitted selector returning false refutes the property on that revision.",
       "control": "D01.3",
       "subject": "shipped-runtime",
-      "evidenceClass": "finite original JVM",
-      "expectedRelation": "unmeasured",
+      "evidenceClass": "strict bounded bytecode with JVM controls",
+      "expectedRelation": "same property on both revisions",
       "adverseBehavior": "not asserted",
       "expected": null,
       "sides": {
         "parent": {
-          "outcome": "open",
+          "outcome": "refuted",
           "receipt": "runs/20261221-032000-boolean-predicates-w-d01-claims-44268375/formal-parent.json"
         },
         "fix": {
-          "outcome": "open",
+          "outcome": "established",
           "receipt": "runs/20261221-032000-boolean-predicates-w-d01-claims-44268375/formal-fix.json"
         }
       },
-      "verdict": "open",
+      "verdict": "refuted",
       "pairedReceipt": null,
-      "formal": {},
+      "formal": {
+        "parent": {
+          "status": "refuted",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "choice >= 0 && choice <= 1",
+          "assert": "result",
+          "checkedEntry": "FieldLaw#reciprocal(int)",
+          "jdk": "21.0.13+9-LTS",
+          "receipt": "runs/20261221-032000-boolean-predicates-w-d01-claims-44268375/formal-parent.json"
+        },
+        "fix": {
+          "status": "established",
+          "bounds": {
+            "unwind": 32,
+            "maxArrayLength": 96
+          },
+          "assume": "choice >= 0 && choice <= 1",
+          "assert": "result",
+          "checkedEntry": "FieldLaw#reciprocal(int)",
+          "jdk": "21.0.13+9-LTS",
+          "receipt": "runs/20261221-032000-boolean-predicates-w-d01-claims-44268375/formal-fix.json"
+        }
+      },
       "pairedFormal": false,
       "firstOperation": null
     }
   ],
   "primaryOutcome": "covered",
   "evidenceClasses": {
-    "finite original JVM": 5
+    "finite original JVM": 4,
+    "strict bounded bytecode with JVM controls": 1
   },
   "pairedProductProofs": 0,
   "environmentAdmission": {
