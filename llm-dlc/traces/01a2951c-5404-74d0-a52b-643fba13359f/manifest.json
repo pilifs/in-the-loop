@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T00:05:22.995Z",
-  "duration_seconds": 13521,
+  "ended": "2026-12-21T00:07:50.994Z",
+  "duration_seconds": 13669,
   "stats": {
     "turns": 7,
-    "api_calls": 626,
-    "tool_calls": 1059,
+    "api_calls": 638,
+    "tool_calls": 1082,
     "tool_errors": 23,
     "compactions": 1,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 1613924,
-      "output_tokens": 209426,
-      "cache_read_input_tokens": 193968747,
+      "input_tokens": 1627918,
+      "output_tokens": 214474,
+      "cache_read_input_tokens": 199712848,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 541,
-    "Bash": 480,
+    "exec": 553,
+    "Bash": 491,
     "followup_task": 30,
     "send_message": 4,
     "spawn_agent": 3,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-20T21:42:20.729Z",
-      "ended": "2026-12-21T00:05:22.995Z",
+      "ended": "2026-12-21T00:07:50.994Z",
       "turns": 3,
-      "api_calls": 307,
+      "api_calls": 319,
       "usage": {
-        "input_tokens": 1038447,
-        "output_tokens": 103952,
-        "cache_read_input_tokens": 80242683,
+        "input_tokens": 1052441,
+        "output_tokens": 109000,
+        "cache_read_input_tokens": 85986784,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 472228
+      "peak_context_tokens": 485997
     }
   ],
   "log": {
-    "sha256": "567c6d88833a29e85879400ebb4d62b09d876aa2500ea07e903adb508974b563",
-    "bytes": 8480813,
-    "lines": 4916,
+    "sha256": "d880ef34d4b4779e1907c74ff92af2ad6db5fce125751fe6cc311e46cdb4b965",
+    "bytes": 8627190,
+    "lines": 5023,
     "gzip_bytes": null,
-    "cutId": "a1b37a771be44d3e57dd6b7d256e8d2eac7b823719d4e182d24df998871f09aa",
+    "cutId": "5e7ab0f07afab1297556e6c9e14e960559d72b7e8ad6bc8c7e67e4df759935d3",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -341,6 +341,14 @@
       "summary": "Preserve recent results trees through successive evictions",
       "body": "Keep the canonical and visible trees first on each necessary save, then keep older entries in their saved order. A warm hit avoids rewriting the cache. Give each save an exclusive temporary so failure cannot discard the prior cache or another save. The runner admission rules and clocks are unchanged.\n\nAdapted review c6e43909c095. Both regressions failed on the Wave A candidate. The proposed cleanup also removed a pre-existing temporary. All 32 queue view tests and 14 inventory tests passed. Four concurrent saves with an injected replacement failure left one complete cache and no owned staging files.",
       "log_sha256": "567c6d88833a29e85879400ebb4d62b09d876aa2500ea07e903adb508974b563"
+    },
+    {
+      "change_id": "nzwkywlqunrxymxkooktroomqukkskpq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reject explicitly empty history reader arguments",
+      "body": "Choose itl from PATH only when --itl is omitted. Writer status rejects an empty executable under its existing absolute-path rule. Brief intake, merge discovery, rounds, factory and test-cost readers give a direct usage error before launching a reader. Preserve nonempty path rules, live mode and local cost history.\n\nAdapted review 2562f22a0afc. The six command checks used a sentinel executable and none launched it. The history and cost matrices, factory, intake, architecture, discovery and round tests passed, as did product and adapter checks. The full repository suite was not requested.",
+      "log_sha256": "d880ef34d4b4779e1907c74ff92af2ad6db5fce125751fe6cc311e46cdb4b965"
     }
   ],
   "logs": {
@@ -638,6 +646,15 @@
       "lines": 4916,
       "gzip_bytes": null,
       "cutId": "a1b37a771be44d3e57dd6b7d256e8d2eac7b823719d4e182d24df998871f09aa",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "d880ef34d4b4779e1907c74ff92af2ad6db5fce125751fe6cc311e46cdb4b965": {
+      "url": null,
+      "bytes": 8627190,
+      "lines": 5023,
+      "gzip_bytes": null,
+      "cutId": "5e7ab0f07afab1297556e6c9e14e960559d72b7e8ad6bc8c7e67e4df759935d3",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

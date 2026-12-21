@@ -620,6 +620,8 @@ writer `--cut ID` must identify a source observation in that prefix. The demo sa
 its journal heads under `heads/` alongside one final snapshot.
 Discovery status, round and intake inspection, and writer status accept `--itl` only
 with `--history`. The standalone factory and test-cost readers also work on local journals.
+All six reject an empty `--itl` argument before opening a reader. Omitting the option
+selects `itl` on `PATH`. Writer status requires an absolute path for an explicit reader.
 
 The intake and round adapters specify the event sources and kinds shared
 by the factory reports and their respective `--history` views. The round

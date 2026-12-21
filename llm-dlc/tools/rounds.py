@@ -1051,6 +1051,8 @@ def main(argv=None) -> int:
             return 0
         if a.itl is not None and not a.history:
             ap.error("--itl requires --history")
+        if a.itl == "":
+            ap.error("--itl must not be empty")
         if a.at is not None and not a.history:
             ap.error("--at requires --history")
         if a.history:

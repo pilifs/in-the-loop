@@ -264,12 +264,12 @@ def run(services: Services, argv: list[str]) -> int:
         if args.action == "status" and args.history:
             if any(value is not None for value in (args.event, args.commit, args.command, args.submission, args.run)):
                 raise ValueError("recorded progress supports only --consumer, --at and --cut filters")
-            if args.itl and not Path(args.itl).is_absolute():
+            if args.itl is not None and not Path(args.itl).is_absolute():
                 raise ValueError("use an absolute path to itl")
             from factory_events import Events
             from writer_events import read_progress
 
-            history = Events(executable=args.itl or "itl")
+            history = Events(executable="itl" if args.itl is None else args.itl)
             view = read_progress(history, args.consumer, offline=args.history, at=args.at, cut=args.cut)
             print(json.dumps(view, sort_keys=True))
             return 0

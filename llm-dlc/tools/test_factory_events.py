@@ -297,27 +297,39 @@ class Integration(unittest.TestCase):
                             run([*args, *options])
                         self.assertEqual(refused.exception.code, 2)
                         self.assertIn("--itl requires --history", reason.getvalue())
-                    with self.assertRaises(Read) as seen:
-                        run([*args, *saved])
-                    self.assertEqual(seen.exception.args, ("itl" if value is None else value, Path("copy")))
-                with self.assertRaises(Read) as seen:
-                    factory(options)
-                self.assertEqual(seen.exception.args, ("itl" if value is None else value, Path("copy")))
-                with self.assertRaises(Read) as seen:
-                    show_brief(saved)
-                self.assertEqual(seen.exception.args, (value or "itl", Path("copy")))
+                    if value == "":
+                        with self.assertRaises(SystemExit) as refused, redirect_stderr(StringIO()) as reason:
+                            run([*args, *saved])
+                        self.assertEqual(refused.exception.code, 2)
+                        self.assertIn("--itl must not be empty", reason.getvalue())
+                    else:
+                        with self.assertRaises(Read) as seen:
+                            run([*args, *saved])
+                        self.assertEqual(seen.exception.args, ("itl" if value is None else value, Path("copy")))
+                if value == "":
+                    with self.assertRaises(SystemExit) as refused, redirect_stderr(StringIO()) as reason:
+                        factory(options)
+                    self.assertEqual(refused.exception.code, 2)
+                    self.assertIn("--itl must not be empty", reason.getvalue())
+                    with self.assertRaisesRegex(brief_intake.Problem, "--itl must not be empty"):
+                        show_brief(saved)
+                else:
+                    for show, args in ((factory, options), (show_brief, saved)):
+                        with self.assertRaises(Read) as seen:
+                            show(args)
+                        self.assertEqual(seen.exception.args, ("itl" if value is None else value, Path("copy")))
                 if options:
                     with self.assertRaisesRegex(brief_intake.Problem, "--itl requires --history"):
                         show_brief(options)
                     self.assertEqual(writer.run(None, ["status", *options]), 1)
                     self.assertIn("--itl requires --history", err.getvalue())
-                if value and not Path(value).is_absolute():
+                if value is not None and not Path(value).is_absolute():
                     self.assertEqual(writer.run(None, ["status", *saved]), 1)
                     self.assertIn("absolute path", err.getvalue())
                 else:
                     with self.assertRaises(Read) as seen:
                         writer.run(None, ["status", *saved])
-                    self.assertEqual(seen.exception.args, (value or "itl", Path("copy")))
+                    self.assertEqual(seen.exception.args, ("itl" if value is None else value, Path("copy")))
 
     def test_writer_status_bounds_the_scan_selection_before_reading_progress(self):
         from contextlib import redirect_stderr, redirect_stdout

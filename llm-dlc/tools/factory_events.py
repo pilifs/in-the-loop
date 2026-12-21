@@ -642,6 +642,8 @@ def main():
         report.add_argument("--offline", type=Path)
         report.add_argument("--json", action="store_true")
     args = parser.parse_args()
+    if args.itl == "":
+        parser.error("--itl must not be empty")
     history = Events(executable=args.itl)
     links = None
     if hasattr(args, "at"):

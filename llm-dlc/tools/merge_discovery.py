@@ -553,6 +553,8 @@ def main(argv=None):
         if a.command == "status":
             if a.itl is not None and not a.history:
                 parser.error("--itl requires --history")
+            if a.itl == "":
+                parser.error("--itl must not be empty")
             if a.at is not None and not a.history:
                 parser.error("--at requires --history")
             if a.cut is not None and not a.history:
