@@ -126,7 +126,33 @@ A public caller history and its project claim can select a named `deployment` fr
 
 When checking an additional provider from a dependency, name the original project class in `route.provider` and include both classes in the deployment’s `providers`. If a question specifies `callProviders`, include the original class on each call that checks the dependency. Use a receipt-selected classpath and pin the runtime file. The publisher verifies the dependency’s path and digest in the very bundle the job ran on (or, for a rebuilt-input dependency with `"bundle": null`, inside a verified `operation.door.held` tree attested by both the readiness receipt and the observation job's `reads`). A hand-written path or a replacement for an original JAR cannot qualify as a supporting provider.
 
-A plan may also name a `formalAttempt` with its checker entry, assumptions, assertion and independent JVM inputs. A receipt-bound change-plan job runs it on the same original JARs and records each side’s first checker operation and JVM readbacks.
+A plan may also name a `formalAttempt` with its checker entry, assumptions, assertion and independent JVM inputs. A receipt-bound change-plan job runs it on the same original JARs and records each side’s first checker operation and JVM readbacks. For an exact `public static (I)Z` Boolean predicate over a finite signed `int` guard, a fresh plan can omit `replay.main` and preregister `parameter`, `selectors`, `expected`, `providers`, `batchMode` (`"claims"` whole-guard + false-postcondition batch by default, or `"selectors"` `(I)Z` specialization + false-postcondition control) and a distinct `independentControl` under `controls/` ([`project_formal_predicate.py`](tools/project_formal_predicate.py)). The ordinary `project_worker.py` job then runs direct `jvmcontract replay` in a fresh JVM per selector, checks the independent public Java control with `-Xlog:class+load` origin bindings, executes the strict native batch and qualifies both sides during `brief_queue.py project-publish` without a handwritten replay launcher or follow-up control runner:
+
+```json
+"formalAttempt": {
+  "claim": "D01.law",
+  "entry": "FieldLaw#reciprocal(int)",
+  "parameter": "choice",
+  "assume": "choice >= 0 && choice <= 1",
+  "assert": "result",
+  "selectors": [0, 1],
+  "expected": {"parent": [false, true], "fix": [true, true]},
+  "unwind": 32,
+  "maxArrayLength": 96,
+  "providers": [
+    {"role": "caller", "class": "FieldLaw"},
+    {"role": "module", "class": "org.springframework.data.elasticsearch.core.query.SimpleField"},
+    {"role": "control", "class": "FieldControl"}
+  ],
+  "independentControl": {
+    "class": "FieldControl",
+    "source": "controls/FieldControl.java",
+    "sourceSha256": "<64 hex>",
+    "field": "property",
+    "summary": "Retrieve a fresh descriptor from a real HashMap; require lookup agreement, reflexive equality and non-null inequality."
+  }
+}
+```
 
 A follow-up numbered target can qualify that same predicate on the original caller bytecode. The comparison’s `caller-target.json` identifies the frozen plan, earlier native receipts, target sources, bounds and controls. The publisher checks the ordered upstream dependencies against the original setup, verifies the target receipt and applies the registered oracle to the independently observed JVM inputs. The review retains both the prior readbacks and the new formal result for each revision. A case may link supporting upstream tests and its remaining obligations from `evidence-notes.md`.
 

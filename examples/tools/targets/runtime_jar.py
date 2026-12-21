@@ -197,6 +197,15 @@ def this_class(data):
     return _class_name(pool, struct.unpack_from(">H", data, offset + 2)[0])
 
 
+def class_flags(data):
+    _, offset = _pool(data)
+    return struct.unpack_from(">H", data, offset)[0]
+
+
+def is_interface(data):
+    return bool(class_flags(data) & 0x0200)
+
+
 def super_class(data):
     """The internal name of the class's superclass, or None for java/lang/Object (super_class 0)."""
     pool, offset = _pool(data)

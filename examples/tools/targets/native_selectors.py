@@ -17,6 +17,400 @@ from targets import case_pack, class_binding, executions, finite_check, interfac
 from targets import replay_candidate, route, runtime, runtime_jar, sidecar, workflow, workflow_ingest
 
 PACKAGE = "verificationselectors"
+_SPECIALIZED = {
+    "(I)I": ("()I", "result == 1"),
+    "(I)Z": ("()Z", "result"),
+}
+_I32_MIN = -(1 << 31)
+_I32_MAX = (1 << 31) - 1
+_I32_MASK = 0xFFFF_FFFF
+_TOKEN_RE = re.compile(
+    r"\s*(?:"
+    r"(>>>|<<|>>|<=|>=|==|!=|&&|\|\|)"
+    r"|([+\-*/%&^|~?:!()<>])"
+    r"|(0[xX][0-9a-fA-F][0-9a-fA-F_]*|0[bB][01][01_]*|[0-9][0-9_]*)"
+    r"|([A-Za-z_$][\w$]*)"
+    r")"
+)
+
+
+def _to_i32(val):
+    return ((val + (1 << 31)) & _I32_MASK) - (1 << 31)
+
+
+def _java_div(a, b):
+    if b == 0:
+        raise ValueError("division by zero in selector guard")
+    q = abs(a) // abs(b)
+    return _to_i32(-q if (a < 0) ^ (b < 0) else q)
+
+
+def _java_rem(a, b):
+    if b == 0:
+        raise ValueError("remainder by zero in selector guard")
+    q = _java_div(a, b)
+    return _to_i32(a - q * b)
+
+
+def _tokenize_guard(guard):
+    tokens = []
+    pos = 0
+    while pos < len(guard):
+        if guard[pos].isspace():
+            pos += 1
+            continue
+        m = _TOKEN_RE.match(guard, pos)
+        if not m:
+            raise ValueError(f"unsupported Java guard token near {guard[pos:pos + 16]!r}")
+        multi, single, number, ident = m.groups()
+        if multi:
+            tokens.append(("OP", multi))
+        elif single:
+            tokens.append(("OP", single))
+        elif number:
+            tokens.append(("NUM", number.replace("_", "")))
+        else:
+            tokens.append(("ID", ident))
+        pos = m.end()
+    return tokens
+
+
+def _parse_int_guard(guard, parameter):
+    tokens = _tokenize_guard(guard)
+    if not tokens:
+        raise ValueError("empty selector guard")
+    idx = 0
+
+    def peek():
+        return tokens[idx] if idx < len(tokens) else (None, None)
+
+    def take(expected_val=None):
+        nonlocal idx
+        tok = peek()
+        if expected_val is not None and tok != ("OP", expected_val):
+            raise ValueError(f"expected {expected_val!r} in selector guard, found {tok[1]!r}")
+        idx += 1
+        return tok
+
+    def parse_cond():
+        node = parse_or()
+        if peek() == ("OP", "?"):
+            take("?")
+            when_true = parse_cond()
+            take(":")
+            when_false = parse_cond()
+            return ("?:", node, when_true, when_false)
+        return node
+
+    def parse_or():
+        node = parse_and()
+        while peek() == ("OP", "||"):
+            take("||")
+            node = ("||", node, parse_and())
+        return node
+
+    def parse_and():
+        node = parse_bitor()
+        while peek() == ("OP", "&&"):
+            take("&&")
+            node = ("&&", node, parse_bitor())
+        return node
+
+    def parse_bitor():
+        node = parse_bitxor()
+        while peek() == ("OP", "|"):
+            take("|")
+            node = ("|", node, parse_bitxor())
+        return node
+
+    def parse_bitxor():
+        node = parse_bitand()
+        while peek() == ("OP", "^"):
+            take("^")
+            node = ("^", node, parse_bitand())
+        return node
+
+    def parse_bitand():
+        node = parse_eq()
+        while peek() == ("OP", "&"):
+            take("&")
+            node = ("&", node, parse_eq())
+        return node
+
+    def parse_eq():
+        node = parse_rel()
+        while peek()[0] == "OP" and peek()[1] in ("==", "!="):
+            op = take()[1]
+            node = (op, node, parse_rel())
+        return node
+
+    def parse_rel():
+        node = parse_shift()
+        while peek()[0] == "OP" and peek()[1] in ("<", "<=", ">", ">="):
+            op = take()[1]
+            node = (op, node, parse_shift())
+        return node
+
+    def parse_shift():
+        node = parse_add()
+        while peek()[0] == "OP" and peek()[1] in ("<<", ">>", ">>>"):
+            op = take()[1]
+            node = (op, node, parse_add())
+        return node
+
+    def parse_add():
+        node = parse_mul()
+        while peek()[0] == "OP" and peek()[1] in ("+", "-"):
+            op = take()[1]
+            node = (op, node, parse_mul())
+        return node
+
+    def parse_mul():
+        node = parse_unary()
+        while peek()[0] == "OP" and peek()[1] in ("*", "/", "%"):
+            op = take()[1]
+            node = (op, node, parse_unary())
+        return node
+
+    def parse_unary():
+        kind, val = peek()
+        if kind == "OP" and val in ("+", "-", "~", "!"):
+            take()
+            if val == "-" and peek()[0] == "NUM" and peek()[1] == "2147483648":
+                take()
+                return ("LIT", _I32_MIN)
+            return ("UNARY", val, parse_unary())
+        return parse_primary()
+
+    def parse_primary():
+        kind, val = peek()
+        if kind == "OP" and val == "(":
+            take("(")
+            node = parse_cond()
+            take(")")
+            return node
+        if kind == "NUM":
+            take()
+            low = val.lower()
+            if low.startswith("0x"):
+                raw = int(low[2:], 16)
+                if raw > _I32_MASK:
+                    raise ValueError(f"hex int literal out of 32-bit range: {val}")
+                return ("LIT", _to_i32(raw))
+            if low.startswith("0b"):
+                raw = int(low[2:], 2)
+                if raw > _I32_MASK:
+                    raise ValueError(f"binary int literal out of 32-bit range: {val}")
+                return ("LIT", _to_i32(raw))
+            if len(val) > 1 and val.startswith("0"):
+                raw = int(val, 8)
+                if raw > _I32_MASK:
+                    raise ValueError(f"octal int literal out of 32-bit range: {val}")
+                return ("LIT", _to_i32(raw))
+            raw = int(val, 10)
+            if raw > (1 << 31) - 1:
+                raise ValueError(f"decimal int literal out of 32-bit range: {val}")
+            return ("LIT", raw)
+        if kind == "ID":
+            take()
+            if val == "true":
+                return ("LIT", True)
+            if val == "false":
+                return ("LIT", False)
+            if val == parameter:
+                return ("PARAM",)
+            raise ValueError(f"selector guard references unknown identifier {val!r}")
+        raise ValueError(f"unexpected token {val!r} in selector guard")
+
+    ast = parse_cond()
+    if idx != len(tokens):
+        raise ValueError(f"unexpected trailing token {tokens[idx][1]!r} in selector guard")
+    return ast
+
+
+def _eval_ast(node, param_val):
+    tag = node[0]
+    if tag == "LIT":
+        return node[1]
+    if tag == "PARAM":
+        return param_val
+    if tag == "UNARY":
+        op, sub = node[1], _eval_ast(node[2], param_val)
+        if op == "!":
+            if type(sub) is not bool:
+                raise ValueError("unary ! expects boolean")
+            return not sub
+        if type(sub) is not int:
+            raise ValueError(f"unary {op} expects int")
+        if op == "+":
+            return sub
+        if op == "-":
+            return _to_i32(-sub)
+        return _to_i32(~sub)
+    if tag == "?:":
+        cond = _eval_ast(node[1], param_val)
+        if type(cond) is not bool:
+            raise ValueError("ternary condition must be boolean")
+        chosen = _eval_ast(node[2] if cond else node[3], param_val)
+        return chosen
+    if tag == "||":
+        left = _eval_ast(node[1], param_val)
+        if type(left) is not bool:
+            raise ValueError("|| expects boolean")
+        if left:
+            return True
+        right = _eval_ast(node[2], param_val)
+        if type(right) is not bool:
+            raise ValueError("|| expects boolean")
+        return right
+    if tag == "&&":
+        left = _eval_ast(node[1], param_val)
+        if type(left) is not bool:
+            raise ValueError("&& expects boolean")
+        if not left:
+            return False
+        right = _eval_ast(node[2], param_val)
+        if type(right) is not bool:
+            raise ValueError("&& expects boolean")
+        return right
+    left = _eval_ast(node[1], param_val)
+    right = _eval_ast(node[2], param_val)
+    if tag in ("==", "!="):
+        if type(left) is not type(right) or type(left) not in (int, bool):
+            raise ValueError(f"{tag} requires matching int or boolean operands")
+        return (left == right) if tag == "==" else (left != right)
+    if tag in ("&", "^", "|") and type(left) is bool and type(right) is bool:
+        if tag == "&":
+            return left and right
+        if tag == "^":
+            return left != right
+        return left or right
+    if type(left) is not int or type(right) is not int:
+        raise ValueError(f"operator {tag} expects int operands")
+    if tag == "+":
+        return _to_i32(left + right)
+    if tag == "-":
+        return _to_i32(left - right)
+    if tag == "*":
+        return _to_i32(left * right)
+    if tag == "/":
+        return _java_div(left, right)
+    if tag == "%":
+        return _java_rem(left, right)
+    if tag == "<<":
+        return _to_i32(left << (right & 0x1F))
+    if tag == ">>":
+        return left >> (right & 0x1F)
+    if tag == ">>>":
+        return _to_i32((left & _I32_MASK) >> (right & 0x1F))
+    if tag == "&":
+        return _to_i32(left & right)
+    if tag == "^":
+        return _to_i32(left ^ right)
+    if tag == "|":
+        return _to_i32(left | right)
+    if tag == "<":
+        return left < right
+    if tag == "<=":
+        return left <= right
+    if tag == ">":
+        return left > right
+    if tag == ">=":
+        return left >= right
+    raise ValueError(f"unknown AST operator {tag}")
+
+
+def eval_int_guard(guard, parameter, value):
+    """Independently evaluate a Java int selector guard under exact 32-bit signed Java semantics."""
+    if type(value) is not int or not (_I32_MIN <= value < (1 << 31)):
+        raise ValueError("selector value outside signed 32-bit int")
+    ast = _parse_int_guard(guard, parameter)
+    res = _eval_ast(ast, value)
+    if type(res) is not bool:
+        raise ValueError("selector guard did not evaluate to a boolean")
+    return res
+
+
+def _has_param(node):
+    if not isinstance(node, tuple):
+        return False
+    if node[0] == "PARAM":
+        return True
+    return any(_has_param(child) for child in node[1:])
+
+
+def _const_int(node):
+    if _has_param(node):
+        return None
+    val = _eval_ast(node, 0)
+    return val if type(val) is int else None
+
+
+_FLIP_REL = {"==": "==", "<=": ">=", "<": ">", ">=": "<=", ">": "<"}
+
+
+def _rel_bounds(op, c):
+    if op == "==":
+        return (c, c)
+    if op == "<=":
+        return (_I32_MIN, c)
+    if op == "<":
+        return (1, 0) if c == _I32_MIN else (_I32_MIN, c - 1)
+    if op == ">=":
+        return (c, _I32_MAX)
+    if op == ">":
+        return (1, 0) if c == _I32_MAX else (c + 1, _I32_MAX)
+    return (_I32_MIN, _I32_MAX)
+
+
+def _ast_bounds(node):
+    tag = node[0]
+    if tag == "&&":
+        lo1, hi1 = _ast_bounds(node[1])
+        lo2, hi2 = _ast_bounds(node[2])
+        return (max(lo1, lo2), min(hi1, hi2))
+    if tag == "||":
+        lo1, hi1 = _ast_bounds(node[1])
+        lo2, hi2 = _ast_bounds(node[2])
+        if lo1 > hi1:
+            return (lo2, hi2)
+        if lo2 > hi2:
+            return (lo1, hi1)
+        return (min(lo1, lo2), max(hi1, hi2))
+    if tag in _FLIP_REL:
+        if node[1] == ("PARAM",) and (c := _const_int(node[2])) is not None:
+            return _rel_bounds(tag, c)
+        if node[2] == ("PARAM",) and (c := _const_int(node[1])) is not None:
+            return _rel_bounds(_FLIP_REL[tag], c)
+    return (_I32_MIN, _I32_MAX)
+
+
+def selector_envelope(guard, parameter, limit=finite_check.LIMIT):
+    """Certify a bounded signed-32-bit superset interval [low, high] for conjunctive or disjunctive selector guards."""
+    if type(limit) is not int or limit < 1:
+        raise ValueError(f"no nonempty certified interval of at most {limit} values")
+    if not isinstance(guard, str) or not guard.strip() or "//" in guard or "/*" in guard:
+        raise ValueError("the selector checker cannot certify the Java guard syntax")
+    ast = _parse_int_guard(guard, parameter)
+    low, high = _ast_bounds(ast)
+    if low > high or high - low + 1 > limit:
+        raise ValueError(f"no nonempty certified interval of at most {limit} values")
+    return low, high
+
+
+def expected_admitted(guard, parameter, low, high):
+    """Independently compute the exact ordered admitted signed-32-bit selectors in [low, high]."""
+    if type(low) is not int or type(high) is not int or low > high or low < _I32_MIN or high >= (1 << 31):
+        raise ValueError("invalid signed 32-bit selector range")
+    ast = _parse_int_guard(guard, parameter)
+    out = []
+    for n in range(low, high + 1):
+        res = _eval_ast(ast, n)
+        if type(res) is not bool:
+            raise ValueError("selector guard did not evaluate to a boolean")
+        if res:
+            out.append(n)
+    return out
 
 
 def rule_files():
@@ -35,7 +429,7 @@ def case_name(value):
     return f"m{-value}" if value < 0 else f"p{value}"
 
 
-def bytecode_selectors(data, owner, low, high, entry=None):
+def bytecode_selectors(data, owner, low, high, entry=None, *, interface=None):
     """Read every authorized method from the class itself, including its constant and call target."""
     if (
         runtime_jar.this_class(data) != PACKAGE + "/" + owner
@@ -43,13 +437,18 @@ def bytecode_selectors(data, owner, low, high, entry=None):
         or runtime_jar.interfaces(data)
     ):
         raise ValueError("unexpected selector class identity or hierarchy")
+    call_desc = "()I"
+    if entry is not None:
+        if entry[2] not in _SPECIALIZED:
+            raise ValueError(f"unsupported specialized target descriptor {entry[2]!r}")
+        call_desc = _SPECIALIZED[entry[2]][0]
     pool, methods, _ = runtime_jar._declarations(data, with_code=True)
-    expected = {(case_name(n), "()I") for n in range(low, high + 1)}
+    expected = {(case_name(n), call_desc) for n in range(low, high + 1)}
     if set(methods) != expected | {("<init>", "()V")}:
         raise ValueError("the selector class has unexpected methods or a static initializer")
     admitted = []
     for n in range(low, high + 1):
-        flags, instructions, handlers = methods[case_name(n), "()I"]
+        flags, instructions, handlers = methods[case_name(n), call_desc]
         if flags != 0x0009 or handlers or not instructions:
             raise ValueError("each selector must be public static with one normal return")
         op = instructions[0]
@@ -74,7 +473,7 @@ def bytecode_selectors(data, owner, low, high, entry=None):
                 admitted.append(n)
         else:
             if value != n or len(tail) != 4 or tail[0] != 0xB8 or tail[-1] != 0xAC:
-                raise ValueError("the specialization is not exactly a constant, static call and int return")
+                raise ValueError("the specialization is not exactly a constant, static call and primitive return")
             tag, (cls, nt) = pool[int.from_bytes(tail[1:3], "big")]
             typ, (method, descriptor) = pool[nt]
             member = (
@@ -82,8 +481,9 @@ def bytecode_selectors(data, owner, low, high, entry=None):
                 runtime_jar._utf8(pool, method),
                 runtime_jar._utf8(pool, descriptor),
             )
-            if tag not in (10, 11) or typ != 12 or member != entry:
-                raise ValueError("the constant call does not reach the frozen class and descriptor")
+            allowed_tags = (11,) if interface is True else (10,) if interface is False else (10, 11)
+            if tag not in allowed_tags or typ != 12 or member != entry:
+                raise ValueError("the constant call does not reach the frozen class, interface kind and descriptor")
     return admitted
 
 
@@ -218,7 +618,7 @@ def _is(value, expected):
     return type(value) is type(expected) and value == expected
 
 
-def disposition(answer, method, bounds, rc):
+def disposition(answer, method, bounds, rc, expected_assert="result == 1"):
     """(status, first blocker) of one decoded row for one selector's claim: `established`, `refuted`,
     `needs-jvm-replay` or `open`. Every field a status rests on is read as the type the contract gives it
     (jvmcontract_io.facts): a missing or mistyped one is unknown, and unknown establishes nothing."""
@@ -229,7 +629,7 @@ def disposition(answer, method, bounds, rc):
     if (
         not _is(answer.get("target"), method)
         or answer.get("assume") is not None
-        or not _is(answer.get("assert"), "result == 1")
+        or not _is(answer.get("assert"), expected_assert)
         or not _is(wire.at(answer, "stated", "gap_mode"), "strict")
         or not _is(wire.at(answer, "stated", "checker", "engine"), "native")
         or not _is(wire.at(answer, "stated", "bounds", "unwind"), bounds["unwind"])
@@ -260,10 +660,50 @@ def disposition(answer, method, bounds, rc):
     return "open", wire.text(answer.get("problem")) or wire.text(answer.get("output")) or str(answer.get("verdict"))
 
 
+def direct_boolean_replay(exe, jdk, cp, owner, method, selector_value, work):
+    """Run `jvmcontract replay` directly on an `(I)Z` predicate without compiling a launcher."""
+    work.mkdir(parents=True, exist_ok=True)
+    target = f"{owner}#{method}(int)"
+    argv = [exe, "replay", target, "--classes", str(cp[0])]
+    for jar in cp[1:]:
+        argv += ["--classpath", str(jar)]
+    argv += ["--input", str(selector_value), "--work", str(work / "jvm"), "--json"]
+    stdout, stderr = work / "replay.json", work / "stderr"
+    usage = {}
+    status, rc, elapsed = runtime._run_one(argv, work, stdout, stderr, 60, env=runtime._verifier_env(jdk), usage=usage)
+    if status != "exited":
+        return {"reproduced": False, "reason": f"direct replay {status} (exit {rc})", "wallSeconds": elapsed}
+    decoded, completed = checker_output.wire.read_replay(
+        stdout.read_text(errors="replace"), rc, target=target, expected_inputs=[selector_value]
+    )
+    if not completed.ok:
+        return {
+            "reproduced": False,
+            "reason": completed.reason,
+            "wallSeconds": elapsed,
+            "replay": decoded.replay,
+        }
+    (call,) = decoded.calls
+    return {
+        "schema": checker_output.wire.PREDICATE_REPLAY_SCHEMA,
+        "reproduced": call["returned"] is False,
+        "returned": call["returned"],
+        "wallSeconds": elapsed,
+        "rawSha256": runtime.sha256(stdout),
+        "replay": decoded.replay,
+    }
+
+
 def selector_batch(exe, jdk, cp, owner, method, parameter, guard, lo, hi, bounds, seconds, root,
-                   task_dir, shared_dir, cases, workers):
+                   task_dir, shared_dir, cases, workers, *, descriptor="(I)I", interface=None):
     """Ask the Rust emitter for a complete constant call set. Trust a row only after the
     existing bytecode and proof readers independently check the generated files and verdict."""
+    if descriptor not in _SPECIALIZED:
+        raise ValueError(f"unsupported selector target descriptor {descriptor!r}")
+    _, expected_assert = _SPECIALIZED[descriptor]
+    independent_admitted = expected_admitted(guard, parameter, lo, hi)
+    if not independent_admitted:
+        raise ValueError("empty selector domain")
     task_dir.mkdir(parents=True, exist_ok=True)
     shared_dir.mkdir(parents=True, exist_ok=True)
     def invoke(emit_only):
@@ -274,7 +714,7 @@ def selector_batch(exe, jdk, cp, owner, method, parameter, guard, lo, hi, bounds
         argv = [exe, "prove", f"{owner}#{method}(int)", "--classes", str(cp[0])]
         for jar in cp[1:]:
             argv += ["--classpath", str(jar)]
-        argv += ["--engine", "native", "--gaps", "strict", "--assume", guard, "--assert", "result == 1",
+        argv += ["--engine", "native", "--gaps", "strict", "--assume", guard, "--assert", expected_assert,
                  "--unwind", str(bounds["unwind"]), "--max-array-length", str(bounds["maxArrayLength"]),
                  "--batch-json", str(request), "--batch-jobs", str(workers), "--timeout", str(seconds),
                  "--work", str(scratch / "work"), "--json"]
@@ -282,15 +722,29 @@ def selector_batch(exe, jdk, cp, owner, method, parameter, guard, lo, hi, bounds
         stdout, stderr = scratch / "batch.json", scratch / "stderr"
         status, rc, elapsed = runtime._run_one(argv, scratch, stdout, stderr, (hi - lo + 1) * seconds + 30,
                                                  env=runtime._verifier_env(jdk), usage=usage)
-        if status != "exited" or rc not in (0, 1):
+        if status != "exited":
             raise ValueError(f"selector batch {status}, exit {rc}: {stderr.read_text()[-400:]}")
-        answer = read(stdout)
-        if answer.get("schema") != "jvmcontract-batch-result/v1":
-            raise ValueError("unknown selector batch format")
+        expected_claims = [] if emit_only else [
+            {"id": str(n), "target": f"{PACKAGE}.Calls#{case_name(n)}()", "assume": None, "assert": expected_assert}
+            for n in independent_admitted
+        ]
+        batch_decoded, batch_completed = checker_output.wire.read_batch(
+            stdout.read_text(errors="replace"),
+            rc,
+            expected_count=len(expected_claims),
+            expected_claims=expected_claims,
+        )
+        if not batch_completed.ok:
+            raise ValueError(batch_completed.reason)
+        answer = batch_decoded.envelope
         info = answer["partition"]
         if (info["lo"], info["hi"], info["parameter"], info["guard"], info["emitOnly"], info["entry"]) != (
                 lo, hi, parameter, guard, emit_only, f"{owner}#{method}(int)"):
             raise ValueError("the requested selector partition changed")
+        if "descriptor" in info and info["descriptor"] != descriptor:
+            raise ValueError("the requested selector target descriptor changed")
+        if interface is not None and "interface" in info and info["interface"] is not interface:
+            raise ValueError("the requested selector interface flag changed")
         generated = scratch / "work/specialization" / PACKAGE
         gate = task_dir / "Admission.jvm-bytecode"
         file = shared_dir / "Calls.jvm-bytecode"
@@ -299,22 +753,18 @@ def selector_batch(exe, jdk, cp, owner, method, parameter, guard, lo, hi, bounds
             if hashlib.sha256(raw).hexdigest() != info[label.lower() + "Sha256"] or (target.exists() and target.read_bytes() != raw):
                 raise ValueError("changed selector bytecode")
             target.write_bytes(raw)
-        bytecode_selectors(file.read_bytes(), "Calls", lo, hi, (owner, method, "(I)I"))
+        digest = hashlib.sha256(f"{parameter}\n{guard}".encode()).hexdigest()
+        if runtime_jar.source_file(gate.read_bytes()) != "guard-" + digest:
+            raise ValueError("different selector admission guard")
+        bytecode_selectors(file.read_bytes(), "Calls", lo, hi, (owner, method, descriptor), interface=interface)
         admitted = bytecode_selectors(gate.read_bytes(), "Admission", lo, hi)
-        if not admitted or admitted != info["admitted"]:
+        if not admitted or admitted != info["admitted"] or admitted != independent_admitted:
             raise ValueError("different or empty selector admission")
-        expected = [] if emit_only else [str(n) for n in admitted]
-        if [row["id"] for row in answer["items"]] != expected:
-            raise ValueError("batch proof coverage differs from admission")
-        for row in answer["items"]:
-            n = int(row["id"])
+        for item in batch_decoded.items:
+            n = int(item.id)
             name = PACKAGE + ".Calls#" + case_name(n) + "()"
-            raw = json.dumps([row["outcome"]], ensure_ascii=False).encode()
-            decoded, completed = checker_output.wire.read(raw.decode(), "prove", row["exit"], rows=1)
-            if not completed.ok:
-                raise ValueError(completed.reason)
-            outcome, = decoded.outcomes
-            disposition_name, reason = disposition(outcome, name, bounds, row["exit"])
+            raw = json.dumps([item.outcome], ensure_ascii=False).encode()
+            disposition_name, reason = disposition(item.outcome, name, bounds, item.exit, expected_assert)
             if n in cases:
                 if cases[n]["status"] != disposition_name:
                     raise ValueError("selector result differs between overlapping guards")
@@ -323,9 +773,9 @@ def selector_batch(exe, jdk, cp, owner, method, parameter, guard, lo, hi, bounds
             dest.mkdir(parents=True)
             (dest / "native.json").write_bytes(raw)
             (dest / "stderr").write_bytes(b"")
-            cases[n] = dict(selector=n, status=disposition_name, target=name, exit=row["exit"],
-                            wallSeconds=row["seconds"], usage={}, rawSha256=hashlib.sha256(raw).hexdigest(),
-                            wireVersion=decoded.versions[0], assumptions=(outcome.get("stated") or {}).get("assumptions", []))
+            cases[n] = dict(selector=n, status=disposition_name, target=name, exit=item.exit,
+                            wallSeconds=item.seconds, usage={}, rawSha256=hashlib.sha256(raw).hexdigest(),
+                            wireVersion=item.version, assumptions=(item.outcome.get("stated") or {}).get("assumptions", []))
             if reason:
                 cases[n]["firstBlocker"] = reason
         return admitted, gate, file, dict(wall=elapsed, workers=answer["workers"], **usage)
@@ -336,7 +786,7 @@ def selector_batch(exe, jdk, cp, owner, method, parameter, guard, lo, hi, bounds
     return admitted, gate, file, cost
 
 
-def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, task_start, workers=1):
+def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, task_start, workers=1, *, sample=None):
     claim = plan.claim
     recipe = recipes.translate(plan)
     if (
@@ -344,7 +794,6 @@ def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, tas
         or plan.kind != "prove"
         or plan.engine != "native"
         or plan.gaps != "strict"
-        or (claim.get("assert") or "").strip() != "result == 1"
         or claim.get("observations") != ["result", "exception"]
         or any(
             claim.get(k)
@@ -364,11 +813,14 @@ def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, tas
         )
         or plan.checkedLemmas
     ):
-        raise ValueError("this specialization requires an ordinary strict result == 1 property")
+        raise ValueError("this specialization requires an ordinary strict selector property")
     (rev,) = plan.revisions
     owner, method, desc = runtime_jar.parse_target(recipe.entry)
-    if desc != "(I)I":
-        raise ValueError("a single int selector and an int return are required")
+    if desc not in _SPECIALIZED:
+        raise ValueError("a single int selector and an int or boolean return are required")
+    _, expected_assert = _SPECIALIZED[desc]
+    if (claim.get("assert") or "").strip() != expected_assert:
+        raise ValueError(f"this specialization for {desc} requires assert {expected_assert!r}")
     p = prepared[rev]
     where = runtime._preparation_dir(p)
     built = {rev: (where, p, runtime._checked(where, p))}
@@ -378,12 +830,12 @@ def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, tas
     data = runtime.bound_class(where, p, cp_info[0]["path"], owner)
     if not data or not runtime_jar.method_flags(data, method, desc) & 8:
         raise ValueError("the selected entry is not the prepared static method")
+    is_iface = runtime_jar.is_interface(data)
     if any(runtime_jar.read_class(j, PACKAGE + "/Calls") is not None for j in cp):
         raise ValueError("the added call-site class would shadow an existing class")
     [parameter], _ = runtime_jar.parameter_names(data, method, desc)
-    low, high = finite_check.envelope(claim["assume"], parameter, max_cases)
+    low, high = selector_envelope(claim["assume"], parameter, max_cases)
     jdk = runtime._verifier_jdk(plan, prepared)
-    home = Path(jdk["home"])
     # The class file the checker itself binds for the entry must be the prepared one (class_binding.py): asked once
     # for the task, under the environment every case of it runs in, whatever the number of selectors.
     answer, _ = class_binding.ask(exe, runtime._verifier_env(jdk), where, {
@@ -414,7 +866,8 @@ def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, tas
     reused_values = set(cases)
     admitted, gate, file, batch_cost = selector_batch(
         exe, jdk, cp, owner, method, parameter, claim["assume"], low, high, claim["bounds"], seconds,
-        work / "specializations" / plan.task, task_dir, shared_dir, cases, workers)
+        work / "specializations" / plan.task, task_dir, shared_dir, cases, workers,
+        descriptor=desc, interface=is_iface)
     order = list(admitted)
     for reference in reversed(finite_check.evidence(Path(plan.folder), plan)):
         if reference.get("status") == "refuted":
@@ -428,12 +881,17 @@ def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, tas
     if first in order:
         order.remove(first)
         order.insert(0, first)
+    if sample is not None:
+        if type(sample) is not int or sample < 1:
+            raise ValueError("sample count must be a positive integer")
+        order = order[:sample]
     record = {
         "schema": "native-selector-proof/v1",
         "identity": finite_check.claim_identity(plan),
         "task": plan.task,
         "revision": rev,
         "entry": recipe.entry,
+        "interface": is_iface,
         "guard": claim["assume"],
         "parameter": parameter,
         "assertion": claim["assert"],
@@ -465,11 +923,14 @@ def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, tas
         verified = {**cases[v], "raw": str((dest / "native.json").relative_to(out)), "reusedInBatch": reused}
         record["checked"].append(verified)
         if verified["status"] in ("refuted", "needs-jvm-replay"):
-            inputs = [{"name": parameter, "type": "int", "value": v}]
             replay_start = time.monotonic()
-            replay = replay_candidate.check(
-                plan, prepared, inputs, work / (plan.task + "-replay"), entry=recipe.entry
-            )
+            if desc == "(I)Z":
+                replay = direct_boolean_replay(exe, jdk, cp, owner, method, v, work / (plan.task + "-replay"))
+            else:
+                inputs = [{"name": parameter, "type": "int", "value": v}]
+                replay = replay_candidate.check(
+                    plan, prepared, inputs, work / (plan.task + "-replay"), entry=recipe.entry
+                )
             replay_seconds = time.monotonic() - replay_start
             record["originalJVMReplay"] = replay
             if replay.get("reproduced"):
@@ -483,7 +944,13 @@ def check(plan, prepared, shared, work, out, exe, seconds, first, max_cases, tas
             record["firstBlocker"] = verified["firstBlocker"]
             break
     else:
-        record["status"] = "established"
+        if len(record["checked"]) < len(admitted):
+            record["status"] = "sampled"
+            record["firstBlocker"] = (
+                f"sampled {len(record['checked'])}/{len(admitted)} admitted selectors; full coverage requires all {len(admitted)}"
+            )
+        else:
+            record["status"] = "established"
     record["wallSeconds"] = round(time.monotonic() - start, 5)
     record["cost"] = {
         "preparationAndCorrespondenceSeconds": round(start - task_start, 5),
@@ -522,15 +989,20 @@ def validate_result(folder, plan, path):
     if runtime.sha256(calls) != doc["callsSha256"] or runtime.sha256(gate) != doc["admissionSha256"]:
         raise ValueError("different specialization bytecode")
     entry = recipes.translate(plan).entry
+    parsed_entry = runtime_jar.parse_target(entry)
+    if parsed_entry[2] not in _SPECIALIZED:
+        raise ValueError(f"unsupported specialized target descriptor {parsed_entry[2]!r}")
+    _, expected_assert = _SPECIALIZED[parsed_entry[2]]
     if (
         doc["entry"] != entry
         or doc["guard"] != plan.claim["assume"]
         or doc["assertion"] != plan.claim["assert"]
+        or (doc["assertion"] or "").strip() != expected_assert
         or doc["bounds"] != plan.claim["bounds"]
     ):
         raise ValueError("different statement")
     parameter = doc.get("parameter", "code")
-    low, high = finite_check.envelope(doc["guard"], parameter, doc.get("maxCases", finite_check.LIMIT))
+    low, high = selector_envelope(doc["guard"], parameter, doc.get("maxCases", finite_check.LIMIT))
     if doc["envelope"] != [low, high]:
         raise ValueError("different proved envelope")
     if doc.get("emitter") != "jvmcontract-batch-result/v1":
@@ -543,13 +1015,18 @@ def validate_result(folder, plan, path):
         digest = hashlib.sha256(f'{parameter}\n{doc["guard"]}'.encode()).hexdigest()
         if runtime_jar.source_file(gate.read_bytes()) != "guard-" + digest:
             raise ValueError("different selector admission guard")
-    bytecode_selectors(calls.read_bytes(), "Calls", low, high, runtime_jar.parse_target(entry))
+    recorded_iface = doc.get("interface")
+    if recorded_iface is not None and type(recorded_iface) is not bool:
+        raise ValueError("invalid selector interface flag")
+    bytecode_selectors(calls.read_bytes(), "Calls", low, high, parsed_entry, interface=recorded_iface)
     admitted = bytecode_selectors(gate.read_bytes(), "Admission", low, high)
+    independent_admitted = expected_admitted(doc["guard"], parameter, low, high)
     checked = doc["checked"]
     ids = [r["selector"] for r in checked]
     if (
         not admitted
         or admitted != doc["admitted"]
+        or admitted != independent_admitted
         or not set(ids) <= set(admitted)
         or len(set(ids)) != len(ids)
     ):
@@ -566,38 +1043,75 @@ def validate_result(folder, plan, path):
             name = PACKAGE + ".Calls#" + case_name(r["selector"]) + "()"
             if (
                 r["target"] != name
-                or disposition(answer, name, doc["bounds"], r["exit"])[0] != r["status"]
+                or disposition(answer, name, doc["bounds"], r["exit"], expected_assert)[0] != r["status"]
                 or r.get("assumptions", []) != (answer.get("stated") or {}).get("assumptions", [])
             ):
                 raise ValueError("native status does not follow from the retained checker record")
     status = doc["status"]
-    if status not in {"established", "refuted", "open"}:
+    if status not in {"established", "refuted", "sampled", "open"}:
         raise ValueError("unknown native selector disposition")
-    if status == "established" and (
-        set(ids) != set(admitted) or any(r["status"] != "established" for r in checked)
-    ):
-        raise ValueError("incomplete native coverage")
+    if status == "sampled":
+        if not ids or set(ids) >= set(admitted):
+            raise ValueError("sampled disposition requires a proper nonempty subset of admitted selectors")
+    if status == "established":
+        if (
+            set(ids) != set(admitted)
+            or len(ids) != len(admitted)
+            or any(r["status"] != "established" for r in checked)
+        ):
+            raise ValueError("incomplete native coverage")
+        if adapter := plan.claim.get("adapter"):
+            corr = doc.get("correspondence") or []
+            if not any(
+                isinstance(c, dict)
+                and c.get("revision") == doc["revision"]
+                and c.get("entry") == adapter.get("entry")
+                and c.get("cases") == adapter.get("cases")
+                and not c.get("disagreements")
+                for c in corr
+            ):
+                raise ValueError("missing required adapter correspondence control")
     if status == "refuted":
         replay = doc.get("originalJVMReplay", {})
         if (
             not checked
             or checked[-1]["status"] not in ("refuted", "needs-jvm-replay")
             or not replay.get("reproduced")
-            or replay.get("entry") != entry
         ):
             raise ValueError("the violation lacks an original JVM replay")
-        side = replay["sides"][doc["revision"]]
-        inputs = [{"name": parameter, "type": "int", "value": checked[-1]["selector"]}]
-        if (
-            replay.get("claimKey") != plan.claim["key"]
-            or replay.get("jdkRelease") != doc["JDK"]
-            or not side.get("admitted")
-            or side.get("satisfies") is not False
-            or side["classpath"] != [x["sha256"] for x in doc["classpath"]]
-            or replay["inputs"] != inputs
-            or side.get("program") != replay_candidate.source(entry, plan.claim, inputs, [parameter])
-        ):
-            raise ValueError("different replay binding or input")
+        if replay.get("schema") == checker_output.wire.PREDICATE_REPLAY_SCHEMA:
+            target_short = f"{parsed_entry[0]}#{parsed_entry[1]}(int)"
+            raw_replay = json.dumps(replay.get("replay"), ensure_ascii=False)
+            rdec, rcomp = checker_output.wire.read_replay(
+                raw_replay, 0, target=target_short, expected_inputs=[checked[-1]["selector"]]
+            )
+            if not rcomp.ok:
+                raise ValueError(rcomp.reason or "invalid direct boolean replay")
+            (rcall,) = rdec.calls
+            expected_archives = [x["sha256"] for x in doc["classpath"][1:]]
+            actual_archives = [a["sha256"] for a in rdec.replay["orderedArchives"]]
+            if (
+                parsed_entry[2] != "(I)Z"
+                or rcall["returned"] is not False
+                or rdec.replay["jdk"].get("release") != doc["JDK"]
+                or actual_archives != expected_archives
+            ):
+                raise ValueError("different direct replay binding or input")
+        else:
+            if replay.get("entry") != entry:
+                raise ValueError("the violation lacks an original JVM replay")
+            side = replay["sides"][doc["revision"]]
+            inputs = [{"name": parameter, "type": "int", "value": checked[-1]["selector"]}]
+            if (
+                replay.get("claimKey") != plan.claim["key"]
+                or replay.get("jdkRelease") != doc["JDK"]
+                or not side.get("admitted")
+                or side.get("satisfies") is not False
+                or side["classpath"] != [x["sha256"] for x in doc["classpath"]]
+                or replay["inputs"] != inputs
+                or side.get("program") != replay_candidate.source(entry, plan.claim, inputs, [parameter])
+            ):
+                raise ValueError("different replay binding or input")
     return {
         "status": status,
         "record": os.path.relpath(path, folder),

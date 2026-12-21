@@ -96,6 +96,88 @@ class FirstEvidence(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"did not distinguish"):
                 qualification.challenge(challenge,observed)
 
+    def test_formal_predicate_registration_rejects_self_confirmation_and_incomplete_selectors(self):
+        import hashlib
+        import tempfile
+        import project_formal_predicate
+        from project_pr import Problem
+
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            asset = root / "case/public"
+            (asset / "caller").mkdir(parents=True)
+            (asset / "controls").mkdir(parents=True)
+            caller_src = b"public final class FieldLaw { public static boolean reciprocal(int q) { return q == 5; } }\n"
+            ctrl_src = (
+                b"public final class FieldControl { public static void main(String[] a) { "
+                b"System.out.println(\"{\\\"selector\\\":1,\\\"predicate\\\":false,\\\"lookupAgree\\\":false,\\\"control\\\":true}\"); } }\n"
+            )
+            (asset / "caller/FieldLaw.java").write_bytes(caller_src)
+            (asset / "controls/FieldControl.java").write_bytes(ctrl_src)
+            ctrl_sha = hashlib.sha256(ctrl_src).hexdigest()
+            plan = {
+                "claims": [{"id": "C.law", "role": "Formal obligation"}],
+                "route": {
+                    "kind": "public-comparison",
+                    "asset": "case/public",
+                    "formalAttempt": {
+                        "claim": "C.law",
+                        "entry": "FieldLaw#reciprocal(int)",
+                        "parameter": "q",
+                        "assume": "q == 1 || q == 5",
+                        "assert": "result",
+                        "selectors": [1, 5],
+                        "expected": {"parent": [False, True], "fix": [True, True]},
+                        "unwind": 32,
+                        "maxArrayLength": 96,
+                        "providers": [
+                            {"role": "caller", "class": "FieldLaw"},
+                            {"role": "control", "class": "FieldControl"},
+                            {"role": "module", "class": "org.example.Field"},
+                        ],
+                        "independentControl": {
+                            "class": "FieldControl",
+                            "source": "controls/FieldControl.java",
+                            "sourceSha256": ctrl_sha,
+                            "agreeField": "lookupAgree",
+                            "summary": "Independent map lookup check.",
+                        },
+                    },
+                },
+            }
+            valid = project_formal_predicate.validate_registration(root, plan)
+            self.assertEqual((valid["selectors"], valid["envelope"]), ([1, 5], [1, 5]))
+
+            # 1. Partial/sampled selector list rejected.
+            partial = copy.deepcopy(plan)
+            partial["route"]["formalAttempt"]["selectors"] = [1]
+            partial["route"]["formalAttempt"]["expected"] = {"parent": [False], "fix": [True]}
+            with self.assertRaisesRegex(Problem, "admitted guard set"):
+                project_formal_predicate.validate_registration(root, partial)
+
+            # 2. Self-confirming control class rejected.
+            same_cls = copy.deepcopy(plan)
+            same_cls["route"]["formalAttempt"]["independentControl"]["class"] = "FieldLaw"
+            with self.assertRaisesRegex(Problem, "never the predicate"):
+                project_formal_predicate.validate_registration(root, same_cls)
+
+            # 3. `agreeField == 'predicate'` self-agreement rejected.
+            self_field = copy.deepcopy(plan)
+            self_field["route"]["formalAttempt"]["independentControl"]["agreeField"] = "predicate"
+            with self.assertRaisesRegex(Problem, "agreeField"):
+                project_formal_predicate.validate_registration(root, self_field)
+
+            # 4. Control source referencing generated `verificationselectors` wrapper rejected.
+            wrapper_bytes = b"public final class FieldControl { Object x = verificationselectors.Calls.class; }\n"
+            (asset / "controls/WrapperControl.java").write_bytes(wrapper_bytes)
+            wrapper_plan = copy.deepcopy(plan)
+            wrapper_plan["route"]["formalAttempt"]["independentControl"].update(
+                source="controls/WrapperControl.java",
+                sourceSha256=hashlib.sha256(wrapper_bytes).hexdigest(),
+            )
+            with self.assertRaisesRegex(Problem, "generated specialization"):
+                project_formal_predicate.validate_registration(root, wrapper_plan)
+
 
 if __name__ == "__main__":
     unittest.main()

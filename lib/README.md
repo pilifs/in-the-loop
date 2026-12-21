@@ -66,7 +66,7 @@ deciding differently. Update the row when a responsibility moves.
 
 | Decision | Owner | A working control |
 |---|---|---|
-| Proof serialization: what `prove --json` and `equivalence --json` print, the wire version, the process exit | [`src/proof_wire.rs`](src/proof_wire.rs) writes it and [`python/jvmcontract_io.py`](python/jvmcontract_io.py) reads it ([Proof output](#proof-output)) | [`test_proof_output.py`](../examples/tools/targets/test_proof_output.py): one archived row and three changed copies through every reader |
+| Proof serialization: what `prove --json`, `equivalence --json`, `replay --json` and `--batch-json` print, the wire version, the process exit | [`src/proof_wire.rs`](src/proof_wire.rs) and [`src/batch.rs`](src/batch.rs) write them and [`python/jvmcontract_io.py`](python/jvmcontract_io.py) reads them ([Proof output](#proof-output)) | [`test_proof_output.py`](../examples/tools/targets/test_proof_output.py): archived rows, batch envelopes and live `(I)Z` replay/specialization checks |
 | Prefix semantics, abstract returns and stream assumptions | [boundary.rs](src/bmc/boundary.rs) and [property.rs](src/property.rs) | [Scoped positive, negative and JVM controls](tests/scoped.rs) |
 | Class inventory, disassembly and method localization | [class_inspect.rs](src/class_inspect.rs), [deploy_diff.rs](src/deploy_diff.rs) and the [live Python adapter](../examples/tools/targets/jvm_inspect.py) | [Method and call-site parity](tests/inspect_diff.rs) |
 | The bytes and canonical ordered member list of a ZIP or ZIP64 file | [archive_id.rs](src/archive_id.rs) and [zip.rs](src/zip.rs), with [archives.py](../jobs/archives.py) for bootstrap and older binaries | [Python parity and integrity checks](tests/archive_tools.rs) |
@@ -468,6 +468,23 @@ ingestion), the native-selector check, live and archived, the benchmark and the 
 - `prove --json` prints an array with one object for each property, in the order declared. `equivalence --json`
   prints one object. Each object is the outcome with `wire_version` beside its fields, 1 today; output from before
   the field has none and counts as version 0. A reader refuses a version it does not know, whatever the rest says.
+- `prove --batch-json REQUEST --json` prints one `jvmcontract-batch-result/v1` envelope with ordered `items`
+  (one versioned `prove` outcome and exit per item) and exits with the maximum item exit; `read_batch` in
+  [`python/jvmcontract_io.py`](python/jvmcontract_io.py) verifies the schema, item IDs/order/count, optional
+  target/guard/assertion bindings, per-item outcomes and aggregate exit. Constant selector specialization
+  ([`src/batch.rs`](src/batch.rs)) supports both `(I)I` (`()I` calls with `result == 1`) and `(I)Z` (`()Z` calls with
+  `result`, including `CONSTANT_InterfaceMethodref`), keeping `Admission.class` integer admission methods compatible.
+- `replay TARGET --classes DIR [--classpath JAR ...] --input N ... --json` ([`src/jvm_witness.rs`](src/jvm_witness.rs))
+  invokes an exact `public static (I)Z` Boolean predicate (class or interface) directly in a fresh original JVM per
+  signed 32-bit selector without a handwritten `main(String[])` launcher, printing `jvmcontract-predicate-replay/v1`
+  (`read_replay` in [`python/jvmcontract_io.py`](python/jvmcontract_io.py)). Any `System.out` noise, thrown exception
+  or class-origin mismatch clears `returned` and exits non-zero.
+
+```sh
+jvmcontract replay 'FieldLaw#reciprocal(int)' --classes build/caller --classpath module.jar --input 0 --input 1 --json
+jvmcontract prove 'FieldLaw#reciprocal(int)' --classes build/caller --classpath module.jar \
+    --engine native --gaps strict --assume 'choice >= 0 && choice <= 1' --assert result --selectors-range 0:1 --json
+```
 - The process exits with 0 when every outcome is verified and with 1 when any is a violation or unverifiable: the
   maximum over a run's rows, so a refuted property among verified ones exits with 1 and each row keeps its own
   result. Exit 2 is the tool's failure, with no outcome.

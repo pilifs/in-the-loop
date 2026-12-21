@@ -31,6 +31,8 @@ REPO = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
 import checker_output  # noqa: E402
 from targets import case_pack, interfaces, native_selectors, runtime, workflow, workflow_ingest  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[3] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 RECEIPT = "records/native-selectors/fix/20261121T110735Z-f1bc304b"
 
@@ -303,6 +305,266 @@ class IntervalQualification(unittest.TestCase):
         with mock.patch.object(jvm_inspect, "decoded", return_value=fake):
             refs = jvm_inspect.type_references(b"", "Foo")
         self.assertEqual(refs, {"kinds": ["method declaration"], "methods": ["exact(LFoo;)V"], "fields": []})
+
+
+class BatchEnvelopeAndBooleanPredicates(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = next(TOOLS.parent.glob("359-*"))
+        cls.plan = workflow.plan_task(
+            cls.folder,
+            json.loads((cls.folder / "example.json").read_text()),
+            json.loads((cls.folder / "target.json").read_text()),
+            "contents-fix",
+        )
+        cls.receipt = cls.folder / RECEIPT
+        doc = json.loads((cls.receipt / "tasks/contents-fix/result.json").read_text())
+        row = next(r for r in doc["checked"] if r["status"] == "established")
+        (cls.answer,) = json.loads(case_pack.read(cls.receipt, row["raw"]))
+
+    def _batch_doc(self):
+        verified = copy.deepcopy(self.answer)
+        verified["target"] = "FieldLaw#reciprocal(int)"
+        verified["assume"] = "choice >= 0 && choice <= 1"
+        verified["assert"] = "result"
+        violation = {
+            "wire_version": 1,
+            "verdict": "violation",
+            "target": "FieldLaw#reciprocal(int)",
+            "assume": "choice >= 0 && choice <= 1",
+            "assert": "false",
+            "output": "violated",
+            "counterexample": {"inputs": [{"name": "choice", "type": "int", "value": 0}]},
+        }
+        return {
+            "schema": "jvmcontract-batch-result/v1",
+            "deployment": "sha256:abc",
+            "partition": None,
+            "workers": 2,
+            "items": [
+                {"id": "property", "seconds": 0.25, "exit": 0, "outcome": verified},
+                {"id": "falseControl", "seconds": 0.12, "exit": 1, "outcome": violation},
+            ],
+        }
+
+    def test_shared_batch_reader_rejects_missing_duplicated_substituted_wrong_guard_and_mismatched_exit(self):
+        wire = checker_output.wire
+        claims = [
+            {"id": "property", "target": "FieldLaw#reciprocal(int)", "assume": "choice >= 0 && choice <= 1", "assert": "result"},
+            {"id": "falseControl", "target": "FieldLaw#reciprocal(int)", "assume": "choice >= 0 && choice <= 1", "assert": "false"},
+        ]
+        good = self._batch_doc()
+        dec, comp = wire.read_batch(json.dumps(good), 1, expected_count=2, expected_claims=claims)
+        self.assertTrue(comp.ok, comp)
+        self.assertEqual([i.id for i in dec.items], ["property", "falseControl"])
+
+        # Mismatched aggregate exit (0 when an item exited 1).
+        _, bad_exit = wire.read_batch(json.dumps(good), 0, expected_count=2, expected_claims=claims)
+        self.assertEqual(bad_exit.status, "contradictory-exit")
+
+        # Missing item.
+        missing = copy.deepcopy(good)
+        missing["items"] = missing["items"][:1]
+        _, bad_missing = wire.read_batch(json.dumps(missing), 0, expected_count=2, expected_claims=claims)
+        self.assertEqual(bad_missing.status, "invalid-output")
+
+        # Duplicated item ID.
+        dup = copy.deepcopy(good)
+        dup["items"][1]["id"] = "property"
+        _, bad_dup = wire.read_batch(json.dumps(dup), 1, expected_count=2)
+        self.assertEqual(bad_dup.status, "invalid-output")
+        self.assertIn("duplicate", bad_dup.reason)
+
+        # Reordered / substituted item ID.
+        reordered = copy.deepcopy(good)
+        reordered["items"].reverse()
+        _, bad_order = wire.read_batch(json.dumps(reordered), 1, expected_count=2, expected_claims=claims)
+        self.assertEqual(bad_order.status, "invalid-output")
+
+        # Wrong guard on an item.
+        wrong_guard = copy.deepcopy(good)
+        wrong_guard["items"][0]["outcome"]["assume"] = "choice >= 1 && choice <= 1"
+        _, bad_guard = wire.read_batch(json.dumps(wrong_guard), 1, expected_count=2, expected_claims=claims)
+        self.assertEqual(bad_guard.status, "invalid-output")
+        self.assertIn("guard", bad_guard.reason)
+
+        # Per-item contradictory exit (`verified` with exit 1).
+        item_mismatch = copy.deepcopy(good)
+        item_mismatch["items"][0]["exit"] = 1
+        _, bad_item = wire.read_batch(json.dumps(item_mismatch), 1, expected_count=2, expected_claims=claims)
+        self.assertEqual(bad_item.status, "invalid-output")
+
+        # Unsupported wire version in an item.
+        future = copy.deepcopy(good)
+        future["items"][0]["outcome"]["wire_version"] = 999
+        _, bad_ver = wire.read_batch(json.dumps(future), 1, expected_count=2)
+        self.assertEqual(bad_ver.status, "unsupported-version")
+
+    def test_replay_reader_rejects_exceptions_stdout_noise_and_mismatched_inputs(self):
+        wire = checker_output.wire
+        base = {
+            "schema": "jvmcontract-predicate-replay/v1",
+            "wire_version": 1,
+            "status": "completed",
+            "target": "FieldLaw#reciprocal(int)",
+            "class": "FieldLaw",
+            "method": "reciprocal",
+            "descriptor": "(I)Z",
+            "interfaceMethod": False,
+            "jdk": {"release": "21.0.13+9-LTS", "javaHomeReleaseSha256": "a" * 64},
+            "callerClasses": {"FieldLaw.class": "b" * 64},
+            "orderedArchives": [{"file": "module.jar", "sha256": "c" * 64}],
+            "calls": [
+                {"argument": -5, "status": "returned", "returned": False, "loadedClassOrigin": "/work/classes"},
+                {"argument": 1, "status": "returned", "returned": True, "loadedClassOrigin": "/work/classes"},
+            ],
+        }
+        dec, comp = wire.read_replay(json.dumps(base), 0, target="FieldLaw#reciprocal(int)", expected_inputs=[-5, 1])
+        self.assertTrue(comp.ok, comp)
+        self.assertEqual([c["returned"] for c in dec.calls], [False, True])
+
+        # Thrown exception cannot supply a successful readback.
+        threw = copy.deepcopy(base)
+        threw["status"] = "failed"
+        threw["calls"][0] = {
+            "argument": -5,
+            "status": "threw",
+            "returned": None,
+            "exception": {"class": "java.lang.IllegalStateException", "message": "boom"},
+            "loadedClassOrigin": "/work/classes",
+        }
+        _, comp_threw = wire.read_replay(json.dumps(threw), 1, target="FieldLaw#reciprocal(int)", expected_inputs=[-5, 1])
+        self.assertFalse(comp_threw.ok)
+        self.assertEqual(comp_threw.status, "replay-failed")
+
+        # Tampered `returned: True` on a threw or failed call is rejected as invalid-output.
+        forged = copy.deepcopy(threw)
+        forged["calls"][0]["returned"] = True
+        _, comp_forged = wire.read_replay(json.dumps(forged), 1)
+        self.assertFalse(comp_forged.ok)
+        self.assertEqual(comp_forged.status, "invalid-output")
+
+        # Wrong descriptor `(I)I` rejected.
+        wrong_desc = copy.deepcopy(base)
+        wrong_desc["descriptor"] = "(I)I"
+        _, comp_desc = wire.read_replay(json.dumps(wrong_desc), 0)
+        self.assertEqual(comp_desc.status, "invalid-output")
+
+    def test_sampled_selector_record_remains_a_sample_and_cannot_claim_established(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            copied = root / "records/native-selectors/fix/20261121T110735Z-f1bc304b"
+            shutil.copytree(self.receipt, copied)
+            result_file = copied / "tasks/contents-fix/result.json"
+            doc = json.loads(result_file.read_text())
+            doc["checked"] = doc["checked"][:5]
+            doc["status"] = "established"
+            result_file.write_text(json.dumps(doc))
+            with self.assertRaisesRegex(ValueError, "incomplete native coverage"):
+                native_selectors.validate_result(self.folder, self.plan, result_file)
+            doc["status"] = "sampled"
+            result_file.write_text(json.dumps(doc))
+            validated = native_selectors.validate_result(self.folder, self.plan, result_file)
+            self.assertEqual((validated["status"], validated["checked"], validated["admitted"]), ("sampled", 5, 2865))
+
+    @cost("tool")
+    def test_sparse_guard_negative_selectors_interface_specialization_and_live_replay(self):
+        from targets import runtime_jdk
+
+        self.assertEqual(native_selectors.selector_envelope("q == 1 || q == 5", "q"), (1, 5))
+        self.assertEqual(native_selectors.expected_admitted("q == 1 || q == 5", "q", 1, 5), [1, 5])
+        self.assertEqual(native_selectors.selector_envelope("q == -3 || q == 1 || q == 5", "q"), (-3, 5))
+        self.assertEqual(native_selectors.expected_admitted("q == -3 || q == 1 || q == 5", "q", -3, 5), [-3, 1, 5])
+        with self.assertRaises(ValueError):
+            native_selectors.selector_envelope("q == 1 || q > 0", "q")
+
+        exe = runtime.jvmcontract()
+        jdk_home = runtime_jdk.home("21") or runtime_jdk.home("17")
+        if not exe or not jdk_home:
+            self.skipTest("no built jvmcontract (lib/target/release/jvmcontract) or JDK")
+        jdk = {"home": str(jdk_home), "release": "21"}
+        with tempfile.TemporaryDirectory() as scratch:
+            work = Path(scratch)
+            src_dir = work / "src"
+            cls_dir = work / "classes"
+            src_dir.mkdir()
+            cls_dir.mkdir()
+            (src_dir / "SparseInterfaceLaw.java").write_text(
+                "public interface SparseInterfaceLaw {\n"
+                "  static boolean holds(int q) { return q == -3 || q == 5; }\n"
+                "  static boolean sparse(int q) { return q == 1 || q == 5; }\n"
+                "  static boolean noisy(int q) { System.out.println(\"true\"); return true; }\n"
+                "}\n"
+            )
+            (src_dir / "StaleMainLaw.java").write_text(
+                "public final class StaleMainLaw {\n"
+                "  public static void main(String[] args) { System.out.println(\"true\"); }\n"
+                "  public static boolean check(int q) { return q == 5; }\n"
+                "}\n"
+            )
+            import subprocess
+            subprocess.run(
+                [str(Path(jdk_home) / "bin/javac"), "-g", "-parameters", "-d", str(cls_dir),
+                 str(src_dir / "SparseInterfaceLaw.java"), str(src_dir / "StaleMainLaw.java")],
+                check=True,
+            )
+
+            # 1. Live `(I)Z` specialization on interface static method with sparse guard `q == 1 || q == 5` and negative selectors.
+            cases = {}
+            admitted, gate, calls_file, _ = native_selectors.selector_batch(
+                str(exe), jdk, [cls_dir], "SparseInterfaceLaw", "sparse", "q", "q == 1 || q == 5",
+                1, 5, {"unwind": 16, "maxArrayLength": 16}, 30, work / "spec1",
+                work / "task1", work / "shared1", cases, 2, descriptor="(I)Z", interface=True,
+            )
+            self.assertEqual(admitted, [1, 5])
+            self.assertEqual(cases[1]["status"], "established")
+            self.assertEqual(cases[5]["status"], "established")
+            # Interface constant-pool tag check: passing interface=False must reject tag 11!
+            with self.assertRaisesRegex(ValueError, "interface kind"):
+                native_selectors.bytecode_selectors(
+                    calls_file.read_bytes(), "Calls", 1, 5, ("SparseInterfaceLaw", "sparse", "(I)Z"), interface=False
+                )
+
+            neg_cases = {}
+            neg_admitted, _, _, _ = native_selectors.selector_batch(
+                str(exe), jdk, [cls_dir], "SparseInterfaceLaw", "holds", "q", "q == -3 || q == 1 || q == 5",
+                -3, 5, {"unwind": 16, "maxArrayLength": 16}, 30, work / "spec2",
+                work / "task2", work / "shared2", neg_cases, 2, descriptor="(I)Z", interface=True,
+            )
+            self.assertEqual(neg_admitted, [-3, 1, 5])
+            self.assertEqual(neg_cases[-3]["status"], "established")
+            self.assertIn(neg_cases[1]["status"], ("refuted", "needs-jvm-replay"))
+            self.assertEqual(neg_cases[5]["status"], "established")
+
+            # 2. Live direct `(I)Z` replay: ignores stale main, rejects stdout noise, and refuses missing member.
+            env = runtime._verifier_env(jdk)
+            run_stale = subprocess.run(
+                [str(exe), "replay", "StaleMainLaw#check(int)", "--classes", str(cls_dir),
+                 "--input", "-3", "--input", "1", "--input", "5", "--json"],
+                env=env, capture_output=True, text=True,
+            )
+            dec_stale, comp_stale = checker_output.wire.read_replay(
+                run_stale.stdout, run_stale.returncode, target="StaleMainLaw#check(int)", expected_inputs=[-3, 1, 5]
+            )
+            self.assertTrue(comp_stale.ok, comp_stale)
+            self.assertEqual([c["returned"] for c in dec_stale.calls], [False, False, True])
+
+            run_noisy = subprocess.run(
+                [str(exe), "replay", "SparseInterfaceLaw#noisy(int)", "--classes", str(cls_dir), "--input", "1", "--json"],
+                env=env, capture_output=True, text=True,
+            )
+            _, comp_noisy = checker_output.wire.read_replay(run_noisy.stdout, run_noisy.returncode)
+            self.assertFalse(comp_noisy.ok)
+            self.assertEqual(comp_noisy.status, "replay-failed")
+
+            run_missing = subprocess.run(
+                [str(exe), "replay", "SparseInterfaceLaw#missing(int)", "--classes", str(cls_dir), "--input", "1", "--json"],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(run_missing.returncode, 2)
+            _, comp_missing = checker_output.wire.read_replay(run_missing.stdout, run_missing.returncode)
+            self.assertFalse(comp_missing.ok)
+            self.assertEqual(comp_missing.status, "tool-error")
 
 
 if __name__ == "__main__":

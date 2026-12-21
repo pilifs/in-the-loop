@@ -118,16 +118,19 @@ def batch(guard, cells, expected, argv, directory, env, *, workers=1, slice_end=
     seconds = int(command[command.index("--timeout") + 1])
     state, rc, wall = runtime._run_one(command, directory, raw, directory / "stderr",
                                        seconds * len(cells) + 30, env, usage)
-    if state != "exited" or rc not in (0, 1):
+    if state != "exited":
         raise ValueError(f"interval batch {state}, exit {rc}")
-    result = json.loads(raw.read_bytes())
-    if (result.get("schema") != "jvmcontract-batch-result/v1"
-            or [item["id"] for item in result["items"]] != [f'{c["lo"]}:{c["hi"]-1}' for c in cells]):
-        raise ValueError("interval coverage changed during execution")
-    for item, cell in zip(result["items"], cells):
-        if item["outcome"].get("assume") != restricted(guard, cell):
-            raise ValueError("checker used a different restriction")
-        _, completion = checker_output.wire.read(json.dumps([item["outcome"]]), "prove", item["exit"], rows=1)
-        if not completion.ok:
-            raise ValueError(completion.reason)
+    expected_claims = [
+        {"id": f'{c["lo"]}:{c["hi"]-1}', "assume": restricted(guard, c)}
+        for c in cells
+    ]
+    decoded, completed = checker_output.wire.read_batch(
+        raw.read_text(errors="replace"),
+        rc,
+        expected_count=len(cells),
+        expected_claims=expected_claims,
+    )
+    if not completed.ok:
+        raise ValueError(completed.reason)
+    result = decoded.envelope
     return result["items"], {"wall": wall, "workers": result["workers"], **usage}

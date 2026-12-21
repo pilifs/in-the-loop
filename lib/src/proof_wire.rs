@@ -13,10 +13,15 @@
 //! The two commands keep their own payloads. ([`crate::wire`] is another thing: the wire types of application
 //! contracts.)
 
+use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 /// The version new output carries.
 pub const VERSION: u8 = 1;
+/// Schema identifier for direct `(I)Z` predicate replay receipts.
+pub const PREDICATE_REPLAY_SCHEMA: &str = "jvmcontract-predicate-replay/v1";
+/// Schema identifier for native batch proof envelopes.
+pub const BATCH_RESULT_SCHEMA: &str = "jvmcontract-batch-result/v1";
 
 /// An outcome as it is printed: its own fields, with the version beside them.
 #[derive(Serialize)]
@@ -52,6 +57,76 @@ pub fn equivalence_json(outcome: &crate::equivalence::Outcome) -> String {
 /// refuted or unresolved property among verified ones exits with 1 and the verified rows keep their results.
 pub fn exit_code(verdicts: impl IntoIterator<Item = crate::Verdict>) -> i32 {
     verdicts.into_iter().map(crate::Verdict::exit_code).max().unwrap_or(0)
+}
+
+/// One ordered archive or directory on a direct replay's classpath.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ArchiveDigest {
+    pub file: String,
+    pub sha256: String,
+}
+
+/// The original JVM release that executed a direct predicate replay.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PredicateJdk {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub release: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub java_home_release_sha256: Option<String>,
+}
+
+/// An exception thrown while evaluating a predicate on the original JVM.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PredicateException {
+    pub class: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+}
+
+/// One fresh-JVM invocation of a `public static (I)Z` predicate.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PredicateCall {
+    pub argument: i32,
+    pub status: String,
+    pub returned: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exception: Option<PredicateException>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub loaded_class_origin: Option<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub loaded_origins: BTreeMap<String, Vec<String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub problem: Option<String>,
+}
+
+/// Direct original-JVM replay output for a `public static (I)Z` Boolean predicate.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PredicateReplay {
+    pub schema: String,
+    #[serde(rename = "wire_version")]
+    pub wire_version: u8,
+    pub status: String,
+    pub target: String,
+    pub class: String,
+    pub method: String,
+    pub descriptor: String,
+    pub interface_method: bool,
+    pub jdk: PredicateJdk,
+    pub caller_classes: BTreeMap<String, String>,
+    pub ordered_archives: Vec<ArchiveDigest>,
+    pub calls: Vec<PredicateCall>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub problem: Option<String>,
+}
+
+/// What `replay --json` prints.
+pub fn replay_json(replay: &PredicateReplay) -> String {
+    serde_json::to_string_pretty(replay).expect("serializable")
 }
 
 /// What a regression check did with one changed helper it offered for a proof of its own
@@ -231,5 +306,54 @@ mod tests {
         let kept = HelperDecision { callee: callee(), action: HelperAction::KeepsBody, key: None, source: None, summary: None, reason: Some(HelperReason { code: ReasonCode::NoSummary, text: "its two versions differ".into() }), seconds: Some(1.0) };
         assert_eq!(kept.note(), "note: QuoteService.fee's summary took 1.000 s\nnote: QuoteService.fee, changed, keeps its body in both versions: its two versions differ\n");
         assert_eq!(serde_json::to_value(&kept).unwrap()["reason"], serde_json::json!({ "code": "no-summary", "text": "its two versions differ" }));
+    }
+
+    #[test]
+    fn predicate_replay_carries_schema_wire_version_and_signed_calls() {
+        let mut caller_classes = BTreeMap::new();
+        caller_classes.insert("FieldLaw.class".into(), "aa".repeat(32));
+        let replay = PredicateReplay {
+            schema: PREDICATE_REPLAY_SCHEMA.into(),
+            wire_version: VERSION,
+            status: "completed".into(),
+            target: "FieldLaw#reciprocal(int)".into(),
+            class: "FieldLaw".into(),
+            method: "reciprocal".into(),
+            descriptor: "(I)Z".into(),
+            interface_method: false,
+            jdk: PredicateJdk { release: Some("21.0.13+9-LTS".into()), java_home_release_sha256: Some("bb".repeat(32)) },
+            caller_classes,
+            ordered_archives: vec![ArchiveDigest { file: "module.jar".into(), sha256: "cc".repeat(32) }],
+            calls: vec![
+                PredicateCall {
+                    argument: -5,
+                    status: "returned".into(),
+                    returned: Some(false),
+                    exception: None,
+                    loaded_class_origin: Some("/work/classes".into()),
+                    loaded_origins: BTreeMap::new(),
+                    problem: None,
+                },
+                PredicateCall {
+                    argument: 1,
+                    status: "returned".into(),
+                    returned: Some(true),
+                    exception: None,
+                    loaded_class_origin: Some("/work/classes".into()),
+                    loaded_origins: BTreeMap::new(),
+                    problem: None,
+                },
+            ],
+            problem: None,
+        };
+        let text = replay_json(&replay);
+        let parsed: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(parsed["schema"], PREDICATE_REPLAY_SCHEMA);
+        assert_eq!(parsed["wire_version"], 1);
+        assert_eq!(parsed["descriptor"], "(I)Z");
+        assert_eq!(parsed["calls"][0]["argument"], -5);
+        assert_eq!(parsed["calls"][0]["returned"], false);
+        assert_eq!(parsed["calls"][1]["returned"], true);
+        assert_eq!(serde_json::from_str::<PredicateReplay>(&text).unwrap(), replay);
     }
 }

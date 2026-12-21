@@ -12,33 +12,54 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-15T05:46:05Z",
-  "duration_seconds": 7336,
+  "ended": "2026-12-21T03:30:32Z",
+  "duration_seconds": 517603,
   "stats": {
-    "turns": 2,
-    "api_calls": 222,
-    "tool_calls": 330,
-    "tool_errors": 12,
-    "compactions": 2,
-    "peak_context_tokens": 511825,
+    "turns": 4,
+    "api_calls": 479,
+    "tool_calls": 789,
+    "tool_errors": 24,
+    "compactions": 5,
+    "peak_context_tokens": 512075,
     "usage": {
-      "input_tokens": 2177563,
-      "output_tokens": 254384,
-      "cache_read_input_tokens": 59225598,
+      "input_tokens": 4418918,
+      "output_tokens": 555012,
+      "cache_read_input_tokens": 133559415,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 187,
-    "Bash": 104,
-    "manage_task": 22,
-    "Write": 12,
-    "Edit": 5
+    "Read": 453,
+    "Bash": 172,
+    "manage_task": 90,
+    "Edit": 54,
+    "Write": 20
   },
   "files_touched": [
+    "ARCHITECTURE.md",
+    "examples/tools/targets/finite_check.py",
+    "examples/tools/targets/interval_cover.py",
+    "examples/tools/targets/native_selectors.py",
+    "examples/tools/targets/runtime_jar.py",
+    "examples/tools/targets/test_proof_output.py",
+    "lib/README.md",
+    "lib/python/jvmcontract_io.py",
+    "lib/python/test_jvmcontract_io.py",
+    "lib/src/batch.rs",
+    "lib/src/jvm_witness.rs",
+    "lib/src/main.rs",
+    "lib/src/proof_wire.rs",
+    "lib/tests/predicate_replay.rs",
     "llm-dlc/loops/14-transfer-10-round-3-handoff-results.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent-results.md",
     "llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md",
+    "llm-dlc/project-proof.md",
+    "llm-dlc/tools/project_assessment.py",
+    "llm-dlc/tools/project_evidence.py",
+    "llm-dlc/tools/project_formal_predicate.py",
+    "llm-dlc/tools/project_review.py",
+    "llm-dlc/tools/project_worker.py",
+    "llm-dlc/tools/test_first_evidence.py",
     "verification/experiments/concurrency-transfer-10/14b-schedule-cover-2.manifest.json",
     "verification/experiments/concurrency-transfer-10/turn-14-handoff.md",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/evidence-notes.md",
@@ -50,7 +71,14 @@
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/public/adapter/review_own_value_request_schedules.py",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/repaired-attempt.json",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/review.json",
-    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/schedule-cover.json"
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/schedule-cover.json",
+    "~/.cache/in-the-loop/lean-probe/WordLemmas.lean",
+    "~/.cache/in-the-loop/lean-probe/probe_both.py",
+    "~/.cache/in-the-loop/lean-probe/stage/codec_word_lemmas_source.py",
+    "~/.cache/in-the-loop/lean-probe/stage/prepare_d07_wave2.py",
+    "~/.cache/in-the-loop/lean-probe/stage/prepare_lucene_wave2.py",
+    "~/.cache/in-the-loop/lean-probe/stage/prepare_murmur_v2.py",
+    "~/.cache/in-the-loop/lean-probe/stage/prepare_wave1.py"
   ],
   "context_windows": [
     {
@@ -84,24 +112,66 @@
     {
       "index": 2,
       "started": "2026-12-15T05:02:55Z",
-      "ended": "2026-12-15T05:46:05Z",
-      "turns": 0,
-      "api_calls": 68,
+      "ended": "2026-12-21T02:08:04Z",
+      "turns": 2,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 750644,
-        "output_tokens": 98689,
-        "cache_read_input_tokens": 13131268,
+        "input_tokens": 1256590,
+        "output_tokens": 114187,
+        "cache_read_input_tokens": 18310571,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 350748
+      "peak_context_tokens": 456510
+    },
+    {
+      "index": 3,
+      "started": "2026-12-21T02:08:04Z",
+      "ended": "2026-12-21T02:18:09Z",
+      "turns": 0,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 505985,
+        "output_tokens": 33246,
+        "cache_read_input_tokens": 5311766,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 505950
+    },
+    {
+      "index": 4,
+      "started": "2026-12-21T02:18:09Z",
+      "ended": "2026-12-21T02:59:57Z",
+      "turns": 0,
+      "api_calls": 102,
+      "usage": {
+        "input_tokens": 649778,
+        "output_tokens": 176612,
+        "cache_read_input_tokens": 26582525,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 512075
+    },
+    {
+      "index": 5,
+      "started": "2026-12-21T02:59:57Z",
+      "ended": "2026-12-21T03:30:32Z",
+      "turns": 0,
+      "api_calls": 120,
+      "usage": {
+        "input_tokens": 579646,
+        "output_tokens": 75272,
+        "cache_read_input_tokens": 37260223,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 463176
     }
   ],
   "log": {
-    "sha256": "501c72c1344db10729e0d80155c1b60aac533c6d60bb1734c16e0102badfcc46",
-    "bytes": 3963907,
-    "lines": 574,
+    "sha256": "fd2f0e3536943dca157e4e6f709984160211fdb2145c3f57b0bf45e1dfec4c61",
+    "bytes": 8753093,
+    "lines": 1320,
     "gzip_bytes": null,
-    "cutId": "a52b643e0bb83a880884d08b7c773e6a70af40ffe9c7c427e5e3d50c729c1c4c",
+    "cutId": "7ef1739e6c5e8b0e9f4903487346d465c28df5d24aa0ee29d77715571db1ce59",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -146,6 +216,14 @@
       "summary": "Align schedule-cover-2 review.json attempt states with canonical staged reviews",
       "body": "Match review.json byte-for-byte with brief_queue.py project-publish --stage (attempt state collected) for Commons Pool #452 (84e222b807e1) and JUnit #6261 (be097962fcb1), and update the recorded review.json digests in 14b-transfer-10-round-3-single-parent-results.md.",
       "log_sha256": "501c72c1344db10729e0d80155c1b60aac533c6d60bb1734c16e0102badfcc46"
+    },
+    {
+      "change_id": "myyxpvmsmxwpmsvymwmxwtvznkqwxypp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Support direct (I)Z predicate replay, specialization and batch checks",
+      "body": "Add direct original-JVM replay for public static (I)Z predicates (classes and interfaces, signed i32 selectors, private protocol channel isolating zero-byte stdout, class-load and CodeSource origin verification, jvmcontract-predicate-replay/v1), extend batch.rs and native_selectors.py with (I)Z -> ()Z specialization and independent signed-32-bit guard AST / disjunctive envelope verification, factor jvmcontract-batch-result/v1 envelope validation into jvmcontract_io.read_batch across native_selectors.py and interval_cover.py, and integrate preregistered independent controls with project_worker.py and project_review.py via project_formal_predicate.py. Verified with test_costs.py lint and test_costs.py run --changed (309 targets, 4,785 executed, 0 failures).",
+      "log_sha256": "fd2f0e3536943dca157e4e6f709984160211fdb2145c3f57b0bf45e1dfec4c61"
     }
   ],
   "logs": {
@@ -191,6 +269,15 @@
       "lines": 574,
       "gzip_bytes": null,
       "cutId": "a52b643e0bb83a880884d08b7c773e6a70af40ffe9c7c427e5e3d50c729c1c4c",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "fd2f0e3536943dca157e4e6f709984160211fdb2145c3f57b0bf45e1dfec4c61": {
+      "url": null,
+      "bytes": 8753093,
+      "lines": 1320,
+      "gzip_bytes": null,
+      "cutId": "7ef1739e6c5e8b0e9f4903487346d465c28df5d24aa0ee29d77715571db1ce59",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

@@ -27,6 +27,7 @@ by path, and so does a consumer that has no examples/ beside it.
 """
 
 import json
+import re
 from typing import NamedTuple, Optional
 
 # The versions this reader decodes. Output from before the field was added carries none and counts as 0.
@@ -35,6 +36,9 @@ COMMANDS = ("prove", "equivalence")
 VERDICTS = ("verified", "violation", "unverifiable")
 # The exit codes that carry a verdict (lib/src/lib.rs, Verdict::exit_code); 2 is the tool's own failure.
 VERDICT_EXITS = (0, 1)
+BATCH_RESULT_SCHEMA = "jvmcontract-batch-result/v1"
+PREDICATE_REPLAY_SCHEMA = "jvmcontract-predicate-replay/v1"
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 DECODED, NOT_JSON, NOT_OUTCOME, UNSUPPORTED_VERSION = "decoded", "not-json", "not-outcome", "unsupported-version"
 COMPLETED = "completed"
@@ -276,3 +280,268 @@ def helper_decisions(outcome):
             "seconds": row.get("seconds") if type(row.get("seconds")) in (int, float) else None,
         })
     return out
+
+
+class BatchItem(NamedTuple):
+    """One verified envelope row inside a `jvmcontract-batch-result/v1` document."""
+    id: str
+    exit: int
+    seconds: float
+    version: int
+    outcome: dict
+
+
+class BatchDecoded(NamedTuple):
+    """Decoded `jvmcontract-batch-result/v1` envelope before aggregate-exit and claim matching."""
+    status: str
+    envelope: Optional[dict]
+    items: tuple
+    reason: Optional[str]
+    raw: str
+
+    @property
+    def ok(self):
+        return self.status == DECODED
+
+
+def decode_batch(stdout):
+    """Decode a `jvmcontract-batch-result/v1` JSON document and validate each item's versioned `prove` outcome."""
+    raw = stdout if isinstance(stdout, str) else ""
+    try:
+        doc = json.loads(raw)
+    except ValueError as error:
+        return BatchDecoded(NOT_JSON, None, (), f"batch standard output is not JSON: {error}", raw)
+    if not isinstance(doc, dict) or doc.get("schema") != BATCH_RESULT_SCHEMA:
+        return BatchDecoded(NOT_OUTCOME, None, (), f"expected {BATCH_RESULT_SCHEMA}", raw)
+    deployment = doc.get("deployment")
+    workers = doc.get("workers")
+    raw_items = doc.get("items")
+    if (not isinstance(deployment, str) or not deployment or type(workers) is not int
+            or not (0 <= workers <= 64) or not isinstance(raw_items, list)
+            or (raw_items and workers < 1)):
+        return BatchDecoded(NOT_OUTCOME, None, (), "invalid batch deployment, worker count or items list", raw)
+    seen = set()
+    items = []
+    for idx, row in enumerate(raw_items):
+        if not isinstance(row, dict):
+            return BatchDecoded(NOT_OUTCOME, None, (), f"batch item {idx} is not an object", raw)
+        ident = row.get("id")
+        if not isinstance(ident, str) or not ident:
+            return BatchDecoded(NOT_OUTCOME, None, (), f"batch item {idx} lacks a non-empty string id", raw)
+        if ident in seen:
+            return BatchDecoded(NOT_OUTCOME, None, (), f"duplicate batch item id {ident!r}", raw)
+        seen.add(ident)
+        item_exit = row.get("exit")
+        seconds = row.get("seconds")
+        outcome = row.get("outcome")
+        if type(seconds) not in (int, float) or seconds < 0:
+            return BatchDecoded(NOT_OUTCOME, None, (), f"batch item {ident!r} has invalid elapsed seconds", raw)
+        if not isinstance(outcome, dict):
+            return BatchDecoded(NOT_OUTCOME, None, (), f"batch item {ident!r} lacks an outcome object", raw)
+        if not supported_version(outcome):
+            refused = outcome.get("wire_version")
+            return BatchDecoded(UNSUPPORTED_VERSION, None, (), f"unsupported checker wire version {refused!r} in item {ident!r}", raw)
+        if not is_outcome(outcome):
+            return BatchDecoded(NOT_OUTCOME, None, (), f"batch item {ident!r} outcome is not a prove outcome", raw)
+        ver = version_of(outcome)
+        item_decoded = Decoded(DECODED, (outcome,), (ver,), None, "")
+        item_ended = completion("prove", item_decoded, item_exit, rows=1)
+        if not item_ended.ok:
+            return BatchDecoded(NOT_OUTCOME, None, (), f"batch item {ident!r}: {item_ended.reason}", raw)
+        items.append(BatchItem(ident, item_exit, float(seconds), ver, outcome))
+    return BatchDecoded(DECODED, doc, tuple(items), None, raw)
+
+
+def read_batch(stdout, exit_code, *, expected_ids=None, expected_count=None, expected_claims=None,
+               timed_out=None, killed=False):
+    """Validate a `jvmcontract-batch-result/v1` envelope, its item order/count/guards, per-item exits and aggregate exit."""
+    if timed_out is not None and timed_out is not False:
+        limit = "" if timed_out is True else f" within {timed_out} s"
+        return BatchDecoded(NOT_OUTCOME, None, (), None, stdout if isinstance(stdout, str) else ""), Completion(
+            "timed-out", None, f"the batch verifier did not finish{limit}")
+    if killed or (type(exit_code) is int and exit_code < 0):
+        return BatchDecoded(NOT_OUTCOME, None, (), None, stdout if isinstance(stdout, str) else ""), Completion(
+            "killed", exit_code, "the batch verifier was killed" + (f" by signal {-exit_code}" if type(exit_code) is int and exit_code < 0 else ""))
+    if type(exit_code) is not int or exit_code not in VERDICT_EXITS:
+        return BatchDecoded(NOT_OUTCOME, None, (), None, stdout if isinstance(stdout, str) else ""), Completion(
+            "tool-error", exit_code if type(exit_code) is int else None, f"the batch verifier failed with exit code {exit_code}")
+    decoded = decode_batch(stdout)
+    if not decoded.ok:
+        status = UNSUPPORTED_VERSION if decoded.status == UNSUPPORTED_VERSION else "invalid-output"
+        return decoded, Completion(status, exit_code, decoded.reason)
+    claims_list = None
+    if expected_claims is not None:
+        claims_list = list(expected_claims)
+        claim_ids = [c["id"] for c in claims_list]
+        if expected_ids is not None and list(expected_ids) != claim_ids:
+            raise ValueError("expected_ids disagrees with expected_claims")
+        expected_ids = claim_ids
+    if expected_count is not None and len(decoded.items) != expected_count:
+        return decoded, Completion("invalid-output", exit_code,
+                                   f"batch returned {len(decoded.items)} item(s), expected {expected_count}")
+    if expected_ids is not None:
+        want = list(expected_ids)
+        got = [item.id for item in decoded.items]
+        if got != want:
+            return decoded, Completion("invalid-output", exit_code,
+                                       f"batch item IDs {got!r} differ from expected {want!r}")
+    aggregate_exit = max((item.exit for item in decoded.items), default=0)
+    if exit_code != aggregate_exit:
+        return decoded, Completion("contradictory-exit", exit_code,
+                                   f"batch exited with code {exit_code}, but item exits require {aggregate_exit}")
+    if claims_list is not None:
+        for item, claim in zip(decoded.items, claims_list):
+            if "target" in claim and item.outcome.get("target") != claim["target"]:
+                return decoded, Completion("invalid-output", exit_code,
+                                           f"batch item {item.id!r} checked target {item.outcome.get('target')!r}, expected {claim['target']!r}")
+            if "assume" in claim and item.outcome.get("assume") != claim["assume"]:
+                return decoded, Completion("invalid-output", exit_code,
+                                           f"batch item {item.id!r} checked guard {item.outcome.get('assume')!r}, expected {claim['assume']!r}")
+            if "assert" in claim and item.outcome.get("assert") != claim["assert"]:
+                return decoded, Completion("invalid-output", exit_code,
+                                           f"batch item {item.id!r} checked assertion {item.outcome.get('assert')!r}, expected {claim['assert']!r}")
+    return decoded, Completion(COMPLETED, exit_code, None)
+
+
+class ReplayDecoded(NamedTuple):
+    """Decoded `jvmcontract-predicate-replay/v1` document."""
+    status: str
+    replay: Optional[dict]
+    calls: tuple
+    version: Optional[int]
+    reason: Optional[str]
+    raw: str
+
+    @property
+    def ok(self):
+        return self.status == DECODED
+
+
+def _is_i32(value):
+    return type(value) is int and -(1 << 31) <= value < (1 << 31)
+
+
+def _is_sha256(value):
+    return isinstance(value, str) and bool(_HEX64.match(value))
+
+
+def decode_replay(stdout):
+    """Decode a `jvmcontract-predicate-replay/v1` JSON document produced by `jvmcontract replay --json`."""
+    raw = stdout if isinstance(stdout, str) else ""
+    try:
+        doc = json.loads(raw)
+    except ValueError as error:
+        return ReplayDecoded(NOT_JSON, None, (), None, f"replay standard output is not JSON: {error}", raw)
+    if not isinstance(doc, dict) or doc.get("schema") != PREDICATE_REPLAY_SCHEMA:
+        return ReplayDecoded(NOT_OUTCOME, None, (), None, f"expected {PREDICATE_REPLAY_SCHEMA}", raw)
+    if "wire_version" not in doc or not supported_version(doc) or version_of(doc) == 0:
+        refused = doc.get("wire_version")
+        return ReplayDecoded(UNSUPPORTED_VERSION, None, (), refused if type(refused) is int else None,
+                             f"unsupported replay wire version {refused!r}", raw)
+    ver = version_of(doc)
+    if (doc.get("status") not in ("completed", "failed")
+            or not text(doc.get("target"))
+            or not text(doc.get("class"))
+            or not text(doc.get("method"))
+            or doc.get("descriptor") != "(I)Z"
+            or type(doc.get("interfaceMethod")) is not bool):
+        return ReplayDecoded(NOT_OUTCOME, None, (), ver, "invalid replay target or descriptor metadata", raw)
+    jdk = doc.get("jdk")
+    if (not isinstance(jdk, dict)
+            or (jdk.get("release") is not None and not isinstance(jdk.get("release"), str))
+            or (jdk.get("javaHomeReleaseSha256") is not None and not _is_sha256(jdk.get("javaHomeReleaseSha256")))):
+        return ReplayDecoded(NOT_OUTCOME, None, (), ver, "invalid replay JDK identity", raw)
+    caller_classes = doc.get("callerClasses")
+    if (not isinstance(caller_classes, dict) or not caller_classes
+            or any(not isinstance(k, str) or not k.endswith(".class") or not _is_sha256(v)
+                   for k, v in caller_classes.items())):
+        return ReplayDecoded(NOT_OUTCOME, None, (), ver, "invalid replay caller class digests", raw)
+    archives = doc.get("orderedArchives")
+    if (not isinstance(archives, list)
+            or any(not isinstance(a, dict) or not text(a.get("file")) or not _is_sha256(a.get("sha256"))
+                   for a in archives)):
+        return ReplayDecoded(NOT_OUTCOME, None, (), ver, "invalid replay ordered archive digests", raw)
+    raw_calls = doc.get("calls")
+    if not isinstance(raw_calls, list) or not raw_calls:
+        return ReplayDecoded(NOT_OUTCOME, None, (), ver, "replay contains no calls", raw)
+    calls = []
+    for idx, call in enumerate(raw_calls):
+        if not isinstance(call, dict) or not _is_i32(call.get("argument")):
+            return ReplayDecoded(NOT_OUTCOME, None, (), ver, f"replay call {idx} lacks a signed 32-bit argument", raw)
+        cstatus = call.get("status")
+        origins = call.get("loadedOrigins")
+        if origins is not None and (
+            not isinstance(origins, dict)
+            or any(not isinstance(k, str) or not isinstance(v, list) or any(not text(p) for p in v)
+                   for k, v in origins.items())
+        ):
+            return ReplayDecoded(NOT_OUTCOME, None, (), ver, f"replay call {idx} has invalid loadedOrigins", raw)
+        if cstatus == "returned":
+            if (type(call.get("returned")) is not bool
+                    or call.get("exception") is not None
+                    or call.get("problem") is not None
+                    or not text(call.get("loadedClassOrigin"))):
+                return ReplayDecoded(NOT_OUTCOME, None, (), ver,
+                                     f"replay call {idx} lacks a clean boolean return and class origin", raw)
+        elif cstatus == "threw":
+            exc = call.get("exception")
+            if (call.get("returned") is not None
+                    or not isinstance(exc, dict)
+                    or not text(exc.get("class"))
+                    or (exc.get("message") is not None and not isinstance(exc.get("message"), str))):
+                return ReplayDecoded(NOT_OUTCOME, None, (), ver,
+                                     f"replay call {idx} threw without a valid exception record", raw)
+        elif cstatus == "failed":
+            if call.get("returned") is not None or not text(call.get("problem")):
+                return ReplayDecoded(NOT_OUTCOME, None, (), ver,
+                                     f"replay call {idx} failed without clearing returned value", raw)
+        else:
+            return ReplayDecoded(NOT_OUTCOME, None, (), ver, f"unknown replay call status {cstatus!r}", raw)
+        calls.append(call)
+    all_returned = all(c["status"] == "returned" for c in calls)
+    if (doc["status"] == "completed") != all_returned:
+        return ReplayDecoded(NOT_OUTCOME, None, (), ver,
+                             "replay aggregate status contradicts per-call outcomes", raw)
+    return ReplayDecoded(DECODED, doc, tuple(calls), ver, None, raw)
+
+
+def read_replay(stdout, exit_code, *, target=None, expected_inputs=None, timed_out=None, killed=False):
+    """Decode and verify a `jvmcontract replay --json` execution.
+
+    `Completion.ok` is True ONLY when every requested signed selector returned an authentic boolean in a fresh
+    original JVM with zero stdout noise, zero exceptions, verified class origin and exit code 0.
+    """
+    if timed_out is not None and timed_out is not False:
+        limit = "" if timed_out is True else f" within {timed_out} s"
+        return ReplayDecoded(NOT_OUTCOME, None, (), None, None, stdout if isinstance(stdout, str) else ""), Completion(
+            "timed-out", None, f"the replay JVM did not finish{limit}")
+    if killed or (type(exit_code) is int and exit_code < 0):
+        return ReplayDecoded(NOT_OUTCOME, None, (), None, None, stdout if isinstance(stdout, str) else ""), Completion(
+            "killed", exit_code, "the replay process was killed" + (f" by signal {-exit_code}" if type(exit_code) is int and exit_code < 0 else ""))
+    if type(exit_code) is not int or exit_code not in VERDICT_EXITS:
+        return ReplayDecoded(NOT_OUTCOME, None, (), None, None, stdout if isinstance(stdout, str) else ""), Completion(
+            "tool-error", exit_code if type(exit_code) is int else None, f"the replay command failed with exit code {exit_code}")
+    decoded = decode_replay(stdout)
+    if not decoded.ok:
+        status = UNSUPPORTED_VERSION if decoded.status == UNSUPPORTED_VERSION else "invalid-output"
+        return decoded, Completion(status, exit_code, decoded.reason)
+    doc = decoded.replay
+    expected_exit = 0 if doc["status"] == "completed" else 1
+    if exit_code != expected_exit:
+        return decoded, Completion("contradictory-exit", exit_code,
+                                   f"replay exited with code {exit_code} for status {doc['status']!r}")
+    if target is not None and doc["target"] != target:
+        return decoded, Completion("invalid-output", exit_code,
+                                   f"replay target {doc['target']!r} differs from requested {target!r}")
+    if expected_inputs is not None:
+        want = list(expected_inputs)
+        if any(not _is_i32(v) for v in want):
+            raise ValueError("expected_inputs must be signed 32-bit integers")
+        got = [c["argument"] for c in decoded.calls]
+        if got != want:
+            return decoded, Completion("invalid-output", exit_code,
+                                       f"replayed inputs {got!r} differ from requested {want!r}")
+    if doc["status"] != "completed":
+        reason = text(doc.get("problem")) or "one or more predicate replay calls threw or failed"
+        return decoded, Completion("replay-failed", exit_code, reason)
+    return decoded, Completion(COMPLETED, exit_code, None)

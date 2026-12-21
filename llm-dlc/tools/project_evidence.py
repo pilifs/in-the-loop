@@ -813,9 +813,13 @@ def job_manifest(root, pair):
         spec["steps"][0].update(name="Qualify the registered caller target on both original deployments", phase="proof")
         spec["expected"] = "A target receipt on each side with the registered bound, original caller bytecode and independent JVM controls."
     elif native and checker and not formal:
+        import project_formal_predicate
+        if project_formal_predicate.validate_registration(root, plan) is not None:
+            spec["labels"]["capability"] = ["public:jvm", "jvmcontract:prove"]
         public = load(within(root, plan["route"]["asset"]) / "comparison.json")
         if any(q["id"] == native["claim"] for q in public["questions"]):
             raise project_pr.Problem(f"register the native predicate separately from the public readback {native['claim']!r}: "
                                      "the publisher needs one verdict per claim and revision")
-    return {"schema": "itl-job-batch/v1", "batch": pair["entry"] + "-proof", "created": pair["submittedAt"],
-            "title": spec["title"], "template": {}, "rows": [{"row": "review", "override": spec}]}
+    selection = plan.get("verificationBatch") or {"name": pair["entry"] + "-proof", "row": "review"}
+    return {"schema": "itl-job-batch/v1", "batch": selection["name"], "created": pair["submittedAt"],
+            "title": spec["title"], "template": {}, "rows": [{"row": selection["row"], "override": spec}]}
