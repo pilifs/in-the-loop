@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-v01-v10-organic
-revision: 5
-definitionSha256: 52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c
-predecessor: 22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18
+revision: 6
+definitionSha256: 11043e3995733c7b754443f641d7dddb7f857e14dd462b628d88acd8c8cc925a
+predecessor: 52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c
 recordKind: runnable
 ---
 
@@ -448,9 +448,9 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
       "copyPath": "llm-dlc/loops/boot-v01-v10-organic.md",
       "kind": "legacy-import"
     },
-    "predecessor": "22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18",
+    "predecessor": "52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c",
     "queueName": "boot-v01-v10-organic",
-    "revision": 5
+    "revision": 6
   },
   "members": {},
   "prompts": {
@@ -557,7 +557,7 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
           "bindingPoint": "phase-start",
           "rule": "previous",
           "scope": {
-            "reviewClient": "agy"
+            "reviewClient": "codex"
           },
           "value": "previous"
         }
@@ -661,17 +661,17 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
         "session": "previous"
       },
       "review": {
-        "client": "agy",
+        "client": "codex",
         "compactAt": "450k",
         "cycles": "1",
-        "effort": "xhigh",
+        "effort": "max",
         "enabled": true,
         "handover": "compact",
-        "model": "gemini-4-neon",
+        "model": "gpt-6.3-astra",
         "raw": {
-          "client": "agy",
-          "effort": "xhigh",
-          "model": "gemini-4-neon"
+          "client": "codex",
+          "effort": "max",
+          "model": "gpt-6.3-astra"
         },
         "session": "previous"
       },
@@ -698,8 +698,8 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-v01-v10-organic` · **Revision:** `5` · **Record kind:** `runnable`
-- **Definition SHA-256:** `52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c` · **Predecessor:** `22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18`
+- **Brief ID:** `boot-v01-v10-organic` · **Revision:** `6` · **Record kind:** `runnable`
+- **Definition SHA-256:** `11043e3995733c7b754443f641d7dddb7f857e14dd462b628d88acd8c8cc925a` · **Predecessor:** `52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c`
 
 ### Runs and Results
 
@@ -725,6 +725,7 @@ Not yet executed.
 | 2026-12-15T09:33:08Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.scope.client, settings.origins.client, settings.origins.effort, settings.origins.model, settings.phases.d… | The user moved boot-v01's domain work to Gemini Carbon at high after boot-u01's Codex filter stop (VF-061). |
 | 2026-12-15T18:00:02Z | 3 → 4 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.earlySetup | The user turned early setup off for future briefs; ordinary setup runs on each brief's turn. |
 | 2026-12-21T13:10:44Z | 4 → 5 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle. |
+| 2026-12-21T13:30:24Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.review.session.scope.reviewClient, settings.phases.review.client, settings.phases.review.effort, settings.phases.review.… | The user chose a Codex Astra 6.3 max review (one cycle) for Boot v01-v10, from the opposing family to its Gemini domain. |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -735,6 +736,10 @@ Not yet executed.
   "appliedEvents": {
     "ev-13571b3f4105028a": {
       "at": "2026-12-15T06:14:04Z",
+      "kind": "settings-change"
+    },
+    "ev-1b8fceb612f3f62c": {
+      "at": "2026-12-21T13:30:24Z",
       "kind": "settings-change"
     },
     "ev-71b04206b0da1518": {
@@ -1053,9 +1058,67 @@ Not yet executed.
       "priorDefinitionSha256": "22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18",
       "priorRevision": 4,
       "reason": "The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle."
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "runtimeRules.phases.review.session.scope.reviewClient",
+        "settings.phases.review.client",
+        "settings.phases.review.effort",
+        "settings.phases.review.model",
+        "settings.phases.review.raw.client",
+        "settings.phases.review.raw.effort",
+        "settings.phases.review.raw.model"
+      ],
+      "at": "2026-12-21T13:30:24Z",
+      "changes": [
+        {
+          "after": "codex",
+          "before": "agy",
+          "field": "runtimeRules.phases.review.session.scope.reviewClient"
+        },
+        {
+          "after": "codex",
+          "before": "agy",
+          "field": "settings.phases.review.client"
+        },
+        {
+          "after": "max",
+          "before": "xhigh",
+          "field": "settings.phases.review.effort"
+        },
+        {
+          "after": "gpt-6.3-astra",
+          "before": "gemini-4-neon",
+          "field": "settings.phases.review.model"
+        },
+        {
+          "after": "codex",
+          "before": "agy",
+          "field": "settings.phases.review.raw.client"
+        },
+        {
+          "after": "max",
+          "before": "xhigh",
+          "field": "settings.phases.review.raw.effort"
+        },
+        {
+          "after": "gpt-6.3-astra",
+          "before": "gemini-4-neon",
+          "field": "settings.phases.review.raw.model"
+        }
+      ],
+      "eventId": "ev-1b8fceb612f3f62c",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "11043e3995733c7b754443f641d7dddb7f857e14dd462b628d88acd8c8cc925a",
+      "newRevision": 6,
+      "priorDefinitionSha256": "52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c",
+      "priorRevision": 5,
+      "reason": "The user chose a Codex Astra 6.3 max review (one cycle) for Boot v01-v10, from the opposing family to its Gemini domain."
     }
   ],
-  "definitionSha256": "52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c",
+  "definitionSha256": "11043e3995733c7b754443f641d7dddb7f857e14dd462b628d88acd8c8cc925a",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],

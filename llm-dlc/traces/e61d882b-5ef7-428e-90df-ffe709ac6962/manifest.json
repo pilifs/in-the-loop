@@ -12,24 +12,24 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-21T12:56:01.601Z",
-  "duration_seconds": 2938698,
+  "ended": "2026-12-21T13:27:56.849Z",
+  "duration_seconds": 2940614,
   "stats": {
     "turns": 1010,
-    "api_calls": 11997,
-    "tool_calls": 10396,
+    "api_calls": 12006,
+    "tool_calls": 10404,
     "tool_errors": 98,
-    "compactions": 47,
+    "compactions": 48,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 128343,
-      "output_tokens": 8574150,
-      "cache_read_input_tokens": 3744815507,
-      "cache_creation_input_tokens": 24095884
+      "input_tokens": 128363,
+      "output_tokens": 8591587,
+      "cache_read_input_tokens": 3747527708,
+      "cache_creation_input_tokens": 24221416
     }
   },
   "tools": {
-    "Bash": 9466,
+    "Bash": 9474,
     "SendMessage": 290,
     "Edit": 139,
     "Read": 125,
@@ -870,24 +870,38 @@
     {
       "index": 47,
       "started": "2026-12-21T06:21:08.241Z",
-      "ended": "2026-12-21T12:56:01.601Z",
+      "ended": "2026-12-21T13:26:02.561Z",
       "turns": 9,
-      "api_calls": 150,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 336,
-        "output_tokens": 150686,
-        "cache_read_input_tokens": 45049483,
-        "cache_creation_input_tokens": 435135
+        "input_tokens": 348,
+        "output_tokens": 155232,
+        "cache_read_input_tokens": 47353326,
+        "cache_creation_input_tokens": 445077
       },
-      "peak_context_tokens": 456721
+      "peak_context_tokens": 466663
+    },
+    {
+      "index": 48,
+      "started": "2026-12-21T13:26:03.459Z",
+      "ended": "2026-12-21T13:27:56.849Z",
+      "turns": 0,
+      "api_calls": 4,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 12891,
+        "cache_read_input_tokens": 408358,
+        "cache_creation_input_tokens": 115590
+      },
+      "peak_context_tokens": 136934
     }
   ],
   "log": {
-    "sha256": "de82b34338a993a279d72eb0207ff7ee0d6ec5863cb159bacf339a8da6657dfa",
-    "bytes": 58141140,
-    "lines": 55532,
+    "sha256": "1a8623299acbe46aa31c80e61ca328f675d59a1e5054d31d80a53a1d07711670",
+    "bytes": 58203441,
+    "lines": 55625,
     "gzip_bytes": null,
-    "cutId": "efbf8c2350334125b2f9ecf010a829a65dfeaab631394f31aba98381a47fae3b",
+    "cutId": "4a54fe5283c1c8e33bd341fffc02d81908cac000c9dc50e76c707575dd62bcfb",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -44933,6 +44947,14 @@
       "summary": "Record a finding: a started Brief Workflow brief cannot take a review setting before it lands",
       "body": "The user asked for a review leg on Boot u06 after its domain had started. intake update refuses any update of a started Brief Workflow entry (movable() guards order even for settings only), set sends reviewed briefs back to intake update, and brief amend does not reach the live entry. u06 landed without a review at the user's word. The finding names the paths, notes the queue's step plan would accept the setting, and asks for a settings-only amendment of a stopped, started entry.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
       "log_sha256": "de82b34338a993a279d72eb0207ff7ee0d6ec5863cb159bacf339a8da6657dfa"
+    },
+    {
+      "change_id": "zsyskvktnsppkquvnusxoqyxspuptowy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the reviewed brief boot-v01-v10-organic",
+      "body": "Admit revision 6 of boot-v01-v10-organic with its frozen plan and queue decision.",
+      "log_sha256": "1a8623299acbe46aa31c80e61ca328f675d59a1e5054d31d80a53a1d07711670"
     }
   ],
   "logs": {
@@ -56216,6 +56238,15 @@
       "lines": 55532,
       "gzip_bytes": null,
       "cutId": "efbf8c2350334125b2f9ecf010a829a65dfeaab631394f31aba98381a47fae3b",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "1a8623299acbe46aa31c80e61ca328f675d59a1e5054d31d80a53a1d07711670": {
+      "url": null,
+      "bytes": 58203441,
+      "lines": 55625,
+      "gzip_bytes": null,
+      "cutId": "4a54fe5283c1c8e33bd341fffc02d81908cac000c9dc50e76c707575dd62bcfb",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
