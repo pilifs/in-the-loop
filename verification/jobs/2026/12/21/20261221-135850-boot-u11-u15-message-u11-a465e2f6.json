@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261221-135850-boot-u11-u15-message-u11-a465e2f6",
+  "title": "Spring Boot #51484 · Reuse Boot’s message settings with a custom message source",
+  "description": "Run the 6 U11 histories on both pinned core/spring-boot-autoconfigure deployments with one Temurin 25 caller, a new JVM for each. Record the class of the bean named messageSource and whether it is the instance the application supplied, check that both bundle files resolve through the source’s own resource loader, say whether the configurer type exists, how many beans of it the context holds and whether its configure call was made, and then read each code in order through the context with Locale.ROOT and no default. Check the independent control on each revision.",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-spring-boot-51484-684cfb8196fb",
+  "batch": {
+    "id": "boot-u11-u15-messages-observations",
+    "row": "u11",
+    "work": "a465e2f69cb86449e2937a0e315356c50fb0a3f86131f1a2573457ecad073285"
+  },
+  "submitted": {
+    "at": "2026-12-21T13:58:50Z"
+  },
+  "needs": [
+    {
+      "readiness": "de1591454b662e539e0aecc2bcc7b94ba357c90df2c344c2291d97bfedcdbdb1"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "8G",
+    "duration": "15m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/51484/2772023050341e293af9fc38b53115e810aa5cfb-4e534dd80e6c8ea0eb354f782bae31dc2028fb00 54c1aaaaa2c8d6e38e181337864beac5658492d0e6adf3bd994959709e980885",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-boot/51484/2772023050341e293af9fc38b53115e810aa5cfb-4e534dd80e6c8ea0eb354f782bae31dc2028fb00/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/spring-projects/spring-boot/51484/2772023050341e293af9fc38b53115e810aa5cfb-4e534dd80e6c8ea0eb354f782bae31dc2028fb00",
+    "key": "54c1aaaaa2c8d6e38e181337864beac5658492d0e6adf3bd994959709e980885",
+    "inputs": {
+      "verification/projects/spring-projects/spring-boot/51484/2772023050341e293af9fc38b53115e810aa5cfb-4e534dd80e6c8ea0eb354f782bae31dc2028fb00/comparison.json": "ec62e39c33438eaa2717ef44d9166bf2bc9a9e1b2da2943ad16d43c2539f4519",
+      "verification/projects/spring-projects/spring-boot/51484/2772023050341e293af9fc38b53115e810aa5cfb-4e534dd80e6c8ea0eb354f782bae31dc2028fb00/plan.json": "d5bbc13207f38edbe05b21429660e6a0d776bf7fd03e5d667429489b9b156d43",
+      "verification/projects/spring-projects/spring-boot/51484/2772023050341e293af9fc38b53115e810aa5cfb-4e534dd80e6c8ea0eb354f782bae31dc2028fb00/handoff.json": "04f02c8edd935d369eead70cff5981e9ad726096e55256a3b82f8870240c821f",
+      "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+      "llm-dlc/tools/project_evidence.py": "b4d3fa29fe67d64edd0354213e909f21196c130fe46afff68f2548a41957a5a9",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/spring-projects/spring-boot/51484/2772023050341e293af9fc38b53115e810aa5cfb-4e534dd80e6c8ea0eb354f782bae31dc2028fb00/public/comparison.json": "cb627b330325fb6ce20d40ee25fe95da43ef33b743b8ade87c7633ceb460def9",
+      "verification/projects/spring-projects/spring-boot/51484/2772023050341e293af9fc38b53115e810aa5cfb-4e534dd80e6c8ea0eb354f782bae31dc2028fb00/public/runtime.json": "195af75c240345ed91e185d4b54fe9f59e6e3924fdc9456def25708fb50b3415",
+      "verification/projects/spring-projects/spring-boot/51484/2772023050341e293af9fc38b53115e810aa5cfb-4e534dd80e6c8ea0eb354f782bae31dc2028fb00/public/caller/MessageContexts.java": "3748781515c6041db1b451d25262c59157a0217b0221b5da3e21c1547510a7a6",
+      "verification/projects/spring-projects/spring-boot/51484/2772023050341e293af9fc38b53115e810aa5cfb-4e534dd80e6c8ea0eb354f782bae31dc2028fb00/public/caller/PublicCaller.java": "ac18e2d010945202b817031a6e6035bf17952716c21a50c4b67bb34c7b9f7f1c",
+      "verification/projects/spring-projects/spring-boot/51484/2772023050341e293af9fc38b53115e810aa5cfb-4e534dd80e6c8ea0eb354f782bae31dc2028fb00/public/caller/Recorder.java": "40c90865a22c60ec866167cfb6ed8f6e04010ec579343007963ee84ceeee6313"
+    }
+  },
+  "format": 6
+}

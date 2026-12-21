@@ -1,0 +1,137 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52872",
+  "revisions": {
+    "parent": "bc329b57d1dde87e4af07c516e1ce8a8143e5077",
+    "fix": "a28cc138eea239e9a3a400043e3bbf78d499f7bd"
+  },
+  "entry": "org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration",
+  "questions": [
+    {
+      "id": "U12.1",
+      "role": "Intent",
+      "basis": "The resource path matches the first token literally. Removing the space targets a nonexistent file.",
+      "deployment": "pins",
+      "control": "U12.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / foo=String(7)=missing"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar"
+        }
+      },
+      "args": [
+        "spaced-first"
+      ],
+      "history": "Only the spaced file exists, first in the list.",
+      "prediction": "`(false, missing)` → `(true, bar)`",
+      "refutation": "The merge falls back to `missing` or never activates the bundle source."
+    },
+    {
+      "id": "U12.2",
+      "role": "Variation",
+      "basis": "The missing first choice supplies no value. The second token still names the same file.",
+      "deployment": "pins",
+      "control": "U12.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/other, test/my messages / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / foo=String(7)=missing"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/other, test/my messages / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar"
+        }
+      },
+      "args": [
+        "spaced-last"
+      ],
+      "history": "Reverse only the basename order to `test/other, test/my messages`.",
+      "prediction": "`(false, missing)` → `(true, bar)`",
+      "refutation": "The merge finds the bundle only when listed first."
+    },
+    {
+      "id": "U12.3",
+      "role": "Control",
+      "basis": "An ordinary basename and its physical file agree under either whitespace rule.",
+      "deployment": "pins",
+      "control": "U12.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: test/plain.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/plain / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: test/plain.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/plain / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar"
+        }
+      },
+      "args": [
+        "plain"
+      ],
+      "history": "Use the single basename `test/plain` with `test/plain.properties` containing `foo=bar`.",
+      "prediction": "Both return `(true, bar)`.",
+      "refutation": "Either context uses the default message."
+    },
+    {
+      "id": "U12.4",
+      "role": "Challenge",
+      "basis": "The plain file suffices to activate either revision. Bundle lookup prefers the first matching key and continues for a key absent there.",
+      "deployment": "pins",
+      "control": "U12.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A; test/other.properties(23)=66 6F 6F 3D 6F 74 68 65 72 0A 65 78 74 72 61 3D 73 65 63 6F 6E 64 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar / extra=String(6)=second"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A; test/other.properties(23)=66 6F 6F 3D 6F 74 68 65 72 0A 65 78 74 72 61 3D 73 65 63 6F 6E 64 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar / extra=String(6)=second"
+        }
+      },
+      "args": [
+        "both-bundles"
+      ],
+      "history": "Keep the original list and add `test/other.properties` containing `foo=other` and `extra=second`. Read `foo`, then `extra` with the same fallback.",
+      "prediction": "Both activate the bundle source and return `[bar, second]` in that order.",
+      "refutation": "`foo` resolves to `other`, or `extra` is lost."
+    },
+    {
+      "id": "U12.5",
+      "role": "Challenge",
+      "basis": "The parent’s condition looks for the name with its space removed and finds this file, while the source it then creates asks for the name as written. After the merge both use the name as written, and no file has it.",
+      "deployment": "pins",
+      "control": "U12.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: test/mymessages.properties(10)=66 6F 6F 3D 61 6C 69 61 73 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(7)=missing"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: test/mymessages.properties(10)=66 6F 6F 3D 61 6C 69 61 73 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / foo=String(7)=missing"
+        }
+      },
+      "args": [
+        "alias-only"
+      ],
+      "history": "Keep the original list and supply only `test/mymessages.properties`, the name without its space, containing `foo=alias`.",
+      "prediction": "`(true, missing)` → `(false, missing)`.",
+      "refutation": "Either revision returns `alias`, or the merge still activates the bundle source."
+    },
+    {
+      "id": "U12.6",
+      "role": "Challenge",
+      "basis": "The parent removed every whitespace character before it looked. The merge splits at commas and trims the ends of each name alone.",
+      "deployment": "pins",
+      "control": "U12.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / characters=U+0009 U+000B U+000C U+001C U+001D U+001E U+001F U+0020 separators=16 / activated=0 bar=0 missing=16 other=0 / firstNotRead=U+0009"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / characters=U+0009 U+000B U+000C U+001C U+001D U+001E U+001F U+0020 separators=16 / activated=16 bar=16 missing=0 other=0 / firstNotRead=none"
+        }
+      },
+      "args": [
+        "ascii-whitespace"
+      ],
+      "history": "For each of the eight ASCII characters other than CR and LF that `Character.isWhitespace` accepts, once and doubled, put it inside the name in place of the space: 16 names, each with its own file, class loader and context.",
+      "prediction": "Parent: none of the 16 activates the bundle source, and all 16 return `missing`. Merge: all 16 activate it and return `bar`.",
+      "refutation": "A count differs: a character the merge still removes or collapses, or one the parent keeps."
+    }
+  ]
+}

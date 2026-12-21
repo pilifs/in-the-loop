@@ -484,6 +484,7 @@ Not yet executed.
 | 2026-12-15T06:11:22Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.artifacts.enabled, settings.execution.earlySetup, settings.origins.earlySetup | The user enabled early setup for the remaining briefs that support it |
 | 2026-12-15T09:29:55Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.scope.client, settings.origins.client, settings.origins.effort, settings.origins.model, settings.phases.d… | The user moved the remaining Boot U briefs' domain work to Claude Fable 5.2 at xhigh after boot-u01's Codex filter stop (VF-061). |
 | 2026-12-15T17:31:54Z | 3 → 3 | setup-handoff | prep-boot-u11-u15-messages-dc5f614eb111 | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u11-u15-messages-setup.md |
+| 2026-12-21T15:07:40Z | 3 → 3 | review-notes | boot-u11-u15-messages-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-u11-u15-messages-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -502,6 +503,18 @@ Not yet executed.
       "kind": "setup-annotation",
       "record": "llm-dlc/loops/boot-u11-u15-messages-setup.md",
       "setupRun": "prep-boot-u11-u15-messages-dc5f614eb111"
+    },
+    {
+      "at": "2026-12-21T15:07:40Z",
+      "causalOrder": [
+        "2026-12-21T15:07:40Z",
+        "review-notes-boot-u11-u15-messages-review-e74e6104b7ce"
+      ],
+      "eventId": "review-notes-boot-u11-u15-messages-review-e74e6104b7ce",
+      "kind": "review-notes",
+      "reviewRun": "boot-u11-u15-messages-review",
+      "sha256": "e74e6104b7cef68a146c797209103d6b97e0ea1a81d518c05803b91b60f07369",
+      "text": "## Review & Fixer Notes\n\nReviewed commits `d65483e27961..bc9bdefa3cc2` (`nnrurzlu..lylvlkllp`, 4 commits, 60 files) against `briefs/accepted/boot-u11-u15-messages.md`.\n\n- **Fixes applied:** None. All 60 changed files remain strictly inside the PR-verification batch boundary (zero edits to `lib/`, `jobs/`, `llm-dlc/tools/`, `ARCHITECTURE.md`, or `lib/tests/costs.json`). Audited all five `PublicCaller.java` files, shared `Recorder.java` (byte-identical across U11–U15) and `MessageContexts.java` (byte-identical across U11–U12), all five `plan.json`, `comparison.json`, `routing.json`, `public/comparison.json`, `public/runtime.json`, `handoff.json`, `original-deployment.json`, `verification/projects/spring-projects/spring-boot/52829/.../evidence-notes.md`, and `llm-dlc/loops/boot-u11-u15-messages-results.md`. Verified:\n  - `python3 llm-dlc/tools/project_plan.py check` across all 5 PRs (`#51484`, `#52872`, `#52829`, `#52180`, `#52270`) — 5/5 exit 0; all 5 `plan.json` SHA-256s, all 5 `routingSha256` Decision SHA-256s, all 5 collected receipt SHA-256s (`caf7140c09f2`, `dabbb97fd585`), and all 5 staged `review.md` SHA-256s match the results page.\n  - All 64 collected JVM outcomes (32 histories x 2 sides: 23 changed, 9 unchanged; brief's 21 rows: 14 changed, 7 unchanged; 6 controls) match pre-measurement `plan.json` and `public/comparison.json` expectations 100% byte-for-byte, with `comparisonSha256`, `runtimeSha256`, and all caller input digests matching.\n  - All 640 ordered launch classpath entries across the 10 sides match reported counts (114, 114, 20, 38, 34 per side) with only index `0` differing by SHA-256 on every case; independent sweep counts match (U12.6 = 16, U14.6 = 3,905 / 1,364 without `{`, U15.7 = 726).\n  - `python3 lib/tools/test_costs.py lint` (OK), `python3 jobs/test_script_inventory.py` (9/9 OK), `python3 llm-dlc/tools/retired.py check` (0 problems), `python3 llm-dlc/tools/finding_numbers.py check` (0 errors), `python3 llm-dlc/tools/sync.py check` (0 errors, 0 warnings), and `python3 llm-dlc/tools/brief_queue.py routing-report` (clean pre-publication state for all 5 positions).\n\n- **Notes / follow-ups:**\n  1. **Post-landing review publication & `runs/` joins** (`llm-dlc/loops/boot-u11-u15-messages-results.md`): The five `review.md` / `review.json` files are staged locally under `verification/.state/staged-reviews/` and the five `runs/<job>/` outputs reside on collector commits `caf7140c09f2` (U11–U14) and `dabbb97fd585` (U15); those relative links resolve after watcher landing and maintenance publication.\n  2. **U13.5 candidate `RC-1962e6ae62` handoff** (`verification/projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/evidence-notes.md`): Confirmed the frozen preview request exists at `~/.cache/in-the-loop/u11-u15/confirmation/preview-20261221T144602Z/request.json` and aligns with the evidence notes (ambiguous intent on public API, demonstrated on landing, introduced by polish commit `cf778e5b3537`, no upstream match). Recording via `review_candidates.py record` waits for integration after landing; whether to ask upstream maintainers remains the user's decision.\n  3. **Wall-time column definition** (`llm-dlc/loops/boot-u11-u15-messages-results.md:147-153`): Reports step execution wall time (`usage.wallSeconds`: 377.1s, 365.8s, 367.9s, 383.3s, 226.3s, truncated to whole seconds) excluding `preparationSeconds` (21.5s–52.4s; total receipt `wallSeconds` are 420.0s, 418.0s, 421.0s, 436.0s, and 248.0s).\n  4. **Legacy-import brief path** (`llm-dlc/loops/boot-u11-u15-messages-results.md:128`, all five `plan.json` files): Link/name the legacy-import copy `llm-dlc/loops/boot-u11-u15-messages.md` (matching `identity.lineage.copyPath`), while the runnable durable brief lives at `briefs/accepted/boot-u11-u15-messages.md`.\n  5. **Scratch & provenance limits** (`llm-dlc/loops/boot-u11-u15-messages-results.md:196`, `verification/setups/boot-u11-u15-messages/setup-record.md`): Scratch allocation `a986de94de7cd10b03fbcdbd04731837` stays reviewed and unreleased (no evidence lives only there), and all 10 Spring Boot pins are unsigned (with Spring Framework 7.0.10 snapshot in U14/U15), properly documented."
     }
   ],
   "appliedEvents": {
@@ -588,6 +601,14 @@ Not yet executed.
         "821bb6fb3c4a80"
       ],
       "kind": "run-recorded"
+    },
+    "review-notes-boot-u11-u15-messages-review-e74e6104b7ce": {
+      "at": "2026-12-21T15:07:40Z",
+      "causalOrder": [
+        "2026-12-21T15:07:40Z",
+        "review-notes-boot-u11-u15-messages-review-e74e6104b7ce"
+      ],
+      "kind": "annotation"
     },
     "setup-ann-3433b819e492a348": {
       "at": "2026-12-15T17:31:54Z",
@@ -728,6 +749,26 @@ Not yet executed.
       "priorDefinitionSha256": "0b543f3ee635267cf158ee30eddefd8b0755ef0d47502848488848d1cb38b575",
       "priorRevision": 3,
       "reason": "Attached setup record annotation from llm-dlc/loops/boot-u11-u15-messages-setup.md"
+    },
+    {
+      "actor": "boot-u11-u15-messages-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-21T15:07:40Z",
+      "causalOrder": [
+        "2026-12-21T15:07:40Z",
+        "review-notes-boot-u11-u15-messages-review-e74e6104b7ce"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-u11-u15-messages-review-e74e6104b7ce",
+      "eventRef": "boot-u11-u15-messages-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "0b543f3ee635267cf158ee30eddefd8b0755ef0d47502848488848d1cb38b575",
+      "newRevision": 3,
+      "priorDefinitionSha256": "0b543f3ee635267cf158ee30eddefd8b0755ef0d47502848488848d1cb38b575",
+      "priorRevision": 3,
+      "reason": "Recorded pre-landing review & fixer notes from boot-u11-u15-messages-review"
     }
   ],
   "definitionSha256": "0b543f3ee635267cf158ee30eddefd8b0755ef0d47502848488848d1cb38b575",

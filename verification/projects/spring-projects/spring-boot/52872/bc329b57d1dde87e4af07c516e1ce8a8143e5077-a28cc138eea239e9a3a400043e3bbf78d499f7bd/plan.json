@@ -1,0 +1,222 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52872",
+  "revisions": {
+    "parent": "bc329b57d1dde87e4af07c516e1ce8a8143e5077",
+    "fix": "a28cc138eea239e9a3a400043e3bbf78d499f7bd"
+  },
+  "routingSha256": "84353ccaaec65e5a6cd70f53ac939d83f99013334cfa12e0f8151ca0e6c5a731",
+  "brief": "llm-dlc/loops/boot-u11-u15-messages.md",
+  "summary": "Spring Boot #52872 · Find a message bundle whose filename contains a space",
+  "entry": "Start an `ApplicationContextRunner` with `AutoConfigurations.of(MessageSourceAutoConfiguration.class)` and `spring.messages.basename=test/my messages, test/other`. Supply only `test/my messages.properties` containing `foo=bar`. Check whether the bean named `messageSource` is a `ResourceBundleMessageSource`, then call `context.getMessage(\"foo\", null, \"missing\", Locale.UK)`. Each row uses a fresh context.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/52872/bc329b57d1dde87e4af07c516e1ce8a8143e5077-a28cc138eea239e9a3a400043e3bbf78d499f7bd/public",
+    "module": "core/spring-boot-autoconfigure",
+    "provider": "org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "f387c78c2abf02978c8cfdbfaf2bc9641a7673bd71b2575257a84a8d2a6a8721",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "boot-u11-u15-messages-observations",
+    "row": "u12"
+  },
+  "claims": [
+    {
+      "id": "U12.1",
+      "role": "Intent",
+      "basis": "The resource path matches the first token literally. Removing the space targets a nonexistent file.",
+      "deployment": "pins",
+      "control": "U12.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / foo=String(7)=missing"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar"
+        }
+      },
+      "domain": "Only the spaced file exists, first in the list.",
+      "statement": "`(false, missing)` → `(true, bar)`",
+      "falsifier": "The merge falls back to `missing` or never activates the bundle source.",
+      "observerChallenge": {
+        "alternative": "The merge falls back to `missing` or never activates the bundle source.",
+        "observation": "Only the spaced file exists, first in the list. `(false, missing)` → `(true, bar)`",
+        "independentControl": "U12.3 — An ordinary basename and its physical file agree under either whitespace rule."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U12.2",
+      "role": "Variation",
+      "basis": "The missing first choice supplies no value. The second token still names the same file.",
+      "deployment": "pins",
+      "control": "U12.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/other, test/my messages / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / foo=String(7)=missing"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/other, test/my messages / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar"
+        }
+      },
+      "domain": "Reverse only the basename order to `test/other, test/my messages`.",
+      "statement": "`(false, missing)` → `(true, bar)`",
+      "falsifier": "The merge finds the bundle only when listed first.",
+      "observerChallenge": {
+        "alternative": "The merge finds the bundle only when listed first.",
+        "observation": "Reverse only the basename order to `test/other, test/my messages`. `(false, missing)` → `(true, bar)`",
+        "independentControl": "U12.3 — An ordinary basename and its physical file agree under either whitespace rule."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U12.3",
+      "role": "Control",
+      "basis": "An ordinary basename and its physical file agree under either whitespace rule.",
+      "deployment": "pins",
+      "control": "U12.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: test/plain.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/plain / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: test/plain.properties(8)=66 6F 6F 3D 62 61 72 0A / basename=test/plain / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar"
+        }
+      },
+      "domain": "Use the single basename `test/plain` with `test/plain.properties` containing `foo=bar`.",
+      "statement": "Both return `(true, bar)`.",
+      "falsifier": "Either context uses the default message.",
+      "observerChallenge": {
+        "alternative": "Either context uses the default message.",
+        "observation": "Use the single basename `test/plain` with `test/plain.properties` containing `foo=bar`. Both return `(true, bar)`.",
+        "independentControl": "An ordinary basename and its physical file agree under either whitespace rule."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U12.4",
+      "role": "Challenge",
+      "basis": "The plain file suffices to activate either revision. Bundle lookup prefers the first matching key and continues for a key absent there.",
+      "deployment": "pins",
+      "control": "U12.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A; test/other.properties(23)=66 6F 6F 3D 6F 74 68 65 72 0A 65 78 74 72 61 3D 73 65 63 6F 6E 64 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar / extra=String(6)=second"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: test/my messages.properties(8)=66 6F 6F 3D 62 61 72 0A; test/other.properties(23)=66 6F 6F 3D 6F 74 68 65 72 0A 65 78 74 72 61 3D 73 65 63 6F 6E 64 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(3)=bar / extra=String(6)=second"
+        }
+      },
+      "domain": "Keep the original list and add `test/other.properties` containing `foo=other` and `extra=second`. Read `foo`, then `extra` with the same fallback.",
+      "statement": "Both activate the bundle source and return `[bar, second]` in that order.",
+      "falsifier": "`foo` resolves to `other`, or `extra` is lost.",
+      "observerChallenge": {
+        "alternative": "With both files present the plain one activates the source on either revision. A source that then read its bundles in another order, or stopped at the first, would give other or lose extra: activation alone would not show it.",
+        "observation": "Record the class of the bean named messageSource and whether it is a ResourceBundleMessageSource, then read each code in order through the context with the fallback text missing and Locale.UK.",
+        "independentControl": "U12.3 — An ordinary basename and its physical file agree under either whitespace rule."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U12.5",
+      "role": "Challenge",
+      "basis": "The parent’s condition looks for the name with its space removed and finds this file, while the source it then creates asks for the name as written. After the merge both use the name as written, and no file has it.",
+      "deployment": "pins",
+      "control": "U12.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / files: test/mymessages.properties(10)=66 6F 6F 3D 61 6C 69 61 73 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.ResourceBundleMessageSource bundleSource=true / foo=String(7)=missing"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / files: test/mymessages.properties(10)=66 6F 6F 3D 61 6C 69 61 73 0A / basename=test/my messages, test/other / messageSource=org.springframework.context.support.DelegatingMessageSource bundleSource=false / foo=String(7)=missing"
+        }
+      },
+      "domain": "Keep the original list and supply only `test/mymessages.properties`, the name without its space, containing `foo=alias`.",
+      "statement": "`(true, missing)` → `(false, missing)`.",
+      "falsifier": "Either revision returns `alias`, or the merge still activates the bundle source.",
+      "observerChallenge": {
+        "alternative": "On the parent the condition and the source could have agreed on the name without the space: the alias file would then answer `alias`, and the defect would be one misnamed lookup and not two readings of one property.",
+        "observation": "Keep the original list and supply only `test/mymessages.properties`, the name without its space, containing `foo=alias`. `(true, missing)` → `(false, missing)`.",
+        "independentControl": "U12.3 — An ordinary basename and its physical file agree under either whitespace rule."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U12.6",
+      "role": "Challenge",
+      "basis": "The parent removed every whitespace character before it looked. The merge splits at commas and trims the ends of each name alone.",
+      "deployment": "pins",
+      "control": "U12.3",
+      "expected": {
+        "parent": {
+          "return": "defaultLocale=de_DE / characters=U+0009 U+000B U+000C U+001C U+001D U+001E U+001F U+0020 separators=16 / activated=0 bar=0 missing=16 other=0 / firstNotRead=U+0009"
+        },
+        "fix": {
+          "return": "defaultLocale=de_DE / characters=U+0009 U+000B U+000C U+001C U+001D U+001E U+001F U+0020 separators=16 / activated=16 bar=16 missing=0 other=0 / firstNotRead=none"
+        }
+      },
+      "domain": "For each of the eight ASCII characters other than CR and LF that `Character.isWhitespace` accepts, once and doubled, put it inside the name in place of the space: 16 names, each with its own file, class loader and context.",
+      "statement": "Parent: none of the 16 activates the bundle source, and all 16 return `missing`. Merge: all 16 activate it and return `bar`.",
+      "falsifier": "A count differs: a character the merge still removes or collapses, or one the parent keeps.",
+      "observerChallenge": {
+        "alternative": "The repair could keep a single U+0020 and still normalise other whitespace, or a run of it: a name with a tab or two spaces would pass the landed test and miss its file.",
+        "observation": "For each of the eight ASCII characters other than CR and LF that `Character.isWhitespace` accepts, once and doubled, put it inside the name in place of the space: 16 names, each with its own file, class loader and context. Parent: none of the 16 activates the bundle source, and all 16 return `missing`. Merge: all 16 activate it and return `bar`.",
+        "independentControl": "U12.3 — An ordinary basename and its physical file agree under either whitespace rule."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "The class loader over a resource root of its own in examples/601-boot-isolated-message-loaders/caller/PublicCaller.java (as of 6b3d80f838e6) is kept, with its check of the bundle source beside the value. A space inside a name and two bundles in varying order are new (EW-1 and EW-3). No observation or verdict of that example is reused. Recorder.java is new in this registration and byte-identical in U11 to U15 (EW-1 to EW-3 of the brief); each pair compiles its own copy. MessageContexts.java, the auto-configuration harness, is new and byte-identical in U11 and U12 (EW-1). The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "limitations": [
+    "Rows U12.1 to U12.4 are the brief’s. Rows U12.5 to U12.6 were added by this run and registered with them, before any measurement. The observations are of MessageSourceAutoConfiguration on the two pinned core/spring-boot-autoconfigure archives (4.0.11-SNAPSHOT) with Spring Framework 7.0.11 and Temurin 25.0.5+8. Each context has a class loader of its own, which the condition’s cache is keyed by. User message sources and localized variants are left out, as the brief asks. U12.5 supplies the alias file the brief keeps out of its own rows, on purpose. U12.6 covers the eight ASCII characters Character.isWhitespace accepts other than CR and LF, once and doubled; other Unicode spaces and whitespace at the ends of a name are outside it."
+  ]
+}
