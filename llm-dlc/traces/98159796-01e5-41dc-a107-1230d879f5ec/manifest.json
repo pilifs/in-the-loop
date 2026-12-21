@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-21T22:38:44.599Z",
-  "duration_seconds": 7141,
+  "ended": "2026-12-21T22:38:50.674Z",
+  "duration_seconds": 7147,
   "stats": {
     "turns": 11,
-    "api_calls": 94,
-    "tool_calls": 213,
+    "api_calls": 95,
+    "tool_calls": 215,
     "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 565225,
     "usage": {
-      "input_tokens": 192,
-      "output_tokens": 441607,
-      "cache_read_input_tokens": 29824065,
-      "cache_creation_input_tokens": 1464192
+      "input_tokens": 194,
+      "output_tokens": 442812,
+      "cache_read_input_tokens": 30237655,
+      "cache_creation_input_tokens": 1465936
     }
   },
   "tools": {
-    "Bash": 204,
+    "Bash": 206,
     "Read": 8,
     "Write": 1
   },
@@ -68,24 +68,24 @@
     {
       "index": 2,
       "started": "2026-12-21T22:07:32.923Z",
-      "ended": "2026-12-21T22:38:44.599Z",
+      "ended": "2026-12-21T22:38:50.674Z",
       "turns": 0,
-      "api_calls": 38,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 76,
-        "output_tokens": 203978,
-        "cache_read_input_tokens": 10466745,
-        "cache_creation_input_tokens": 392041
+        "input_tokens": 78,
+        "output_tokens": 205183,
+        "cache_read_input_tokens": 10880335,
+        "cache_creation_input_tokens": 393785
       },
-      "peak_context_tokens": 413592
+      "peak_context_tokens": 415336
     }
   ],
   "log": {
-    "sha256": "176cfc15df37d050f030818a2a703c8a0421882d329577bfa2f604d496584c49",
-    "bytes": 2702434,
-    "lines": 1456,
+    "sha256": "989e41d6ecfbc11feabc9e8b3e82e72b789418170a5092144b457e326d53239e",
+    "bytes": 2710022,
+    "lines": 1462,
     "gzip_bytes": null,
-    "cutId": "fdc018dc68838883fa1d7017af68e7464c65b84eedcf0efe2ea8b7a76251cff4",
+    "cutId": "3b255fbf6476adbdf1c36265e7e2b18284d8e2cb69b1173b875587784a50914a",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -122,6 +122,14 @@
       "summary": "Continue a journal segment from the last head its caller saved",
       "body": "A writer can stop between a commit and saving its new head. Until now the caller had to save each batch first, which costs two more disk syncs. follow() returns the groups that were finished after the saved head and removes a final write that never completed. It checks that the saved position really was the end of a group, so a wrong one cannot cut the file.\n\nAlso read one group by position, and export a copy while the writer goes on. Tests cut the file at ten places, damage it and pass wrong positions, in the first segment and after a rotation.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "176cfc15df37d050f030818a2a703c8a0421882d329577bfa2f604d496584c49"
+    },
+    {
+      "change_id": "mwsvkmoxklowvytrpuposywwrpvsykoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Store shared work in one journal per repository",
+      "body": "Every checkout of a repository can now use the same journal. A request costs one disk sync, for the journal entry itself. The tip, sorted tables and a log of recent rows follow from the journal, and damaged ones are made again from it. The Git folder that all checkouts share holds the journal's ID, so a moved repository keeps its history and a copied one is refused until someone chooses.\n\nA test freezes the folder after every write of 15 requests, including those that switch segments. Each frozen copy repeats its request, finishes the rest and ends with the same digest as an uninterrupted run. Others cut or damage each file, and let four workers compete. Backups are checked completely, and a restored copy starts paused.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "989e41d6ecfbc11feabc9e8b3e82e72b789418170a5092144b457e326d53239e"
     }
   ],
   "logs": {
@@ -149,6 +157,15 @@
       "lines": 1456,
       "gzip_bytes": null,
       "cutId": "fdc018dc68838883fa1d7017af68e7464c65b84eedcf0efe2ea8b7a76251cff4",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "989e41d6ecfbc11feabc9e8b3e82e72b789418170a5092144b457e326d53239e": {
+      "url": null,
+      "bytes": 2710022,
+      "lines": 1462,
+      "gzip_bytes": null,
+      "cutId": "3b255fbf6476adbdf1c36265e7e2b18284d8e2cb69b1173b875587784a50914a",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

@@ -1,11 +1,10 @@
 //! The present, derived from the entries. Every row can be rebuilt, so rows
 //! hold positions in the journal and never a second copy of what it says.
-use crate::model::{Change, Entry};
+use crate::model::{is_zero, Change, Entry};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use std::{collections::BTreeMap, convert::Infallible, ops::Bound, rc::Rc};
 
-/// An entry's number, then a change in it.
+/// Where an entry is recorded, then a change in it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Place(pub u64, pub usize);
 
@@ -22,10 +21,12 @@ pub struct Meta {
     pub paused: bool,
 }
 
+// Most rows are about finished work, so leave out what no longer applies.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Known {
     pub seq: u64,
     pub place: Place,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub keys: BTreeMap<String, String>,
 }
 
@@ -35,18 +36,24 @@ pub struct Delivery {
     pub state: State,
     pub tries: u64,
     pub created: u64,
+    #[serde(default, skip_serializing_if = "is_zero")]
     pub due: u64,
     /// The latest claim, kept after it ends to recognize its retries.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub claim: Option<String>,
+    #[serde(default, skip_serializing_if = "is_zero")]
     pub until: u64,
     /// The generation it was claimed in.
+    #[serde(default, skip_serializing_if = "is_zero")]
     pub under: u64,
     /// Where its latest detail was recorded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub said: Option<Place>,
 }
 
+/// A consumer's work: how much is open, and its first open and last event.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct Tally { pub open: u64, pub last: u64 }
+pub struct Tally { pub open: u64, pub first: u64, pub last: u64 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Command { pub generation: u64, pub state: String, pub said: Option<Place> }
@@ -77,8 +84,6 @@ pub enum Row {
     Latest(Latest),
     Named(Named),
     Asked(Asked),
-    /// Bookkeeping of the program that stores the rows. The rules never read it.
-    Host(Value),
 }
 
 macro_rules! rows { ($($name:ident)*) => { $(
@@ -123,7 +128,8 @@ pub trait Rows {
     fn after(&self, prefix: &str, from: &str) -> Result<Option<(String, Row)>, Self::Error>;
     /// The nearest row before `upto` that starts with `prefix`.
     fn before(&self, prefix: &str, upto: &str) -> Result<Option<(String, Row)>, Self::Error>;
-    fn entry(&self, number: u64) -> Result<Rc<Entry>, Self::Error>;
+    /// The entry recorded at a [Place].
+    fn entry(&self, at: u64) -> Result<Rc<Entry>, Self::Error>;
 }
 
 impl<S: Rows> Rows for &S {
@@ -131,7 +137,7 @@ impl<S: Rows> Rows for &S {
     fn row(&self, key: &str) -> Result<Option<Row>, S::Error> { (**self).row(key) }
     fn after(&self, prefix: &str, from: &str) -> Result<Option<(String, Row)>, S::Error> { (**self).after(prefix, from) }
     fn before(&self, prefix: &str, upto: &str) -> Result<Option<(String, Row)>, S::Error> { (**self).before(prefix, upto) }
-    fn entry(&self, number: u64) -> Result<Rc<Entry>, S::Error> { (**self).entry(number) }
+    fn entry(&self, at: u64) -> Result<Rc<Entry>, S::Error> { (**self).entry(at) }
 }
 
 /// Nothing recorded yet. A [Draft] over it keeps a whole history in memory.
@@ -143,39 +149,35 @@ impl Rows for Memory {
     fn row(&self, _: &str) -> Result<Option<Row>, Infallible> { Ok(None) }
     fn after(&self, _: &str, _: &str) -> Result<Option<(String, Row)>, Infallible> { Ok(None) }
     fn before(&self, _: &str, _: &str) -> Result<Option<(String, Row)>, Infallible> { Ok(None) }
-    fn entry(&self, number: u64) -> Result<Rc<Entry>, Infallible> { panic!("entry {number} was never recorded") }
+    fn entry(&self, at: u64) -> Result<Rc<Entry>, Infallible> { panic!("nothing was recorded at {at}") }
 }
 
 /// Rows changed since a fixed base, and the entries that changed them.
 pub struct Draft<S> {
-    pub(crate) base: S,
+    base: S,
     pub(crate) rows: BTreeMap<String, Option<Row>>,
-    first: u64,
-    entries: Vec<Rc<Entry>>,
-    /// Changes of the entry being decided, which has no number to look up yet.
+    entries: BTreeMap<u64, Rc<Entry>>,
+    /// Changes of the entry being decided, which is recorded nowhere yet.
     pub(crate) current: Vec<Option<Change>>,
 }
 
-impl<S: Rows> Draft<S> {
-    /// `first` numbers the next entry, after those already in the base.
-    pub fn new(base: S, first: u64) -> Self {
-        Self { base, rows: BTreeMap::new(), first, entries: Vec::new(), current: Vec::new() }
-    }
+/// Stands for the entry being decided. No journal grows this long.
+pub(crate) const HERE: u64 = u64::MAX;
 
-    /// The number of the next entry, which is also how many there are.
-    pub fn next(&self) -> u64 { self.first + self.entries.len() as u64 }
+impl<S: Rows> Draft<S> {
+    pub fn new(base: S) -> Self {
+        Self { base, rows: BTreeMap::new(), entries: BTreeMap::new(), current: Vec::new() }
+    }
 
     /// The changed rows in key order. None marks a row that is gone.
     pub fn changed(&self) -> &BTreeMap<String, Option<Row>> { &self.rows }
-
-    /// Add a row of the storing program, outside the rules.
-    pub fn note(&mut self, key: String, value: Value) { self.rows.insert(key, Some(Row::Host(value))); }
 
     pub(crate) fn put(&mut self, key: String, row: impl Into<Row>) { self.rows.insert(key, Some(row.into())); }
 
     pub(crate) fn remove(&mut self, key: String) { self.rows.insert(key, None); }
 
-    pub(crate) fn push(&mut self, entry: Rc<Entry>) { self.entries.push(entry); }
+    /// Keep an entry that the base cannot read, so that answers can quote it.
+    pub fn keep(&mut self, at: u64, entry: Rc<Entry>) { self.entries.insert(at, entry); }
 }
 
 impl<S: Rows> Rows for Draft<S> {
@@ -215,10 +217,10 @@ impl<S: Rows> Rows for Draft<S> {
         }
     }
 
-    fn entry(&self, number: u64) -> Result<Rc<Entry>, S::Error> {
-        match number.checked_sub(self.first).and_then(|i| self.entries.get(i as usize)) {
+    fn entry(&self, at: u64) -> Result<Rc<Entry>, S::Error> {
+        match self.entries.get(&at) {
             Some(entry) => Ok(entry.clone()),
-            None => self.base.entry(number),
+            None => self.base.entry(at),
         }
     }
 }

@@ -3,11 +3,11 @@
 use crate::{
     model::{Change, Entry, Event, Outcome, Target},
     request::{self as ask, millis, Ask, Consumer, Request},
-    rows::{keys, Asked, Command, Delivery, Draft, Known, Latest, Meta, Named, Place, Row, Rows, Selection, State, Tally},
+    rows::{keys, Asked, Command, Delivery, Draft, Known, Latest, Meta, Named, Place, Row, Rows, Selection, State, Tally, HERE},
     Json,
 };
 use serde::Serialize;
-use std::{collections::BTreeSet, rc::Rc};
+use std::collections::BTreeSet;
 
 const RECORDED: &str = "recorded";
 const COMPLETED: &str = "completed";
@@ -159,7 +159,7 @@ impl<S: Rows> Draft<S> {
 
     /// The recorded change a row points to.
     pub(crate) fn said(&self, place: Place) -> Checked<Change, S> {
-        let change = if place.0 == self.next() {
+        let change = if place.0 == HERE {
             self.current.get(place.1).cloned()
         } else {
             self.entry(place.0)?.changes.get(place.1).cloned()
@@ -208,7 +208,7 @@ impl<S: Rows> Draft<S> {
             return Err(Fault::Refused(Reason::HeadMoved, format!("the journal is now at {head}")).into());
         }
         let now = now.max(self.meta()?.at);
-        let mut draft = Draft::new(self, self.next());
+        let mut draft = Draft::new(self);
         let mut replies = Vec::with_capacity(request.changes.len());
         for (i, ask) in request.changes.iter().enumerate() {
             replies.push(draft.step(ask, &request.id, now).map_err(|failed| match failed {
@@ -231,7 +231,7 @@ impl<S: Rows> Draft<S> {
     fn step(&mut self, ask: &Ask, claim: &str, now: u64) -> Checked<Reply, S> {
         let change = self.consider(ask, now)?;
         if let Some(change) = &change {
-            self.change(change, Place(self.next(), self.current.len()), claim, now)?;
+            self.change(change, Place(HERE, self.current.len()), claim, now)?;
         }
         self.current.push(change);
         self.reply(ask, self.current.last().unwrap().as_ref(), claim, now)
@@ -333,9 +333,12 @@ impl<S: Rows> Draft<S> {
         let ready = |id: &str| -> Checked<bool, S> {
             Ok(self.delivery(id, &ask.consumer)?.is_some_and(|row| claimable(&row, now)))
         };
-        // Walk one index in the order the events were recorded.
+        // Walk one index in the order the events were recorded. Nothing before
+        // the consumer's first open event can be due.
+        let tally: Tally = self.find(&keys::tally(&ask.consumer))?.unwrap_or_default();
+        let start = keys::number(tally.first.saturating_sub(1));
         let due = |prefix: String, limit: usize| -> Checked<Vec<String>, S> {
-            let (mut from, mut events) = (prefix.clone(), Vec::new());
+            let (mut from, mut events) = (prefix.clone() + &start, Vec::new());
             while events.len() < limit {
                 let Some((key, _)) = self.after(&prefix, &from)? else { break };
                 let id = self.indexed(&key)?;
@@ -445,24 +448,22 @@ fn lost<E>(claim: &str) -> Fault<E> {
 
 /// Applying what was recorded.
 impl<S: Rows> Draft<S> {
-    /// Apply the next recorded entry. Discard the draft on an error.
-    pub fn enter(&mut self, entry: Rc<Entry>) -> Result<(), Fault<S::Error>> {
-        let number = self.next();
+    /// Apply the next entry, recorded at `at`. Discard the draft on an error.
+    pub fn enter(&mut self, at: u64, entry: &Entry) -> Result<(), Fault<S::Error>> {
         let known = self.row(&keys::asked(&entry.request))?.is_some();
         if known || entry.at < self.meta()?.at {
-            return Err(Fault::Damaged(format!("entry {number} is out of order or repeats a request")));
+            return Err(Fault::Damaged(format!("the entry at {at} is out of order or repeats a request")));
         }
         for (i, change) in entry.changes.iter().enumerate() {
             let Some(change) = change else { continue };
-            self.change(change, Place(number, i), &entry.request, entry.at).map_err(|fault| match fault {
-                Fault::Damaged(why) => Fault::Damaged(format!("entry {number}: {why}")),
+            self.change(change, Place(at, i), &entry.request, entry.at).map_err(|fault| match fault {
+                Fault::Damaged(why) => Fault::Damaged(format!("the entry at {at}: {why}")),
                 other => other,
             })?;
         }
-        self.put(keys::asked(&entry.request), Asked { entry: number, digest: entry.asked.clone() });
+        self.put(keys::asked(&entry.request), Asked { entry: at, digest: entry.asked.clone() });
         let meta = Meta { at: entry.at, ..self.meta()? };
         self.put(keys::META.into(), meta);
-        self.push(entry);
         Ok(())
     }
 
@@ -574,8 +575,9 @@ impl<S: Rows> Draft<S> {
             });
             self.rows.insert(keys::every(name) + &keys::number(seq), Some(Row::Mark));
             self.rows.insert(keys::open(name) + &keys::number(seq), Some(Row::Mark));
-            let tally: Tally = self.find(&keys::tally(name))?.unwrap_or_default();
-            self.put(keys::tally(name), Tally { open: tally.open + 1, last: tally.last.max(seq) });
+            let Tally { open, first, last } = self.find(&keys::tally(name))?.unwrap_or_default();
+            let first = if open == 0 { seq } else { first.min(seq) };
+            self.put(keys::tally(name), Tally { open: open + 1, first, last: last.max(seq) });
         }
         Ok(())
     }
@@ -588,9 +590,15 @@ impl<S: Rows> Draft<S> {
         };
         let row = edit(row);
         if row.state == State::Done {
-            self.remove(keys::open(consumer) + &keys::number(row.seq));
-            let tally: Tally = self.find(&keys::tally(consumer))?.unwrap_or_default();
-            self.put(keys::tally(consumer), Tally { open: tally.open.saturating_sub(1), ..tally });
+            let prefix = keys::open(consumer);
+            let key = prefix.clone() + &keys::number(row.seq);
+            self.remove(key.clone());
+            let mut tally: Tally = self.find(&keys::tally(consumer))?.unwrap_or_default();
+            tally.open = tally.open.saturating_sub(1);
+            if tally.first == row.seq {
+                tally.first = self.after(&prefix, &key)?.and_then(|(key, _)| keys::trailing(&key)).unwrap_or(0);
+            }
+            self.put(keys::tally(consumer), tally);
         }
         self.put(keys::delivery(id, consumer), row);
         Ok(())

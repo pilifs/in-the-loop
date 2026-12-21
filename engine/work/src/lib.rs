@@ -19,7 +19,7 @@ pub use model::{Change, Entry, Event, Outcome, Target};
 pub use request::{Answer, Ask, Claim, Cover, Issue, Put, Record, Release, Renew, Request, Retry, Settle};
 pub use rows::{Draft, Memory, Row, Rows, State};
 pub use rules::{Decision, Failed, Fault, Reason, Reply, Work};
-pub use view::{Answered, Filter, Handed, Item, Listed, Progress, Shown};
+pub use view::{Answered, Filter, Handed, Item, Progress, Shown};
 
 use itl_engine::{journal::{Identity, SingleFlight}, At, Rule};
 use serde::Serialize;

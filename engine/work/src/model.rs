@@ -55,7 +55,7 @@ pub struct Target {
     pub due: u64,
 }
 
-fn is_zero(n: &u64) -> bool { *n == 0 }
+pub(crate) fn is_zero(n: &u64) -> bool { *n == 0 }
 
 /// How a worker leaves the work it claimed. Only `Done` is final.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

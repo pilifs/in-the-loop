@@ -10,6 +10,7 @@ use std::{
 };
 
 mod snapshot;
+pub mod work;
 mod payload;
 pub use payload::{DETAIL, APPLICATION, MissingPayload, PAYLOAD_LIMIT};
 
@@ -120,13 +121,13 @@ fn folder(path: &Path) -> Result<()> {
     Ok(())
 }
 
-fn location(root: &Path, create: bool) -> Result<PathBuf> {
+/// The user's state folder and ITL's part of it. Neither may lie in `root`.
+fn state(root: &Path) -> Result<(PathBuf, PathBuf)> {
     let home = env::var_os("XDG_STATE_HOME").filter(|p| !p.is_empty()).map(PathBuf::from)
         .or_else(|| env::var_os("HOME").map(|p| PathBuf::from(p).join(".local/state")))
         .ok_or("no private state directory configured")?;
-    let root = root.canonicalize()?;
     let base = home.join("itl");
-    if !home.is_absolute() || base.starts_with(&root) || home.components().any(|c| c == Component::ParentDir) {
+    if !home.is_absolute() || base.starts_with(root) || home.components().any(|c| c == Component::ParentDir) {
         return Err("state must be an absolute path outside the worktree".into());
     }
     // Reject symlink redirection before creating even an intermediate directory.
@@ -137,6 +138,12 @@ fn location(root: &Path, create: bool) -> Result<PathBuf> {
             _ => {}
         }
     }
+    Ok((home, base))
+}
+
+fn location(root: &Path, create: bool) -> Result<PathBuf> {
+    let root = root.canonicalize()?;
+    let (home, base) = state(&root)?;
     let git = root.join(".git").symlink_metadata()?;
     let mut scope = root.as_os_str().as_bytes().to_vec();
     scope.extend_from_slice(&git.dev().to_le_bytes());

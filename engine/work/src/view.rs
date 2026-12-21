@@ -48,6 +48,7 @@ pub struct Answered { pub state: String, pub generation: u64, pub selected: bool
 pub struct Shown {
     pub seq: u64,
     pub event: Event,
+    /// Only for a command.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub command: Option<Answered>,
     pub consumers: Vec<Handed>,
@@ -55,26 +56,21 @@ pub struct Shown {
 
 /// What is current for an item. Generation zero means no command was selected.
 #[derive(Clone, Debug, PartialEq, Serialize)]
-pub struct Item { pub item: String, pub generation: u64, pub command: Option<String>, pub latest: Option<String> }
+pub struct Item { pub item: String, pub generation: u64, pub command: Option<Shown>, pub latest: Option<Shown> }
 
-/// Events in recorded order. Every condition given must hold.
+/// Which events to list, in recorded order. Every condition given must hold.
 #[derive(Clone, Debug, Default)]
 pub struct Filter {
+    /// Only events handed to it, and only its side of them.
     pub consumer: Option<String>,
-    /// Only with a consumer.
+    /// The state of that consumer's work. Only with a consumer.
     pub state: Option<State>,
+    /// Only commands, in one of these states.
+    pub commands: Vec<String>,
     pub keys: BTreeMap<String, String>,
     /// Start after this event number.
     pub after: u64,
     pub limit: usize,
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize)]
-pub struct Listed {
-    pub seq: u64,
-    pub event: Event,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub work: Option<Handed>,
 }
 
 impl<S: Rows> Draft<S> {
@@ -90,20 +86,15 @@ impl<S: Rows> Draft<S> {
     }
 
     pub fn progress(&self, consumer: &str) -> Checked<Progress, S> {
-        let Tally { open: outstanding, last } = self.find(&keys::tally(consumer))?.unwrap_or_default();
-        let (every, open) = (keys::every(consumer), keys::open(consumer));
-        let next = self.after(&open, &open)?.map(|(key, _)| key);
+        let Tally { open: outstanding, first, last } = self.find(&keys::tally(consumer))?.unwrap_or_default();
+        let every = keys::every(consumer);
         // Everything before the first open event is done, so its neighbor is too.
-        let upto = match next.as_deref().and_then(keys::trailing) {
-            Some(seq) => format!("{every}{}", keys::number(seq)),
-            None => keys::end(&every),
-        };
+        let upto = if first > 0 { format!("{every}{}", keys::number(first)) } else { keys::end(&every) };
         let settled = self.before(&every, &upto)?.map(|(key, _)| key);
-        let id = |key: Option<String>| key.map(|key| self.indexed(&key)).transpose();
+        let id = |seq: u64| (seq > 0).then(|| self.indexed(&keys::seq(seq))).transpose();
         Ok(Progress {
-            consumer: consumer.to_owned(), outstanding,
-            observed_through: id((last > 0).then(|| format!("{every}{}", keys::number(last))))?,
-            next_outstanding: id(next)?, settled_through: id(settled)?,
+            consumer: consumer.to_owned(), outstanding, observed_through: id(last)?, next_outstanding: id(first)?,
+            settled_through: settled.map(|key| self.indexed(&key)).transpose()?,
         })
     }
 
@@ -116,34 +107,69 @@ impl<S: Rows> Draft<S> {
         })
     }
 
-    pub fn show(&self, id: &str) -> Checked<Option<Shown>, S> {
+    pub fn show(&self, id: &str) -> Checked<Option<Shown>, S> { self.shown(id, None) }
+
+    /// An event with all its consumers, or with one.
+    fn shown(&self, id: &str, only: Option<&str>) -> Checked<Option<Shown>, S> {
         let Some(known) = self.find::<Known>(&keys::known(id))? else { return Ok(None) };
         let event = self.event(&known)?;
         let command = match self.find::<Command>(&keys::command(id))? {
             Some(row) => Some(Answered {
-                selected: self.current(&event.item)?.command.as_deref() == Some(id),
+                selected: self.find::<Selection>(&keys::selection(&event.item))?.is_some_and(|row| row.command == id),
                 state: row.state, generation: row.generation, answer: self.text(row.said)?,
             }),
             None => None,
         };
         let prefix = keys::deliveries(id);
-        let (mut from, mut consumers) = (prefix.clone(), Vec::new());
-        while let Some((key, _)) = self.after(&prefix, &from)? {
-            let consumer = &key[prefix.len()..];
+        let mut consumers = Vec::new();
+        if let Some(consumer) = only {
             if let Some(row) = self.delivery(id, consumer)? { consumers.push(self.handed(consumer, row)?); }
-            from = key;
+        } else {
+            let mut from = prefix.clone();
+            while let Some((key, _)) = self.after(&prefix, &from)? {
+                let consumer = &key[prefix.len()..];
+                if let Some(row) = self.delivery(id, consumer)? { consumers.push(self.handed(consumer, row)?); }
+                from = key;
+            }
         }
         Ok(Some(Shown { seq: known.seq, event, command, consumers }))
     }
 
-    pub fn current(&self, item: &str) -> Checked<Item, S> {
+    pub fn item(&self, item: &str) -> Checked<Item, S> {
         let selection = self.find::<Selection>(&keys::selection(item))?;
         let latest = self.find::<Latest>(&keys::latest(item))?;
+        let show = |id: Option<String>| id.map(|id| self.show(&id)).transpose().map(Option::flatten);
         Ok(Item {
             item: item.to_owned(), generation: selection.as_ref().map_or(0, |row| row.generation),
-            command: selection.map(|row| row.command), latest: latest.map(|row| row.event),
+            command: show(selection.map(|row| row.command))?, latest: show(latest.map(|row| row.event))?,
         })
     }
+
+    /// Items by name, among those with a selected command or a latest event.
+    pub fn items(&self, prefix: &str, after: &str, limit: usize) -> Checked<Vec<Item>, S> {
+        let (mut from, mut found) = (after.to_owned(), Vec::new());
+        while found.len() < limit {
+            let mut next: Option<String> = None;
+            for row in [keys::selection(""), keys::latest("")] {
+                // Start at the prefix itself, which may be a whole name.
+                let here = format!("{row}{prefix}");
+                let first = if from.is_empty() { self.row(&here)?.map(|_| here.clone()) } else { None };
+                let key = match first { Some(key) => Some(key), None => self.after(&here, &format!("{row}{}", from.as_str().max(prefix)))?.map(|(key, _)| key) };
+                let name = key.map(|key| key[row.len()..].to_owned());
+                next = [next, name].into_iter().flatten().min();
+            }
+            let Some(name) = next else { break };
+            found.push(self.item(&name)?);
+            from = name;
+        }
+        Ok(found)
+    }
+
+    /// Whether new work is stopped, and how often that changed.
+    pub fn mode(&self) -> Checked<(bool, u64), S> { self.meta().map(|meta| (meta.paused, meta.generation)) }
+
+    /// How many events were recorded.
+    pub fn count(&self) -> Checked<u64, S> { self.meta().map(|meta| meta.events) }
 
     /// A named value and its generation. Generation zero means it was never set.
     pub fn named(&self, name: &str) -> Checked<(u64, Option<Json>), S> {
@@ -151,7 +177,7 @@ impl<S: Rows> Draft<S> {
         Ok((row.generation, self.text(Some(row.place))?))
     }
 
-    pub fn list(&self, filter: &Filter) -> Checked<Vec<Listed>, S> {
+    pub fn list(&self, filter: &Filter) -> Checked<Vec<Shown>, S> {
         // Walk the narrowest index that applies and test the rest by lookup.
         let mut keys = filter.keys.iter();
         let prefix = match (&filter.consumer, filter.state) {
@@ -168,21 +194,24 @@ impl<S: Rows> Draft<S> {
             let Some((key, _)) = self.after(&prefix, &from)? else { break };
             let id = self.indexed(&key)?;
             from = key;
-            let known = self.known(&id)?;
-            let mut matches = true;
-            for (name, value) in &filter.keys {
-                matches &= self.row(&(keys::index(name, value) + &keys::number(known.seq)))?.is_some();
-            }
-            let work = match &filter.consumer {
-                Some(consumer) => {
-                    let row = self.delivery(&id, consumer)?.filter(|row| filter.state.is_none_or(|state| row.state == state));
-                    matches &= row.is_some();
-                    row.map(|row| self.handed(consumer, row)).transpose()?
-                }
-                None => None,
-            };
-            if matches { found.push(Listed { seq: known.seq, event: self.event(&known)?, work }); }
+            if self.fits(&id, filter)? { found.extend(self.shown(&id, filter.consumer.as_deref())?); }
         }
         Ok(found)
+    }
+
+    fn fits(&self, id: &str, filter: &Filter) -> Checked<bool, S> {
+        if let Some(consumer) = &filter.consumer {
+            let row = self.delivery(id, consumer)?;
+            if !row.is_some_and(|row| filter.state.is_none_or(|state| row.state == state)) { return Ok(false); }
+        }
+        if !filter.commands.is_empty() {
+            let row = self.find::<Command>(&keys::command(id))?;
+            if !row.is_some_and(|row| filter.commands.contains(&row.state)) { return Ok(false); }
+        }
+        let seq = keys::number(self.known(id)?.seq);
+        for (name, value) in &filter.keys {
+            if self.row(&(keys::index(name, value) + &seq))?.is_none() { return Ok(false); }
+        }
+        Ok(true)
     }
 }
