@@ -286,6 +286,13 @@ class Coverage(unittest.TestCase):
         chain, = project(results, [edition], native)
         self.assertEqual([r.get("ref") or r["event"] for r in chain["accepted"]], ["first", "second"])
         self.assertEqual(chain["delivered"], ["a", "d", "b"])
+        joined, = project(results, [dict(edition, writerRef="second")], native)
+        accepted, = joined["accepted"]
+        self.assertEqual((accepted["ref"], accepted["event"]), ("second", "first"))
+        self.assertEqual(joined["delivered"], chain["delivered"])
+        other, = project(results, [dict(edition, writerRef="second")],
+                         dict(editions=[dict(second, revision="another")]))
+        self.assertEqual(len(other["accepted"]), 2)
         # Keep the original short circuit once every requested pin is found.
         trailing = dict(edition, receipts=[pin, {}])
         self.assertEqual(project(results, [trailing], native), [chain])

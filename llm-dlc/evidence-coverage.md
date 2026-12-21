@@ -8,6 +8,10 @@ available specification and staged result digest agree. A finish without
 a matching collector receipt does not count as a result. Each link identifies
 the stream and occurrence included in this interval.
 
+When an independent roster names the exact writer publication already mirrored
+in the journal, the accepted judgment keeps both the native reference and the
+ITL event ID. Equal review bytes at different revisions remain distinct.
+
 The [reader](tools/evidence_coverage.py) checks these questions separately.
 
 ## Try a missing write

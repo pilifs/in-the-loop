@@ -258,7 +258,9 @@ def project(streams, native, on_gap):
                     finishes.append((stream, group["job"], finish))
         for edition in checked.editions.values():
             if edition["event"] not in prior:
-                editions.append(dict(stream=stream, **edition))
+                writer = checked.rows[edition["event"]]
+                ref = writer["key"] if factory.identity(writer["source"], writer["key"]) == edition["event"] else None
+                editions.append(dict(stream=stream, writerRef=ref, **edition))
         # These supplemental edges were checked with full stream context.
         # Re-reading just a suffix can drop the open or the original receipt.
         local[stream] = [r for r in rows if not r.get("_prior") and not r["source"].startswith("runner-attempts/")
@@ -386,13 +388,25 @@ def reviews(results, editions, native):
                         or not all(i in outputs for i in judgment["inputs"])):
                     continue
                 chain["judgments"].append(dict(stream=stream, **judgment))
+                witnessed = {}
                 for edition in selected:
                     if (edition["case"] != plan["case"] or not edition.get("revision")
                             or not edition.get("reviewSha256") or edition["reviewSha256"] != judgment["reviewSha256"]):
                         continue
                     proof = dict(**factory.fields(edition, "stream event ref case revision reviewSha256"),
                                  judgment=_ref(stream, judgment["event"]))
-                    chain["accepted"].append(proof)
+                    # An independent roster can name the very publication
+                    # already mirrored in the journal. Keep both handles and
+                    # check acknowledgments in each namespace, but count the
+                    # one acceptance only once. Equal review bytes alone do
+                    # not establish that two publications are the same.
+                    prior = witnessed.get((edition.get("ref"), edition["revision"]))
+                    if prior and edition.get("stream", prior["stream"]) == prior["stream"]:
+                        prior["ref"] = edition["ref"]
+                    else:
+                        chain["accepted"].append(proof)
+                    if edition.get("writerRef") and edition.get("stream") and edition.get("event"):
+                        witnessed[edition["writerRef"], edition["revision"]] = proof
                     reference = edition.get("ref") or (edition.get("stream") and edition.get("event"))
                     if reference and native.get("deliveries"):
                         if delivery_refs is None:
