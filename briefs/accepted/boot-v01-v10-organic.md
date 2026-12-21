@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-v01-v10-organic
-revision: 6
-definitionSha256: 11043e3995733c7b754443f641d7dddb7f857e14dd462b628d88acd8c8cc925a
-predecessor: 52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c
+revision: 7
+definitionSha256: 220118eaf3e6e2667aa051975f1a2682be0581095087552728ef01087be36ae1
+predecessor: 11043e3995733c7b754443f641d7dddb7f857e14dd462b628d88acd8c8cc925a
 recordKind: runnable
 ---
 
@@ -448,9 +448,9 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
       "copyPath": "llm-dlc/loops/boot-v01-v10-organic.md",
       "kind": "legacy-import"
     },
-    "predecessor": "52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c",
+    "predecessor": "11043e3995733c7b754443f641d7dddb7f857e14dd462b628d88acd8c8cc925a",
     "queueName": "boot-v01-v10-organic",
-    "revision": 6
+    "revision": 7
   },
   "members": {},
   "prompts": {
@@ -588,6 +588,7 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
       "aimsToUnblock": [],
       "cycles": "0",
       "earlySetup": "no",
+      "ending": "bounded",
       "holdAfter": "no",
       "kind": "pull-requests",
       "memory": "20G",
@@ -631,7 +632,7 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
       "reviewHandover": "built-in",
       "reviewSession": "built-in",
       "session": "kind pull-requests",
-      "setup": "kind pull-requests",
+      "setup": "amended",
       "setupClient": "built-in",
       "setupContinue": "built-in",
       "setupEffort": "kind pull-requests",
@@ -679,7 +680,7 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
         "client": "claude",
         "effort": "high",
         "enabled": true,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     },
     "requestedEnvelope": {
@@ -698,8 +699,8 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-v01-v10-organic` · **Revision:** `6` · **Record kind:** `runnable`
-- **Definition SHA-256:** `11043e3995733c7b754443f641d7dddb7f857e14dd462b628d88acd8c8cc925a` · **Predecessor:** `52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c`
+- **Brief ID:** `boot-v01-v10-organic` · **Revision:** `7` · **Record kind:** `runnable`
+- **Definition SHA-256:** `220118eaf3e6e2667aa051975f1a2682be0581095087552728ef01087be36ae1` · **Predecessor:** `11043e3995733c7b754443f641d7dddb7f857e14dd462b628d88acd8c8cc925a`
 
 ### Runs and Results
 
@@ -726,6 +727,7 @@ Not yet executed.
 | 2026-12-15T18:00:02Z | 3 → 4 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.earlySetup | The user turned early setup off for future briefs; ordinary setup runs on each brief's turn. |
 | 2026-12-21T13:10:44Z | 4 → 5 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle. |
 | 2026-12-21T13:30:24Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.review.session.scope.reviewClient, settings.phases.review.client, settings.phases.review.effort, settings.phases.review.… | The user chose a Codex Astra 6.3 max review (one cycle) for Boot v01-v10, from the opposing family to its Gemini domain. |
+| 2026-12-21T22:21:49Z | 6 → 7 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -752,6 +754,10 @@ Not yet executed.
     },
     "ev-8965d5b00e8c28c7": {
       "at": "2026-12-21T13:10:44Z",
+      "kind": "settings-change"
+    },
+    "ev-9d22a7393941ecea": {
+      "at": "2026-12-21T22:21:49Z",
       "kind": "settings-change"
     },
     "ev-fc964c87e6ecdb73": {
@@ -1116,9 +1122,43 @@ Not yet executed.
       "priorDefinitionSha256": "52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c",
       "priorRevision": 5,
       "reason": "The user chose a Codex Astra 6.3 max review (one cycle) for Boot v01-v10, from the opposing family to its Gemini domain."
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "settings.execution.ending",
+        "settings.origins.setup",
+        "settings.phases.setup.model"
+      ],
+      "at": "2026-12-21T22:21:49Z",
+      "changes": [
+        {
+          "after": "bounded",
+          "before": null,
+          "field": "settings.execution.ending"
+        },
+        {
+          "after": "amended",
+          "before": "kind pull-requests",
+          "field": "settings.origins.setup"
+        },
+        {
+          "after": "claude-opus-5-6",
+          "before": "claude-opus-5-5",
+          "field": "settings.phases.setup.model"
+        }
+      ],
+      "eventId": "ev-9d22a7393941ecea",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "220118eaf3e6e2667aa051975f1a2682be0581095087552728ef01087be36ae1",
+      "newRevision": 7,
+      "priorDefinitionSha256": "11043e3995733c7b754443f641d7dddb7f857e14dd462b628d88acd8c8cc925a",
+      "priorRevision": 6,
+      "reason": "Use Opus 5.6 for setup (the user, 2026-12-21)"
     }
   ],
-  "definitionSha256": "11043e3995733c7b754443f641d7dddb7f857e14dd462b628d88acd8c8cc925a",
+  "definitionSha256": "220118eaf3e6e2667aa051975f1a2682be0581095087552728ef01087be36ae1",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
