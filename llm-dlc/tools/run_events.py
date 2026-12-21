@@ -179,6 +179,7 @@ def legs(rows, turns, *, on_gap=None):
         elif (source.startswith("writer-run/") and kind == "AgentLegBound"
               or source.startswith("writer/") and kind in STAGES):
             checked_link(row, observe, on_gap=on_gap)
+    attached = []
     for turn in turns:
         ref = turn.get("legBinding")
         if not ref:
@@ -190,15 +191,16 @@ def legs(rows, turns, *, on_gap=None):
                 on_gap(selections[turn["selection"]])
                 continue
             raise ValueError("turn refers to a different controller")
+        attached.append(turn)
         leg["turns"].append(fields(turn, "client selection invocation supplied result interruption submissions jobs planActions itlSession cycle purpose policy"))
     if progress:
         import loop_events
-        loop_events.attach(progress, bindings, turns, on_gap)
+        loop_events.attach(progress, bindings, attached, on_gap)
     return sorted(commands.values(), key=lambda leg: (leg["repository"], leg["run"], leg["generation"]))
 
 
 def describe(reports):
-    from client_events import describe_interruption, describe_plans, describe_submissions
+    from client_events import describe_interruption, describe_plans, describe_policy, describe_submissions
     if not reports:
         print("No recorded controller requests.")
     for leg in reports:
@@ -221,9 +223,19 @@ def describe(reports):
                   "supplied", turn["supplied"] or "unobserved")
             if turn["result"]:
                 print("    client", turn["result"]["outcome"], turn["result"]["event"])
+            describe_policy(turn, "    ")
             describe_interruption(turn, "    ")
             describe_plans(turn, "    ", detailed=False)
             describe_submissions(turn, "    ")
+        for item in leg.get("results", []):
+            usd = "cost unknown" if item["turnUsd"] is None else f'${item["turnUsd"]:.2f}'
+            print("  cycle", item["cycle"], item["purpose"], "result", item["ordinal"], item["outcome"],
+                  "· steps", item["steps"] if item["steps"] is not None else "unknown", "·", usd, item["event"])
+        for item in leg.get("cycleDecisions", []):
+            question = f' · conductor event {item["question"]}' if item["question"] else ""
+            print("  cycle", item["cycle"], item["decision"], item["basis"] + question, item["event"])
+        for item in leg.get("compactionPolicy", []):
+            print("  cycle", item["cycle"], item["requested"], item["outcome"], item["event"])
         for item in leg.get("compactions", []):
             print("  compaction", item["invocation"], json.dumps(item.get("results", item.get("decision"))))
         if (leg.get("recording") or {}).get("gap"):

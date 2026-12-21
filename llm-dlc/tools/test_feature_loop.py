@@ -86,6 +86,83 @@ emit({"type": "result", "subtype": "success", "result": "the stand-in's reply", 
 '''
 
 
+class LoopHistory(unittest.TestCase):
+    def test_each_result_and_consumed_verdict_follow_just_the_original_selection(self):
+        from unittest.mock import patch
+        import loop_events as loop
+        import client_events
+        from test_factory_events import History
+        inv, session, leg, selection = (ch*32 for ch in "abcd")
+        turn = dict(selection=selection, invocation=inv, itlSession=session, legBinding=leg,
+                    client="claude", cycle=1, purpose="cycle")
+        journal = History(Path("."))
+        with tempfile.TemporaryDirectory() as home, patch.object(loop.factory_launch, "destination", return_value=journal):
+            path = Path(home) / "feature-loop-observation.test"
+            path.touch(mode=0o600)
+            env = dict(ITL_EVENT_SESSION=session, ITL_EVENT_LOOP_KIND="cycle", ITL_EVENT_LOOP_CYCLE="1",
+                       ITL_EVENT_LOOP_MARKER=str(path))
+            loop.notify(env, journal, inv, leg, "claude", selection)
+            progress = loop.Progress(path, "/fixture", False)
+            progress.result(dict(parent_tool_use_id="private", subtype="success", num_turns=42), dict(turnUsd=1))
+            progress.result(dict(subtype="success", num_turns=4, duration_ms=200, result="private",
+                                 total_cost_usd=100), dict(turnUsd=0.25))
+            progress.result(dict(subtype="error_failure", num_turns=True, duration_ms=-1,
+                                 total_cost_usd=101), dict(turnUsd=float("nan")))
+            progress.close()
+            with patch.object(client_events, "active_leg"):
+                loop.compaction_policy(journal, leg, session, 0, "claude", "completed")
+            for name in ("prior.turn", "private.turn"):
+                conductor.append_event(Path(home), type="run", needsVerdict=True,
+                                       cycle=1, turn=name, session=session)
+            loop.cycle_decision(journal, leg, session, 1, Path(home), "private.turn", inv, selection,
+                                "continue", "watcher", True)
+            with self.assertRaises(ValueError):
+                loop.cycle_decision(journal, leg, session, 1, Path(home), "missing.turn", inv, selection,
+                                    "continue", "watcher", True)
+        rows = list(journal.rows.values())
+        self.assertNotIn("private", json.dumps(rows))
+        legs = {leg: {}}
+        loop.attach(rows, legs, [turn], None)
+        first, second = legs[leg]["results"]
+        self.assertEqual((first["ordinal"], first["steps"], first["durationMs"], first["turnUsd"]), (1, 4, 200, 0.25))
+        self.assertEqual((second["ordinal"], second["steps"], second["durationMs"], second["turnUsd"],
+                          second["outcome"]), (2, None, None, None, "failed"))
+        decision, = legs[leg]["cycleDecisions"]
+        self.assertEqual((decision["selection"], decision["decision"], decision["question"]), (selection, "continue", 2))
+        self.assertEqual(legs[leg]["compactionPolicy"][0]["outcome"], "completed")
+        rows[0]["inputs"][1] = "f"*32
+        rows[1]["data"]["turnUsd"] = True
+        rows[2]["data"]["outcome"] = "skipped-auto"
+        rows[3]["data"]["cycle"] = 2
+        gaps, legs = [], {leg: {}, "f"*32: {}}
+        loop.attach(rows, legs, [turn], gaps.append)
+        self.assertEqual(gaps, rows)
+        self.assertFalse(legs[leg])
+
+    def test_no_watch_question_and_a_missing_observer_never_invent_a_verdict(self):
+        from unittest.mock import patch
+        import loop_events as loop
+        import client_events
+        from test_factory_events import History
+        inv, session, leg, selection = (ch*32 for ch in "abcd")
+        turn = dict(selection=selection, invocation=inv, itlSession=session, legBinding=leg,
+                    client="agy", cycle=2, purpose="cycle")
+        journal = History(Path("."))
+        with patch.object(client_events, "active_leg"):
+            loop.compaction_policy(journal, leg, session, 0, "agy", "skipped-auto")
+        loop.cycle_decision(journal, leg, session, 2, None, None, inv, selection, "not-asked", "count", True)
+        legs = {leg: {}}
+        loop.attach(journal.rows.values(), legs, [turn], None)
+        policy, = legs[leg]["compactionPolicy"]
+        self.assertEqual((policy["requested"], policy["outcome"]), ("compact-first", "skipped-auto"))
+        decision, = legs[leg]["cycleDecisions"]
+        self.assertEqual((decision["decision"], decision["question"]), ("not-asked", None))
+        with tempfile.TemporaryDirectory() as home, patch("sys.stderr"):
+            observer = loop.Progress(Path(home) / "missing", "/fixture", False)
+            observer.result(dict(subtype="success"), None)
+            self.assertTrue(observer.disabled)
+
+
 @cost("tool")
 class TheLoop(unittest.TestCase):
     def setUp(self):
@@ -306,6 +383,8 @@ args = sys.argv[1:]
         thread.join(5)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual((self.asked["type"], self.asked["cycle"], self.asked["tokens"]), ("compaction", "1", 600000))
+        self.assertEqual((self.asked["compactFirst"], self.asked["topLevelToolCalls"]), ("not-requested", 0))
+        self.assertIn("during the cycle", self.asked["question"])
         self.assertIsNone(self.asked.get("item"))
         self.assertTrue(self.asked["transcript"].endswith(".jsonl"))
         record = self.record()

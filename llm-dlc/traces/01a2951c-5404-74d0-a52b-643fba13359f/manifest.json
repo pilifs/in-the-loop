@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T13:13:05.340Z",
-  "duration_seconds": 60783,
+  "ended": "2026-12-21T13:14:07.541Z",
+  "duration_seconds": 60845,
   "stats": {
     "turns": 45,
-    "api_calls": 2237,
-    "tool_calls": 3936,
+    "api_calls": 2244,
+    "tool_calls": 3948,
     "tool_errors": 58,
     "compactions": 7,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 4447751,
-      "output_tokens": 934795,
-      "cache_read_input_tokens": 643667067,
+      "input_tokens": 4459687,
+      "output_tokens": 936578,
+      "cache_read_input_tokens": 645806747,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1913,
-    "Bash": 1876,
+    "exec": 1918,
+    "Bash": 1882,
     "followup_task": 64,
-    "send_message": 35,
+    "send_message": 36,
     "spawn_agent": 23,
     "request_user_input_async": 12,
     "list_agents": 6,
@@ -150,24 +150,24 @@
     {
       "index": 7,
       "started": "2026-12-21T12:43:10.233Z",
-      "ended": "2026-12-21T13:13:05.340Z",
+      "ended": "2026-12-21T13:14:07.541Z",
       "turns": 2,
-      "api_calls": 125,
+      "api_calls": 132,
       "usage": {
-        "input_tokens": 303665,
-        "output_tokens": 40011,
-        "cache_read_input_tokens": 24121263,
+        "input_tokens": 315601,
+        "output_tokens": 41794,
+        "cache_read_input_tokens": 26260943,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 301754
+      "peak_context_tokens": 313122
     }
   ],
   "log": {
-    "sha256": "8fdc90292a5275c681fbe44b62cc2c4227dd2a3ecab2ce2e88dc77d983f89469",
-    "bytes": 32325381,
-    "lines": 17852,
+    "sha256": "f6fcd3351463d805112cbc537436eb531f10c49b901dc9aa5c6e020376f9bd32",
+    "bytes": 32429725,
+    "lines": 17905,
     "gzip_bytes": null,
-    "cutId": "ed8e2af5df33c2e96ab73c3b71ca43858dffbe8beebfc01f0f2a0ab4099e31f4",
+    "cutId": "bba9a6985cc5a1148d3adb25b8b3f002f1bdb28ac9c2fbb4e870a0865330a254",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -860,6 +860,14 @@
       "summary": "Run admitted schedules when all finite questions are withheld",
       "body": "Keep the original comparison nonempty and bind the runtime to the worker receipt. Skip the finite replay only for independently eligible schedules and retain the blocked sides as open. Require the reviewer to reproduce that gate.\n\nPassed 34 focused tests including mismatched runtime, altered marker and fake measurement controls. Rechecked 98 outputs from four schedule receipts and both projected review pairs.",
       "log_sha256": "8fdc90292a5275c681fbe44b62cc2c4227dd2a3ecab2ce2e88dc77d983f89469"
+    },
+    {
+      "change_id": "rkyqymyosptnvruustulkzpsopmnrolu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record per-result loop costs and decisions with the actual handover",
+      "body": "Expose provider result ordinals, steps, isolated costs and the decision the controller consumed without storing watcher prose. Report when agy uses automatic compaction and explain why full access needs no extra journal grant.\n\nPassed 14 focused controls and three isolated managed-loop rehearsals covering a count limit, a watcher stop, and automatic agy compaction. A delayed producer confirmed prompt line flushing.",
+      "log_sha256": "f6fcd3351463d805112cbc537436eb531f10c49b901dc9aa5c6e020376f9bd32"
     }
   ],
   "logs": {
@@ -1634,6 +1642,15 @@
       "lines": 17852,
       "gzip_bytes": null,
       "cutId": "ed8e2af5df33c2e96ab73c3b71ca43858dffbe8beebfc01f0f2a0ab4099e31f4",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "f6fcd3351463d805112cbc537436eb531f10c49b901dc9aa5c6e020376f9bd32": {
+      "url": null,
+      "bytes": 32429725,
+      "lines": 17905,
+      "gzip_bytes": null,
+      "cutId": "bba9a6985cc5a1148d3adb25b8b3f002f1bdb28ac9c2fbb4e870a0865330a254",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

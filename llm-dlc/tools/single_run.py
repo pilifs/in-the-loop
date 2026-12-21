@@ -29,7 +29,8 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
         leg keeps the count of cycles and the queue's setting of the leg before unless it is given its own
         (--cycles N, 0 for no limit; --verification), and `start` prints what it kept. A Codex run is checked
         first: that the client is given this checkout's CLAUDE.md whole in the agent's folder, and, at a restart,
-        that the thread the run had can still be found. --compact-first compacts the session the leg continues
+        that the thread the run had can still be found. Managed agy uses automatic compaction during work and skips
+        the manual request. Otherwise --compact-first compacts the session the leg continues
         before its first text (refused for a new session that is no fork): the brief queue gives it at a handover,
         when the session a domain run is to continue is near its compaction point (brief_queue.py: handover). With
         --fork it compacts the fork's copy, straight after the fork and before the run's first text, and never the
@@ -843,7 +844,9 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
         "client": client, "model": data["model"], **({"runs": resolved["model"]} if resolved["model"] != data["model"] else {}),
         "effort": data["effort"], **({"compactAt": compact_at} if compact_at else {}), "memory": memory,
         "cycles": cycles or "no limit",
-        **({"compactFirst": (f"the fork's copy of session {fork_of} is compacted straight after the fork, before the run's "
+        **({"compactFirst": ("manual compaction requested but skipped for agy, which compacts automatically during work"
+                             if client == "agy" else
+                             f"the fork's copy of session {fork_of} is compacted straight after the fork, before the run's "
                              f"first text; session {fork_of} itself is not touched: its "
                              f"{'thread and its binding are' if client in ('codex', 'agy') else 'transcript is'} only read"
                              if fork_pending else

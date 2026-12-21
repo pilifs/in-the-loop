@@ -591,6 +591,27 @@ print(json.dumps(dict(added=[])))
                 self.assertEqual(client_events.turns([*recorded, late], on_gap=gaps.append), [report])
                 self.assertEqual(gaps, [late])
 
+    def test_tool_display_flushes_before_the_next_provider_update(self):
+        import agy_client
+        class Output(io.StringIO):
+            flushed = ""
+
+            def flush(self):
+                self.flushed = self.getvalue()
+        output = Output()
+
+        def rows():
+            for state in ("ACTIVE", "DONE"):
+                yield json.dumps(dict(event="step_update", step_update=dict(
+                    step_index=1, step_type="tool", tool_name="run_command", state=state))) + "\n"
+                # A blocking read for the next line must happen after delivery.
+                expected = "tool_use" if state == "ACTIVE" else "tool_result"
+                self.assertEqual(json.loads(output.flushed.splitlines()[-1])["message"]["content"][0]["type"], expected)
+
+        with mock.patch.object(sys, "stdout", output):
+            agy_client._read_agy_stream(agent_client, SimpleNamespace(stdout=rows()), self.dir / "attempt", self.session,
+                                        self.dir, "local", "high", 1, None, None, SimpleNamespace(items=0), mock.Mock())
+
     def test_itl_pairs_only_explicit_tool_steps_on_the_same_client_attempt(self):
         import client_events
         history = mock.Mock()
@@ -614,7 +635,7 @@ print(json.dumps(dict(added=[])))
         step("write_file", "DONE", 2)
         step("run_command", "ACTIVE", 3)
         step("run_command", "ACTIVE", 3)
-        step("run_command", "DONE", 3)
+        step("run_command", "DONE", 3, tool_info=dict(output="Command exited with code 1."))
         step("manage_task", "ACTIVE", 4, tool_info={"parameters": {"task": "private"}})
         step("manage_task", "DONE", 4)
         turn.finished(0, "success")
@@ -632,6 +653,7 @@ print(json.dumps(dict(added=[])))
         self.assertTrue(task["start"] and task["finish"])
         self.assertEqual(len(rest), 5)
         self.assertFalse(any(t["start"] and t["finish"] for t in rest))
+        self.assertFalse(any(t.get("exit") is not None for t in rest))
         self.assertNotIn("private", json.dumps(rows))
 
     @cost("tool")
@@ -884,6 +906,7 @@ class AgyFeatureLoopTests(unittest.TestCase):
                 "FEATURE_LOOP_MODEL": "claude-fable-5-2",
                 "FEATURE_LOOP_EFFORT": "high",
                 "FEATURE_LOOP_RECORD_AS": "single-agy-test",
+                "FEATURE_LOOP_COMPACT_FIRST": "1",
                 "FEATURE_LOOP_FIRST": str(first),
                 "FEATURE_LOOP_CONTINUE": str(cont),
                 "LOOP_CONDUCTOR": str(run_dir),
@@ -900,6 +923,10 @@ class AgyFeatureLoopTests(unittest.TestCase):
                                cwd=repo, env=env, capture_output=True, text=True, timeout=60)
             self.assertEqual(r.returncode, 0, r.stdout + "\n" + r.stderr)
             self.assertIn("skipping end-of-cycle compaction for agy", r.stdout)
+            self.assertIn("skipping manual compaction for agy", r.stdout)
+            import conductor
+            policy, = [e for e in conductor.read_events(run_dir) if e["type"] == "compaction"]
+            self.assertEqual((policy["when"], policy["ok"]), ("before-first-cycle", "skipped"))
             records = list((repo / "llm-dlc" / "loop-summaries").glob("*-single-agy-test.md"))
             self.assertEqual(len(records), 1)
             text = records[0].read_text()

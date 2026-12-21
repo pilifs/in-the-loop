@@ -69,6 +69,17 @@ def launch_policy(client, argv, requested, opted_in, journal):
                 journalRequested=bool(opted_in), journalGranted=bool(granted and mode == "workspace-write"))
 
 
+def journal_access(policy):
+    """Describe the exception in the effective sandbox. This never proves a successful write."""
+    if policy["sandbox"] == "danger-full-access":
+        return "not-needed"
+    if policy["sandbox"] != "workspace-write":
+        return policy["sandbox"]
+    if not policy["journalRequested"]:
+        return "not-requested"
+    return "granted" if policy["journalGranted"] else "missing"
+
+
 def active_leg(history, binding, session):
     from writer_ledger import fact_document
     link = history.inspect(binding)
@@ -450,7 +461,7 @@ def turns(rows, *, on_gap=None):
             if parent != report["selection"] or report["supplied"] or report["result"] or "policy" in report:
                 gap(row)
                 continue
-            report["policy"] = dict(event=ident, **{k: data[k] for k in (
+            report["policy"] = dict(event=ident, journalAccess=journal_access(data), **{k: data[k] for k in (
                 "requested", "sandbox", "approval", "journalRequested", "journalGranted")})
             continue
         if kind in ("ContextSupplied", "LaunchFailed"):
@@ -547,6 +558,13 @@ def describe_submissions(turn, indent):
                 print(indent + "   ", result["status"], "·", result["event"])
 
 
+def describe_policy(turn, indent):
+    if policy := turn.get("policy"):
+        access = {"not-needed": "no extra journal grant needed",
+                  "missing": "requested journal grant missing"}.get(policy["journalAccess"])
+        print(indent + "sandbox", policy["sandbox"], "·", access or "journal grant " + policy["journalAccess"])
+
+
 def describe_interruption(turn, indent):
     if stop := turn.get("interruption"):
         print(indent + "observation stopped at", stop["stage"], "· client identity unconfirmed", stop["event"])
@@ -580,6 +598,7 @@ def describe(reports):
             print("  bound", label, show(report["thread"]))
         if report.get("stream"):
             print("  observed stdout", report["stream"])
+        describe_policy(report, "  ")
         describe_interruption(report, "  ")
         if report.get("interruption") and not report["binding"] and report["tools"]:
             print("  tools observed on the process only, no confirmed conversation")

@@ -6,6 +6,9 @@ import re
 import stat
 import sys
 
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from client_events import Events, event, factory_launch, identity, now
 
 SOURCE = "feature-loop"
@@ -19,6 +22,10 @@ def _id(value):
 
 def _count(value):
     return value if type(value) is int and 0 <= value < 2**63 else None
+
+
+def _usd(value):
+    return value if type(value) in (float, int) and 0 <= value <= 1e12 and math.isfinite(value) else None
 
 
 def context(env, invocation):
@@ -98,7 +105,7 @@ class Progress:
             return identity(SOURCE, key)
         except Exception:
             self.disabled = True
-            print("ITL compaction history gap", file=sys.stderr)
+            print("ITL loop history gap", file=sys.stderr)
             return None
 
     def boundary(self, meta):
@@ -117,22 +124,113 @@ class Progress:
             self._append(question + "/decision", "CompactionDecision", dict(decision=verdict), question)
 
     def result(self, result, cost):
-        if not self.manual:
+        if result.get("parent_tool_use_id"):
             return
         self.results += 1
         outcome = result.get("subtype")
         status = "failed" if result.get("is_error") or (isinstance(outcome, str) and outcome.startswith("error")) else (
             "completed" if outcome == "success" else "unknown")
-        amount = (cost or {}).get("turnUsd")
-        if type(amount) not in (float, int) or not 0 <= amount <= 1e12 or not math.isfinite(amount):
-            amount = None
-        self._append("result/" + str(self.results), "CompactionResult",
-                     dict(outcome=status, turnUsd=amount, boundaries=self.count))
+        # A provider total can include earlier turns. Only the accounting
+        # reader knows when it has isolated this result's contribution.
+        self._append("result/" + str(self.results), "CompactionResult" if self.manual else "LoopTurnResult",
+                     dict(outcome=status, turnUsd=_usd((cost or {}).get("turnUsd")), boundaries=self.count,
+                          steps=_count(result.get("num_turns")), durationMs=_count(result.get("duration_ms"))))
 
     def close(self):
         if self.manual and not self.results:
             self.result({}, None)
 
+
+def _question(directory, session, cycle, turn):
+    """The loop's private per-process turn path distinguishes resumed legs."""
+    import conductor
+    matches = [e["n"] for e in conductor.read_events(directory)
+               if e.get("type") == "run" and e.get("needsVerdict") and e.get("turn") == turn
+               and e.get("cycle") == cycle and e.get("session") == session]
+    number, = matches
+    if not _count(number):
+        raise ValueError("invalid conductor reference")
+    return number
+
+
+def cycle_decision(history, binding, session, cycle, directory, turn, invocation, selection, decision, basis, committed):
+    """Capture the decision the loop consumed. A late verdict cannot change it."""
+    if not _id(invocation) or not _id(selection):
+        raise ValueError("missing cycle selection")
+    number = _question(directory, session, cycle, turn) if basis in ("watcher", "timeout") else None
+    data = dict(cycle=cycle, decision=decision, basis=basis, question=number, committed=committed)
+    history.append([event(SOURCE, invocation + "/decision", "CycleDecision", data,
+                          inputs=[invocation, binding, selection], occurred=now())])
+
+
+def compaction_policy(history, binding, session, cycle, client, outcome):
+    """A skipped operation has no invocation. Bind the policy directly to its controller."""
+    from client_events import active_leg
+    active_leg(history, binding, session)
+    data = dict(cycle=cycle, client=client, requested="compact-after" if cycle else "compact-first",
+                outcome=outcome, when="end-of-cycle" if cycle else "before-first-cycle")
+    history.append([event(SOURCE, f"{binding}/compact/{cycle}", "CompactionPolicy", data,
+                          inputs=[binding], occurred=now())])
+
+
+def _observe(operation, session, cycle, *args):
+    cli, binding = os.environ["FEATURE_LOOP_EVENT_CLI"], os.environ["FEATURE_LOOP_EVENT_BINDING"]
+    history = factory_launch.destination(".", cli)
+    if operation == "compact":
+        compaction_policy(history, binding, session, int(cycle), *args)
+    elif operation == "decision":
+        turn, inv, selection, decision, basis, committed = args
+        cycle_decision(history, binding, session, int(cycle), Path(os.environ["LOOP_CONDUCTOR"]),
+                       turn, inv, selection, decision, basis, committed == "yes")
+    else:
+        raise ValueError("unknown observation")
+
+
+def _policy(row, leg):
+    data = row["data"]
+    cycle, outcome, client = data["cycle"], data["outcome"], data["client"]
+    if (_count(cycle) is None or row["key"] != f'{row["inputs"][0]}/compact/{cycle}'
+            or data["when"] != ("end-of-cycle" if cycle else "before-first-cycle")
+            or data["requested"] != ("compact-after" if cycle else "compact-first")
+            or client not in ("agy", "codex", "claude")
+            or outcome not in ("completed", "failed", "skipped-auto", "skipped-fresh")
+            or (outcome == "skipped-auto" and client != "agy") or (outcome == "skipped-fresh" and cycle)):
+        raise ValueError
+    leg.setdefault("compactionPolicy", []).append(dict(event=row["id"], cycle=cycle, client=client,
+        requested=data["requested"], outcome=outcome, when=data["when"]))
+
+
+def _cycle(row, leg, turn):
+    data = row["data"]
+    decision, basis, question = data["decision"], data["basis"], data["question"]
+    if (turn["purpose"] != "cycle" or not _count(data["cycle"]) or data["cycle"] != _count(turn["cycle"])
+            or type(data["committed"]) is not bool or row["key"] != turn["invocation"] + "/decision"
+            or basis not in ("watcher", "timeout", "count", "unavailable")
+            or decision not in (("not-asked",) if basis == "count" else ("stop", "continue"))
+            or (not _count(question) if basis in ("watcher", "timeout") else question is not None)):
+        raise ValueError
+    leg.setdefault("cycleDecisions", []).append(dict(event=row["id"], invocation=turn["invocation"],
+        selection=turn["selection"], cycle=data["cycle"], decision=decision,
+        basis=basis, committed=data["committed"], question=question))
+
+
+def _result(row, leg, turn, manual):
+    inv = turn["invocation"]
+    data = row["data"]
+    if (row["kind"] != ("CompactionResult" if manual else "LoopTurnResult")
+            or _count(turn["cycle"]) is None or turn["purpose"] not in MODES
+            or (turn["purpose"] == "compact") != bool(manual)
+            or not re.fullmatch(inv + "/result/[1-9][0-9]{0,8}", row["key"])
+            or data["outcome"] not in ("completed", "failed", "unknown")
+            or (data["turnUsd"] is not None and _usd(data["turnUsd"]) is None)
+            or any(data.get(k) is not None and _count(data[k]) is None for k in ("steps", "durationMs"))):
+        raise ValueError
+    item = dict(event=row["id"], outcome=data["outcome"], turnUsd=data["turnUsd"])
+    leg.setdefault("results", []).append(dict(**item, invocation=inv, purpose=turn["purpose"],
+        cycle=turn["cycle"], selection=turn.get("selection"), ordinal=int(row["key"].split("/")[-1]),
+        steps=data.get("steps"), durationMs=data.get("durationMs")))
+    if manual:
+        manual["results"].append(item)
 
 
 def attach(rows, legs, turns, on_gap):
@@ -143,10 +241,16 @@ def attach(rows, legs, turns, on_gap):
         if row["source"] != SOURCE or row["version"] != 1:
             continue
         try:
-            inv, binding, *refs = row["inputs"]
             data, kind, ref = row["data"], row["kind"], row["id"]
+            if ref != identity(SOURCE, row["key"]):
+                raise ValueError
+            if kind == "CompactionPolicy":
+                binding, = row["inputs"]
+                _policy(row, legs[binding])
+                continue
+            inv, binding, *refs = row["inputs"]
             leg = legs[binding]
-            if not _id(inv) or ref != identity(SOURCE, row["key"]):
+            if not _id(inv):
                 raise ValueError
             if kind == "CompactionRequested":
                 if (row["key"] != inv or data["purpose"] != "compact" or not _id(data["itlSession"])
@@ -161,7 +265,7 @@ def attach(rows, legs, turns, on_gap):
                 elif refs:
                     raise ValueError
                 subjects[ref] = dict(invocation=inv, legBinding=binding, purpose="compact", itlSession=data["itlSession"],
-                                     client=data["client"], cycle=data["cycle"])
+                                     client=data["client"], cycle=data["cycle"], selection=refs[0] if refs else None)
                 item = dict(event=ref, invocation=inv, client=data["client"], cycle=data["cycle"],
                             itlSession=data["itlSession"], manual=True, boundaries=[], results=[])
                 leg.setdefault("compactions", []).append(item)
@@ -183,13 +287,13 @@ def attach(rows, legs, turns, on_gap):
                 else:
                     leg.setdefault("compactions", []).append(item)
                 parents[ref] = item
-            elif kind == "CompactionResult":
-                usd = data["turnUsd"]
-                if (links or turn["purpose"] != "compact" or not re.fullmatch(inv + "/result/[1-9][0-9]*", row["key"])
-                        or data["outcome"] not in ("completed", "failed", "unknown")
-                        or usd is not None and (type(usd) not in (float, int) or not 0 <= usd <= 1e12)):
+            elif kind in ("CompactionResult", "LoopTurnResult", "CycleDecision"):
+                if links:
                     raise ValueError
-                parents[subject]["results"].append(dict(event=ref, outcome=data["outcome"], turnUsd=usd))
+                if kind == "CycleDecision":
+                    _cycle(row, leg, turn)
+                else:
+                    _result(row, leg, turn, parents.get(subject))
             else:
                 parent, = links
                 item = parents[parent]
@@ -205,5 +309,12 @@ def attach(rows, legs, turns, on_gap):
                     raise ValueError
         except (ValueError, TypeError, KeyError, IndexError):
             if on_gap is None:
-                raise ValueError("unbound compaction observation") from None
+                raise ValueError("unbound loop observation") from None
             on_gap(row)
+
+
+if __name__ == "__main__":
+    try:
+        _observe(*sys.argv[1:])
+    except Exception:
+        sys.exit("ITL loop history gap")

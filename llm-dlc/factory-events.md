@@ -381,7 +381,11 @@ The launcher strips the opt-in from the client environment.
 
 A managed Codex or agy turn reports `LaunchPolicy` with the requested mode,
 the final sandbox and approval options passed to the CLI, and whether the
-journal exception was requested and included. Unknown settings stay unknown.
+journal exception was requested and included. The turns and legs reports
+derive `journalAccess` from those arguments. Full access requires no extra
+grant (`not-needed`). In workspace-write mode, `missing` means the requested
+exception was absent. A read-only launch remains read-only. Unknown settings
+stay unknown.
 These are launch arguments. Host enforcement requires an independent check.
 The observer drops paths, config values outside the allowlist and prompt text.
 
@@ -417,6 +421,30 @@ cannot establish the count before or after compaction. A manual compact
 has its own invocation, `CompactionRequested` and any `CompactionResult`
 records. A missing result leaves the outcome unconfirmed. Null turn cost
 means the price could not be isolated. No replay calls a provider.
+
+The same report separates the compact requested at handover from what the
+loop did. `compactionPolicy` records `CompactionPolicy` against the exact leg.
+Cycle zero precedes the first text. A managed agy handover records
+`compact-first` and `skipped-auto` when it leaves compaction to the client.
+An automatic checkpoint during work can still trigger a conductor question.
+That question includes the elapsed display time and top-level tool calls seen
+so far. The agent can keep working while the conductor decides.
+
+`cycleDecisions` shows the decision the loop consumed, whether the cycle
+committed, and the matching conductor event number when available. A
+`CycleDecision` distinguishes a watcher answer from a timeout, an unavailable
+watcher and a count that prompted no question. Follow the event number in
+that run's conductor history for the original judgment. An interrupted cycle
+can lack a decision.
+
+`results` shows each `LoopTurnResult` for a cycle or summary, alongside
+the existing `CompactionResult` observations. Each invocation numbers its
+results from one. A resumed Claude invocation may have several. The fields
+`steps`, `durationMs` and `turnUsd` use the displayed step count, provider
+duration and the isolated turn cost from the loop's accounting reader. Keep
+unknowns separate when totaling a leg. Count a compaction once, even when it
+appears in both `results` and `compactions`. Loop observations alone cannot
+confirm the provider thread, tool outcomes or process exit.
 
 ## Follow a client turn
 

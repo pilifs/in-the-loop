@@ -52,6 +52,8 @@ if os.environ.get("ITL_VIEWER_LIVE_SOCKET") or os.environ.get("ITL_VIEWER_LIVE_S
 # nothing for the turn: the line then gives the figure of the client and says what it means.
 costs = seen_before = clock = None
 results = 0
+display_started = time.monotonic()
+tool_uses = 0
 try:
     sys.dont_write_bytecode = True  # nothing of this display is left in the working copy of the session at work
     sys.path.insert(0, "llm-dlc/tools")
@@ -133,13 +135,18 @@ def ask_conductor(at, tokens, since, boundary):
     import conductor
     from pathlib import Path
     directory = Path(conductor_dir)
+    elapsed = int(time.monotonic() - display_started)
+    handover = os.environ.get("LOOP_WATCH_HANDOVER") or "unknown"
     asked = conductor.append_event(
         directory, type="compaction", needsVerdict=True, commitSince=False, tokens=tokens, since=since,
+        compactFirst=handover, elapsedSeconds=elapsed, topLevelToolCalls=tool_uses,
         cycle=os.environ.get("LOOP_WATCH_CYCLE"),
         session=os.environ.get("LOOP_WATCH_SESSION"), transcript=os.environ.get("LOOP_WATCH_TRANSCRIPT"),
         deadline=time.time() + conductor_wait,
-        question="The session compacted itself with no commit since change %s (where the cycle began, or the last "
-                 "compaction was). Is the work moving, or is the session stuck?" % since[:12])
+        question="The session compacted during the cycle, %s s into the display with %s top-level tool calls "
+                 "observed. Before the first cycle, manual compaction was %s. No commit since change %s "
+                 "(cycle start or last compaction). Is the work moving, or is the session stuck?"
+                 % (elapsed, tool_uses, handover, since[:12]))
     say("compacted with no commit%s: asking the conductor (event %s), for up to %s s" % (at, asked["n"], conductor_wait))
 
     question = recording.question(boundary, asked["n"]) if recording else None
@@ -221,12 +228,15 @@ def compacted(e):
             base = now
 
 def event(e):
+    global tool_uses
     if e.get("type") == "assistant":
         sub = "subagent " if e.get("parent_tool_use_id") else ""
         for block in e["message"]["content"]:
             if block.get("type") == "text" and block["text"].strip():
                 say(sub + "says: " + block["text"].strip())
             elif block.get("type") == "tool_use":
+                if not sub:
+                    tool_uses += 1
                 i = block.get("input") or {}
                 detail = i.get("description") or i.get("file_path") or i.get("command") or ""
                 detail = " ".join(str(detail).split())[:100]

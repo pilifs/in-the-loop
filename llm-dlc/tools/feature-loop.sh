@@ -450,6 +450,17 @@ trap cleanup EXIT
 # a record with no last line.
 cycle=0
 loop_event_session=
+cycle_invocation=
+cycle_selection=
+pre_turn_compaction=not-requested
+
+# Observation is optional. A failure here cannot cause a client or watcher retry.
+observe_loop() {
+  [[ "${FEATURE_LOOP_EVENT_CLI:-}" == /* && "${FEATURE_LOOP_EVENT_BINDING:-}" =~ ^[0-9a-f]{32}$ ]] || return 0
+  timeout --kill-after=1s 6s python3 -I "$ROOT/llm-dlc/tools/loop_events.py" "$1" "$SESSION_ID" "$cycle" "${@:2}" ||
+    log "ITL loop observation unavailable"
+}
+
 interrupted() {
   note
   if (( cycle > 0 )); then note "Interrupted $(stamp) during cycle $cycle."; else note "Interrupted $(stamp) before cycle 1."; fi
@@ -557,12 +568,18 @@ run_claude() {
     unset CODEX_THREAD_ID CODEX_SESSION_ID "${!ANTIGRAVITY_@}"  # a Codex or agy session that started this loop is not this session
     exec "${wrapper[@]}" claude -p "$1" "${session[@]}" --model "$MODEL" --effort "$EFFORT" "${compact[@]}" \
       "${agent_options[@]}" --permission-mode auto --output-format stream-json --verbose </dev/null
-  ) | tee ${2:+"$2"} | LOOP_EVENT_MARKER=$signal_file LOOP_EVENT_CLI=$event_cli LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=${3:-turn} LOOP_TURN_FRESH=$fresh show_progress
+  ) | tee ${2:+"$2"} | LOOP_WATCH_HANDOVER=$pre_turn_compaction LOOP_EVENT_MARKER=$signal_file LOOP_EVENT_CLI=$event_cli \
+    LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=${3:-turn} LOOP_TURN_FRESH=$fresh show_progress
   local pipeline_status=$? client_status=${PIPESTATUS[0]}
   if [[ -n "$signal_file" ]]; then
-    local next_session
-    if read -r next_session _ < "$signal_file" && [[ $next_session =~ ^[0-9a-f]{32}$ ]]; then
+    local next_session step owner subject extra
+    if read -r next_session step owner subject extra < "$signal_file" && [[ $next_session =~ ^[0-9a-f]{32}$ ]]; then
       loop_event_session=$next_session
+      if [[ "${3:-turn}" == cycle && "$owner" == "$binding" && "$step" =~ ^[0-9a-f]{32}$ &&
+            "$subject" =~ ^[0-9a-f]{32}$ && -z "$extra" ]]; then
+        cycle_invocation=$step
+        cycle_selection=$subject
+      fi
     fi
     rm -f "$signal_file"
   fi
@@ -726,12 +743,15 @@ judge_run() {
   [[ "$after" != "$before" ]] && committed=$(jj log --no-graph -r @- -T 'change_id.short()')
   asked=$(python3 llm-dlc/tools/conductor.py ask "$LOOP_CONDUCTOR" run --answers continue,stop --wait "$JUDGE_WAIT" \
     "cycle=$cycle" "session=$SESSION_ID" "turn=$STATE.turn" "before=$before" "commit=$committed" \
-    ${client_error:+"clientError=$(one_line "$client_error")"}) || asked=none
+    ${client_error:+"clientError=$(one_line "$client_error")"}) || asked=
   if [[ -n "$asked" && "$asked" != none ]]; then
+    decision_basis=watcher
     unwatched=0
     decision=${asked%%$'\t'*}
     run_reason="the watcher: ${asked#*$'\t'}"
   else
+    decision_basis=timeout
+    [[ -n "$asked" ]] || decision_basis=unavailable
     unwatched=$(( unwatched + 1 ))
     if [[ "$committed" == none ]]; then
       decision=stop run_unanswered=1
@@ -946,7 +966,10 @@ with_state standing
 # fork to make: the copy is then compacted here, by either client's own compaction, and said in the same words.
 if [[ -n "$COMPACT_FIRST" && "$CLIENT" == agy && "${FEATURE_LOOP_AGY_COMPACT:-}" != 1 ]]; then
   log "before cycle 1: skipping manual compaction for agy (agy uses automatic mid-turn compaction)"
+  pre_turn_compaction=skipped-auto
+  tell compaction "when=before-first-cycle" "session=$SESSION_ID" "ok=skipped" "reason=automatic-mid-turn"
 elif [[ -n "$COMPACT_FIRST" ]]; then
+  pre_turn_compaction=completed
   if [[ -n "$FORKED" || ( -n "$FORK_FROM" && -z "$FRESH" ) ]]; then
     if [[ -n "$FORKED" && ( "$CLIENT" == codex || "$CLIENT" == agy ) ]]; then
       failure=$fork_compaction
@@ -954,6 +977,7 @@ elif [[ -n "$COMPACT_FIRST" ]]; then
       compact_session "before cycle 1 (the copy of session $FORK_FROM that session $SESSION_ID began as)"
     fi
     if [[ -n "$failure" ]]; then
+      pre_turn_compaction=failed
       log "before cycle 1: the compaction of the fork's copy did not end well ($failure); the first cycle starts on the copy as it is"
       note "- before cycle 1, $(stamp): the copy of session $FORK_FROM that this session began as was to be compacted before the run's first text, and the compaction did not end well: $failure; session $FORK_FROM itself was not touched"
       tell compaction "when=before-first-cycle" "of=fork" "forkOf=$FORK_FROM" "session=$SESSION_ID" "ok=no" "failure=$(one_line "$failure")"
@@ -963,10 +987,12 @@ elif [[ -n "$COMPACT_FIRST" ]]; then
       tell compaction "when=before-first-cycle" "of=fork" "forkOf=$FORK_FROM" "session=$SESSION_ID" "ok=yes"
     fi
   elif [[ -n "$FRESH" ]]; then
+    pre_turn_compaction=skipped-fresh
     log "asked to compact first, but session $SESSION_ID is new: there is nothing to compact"
   else
     compact_session "before cycle 1 (the session is continued near its compaction point)"
     if [[ -n "$failure" ]]; then
+      pre_turn_compaction=failed
       log "before cycle 1: the compaction did not end well ($failure); the first cycle starts on the session as it is"
       note "- before cycle 1, $(stamp): the continued session was to be compacted first, and the compaction did not end well: $failure"
       tell compaction "when=before-first-cycle" "session=$SESSION_ID" "ok=no" "failure=$(one_line "$failure")"
@@ -975,6 +1001,10 @@ elif [[ -n "$COMPACT_FIRST" ]]; then
       tell compaction "when=before-first-cycle" "session=$SESSION_ID" "ok=yes"
     fi
   fi
+fi
+
+if [[ -n "$COMPACT_FIRST" ]]; then
+  observe_loop compact "$CLIENT" "$pre_turn_compaction"
 fi
 
 while :; do
@@ -1019,6 +1049,8 @@ while :; do
   # What the cycle is told, by digest: the same task given to another client shows the same one.
   log "cycle $cycle: the instruction is ${#INSTRUCTION} characters, sha256 $(printf '%s' "$INSTRUCTION" | sha256sum | cut -c1-16), carried by $CLIENT ($MODEL at $EFFORT effort)"
   turn_status=0
+  cycle_invocation=
+  cycle_selection=
   run_claude "$INSTRUCTION" "$STATE.turn" cycle || { turn_status=$?; log "cycle $cycle: $CLIENT exited with status $turn_status"; }
   if [[ ( "$CLIENT" == codex || "$CLIENT" == agy ) && -z "$CODEX_THREAD" ]]; then
     CODEX_THREAD=$(python3 "$AGENT_CLIENT" thread --session "$SESSION_ID" --cwd "$ROOT" 2>/dev/null) || CODEX_THREAD=
@@ -1096,7 +1128,15 @@ while :; do
   apply_commands  # a stop left during the turn ends the run without a question
   # The last cycle of a count ends the loop anyway, so there is nothing to decide.
   read -r _ left <"$STATE"
+  decision_basis=count
   [[ "$left" == 0 ]] || judge_run
+  if [[ -n "$cycle_selection" ]]; then
+    observed_decision=$decision
+    [[ "$decision_basis" == count ]] && observed_decision=not-asked
+    committed=no
+    [[ "$before" != "$after" ]] && committed=yes
+    observe_loop decision "$STATE.turn" "$cycle_invocation" "$cycle_selection" "$observed_decision" "$decision_basis" "$committed"
+  fi
   if [[ -n "$run_unanswered" ]]; then
     # Before the compact, so the session keeps its full context for the person who looks at why.
     log "cycle $cycle: no commit and no verdict, stopping; session $SESSION_ID needs attention"
@@ -1105,10 +1145,12 @@ while :; do
   fi
 
   if [[ "$CLIENT" == agy && "${FEATURE_LOOP_AGY_COMPACT:-}" != 1 ]]; then
+    observe_loop compact "$CLIENT" skipped-auto
     log "cycle $cycle: skipping end-of-cycle compaction for agy (agy uses automatic mid-turn compaction)"
   else
     compact_session "cycle $cycle"
     if [[ -n "$failure" ]]; then
+      observe_loop compact "$CLIENT" failed
       # A cycle is one context window, so the next would start on this one's: the loop stops and says so. A run
       # that was ending here anyway still gets its summary, since its work is committed; its status is not 0.
       log "cycle $cycle: the compaction did not end well ($failure), stopping; session $SESSION_ID needs attention"
@@ -1118,6 +1160,7 @@ while :; do
       log "record of the run: $SUMMARY"
       exit 1
     fi
+    observe_loop compact "$CLIENT" completed
   fi
 
   apply_commands
