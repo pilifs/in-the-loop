@@ -12,28 +12,30 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-21T12:40:41.966Z",
-  "duration_seconds": 487039,
+  "ended": "2026-12-21T12:47:41.928Z",
+  "duration_seconds": 487459,
   "stats": {
     "turns": 3,
-    "api_calls": 155,
-    "tool_calls": 161,
-    "tool_errors": 3,
+    "api_calls": 177,
+    "tool_calls": 184,
+    "tool_errors": 5,
     "compactions": 1,
     "peak_context_tokens": 559210,
     "usage": {
-      "input_tokens": 308,
-      "output_tokens": 168424,
-      "cache_read_input_tokens": 44798269,
-      "cache_creation_input_tokens": 793880
+      "input_tokens": 352,
+      "output_tokens": 206754,
+      "cache_read_input_tokens": 49281723,
+      "cache_creation_input_tokens": 869686
     }
   },
   "tools": {
-    "Bash": 156,
+    "Bash": 178,
     "Read": 4,
+    "Edit": 1,
     "Write": 1
   },
   "files_touched": [
+    "llm-dlc/loops/boot-u06-u10-json-conversion-results.md",
     "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/evidence-notes.md"
   ],
   "context_windows": [
@@ -54,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-21T12:33:56.241Z",
-      "ended": "2026-12-21T12:40:41.966Z",
+      "ended": "2026-12-21T12:47:41.928Z",
       "turns": 0,
-      "api_calls": 38,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 76,
-        "output_tokens": 28566,
-        "cache_read_input_tokens": 4622208,
-        "cache_creation_input_tokens": 159240
+        "input_tokens": 120,
+        "output_tokens": 66896,
+        "cache_read_input_tokens": 9105662,
+        "cache_creation_input_tokens": 235046
       },
-      "peak_context_tokens": 171143
+      "peak_context_tokens": 246949
     }
   ],
   "log": {
-    "sha256": "f933b4e70d663fc15ba9d5eab3694926596e6b6c2625462ec8b4b7c061c9d916",
-    "bytes": 1662970,
-    "lines": 997,
+    "sha256": "33be60d43f992c908a5fa2fc3fc0cbc44f1038102932c9b0dc36bb75b8717dc3",
+    "bytes": 1875109,
+    "lines": 1131,
     "gzip_bytes": null,
-    "cutId": "898f53c96949381da5ee3ddc2cc52892f8d0a92b34392a9d4e28afdca1da00a0",
+    "cutId": "011791cb4bbad05dc4ea47584114e8dea31bcee7b4e6266ab637d550afde56ad",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -100,6 +102,14 @@
       "summary": "Explain the Unicode-escaped brace both Spring Boot #52182 builds leave undecoded",
       "body": "Evidence notes for row U07.5 of the boot-u06-u10-json-conversion brief, the one row registered as a remaining defect. The observation jobs of the batch boot-u06-u10-json-conversion-observations passed and were collected (a4139604c4d9): both pinned builds of #52182 return the five characters u007b for the list element written as the JSON escape of an opening brace, as the row predicted.\n\nThe notes give the reproduction, the shared escape branch of the two tokenizers, the competing reading from the class documentation, the supported route to the parser, and the upstream search of 2026-12-21: the project repaired every remaining escape in #52528 (merged 2026-11-02, labelled a bug, forward ports #52533 and #52534). That later revision was not run here and settles nothing about these pins. Verified with python3 lib/tools/test_costs.py run --changed (199 tests, clean pass).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "f933b4e70d663fc15ba9d5eab3694926596e6b6c2625462ec8b4b7c061c9d916"
+    },
+    {
+      "change_id": "tnlosrlrxlvozmxousrunzslllquuosx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report the five Spring Boot JSON and period comparisons: 30 histories, all as predicted",
+      "body": "Results page for the brief boot-u06-u10-json-conversion (llm-dlc/loops/boot-u06-u10-json-conversion-results.md). The five observation jobs of the batch boot-u06-u10-json-conversion-observations (20261221-120827-boot-u06-u10-json-co-u06-a631aea7, -u07-9a1003c9, -u08-d612530e, -u09-f4df20fc, -u10-199908fd) passed on their first attempt and the watcher collected them in a4139604c4d9. All 60 observations (the brief's 21 rows and nine added ones, on parent and landing) equal the predictions registered at 94c1a335194c: 20 histories changed, 10 stayed the same, six of them controls, and nothing differed unexpectedly.\n\nThe page reports bounded proof (none, and none attempted, with the reason), checker counterexample (none), finite JVM observation (all rows, three of them exhaustive over a named finite domain) and open question (none) separately, and says for each case which earlier fixture was reused, from which path and revision. U07.5, the one registered remaining defect, matched on both sides; its investigation found the later upstream repair #52528, which stays outside the comparison.\n\nVerified by staging the five reviews from the collected receipts (brief_queue.py project-publish --stage), comparing every side with its registered value by script, comparing the 340 launch entries with the setup digests, and recomputing the parser, integer and UTF-8 predictions independently in Python. python3 lib/tools/test_costs.py run --changed chose no test for a page alone. The canonical reviews are published by maintenance after landing.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "33be60d43f992c908a5fa2fc3fc0cbc44f1038102932c9b0dc36bb75b8717dc3"
     }
   ],
   "logs": {
@@ -127,6 +137,15 @@
       "lines": 997,
       "gzip_bytes": null,
       "cutId": "898f53c96949381da5ee3ddc2cc52892f8d0a92b34392a9d4e28afdca1da00a0",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "33be60d43f992c908a5fa2fc3fc0cbc44f1038102932c9b0dc36bb75b8717dc3": {
+      "url": null,
+      "bytes": 1875109,
+      "lines": 1131,
+      "gzip_bytes": null,
+      "cutId": "011791cb4bbad05dc4ea47584114e8dea31bcee7b4e6266ab637d550afde56ad",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
