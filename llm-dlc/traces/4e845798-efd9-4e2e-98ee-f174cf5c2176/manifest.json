@@ -12,30 +12,30 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-21T14:55:56Z",
-  "duration_seconds": 1007927,
+  "ended": "2026-12-21T21:08:21Z",
+  "duration_seconds": 1030272,
   "stats": {
-    "turns": 61,
-    "api_calls": 2446,
-    "tool_calls": 4449,
-    "tool_errors": 160,
-    "compactions": 29,
+    "turns": 63,
+    "api_calls": 2512,
+    "tool_calls": 4567,
+    "tool_errors": 161,
+    "compactions": 30,
     "peak_context_tokens": 513739,
     "usage": {
-      "input_tokens": 24987682,
-      "output_tokens": 4345311,
-      "cache_read_input_tokens": 667651435,
+      "input_tokens": 25749823,
+      "output_tokens": 4471280,
+      "cache_read_input_tokens": 689217223,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2254,
-    "Read": 1496,
-    "Edit": 494,
+    "Bash": 2335,
+    "Read": 1507,
+    "Edit": 514,
+    "manage_task": 76,
     "update_steps": 74,
-    "manage_task": 73,
-    "Write": 32,
-    "schedule": 16,
+    "Write": 34,
+    "schedule": 17,
     "Agent": 6,
     "AskUserQuestion": 3,
     "send_message": 1
@@ -48,6 +48,7 @@
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/boolean-predicates-itl-pilot-review-log.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/boot-u06-notes.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/boot-u06-review-log.md",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/boot-u11-notes.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/boot-u11-review-log.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/causal-graph-north-star-review-log.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/discovery-north-star-cleanup-notes.md",
@@ -56,6 +57,7 @@
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/events-north-star-review-log.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/finite-words-and-early-setup-notes.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/finite-words-and-early-setup-review-log.md",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/itl-documentation-north-star-review-log.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/north-star-2-review-log.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/north-star-cleanup-brief.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/north-star-review-log.md",
@@ -643,24 +645,38 @@
     {
       "index": 29,
       "started": "2026-12-21T14:09:51Z",
-      "ended": "2026-12-21T14:55:56Z",
-      "turns": 0,
-      "api_calls": 22,
+      "ended": "2026-12-21T20:52:37Z",
+      "turns": 2,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 175445,
-        "output_tokens": 44921,
-        "cache_read_input_tokens": 2048170,
+        "input_tokens": 855128,
+        "output_tokens": 157098,
+        "cache_read_input_tokens": 23287023,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 155675
+      "peak_context_tokens": 505213
+    },
+    {
+      "index": 30,
+      "started": "2026-12-21T20:52:37Z",
+      "ended": "2026-12-21T21:08:21Z",
+      "turns": 0,
+      "api_calls": 7,
+      "usage": {
+        "input_tokens": 82458,
+        "output_tokens": 13792,
+        "cache_read_input_tokens": 326935,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 79923
     }
   ],
   "log": {
-    "sha256": "eb845e501638a31a6588077652de4c7218bed40809298d0e8d00cfed57633dd2",
-    "bytes": 39597537,
-    "lines": 7378,
+    "sha256": "52ca4a828f52088be44ac8dc77dd7128a7abba7283dc8c89bc6106e637d97109",
+    "bytes": 40687216,
+    "lines": 7578,
     "gzip_bytes": null,
-    "cutId": "d18f726e215f8001e68e213cdc6bf0c9c49d1a61b7afd376441e9a7f2b799bcd",
+    "cutId": "e6ce469eeee45e659e64c68bd16999bd7cb1b6cfe46af210671b0d8e9cdc66e3",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -2312,6 +2328,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "eb845e501638a31a6588077652de4c7218bed40809298d0e8d00cfed57633dd2"
+    },
+    {
+      "change_id": "owmpnmzttyqtupzuyrnruttuzmpmrtul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for itl-documentation-no...",
+      "body": "Record the watcher’s progress on the single-agent run itl-documentation-north-star-r6aadea8ad17b before landing its work.",
+      "log_sha256": "52ca4a828f52088be44ac8dc77dd7128a7abba7283dc8c89bc6106e637d97109"
     }
   ],
   "logs": {
@@ -3299,6 +3323,15 @@
       "lines": 7378,
       "gzip_bytes": null,
       "cutId": "d18f726e215f8001e68e213cdc6bf0c9c49d1a61b7afd376441e9a7f2b799bcd",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "52ca4a828f52088be44ac8dc77dd7128a7abba7283dc8c89bc6106e637d97109": {
+      "url": null,
+      "bytes": 40687216,
+      "lines": 7578,
+      "gzip_bytes": null,
+      "cutId": "e6ce469eeee45e659e64c68bd16999bd7cb1b6cfe46af210671b0d8e9cdc66e3",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }
