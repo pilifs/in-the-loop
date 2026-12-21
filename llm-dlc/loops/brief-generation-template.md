@@ -73,7 +73,8 @@ You are the BRIEF AUTHOR for the pull requests listed in {input}. Your instructi
 
 Classify the complete pinned difference before choosing claims. For a URL list, give
 `python3 llm-dlc/tools/brief_queue.py classify PINS --output ROUTING` the ordered JSON records
-with url, before and after. Save ROUTING as {routing}, beside {output}. Link it from
+with `url`, `before` and `after`, or `url` and the recorded `blocker` for an unresolved pair.
+Keep the location of PINS in {record}. Save ROUTING as {routing}, beside {output}. Link it from
 each case. A single project can already have a frozen routing.json in its comparison directory.
 Carry the subject, consumer, route, smallest prerequisite and decision digest into the handoff.
 A source-scoped disposition may finish with zero behavioral claims. Apply the behavioral
@@ -94,12 +95,12 @@ Look up the earlier work on each repository before you write a case. Run `python
 Write the brief into {output}, starting with its title: that file is the whole deliverable. Give one case section per distinct pull request of {input}, in input order. A case's identifier is `owner/repo#number` unless {input} assigns one. Leave out a `Setup record` section (`Setup Agent Notes` in older briefs), which the setup phase adds, and anything addressed to whoever runs the brief: the brief speaks to the agent that will verify it.
 
 Each case section follows four rules, beside what the handoff asks of it:
-- **A second observation that changes one input.** After the case's main observation, the one its intent claim rests on, add a second that repeats it with exactly one input changed and everything else held fixed: the order, the direction, one argument, a boundary. Give it a claim row of its own with the role `Variation`, beside the handoff's control and challenge and not in place of either. Name the one input it changes, and say what each revision should do. Where the behaviour depends on order, the second observation is the reversal.
+- **A second observation that changes one input.** Repeat the `Intent` observation with exactly one input changed and everything else held fixed. Vary the order, the direction, one argument or a boundary. Give it a claim row of its own with the role `Variation`, beside the handoff's control and challenge and not in place of either. Name the one input it changes, and say what each revision should do. Where the behaviour depends on order, the second observation is the reversal.
 - **The order, wherever the behaviour defines one.** When the code under change produces an order, state that order and check it. Don't accept "either order" there, and don't compare as sets. Leave an order open only where the contract leaves it unspecified, and name the contract that does.
 - **The cheapest observation that shows the change.** Use a plain public call on the shipped API before a database, a message broker, a server or a child process: each of those has to be set up before anything can be verified. Use a heavier one only when the change can't be seen without it, and say why in the case's technical notes.
 - **A prediction for each defect that remains.** Where the landed code still looks wrong to you, or newly wrong where the parent was right, say so as a separate prediction: a claim row of its own with the role `Remaining defect`, and an observation of its own that says what each revision should do. The review heads with what these rows observe and each reaches the register's candidates, so predict only what the code gives you reason to: a case where you see none needs no such row.
 
-Word each case for a reader that starts with nothing else: the session that verifies it begins with this brief and little more. Say what the change is meant to establish, and put every claim as a property each revision should have, with the call that observes it: the parent side of an intent claim says the parent lacks the property, and a `Remaining defect` row names the property that is absent on both. Name a case's fixtures, files and assessments for what they establish. Link a diff, and name a class by its path and digest: the brief holds no pasted diff, no listing of bytecode and no run of bytes. `python3 llm-dlc/tools/case_material.py check {output}` reads the brief for these three; run it before you end a cycle, and reword what it lists unless the words are the project's own.
+Word each case for a reader that starts with nothing else: the session that verifies it begins with this brief and little more. Say what the change is meant to establish, and put every claim as a property each revision should have, with the call that observes it: for an intended change, show what the parent lacks. For a `Remaining defect`, distinguish a failure shared by both revisions from one introduced by the merge. Name a case's fixtures, files and assessments for what they establish. Link a diff, and name a class by its path and digest: the brief holds no pasted diff, no listing of bytecode and no run of bytes. `python3 llm-dlc/tools/case_material.py check {output}` reads the brief for these three; run it before you end a cycle, and reword what it lists unless the words are the project's own.
 
 Keep a short record in {record}. For each pull request of {input}, record one of three states: written, not yet, or inaccessible (with what is still supportable). Also note the questions you left open, and anything you checked at authoring time, with the input and the outcome. Write it so that a later cycle, which starts after a compaction, can carry on from it.
 
@@ -111,7 +112,10 @@ Your work is research and writing only:
 - For a behavioral claim, put the plausible wrong implementation in `observerChallenge.alternative`, its distinguishing public readback in `observation`, and the independent unchanged history in `independentControl`. A preservation-only question also records the central question that remains in `remainingQuestion`. A plan records a prediction. The report qualifies only what an observer actually distinguished. A deterministic selector driver can register its complete guard and the separately compiled caller through [finite domains](../project-proof.md#finite-domains-and-observer-controls).
 - Keep large raw output, such as a whole diff or a byte dump, in files under `~/.cache/in-the-loop/`, not in your replies.
 
-Work through the pull requests in input order, and write each case section into {output} as you finish it. Commit {output} and {record} at least once a cycle, and after every few pull requests: `python3 llm-dlc/tools/sync.py commit --only {output} {record} -m ... -m ...`. Before you end the cycle, run the handoff's final check over everything written so far, and check each case section against the four rules above and against the lookup: its earlier evidence or the word that none bears on it, and every proposal's id that names the case, taken or declined.
+Write each case into {output} in input order. Commit after every few PRs and at least once a cycle.
+Include {output}, {record} and any new or changed {routing} and {lookup} in the paths given to `sync.py commit --only`.
+Before ending the cycle run the handoff's final check. Check each case against the four rules and the lookup.
+Account for applicable evidence or explain why none applies. Identify each proposal taken or declined.
 
 At the end of your reply, say plainly where the brief stands:
 - **Complete:** say "The brief is complete" with the count of pull requests. That's when every pull request of {input} has its case section, or an explicit note of what could not be reached, and the handoff's final check and the four rules hold for all of it. Give the counts of the four rules with it, and write them into {record}: the `Variation` rows and how many of them are reversals, the orders left open, the observations that need more than a public call, and the `Remaining defect` rows.
@@ -119,18 +123,30 @@ At the end of your reply, say plainly where the brief stands:
 
 ## Continue message
 
-Continue writing the brief {output} from the pull requests in {input}, as {handoff} says. Read {record} first: it says which are written and what is open. Take the next pull requests in input order, write their case sections, commit {output} and {record}, and run the handoff's final check and the four rules below over what is written. When every pull request is accounted for and both hold, say plainly that the brief is complete, with the count of pull requests and the counts of the four rules, which also go into {record}: the `Variation` rows and how many of them are reversals, the orders left open, the observations that need more than a public call, and the `Remaining defect` rows. Otherwise say how many are written and which comes next.
+Continue as the BRIEF AUTHOR for {input}. Read {record} first for progress and open questions.
+Follow {handoff} and write the next cases into {output} in input order. Keep this phase to research and writing.
+Leave dependency fetching, builds and verification jobs to the later phases.
 
-Reopen the frozen classification beside {output}, {routing}, for each input position. Carry source dispositions, optional audits and unresolved prerequisites into the brief before choosing further setup work.
+Reopen {routing} for each position. Carry source dispositions, optional audits and unresolved prerequisites into the brief.
+When rebuilding the lookup, use the original PINS named in {record}. If unavailable, reconstruct that ordered
+array under `$TMPDIR` from the frozen `positions`. Keep each `url` and use `revisions.parent` for `before` and
+`revisions.fix` for `after`. For a missing pair use only `url` and `blocker`, taking the reason from `routing.firstBlocker`.
+For a single project, cite the original comparison and setup request in {output}. Never substitute a newer tip.
 
-For a routed project plan, recheck its control references and pinned runtime with `python3 llm-dlc/tools/project_plan.py check URL [--assessment KEY]`. Include its registered runtime bytes with the plan when the route pins them.
+For a routed project plan, recheck its control references and pinned runtime with `python3 llm-dlc/tools/project_plan.py check URL [--assessment KEY]`. If `route.runtimeSha256` is set, commit the matching `runtime.json` in the directory named by `route.asset` alongside the plan changes.
+If the bytes are missing, record the path and blocker before proceeding with other cases.
 
 Reopen the lookup of earlier work beside {output} as well, {lookup}, for each repository you write next. Where it is missing, or the pinned records have grown since, write it again: `python3 llm-dlc/tools/earlier_work.py LIST --pins PINS --output LOOKUP`, where LIST is {input}, PINS is the records you gave the classification and LOOKUP is {lookup}, and commit it with {output}. In each case section, name by path the earlier evidence it found that bears on the case, or say that none does. Where it proposes a shared fixture (`sharedFixtures`, each with an id such as EW-1) and the cases allow it, write one fixture for those cases and say in each what that case adds, naming the id; where you don't follow a proposal, name its id and say why. Carry its `askTheRunToRecord` sentence into the brief, word for word.
 
-The four rules for each case section, as your first text gave them:
-- **A second observation that changes one input.** A claim row of its own with the role `Variation`, beside the handoff's control and challenge. It repeats the case's main observation with exactly one input changed, names that input, and says what each revision should do. Where the behaviour depends on order, it is the reversal.
+Apply the four rules to executable questions. A source-only disposition may have zero behavioral claims.
+- **A second observation that changes one input.** Give each observation its own row in the brief. Let `Intent` show the predicted change, `Control` preserve unaffected behavior and `Challenge` test an independent explanation. Add a row with the role `Variation` that repeats `Intent` with exactly one input changed. Name the input and what each revision should do. Where the behavior depends on order, use the reversal.
 - **The order, wherever the behaviour defines one.** When the code under change produces an order, state it and check it: no "either order" there, and no comparison as sets. An order stays open only where a contract you name leaves it unspecified.
 - **The cheapest observation that shows the change.** A plain public call on the shipped API before a database, a message broker, a server or a child process. A heavier one only when the change can't be seen without it, with the reason in the case's technical notes.
 - **A prediction for each defect that remains.** Where the landed code still looks wrong to you, or newly wrong where the parent was right, a claim row of its own with the role `Remaining defect`, and an observation of its own that says what each revision should do. None where the code gives you no reason for one.
 
 Word each case for a reader that starts with nothing else: every claim as a property each revision should have, with the call that observes it; fixtures, files and assessments named for what they establish; a diff linked and a class named by path and digest, with no pasted diff, listing of bytecode or run of bytes. `python3 llm-dlc/tools/case_material.py check {output}` lists what to reword.
+
+Commit {output} and {record} with any changed {routing} and {lookup}. Check every case against the handoff's
+final check and the four rules. Once every PR is accounted for and both checks pass, say "The brief is complete".
+Give the counts of PRs, `Variation` rows, reversals, orders left open, observations requiring more than a public call
+and `Remaining defect` rows. Include those counts in {record}. Otherwise report progress and the next PR.

@@ -1738,9 +1738,16 @@ class TheHandover(unittest.TestCase):
         run = json.loads((self.run_dir("prs-generate") / "watch.json").read_text())
         self.assertEqual((run["compactAt"], run["generate"]["output"]), ("600k", "llm-dlc/loops/prs-brief.md"))
         self.wait("prs-generate")
-        self.assertTrue(self.prompts()[0].startswith("You are the BRIEF AUTHOR for the pull requests listed in `llm-dlc/loops/prs.md`."))
-        self.assertEqual(test_single_run.missing_case_rules(self.prompts()[0]), {},
-                         "the author the queue starts is given the four case rules (VF-075)")
+        first = self.prompts()[0]
+        saved = (self.run_dir("prs-generate") / "continue.md").read_text().strip()
+        self.assertNotIn(saved, first)
+        outputs = brief_queue.single_run.phase_files("generate", added["brief"])
+        for text in (first, saved):
+            for path in (added["copy"], brief_queue.single_run.GENERATE_HANDOFF, *outputs.values()):
+                self.assertIn(f"`{path}`", text)
+            self.assertEqual(test_single_run.missing_case_rules(text), {}, "keep all four case rules (VF-075)")
+            self.assertIn("`Intent`", text)
+        self.assertIn("BRIEF AUTHOR", first)
         args = self.calls()[0]["args"]
         self.assertEqual(args[args.index("--autocompact") + 1], "600k")
         queue = json.loads((self.root / brief_queue.QUEUE).read_text())
@@ -1764,9 +1771,8 @@ class TheHandover(unittest.TestCase):
         #    of the brief already waiting, and runs as any: the list is generated, set up and proved before the next.
         self.tool("generate", "prs-generate")
         self.finish("prs-generate")
-        later = [p for p in self.prompts() if p.startswith("Continue writing the brief `llm-dlc/loops/prs-brief.md`")]
-        self.assertEqual(len(later), 1, "the continued author is given the continue message")
-        self.assertEqual(test_single_run.missing_case_rules(later[0]), {}, "which holds the four case rules as well")
+        self.assertEqual(sum(saved in p for p in self.prompts()), 1,
+                         "the resumed author receives the complete saved continuation exactly once")
         written.write_text(written.read_text() + "\n" + DROPPED)
         import project_routing
         rows = []
