@@ -2723,6 +2723,12 @@ Both watcher paths use [one verification keeper](llm-dlc/tools/queue_keeping.py)
 
 [Upcoming work](llm-dlc/tools/writer_upcoming.py) publishes one replaceable private SQLite snapshot outside the checkout. [Row selection](llm-dlc/tools/upcoming_work.py) projects the queue, job lifecycle, active waits and writer receipts using the existing policy readers. `sync.py writer upcoming` checks the identity and age of that generation from any colocated workspace. It can neither reserve work nor advance a cursor. Queue and run records, the pipeline, the admission journal and the delivery ledger remain authoritative.
 
+For a consumed preparation the forecast can settle a single unapplied
+`pins.json` alert. The [queue reader](llm-dlc/tools/queue_events.py) reads only
+the receipt, lock, retained pins and applied snapshot at the exact setup landing.
+All four must agree on the pin used. The job keeps its producer, generation
+and conflict record. Missing or inconsistent evidence leaves the alert open.
+
 A stale forecast directs the watcher to `sync.py writer verification status`.
 Its health report gives the last forecast attempt, changed sources, the age of the snapshot
 and the reason for a maintenance pause. Private transfers awaiting work, retry or lease

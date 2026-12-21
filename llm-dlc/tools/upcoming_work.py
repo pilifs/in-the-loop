@@ -11,6 +11,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 
 
 GROUPS = ("attention", "running", "next", "waiting", "settled")
@@ -241,6 +242,8 @@ def queue_rows(root, data, jobs, now):
                 # originating there retain its immutable generation.
                 if phase == "setup" and run_id == preparation.get("run"):
                     owners[run_id]["preparationGeneration"] = generation(preparation.get("generation"))
+                    if preparation.get("state") == "consumed" and "setup-land" in entry.get("done", ()):
+                        owners[run_id]["setupLanding"] = (entry.get("landed") or {}).get(run_id)
         if preparation.get("state") in early_setup.OPEN and name(preparation.get("run")):
             owners.setdefault(preparation["run"], dict(
                 brief=key, generation=tracking, preparationGeneration=generation(preparation.get("generation")),
@@ -368,6 +371,63 @@ def _one(labels, label):
     return name(values[0]) if isinstance(values, list) and len(values) == 1 else None
 
 
+def _consumed_pin(root, job, owner, producer):
+    """A conflict on the mutable pin can coexist with a verified immutable handoff."""
+    import queue_keeping as keeper
+
+    revision = name(owner.get("setupLanding"))
+    labels, result = job.get("labels") or {}, job.get("result") or {}
+    batch = _one(labels, "setup")
+    identity, folder = job["id"], result.get("path")
+    if (not revision or not re.fullmatch("[a-f0-9]{40}", revision) or not batch or owner.get("phase") != "setup"
+            or job["state"] != "collected" or result.get("status") != "passed" or result.get("where") != "collected"
+            or not re.fullmatch("[a-f0-9]{40}", name(result.get("sourceCommit")) or "")
+            or folder not in (keeper.layout.result_rel(identity, "flat"), keeper.layout.result_rel(identity, "shards"))
+            or job["batch"].get("id") != batch + "-pin"
+            or keeper.job_batch.family_gate.owner(job) != dict(
+                run=producer, family=owner.get("family"), generation=owner.get("preparationGeneration"))):
+        return False
+
+    import job_attention
+    import job_events
+    from loop_review import same
+    from queue_events import landed_documents
+
+    base = f"verification/setups/{batch}"
+    mutable = base + "/pins.json"
+    try:
+        (_, receipt), (_, lock) = landed_documents(root, revision, folder + "/result.json", base + "/input-lock.json")
+        spec = receipt["job"]["spec"]
+        if (receipt["id"] != identity or receipt["status"] != "passed" or receipt["sourceCommit"] != result["sourceCommit"]
+                or not result.get("finishedAt") or receipt["finishedAt"] != result["finishedAt"]
+                or (receipt.get("attention") or []) != (result.get("attention") or [])
+                or spec["id"] != identity or spec["labels"] != labels or spec["batch"] != job["batch"]
+                or receipt["job"]["sha256"] != job_events.spec_digest(spec)
+                or receipt["collected"]["conflicts"] != [mutable]
+                or lock["schema"] != "itl-input-lock/v1" or lock["state"] != "pinned" or lock["batch"] != batch
+                or lock["request"]["path"] != base + "/request.json" or lock["problems"] != []
+                or not isinstance(lock["entries"], list) or not lock["entries"]):
+            return False
+        actions = job_attention.reasons(job_attention.from_receipt(receipt))
+        inputs = lock["request"]["inputs"]
+        if ([r["reason"] for r in actions if r["level"] == "action"] != ["outputs-unapplied"]
+                or not re.fullmatch("[a-f0-9]{64}", inputs)):
+            return False
+        snapshot = f"{base}/pin-snapshots/{inputs}/pins-{identity}.json"
+        if receipt["collected"]["applied"] != [snapshot]:
+            return False
+        (saved, pins), (applied, _) = landed_documents(root, revision, f"{folder}/outputs/{mutable}", snapshot)
+        digest = hashlib.sha256(saved).hexdigest()
+        outputs = sorted((o["path"], o["sha256"]) for o in receipt["outputs"])
+        return (saved == applied and pins["schema"] == "itl-input-pins/v1" and pins["state"] == "pinned"
+                and pins["batch"] == batch and pins["job"] == identity and pins["inputs"] == inputs
+                and same(pins["entries"], lock["entries"]) and pins["problems"] == []
+                and lock["from"] == [dict(row="pin", job=identity, status="passed", sha256=digest)]
+                and outputs == sorted([(mutable, digest), (snapshot, digest)]))
+    except (OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
+        return False
+
+
 def job_rows(root, view, now, owners, runs, service):
     import queue_keeping as keeper
 
@@ -443,8 +503,8 @@ def job_rows(root, view, now, owners, runs, service):
         prerequisites = [v for n in needs if (v := name(n.get("by") or n.get("job")))]
         readiness = [v for n in needs if (v := name(n.get("readiness")))]
         successors = [v for j in job.get("supersededBy") or [] if (v := name(j))]
-        reasons = [v for r in job.get("operationalReasons") or []
-                   if r.get("level") == "action" and (v := name(r.get("reason")))]
+        reasons = [name(r.get("reason")) or "unknown" for r in job.get("operationalReasons") or []
+                   if r.get("level") == "action"]
         who, group, reason = "runner", "waiting", state
         if successors:
             group, reason, who = "settled", "superseded", "producer"
@@ -456,6 +516,9 @@ def job_rows(root, view, now, owners, runs, service):
             group, reason = ("attention" if reasons and owner else "settled",
                              reasons[0] if reasons else name(result.get("status")) or "other head")
             who = "producer" if producer else "unknown"
+            if (group == "attention" and reasons == ["outputs-unapplied"] and batch_row == "pin"
+                    and _consumed_pin(root, job, owner, producer)):
+                group, reason = "settled", "outputs-unapplied · pin verified in landed lock"
         elif state == "finished":
             if location == "staged-elsewhere":
                 who, reason = "other workspace", "collect there"

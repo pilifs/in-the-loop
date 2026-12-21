@@ -1,6 +1,7 @@
 """Observer contract on disposable writer refs, queue files, clocks and spools."""
 import argparse
 import contextlib
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -111,6 +112,79 @@ class Projection(unittest.TestCase):
                              ("settled", "prepared", "setup"))
             run.update(legs=[{}, {}])
             self.assertEqual(observe()["state"], "unknown")
+
+    def test_consumed_pin_needs_matching_landed_lock_and_applied_snapshot(self):
+        generation, landing, inputs = "a" * 32, "b" * 40, "c" * 64
+        entry = queue_state.new_entry("sample")
+        entry.update(state="setup", runs={"setup": "prep"}, done=["setup-start", "setup-land", "notes"],
+                     preparation=dict(state="consumed", run="prep", generation=generation), landed={"prep": landing})
+        folder, base = "verification/results/pin-job", "verification/setups/sample"
+        mutable = base + "/pins.json"
+        applied = f"{base}/pin-snapshots/{inputs}/pins-pin-job.json"
+        labels = {"early-setup": [generation], "proof-producer": ["prep"], "proof-family": ["sample"], "setup": ["sample"]}
+        spec = dict(id="pin-job", labels=labels, batch={"id": "sample-pin", "row": "pin"})
+        source = "d" * 40
+        pin = dict(schema="itl-input-pins/v1", batch="sample", inputs=inputs, job="pin-job", state="pinned",
+                   entries=[{"id": "input"}], problems=[])
+        saved = json.dumps(pin).encode()
+        digest = hashlib.sha256(saved).hexdigest()
+        finished = "2026-12-15T07:00:00Z"
+        receipt = dict(id="pin-job", sourceCommit=source, status="passed", finishedAt=finished,
+                       job={"spec": spec, "sha256": hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()},
+                       outputs=[dict(path=p, sha256=digest) for p in (mutable, applied)],
+                       collected=dict(conflicts=[mutable], applied=[applied]))
+        lock = dict(schema="itl-input-lock/v1", state="pinned", batch="sample", entries=pin["entries"], problems=[],
+                    request=dict(inputs=inputs, path=base + "/request.json"))
+        lock["from"] = [dict(row="pin", job="pin-job", status="passed", sha256=digest)]
+        job = dict(spec, state="collected", result=dict(path=folder, where="collected", sourceCommit=source,
+                                                  finishedAt=finished, status="passed"),
+                   operationalReasons=[dict(level="action", reason="outputs-unapplied")])
+        files = {folder + "/result.json": receipt, base + "/input-lock.json": lock,
+                 folder + "/outputs/" + mutable: pin, applied: pin}
+
+        def read(tree, page):
+            for source, path in page:
+                self.assertEqual(source["after"], landing)
+                if path not in files:
+                    yield None
+                elif isinstance(files[path], bytes):
+                    yield files[path]
+                else:
+                    yield json.dumps(files[path]).encode()
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("queue_events._read", side_effect=read) as lookup:
+            root = Path(tmp)
+
+            def observe():
+                owners = work.queue_rows(root, {"entries": [entry], "defaults": {}}, None, 0)[2]
+                return work.job_rows(root, {"jobs": [job]}, 0, owners, {}, {})[0][0]
+
+            for target, change in [(entry, {"done": ["setup-start"]}), (entry, {"landed": {}}),
+                                   (entry["preparation"], {"state": "ready"}), (labels, {"early-setup": ["e" * 32]}),
+                                   (job["result"], {"status": "failed"}), (job["result"], {"where": "other-head"}),
+                                   (spec["batch"], {"row": "other"}), (labels, {"proof-family": ["other"]}),
+                                   (job, {"operationalReasons": job["operationalReasons"] +
+                                          [dict(level="action", reason="collection-hook")]})]:
+                with mock.patch.dict(target, change):
+                    self.assertEqual(observe()["group"], "attention")
+            lookup.assert_not_called()
+            row = observe()
+            self.assertEqual(lookup.call_count, 2)
+            self.assertEqual((row["group"], row["run"], row["preparationGeneration"]), ("settled", "prep", generation))
+            self.assertIn("outputs-unapplied", row["reason"])
+            for target, change in [(receipt["collected"], {"conflicts": [mutable, "other"]}),
+                                   (receipt["job"], {"sha256": "1" * 64}), (receipt, {"finishedAt": "earlier"}),
+                                   (receipt["outputs"][0], {"sha256": "0" * 64}),
+                                   (receipt, {"status": "failed"}), (receipt, {"attention": ["unexpected"]}),
+                                   (receipt, {"sourceCommit": "f" * 40}), (lock, {"entries": [{"id": "wrong"}]}),
+                                   (files, {base + "/input-lock.json": b'{"state":"blocked",' + json.dumps(lock).encode()[1:]}),
+                                   (files, {applied: b"broken"}),
+                                   (lock["from"][0], {"job": "other"}), (lock["from"][0], {"sha256": "0" * 64}),
+                                   (files, {applied: {}}), (files, {folder + "/outputs/" + mutable: {}})]:
+                with mock.patch.dict(target, change):
+                    self.assertEqual(observe()["group"], "attention")
+            del files[applied]
+            self.assertEqual(observe()["group"], "attention")
 
     def test_project_choice_respects_controller_limit_and_budget_before_host_capacity(self):
         with tempfile.TemporaryDirectory() as directory:

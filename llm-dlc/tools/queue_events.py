@@ -65,6 +65,22 @@ def _distinct(pairs):
     return obj
 
 
+def landed_documents(root, revision, *paths):
+    """Return bytes and parsed JSON for a small set of required files at one queue landing."""
+    if (not re.fullmatch("[a-f0-9]{40}", revision) or not 1 <= len(paths) <= 8
+            or any(not re.fullmatch(r"[a-zA-Z0-9_./-]+", p) or set(p.split("/")) & {"", ".", ".."} for p in paths)):
+        raise ValueError("invalid queue landing selection")
+    result = []
+    for data in _read(_Local(root), [({"after": revision}, path) for path in paths]):
+        if data is None:
+            raise ValueError("missing or unsupported landing evidence")
+        doc = json.loads(data, object_pairs_hook=_distinct)
+        if not isinstance(doc, dict):
+            raise ValueError("expected a landing document")
+        result.append((data, doc))
+    return result
+
+
 def _state(section, name):
     if name is None:
         return "held" if section else "open"
