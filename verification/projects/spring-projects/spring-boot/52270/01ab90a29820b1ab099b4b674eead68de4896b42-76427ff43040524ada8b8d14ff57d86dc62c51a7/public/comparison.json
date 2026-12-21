@@ -1,0 +1,158 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52270",
+  "revisions": {
+    "parent": "01ab90a29820b1ab099b4b674eead68de4896b42",
+    "fix": "76427ff43040524ada8b8d14ff57d86dc62c51a7"
+  },
+  "entry": "org.springframework.boot.env.PropertiesPropertySourceLoader",
+  "questions": [
+    {
+      "id": "U15.1",
+      "role": "Intent",
+      "basis": "JDK properties comments consume one physical line and both following assignments have complete keys and values.",
+      "deployment": "pins",
+      "control": "U15.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(20)=23 5C 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=null keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(20)=23 5C 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+        }
+      },
+      "args": [
+        "comment-backslash"
+      ],
+      "history": "Read the two properties following the comment.",
+      "prediction": "One source with `(null, ok)` → one source with `(value, ok)` in lookup order.",
+      "refutation": "The merged source loses `key`, changes `keep` or splits the document."
+    },
+    {
+      "id": "U15.2",
+      "role": "Variation",
+      "basis": "If the first following line is being consumed, the missing value follows its position.",
+      "deployment": "pins",
+      "control": "U15.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(20)=23 5C 0A 6B 65 65 70 3D 6F 6B 0A 6B 65 79 3D 76 61 6C 75 65 / sources=1 / source[0](case): key=String(5)=value keep=null / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(20)=23 5C 0A 6B 65 65 70 3D 6F 6B 0A 6B 65 79 3D 76 61 6C 75 65 / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+        }
+      },
+      "args": [
+        "reversed"
+      ],
+      "history": "Reverse only the two assignment lines while keeping the lookup order fixed.",
+      "prediction": "One source with `(value, null)` → one with `(value, ok)`.",
+      "refutation": "The parent still loses `key` or the merge loses the now-adjacent `keep`."
+    },
+    {
+      "id": "U15.3",
+      "role": "Control",
+      "basis": "A bare comment marker clearly terminates at LF.",
+      "deployment": "pins",
+      "control": "U15.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(19)=23 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+        },
+        "fix": {
+          "return": "bytes(19)=23 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+        }
+      },
+      "args": [
+        "plain-comment"
+      ],
+      "history": "Remove only the comment's backslash.",
+      "prediction": "Both return one source with `(value, ok)`.",
+      "refutation": "Either loader drops a property even here."
+    },
+    {
+      "id": "U15.4",
+      "role": "Challenge",
+      "basis": "A backslash after the three hyphens prevents a complete document separator. The JDK reader treats the entire middle line as a comment.",
+      "deployment": "pins",
+      "control": "U15.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(13)=61 3D 61 0A 23 2D 2D 2D 5C 0A 62 3D 62 / sources=1 / source[0](case): a=String(1)=a b=null / jdk: a=String(1)=a b=String(1)=b / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(13)=61 3D 61 0A 23 2D 2D 2D 5C 0A 62 3D 62 / sources=1 / source[0](case): a=String(1)=a b=String(1)=b / jdk: a=String(1)=a b=String(1)=b / equalsJdk=true"
+        }
+      },
+      "args": [
+        "separator-like"
+      ],
+      "history": "Load `a=a`, `#---\\` and `b=b` as three successive lines and read `a` then `b`.",
+      "prediction": "One source with `(a, null)` → one with `(a, b)`.",
+      "refutation": "The merged loader produces two sources or consumes the final assignment."
+    },
+    {
+      "id": "U15.5",
+      "role": "Challenge",
+      "basis": "A comment is not decoded. The JDK reads both properties from these bytes.",
+      "deployment": "pins",
+      "control": "U15.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(25)=23 5C 75 73 65 72 73 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / load threw java.lang.IllegalStateException cause=null message=Malformed \\\\uxxxx encoding. / jdk: key=String(5)=value keep=String(2)=ok / afterwards, the same loader on a plain comment: probe=String(2)=ok"
+        },
+        "fix": {
+          "return": "bytes(25)=23 5C 75 73 65 72 73 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+        }
+      },
+      "args": [
+        "unicode-like"
+      ],
+      "history": "Load `#\\users`, `key=value` and `keep=ok` as three lines: the comment begins with a backslash and the letter u.",
+      "prediction": "Parent: the load throws `IllegalStateException` with the message \"Malformed \\uxxxx encoding.\", and the same loader then reads a file with a plain comment. Merge: one source with `(value, ok)`.",
+      "refutation": "The merged load throws or loses a property, or the parent loads the file."
+    },
+    {
+      "id": "U15.6",
+      "role": "Challenge",
+      "basis": "A document separator is a comment prefix and exactly three hyphens. With a backslash between them the line is a comment, which is how the JDK reads it.",
+      "deployment": "pins",
+      "control": "U15.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(13)=61 3D 61 0A 23 5C 2D 2D 2D 0A 62 3D 62 / sources=2 / source[0](case (document #0)): a=String(1)=a b=null / source[1](case (document #1)): a=null b=String(1)=b / jdk: a=String(1)=a b=String(1)=b / equalsJdk=true"
+        },
+        "fix": {
+          "return": "bytes(13)=61 3D 61 0A 23 5C 2D 2D 2D 0A 62 3D 62 / sources=1 / source[0](case): a=String(1)=a b=String(1)=b / jdk: a=String(1)=a b=String(1)=b / equalsJdk=true"
+        }
+      },
+      "args": [
+        "escaped-marker"
+      ],
+      "history": "Load `a=a`, `#\\---` and `b=b`: a backslash stands before the three hyphens.",
+      "prediction": "Parent: two sources, the first with `a` alone and the second with `b` alone. Merge: one source with `(a, b)`.",
+      "refutation": "The merge splits the document, or the parent does not."
+    },
+    {
+      "id": "U15.7",
+      "role": "Challenge",
+      "basis": "A transliteration of the pinned reader gives the counts. The JDK reads `a` and `b` from all 726.",
+      "deployment": "pins",
+      "control": "U15.3",
+      "expected": {
+        "parent": {
+          "return": "documents=726 jdkReadsBoth=726 / sources: one=702 two=24 other=0 / equalsJdk=636 bLost=90 otherDifference=0 threw=0 / firstLost=String(2)=#\\\\ before String(1)=\\u000A"
+        },
+        "fix": {
+          "return": "documents=726 jdkReadsBoth=726 / sources: one=720 two=6 other=0 / equalsJdk=726 bLost=0 otherDifference=0 threw=0 / firstLost=none"
+        }
+      },
+      "args": [
+        "family"
+      ],
+      "history": "Load `a=a`, a comment line and `b=b` for either prefix (`#`, `!`), every comment body of zero to four characters over a backslash, a hyphen and `x`, and each of LF, CRLF and CR: 726 documents.",
+      "prediction": "Parent: 90 lose `b`, the first being `#\\` before LF, and 24 give two sources. Merge: none loses `b`, all 726 equal the JDK’s reading, and 6 give two sources, the exact markers `#---` and `!---`.",
+      "refutation": "A count differs, or a load throws."
+    }
+  ]
+}

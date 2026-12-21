@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-02T12:05:31.147Z",
-  "ended": "2026-12-21T14:25:57.339Z",
-  "duration_seconds": 1650026,
+  "ended": "2026-12-21T14:28:24.620Z",
+  "duration_seconds": 1650173,
   "stats": {
     "turns": 206,
-    "api_calls": 4599,
-    "tool_calls": 4932,
+    "api_calls": 4602,
+    "tool_calls": 4935,
     "tool_errors": 61,
     "compactions": 39,
     "peak_context_tokens": 567072,
     "usage": {
-      "input_tokens": 260423,
-      "output_tokens": 6560367,
-      "cache_read_input_tokens": 1324885786,
-      "cache_creation_input_tokens": 18330380
+      "input_tokens": 260429,
+      "output_tokens": 6567171,
+      "cache_read_input_tokens": 1326559049,
+      "cache_creation_input_tokens": 18340157
     }
   },
   "tools": {
-    "Bash": 4136,
+    "Bash": 4139,
     "Read": 379,
     "Write": 165,
     "Edit": 131,
@@ -771,24 +771,24 @@
     {
       "index": 39,
       "started": "2026-12-09T04:37:50.692Z",
-      "ended": "2026-12-21T14:25:57.339Z",
+      "ended": "2026-12-21T14:28:24.620Z",
       "turns": 6,
-      "api_calls": 82,
+      "api_calls": 85,
       "usage": {
-        "input_tokens": 162,
-        "output_tokens": 197681,
-        "cache_read_input_tokens": 26233041,
-        "cache_creation_input_tokens": 790386
+        "input_tokens": 168,
+        "output_tokens": 204485,
+        "cache_read_input_tokens": 27906304,
+        "cache_creation_input_tokens": 800163
       },
-      "peak_context_tokens": 554973
+      "peak_context_tokens": 564750
     }
   ],
   "log": {
-    "sha256": "a49a4caafb9c8560bb0c7da589611536f347052f26088098db5acd365757b821",
-    "bytes": 41425896,
-    "lines": 23973,
+    "sha256": "f3fae4ed9647c585a46ea1d8d0d3bc4aa433a68dd556242f5df394b60c4f6d68",
+    "bytes": 41444692,
+    "lines": 23995,
     "gzip_bytes": null,
-    "cutId": "be0ff80e39cf9aecdb8a732637878cb118a45252169b2b4078e649641dafb6d0",
+    "cutId": "a6b862bf903be54725b542a8db554e1888b48a349aaf900a67049ab12b78c6ab",
     "generation": 1,
     "stream": "2dca147d-9441-4ae8-ae79-418de6a68614"
   },
@@ -3374,6 +3374,14 @@
       "summary": "Pin five Spring Boot message and property comparisons",
       "body": "Register the five merge pairs of boot-u11-u15-messages in brief order (U11 #51484, U12 #52872, U13 #52829, U14 #52180, U15 #52270) from the exact revisions the brief gives, with their routing decisions and the handoffs that bind each to its setup job. Each landing is a merge commit one first-parent step from the supplied parent. The pins were read from the local mirror and nothing was fetched.\n\nAll five routing digests equal the Decision SHA-256 values in the brief’s comparison index, and the changed-file counts match (4, 2, 2, 2, 2). Both Git trees of every pair match the input lock, and each changed main source has the Git blob the brief names on both sides. The five setup jobs are collected and passed: 230 upstream tests ran, and the landed tests moved onto the parent’s code failed on 7 regressions in U12 to U15. U11’s landed test class uses the new configurer type and ran no test there. Every project archive on the receipt-made class paths matches its setup inventory by digest. Across the ten paired archives 10 class files differ, one of them added: the new ResourceBasedMessageSourceConfigurer of U11. The tests chosen for the change passed (199 in 9 suites).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "a49a4caafb9c8560bb0c7da589611536f347052f26088098db5acd365757b821"
+    },
+    {
+      "change_id": "zrlrmruuzwlwtrxkrtvtznlsnyrvxyzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 32 Spring Boot message and property histories (verification pending)",
+      "body": "Freeze the predictions for both revisions of five pull requests before anything is measured: the 21 rows of boot-u11-u15-messages and eleven rows this run adds. Each case has one caller, compiled once against the landing and run on both pinned deployments in a new JVM for each history, with an unchanged control and, for every challenge, the alternative it tells apart. U11 and U12 start the message auto-configuration through ApplicationContextRunner over a resource root and class loader of their own, and record which bean is installed apart from the value it returns. U13 calls the public configurer on byte resources and compares code points. U14 asks the interpolator of MessageInterpolatorFactory beside Hibernate Validator alone. U15 loads through the public properties loader beside java.util.Properties on the same bytes.\n\nFour added rows turn single examples into counts over a named finite set: sixteen names with each ASCII whitespace character inside (U12.6), every charset of the JDK that carries a probe character, 165 of 173 (U13.7), all 3,905 templates of up to five characters over five symbols (U14.6), and 726 documents with every short comment line after either prefix and each line terminator (U15.7). The others ask whether Boot configures a custom source without being asked and whether the configurer is offered when no bundle is found (U11.5, U11.6), what happens with only the misspelled file present (U12.5), reconfiguration with an empty list (U13.6, the control of U13.5), an escaped closing brace (U14.5), a comment that begins like a Unicode escape (U15.5) and a marker with a backslash before its hyphens (U15.6). U13.5 is registered as the brief’s remaining defect: the merge is predicted to keep a stale common message when the list is set to null.\n\nThe predictions of the two larger sweeps come from line-by-line transliterations of the changed methods at each pin, which reproduce the upstream regression tests and the brief’s rows. Two references were computed without any Spring Boot class: the charset counts with the pinned JDK alone, and the texts Hibernate Validator returns alone. All 32 rows cleared admission on the setup handoffs, with every provider class at its class path position and all five plans accepted by the plan checker. The callers type-check against the pinned landing sources. None was run on a pinned archive before this commit. U14 adds four files of the pin’s own test runtime class path to the launch as declared extras. Writing the manifest again selected the same five jobs, and the tests chosen for the change passed (199 in 9 suites).\n\nBatch boot-u11-u15-messages-observations holds 20261221-135850-boot-u11-u15-message-u11-a465e2f6, 20261221-135850-boot-u11-u15-message-u12-6629738d, 20261221-135850-boot-u11-u15-message-u13-bfd1e090, 20261221-135850-boot-u11-u15-message-u14-3887b16d and 20261221-135850-boot-u11-u15-message-u15-2c2ddf08.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "f3fae4ed9647c585a46ea1d8d0d3bc4aa433a68dd556242f5df394b60c4f6d68"
     }
   ],
   "logs": {
@@ -4866,6 +4874,15 @@
       "gzip_bytes": null,
       "cutId": "ae8d0517ace2e24f47d810c579735129178345824c76d556f5357edbd23a2ad9",
       "stream": "2dca147d-9441-4ae8-ae79-418de6a68614/agent-aff3ec40c0f935dfd",
+      "generation": 1
+    },
+    "f3fae4ed9647c585a46ea1d8d0d3bc4aa433a68dd556242f5df394b60c4f6d68": {
+      "url": null,
+      "bytes": 41444692,
+      "lines": 23995,
+      "gzip_bytes": null,
+      "cutId": "a6b862bf903be54725b542a8db554e1888b48a349aaf900a67049ab12b78c6ab",
+      "stream": "2dca147d-9441-4ae8-ae79-418de6a68614",
       "generation": 1
     }
   },

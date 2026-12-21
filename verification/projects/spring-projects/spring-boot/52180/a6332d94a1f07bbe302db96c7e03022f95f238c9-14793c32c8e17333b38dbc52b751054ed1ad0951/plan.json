@@ -1,0 +1,222 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52180",
+  "revisions": {
+    "parent": "a6332d94a1f07bbe302db96c7e03022f95f238c9",
+    "fix": "14793c32c8e17333b38dbc52b751054ed1ad0951"
+  },
+  "routingSha256": "cfd0a22058e349cab7aac95eec824f7b6573a5cc7b7d1a5af4512cb3b8f52ba4",
+  "brief": "llm-dlc/loops/boot-u11-u15-messages.md",
+  "summary": "Spring Boot #52180 · Keep an unmatched closing brace literal during message lookup",
+  "entry": "Register English messages `top` → `other` and `other` → `otherValue` on a `StaticMessageSource`. Obtain `new MessageInterpolatorFactory(source).getObject()`. Call `interpolate(template, context, Locale.ENGLISH)` with a fixed Jakarta Validation interpolation context. Record the exact result or exception and compare the expected literal text with the same provider's default interpolator alone.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/52180/a6332d94a1f07bbe302db96c7e03022f95f238c9-14793c32c8e17333b38dbc52b751054ed1ad0951/public",
+    "module": "core/spring-boot",
+    "provider": "org.springframework.boot.validation.MessageInterpolatorFactory",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "a9187d2b6a00e1d15b2459631608d6d243b06dc2b6d927904ce3545ac298292c",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "boot-u11-u15-messages-observations",
+    "row": "u14"
+  },
+  "claims": [
+    {
+      "id": "U14.1",
+      "role": "Intent",
+      "basis": "Only `{top}` is delimited. Its replacement is plain text and the final brace remains literal.",
+      "deployment": "pins",
+      "control": "U14.3",
+      "expected": {
+        "parent": {
+          "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(6)={top}} / result=threw java.lang.StringIndexOutOfBoundsException cause=null / providerAlone(String(6)=other})=String(6)=other} / resultEqualsProviderAlone=false / afterwards, the same interpolator on {top}: String(5)=other"
+        },
+        "fix": {
+          "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(6)={top}} / result=String(6)=other} / providerAlone(String(6)=other})=String(6)=other} / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=other"
+        }
+      },
+      "domain": "Interpolate `{top}}`.",
+      "statement": "`StringIndexOutOfBoundsException` → `other}`.",
+      "falsifier": "The merged call throws, drops the closing brace or expands `other` again.",
+      "observerChallenge": {
+        "alternative": "The merged call throws, drops the closing brace or expands `other` again.",
+        "observation": "Interpolate `{top}}`. `StringIndexOutOfBoundsException` → `other}`.",
+        "independentControl": "U14.3 — The replacement contains no parameter delimiters."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U14.2",
+      "role": "Variation",
+      "basis": "The same balanced parameter resolves and the trailing character still has no opener.",
+      "deployment": "pins",
+      "control": "U14.3",
+      "expected": {
+        "parent": {
+          "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=plain other=otherValue / template=String(6)={top}} / result=String(6)=plain} / providerAlone(String(6)=plain})=String(6)=plain} / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=plain"
+        },
+        "fix": {
+          "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=plain other=otherValue / template=String(6)={top}} / result=String(6)=plain} / providerAlone(String(6)=plain})=String(6)=plain} / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=plain"
+        }
+      },
+      "domain": "Change only the registered value of `top` to `plain`, a code with no entry.",
+      "statement": "Both return `plain}`.",
+      "falsifier": "Either call removes the brace or fails despite the absence of a second matching code.",
+      "observerChallenge": {
+        "alternative": "Either call removes the brace or fails despite the absence of a second matching code.",
+        "observation": "Change only the registered value of `top` to `plain`, a code with no entry. Both return `plain}`.",
+        "independentControl": "U14.3 — The replacement contains no parameter delimiters."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U14.3",
+      "role": "Control",
+      "basis": "The replacement contains no parameter delimiters.",
+      "deployment": "pins",
+      "control": "U14.3",
+      "expected": {
+        "parent": {
+          "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(5)={top} / result=String(5)=other / providerAlone(String(5)=other)=String(5)=other / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=other"
+        },
+        "fix": {
+          "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(5)={top} / result=String(5)=other / providerAlone(String(5)=other)=String(5)=other / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=other"
+        }
+      },
+      "domain": "Use the original source with the balanced template `{top}`.",
+      "statement": "Both return `other`.",
+      "falsifier": "Either call turns the bare result into `otherValue`.",
+      "observerChallenge": {
+        "alternative": "Either call turns the bare result into `otherValue`.",
+        "observation": "Use the original source with the balanced template `{top}`. Both return `other`.",
+        "independentControl": "The replacement contains no parameter delimiters."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U14.4",
+      "role": "Challenge",
+      "basis": "The direct input is what the first legitimate replacement produces. Its bare registered name has no opening delimiter.",
+      "deployment": "pins",
+      "control": "U14.3",
+      "expected": {
+        "parent": {
+          "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(6)=other} / result=threw java.lang.StringIndexOutOfBoundsException cause=null / providerAlone(String(6)=other})=String(6)=other} / resultEqualsProviderAlone=false / afterwards, the same interpolator on {top}: String(5)=other"
+        },
+        "fix": {
+          "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(6)=other} / result=String(6)=other} / providerAlone(String(6)=other})=String(6)=other} / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=other"
+        }
+      },
+      "domain": "Pass `other}` directly to the original interpolator, with no first replacement.",
+      "statement": "`StringIndexOutOfBoundsException` → the exact literal `other}`.",
+      "falsifier": "The merge handles the original template but throws on the direct text or resolves the bare name.",
+      "observerChallenge": {
+        "alternative": "The repair could cover only a brace left behind by a replacement, and still take a bare registered name before a closing brace for a parameter.",
+        "observation": "Record the exact text the factory’s interpolator returns for the template, or the thrown type, beside what the provider’s default interpolator alone returns for the expected literal text, and then ask the same interpolator for the balanced template again.",
+        "independentControl": "U14.3 — The replacement contains no parameter delimiters."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U14.5",
+      "role": "Variation",
+      "basis": "An escaped brace is never a delimiter on either revision. Boot skips it, and the provider removes the backslash.",
+      "deployment": "pins",
+      "control": "U14.3",
+      "expected": {
+        "parent": {
+          "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(7)={top}\\\\} / result=String(6)=other} / providerAlone(String(6)=other})=String(6)=other} / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=other"
+        },
+        "fix": {
+          "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: top=other other=otherValue / template=String(7)={top}\\\\} / result=String(6)=other} / providerAlone(String(6)=other})=String(6)=other} / resultEqualsProviderAlone=true / afterwards, the same interpolator on {top}: String(5)=other"
+        }
+      },
+      "domain": "Interpolate `{top}\\}` with the original messages: the closing brace after the parameter is escaped with a backslash.",
+      "statement": "Both return `other}`.",
+      "falsifier": "Either call throws, keeps the backslash or expands `other`.",
+      "observerChallenge": {
+        "alternative": "The parent’s failure could have come from any closing brace after a replacement, escaped or not: the supported spelling of a literal brace would then have failed too.",
+        "observation": "Interpolate `{top}\\}` with the original messages: the closing brace after the parameter is escaped with a backslash. Both return `other}`.",
+        "independentControl": "U14.3 — The replacement contains no parameter delimiters."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U14.6",
+      "role": "Challenge",
+      "basis": "A transliteration of the pinned method gives the counts. A template with no opening brace has no parameter, so Boot hands it to the provider unchanged.",
+      "deployment": "pins",
+      "control": "U14.3",
+      "expected": {
+        "parent": {
+          "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: t=o o=v / templates=3905 returned=3587 outOfBounds=318 otherThrown=0 / withoutOpeningBrace=1364 threw=170 equalsProviderAlone=1194 / firstOutOfBounds=String(2)=t}"
+        },
+        "fix": {
+          "return": "interpolator=org.springframework.boot.validation.MessageSourceMessageInterpolator provider=org.hibernate.validator.messageinterpolation.ResourceBundleMessageInterpolator / messages: t=o o=v / templates=3905 returned=3905 outOfBounds=0 otherThrown=0 / withoutOpeningBrace=1364 threw=0 equalsProviderAlone=1364 / firstOutOfBounds=none"
+        }
+      },
+      "domain": "With `t` → `o` and `o` → `v` registered, interpolate every template of one to five characters over `{`, `}`, a backslash, `t` and `o`: 3,905 templates. Ask the provider alone as well for the 1,364 that have no opening brace.",
+      "statement": "Parent: 318 throw `StringIndexOutOfBoundsException`, the first being `t}`, and 3,587 return. Of the 1,364 with no opening brace, 170 throw and 1,194 equal the provider alone. Merge: none throws, and all 1,364 equal the provider alone.",
+      "falsifier": "A count differs, or another exception type appears on either revision.",
+      "observerChallenge": {
+        "alternative": "The two templates of the regression tests could be the only shapes repaired: a stray brace after nested parameters, after an escape or after several replacements would still throw.",
+        "observation": "With `t` → `o` and `o` → `v` registered, interpolate every template of one to five characters over `{`, `}`, a backslash, `t` and `o`: 3,905 templates. Ask the provider alone as well for the 1,364 that have no opening brace. Parent: 318 throw `StringIndexOutOfBoundsException`, the first being `t}`, and 3,587 return. Of the 1,364 with no opening brace, 170 throw and 1,194 equal the provider alone. Merge: none throws, and all 1,364 equal the provider alone.",
+        "independentControl": "U14.3 — The replacement contains no parameter delimiters."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "The explicit locale and key of examples/595-boot-indexed-message-bundles/caller/PublicCaller.java (as of 6b3d80f838e6) are kept, as a StaticMessageSource with English entries read with Locale.ENGLISH. The interpolator, the comparison with the provider alone and the fixed interpolation context are new. No observation or verdict of that example is reused. Recorder.java is new in this registration and byte-identical in U11 to U15 (EW-1 to EW-3 of the brief); each pair compiles its own copy. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "limitations": [
+    "Rows U14.1 to U14.4 are the brief’s. Rows U14.5 to U14.6 were added by this run and registered with them, before any measurement. The observations are of the interpolator MessageInterpolatorFactory returns on the two pinned core/spring-boot archives (4.0.10-SNAPSHOT) and Temurin 25.0.5+8, with Hibernate Validator 9.0.2.Final, its logging and type libraries and the expression language of Tomcat 11.0.27 added to the launch as four declared files of the pin’s own test runtime class path. Both builds resolved the Spring Framework 7.0.10 snapshot of 2026-10-16, as setup recorded. The interpolation context is a stub with no constraint attributes. Other providers, expression-language terms and circular codes are outside them. U14.6 covers every template of up to five characters over five symbols, and none longer."
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52270",
+  "revisions": {
+    "parent": "01ab90a29820b1ab099b4b674eead68de4896b42",
+    "fix": "76427ff43040524ada8b8d14ff57d86dc62c51a7"
+  },
+  "routingSha256": "b48b6ac663a8edb91ecdf804d311c645dedc437bced45aba790693aaf698ce9c",
+  "brief": "llm-dlc/loops/boot-u11-u15-messages.md",
+  "summary": "Spring Boot #52270 · Keep the first property after a comment ending in a backslash",
+  "entry": "Create an ISO-8859-1 `ByteArrayResource` with three LF-separated lines, `#\\`, `key=value` and `keep=ok`. The first line has exactly one backslash. Call `new PropertiesPropertySourceLoader().load(\"case\", resource)`, count sources and read `getProperty(\"key\")` and `getProperty(\"keep\")` on the returned source. Independently load the same bytes through JDK `Properties.load`.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/52270/01ab90a29820b1ab099b4b674eead68de4896b42-76427ff43040524ada8b8d14ff57d86dc62c51a7/public",
+    "module": "core/spring-boot",
+    "provider": "org.springframework.boot.env.PropertiesPropertySourceLoader",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "fd9576c2fc0d5cc6eb3e78489b572382861075a59b9bf97bb93e20a343fdc988",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "boot-u11-u15-messages-observations",
+    "row": "u15"
+  },
+  "claims": [
+    {
+      "id": "U15.1",
+      "role": "Intent",
+      "basis": "JDK properties comments consume one physical line and both following assignments have complete keys and values.",
+      "deployment": "pins",
+      "control": "U15.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(20)=23 5C 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=null keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(20)=23 5C 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+        }
+      },
+      "domain": "Read the two properties following the comment.",
+      "statement": "One source with `(null, ok)` → one source with `(value, ok)` in lookup order.",
+      "falsifier": "The merged source loses `key`, changes `keep` or splits the document.",
+      "observerChallenge": {
+        "alternative": "The merged source loses `key`, changes `keep` or splits the document.",
+        "observation": "Read the two properties following the comment. One source with `(null, ok)` → one source with `(value, ok)` in lookup order.",
+        "independentControl": "U15.3 — A bare comment marker clearly terminates at LF."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U15.2",
+      "role": "Variation",
+      "basis": "If the first following line is being consumed, the missing value follows its position.",
+      "deployment": "pins",
+      "control": "U15.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(20)=23 5C 0A 6B 65 65 70 3D 6F 6B 0A 6B 65 79 3D 76 61 6C 75 65 / sources=1 / source[0](case): key=String(5)=value keep=null / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(20)=23 5C 0A 6B 65 65 70 3D 6F 6B 0A 6B 65 79 3D 76 61 6C 75 65 / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+        }
+      },
+      "domain": "Reverse only the two assignment lines while keeping the lookup order fixed.",
+      "statement": "One source with `(value, null)` → one with `(value, ok)`.",
+      "falsifier": "The parent still loses `key` or the merge loses the now-adjacent `keep`.",
+      "observerChallenge": {
+        "alternative": "The parent still loses `key` or the merge loses the now-adjacent `keep`.",
+        "observation": "Reverse only the two assignment lines while keeping the lookup order fixed. One source with `(value, null)` → one with `(value, ok)`.",
+        "independentControl": "U15.3 — A bare comment marker clearly terminates at LF."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U15.3",
+      "role": "Control",
+      "basis": "A bare comment marker clearly terminates at LF.",
+      "deployment": "pins",
+      "control": "U15.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(19)=23 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+        },
+        "fix": {
+          "return": "bytes(19)=23 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+        }
+      },
+      "domain": "Remove only the comment's backslash.",
+      "statement": "Both return one source with `(value, ok)`.",
+      "falsifier": "Either loader drops a property even here.",
+      "observerChallenge": {
+        "alternative": "Either loader drops a property even here.",
+        "observation": "Remove only the comment's backslash. Both return one source with `(value, ok)`.",
+        "independentControl": "A bare comment marker clearly terminates at LF."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U15.4",
+      "role": "Challenge",
+      "basis": "A backslash after the three hyphens prevents a complete document separator. The JDK reader treats the entire middle line as a comment.",
+      "deployment": "pins",
+      "control": "U15.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(13)=61 3D 61 0A 23 2D 2D 2D 5C 0A 62 3D 62 / sources=1 / source[0](case): a=String(1)=a b=null / jdk: a=String(1)=a b=String(1)=b / equalsJdk=false"
+        },
+        "fix": {
+          "return": "bytes(13)=61 3D 61 0A 23 2D 2D 2D 5C 0A 62 3D 62 / sources=1 / source[0](case): a=String(1)=a b=String(1)=b / jdk: a=String(1)=a b=String(1)=b / equalsJdk=true"
+        }
+      },
+      "domain": "Load `a=a`, `#---\\` and `b=b` as three successive lines and read `a` then `b`.",
+      "statement": "One source with `(a, null)` → one with `(a, b)`.",
+      "falsifier": "The merged loader produces two sources or consumes the final assignment.",
+      "observerChallenge": {
+        "alternative": "The repair could end a plain comment at its line break and still read on past a marker of three hyphens with a backslash after it, or take that marker for a document separator.",
+        "observation": "Count the returned sources, read each key from each source in the fixed order, and compare with what java.util.Properties reads from the same bytes.",
+        "independentControl": "U15.3 — A bare comment marker clearly terminates at LF."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U15.5",
+      "role": "Challenge",
+      "basis": "A comment is not decoded. The JDK reads both properties from these bytes.",
+      "deployment": "pins",
+      "control": "U15.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(25)=23 5C 75 73 65 72 73 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / load threw java.lang.IllegalStateException cause=null message=Malformed \\\\uxxxx encoding. / jdk: key=String(5)=value keep=String(2)=ok / afterwards, the same loader on a plain comment: probe=String(2)=ok"
+        },
+        "fix": {
+          "return": "bytes(25)=23 5C 75 73 65 72 73 0A 6B 65 79 3D 76 61 6C 75 65 0A 6B 65 65 70 3D 6F 6B / sources=1 / source[0](case): key=String(5)=value keep=String(2)=ok / jdk: key=String(5)=value keep=String(2)=ok / equalsJdk=true"
+        }
+      },
+      "domain": "Load `#\\users`, `key=value` and `keep=ok` as three lines: the comment begins with a backslash and the letter u.",
+      "statement": "Parent: the load throws `IllegalStateException` with the message \"Malformed \\uxxxx encoding.\", and the same loader then reads a file with a plain comment. Merge: one source with `(value, ok)`.",
+      "falsifier": "The merged load throws or loses a property, or the parent loads the file.",
+      "observerChallenge": {
+        "alternative": "The repair could stop a comment from continuing onto the next line and still decode escapes inside it: a comment that begins like a Unicode escape would still stop the whole file from loading.",
+        "observation": "Load `#\\users`, `key=value` and `keep=ok` as three lines: the comment begins with a backslash and the letter u. Parent: the load throws `IllegalStateException` with the message \"Malformed \\uxxxx encoding.\", and the same loader then reads a file with a plain comment. Merge: one source with `(value, ok)`.",
+        "independentControl": "U15.3 — A bare comment marker clearly terminates at LF."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U15.6",
+      "role": "Challenge",
+      "basis": "A document separator is a comment prefix and exactly three hyphens. With a backslash between them the line is a comment, which is how the JDK reads it.",
+      "deployment": "pins",
+      "control": "U15.3",
+      "expected": {
+        "parent": {
+          "return": "bytes(13)=61 3D 61 0A 23 5C 2D 2D 2D 0A 62 3D 62 / sources=2 / source[0](case (document #0)): a=String(1)=a b=null / source[1](case (document #1)): a=null b=String(1)=b / jdk: a=String(1)=a b=String(1)=b / equalsJdk=true"
+        },
+        "fix": {
+          "return": "bytes(13)=61 3D 61 0A 23 5C 2D 2D 2D 0A 62 3D 62 / sources=1 / source[0](case): a=String(1)=a b=String(1)=b / jdk: a=String(1)=a b=String(1)=b / equalsJdk=true"
+        }
+      },
+      "domain": "Load `a=a`, `#\\---` and `b=b`: a backslash stands before the three hyphens.",
+      "statement": "Parent: two sources, the first with `a` alone and the second with `b` alone. Merge: one source with `(a, b)`.",
+      "falsifier": "The merge splits the document, or the parent does not.",
+      "observerChallenge": {
+        "alternative": "The brief’s separator row has its backslash after the hyphens, where the parent lost a property. Before them the parent read an escaped hyphen as a hyphen, so the same change can move where a document is split with no property going missing.",
+        "observation": "Load `a=a`, `#\\---` and `b=b`: a backslash stands before the three hyphens. Parent: two sources, the first with `a` alone and the second with `b` alone. Merge: one source with `(a, b)`.",
+        "independentControl": "U15.3 — A bare comment marker clearly terminates at LF."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U15.7",
+      "role": "Challenge",
+      "basis": "A transliteration of the pinned reader gives the counts. The JDK reads `a` and `b` from all 726.",
+      "deployment": "pins",
+      "control": "U15.3",
+      "expected": {
+        "parent": {
+          "return": "documents=726 jdkReadsBoth=726 / sources: one=702 two=24 other=0 / equalsJdk=636 bLost=90 otherDifference=0 threw=0 / firstLost=String(2)=#\\\\ before String(1)=\\u000A"
+        },
+        "fix": {
+          "return": "documents=726 jdkReadsBoth=726 / sources: one=720 two=6 other=0 / equalsJdk=726 bLost=0 otherDifference=0 threw=0 / firstLost=none"
+        }
+      },
+      "domain": "Load `a=a`, a comment line and `b=b` for either prefix (`#`, `!`), every comment body of zero to four characters over a backslash, a hyphen and `x`, and each of LF, CRLF and CR: 726 documents.",
+      "statement": "Parent: 90 lose `b`, the first being `#\\` before LF, and 24 give two sources. Merge: none loses `b`, all 726 equal the JDK’s reading, and 6 give two sources, the exact markers `#---` and `!---`.",
+      "falsifier": "A count differs, or a load throws.",
+      "observerChallenge": {
+        "alternative": "The landed tests put the backslash last on a comment of one or four characters. The parent’s loss depends on where the backslash falls among the first characters, so a repair fitted to those shapes could leave others.",
+        "observation": "Load `a=a`, a comment line and `b=b` for either prefix (`#`, `!`), every comment body of zero to four characters over a backslash, a hyphen and `x`, and each of LF, CRLF and CR: 726 documents. Parent: 90 lose `b`, the first being `#\\` before LF, and 24 give two sources. Merge: none loses `b`, all 726 equal the JDK’s reading, and 6 give two sources, the exact markers `#---` and `!---`.",
+        "independentControl": "U15.3 — A bare comment marker clearly terminates at LF."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "The public loader call beside the JDK’s own reading of the same bytes in examples/592-boot-properties-literal-keys/caller/PublicCaller.java (as of a2597cc1379d) is kept. A comment with the logical lines after it as one resource, and the count of sources, are new. No observation or verdict of that example is reused. Recorder.java is new in this registration and byte-identical in U11 to U15 (EW-1 to EW-3 of the brief); each pair compiles its own copy. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "limitations": [
+    "Rows U15.1 to U15.4 are the brief’s. Rows U15.5 to U15.7 were added by this run and registered with them, before any measurement. The observations are of PropertiesPropertySourceLoader on the two pinned core/spring-boot archives (4.0.10-SNAPSHOT) and Temurin 25.0.5+8, for ISO-8859-1 resources with no filename. Both builds resolved the Spring Framework 7.0.10 snapshot of 2026-10-16, as setup recorded. XML property files, list keys and a backslash anywhere but in a comment line are outside them. U15.7 covers 726 documents: either comment prefix, every comment body of up to four characters over a backslash, a hyphen and x, and three line terminators."
+  ]
+}
