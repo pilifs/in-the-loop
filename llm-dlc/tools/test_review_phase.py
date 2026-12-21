@@ -13,7 +13,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -705,11 +704,7 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
     def data(self, *args):
         return json.loads(self.queue(*args)[1])
 
-    def wait(self, run, kind=None):
-        # Poll the stand-in more frequently than a live agent. Keep the real deadline.
-        with mock.patch.object(single_run, "time", wraps=time) as clock:
-            clock.sleep.side_effect = lambda delay: time.sleep(min(delay, 0.05))
-            return test_single_run.SingleRunTest.wait(self, run, kind=kind)
+    wait = test_single_run.SingleRunTest.wait
 
     def finish(self, run):
         self.wait(run)

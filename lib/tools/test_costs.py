@@ -1747,6 +1747,8 @@ def main(argv=None):
         print(f"{cost_observations.collect_raw(ROOT, a.raw, a.attempt, a.tree, a.source, ci)} measured test records")
         return 0
     if a.command == "history":
+        if a.itl == "":
+            p.error("--itl must not be empty")
         import cost_events
         try:
             pages = cost_events.Events(ROOT, a.itl).pages(

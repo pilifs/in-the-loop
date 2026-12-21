@@ -142,29 +142,30 @@ impl Request {
 impl Proposal {
     pub(super) fn best_gain(&self) -> usize { self.potential.len() }
 
-    pub(super) fn print(&self, starts: &[Progress], costs: &[(Id, u32)]) {
+    pub(super) fn print(&self, out: &mut dyn std::io::Write, starts: &[Progress], costs: &[(Id, u32)]) -> std::io::Result<()> {
         if let Some(minimum) = self.minimum_for_gain.filter(|n| *n > self.budget) {
-            println!("The first possible gain costs {minimum} units · {} available", self.budget);
+            writeln!(out, "The first possible gain costs {minimum} units · {} available", self.budget)?;
         } else if self.selected.is_empty() {
-            println!("No remaining start could restore another protected outcome at this head.");
+            writeln!(out, "No remaining start could restore another protected outcome at this head.")?;
         } else {
-            println!("If the required files match · could restore up to {} for {} of {} units",
-                     self.potential.len(), self.cost, self.budget);
+            writeln!(out, "If the required files match · could restore up to {} for {} of {} units",
+                     self.potential.len(), self.cost, self.budget)?;
         }
         let prices = costs.iter().copied().collect::<BTreeMap<_, _>>();
         let next: BTreeSet<_> = self.ready.iter().copied().collect();
         let ids = starts.iter().map(|s| (s.launch.turn, s.launch.attempt)).collect::<BTreeMap<_, _>>();
         for turn in &self.selected {
             let when = if next.contains(turn) { "consider next" } else { "after prerequisites" };
-            println!("  {when}  {}  for {turn}  ·  price {}", ids[turn], prices[turn]);
+            writeln!(out, "  {when}  {}  for {turn}  ·  price {}", ids[turn], prices[turn])?;
         }
         for id in &self.potential {
-            println!("  could restore  {id}");
-            for turn in &self.needs[id].matches { println!("    needs a file matching  {turn}"); }
+            writeln!(out, "  could restore  {id}")?;
+            for turn in &self.needs[id].matches { writeln!(out, "    needs a file matching  {turn}")?; }
         }
         for (id, need) in &self.needs {
-            for (turn, reason) in &need.blocked { println!("  blocked  {id}  ·  {reason} at {turn}"); }
+            for (turn, reason) in &need.blocked { writeln!(out, "  blocked  {id}  ·  {reason} at {turn}")?; }
         }
-        println!("Prices apply to new attempts only. No match is guaranteed.");
+        writeln!(out, "Prices apply to new attempts only. No match is guaranteed.")?;
+        Ok(())
     }
 }

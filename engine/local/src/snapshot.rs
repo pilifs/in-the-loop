@@ -1,10 +1,10 @@
 //! Take a private copy while cooperating writers continue to append.
 //! Only a complete, verified copy gets the stream name.
-use super::{fresh, location, payload, private, Result, Store, Tip};
+use super::{fresh, location, payload, private, Access, Captured, Result, Store, Tip};
 use itl_engine::journal::{self, Head};
 use itl_standard::{project, Archive, Index};
 use std::{
-    collections::HashSet, ffi::CString, fs::{self, DirBuilder, File}, io::{self, BufReader, Read, Write},
+    collections::HashSet, ffi::CString, fs::{self, DirBuilder, File}, io::{self, BufReader, Write},
     os::unix::{ffi::OsStrExt, fs::{DirBuilderExt, OpenOptionsExt}},
     path::{Path, PathBuf},
 };
@@ -16,44 +16,38 @@ use std::{
 struct SnapshotSource {
     dir: PathBuf,
     stream: String,
-    head: Head,
-    events: io::Take<File>,
+    journal: Captured,
 }
 
 impl SnapshotSource {
     fn capture(dir: PathBuf, expected: Option<&str>) -> Result<Self> {
         let source = Store::lock(dir, false)?;
-        let head = source.head.ok_or("no recorded history")?;
-        if expected.is_some_and(|pin| pin != head.sha256) {
+        let Access::Reader(journal) = source.access else { return Err("no recorded history".into()); };
+        if expected.is_some_and(|pin| pin != journal.head.sha256) {
             return Err("snapshot requires the current head, see itl impact --head".into());
         }
-        let file = File::open(source.dir.join("events"))?;
-        let length = file.metadata()?.len();
-        Ok(Self { dir: source.dir, stream: source.stream, head, events: file.take(length) })
+        Ok(Self { dir: source.dir, stream: source.stream, journal })
     }
 
-    fn stage(mut self, dir: &Path) -> Result<Head> {
+    fn stage(self, dir: &Path) -> Result<Head> {
         let path = dir.join("events");
         let mut events = File::options().write(true).create_new(true).mode(0o600).open(&path)?;
-        let length = self.events.limit();
-        if io::copy(&mut self.events, &mut events)? != length {
-            return Err("journal truncated during snapshot".into());
-        }
+        io::copy(&mut self.journal.reader(), &mut events)?;
         events.sync_all()?;
         let archive = journal::history(BufReader::new(File::open(path)?),
-            Archive::identity(&self.stream), Archive, &self.head)?;
+            Archive::identity(&self.stream), Archive, &self.journal.head)?;
         let index = project(&archive, Index)?;
         drop(archive);
         let mut copied = HashSet::new();
         for topic in [payload::DETAIL, payload::APPLICATION] {
-            for (_, _, _, digest) in payload::attachments_in(index.state(0).unwrap(), topic, 0..self.head.next) {
+            for (_, _, _, digest) in payload::attachments_in(index.state(0).unwrap(), topic, 0..self.journal.head.next) {
                 if copied.insert(digest) {
                     payload::save(dir, &payload::load(&self.dir, digest)?)?;
                 }
             }
         }
-        finish_copy(dir, &self.head)?;
-        Ok(self.head)
+        finish_copy(dir, &self.journal.head)?;
+        Ok(self.journal.head)
     }
 }
 

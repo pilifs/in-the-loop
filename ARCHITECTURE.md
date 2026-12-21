@@ -2,6 +2,9 @@
 
 [Project questions](engine/cli/README.md#ask-a-project-question) start at [one worktree guide](.itl/README.md).
 The [CLI](engine/cli/src/catalog.rs) resolves the current Git root and runs its embedded modules under isolated Python 3.11+.
+The [build script](engine/cli/build.rs) also embeds compiled modules when Python is available.
+The launcher checks the interpreter version, bytecode format and each embedded source digest.
+On a mismatch or a build without Python it compiles the embedded source at startup.
 The [catalog](engine/python/itl_catalog.py) owns opt-in initialization, manifest and declaration discovery, argument resolution and saved-answer replay.
 It reads only shared questions and those of registered projects, with a qualified ID for each.
 The embedded [renderer](engine/python/itl_catalog_render.py) formats text and follow-up commands.
@@ -11,7 +14,11 @@ Text listings give paths relative to the caller's directory while catalog JSON k
 With [`itl init --history`](engine/cli/README.md#ask-about-your-own-runs) the catalog adds
 shared declarations for process outcomes, selection order, tracing and direct references.
 Only an explicit `--local` on a shared question selects the worktree journal. The launcher
-supplies its own executable path. The [journal reader](engine/cli/src/inference.rs) exports
+supplies its own executable path. During replay, the [journal](engine/src/journal.rs)
+can ask a [rule](engine/src/lib.rs) to read an input directly. The journal
+accepts this result only when canonical re-encoding reproduces the recorded bytes.
+All other inputs go through the general decoder, which reports invalid records.
+The [journal reader](engine/cli/src/inference.rs) exports
 one committed prefix with `--json --questions` and optional `--at`. It reuses the native
 selection rule to check the opposite order on each pick's original visible candidates.
 [Ledger.local](engine/python/inference.md#use-the-same-journal-as-a-catalog-question)
@@ -611,6 +618,10 @@ rounds, brief intake and writer status all accept the same `--at HEAD`. Each rea
 selects the verified journal prefix before applying its own filters. A discovery or
 writer `--cut ID` must identify a source observation in that prefix. The demo saves
 its journal heads under `heads/` alongside one final snapshot.
+Discovery status, round and intake inspection, and writer status accept `--itl` only
+with `--history`. The standalone factory and test-cost readers also work on local journals.
+All six reject an empty `--itl` argument before opening a reader. Omitting the option
+selects `itl` on `PATH`. Writer status requires an absolute path for an explicit reader.
 
 The intake and round adapters specify the event sources and kinds shared
 by the factory reports and their respective `--history` views. The round
@@ -790,6 +801,13 @@ These targeted reads share the writer scan encoding and never advance the delive
 `factory_events.py legs [RUN]` joins only explicit bindings to client attempts.
 The writer still owns controller state and any subsequent wake.
 
+For the [Java recording pilot](llm-dlc/factory-events.md#temporary-worktree-access-for-the-java-pilot),
+the launcher can opt a managed Codex or agy workspace-write turn into write access to its own
+existing worktree journal. The [client adapter](llm-dlc/tools/agent_client.py) checks the pinned
+recorder, controller binding, recorded selection and store location before finalizing the command.
+Read-only turns retain their original sandbox. A worker with write access can alter its journal.
+Independent receipts remain authoritative for job results and published reviews.
+
 Under `itl run --events`, the [client observer](llm-dlc/tools/client_events.py) on
 `agent_client.py run` records the selected prompt digest, successful argument delivery or failed launch,
 confirmed thread binding, tool observations and adapter result. Codex and agy have distinct event sources.
@@ -817,6 +835,9 @@ does it confirm argument delivery, binding and result together. The reader follo
 the referenced stream's tool events. The loop retains its own process status and
 turn handling. A declared import cannot confirm this binding.
 The child can reference the selection from its submissions. `factory_events.py turns` follows these references without a binding file or transcript.
+For the original `agent` adapter, conflicting `agent-client` results for one supplied prompt
+leave its binding, result and dependent captures unknown. The CLI reports those results as
+gaps. Strict readers refuse the conflict.
 For `import-capture RESULT --receipt FILE --store DIRECTORY`, the adapter matches a saved writer capture
 receipt to the result's confirmed provider ID. A client result closes the
 attempt. Only a result referencing its own binding can support this link.
@@ -884,7 +905,9 @@ without adding dependencies to a writer event already recorded.
 
 The [job input adapter](jobs/job_input_events.py) records requested result pins
 at submission. After `result_inputs.export` returns, the runner marks
-`runnerRoles.preparation.resultInputsExported` in its result. Collection and import
+`runnerRoles.preparation.resultInputsExported` in its result even with event
+recording disabled. This receipt field confirms only that the selected results
+were exported. An absent field leaves export unknown. Collection and import
 append `JobInputsRecorded` alongside the original receipt. The jobs view joins
 each selected job and receipt digest to its producer in either import order.
 Scheduling prerequisites alone establish no such link. For preparation bundles
@@ -1335,7 +1358,7 @@ selects observed stdout failures through this report.
 an optional journal head. The local store exposes the group boundaries verified
 while opening the view. Its ordered extension index restricts payload reads to
 the selected offsets.
-With `--stream` the command verifies the journal once, detaches the read-only index from the lock and emits one complete JSON page per line.
+With `--stream` the command verifies the captured journal once, closes the file and emits one complete JSON page per line from the verified index.
 The Python `pages` iterator uses that stream, pins the first page's head and waits for a clean exit before returning the final page.
 Each page checks the referenced payloads against the verified index, even if a writer has since appended more groups.
 Repeatable `--source` and `--source-prefix` options select a union of sources.
@@ -1364,10 +1387,14 @@ views can read a private snapshot with `--offline DIR`. Commit lookup there requ
 The [local store](engine/local/README.md#storage-contract) uses a shared
 directory lock for readers and an exclusive one for writers. When waiting
 for that lock, both keep the same access mode on `writer.lock` if present.
-The [report writer](engine/cli/src/report.rs) releases the lock after
-verifying the journal and building the selected index. It renders from
-that index and checks each private attachment against its recorded digest.
-An append during rendering leaves the report at its original revision.
+Readers capture a clean head, open journal and physical length together,
+then release the directory lock before verifying the captured bytes.
+Each recheck reads that same extent with an independent offset. Only a
+fully verified history can be narrowed to an earlier revision.
+The [report writer](engine/cli/src/report.rs) closes the journal file
+and renders from the selected index. It checks each private attachment
+against its recorded digest. An append during verification or rendering
+leaves the report at its original revision.
 The writer buffers the report until rendering succeeds. A warning about
 a missing live Git object also runs outside the lock.
 Navigation commands

@@ -536,7 +536,7 @@ def main(argv=None):
         if name == "status":
             cmd.add_argument("--format", choices=("json","md"), default="json")
             cmd.add_argument("--history", type=Path, help="read only this private ITL snapshot")
-            cmd.add_argument("--itl", default="itl")
+            cmd.add_argument("--itl", help="ITL reader for --history (default: itl on PATH)")
             cmd.add_argument("--cut", help="a specific DiscoveryObserved event ID")
             cmd.add_argument("--at", help="ITL revision within --history, including downstream decisions")
         if name == "export":
@@ -551,6 +551,10 @@ def main(argv=None):
             if getattr(a, field, None):
                 setattr(a, field, utc(instant(getattr(a, field))))
         if a.command == "status":
+            if a.itl is not None and not a.history:
+                parser.error("--itl requires --history")
+            if a.itl == "":
+                parser.error("--itl must not be empty")
             if a.at is not None and not a.history:
                 parser.error("--at requires --history")
             if a.cut is not None and not a.history:
@@ -559,7 +563,7 @@ def main(argv=None):
                 if a.catalog:
                     parser.error("historical discovery does not consult a review catalog")
                 import discovery_events
-                history = discovery_events.Events(executable=a.itl)
+                history = discovery_events.Events(executable="itl" if a.itl is None else a.itl)
                 rows = history.read(offline=a.history, at=a.at, **discovery_events.roster_events(a.repo))
                 doc = discovery_events.status(rows, a.repo, a.start, a.end, a.as_of or utc(), a.cut)
                 print(markdown(doc) if a.format == "md" else json.dumps(doc, indent=2))

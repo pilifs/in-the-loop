@@ -64,7 +64,7 @@ impl Store {
     /// Stage shared bytes once. Each record in this group has its own ID
     /// and cause, even when it shares the payload with another record.
     pub fn stage_attachment(&self, topic: u32, bytes: &[u8]) -> Result<impl Fn(Id, Id) -> Record + '_> {
-        if !self.writable || self.lock.is_none() { return Err("read-only store".into()); }
+        if !self.writable() { return Err("read-only store".into()); }
         if !matches!(topic, DETAIL | APPLICATION) { return Err("unknown payload topic".into()); }
         let digest = save(self.path(), bytes)?;
         Ok(move |id, cause| Record::new(id, Source::Extension, Fact::Extension { topic, cause, sha256: digest }))

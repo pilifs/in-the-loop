@@ -451,9 +451,11 @@ def _cli(api, root, args):
     from intake_delivery import apply, finish
     op = args.operation
     if op == "show" and args.history is not None:
+        if args.itl == "":
+            raise Problem("--itl must not be empty")
         import intake_events
         from factory_events import report_gap
-        history = intake_events.Events(executable=args.itl or "itl")
+        history = intake_events.Events(executable="itl" if args.itl is None else args.itl)
         rows = history.read(offline=args.history, at=args.at, **intake_events.BRIEF_EVENTS)
         revisions = [r for r in intake_events.briefs(rows, on_gap=report_gap) if r["name"] == args.target]
         if not revisions:

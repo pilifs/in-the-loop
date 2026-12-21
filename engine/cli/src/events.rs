@@ -715,11 +715,11 @@ fn inspect(store: &Store, history: Option<History<Archive>>, target: Id, format:
 }
 
 // A projection may know several occurrence IDs before it knows which
-// were committed. Select their packs under one lock and one journal head.
+// were committed. Select their packs from the same verified journal revision.
 fn lookup(args: &[&str]) -> Result<()> {
     let (selection, extra) = crate::report::Selection::parse(args)?;
     if !extra.is_empty() { return Err("expected events lookup [--at HEAD] [--offline DIRECTORY]".into()); }
-    // Finish reading a possible pipeline before taking the journal lock.
+    // Finish reading a possible pipeline before capturing the journal head.
     const MAX: u64 = 1024 * 1024;
     let mut bytes = Vec::new();
     std::io::stdin().take(MAX + 1).read_to_end(&mut bytes)?;
@@ -786,7 +786,7 @@ fn changes(mut args: &[&str]) -> Result<()> {
     let target = at.map(boundary).transpose()?.unwrap_or_else(|| history.head());
     if start > target.next { return Err("cursor is later than the selected revision".into()); }
     // The archive and index already agree on a complete, verified history.
-    // Never keep a writer waiting while the consumer processes a page.
+    // Close the journal file before streaming pages from that index.
     let store = store.detach()?;
     // Keep just the page boundaries and index while loading payloads.
     let mut pages = Vec::new();

@@ -181,6 +181,121 @@ class StallPreviewTest(unittest.TestCase):
         self.assertEqual(sample.call_count, 2)
 
 
+class RunnerWakeupTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        settings = dict(state_dir=Path(folder.name), isolation="none", workers=2, cpus=2, memory=1024, job_memory_max=1024,
+                        memory_floor=100, job_oom_score_adj=500, disk_mode="off", poll_seconds=1)
+        self.runner = pipeline.Runner({"runner": settings}, "none")
+
+    def test_early_completions_neither_repeat_nor_postpone_the_memory_check(self):
+        runner = self.runner
+        older, newer = (mock.Mock(cancelled=False) for _ in range(2))
+        runner.running.update(old={"started": 1, "steps": [older]}, new={"started": 2, "steps": [newer]})
+        clock = mock.Mock(return_value=10.0)
+        with mock.patch.object(pipeline.time, "monotonic", clock), mock.patch("builtins.print"), \
+                mock.patch.object(pipeline, "mem_available", side_effect=[50, 200]) as memory, \
+                mock.patch.object(runner.worker_done, "wait") as wait:
+            runner.begin_pass()
+            self.assertTrue(newer.cancelled)
+            self.assertFalse(older.cancelled)
+            del runner.running["new"]
+            # The stopped worker leaves while the machine is still recovering.
+            clock.return_value = 10.99
+            runner.worker_done.set()
+            runner.begin_pass()
+            self.assertEqual(memory.call_count, 1)
+            self.assertFalse(runner.worker_done.is_set())
+            runner.wait_for_worker()
+            self.assertAlmostEqual(wait.call_args.args[0], 0.01)
+            # A slow pass also owes no sleep past the existing deadline.
+            clock.return_value = 11.0
+            runner.wait_for_worker()
+            wait.assert_called_with(0)
+            runner.begin_pass()
+            self.assertEqual(memory.call_count, 2)
+            self.assertFalse(older.cancelled)
+            runner.wait_for_worker()
+            wait.assert_called_with(1)
+            runner.stop_all()
+            self.assertTrue(older.cancelled)
+            runner.wait_for_worker()
+            self.assertEqual(wait.call_count, 3)
+
+    def test_success_and_failure_signal_only_after_the_claim_has_been_released(self):
+        runner = self.runner
+        for fail in (False, True):
+            runner.begin_pass()
+            runner.running["job"] = {}
+            released = []
+
+            def run(*_):
+                if fail:
+                    raise OSError("no room")
+                runner.running.pop("job")
+                runner.release("job")
+
+            def release(job):
+                released.append((job, job in runner.running, runner.worker_done.is_set()))
+
+            with mock.patch.object(runner, "_execute", run), mock.patch.object(runner, "release", release), \
+                    mock.patch("builtins.print"):
+                runner.execute({"id": "job"}, None, None, {}, {})
+            self.assertEqual(released, [("job", False, False)])
+            self.assertEqual("job" in runner.broken, fail)
+            self.assertTrue(runner.worker_done.is_set())
+
+    def test_wakes_during_a_pass_coalesce_and_handover_waits_for_release(self):
+        from types import SimpleNamespace
+        runner = self.runner
+        clock = mock.Mock(return_value=0.0)
+        worker = mock.Mock()
+        worker.is_alive.return_value = True
+        runner.threads.append(worker)
+        waits, handovers = [], []
+
+        def wait(delay):
+            waits.append((delay, runner.worker_done.is_set()))
+            if len(waits) > 2:
+                self.fail("runner did not hand over")
+            clock.return_value += 1.1
+            if len(waits) == 2:
+                worker.is_alive.return_value = False
+
+        def publish(_decisions):
+            self.assertFalse(runner.worker_done.is_set())
+            runner.worker_done.set()
+            runner.worker_done.set()
+
+        def handover(owner, landed):
+            handovers.append((len(waits), landed))
+            owner.stop_all()
+            return "stop requested"
+
+        # The real command holds its lock for the lifetime of its process.
+        def tracked_open(path, mode):
+            return self.enterContext(open(path, mode))
+
+        args = SimpleNamespace(ids=[], rev=None, min_priority=None, watch=True)
+        with mock.patch.object(pipeline, "open", tracked_open, create=True), \
+                mock.patch.multiple(pipeline, Runner=lambda *_: runner, load_config=lambda _: runner.config,
+                                 take_repo_lock=lambda _: None, recover=lambda _: [], queue_revs=lambda: [],
+                                 code_identity=lambda: dict(digest="first", formatLevel=1),
+                                 code_digest=lambda: "landed", handed_over=handover), \
+                mock.patch.object(pipeline.time, "monotonic", clock), mock.patch.object(pipeline.signal, "signal"), \
+                mock.patch.object(pipeline.time, "sleep", side_effect=AssertionError("missed wakeup")), \
+                mock.patch.object(runner, "pending", return_value=[]), mock.patch.object(runner, "family_gate", return_value=None), \
+                mock.patch.object(runner, "draining", side_effect=[None, {"at": "now"}, None]) as drain, \
+                mock.patch.object(runner, "say", publish), mock.patch.object(runner.worker_done, "wait", wait), \
+                mock.patch("builtins.print"):
+            self.assertEqual(pipeline.cmd_run(args), 0)
+        self.assertEqual(waits, [(1, True), (1, True)])
+        self.assertEqual(drain.call_count, 3)
+        self.assertEqual(handovers, [(2, "landed")])
+        worker.join.assert_called_once_with()
+
+
 class PipelineTest(unittest.TestCase):
     def setUp(self):
         self.repo = Repo()

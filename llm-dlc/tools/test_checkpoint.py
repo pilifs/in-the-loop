@@ -9,10 +9,13 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import weakref
+from functools import cache
 from pathlib import Path
 from unittest import mock
 
@@ -27,21 +30,76 @@ SESSION = "11111111-2222-4333-8444-555555555555"
 LOG = "ab" * 32
 
 
+def _sandbox_env(base: Path) -> dict[str, str]:
+    (base / "jj-config.toml").write_text("")
+    return {"JJ_USER": "Made Up", "JJ_EMAIL": "made-up@example.com",
+            "JJ_CONFIG": str(base / "jj-config.toml"), "GIT_CONFIG_GLOBAL": str(base / "gitconfig"),
+            "ITL_ORIGINALS_HOME": str(base / "originals"), "ITL_ORIGINALS_OFF": "1"}
+
+
+class _SandboxDirectory:
+    """A fork must leave both its parent's template and any active test directory alone."""
+
+    def __init__(self, owner: int):
+        self.name = tempfile.mkdtemp(prefix="checkpoint-")
+        # TemporaryDirectory's inherited finalizer would also remove this folder on child exit.
+        self.cleanup = weakref.finalize(self, self._discard, self.name, owner)
+
+    @staticmethod
+    def _discard(folder: str, owner: int) -> None:
+        if os.getpid() == owner:
+            with contextlib.suppress(FileNotFoundError):
+                shutil.rmtree(folder)
+
+
+@cache
+def _prepared_sandbox(owner: int) -> _SandboxDirectory:
+    """Build the same base once per process. All tests in a process start at the same commit."""
+    folder = _SandboxDirectory(owner)
+    base = Path(folder.name)
+    root, remote = base / "root", base / "remote.git"
+    root.mkdir()
+    env = {**os.environ, **_sandbox_env(base)}
+
+    def run(*args):
+        r = subprocess.run(args, cwd=root, env=env, capture_output=True, text=True)
+        if r.returncode:
+            raise AssertionError(f"{' '.join(args)}: {r.stderr}")
+
+    run("git", "init", "-q", "--bare", str(remote))
+    run("jj", "--quiet", "git", "init", "--colocate")
+    run("git", "remote", "add", "origin", str(remote))
+    (root / "lib").mkdir()
+    (root / "lib/a.txt").write_bytes(b"one\n")
+    run("jj", "--quiet", "commit", "-m", "base")
+    run("jj", "--quiet", "bookmark", "set", "main", "-r", "@-")
+    run("jj", "--quiet", "git", "push", "--bookmark", "main", "--remote", "origin")
+    if any(path.is_symlink() for path in base.rglob("*")):
+        raise AssertionError("unexpected symlink in checkpoint fixture")
+    return folder
+
+
+def _copy_sandbox(base: Path) -> tuple[Path, Path]:
+    template = Path(_prepared_sandbox(os.getpid()).name)
+    root, remote = base / "root", base / "remote.git"
+    for folder in (root, remote):
+        shutil.copytree(template / folder.name, folder, symlinks=True)
+    # Leave pushurl unset so later changes to origin also redirect pushes.
+    subprocess.run(["git", "-C", root, "remote", "set-url", "origin", remote], check=True)
+    return root, remote
+
+
 class Sandbox(unittest.TestCase):
     """A jj repository with a bare remote that has `main`, and sync.py pointed at it."""
 
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = _SandboxDirectory(os.getpid())
+        self.addCleanup(self.tmp.cleanup)
         base = Path(self.tmp.name)
-        self.root, self.remote = base / "root", base / "remote.git"
-        self.root.mkdir()
-        (base / "jj-config.toml").write_text("")
-        self.env = mock.patch.dict(os.environ, {"JJ_USER": "Made Up", "JJ_EMAIL": "made-up@example.com",
-                                                "JJ_CONFIG": str(base / "jj-config.toml"), "ITL_ORIGINALS_HOME": str(base / "originals"),
-                                                "ITL_ORIGINALS_OFF": "1", "GIT_CONFIG_GLOBAL": str(base / "gitconfig")})
-        self.env.start()
+        self.enterContext(mock.patch.dict(os.environ, _sandbox_env(base)))
+        self.root, self.remote = _copy_sandbox(base)
         changes = self.root / "llm-dlc"
-        self.patches = [mock.patch.object(sync, name, value) for name, value in {
+        for name, value in {
             "REPO": self.root, "STATE": base / "state", "CHANGES": changes, "TRACES": changes / "traces",
             "INDEX": changes / "index.json", "CHANGES_README": changes / "README.md", "ALLOWLIST": changes / "allowlist.json",
             "REVIEWED": changes / "reviewed-findings.json",
@@ -50,21 +108,8 @@ class Sandbox(unittest.TestCase):
             "tests_gate": mock.Mock(side_effect=AssertionError("a checkpoint ran the test gate")),
             "cmd_upload": mock.Mock(side_effect=AssertionError("a checkpoint uploaded logs")),
             "cmd_sync": mock.Mock(side_effect=AssertionError("a checkpoint synced sessions")),
-        }.items()]
-        for p in self.patches:
-            p.start()
-        subprocess.run(["git", "init", "-q", "--bare", str(self.remote)], check=True)
-        self.jj("git", "init", "--colocate")
-        subprocess.run(["git", "-C", str(self.root), "remote", "add", "origin", str(self.remote)], check=True)
-        self.commit("base", {"lib/a.txt": "one\n"})
-        self.jj("bookmark", "set", "main", "-r", "@-")
-        self.jj("git", "push", "--bookmark", "main", "--remote", "origin")
-
-    def tearDown(self):
-        for p in self.patches:
-            p.stop()
-        self.env.stop()
-        self.tmp.cleanup()
+        }.items():
+            self.enterContext(mock.patch.object(sync, name, value))
 
     def jj(self, *args):
         r = subprocess.run(["jj", "--quiet", *args], cwd=self.root, capture_output=True, text=True)
@@ -115,7 +160,57 @@ class Sandbox(unittest.TestCase):
         return self.remote_ref(branch)
 
 
+class SandboxCleanup(unittest.TestCase):
+    def test_only_the_owner_cleans_up_and_a_missing_directory_is_harmless(self):
+        folder = _SandboxDirectory(os.getpid())
+        self.addCleanup(folder.cleanup)
+        folder._discard(folder.name, os.getpid() + 1)
+        Path(folder.name).rmdir()
+        folder.cleanup()
+
+
 class Checkpoint(Sandbox):
+    @cost("tool")
+    def test_copied_workspace_and_remote_are_independent(self):
+        template = Path(_prepared_sandbox(os.getpid()).name)
+        other = Path(self.tmp.name) / "other"
+        root, remote = _copy_sandbox(other)
+
+        def git(repo, *args):
+            return subprocess.check_output(["git", "-C", repo, *args], text=True, stderr=subprocess.PIPE).strip()
+
+        main = self.remote_ref("main")
+        self.assertTrue(main)
+        for checkout, bare in ((self.root, self.remote), (root, remote)):
+            self.assertEqual(Path(subprocess.check_output(["jj", "root"], cwd=checkout, text=True).strip()), checkout)
+            for flag in ((), ("--push",)):
+                self.assertEqual(git(checkout, "remote", "get-url", "--all", *flag, "origin"), str(bare))
+            for repo in (checkout, bare):
+                git(repo, "fsck", "--full")
+                self.assertEqual(git(repo, "rev-parse", "refs/heads/main"), main)
+                for path in repo.rglob("*"):
+                    self.assertFalse(path.is_symlink(), path)
+                    if path.is_file():
+                        self.assertEqual(path.stat().st_nlink, 1, path)
+            for name in ("root/.jj/.gitignore", "root/.git/info/exclude", "remote.git/info/exclude"):
+                self.assertEqual((checkout.parent / name).read_bytes(), (template / name).read_bytes())
+
+        head = self.commit("Only in this copy", {"lib/a.txt": "two\n", ".gitignore": "local\n"})
+        self.jj("bookmark", "set", "side", "-r", "@-")
+        self.jj("git", "push", "--bookmark", "side", "--remote", "origin")
+        self.assertEqual(self.remote_ref("side"), head)
+        git(root, "fetch", "origin")
+        for base in (other, template):
+            self.assertEqual((base / "root/lib/a.txt").read_bytes(), b"one\n")
+            self.assertFalse((base / "root/.gitignore").exists())
+            self.assertEqual(git(base / "root", "for-each-ref", "refs/remotes/origin/side"), "")
+            self.assertEqual(git(base / "remote.git", "for-each-ref", "refs/heads/side"), "")
+
+        # A new origin has no push override. Changing its URL must move both directions.
+        git(root, "remote", "set-url", "origin", str(self.remote))
+        for flag in ((), ("--push",)):
+            self.assertEqual(git(root, "remote", "get-url", "--all", *flag, "origin"), str(self.remote))
+
     @cost("tool")
     def test_home_paths_in_commit_and_repository_prose_pass_while_trace_files_require_redaction(self):
         self.bootstrapped()

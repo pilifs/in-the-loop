@@ -7,11 +7,11 @@ It has no CLI or provider dependency. Use it from a separate Rust program with t
 - `Store::offline(directory)` opens an existing recording using the directory name as stream ID.
 - `Store::save_simulation(directory, recording)` saves a synthetic in-memory journal under a trusted parent. The new directory name must match its stream. A partial export can remain on interruption. The [demo](../cli/README.md#try-a-review-in-your-browser) reads the saved archive back through the ordinary offline reader.
 - `Store::snapshot(root, destination, expected)` returns the private copy's directory and journal head. Pass `Some(head)` to require that exact current head, or `None` to take the latest one.
-- `Store::read_history(root)` and `Store::offline_history(directory)` verify the archive in one pass and release the lock before returning. Start here for a custom projection.
-- `Store::read_with_history(root)` and `Store::offline_with_history(directory)` preserve the verified groups alongside the locked view. Use `store.attachments_in(topic, start..end)` to read one interval from the ordered extension index.
-- Drop the store or use `let reader = store.detach()?;` before sending results to a slow reader. A detached reader keeps the verified index and checks each payload on access. It releases the lock and cannot reopen the journal or append. Keep the store directory in place throughout the read. A writer cannot detach.
+- `Store::read_history(root)` and `Store::offline_history(directory)` release the shared lock after capture, then verify the archive in one pass without building the default view. Start here for a custom projection.
+- `Store::read_with_history(root)` and `Store::offline_with_history(directory)` preserve the verified groups alongside the pinned view. Use `store.attachments_in(topic, start..end)` to read one interval from the ordered extension index.
+- Drop the store or use `let reader = store.detach()?;` before sending results to a slow reader. A detached reader keeps the verified index and checks each payload on access. It closes the captured journal file and cannot recheck the journal or append. Detaching again is harmless. Keep the store directory in place throughout the read. A writer cannot detach.
 - `Store::read_at(root, Some(revision))` and `Store::offline_at(directory, Some(revision))` return a read-only view and history at one exact group boundary. The full journal must verify through the current tip. Only the selected prefix enters the view and its attachment index. Pass `None` for the current head.
-- `store.history()` reads and verifies the file again and returns the same selected history. Use it for an explicit recheck.
+- `store.history()` verifies the same open file again through its captured physical end, then returns the same selected history. Reopen the store to check the latest journal and tip.
 - `Store::writer(root)` serializes local appends. Pass a canonical Git worktree root. Create record IDs with `fresh()`. Use `append` once per group and release the handle before executing external work.
 - `store.append_with_head(rows)` also returns the committed head. Before recording a completion the CLI finds that exact boundary in the verified history. Other commands can append while the child runs. Repeating the start row on a different prefix or omitting its dependency declarations cannot substitute for the original group.
 - `Store::writer_with_history(root)` also returns the checked archive used to build the writer's view, or `None` before the first recording. A writer can inspect the original groups without another scan. Its append still rechecks the on-disk history.
@@ -31,9 +31,9 @@ Moving the worktree, recreating it or using a linked worktree can give it a diff
 The path check rejects relative paths, symlinks and placement in the observed project.
 Use a trusted local state home. The product folders and files must belong to the caller with owner-only permissions.
 
-Live and offline readers share the directory lock, including when reading
-different revisions. A snapshot takes a shared lock on the source. Appends
-and recovery need exclusive access. Each writer first locks a private empty
+Live readers, offline readers and snapshot exports take the directory lock
+shared while they capture the clean tip, open file and physical byte length
+together. Appends and recovery need exclusive access. Each writer first locks a private empty
 `writer.lock` file exclusively while waiting for the directory. This lets
 current readers finish and pauses incoming readers. A reader takes the file
 lock shared and keeps it while waiting for an active writer to finish.
@@ -42,11 +42,15 @@ the file lock. Both kinds of caller release the file lock as soon as they
 get the directory lock. The two locks share one two-second wait budget.
 Polling does not guarantee arrival order. Release views promptly.
 
-The CLI releases the directory lock once it has verified the journal
-and built the index for a session, commit or event report. A new recording
-can proceed while the reader checks private attachments and renders the
-report at the original revision. Keep the directory and its attachments
-in place until the command finishes.
+Readers release the directory lock before verification. Each read has
+its own offset and stops at the captured length. Later appends cannot
+enter that view. A short read, extra bytes present at capture or a
+corrupt frame after a requested revision still fail verification.
+An unfinished append requires writer recovery before a reader can open.
+
+A report can close its journal file after indexing and still check
+private attachments against their committed digests. Keep the directory
+and its attachments in place until the command finishes.
 
 Only writers create `writer.lock`. Never remove it while the store is in use.
 Closing the handle or exiting releases the lock. Snapshots omit the file and

@@ -1,11 +1,11 @@
-//! Cooperating local processes take a directory lock for one read or append.
+//! Cooperating local processes lock the directory to capture a read boundary or append.
 //! The child command never inherits the lock. An intent survives a lost reply.
 use itl_engine::{journal::{self, Head, History, Journal, Local, LocalResume}, Event, Owner};
 use itl_standard::{project, Archive, Decision, Id, Index, Record, View};
 use serde::{Deserialize, Serialize};
 use std::{
-    env, fs::{self, DirBuilder, File}, io::{BufReader, Write},
-    os::unix::{ffi::OsStrExt, fs::{DirBuilderExt, MetadataExt, OpenOptionsExt}},
+    env, fs::{self, DirBuilder, File}, io::{self, BufReader, Read, Write},
+    os::unix::{ffi::OsStrExt, fs::{DirBuilderExt, FileExt, MetadataExt, OpenOptionsExt}},
     path::{Component, Path, PathBuf}, time::{Duration, Instant},
 };
 
@@ -32,15 +32,21 @@ struct Tip {
     pending: Vec<Event<Record>>,
 }
 
-/// A consistent snapshot. Readers share the directory lock. A writable
-/// handle holds it exclusively until drop or append. Drop the store or
-/// detach a reader before doing any external work.
+// Only a writer can hold the directory lock beyond capture. A reader
+// keeps an open file until detached, even for an earlier revision.
+enum Access {
+    Empty,
+    Reader(Captured),
+    Detached,
+    Writer { lock: File, head: Option<Head> },
+}
+
+/// A consistent view. Readers release the shared lock before verification.
+/// Writers keep exclusive access until drop or append.
 pub struct Store {
-    writable: bool,
     dir: PathBuf,
     stream: String,
-    lock: Option<File>,
-    head: Option<Head>,
+    access: Access,
     resume: Option<LocalResume<Archive>>,
     revision: Option<String>,
     index: Owner<Index>,
@@ -52,13 +58,57 @@ fn private(path: &Path, directory: bool) -> Result<bool> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
         Err(e) => return Err(e.into()),
     };
+    check_private(&meta, directory)?;
+    Ok(true)
+}
+
+fn check_private(meta: &fs::Metadata, directory: bool) -> Result<()> {
     // SAFETY: geteuid has no arguments or preconditions.
     if meta.uid() != unsafe { libc::geteuid() } || meta.mode() & 0o077 != 0
         || (directory && !meta.is_dir()) || (!directory && (!meta.is_file() || meta.nlink() != 1))
     {
         return Err("expected private, owner-only local state".into());
     }
-    Ok(true)
+    Ok(())
+}
+
+// A writer may extend this file after capture. Never reopen it by name
+// or infer its physical end from a requested revision.
+struct Captured {
+    head: Head,
+    file: File,
+    length: u64,
+}
+
+impl Captured {
+    fn open(path: &Path, head: Head) -> Result<Self> {
+        let file = File::options().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path)?;
+        let meta = file.metadata()?;
+        check_private(&meta, false)?;
+        Ok(Self { head, file, length: meta.len() })
+    }
+
+    fn reader(&self) -> Prefix<'_> { Prefix { source: self, offset: 0 } }
+}
+
+// File::try_clone shares the seek position. Independent rechecks instead
+// address each read by its own offset, even when sharing one capture.
+struct Prefix<'a> {
+    source: &'a Captured,
+    offset: u64,
+}
+
+impl Read for Prefix<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let limit = (self.source.length - self.offset).min(buf.len() as u64) as usize;
+        if limit == 0 { return Ok(0); }
+        let n = self.source.file.read_at(&mut buf[..limit], self.offset)?;
+        if n == 0 {
+            return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "journal truncated after capture"));
+        }
+        self.offset += n as u64;
+        Ok(n)
+    }
 }
 
 fn folder(path: &Path) -> Result<()> {
@@ -161,8 +211,8 @@ impl Store {
         Self::lock(location(root, false)?, false)?.indexed_at(revision)
     }
 
-    /// Read a fully checked archive for a custom projection. Release the
-    /// lock before returning and skip building the default view.
+    /// Release the shared lock after capture, then verify the archive
+    /// for a custom projection without building the default view.
     pub fn read_history(root: &Path) -> Result<History<Archive>> {
         Self::lock(location(root, false)?, false)?.history()
     }
@@ -202,7 +252,7 @@ impl Store {
     fn lock_copy(dir: PathBuf) -> Result<Self> {
         if !private(&dir, true)? { return Err("missing history directory".into()); }
         let store = Self::lock(dir, false)?;
-        if store.head.is_none() { return Err("missing journal".into()); }
+        if matches!(store.access, Access::Empty) { return Err("missing journal".into()); }
         Ok(store)
     }
 
@@ -210,48 +260,54 @@ impl Store {
     pub fn view(&self) -> &View { self.index.state(0).unwrap() }
     pub fn count(&self) -> u64 { self.index.next_offset() }
 
-    /// Release a reader's lock, retaining its verified index for streaming
+    /// Close a reader's journal file, retaining its verified index for streaming
     /// projections. Writers leave committed payloads in place. Each payload
     /// is still checked against its original digest when opened. Keep the
     /// directory in place until the reader finishes.
     pub fn detach(mut self) -> Result<Self> {
-        if self.writable { return Err("cannot detach a writer".into()); }
-        self.lock = None;
+        if self.writable() { return Err("cannot detach a writer".into()); }
+        self.access = Access::Detached;
         Ok(self)
     }
 
-    // Only establishes privacy, exclusion and the intended head. Never
-    // expose this handle until history() has verified every frame.
+    fn writable(&self) -> bool { matches!(self.access, Access::Writer { .. }) }
+
+    // Establish the physical boundary before releasing a reader's lock.
+    // Only indexed_at or history can expose the verified observations.
     fn lock(dir: PathBuf, write: bool) -> Result<Self> {
         let stream = dir.file_name().and_then(|p| p.to_str()).ok_or("missing stream ID")?.to_owned();
-        let mut store = Self { writable: write, dir, stream, lock: None, head: None, resume: None,
-                               revision: None, index: Owner::new(Index, 1) };
-        if !private(&store.dir, true)? { return Ok(store); }
-        store.lock = Some(directory_lock(&store.dir, write, Duration::from_secs(2))?);
-        let path = store.dir.join("events");
-        let pin = store.dir.join("tip");
+        let access = Self::access(&dir, &stream, write)?;
+        Ok(Self { dir, stream, access, resume: None, revision: None, index: Owner::new(Index, 1) })
+    }
+
+    fn access(dir: &Path, stream: &str, write: bool) -> Result<Access> {
+        if !private(dir, true)? { return Ok(Access::Empty); }
+        let lock = directory_lock(dir, write, Duration::from_secs(2))?;
+        let path = dir.join("events");
+        let pin = dir.join("tip");
         if !private(&path, false)? {
             if private(&pin, false)? { return Err("missing journal".into()); }
-            return Ok(store);
+            return Ok(if write { Access::Writer { lock, head: None } } else { Access::Empty });
         }
         if !private(&pin, false)? { return Err("missing journal head".into()); }
         let mut tip: Tip = serde_json::from_reader(File::open(pin)?)?;
-        let identity = Archive::identity(&store.stream);
-        if !tip.pending.is_empty() {
-            if !write {
+        if !write {
+            if !tip.pending.is_empty() {
                 return Err("unfinished append, run this in the original worktree to reconcile it\n  echo '[]' | itl events append".into());
             }
-            let (writer, committed) = Journal::resolve(&path, identity, Archive, &tip.head, &tip.pending)?;
+            return Ok(Access::Reader(Captured::open(&path, tip.head)?));
+        }
+        if !tip.pending.is_empty() {
+            let (writer, committed) = Journal::resolve(&path, Archive::identity(stream), Archive, &tip.head, &tip.pending)?;
             let writer = match committed {
                 Some(_) => writer,
                 None => writer.commit(tip.head.next, &tip.pending)?.0,
             };
             tip.head = writer.head().clone();
             tip.pending.clear();
-            store.save(&tip)?;
+            Self::save(dir, &lock, &tip)?;
         }
-        store.head = Some(tip.head);
-        Ok(store)
+        Ok(Access::Writer { lock, head: Some(tip.head) })
     }
 
     fn indexed(self) -> Result<(Self, Option<History<Archive>>)> {
@@ -259,46 +315,56 @@ impl Store {
     }
 
     fn indexed_at(mut self, revision: Option<&str>) -> Result<(Self, Option<History<Archive>>)> {
-        let Some(head) = &self.head else {
-            if revision.is_some() { return Err("unknown revision in empty history".into()); }
-            return Ok((self, None));
-        };
-        self.revision = revision.map(str::to_owned);
-        let history = if self.writable {
-            if revision.is_some() { return Err("cannot write at an earlier revision".into()); }
-            let (history, resume) = LocalResume::prepare(
-                self.dir.join("events"), Archive::identity(&self.stream), Archive, head,
-            )?;
-            self.resume = Some(resume);
-            history
-        } else {
-            self.history()?
+        let history = match &self.access {
+            Access::Empty | Access::Writer { head: None, .. } => {
+                if revision.is_some() { return Err("unknown revision in empty history".into()); }
+                return Ok((self, None));
+            }
+            Access::Writer { head: Some(head), .. } => {
+                if revision.is_some() { return Err("cannot write at an earlier revision".into()); }
+                let (history, resume) = LocalResume::prepare(
+                    self.dir.join("events"), Archive::identity(&self.stream), Archive, head,
+                )?;
+                self.resume = Some(resume);
+                history
+            }
+            Access::Reader(_) | Access::Detached => {
+                self.revision = revision.map(str::to_owned);
+                self.history()?
+            }
         };
         self.index = project(&history, Index)?;
         Ok((self, Some(history)))
     }
 
-    /// Recheck the full journal and return the same selected history.
+    /// Recheck through the physical end captured at open, then select the
+    /// same revision. Open a new reader to include subsequent appends.
     pub fn history(&self) -> Result<History<Archive>> {
-        let head = self.head.as_ref().ok_or("no recorded history")?;
-        if self.lock.is_none() { return Err("cannot reopen the journal from a detached view".into()); }
-        let file = BufReader::new(File::open(self.dir.join("events"))?);
-        // The physical head still guards the entire file, including its
-        // tail. Only the in-memory view stops at the selected revision.
-        let history = journal::history(file, Archive::identity(&self.stream), Archive, head)?;
+        let identity = Archive::identity(&self.stream);
+        let history = match &self.access {
+            Access::Reader(capture) => {
+                journal::history(BufReader::new(capture.reader()), identity, Archive, &capture.head)?
+            }
+            Access::Writer { head: Some(head), .. } => {
+                let file = BufReader::new(File::open(self.dir.join("events"))?);
+                journal::history(file, identity, Archive, head)?
+            }
+            Access::Detached => return Err("cannot reopen the journal from a detached view".into()),
+            _ => return Err("no recorded history".into()),
+        };
         match &self.revision {
             Some(pin) => Ok(history.into_revision(pin)?),
             None => Ok(history),
         }
     }
 
-    fn save(&self, tip: &Tip) -> Result<()> {
-        let temp = self.dir.join(format!("tip-{}", crate::fresh()?));
+    fn save(dir: &Path, lock: &File, tip: &Tip) -> Result<()> {
+        let temp = dir.join(format!("tip-{}", crate::fresh()?));
         let mut file = File::options().create_new(true).write(true).mode(0o600).open(&temp)?;
         file.write_all(&serde_json::to_vec(tip)?)?;
         file.sync_all()?;
-        fs::rename(temp, self.dir.join("tip"))?;
-        self.lock.as_ref().ok_or("missing store lock")?.sync_all()?;
+        fs::rename(temp, dir.join("tip"))?;
+        lock.sync_all()?;
         Ok(())
     }
 
@@ -310,7 +376,7 @@ impl Store {
     /// Return the committed group boundary only after clearing the intent.
     /// Keep it across external work to check the full prefix on return.
     pub fn append_with_head(mut self, rows: Vec<Record>) -> Result<Head> {
-        if !self.writable || self.lock.is_none() { return Err("read-only store".into()); }
+        let Access::Writer { lock, head } = &self.access else { return Err("read-only store".into()); };
         if rows.is_empty() { return Err("no observations to append".into()); }
         let events: Vec<_> = rows.into_iter().map(|input| Event { run: 0, input }).collect();
         // Check the product limit before persisting any intent. Half a v1
@@ -325,15 +391,15 @@ impl Store {
         })?;
         if !valid { return Err("conflicting or unsupported observation".into()); }
         let path = self.dir.join("events");
-        let writer = match self.head {
+        let writer = match head {
             None => Journal::create(Local::create(&path)?, Archive::identity(&self.stream), Archive)?,
             Some(_) => self.resume.take().ok_or("missing verified writer")?.resume(&path)?,
         };
         let intent = Tip { head: writer.head().clone(), pending: events };
-        self.save(&intent)?;
+        Self::save(&self.dir, lock, &intent)?;
         let (writer, _) = writer.commit(first, &intent.pending)?;
         let clean = Tip { head: writer.head().clone(), pending: vec![] };
-        self.save(&clean)?;
+        Self::save(&self.dir, lock, &clean)?;
         Ok(clean.head)
     }
 }
@@ -411,39 +477,52 @@ fn readers_wait_together_between_two_writers() {
 }
 
 #[test]
-fn simultaneous_readers_exclude_writers_until_the_last_view_closes() {
+fn readers_pin_their_own_prefix_while_writers_continue() {
     use itl_standard::{Agent, Client, Fact, Source};
     use std::fs::TryLockError::WouldBlock;
 
     let dir = env::temp_dir().join(format!("itl-test-{}", fresh().unwrap()));
     DirBuilder::new().mode(0o700).create(&dir).unwrap();
     let open = || Store::lock(dir.clone(), true).unwrap().indexed().unwrap().0;
-    let writer = open();
+    let empty = Store::lock(dir.clone(), false).unwrap().indexed().unwrap().0;
+    assert_eq!(empty.count(), 0);
+    assert!(empty.stage_attachment(DETAIL, b"no writer").is_err());
     let probe = File::open(&dir).unwrap();
+    probe.try_lock().unwrap();
+    probe.unlock().unwrap();
+    let writer = open();
     assert!(matches!(probe.try_lock_shared(), Err(WouldBlock)));
     let session = |id| Record::new(Id(id), Source::Harness, Fact::Session {
         agent: Agent { id: Id(1), client: Client::Other },
     });
-    let head = writer.append_with_head(vec![session(2)]).unwrap();
-    open().append(vec![session(3)]).unwrap();
-    let latest = Store::offline(dir.clone()).unwrap();
-    // Check nonblocking first so a regression doesn't wait for the timeout.
-    probe.try_lock_shared().unwrap();
-    probe.unlock().unwrap();
-    let (earlier, _) = Store::offline_at(dir.clone(), Some(&head.sha256)).unwrap();
-    assert!(earlier.view().session(Id(3)).is_none());
-    assert!(latest.view().session(Id(3)).is_some());
-    assert!(matches!(probe.try_lock(), Err(WouldBlock)));
-    drop(latest);
-    assert!(matches!(probe.try_lock(), Err(WouldBlock)));
-    let pinned = earlier.detach().unwrap();
+    let first = writer.append_with_head(vec![session(2)]).unwrap();
+    let second = open().append_with_head((3..260).map(session).collect()).unwrap();
+    assert!(fs::metadata(dir.join("events")).unwrap().len() > 8192);
+
+    // Stop after capture, before reading even the first frame. A full
+    // writer transaction must fit here without waiting for either reader.
+    let pending = Store::lock(dir.clone(), false).unwrap();
+    let (earlier, _) = Store::offline_at(dir.clone(), Some(&first.sha256)).unwrap();
     probe.try_lock().unwrap();
-    drop(probe);
+    probe.unlock().unwrap();
+    let last = open().append_with_head(vec![session(260)]).unwrap();
+    let (reader, verified) = pending.indexed().unwrap();
+    assert_eq!(verified.unwrap().head(), &second);
+    assert!(reader.view().session(Id(259)).is_some());
+    assert!(reader.view().session(Id(260)).is_none());
+    assert!(earlier.view().session(Id(3)).is_none());
+    assert_eq!(earlier.history().unwrap().head(), &first);
+    assert_eq!(Store::offline_history(dir.clone()).unwrap().head(), &last);
+    assert_eq!(empty.count(), 0);
+    assert!(reader.stage_attachment(DETAIL, b"read only").is_err());
+    assert!(reader.append(vec![session(261)]).is_err());
+    let pinned = earlier.detach().unwrap().detach().unwrap();
     assert!(pinned.history().is_err());
     assert!(pinned.view().session(Id(2)).is_some());
-    assert!(pinned.view().session(Id(3)).is_none());
+    assert!(pinned.stage_attachment(DETAIL, b"detached").is_err());
     assert!(pinned.append(vec![session(4)]).is_err());
     assert!(open().detach().is_err());
+    assert!(!fs::read_dir(&dir).unwrap().any(|p| p.unwrap().file_name().as_bytes().starts_with(b"data-")));
     fs::remove_dir_all(dir).unwrap();
 }
 
@@ -482,5 +561,74 @@ fn a_verified_archive_cannot_authorize_a_write_after_the_file_changes() {
     assert_eq!(fs::read(&events).unwrap(), bytes);
     assert_eq!(fs::read(dir.join("tip")).unwrap(), tip);
     assert!(Store::offline_history(dir.clone()).is_err());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn rechecks_use_independent_positions_and_verify_beyond_the_selected_revision() {
+    use itl_standard::{Agent, Client, Fact, Source};
+
+    let dir = env::temp_dir().join(format!("itl-test-{}", fresh().unwrap()));
+    DirBuilder::new().mode(0o700).create(&dir).unwrap();
+    let writer = || Store::lock(dir.clone(), true).unwrap().indexed().unwrap().0;
+    let session = |id| Record::new(Id(id), Source::Harness, Fact::Session {
+        agent: Agent { id: Id(1), client: Client::Other },
+    });
+    let first = writer().append_with_head(vec![session(2)]).unwrap();
+    let second = writer().append_with_head((3..300).map(session).collect()).unwrap();
+    let path = dir.join("events");
+    let bytes = fs::read(&path).unwrap();
+    let (store, _) = Store::offline_at(dir.clone(), Some(&first.sha256)).unwrap();
+    let Access::Reader(capture) = &store.access else { panic!("missing capture") };
+    assert_eq!(capture.head, second);
+
+    // Force interleaving across several buffers. A cloned descriptor with
+    // a shared seek position would skip bytes in at least one cursor.
+    let (mut a, mut b) = (capture.reader(), capture.reader());
+    let mut block = [0; 8192];
+    a.read_exact(&mut block).unwrap();
+    assert_eq!(block, bytes[..block.len()]);
+    assert_eq!(b.read(&mut []).unwrap(), 0);
+    b.read_exact(&mut block).unwrap();
+    assert_eq!(block, bytes[..block.len()]);
+    writer().append(vec![session(300)]).unwrap();
+    for mut cursor in [a, b] {
+        let mut rest = Vec::new();
+        cursor.read_to_end(&mut rest).unwrap();
+        assert_eq!(rest, bytes[block.len()..]);
+    }
+    std::thread::scope(|scope| {
+        let other = scope.spawn(|| assert_eq!(store.history().unwrap().head(), &first));
+        assert_eq!(store.history().unwrap().head(), &first);
+        other.join().unwrap();
+    });
+
+    // The later, already present group is checked even on a pinned recheck.
+    let file = File::options().write(true).open(&path).unwrap();
+    let end = bytes.len() - 1;
+    file.write_all_at(&[bytes[end] ^ 1], end as u64).unwrap();
+    assert!(store.history().is_err());
+    assert!(Store::offline_at(dir.clone(), Some(&first.sha256)).is_err());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn a_shortened_journal_cannot_hide_a_tail_present_at_capture() {
+    use itl_standard::{Agent, Client, Fact, Source};
+    let dir = env::temp_dir().join(format!("itl-test-{}", fresh().unwrap()));
+    DirBuilder::new().mode(0o700).create(&dir).unwrap();
+    let writer = Store::lock(dir.clone(), true).unwrap().indexed().unwrap().0;
+    let session = Record::new(Id(2), Source::Harness, Fact::Session {
+        agent: Agent { id: Id(1), client: Client::Other },
+    });
+    let head = writer.append_with_head(vec![session]).unwrap();
+    let mut file = File::options().append(true).open(dir.join("events")).unwrap();
+    let length = file.metadata().unwrap().len();
+    file.write_all(b"?").unwrap();
+    assert!(Store::offline_at(dir.clone(), Some(&head.sha256)).is_err());
+    let damaged = Store::lock_copy(dir.clone()).unwrap();
+    file.set_len(length).unwrap();
+    assert!(damaged.history().is_err());
+    assert_eq!(Store::offline_history(dir.clone()).unwrap().head(), &head);
     fs::remove_dir_all(dir).unwrap();
 }

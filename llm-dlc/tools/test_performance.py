@@ -472,6 +472,30 @@ class Sync(unittest.TestCase):
             self.assertEqual(sync.cmd_langfuse(["s1", "s2:live"]), 1)
         export.assert_called_once()
 
+    def test_the_other_workspaces_folders_are_one_jj_call_whatever_their_number(self):
+        """`workspace_roots` is asked once by every command that looks for a log in another workspace. A call for
+        each workspace's folder was 37 processes and half a second here. A jj whose listing cannot name a folder
+        is still asked for each, and gives the same list."""
+        here, asked = Path("/made-up/checkout"), []
+        folders = {"default": str(here), "side": "/made-up/checkout-side", "old": "", "more": "/made-up/checkout more"}
+
+        def jj(*args):
+            asked.append(args)
+            if args[1:3] == ("workspace", "root"):
+                return subprocess.CompletedProcess(args, 0 if folders[args[-1]] else 1, folders[args[-1]] + "\n", "")
+            if "root" in args[-1]:
+                listed = "".join(f"{name}\0{folder}\0" for name, folder in folders.items())
+                return subprocess.CompletedProcess(args, 1 if refuses else 0, "" if refuses else listed, "")
+            return subprocess.CompletedProcess(args, 0, "".join(f"{name}\n" for name in folders), "")
+
+        want = [Path("/made-up/checkout-side"), Path("/made-up/checkout more")]
+        with mock.patch.object(sync, "jj", jj), mock.patch.object(sync, "REPO", here):
+            for refuses, calls in ((False, 1), (True, 2 + len(folders))):
+                asked.clear()
+                self.assertEqual(sync.workspace_roots(), want)
+                self.assertEqual(len(asked), calls, asked)
+                self.assertTrue(all(a[0] == "--ignore-working-copy" for a in asked), asked)   # no snapshot, as before
+
     def test_the_stop_hook_reads_nothing_without_langfuse(self):
         with mock.patch.object(sync, "langfuse_config", return_value=None), \
                 mock.patch.object(sync, "Redactor", side_effect=AssertionError("redacted")), \
@@ -1826,34 +1850,166 @@ class Incremental(SyncFixture):
                           (4, {"description": "y"})):
             self.assertEqual(state([{**x, **change} if j == i else x for j, x in enumerate(index)]), base, (i, change))
 
+    @cost("tool")
+    def test_described_empty_changes_keep_their_links_and_repeat_sync_can_skip_them(self):
+        # Give this comparison real mutable rows regardless of the history of the checkout running it.
+        self.enterContext(mock.patch.dict(os.environ, {"JJ_CONFIG": os.devnull, "JJ_USER": "Fixture",
+                                                       "JJ_EMAIL": "fixture@example.invalid"}))
+        sync.REPO.mkdir()
+
+        def jj(*args):
+            result = subprocess.run(["jj", *args], cwd=sync.REPO, capture_output=True, text=True)
+            result.check_returncode()
+            return result.stdout.strip()
+
+        jj("git", "init", "--colocate", ".")
+        (sync.REPO / ".git/info/exclude").write_text("/traces/\n")
+        jj("describe", "-m", "Decision")
+        jj("new")
+        (sync.REPO / "a").write_text("work")
+        jj("new")
+        blank, work, decision = jj("log", "--no-graph", "-r", "ancestors(@, 3)", "-T", 'change_id ++ "\\n"').splitlines()
+        # Only s1 produced the decision. The empty working copy must stay unlinked,
+        # even with producer evidence. The unrelated nonempty change stays undescribed.
+        with mock.patch.object(sync, "commits_made_by", side_effect=lambda sid: {decision, blank} if sid == "s1" else set()):
+            self.synced()
+        self.assertEqual([r["change_id"] for r in sync.load_manifest("s1")["commits"]], [decision])
+        self.assertEqual(sync.load_manifest("s2")["commits"], [])
+        operation = jj("op", "log", "--ignore-working-copy", "-n", "1", "--no-graph", "-T", "id")
+        real = sync.jj
+
+        def fixed(*args):
+            return real("--at-operation", operation, *args)
+
+        old = sync.INDEX_TEMPLATE.replace("if(description, false, empty)", "empty")
+        with mock.patch.object(sync, "jj", fixed):
+            with mock.patch.object(sync, "INDEX_TEMPLATE", old):
+                previous = sync.commit_index()
+                processed, files = self.synced("--all")
+                self.assertEqual(processed, ["s1", "s2"])
+                self.assertEqual(self.synced(), ([], files))
+            now = sync.commit_index()
+            self.assertEqual({r["change_id"] for r in previous if r["empty"]}, {decision, blank})
+            self.assertEqual({r["change_id"] for r in now if r["empty"]}, {blank})
+            self.assertEqual({r["change_id"] for r in now}, {decision, work, blank})
+            self.assertEqual(now, [dict(r, empty=False) if r["description"] else r for r in previous])
+            # Re-evaluate the one affected cache entry. Rendered output, including
+            # both manifests, must agree on a retry and on a fresh sync.
+            self.assertEqual(self.synced(), (["s1"], files))
+            self.assertEqual(self.synced(), ([], files))
+            self.assertEqual(self.synced("--all"), (["s1", "s2"], files))
+
+    @contextlib.contextmanager
+    def _fixed_history(self):
+        # A parent workspace can commit between the index and its reference queries.
+        operation = sync.jj("op", "log", "--ignore-working-copy", "-n", "1", "--no-graph", "-T", "id")
+        operation.check_returncode()
+        jj = sync.jj
+
+        def pinned(*args):
+            return jj("--at-operation", operation.stdout.strip(), "--ignore-working-copy", *args)
+
+        with mock.patch.object(sync, "jj", pinned):
+            yield
+
+    def _reference_changes(self, spans):
+        """Ask jj itself for both sets. Restrict both to this line, including the trailer search."""
+        wanted = {sid: set() for sid in spans}
+        # The previous description(substring:...) also matched a session ID
+        # that was a prefix of another ID, anywhere in the commit message.
+        marker = "LLM-Trace: "
+        lengths = {len(sid) for sid in spans}
+        for row in sync.jj_commits(f'::@ & description(substring:"{marker}")', must=True):
+            text = row["description"]
+            for match in re.finditer(marker, text):
+                for n in lengths:
+                    sid = text[match.end():match.end() + n]
+                    if sid in wanted:
+                        wanted[sid].add(row["change_id"])
+
+        # Use jj's timestamp predicates independently of the cached index.
+        # One bit per session on each change. Bound the template below the OS argument limit.
+        made = 'mutable() & ::@ & ~(empty() & description(exact:""))'
+        sids = sorted(spans)
+        for i in range(0, len(sids), 300):
+            part = sids[i:i + 300]
+            marks = " ++ ".join(f'if(author.timestamp().after("{spans[sid]["started"]}") && '
+                                f'author.timestamp().before("{spans[sid]["ended"]}"), "1", "0")' for sid in part)
+            listed = sync.jj("log", "--no-graph", "-r", made, "-T", f'change_id ++ " " ++ {marks} ++ "\\n"')
+            self.assertEqual(listed.returncode, 0, listed.stderr[:300])
+            for line in listed.stdout.splitlines():
+                change, bits = line.split()
+                self.assertEqual(len(bits), len(part))
+                self.assertFalse(set(bits) - {"0", "1"})
+                for sid, bit in zip(part, bits):
+                    if bit == "1":
+                        wanted[sid].add(change)
+        return wanted
+
     def test_the_span_covers_what_jj_counts_as_made(self):
         with mock.patch.object(sync, "REPO", Path(sync.__file__).resolve().parents[2]), \
                 mock.patch.object(sync, "TRACES", Path(sync.__file__).resolve().parents[1] / "traces"):
             if not sync.has_jj():
                 self.skipTest("no jj")
-            # A parent workspace can commit while the per-session queries run. Compare the
-            # index and all of its reference queries at the same read-only jj operation.
-            operation = sync.jj("op", "log", "--ignore-working-copy", "-n", "1", "--no-graph", "-T", "id")
-            operation.check_returncode()
-            jj = sync.jj
-
-            def pinned(*args):
-                return jj("--at-operation", operation.stdout.strip(), *args)
-
-            with mock.patch.object(sync, "jj", pinned):
+            with self._fixed_history():
                 index = sync.commit_index()
-                for sid, m in sync.all_manifests().items():
-                    if not (m.get("started") and m.get("ended")):
-                        continue
-                    made = (f'mutable() & ::@ & author_date(after:"{m["started"]}") & author_date(before:"{m["ended"]}")'
-                            f' & ~(empty() & description(exact:""))')
-                    wanted = {x["change_id"] for x in sync.jj_commits(made, must=True)}
-                    # On this line only: another workspace's newer commits can name the session too, and the repository
-                    # store, which all workspaces share, shows them (a watcher's results commit failed this in a side
-                    # workspace on 2026-11-26).
-                    wanted |= {x["change_id"] for x in sync.jj_commits(f'::@ & description(substring:"LLM-Trace: {sid}")', must=True)}
+                spans = {sid: m for sid, m in sync.all_manifests().items() if m.get("started") and m.get("ended")}
+                wanted = self._reference_changes(spans)
+                self.assertTrue(any(wanted.values()), "no session with a change to compare")
+                for sid in spans:
                     state = sync.session_state(self.src / f"{sid}.jsonl", "ended", False, index)
-                    self.assertLessEqual(wanted, {x[0] for x in state["commits"]}, sid)
+                    self.assertLessEqual(wanted[sid], {x[0] for x in state["commits"]}, sid)
+
+    @cost("tool")
+    def test_batched_span_queries_match_the_original_revsets_across_a_batch_boundary(self):
+        self.enterContext(mock.patch.dict(os.environ, {"JJ_CONFIG": os.devnull, "JJ_USER": "Fixture",
+                                                       "JJ_EMAIL": "fixture@example.invalid"}))
+        sync.REPO.mkdir()
+
+        def stamp(second):
+            return f"2026-11-01T10:00:0{second}Z"
+
+        def jj(second, *args):
+            env = dict(os.environ, JJ_TIMESTAMP=stamp(second))
+            return subprocess.run(["jj", *args], cwd=sync.REPO, env=env, check=True,
+                                  capture_output=True, text=True).stdout.strip()
+
+        jj(0, "git", "init", "--colocate", ".")
+        jj(0, "describe", "-m", sync.set_trailer("Earlier", "s300", "a" * 64))
+        jj(1, "new", "-m", "Described empty")
+        jj(2, "new")
+        (sync.REPO / "work").write_text("undescribed but nonempty")
+        jj(2, "status")  # snapshot the file before the next change gets its timestamp
+        jj(3, "new", "-m", "Exact end")
+        jj(4, "new")  # undescribed and empty
+        jj(2, "new", "--no-edit", "-r", "@--", "-m", sync.set_trailer("Sibling", "s299", "b" * 64))
+        blank, end, work, start, earlier = jj(4, "log", "--no-graph", "-r", "ancestors(@, 5)",
+                                              "-T", 'change_id ++ "\\n"').splitlines()
+        spans = {f"s{i:03}": dict(started=stamp(1 if i % 2 else 2), ended=stamp(3 if i % 2 else 5))
+                 for i in range(302)}
+        spans["s30"] = spans["s300"]  # the old substring query matches s300 too
+        with self._fixed_history():
+            with mock.patch.object(sync, "jj", wraps=sync.jj) as commands:
+                wanted = self._reference_changes(spans)
+                self.assertEqual(commands.call_count, 3)
+            # Keep the original individual queries as an independent reference
+            # for both time windows, the sibling and both sides of the split.
+            for sid in ("s000", "s001", "s299", "s30", "s300", "s301"):
+                m = spans[sid]
+                made = (f'mutable() & ::@ & author_date(after:"{m["started"]}") & author_date(before:"{m["ended"]}")'
+                        f' & ~(empty() & description(exact:""))')
+                dates = {x["change_id"] for x in sync.jj_commits(made, must=True)}
+                tagged = f'::@ & description(substring:"LLM-Trace: {sid}")'
+                trailers = {x["change_id"] for x in sync.jj_commits(tagged, must=True)}
+                self.assertEqual(dates, {start, work} if m["started"] == stamp(1) else {work, end})
+                self.assertNotIn(blank, dates)
+                self.assertEqual(trailers, {earlier} if sid in ("s30", "s300") else set())
+                self.assertEqual(wanted[sid], dates | trailers, sid)
+            for sid, span in spans.items():
+                expected = {start, work} if span["started"] == stamp(1) else {work, end}
+                if sid in ("s30", "s300"):
+                    expected.add(earlier)
+                self.assertEqual(wanted[sid], expected, sid)
 
 
 class RunningSession(SyncFixture):

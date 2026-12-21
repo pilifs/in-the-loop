@@ -102,6 +102,7 @@ The request reader checks declarations separately from the presence of the marke
 ## Revisit an earlier decision
 
 `Workflow::at` rebuilds the observations visible at a committed group head.
+`Workflow::at_with_view` returns the standard view of the same prefix with it, for a reader that needs both.
 `Trial::read` verifies the parent and later boundary against the same checked history.
 It returns the parent and only those later starts needed by the selected alternative, in start order.
 `Trial::read_many` accepts several distinct alternatives. Every root must start in the suffix.

@@ -2276,3 +2276,13 @@ On CPU 6 of the same shared host with rustc 1.99.1, the median time for full rec
 Median group commit time for all 98 groups was 636.41 ms before and 614.77 ms after.
 The first fork after readback took 4 µs before and 44 µs after, including allocation of the copied state.
 All ten files were byte-identical, with SHA-256 `b5175ba7647f9eed1ef3d12d08ada2cec6c2a128c7d7d249d07eb719c911e9a3`.
+
+### Reading canonical journal inputs
+
+A rule can implement `Rule::read_input` to read one input from the start of its compact
+JSON representation and report the number of bytes consumed. The journal re-encodes the
+input line with the general encoder and requires an exact match before applying events.
+If the rule declines or the encoding differs, the general decoder handles the line
+and supplies any diagnostic. A rule reader must apply the same field checks as the
+general decoder, including for values whose encodings round-trip. The standard
+`Archive` uses [`Record::read`](standard/src/model.rs).

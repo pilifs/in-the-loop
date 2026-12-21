@@ -33,6 +33,13 @@ writer scan. Open the outcome of `consumer-backlog` with
 <details>
 <summary>Open the individual reports and rebuild writer progress</summary>
 
+Use `--history DIRECTORY` when passing `--itl` to `merge_discovery.py status`,
+`rounds.py show`, `brief_queue.py intake show` or `sync.py writer status`.
+Omit `--itl` to find the reader on `PATH`. All six commands reject an explicitly
+empty value, including one supplied by an unset shell variable. Writer status
+requires an absolute path for an explicit reader. Both `factory_events.py` and
+`test_costs.py history` can also read a local journal when you omit `--offline`.
+
 ```sh
 python3 llm-dlc/tools/merge_discovery.py status 70001 --history "$copy" --itl "$itl" --format md
 python3 llm-dlc/tools/factory_events.py --itl "$itl" show --offline "$copy"
@@ -338,6 +345,29 @@ Do not repeat a launch to recover missing history. A writer scan can
 restore the controller receipts. A lost client binding cannot be reconstructed
 from a reused session, run label or thread. Compaction and forking retain their existing paths.
 
+### Temporary worktree access for the Java pilot
+
+An outer recorder can record a client turn even when a command inside the turn
+cannot write a plan or job observation. Check the actual events against the
+job specification and collector receipt. A successful command can still have an observation gap.
+
+For a trusted managed run only, set `AGENT_CLIENT_ITL_JOURNAL_WRITE` to the same
+absolute executable path as `ITL_EVENT_LEGS` in the controller environment.
+Use the real executable path. The default is unset. This adds the existing
+worktree journal directory to Codex in `auto` or `workspace-write` mode and
+to agy in explicit `workspace-write` mode. It leaves read-only turns, agy
+`auto`, Claude, job sandboxes and global client settings unchanged.
+The launcher checks the active controller binding and turn selection, matches
+`itl path` to the checkout and its `.git` identity and requires private,
+owner-only directories. If validation fails the original permissions remain.
+The launcher strips the opt-in from the client environment.
+
+This grants directory writes, including edits and deletion. Use independent
+evidence when reconciling a run. Unset the variable after the pilot.
+The storage follow-up is to remove this exception once a recorder outside
+the sandbox can accept bounded declarations, verify their provenance and
+identify missing evidence without requiring the worker to write the journal.
+
 ## Follow a client turn
 
 The demo uses `agent_client.py run --client codex` by default. To try Antigravity
@@ -452,6 +482,10 @@ Follow a tool start with `itl events --from ID` to find its matching finish. Amb
 unmatched. A client can exit zero without reporting a result. Tool records flush in groups of 128
 and at the end. Interruption can leave a partial turn. A recording error goes to stderr and the
 client continues. The older demo's binding snapshots remain readable.
+If distinct results claim the same supplied prompt in that older format, the report
+keeps the prompt and identifies the conflicting events as gaps on stderr. It omits
+their thread, result and captures. Use `itl events inspect ID` on each event to
+inspect the original observations.
 
 ## Follow a job
 

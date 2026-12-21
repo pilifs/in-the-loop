@@ -447,6 +447,92 @@ class TheBriefAuthorsSettings(unittest.TestCase):
                 self.assertEqual(agent_client.cargo_writable_dirs(), [])
 
 
+class ManagedJournal(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name).resolve()
+        self.root = self.base / "worker"
+        self.root.mkdir()
+        git = self.root / ".git"
+        git.touch()  # a linked worktree
+        info = git.stat()
+        import hashlib
+        stream = hashlib.sha256(os.fsencode(self.root) + info.st_dev.to_bytes(8, "little")
+                                + info.st_ino.to_bytes(8, "little")).hexdigest()
+        parent = self.base / "itl"
+        parent.mkdir(mode=0o700)
+        self.journal = parent / stream
+        self.journal.mkdir(mode=0o700)
+        self.cli = str(self.base / "itl-pinned")
+        self.env = dict(XDG_STATE_HOME=str(self.base), XDG_CACHE_HOME=str(self.base), HOME=str(self.base),
+                        AGENT_CLIENT_STATE=str(self.base / "client"), AGENT_CLIENT_ITL_JOURNAL_WRITE=self.cli,
+                        ITL_EVENT_CLI=self.cli, ITL_EVENT_LEG="leg", ITL_EVENT_INVOCATION="inv", ITL_EVENT_START="pin")
+
+    def test_a_pinned_recorder_cannot_grant_a_sibling_or_redirected_directory(self):
+        sibling = self.journal.with_name("b" * 64)
+        sibling.mkdir(mode=0o700)
+        with mock.patch.object(subprocess, "run") as query:
+            def locate():
+                return agent_client._managed_journal(self.root, self.cli, self.env)
+            query.return_value.stdout = str(sibling) + "\n"
+            with self.assertRaises(ValueError):
+                locate()
+            query.return_value.stdout = str(self.journal) + "\n"
+            self.assertEqual(locate(), self.journal)
+            self.journal.chmod(0o755)
+            with self.assertRaises(ValueError):
+                locate()
+            self.journal.rmdir()
+            with self.assertRaises((OSError, ValueError)):
+                locate()
+            self.journal.symlink_to(sibling)
+            with self.assertRaises(ValueError):
+                locate()
+
+    def test_only_a_confirmed_managed_write_turn_gets_the_opted_in_directory(self):
+        import client_events
+
+        def launch(client, sandbox, *, resume=False, failed=False, **overrides):
+            def select(env, *_):
+                if failed:
+                    raise ValueError("rejected binding")
+                env["ITL_EVENT_INPUT"] = "selection"
+            prior = dict(client=client, thread=str(uuid.uuid4())) if resume else None
+            with (mock.patch.dict(os.environ, dict(self.env, **overrides), clear=True),
+                  mock.patch.object(client_events, "Recording", side_effect=select),
+                  mock.patch.object(agent_client, "resume_binding", return_value=prior),
+                  mock.patch.object(agent_client, "root_of", return_value=self.root),
+                  mock.patch.object(agent_client, "cargo_writable_dirs", return_value=[]),
+                  mock.patch.object(subprocess, "run", return_value=mock.Mock(stdout=str(self.journal) + "\n")),
+                  mock.patch.object(subprocess, "Popen", side_effect=OSError("stop before launch")) as child,
+                  mock.patch.object(sys, "stderr")):
+                invoke = agent_client.cmd_run if client == "codex" else agent_client.cmd_run_agy
+                model = "gpt-6.2-sol" if client == "codex" else "gemini-4-carbon"
+                with self.assertRaisesRegex(agent_client.Problem, "could not start"):
+                    invoke("pilot", model, "high", self.root, sandbox, "test")
+                child.assert_called_once()
+                child.call_args.kwargs["stderr"].close()
+                self.assertNotIn("AGENT_CLIENT_ITL_JOURNAL_WRITE", child.call_args.kwargs["env"])
+                self.assertNotIn("ITL_EVENT_LEG", child.call_args.kwargs["env"])
+                argv = child.call_args.args[0]
+                if client == "agy":
+                    permissions = json.loads(argv[argv.index("--settings") + 1])["permissions"]
+                    return f"write_file({self.journal})" in permissions["allow"]
+                roots = next((s.split("=", 1)[1] for s in argv if s.startswith("sandbox_workspace_write.writable_roots=")), "[]")
+                return str(self.journal) in json.loads(roots)
+
+        for client in ("codex", "agy"):
+            for resume in (True, False):
+                self.assertTrue(launch(client, "workspace-write", resume=resume))
+            self.assertEqual(launch(client, "auto"), client == "codex")
+            self.assertFalse(launch(client, "read-only"))
+            self.assertFalse(launch(client, "workspace-write", failed=True, ITL_EVENT_INPUT="stale"))
+            for key in ("AGENT_CLIENT_ITL_JOURNAL_WRITE", "ITL_EVENT_LEG", "ITL_EVENT_START", "ITL_EVENT_INVOCATION"):
+                self.assertFalse(launch(client, "workspace-write", **{key: ""}))
+            self.assertFalse(launch(client, "workspace-write", AGENT_CLIENT_ITL_JOURNAL_WRITE="/other"))
+
+
 class Fixture(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

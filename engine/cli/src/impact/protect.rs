@@ -1,7 +1,7 @@
 //! Explain a selected outcome without printing the entire affected suffix.
 use super::{Forks, Id, Impact, Inventory, MatchRequest, Result, SingleMatches, View, Workflow};
 use serde::Serialize;
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::{collections::{BTreeMap, BTreeSet, VecDeque}, io};
 
 #[derive(Serialize)]
 pub(super) struct Focus {
@@ -228,66 +228,67 @@ fn show(path: &Path) -> String {
 }
 
 impl Focus {
-    pub(super) fn print(&self, revision: &str) {
+    pub(super) fn print(&self, out: &mut dyn io::Write, revision: &str) -> io::Result<()> {
         for item in &self.outcomes {
-            println!("{}  {}", item.status, item.id);
-            for path in &item.changes { println!("  from edit  {}", show(path)); }
-            for path in &item.gaps { println!("  missing evidence  {}", show(path)); }
+            writeln!(out, "{}  {}", item.status, item.id)?;
+            for path in &item.changes { writeln!(out, "  from edit  {}", show(path))?; }
+            for path in &item.gaps { writeln!(out, "  missing evidence  {}", show(path))?; }
             if let Some(path) = &item.bypass {
-                println!("  even with every offered file matched  {}", show(path));
+                writeln!(out, "  even with every offered file matched  {}", show(path))?;
             }
         }
         if !self.evidence.is_empty() {
-            println!("Recorded support · {} steps in start order", self.evidence.len());
-            for step in &self.evidence { step.print(); }
+            writeln!(out, "Recorded support · {} steps in start order", self.evidence.len())?;
+            for step in &self.evidence { step.print(out)?; }
         }
         if let Some(proposal) = &self.isolation {
             if let (Some(starts), Some(reopen)) = (&proposal.minimum, &proposal.adoption) {
                 if !starts.is_empty() {
                     if let Some(b) = &proposal.blocked {
-                        println!("Cannot prepare {} · {} retains input {} which depends on the edit.",
-                                 b.starts.iter().map(Id::to_string).collect::<Vec<_>>().join(" + "), b.turn, b.input);
+                        writeln!(out, "Cannot prepare {} · {} retains input {} which depends on the edit.",
+                                 b.starts.iter().map(Id::to_string).collect::<Vec<_>>().join(" + "), b.turn, b.input)?;
                         if &b.starts == starts {
-                            println!("No equally priced split satisfies the retained input check.");
+                            writeln!(out, "No equally priced split satisfies the retained input check.")?;
                         } else {
-                            println!("An alternative at the same cost passes the retained input check.");
+                            writeln!(out, "An alternative at the same cost passes the retained input check.")?;
                         }
                     }
-                    println!("Future runs · fewest fresh starts to separate the selected outcomes from this edit · {}", starts.len());
-                    for id in starts { println!("  start fresh at  {id}"); }
-                    println!("  Outcomes reopened at adoption · {} · outcomes still exposed to the edit · {}",
-                             reopen.len(), proposal.exposed.len());
-                    println!("  Only declared conversation links change. Missing evidence stays missing.");
-                    println!("  After separate runs, check the original edit IDs with");
-                    for id in starts { println!("    --fresh {id} ATTEMPT"); }
-                    println!("    --since {revision}");
+                    writeln!(out, "Future runs · fewest fresh starts to separate the selected outcomes from this edit · {}", starts.len())?;
+                    for id in starts { writeln!(out, "  start fresh at  {id}")?; }
+                    writeln!(out, "  Outcomes reopened at adoption · {} · outcomes still exposed to the edit · {}",
+                             reopen.len(), proposal.exposed.len())?;
+                    writeln!(out, "  Only declared conversation links change. Missing evidence stays missing.")?;
+                    writeln!(out, "  After separate runs, check the original edit IDs with")?;
+                    for id in starts { writeln!(out, "    --fresh {id} ATTEMPT")?; }
+                    writeln!(out, "    --since {revision}")?;
                     for (turn, files) in &proposal.handoffs {
-                        println!("  Optional file handoffs at {turn} · {} available", files.count);
-                        println!("    Example for the new run  --input {} FILE", files.example);
-                        println!("    Check the handoff        --handoff {turn} {}", files.example);
+                        writeln!(out, "  Optional file handoffs at {turn} · {} available", files.count)?;
+                        writeln!(out, "    Example for the new run  --input {} FILE", files.example)?;
+                        writeln!(out, "    Check the handoff        --handoff {turn} {}", files.example)?;
                     }
                 }
             } else if let Some(path) = &proposal.bypass {
-                println!("Starting fresh cannot isolate all selected outcomes. A path remains even after every allowed split.");
-                println!("  {}", show(path));
+                writeln!(out, "Starting fresh cannot isolate all selected outcomes. A path remains even after every allowed split.")?;
+                writeln!(out, "  {}", show(path))?;
             }
         }
         if let Some(e) = &self.experiments {
             match &e.minimum {
-                None => println!("File matches alone cannot support every selected outcome."),
-                Some(set) if set.is_empty() => println!("All selected outcomes still have support."),
+                None => writeln!(out, "File matches alone cannot support every selected outcome.")?,
+                Some(set) if set.is_empty() => writeln!(out, "All selected outcomes still have support.")?,
                 Some(set) => {
-                    println!("Fewest independent output matches to seek for all selected outcomes · {}", set.len());
-                    for id in set { println!("  match output of  {id}"); }
+                    writeln!(out, "Fewest independent output matches to seek for all selected outcomes · {}", set.len())?;
+                    for id in set { writeln!(out, "  match output of  {id}")?; }
                 }
             }
             if let Some((id, n)) = e.gains.first() {
-                println!("A match for {id} alone could restore {n} of {} selected outcomes.", self.outcomes.len());
+                writeln!(out, "A match for {id} alone could restore {n} of {} selected outcomes.", self.outcomes.len())?;
             }
             if e.offered != 0 {
-                println!("Assumes independent matches for recorded outputs · {} offered · no match predicted", e.offered);
+                writeln!(out, "Assumes independent matches for recorded outputs · {} offered · no match predicted", e.offered)?;
             }
         }
+        Ok(())
     }
 }
 
@@ -345,28 +346,29 @@ fn evidence(w: &Workflow, selected: &[Id]) -> Vec<Evidence> {
 }
 
 impl Evidence {
-    fn print(&self) {
+    fn print(&self, out: &mut dyn io::Write) -> io::Result<()> {
         if let Some(pick) = &self.pick {
             let choice = pick.winner().map_or_else(|| format!("{:?}", pick.decision), |id| id.to_string());
-            println!("  {}  {:?} pick → {choice}", self.id, pick.order);
+            writeln!(out, "  {}  {:?} pick → {choice}", self.id, pick.order)?;
             for c in &pick.candidates {
-                println!("    candidate  {}  {:?}", c.invocation, c.candidate());
+                writeln!(out, "    candidate  {}  {:?}", c.invocation, c.candidate())?;
             }
         } else {
             let state = if self.start_only { "start only".to_string() } else {
                 self.outcome.map_or_else(|| "missing completion".to_string(), |o| format!("{o:?}"))
             };
-            println!("  {}  {state}", self.id);
+            writeln!(out, "  {}  {state}", self.id)?;
         }
-        if self.gap { println!("    capture gap"); }
-        if let Some(pin) = &self.sha256 { println!("    output SHA-256  {pin}"); }
+        if self.gap { writeln!(out, "    capture gap")?; }
+        if let Some(pin) = &self.sha256 { writeln!(out, "    output SHA-256  {pin}")?; }
         for id in &self.context {
             if let Some(c) = self.conversation.filter(|c| c.previous == *id) {
-                println!("    conversation from  {id}");
+                writeln!(out, "    conversation from  {id}")?;
                 if !c.also_used { continue; }
             }
-            println!("    uses context  {id}");
+            writeln!(out, "    uses context  {id}")?;
         }
-        for id in &self.inputs { println!("    reads bytes   {id}"); }
+        for id in &self.inputs { writeln!(out, "    reads bytes   {id}")?; }
+        Ok(())
     }
 }
