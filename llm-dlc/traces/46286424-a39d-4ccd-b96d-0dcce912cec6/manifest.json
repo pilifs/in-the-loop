@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T10:07:57Z",
-  "duration_seconds": 541448,
+  "ended": "2026-12-21T10:31:42Z",
+  "duration_seconds": 542873,
   "stats": {
     "turns": 9,
-    "api_calls": 1205,
-    "tool_calls": 1797,
-    "tool_errors": 76,
+    "api_calls": 1227,
+    "tool_calls": 1820,
+    "tool_errors": 82,
     "compactions": 10,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 8333827,
-      "output_tokens": 1107704,
-      "cache_read_input_tokens": 345802738,
+      "input_tokens": 8424082,
+      "output_tokens": 1143590,
+      "cache_read_input_tokens": 354469029,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 851,
-    "Bash": 511,
-    "manage_task": 269,
+    "Bash": 529,
+    "manage_task": 273,
     "Edit": 134,
-    "Write": 32
+    "Write": 33
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -66,6 +66,7 @@
     "llm-dlc/loops/14-transfer-10-round-3-handoff-results.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent-results.md",
     "llm-dlc/loops/boolean-predicates-and-word-lemmas-results.md",
+    "llm-dlc/loops/finite-words-and-schedule-checks-results.md",
     "llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/attempt_events.py",
@@ -258,24 +259,24 @@
     {
       "index": 10,
       "started": "2026-12-21T09:11:12Z",
-      "ended": "2026-12-21T10:07:57Z",
+      "ended": "2026-12-21T10:31:42Z",
       "turns": 0,
-      "api_calls": 96,
+      "api_calls": 118,
       "usage": {
-        "input_tokens": 528817,
-        "output_tokens": 72337,
-        "cache_read_input_tokens": 22120058,
+        "input_tokens": 619072,
+        "output_tokens": 108223,
+        "cache_read_input_tokens": 30786349,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 368079
+      "peak_context_tokens": 435627
     }
   ],
   "log": {
-    "sha256": "cba197a944136ee04d10390abc61ef41d37b23b483e22ca818fa1bd6ad1cec9c",
-    "bytes": 15639558,
-    "lines": 3134,
+    "sha256": "34f7ae48b79e3de63e82094a5574806b2c7962a6a46b53a7ab6011f9aeec060c",
+    "bytes": 15826719,
+    "lines": 3184,
     "gzip_bytes": null,
-    "cutId": "1dac9d5c0e9c7c08339e601a70b46e2da48dad460991d04876a69ef5ba2545c3",
+    "cutId": "c888ef8307d625a8d880e628317a02c0a443a7452f4b6c5f67a4c83cacb49ddc",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -432,6 +433,14 @@
       "summary": "Submit ThreeTen bitwuzla-finite and Pool/JUnit project_worker acceptance jobs",
       "body": "Queue bitwuzla-finite comparison job and Pool #452 / JUnit #6261 project_worker.py acceptance jobs for live execution and canonical collection.",
       "log_sha256": "cba197a944136ee04d10390abc61ef41d37b23b483e22ca818fa1bd6ad1cec9c"
+    },
+    {
+      "change_id": "ynsszztpktuxtprmrnnrtonluvywvzrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record finite-words and schedule-checks results page",
+      "body": "Add llm-dlc/loops/finite-words-and-schedule-checks-results.md summarizing Priority 3 (portable finite-word diagrams and reconstructed CaDiCaL fallback on ThreeTen against the 36,864-pair JVM oracle on identical checker binary 2868469e4c03) and Priority 4 (project-worker/v1 JVM schedule execution without case-specific Python runners, exact prefix-tree sharing in schedule_cover.py, single-property early-stop witness mode, and frozen-code second-consumer transfer from Commons Pool #452 to JUnit #6261), distinguishing prepared workspace revisions and staged reviews from published canonical projections.",
+      "log_sha256": "34f7ae48b79e3de63e82094a5574806b2c7962a6a46b53a7ab6011f9aeec060c"
     }
   ],
   "logs": {
@@ -594,6 +603,15 @@
       "lines": 3134,
       "gzip_bytes": null,
       "cutId": "1dac9d5c0e9c7c08339e601a70b46e2da48dad460991d04876a69ef5ba2545c3",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "34f7ae48b79e3de63e82094a5574806b2c7962a6a46b53a7ab6011f9aeec060c": {
+      "url": null,
+      "bytes": 15826719,
+      "lines": 3184,
+      "gzip_bytes": null,
+      "cutId": "c888ef8307d625a8d880e628317a02c0a443a7452f4b6c5f67a4c83cacb49ddc",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
