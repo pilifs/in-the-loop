@@ -26,6 +26,7 @@ fn play<S: Rows<Error = Infallible>>(draft: &mut Draft<S>, steps: &[Step], histo
         assert_eq!(decided.is_ok(), expected.is_some(), "{}", why());
         assert!(!matches!(&decided, Err(Failed { fault: Fault::Damaged(_) | Fault::Invalid(_), .. })), "{}", why());
         let (Ok(decision), Some(expected)) = (&decided, expected) else { continue };
+        assert_eq!(expected.len(), decision.replies.len(), "{}", why());
         assert!(expected.iter().zip(&decision.replies).all(|(e, r)| agrees(e, r)), "{}", why());
         if let Some(entry) = &decision.entry {
             history.push(serde_json::to_string(entry).unwrap());

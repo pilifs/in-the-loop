@@ -117,6 +117,12 @@ fn delayed_work_waits_and_filters_combine() {
     assert_eq!(list(Filter { after: 1, ..run.clone() }), ["f"]);
     assert_eq!(list(Filter { keys: [("run".into(), "a".into()), ("kind".into(), "L".into())].into(), ..run.clone() }), ["f"]);
     assert_eq!(list(Filter { consumer: Some("d".into()), ..run.clone() }), ["e"]);
+    // A state scan starts at the consumer's open events, so even the first key must match.
+    let consumer = Filter { consumer: Some("c".into()), ..run.clone() };
+    let keys = [("kind".into(), "L".into())].into();
+    assert_eq!(list(Filter { keys, state: Some(State::Leased), ..consumer.clone() }), ["f"]);
+    let keys = [("kind".into(), "K".into()), ("run".into(), "b".into())].into();
+    assert!(list(Filter { keys, ..consumer }).is_empty());
     assert_eq!(list(Filter { consumer: Some("c".into()), state: Some(State::Pending), ..run }), [""; 0]);
 }
 

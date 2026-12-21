@@ -1,7 +1,7 @@
 //! Questions about the present. All read the same rows the rules do.
 use crate::{
     model::Event,
-    rows::{keys, Command, Delivery, Draft, Known, Latest, Named, Rows, Selection, State, Tally},
+    rows::{keys, Command, Delivery, Draft, Known, Latest, Named, Row, Rows, Selection, State, Tally},
     rules::Fault,
     Json,
 };
@@ -128,9 +128,10 @@ impl<S: Rows> Draft<S> {
         };
         let prefix = keys::deliveries(id);
         let (mut from, mut consumers) = (prefix.clone(), Vec::new());
-        while let Some((key, _)) = self.after(&prefix, &from)? {
+        while let Some((key, row)) = self.after(&prefix, &from)? {
             let consumer = &key[prefix.len()..];
-            if let Some(row) = self.delivery(id, consumer)? { consumers.push(self.handed(consumer, row)?); }
+            let row = Delivery::try_from(row).map_err(|_| Fault::Damaged(format!("unexpected row at {key:?}")))?;
+            consumers.push(self.handed(consumer, row)?);
             from = key;
         }
         Ok(Some(Shown { seq: known.seq, event, command, consumers }))
@@ -164,24 +165,30 @@ impl<S: Rows> Draft<S> {
         };
         let mut from = format!("{prefix}{}", keys::number(filter.after));
         let mut found = Vec::new();
-        while found.len() < filter.limit {
-            let Some((key, _)) = self.after(&prefix, &from)? else { break };
-            let id = self.indexed(&key)?;
+        'scan: while found.len() < filter.limit {
+            let Some((key, row)) = self.after(&prefix, &from)? else { break };
+            let id = match row {
+                Row::Id(id) => id,
+                Row::Mark => self.indexed(&key)?,
+                _ => return Err(Fault::Damaged(format!("unexpected row at {key:?}"))),
+            };
             from = key;
             let known = self.known(&id)?;
-            let mut matches = true;
-            for (name, value) in &filter.keys {
-                matches &= self.row(&(keys::index(name, value) + &keys::number(known.seq)))?.is_some();
+            // The scan already matched its index. Reject other keys before reading work details.
+            for (name, value) in keys.clone() {
+                if self.row(&(keys::index(name, value) + &keys::number(known.seq)))?.is_none() {
+                    continue 'scan;
+                }
             }
             let work = match &filter.consumer {
                 Some(consumer) => {
                     let row = self.delivery(&id, consumer)?.filter(|row| filter.state.is_none_or(|state| row.state == state));
-                    matches &= row.is_some();
-                    row.map(|row| self.handed(consumer, row)).transpose()?
+                    let Some(row) = row else { continue };
+                    Some(self.handed(consumer, row)?)
                 }
                 None => None,
             };
-            if matches { found.push(Listed { seq: known.seq, event: self.event(&known)?, work }); }
+            found.push(Listed { seq: known.seq, event: self.event(&known)?, work });
         }
         Ok(found)
     }

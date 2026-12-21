@@ -12,30 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-21T22:17:20.106Z",
-  "duration_seconds": 667,
+  "ended": "2026-12-21T22:18:43.362Z",
+  "duration_seconds": 750,
   "stats": {
     "turns": 1,
-    "api_calls": 68,
-    "tool_calls": 122,
+    "api_calls": 78,
+    "tool_calls": 141,
     "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 124967,
+    "peak_context_tokens": 132038,
     "usage": {
-      "input_tokens": 115999,
-      "output_tokens": 16707,
-      "cache_read_input_tokens": 5693831,
+      "input_tokens": 123174,
+      "output_tokens": 18969,
+      "cache_read_input_tokens": 6972982,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 67,
-    "Bash": 50,
-    "apply_patch": 4,
+    "exec": 77,
+    "Bash": 57,
+    "apply_patch": 6,
     "sleep": 1
   },
   "files_touched": [
     "engine/work/src/rules.rs",
+    "engine/work/src/view.rs",
+    "engine/work/tests/ledger.rs",
     "engine/work/tests/rules.rs",
     "~/.cache/in-the-loop/main4-python-review/check/engine/work/src/rules.rs",
     "~/.cache/in-the-loop/main4-python-review/check/engine/work/src/view.rs",
@@ -45,24 +47,24 @@
     {
       "index": 0,
       "started": "2026-12-21T22:06:12.973Z",
-      "ended": "2026-12-21T22:17:20.106Z",
+      "ended": "2026-12-21T22:18:43.362Z",
       "turns": 1,
-      "api_calls": 68,
+      "api_calls": 78,
       "usage": {
-        "input_tokens": 115999,
-        "output_tokens": 16707,
-        "cache_read_input_tokens": 5693831,
+        "input_tokens": 123174,
+        "output_tokens": 18969,
+        "cache_read_input_tokens": 6972982,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 124967
+      "peak_context_tokens": 132038
     }
   ],
   "log": {
-    "sha256": "b1ffeea8f1b30c21623f0a23be2c91c4cc0518e3993332d51321f0e2e63902e1",
-    "bytes": 922617,
-    "lines": 521,
+    "sha256": "7b152483877766b866b5164aa58949de8aab1101c98956f9df19cb52bd1b9e09",
+    "bytes": 987915,
+    "lines": 598,
     "gzip_bytes": null,
-    "cutId": "0d15dfa8a44f5873ec7fcce432cbf796ae75cc87aa1b9e426d86ba70a299e193",
+    "cutId": "b8ef0058150fd457b2e84da89dadafd2fcaa3f7325e4036fb58b4bbfdb29fe1d",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -75,6 +77,14 @@
       "summary": "Enforce work lease expiry and pauses on retry and replay",
       "body": "Use the last journal time for repeated claims as well as new requests. Otherwise an earlier wall clock can return already expired work. Reject recorded leases that began expired or while paused, and reject completion across a pause while preserving the retry path.\n\nExtended the clock and impossible history regressions and observed both fail before the fix. All eight work tests and the changed selection passed, with 297 tests in the engine run and zero unresolved guide links.",
       "log_sha256": "b1ffeea8f1b30c21623f0a23be2c91c4cc0518e3993332d51321f0e2e63902e1"
+    },
+    {
+      "change_id": "nvxyprtmyypvyrqmrxoxumlyltmpzqmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse work index rows and skip nonmatching delivery reads",
+      "body": "Use the delivery and event IDs already returned by range scans. Check the remaining keys before loading delivery details, keeping every key when the scan starts at a consumer's open work. Check reply counts in the SQLite comparison so a missing reply cannot pass as a matching prefix.\n\nA counting store over 100 events saw 200 instead of 300 point reads for a matching key and 300 instead of 500 when a second key excluded every event with a consumer filter. All 297 changed-selection tests passed, including the extended filter checks and the SQLite comparison.",
+      "log_sha256": "7b152483877766b866b5164aa58949de8aab1101c98956f9df19cb52bd1b9e09"
     }
   ],
   "logs": {
@@ -84,6 +94,15 @@
       "lines": 521,
       "gzip_bytes": null,
       "cutId": "0d15dfa8a44f5873ec7fcce432cbf796ae75cc87aa1b9e426d86ba70a299e193",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "7b152483877766b866b5164aa58949de8aab1101c98956f9df19cb52bd1b9e09": {
+      "url": null,
+      "bytes": 987915,
+      "lines": 598,
+      "gzip_bytes": null,
+      "cutId": "b8ef0058150fd457b2e84da89dadafd2fcaa3f7325e4036fb58b4bbfdb29fe1d",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }
