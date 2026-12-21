@@ -1,0 +1,1591 @@
+{
+  "schema": "jvmcontract-threeten-strategy-eval/v1",
+  "case": "310-threeten-complete-hours",
+  "mode": "cadical-finite",
+  "requestedSolver": "cadical-finite",
+  "portableNoBitwuzla": true,
+  "job": "20261221-091800-finite-words-310-str-cadical-finite-6dc67fd6",
+  "commit": "b27e4837077ab1a8bb25b55d9e1f81a889862991",
+  "tree": "60fb15117362991a232edf9f62fdd1979f331e85",
+  "checkerSha256": "2868469e4c034801518d4f1fd2629e79750d233227a31c1c6b52e95942769d60",
+  "oracle": {
+    "grid": {
+      "ticks": [
+        0,
+        191
+      ],
+      "orderedPairs": 36864,
+      "minutesPerTick": 15,
+      "start": "2012-06-15T00:00",
+      "unit": "HOURS"
+    },
+    "checkedEntry": "civil.Hours#completeHours(II)J",
+    "subject": "org.threeten.bp.LocalDateTime#until(Lorg/threeten/bp/temporal/Temporal;Lorg/threeten/bp/temporal/TemporalUnit;)J",
+    "revisions": {
+      "parent": {
+        "commit": "fea38bd81e10d35ef8d991a4463733587e3ee7bc",
+        "subjectClassSha256": "d3b8106a23088cc52da37698327d22c02c590e1ab6ebeea8556deafe03640114",
+        "jdkRelease": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "adapterClassSha256": "31c5b75569bdd8625b1f56fc9e2ff665634c78535bc42afd67d515ee49aa2ab4",
+        "classpath": [
+          {
+            "path": "driver.jar",
+            "sha256": "666493df1bcae8df9c6586ae1e479ddde4cb83f245335d2df23335c1ecc60a1f",
+            "role": "driver"
+          },
+          {
+            "path": "adapter-parent.jar",
+            "sha256": "88043dcfead2a23100f82fd5054577ec6dbf887bbf3ccee2daf5bb07c2df0786",
+            "role": "adapter"
+          },
+          {
+            "path": "slice/parent.jar",
+            "sha256": "85a8dc921b282c09d82a1d62bdcf70ed894107331cce5329c33fe6f1fea5a3bf",
+            "role": "original"
+          }
+        ],
+        "actual": {
+          "cases": 36864,
+          "correspondence": 0,
+          "clock": 6912,
+          "sameDay": 0,
+          "reverse": 0,
+          "forward": 1,
+          "backward": -1
+        },
+        "wrongUnit": {
+          "classSha256": "8cd7de266f9d9c23143d8e7a76fccfc07a83cb4f7fbd12461bb1d85a82e744ba",
+          "cases": 36864,
+          "correspondence": 36672,
+          "clock": 6912,
+          "sameDay": 0,
+          "reverse": 0,
+          "forward": 45,
+          "backward": -45
+        }
+      },
+      "fix": {
+        "commit": "f0b2eaf1856b7fb5fdf78de3cedc9781b6619b88",
+        "subjectClassSha256": "17ff61f44577467e739fba14c1eb95fbcb338adb8a6dcefe4ec48ae83862da17",
+        "jdkRelease": {
+          "JAVA_VERSION": "21.0.13",
+          "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+          "IMPLEMENTOR": "Eclipse Adoptium",
+          "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+          "OS_ARCH": "x86_64"
+        },
+        "adapterClassSha256": "31c5b75569bdd8625b1f56fc9e2ff665634c78535bc42afd67d515ee49aa2ab4",
+        "classpath": [
+          {
+            "path": "driver.jar",
+            "sha256": "666493df1bcae8df9c6586ae1e479ddde4cb83f245335d2df23335c1ecc60a1f",
+            "role": "driver"
+          },
+          {
+            "path": "adapter-fix.jar",
+            "sha256": "88043dcfead2a23100f82fd5054577ec6dbf887bbf3ccee2daf5bb07c2df0786",
+            "role": "adapter"
+          },
+          {
+            "path": "slice/fix.jar",
+            "sha256": "66a46dda841cb03c4130ac6f4af0dfa35c661af85d0a7dab47a35dc7f31204d2",
+            "role": "original"
+          }
+        ],
+        "actual": {
+          "cases": 36864,
+          "correspondence": 0,
+          "clock": 0,
+          "sameDay": 0,
+          "reverse": 0,
+          "forward": 0,
+          "backward": 0
+        },
+        "wrongUnit": {
+          "classSha256": "8cd7de266f9d9c23143d8e7a76fccfc07a83cb4f7fbd12461bb1d85a82e744ba",
+          "cases": 36864,
+          "correspondence": 36672,
+          "clock": 0,
+          "sameDay": 0,
+          "reverse": 0,
+          "forward": 45,
+          "backward": -45
+        }
+      }
+    }
+  },
+  "measurements": [
+    {
+      "label": "clock-fix-observed",
+      "task": "clock-fix-observed",
+      "requestedSolver": "cadical-finite",
+      "bitwuzlaLibrarySha256": null,
+      "receipt": "examples/310-threeten-complete-hours/receipts/clock-fix-observed/20261120T215155Z-bf2c3ceb/records/execution.json",
+      "receiptSha256": "ac9c54e8bdcb45e3bdfa07a7fb63af389cfd3691b97c51462882fde903b60424",
+      "jdk": "21.0.13.0+9-tem",
+      "command": "prove",
+      "argv": [
+        "prove",
+        "civil.Hours#completeHours(int, int)",
+        "--classes",
+        "prepare/fix/adapter-fix.jar",
+        "--classpath",
+        "prepare/fix/slice/fix.jar",
+        "--assume",
+        "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191",
+        "--assert",
+        "result == ((endTick - startTick) * 15) / 60",
+        "--engine",
+        "native",
+        "--gaps",
+        "strict",
+        "--model",
+        "java.util.concurrent.ConcurrentHashMap",
+        "--observed-initializer",
+        "org.threeten.bp.chrono.Chronology",
+        "--unwind",
+        "32",
+        "--max-array-length",
+        "8",
+        "--timeout",
+        "600",
+        "--work",
+        "verifier/work",
+        "--report",
+        "verifier/report",
+        "--json"
+      ],
+      "verdict": "verified",
+      "target": "civil.Hours#completeHours(int, int)",
+      "problem": null,
+      "ending": "counterexample",
+      "proofEnding": "verified",
+      "complete": true,
+      "unwind": 32,
+      "maxArrayLength": 8,
+      "vacuity": "non-vacuous",
+      "vacuityWitness": "completeHours(startTick=0, endTick=0)",
+      "replay": null,
+      "replayBy": null,
+      "counterexample": null,
+      "checkerIdentity": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (cadical-finite)",
+        "solver": "cadical-finite (exact reduced word diagrams, inputs<=18, nodes<=750000, cache<=500000; reconstructed CaDiCaL 1.9.5 (bundled) fallback)",
+        "fallback": null,
+        "sat": {
+          "solver": "cadical-finite",
+          "version": "1.9.5",
+          "source": "built-in finite word diagrams (lib/src/bmc/finite_words.rs) with reconstructed query fallback on CaDiCaL (bundled by the Rust crate cadical 0.1.16)",
+          "configuration": [
+            "strategy: cadical-finite (bounded word diagrams, then full query reconstruction into bit-blasted CaDiCaL)",
+            "exact reduced word diagrams up to 18 input bits, 750000 nodes and 500000 cached operations",
+            "on diagram limit, reconstructs the complete formula from original inputs, gate and word definitions, permanent assertions and assumptions under the remaining per-call deadline"
+          ]
+        }
+      },
+      "observedChronologyPremises": [
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+          "basis": "engine",
+          "id": "jdk-model:java.util.concurrent.ConcurrentHashMap"
+        },
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "paths": 1514,
+      "merges": 1027,
+      "solverCalls": 3123,
+      "wordOperations": 16394,
+      "clauses": 1,
+      "variables": 587473,
+      "finiteQueries": {
+        "strategy": "cadical-finite",
+        "limits": {
+          "maxInputs": 18,
+          "maxNodes": 750000,
+          "maxCache": 500000
+        },
+        "diagrams": 3123,
+        "backing": 0,
+        "fallback": "cadical",
+        "fallbackUsed": false
+      },
+      "driver": {
+        "seconds": 2.041,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 1.857,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.184
+      },
+      "runs": 2,
+      "runEndings": [
+        "verified",
+        "counterexample"
+      ],
+      "symbolic": 0.843,
+      "encoding": 0.955,
+      "solving": 0.055,
+      "wall": 2.097,
+      "exit": 0,
+      "stdoutSha256": "61c4c397bebda8c183e1c222f7b53ba388930b4a92eb54ac4bead4113991238e",
+      "cpuSeconds": 2.1571,
+      "peakRssBytes": 604995584,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    },
+    {
+      "label": "clock-parent-observed",
+      "task": "clock-parent-observed",
+      "requestedSolver": "cadical-finite",
+      "bitwuzlaLibrarySha256": null,
+      "receipt": "examples/310-threeten-complete-hours/receipts/clock-parent-observed/20261120T215140Z-0e511497/records/execution.json",
+      "receiptSha256": "8e76e565035a53047cbbaedbead77409dae94ebdc51ef7e4df9e422aa9069b20",
+      "jdk": "21.0.13.0+9-tem",
+      "command": "prove",
+      "argv": [
+        "prove",
+        "civil.Hours#completeHours(int, int)",
+        "--classes",
+        "prepare/parent/adapter-parent.jar",
+        "--classpath",
+        "prepare/parent/slice/parent.jar",
+        "--assume",
+        "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191",
+        "--assert",
+        "result == ((endTick - startTick) * 15) / 60",
+        "--engine",
+        "native",
+        "--gaps",
+        "strict",
+        "--model",
+        "java.util.concurrent.ConcurrentHashMap",
+        "--observed-initializer",
+        "org.threeten.bp.chrono.Chronology",
+        "--unwind",
+        "32",
+        "--max-array-length",
+        "8",
+        "--timeout",
+        "600",
+        "--work",
+        "verifier/work",
+        "--report",
+        "verifier/report",
+        "--json"
+      ],
+      "verdict": "violation",
+      "target": "civil.Hours#completeHours(int, int)",
+      "problem": null,
+      "ending": "counterexample",
+      "proofEnding": "counterexample",
+      "complete": false,
+      "unwind": 32,
+      "maxArrayLength": 8,
+      "vacuity": null,
+      "vacuityWitness": null,
+      "replay": true,
+      "replayBy": "jvm",
+      "counterexample": {
+        "input": "completeHours(startTick=2, endTick=97)",
+        "outcome": "24",
+        "values": [
+          "2",
+          "97"
+        ],
+        "shrink_runs": 0,
+        "inputs": [
+          {
+            "name": "startTick",
+            "type": "int",
+            "value": 2
+          },
+          {
+            "name": "endTick",
+            "type": "int",
+            "value": 97
+          }
+        ],
+        "call": {
+          "class": "civil.Hours",
+          "class_file": "civil/Hours.class",
+          "classes": "after",
+          "method": "completeHours",
+          "descriptor": "(II)J",
+          "static": true,
+          "arguments": [
+            {
+              "name": "startTick",
+              "type": "int",
+              "value": 2,
+              "from": "startTick"
+            },
+            {
+              "name": "endTick",
+              "type": "int",
+              "value": 97,
+              "from": "endTick"
+            }
+          ]
+        }
+      },
+      "checkerIdentity": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (cadical-finite)",
+        "solver": "cadical-finite (exact reduced word diagrams, inputs<=18, nodes<=750000, cache<=500000; reconstructed CaDiCaL 1.9.5 (bundled) fallback)",
+        "fallback": null,
+        "sat": {
+          "solver": "cadical-finite",
+          "version": "1.9.5",
+          "source": "built-in finite word diagrams (lib/src/bmc/finite_words.rs) with reconstructed query fallback on CaDiCaL (bundled by the Rust crate cadical 0.1.16)",
+          "configuration": [
+            "strategy: cadical-finite (bounded word diagrams, then full query reconstruction into bit-blasted CaDiCaL)",
+            "exact reduced word diagrams up to 18 input bits, 750000 nodes and 500000 cached operations",
+            "on diagram limit, reconstructs the complete formula from original inputs, gate and word definitions, permanent assertions and assumptions under the remaining per-call deadline"
+          ]
+        }
+      },
+      "observedChronologyPremises": [
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+          "basis": "engine",
+          "id": "jdk-model:java.util.concurrent.ConcurrentHashMap"
+        },
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "paths": 879,
+      "merges": 385,
+      "solverCalls": 1691,
+      "wordOperations": 2066,
+      "clauses": 1,
+      "variables": 79502,
+      "finiteQueries": {
+        "strategy": "cadical-finite",
+        "limits": {
+          "maxInputs": 18,
+          "maxNodes": 750000,
+          "maxCache": 500000
+        },
+        "diagrams": 1691,
+        "backing": 0,
+        "fallback": "cadical",
+        "fallbackUsed": false
+      },
+      "driver": {
+        "seconds": 0.977,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.771,
+        "replay": 0.006,
+        "jvm": 0.064,
+        "other": 0.136
+      },
+      "runs": 1,
+      "runEndings": [
+        "counterexample"
+      ],
+      "symbolic": 0.355,
+      "encoding": 0.357,
+      "solving": 0.055,
+      "wall": 1.002,
+      "exit": 1,
+      "stdoutSha256": "20f8da0d78d011e5979866ef89dabef4379b68e411c016cb0d0205e7dfedd124",
+      "cpuSeconds": 1.0907,
+      "peakRssBytes": 246804480,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+      "oracleWitnessCheck": {
+        "startTick": 2,
+        "endTick": 97,
+        "parentOutcome": 24,
+        "expectedHours": 23
+      }
+    },
+    {
+      "label": "reversal-fix-observed",
+      "task": "reversal-fix-observed",
+      "requestedSolver": "cadical-finite",
+      "bitwuzlaLibrarySha256": null,
+      "receipt": "examples/310-threeten-complete-hours/receipts/reversal-fix-observed/20261120T215237Z-03210604/records/execution.json",
+      "receiptSha256": "07c18a6f9c2c452701dfc86380c8b05b8ec12be8621c755b671a86537587b7e4",
+      "jdk": "21.0.13.0+9-tem",
+      "command": "prove",
+      "argv": [
+        "prove",
+        "civil.Hours#completeHours(int, int)",
+        "--classes",
+        "prepare/fix/adapter-fix.jar",
+        "--classpath",
+        "prepare/fix/slice/fix.jar",
+        "--assume",
+        "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191",
+        "--assert",
+        "result == -civil.Hours.completeHours(endTick, startTick)",
+        "--engine",
+        "native",
+        "--gaps",
+        "strict",
+        "--model",
+        "java.util.concurrent.ConcurrentHashMap",
+        "--observed-initializer",
+        "org.threeten.bp.chrono.Chronology",
+        "--unwind",
+        "32",
+        "--max-array-length",
+        "8",
+        "--timeout",
+        "600",
+        "--work",
+        "verifier/work",
+        "--report",
+        "verifier/report",
+        "--json"
+      ],
+      "verdict": "verified",
+      "target": "civil.Hours#completeHours(int, int)",
+      "problem": null,
+      "ending": "counterexample",
+      "proofEnding": "verified",
+      "complete": true,
+      "unwind": 32,
+      "maxArrayLength": 8,
+      "vacuity": "non-vacuous",
+      "vacuityWitness": "completeHours(startTick=0, endTick=0)",
+      "replay": null,
+      "replayBy": null,
+      "counterexample": null,
+      "checkerIdentity": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (cadical-finite)",
+        "solver": "cadical-finite (exact reduced word diagrams, inputs<=18, nodes<=750000, cache<=500000; reconstructed CaDiCaL 1.9.5 (bundled) fallback)",
+        "fallback": null,
+        "sat": {
+          "solver": "cadical-finite",
+          "version": "1.9.5",
+          "source": "built-in finite word diagrams (lib/src/bmc/finite_words.rs) with reconstructed query fallback on CaDiCaL (bundled by the Rust crate cadical 0.1.16)",
+          "configuration": [
+            "strategy: cadical-finite (bounded word diagrams, then full query reconstruction into bit-blasted CaDiCaL)",
+            "exact reduced word diagrams up to 18 input bits, 750000 nodes and 500000 cached operations",
+            "on diagram limit, reconstructs the complete formula from original inputs, gate and word definitions, permanent assertions and assumptions under the remaining per-call deadline"
+          ]
+        }
+      },
+      "observedChronologyPremises": [
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+          "basis": "engine",
+          "id": "jdk-model:java.util.concurrent.ConcurrentHashMap"
+        },
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "paths": 2122,
+      "merges": 1639,
+      "solverCalls": 5877,
+      "wordOperations": 21092,
+      "clauses": 1,
+      "variables": 743615,
+      "finiteQueries": {
+        "strategy": "cadical-finite",
+        "limits": {
+          "maxInputs": 18,
+          "maxNodes": 750000,
+          "maxCache": 500000
+        },
+        "diagrams": 5877,
+        "backing": 0,
+        "fallback": "cadical",
+        "fallbackUsed": false
+      },
+      "driver": {
+        "seconds": 3.841,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 3.138,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.703
+      },
+      "runs": 2,
+      "runEndings": [
+        "verified",
+        "counterexample"
+      ],
+      "symbolic": 1.918,
+      "encoding": 1.114,
+      "solving": 0.101,
+      "wall": 3.893,
+      "exit": 0,
+      "stdoutSha256": "2d9b9dc726784f71f633ecd864db857c621293ccfdb6e603b3b8da5b1340bc35",
+      "cpuSeconds": 4.3753,
+      "peakRssBytes": 627216384,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    },
+    {
+      "label": "reversal-parent-observed",
+      "task": "reversal-parent-observed",
+      "requestedSolver": "cadical-finite",
+      "bitwuzlaLibrarySha256": null,
+      "receipt": "examples/310-threeten-complete-hours/receipts/reversal-parent-observed/20261120T215215Z-3b0014cb/records/execution.json",
+      "receiptSha256": "53b3683a9ba4673d5f6594f1492263c0c18cc57a5c871eda559c69fccc68e480",
+      "jdk": "21.0.13.0+9-tem",
+      "command": "prove",
+      "argv": [
+        "prove",
+        "civil.Hours#completeHours(int, int)",
+        "--classes",
+        "prepare/parent/adapter-parent.jar",
+        "--classpath",
+        "prepare/parent/slice/parent.jar",
+        "--assume",
+        "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191",
+        "--assert",
+        "result == -civil.Hours.completeHours(endTick, startTick)",
+        "--engine",
+        "native",
+        "--gaps",
+        "strict",
+        "--model",
+        "java.util.concurrent.ConcurrentHashMap",
+        "--observed-initializer",
+        "org.threeten.bp.chrono.Chronology",
+        "--unwind",
+        "32",
+        "--max-array-length",
+        "8",
+        "--timeout",
+        "600",
+        "--work",
+        "verifier/work",
+        "--report",
+        "verifier/report",
+        "--json"
+      ],
+      "verdict": "verified",
+      "target": "civil.Hours#completeHours(int, int)",
+      "problem": null,
+      "ending": "counterexample",
+      "proofEnding": "verified",
+      "complete": true,
+      "unwind": 32,
+      "maxArrayLength": 8,
+      "vacuity": "non-vacuous",
+      "vacuityWitness": "completeHours(startTick=0, endTick=0)",
+      "replay": null,
+      "replayBy": null,
+      "counterexample": null,
+      "checkerIdentity": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (cadical-finite)",
+        "solver": "cadical-finite (exact reduced word diagrams, inputs<=18, nodes<=750000, cache<=500000; reconstructed CaDiCaL 1.9.5 (bundled) fallback)",
+        "fallback": null,
+        "sat": {
+          "solver": "cadical-finite",
+          "version": "1.9.5",
+          "source": "built-in finite word diagrams (lib/src/bmc/finite_words.rs) with reconstructed query fallback on CaDiCaL (bundled by the Rust crate cadical 0.1.16)",
+          "configuration": [
+            "strategy: cadical-finite (bounded word diagrams, then full query reconstruction into bit-blasted CaDiCaL)",
+            "exact reduced word diagrams up to 18 input bits, 750000 nodes and 500000 cached operations",
+            "on diagram limit, reconstructs the complete formula from original inputs, gate and word definitions, permanent assertions and assumptions under the remaining per-call deadline"
+          ]
+        }
+      },
+      "observedChronologyPremises": [
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+          "basis": "engine",
+          "id": "jdk-model:java.util.concurrent.ConcurrentHashMap"
+        },
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "paths": 1540,
+      "merges": 1063,
+      "solverCalls": 3493,
+      "wordOperations": 6237,
+      "clauses": 1,
+      "variables": 251828,
+      "finiteQueries": {
+        "strategy": "cadical-finite",
+        "limits": {
+          "maxInputs": 18,
+          "maxNodes": 750000,
+          "maxCache": 500000
+        },
+        "diagrams": 3493,
+        "backing": 0,
+        "fallback": "cadical",
+        "fallbackUsed": false
+      },
+      "driver": {
+        "seconds": 2.081,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 1.43,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.651
+      },
+      "runs": 2,
+      "runEndings": [
+        "verified",
+        "counterexample"
+      ],
+      "symbolic": 0.966,
+      "encoding": 0.399,
+      "solving": 0.061,
+      "wall": 2.121,
+      "exit": 0,
+      "stdoutSha256": "d20262084e4249f453317724a915ec190b674b2031b45fcd31f3a944086bd5ab",
+      "cpuSeconds": 2.6112,
+      "peakRssBytes": 407015424,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    },
+    {
+      "label": "same-day-observed",
+      "task": "same-day-observed",
+      "requestedSolver": "cadical-finite",
+      "bitwuzlaLibrarySha256": null,
+      "receipt": "examples/310-threeten-complete-hours/receipts/same-day-observed/20261120T215307Z-e4c9c400/records/execution.json",
+      "receiptSha256": "6897c22dfdf0d6c62ad5071054b648f404631fd1bcf8d482d3c7d5d2ff3bdad0",
+      "jdk": "21.0.13.0+9-tem",
+      "command": "equivalence",
+      "argv": [
+        "equivalence",
+        "--before",
+        "verifier/classes/parent",
+        "--after",
+        "verifier/classes/fix",
+        "--target",
+        "civil.Hours#completeHours(int, int)",
+        "--classpath",
+        "prepare/fix/slice/fix.jar",
+        "--before-classpath",
+        "prepare/parent/slice/parent.jar",
+        "--assume",
+        "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191 && startTick / 96 == endTick / 96",
+        "--engine",
+        "native",
+        "--gaps",
+        "strict",
+        "--model",
+        "java.util.concurrent.ConcurrentHashMap",
+        "--observed-initializer",
+        "org.threeten.bp.chrono.Chronology",
+        "--unwind",
+        "32",
+        "--max-array-length",
+        "8",
+        "--timeout",
+        "600",
+        "--work",
+        "verifier/work",
+        "--report",
+        "verifier/report",
+        "--json"
+      ],
+      "verdict": "verified",
+      "target": "civil.Hours#completeHours(int, int)",
+      "problem": null,
+      "ending": "counterexample",
+      "proofEnding": "verified",
+      "complete": true,
+      "unwind": 32,
+      "maxArrayLength": 8,
+      "vacuity": "non-vacuous",
+      "vacuityWitness": "agree(startTick=20, endTick=20)",
+      "replay": null,
+      "replayBy": null,
+      "counterexample": null,
+      "checkerIdentity": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (cadical-finite)",
+        "solver": "cadical-finite (exact reduced word diagrams, inputs<=18, nodes<=750000, cache<=500000; reconstructed CaDiCaL 1.9.5 (bundled) fallback)",
+        "fallback": null,
+        "sat": {
+          "solver": "cadical-finite",
+          "version": "1.9.5",
+          "source": "built-in finite word diagrams (lib/src/bmc/finite_words.rs) with reconstructed query fallback on CaDiCaL (bundled by the Rust crate cadical 0.1.16)",
+          "configuration": [
+            "strategy: cadical-finite (bounded word diagrams, then full query reconstruction into bit-blasted CaDiCaL)",
+            "exact reduced word diagrams up to 18 input bits, 750000 nodes and 500000 cached operations",
+            "on diagram limit, reconstructs the complete formula from original inputs, gate and word definitions, permanent assertions and assumptions under the remaining per-call deadline"
+          ]
+        }
+      },
+      "observedChronologyPremises": [
+        {
+          "kind": "library",
+          "text": "the class initializer of before.org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the previous version's class path, where it is org.threeten.bp.chrono.Chronology, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:before.org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        },
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191 && startTick / 96 == endTick / 96",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+          "basis": "engine",
+          "id": "jdk-model:java.util.concurrent.ConcurrentHashMap"
+        },
+        {
+          "kind": "library",
+          "text": "the class initializer of before.org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the previous version's class path, where it is org.threeten.bp.chrono.Chronology, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:before.org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        },
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "paths": 845,
+      "merges": 340,
+      "solverCalls": 2773,
+      "wordOperations": 1692,
+      "clauses": 1,
+      "variables": 68372,
+      "finiteQueries": {
+        "strategy": "cadical-finite",
+        "limits": {
+          "maxInputs": 18,
+          "maxNodes": 750000,
+          "maxCache": 500000
+        },
+        "diagrams": 0,
+        "backing": 2773,
+        "fallback": "cadical",
+        "fallbackUsed": true,
+        "limitReached": "nodes"
+      },
+      "driver": {
+        "seconds": 71.793,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 71.32,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.472
+      },
+      "runs": 2,
+      "runEndings": [
+        "verified",
+        "counterexample"
+      ],
+      "symbolic": 4.102,
+      "encoding": 0.742,
+      "solving": 66.469,
+      "wall": 72.36,
+      "exit": 0,
+      "stdoutSha256": "bd62c67651cead8c77dfd6a19f252c8b74af84cb15b87828a03ce7e3e504abaf",
+      "cpuSeconds": 72.9159,
+      "peakRssBytes": 380448768,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    },
+    {
+      "label": "exhaustion-parent-inputs-8",
+      "task": "clock-parent-observed",
+      "requestedSolver": "cadical-finite:inputs=8",
+      "bitwuzlaLibrarySha256": null,
+      "receipt": "examples/310-threeten-complete-hours/receipts/clock-parent-observed/20261120T215140Z-0e511497/records/execution.json",
+      "receiptSha256": "8e76e565035a53047cbbaedbead77409dae94ebdc51ef7e4df9e422aa9069b20",
+      "jdk": "21.0.13.0+9-tem",
+      "command": "prove",
+      "argv": [
+        "prove",
+        "civil.Hours#completeHours(int, int)",
+        "--classes",
+        "prepare/parent/adapter-parent.jar",
+        "--classpath",
+        "prepare/parent/slice/parent.jar",
+        "--assume",
+        "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191",
+        "--assert",
+        "result == ((endTick - startTick) * 15) / 60",
+        "--engine",
+        "native",
+        "--gaps",
+        "strict",
+        "--model",
+        "java.util.concurrent.ConcurrentHashMap",
+        "--observed-initializer",
+        "org.threeten.bp.chrono.Chronology",
+        "--unwind",
+        "32",
+        "--max-array-length",
+        "8",
+        "--timeout",
+        "600",
+        "--work",
+        "verifier/work",
+        "--report",
+        "verifier/report",
+        "--json"
+      ],
+      "verdict": "violation",
+      "target": "civil.Hours#completeHours(int, int)",
+      "problem": null,
+      "ending": "counterexample",
+      "proofEnding": "counterexample",
+      "complete": false,
+      "unwind": 32,
+      "maxArrayLength": 8,
+      "vacuity": null,
+      "vacuityWitness": null,
+      "replay": true,
+      "replayBy": "jvm",
+      "counterexample": {
+        "input": "completeHours(startTick=97, endTick=79)",
+        "outcome": "-5",
+        "values": [
+          "97",
+          "79"
+        ],
+        "shrink_runs": 0,
+        "inputs": [
+          {
+            "name": "startTick",
+            "type": "int",
+            "value": 97
+          },
+          {
+            "name": "endTick",
+            "type": "int",
+            "value": 79
+          }
+        ],
+        "call": {
+          "class": "civil.Hours",
+          "class_file": "civil/Hours.class",
+          "classes": "after",
+          "method": "completeHours",
+          "descriptor": "(II)J",
+          "static": true,
+          "arguments": [
+            {
+              "name": "startTick",
+              "type": "int",
+              "value": 97,
+              "from": "startTick"
+            },
+            {
+              "name": "endTick",
+              "type": "int",
+              "value": 79,
+              "from": "endTick"
+            }
+          ]
+        }
+      },
+      "checkerIdentity": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (cadical-finite)",
+        "solver": "cadical-finite (exact reduced word diagrams, inputs<=8, nodes<=750000, cache<=500000; reconstructed CaDiCaL 1.9.5 (bundled) fallback)",
+        "fallback": null,
+        "sat": {
+          "solver": "cadical-finite",
+          "version": "1.9.5",
+          "source": "built-in finite word diagrams (lib/src/bmc/finite_words.rs) with reconstructed query fallback on CaDiCaL (bundled by the Rust crate cadical 0.1.16)",
+          "configuration": [
+            "strategy: cadical-finite (bounded word diagrams, then full query reconstruction into bit-blasted CaDiCaL)",
+            "exact reduced word diagrams up to 8 input bits, 750000 nodes and 500000 cached operations",
+            "on diagram limit, reconstructs the complete formula from original inputs, gate and word definitions, permanent assertions and assumptions under the remaining per-call deadline"
+          ]
+        }
+      },
+      "observedChronologyPremises": [
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+          "basis": "engine",
+          "id": "jdk-model:java.util.concurrent.ConcurrentHashMap"
+        },
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "paths": 28,
+      "merges": 0,
+      "solverCalls": 56,
+      "wordOperations": 178,
+      "clauses": 1,
+      "variables": 3700,
+      "finiteQueries": {
+        "strategy": "cadical-finite",
+        "limits": {
+          "maxInputs": 8,
+          "maxNodes": 750000,
+          "maxCache": 500000
+        },
+        "diagrams": 2,
+        "backing": 54,
+        "fallback": "cadical",
+        "fallbackUsed": true,
+        "limitReached": "inputs"
+      },
+      "driver": {
+        "seconds": 1.833,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 1.577,
+        "replay": 0.006,
+        "jvm": 0.07,
+        "other": 0.179
+      },
+      "runs": 1,
+      "runEndings": [
+        "counterexample"
+      ],
+      "symbolic": 0.016,
+      "encoding": 0.003,
+      "solving": 1.553,
+      "wall": 1.848,
+      "exit": 1,
+      "stdoutSha256": "5d39c47db97990365aa558d961a8b011793980f718eab31df224aa412c816769",
+      "cpuSeconds": 1.9255,
+      "peakRssBytes": 69066752,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+      "oracleWitnessCheck": {
+        "startTick": 97,
+        "endTick": 79,
+        "parentOutcome": -5,
+        "expectedHours": -4
+      }
+    },
+    {
+      "label": "exhaustion-parent-nodes-64",
+      "task": "clock-parent-observed",
+      "requestedSolver": "cadical-finite:nodes=64",
+      "bitwuzlaLibrarySha256": null,
+      "receipt": "examples/310-threeten-complete-hours/receipts/clock-parent-observed/20261120T215140Z-0e511497/records/execution.json",
+      "receiptSha256": "8e76e565035a53047cbbaedbead77409dae94ebdc51ef7e4df9e422aa9069b20",
+      "jdk": "21.0.13.0+9-tem",
+      "command": "prove",
+      "argv": [
+        "prove",
+        "civil.Hours#completeHours(int, int)",
+        "--classes",
+        "prepare/parent/adapter-parent.jar",
+        "--classpath",
+        "prepare/parent/slice/parent.jar",
+        "--assume",
+        "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191",
+        "--assert",
+        "result == ((endTick - startTick) * 15) / 60",
+        "--engine",
+        "native",
+        "--gaps",
+        "strict",
+        "--model",
+        "java.util.concurrent.ConcurrentHashMap",
+        "--observed-initializer",
+        "org.threeten.bp.chrono.Chronology",
+        "--unwind",
+        "32",
+        "--max-array-length",
+        "8",
+        "--timeout",
+        "600",
+        "--work",
+        "verifier/work",
+        "--report",
+        "verifier/report",
+        "--json"
+      ],
+      "verdict": "violation",
+      "target": "civil.Hours#completeHours(int, int)",
+      "problem": null,
+      "ending": "counterexample",
+      "proofEnding": "counterexample",
+      "complete": false,
+      "unwind": 32,
+      "maxArrayLength": 8,
+      "vacuity": null,
+      "vacuityWitness": null,
+      "replay": true,
+      "replayBy": "jvm",
+      "counterexample": {
+        "input": "completeHours(startTick=74, endTick=151)",
+        "outcome": "20",
+        "values": [
+          "74",
+          "151"
+        ],
+        "shrink_runs": 0,
+        "inputs": [
+          {
+            "name": "startTick",
+            "type": "int",
+            "value": 74
+          },
+          {
+            "name": "endTick",
+            "type": "int",
+            "value": 151
+          }
+        ],
+        "call": {
+          "class": "civil.Hours",
+          "class_file": "civil/Hours.class",
+          "classes": "after",
+          "method": "completeHours",
+          "descriptor": "(II)J",
+          "static": true,
+          "arguments": [
+            {
+              "name": "startTick",
+              "type": "int",
+              "value": 74,
+              "from": "startTick"
+            },
+            {
+              "name": "endTick",
+              "type": "int",
+              "value": 151,
+              "from": "endTick"
+            }
+          ]
+        }
+      },
+      "checkerIdentity": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (cadical-finite)",
+        "solver": "cadical-finite (exact reduced word diagrams, inputs<=18, nodes<=64, cache<=500000; reconstructed CaDiCaL 1.9.5 (bundled) fallback)",
+        "fallback": null,
+        "sat": {
+          "solver": "cadical-finite",
+          "version": "1.9.5",
+          "source": "built-in finite word diagrams (lib/src/bmc/finite_words.rs) with reconstructed query fallback on CaDiCaL (bundled by the Rust crate cadical 0.1.16)",
+          "configuration": [
+            "strategy: cadical-finite (bounded word diagrams, then full query reconstruction into bit-blasted CaDiCaL)",
+            "exact reduced word diagrams up to 18 input bits, 64 nodes and 500000 cached operations",
+            "on diagram limit, reconstructs the complete formula from original inputs, gate and word definitions, permanent assertions and assumptions under the remaining per-call deadline"
+          ]
+        }
+      },
+      "observedChronologyPremises": [
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+          "basis": "engine",
+          "id": "jdk-model:java.util.concurrent.ConcurrentHashMap"
+        },
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "paths": 4,
+      "merges": 0,
+      "solverCalls": 28,
+      "wordOperations": 163,
+      "clauses": 1,
+      "variables": 3246,
+      "finiteQueries": {
+        "strategy": "cadical-finite",
+        "limits": {
+          "maxInputs": 18,
+          "maxNodes": 64,
+          "maxCache": 500000
+        },
+        "diagrams": 0,
+        "backing": 28,
+        "fallback": "cadical",
+        "fallbackUsed": true,
+        "limitReached": "nodes"
+      },
+      "driver": {
+        "seconds": 1.582,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 1.366,
+        "replay": 0.009,
+        "jvm": 0.068,
+        "other": 0.14
+      },
+      "runs": 1,
+      "runEndings": [
+        "counterexample"
+      ],
+      "symbolic": 0.01,
+      "encoding": 0.003,
+      "solving": 1.349,
+      "wall": 1.596,
+      "exit": 1,
+      "stdoutSha256": "5169f1aa5853dbf9199a15ee4e6827c2023462fca16561f634a1252bd9767795",
+      "cpuSeconds": 1.6829,
+      "peakRssBytes": 69132288,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children",
+      "oracleWitnessCheck": {
+        "startTick": 74,
+        "endTick": 151,
+        "parentOutcome": 20,
+        "expectedHours": 19
+      }
+    },
+    {
+      "label": "exhaustion-short-fix-inputs-8",
+      "task": "clock-fix-short-crossings",
+      "requestedSolver": "cadical-finite:inputs=8",
+      "bitwuzlaLibrarySha256": null,
+      "receipt": "examples/310-threeten-complete-hours/receipts/clock-fix-short-crossings/20261120T001851Z-e0f10b94/records/execution.json",
+      "receiptSha256": "42a127d09023d1c09bcc28883e3317ea080edcd05f4f2036f15515cbd8805a33",
+      "jdk": "21.0.13.0+9-tem",
+      "command": "prove",
+      "argv": [
+        "prove",
+        "civil.Hours#completeHours(int, int)",
+        "--classes",
+        "prepare/fix/adapter-fix.jar",
+        "--classpath",
+        "prepare/fix/slice/fix.jar",
+        "--assume",
+        "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191 && startTick >= 93 && startTick <= 98 && endTick >= 93 && endTick <= 98 && ((startTick < 96 && endTick >= 96) || (endTick < 96 && startTick >= 96)) && endTick - startTick > -4 && endTick - startTick < 4",
+        "--assert",
+        "result == 0",
+        "--engine",
+        "native",
+        "--gaps",
+        "strict",
+        "--model",
+        "java.util.concurrent.ConcurrentHashMap",
+        "--observed-initializer",
+        "org.threeten.bp.chrono.Chronology",
+        "--unwind",
+        "32",
+        "--max-array-length",
+        "8",
+        "--timeout",
+        "120",
+        "--work",
+        "verifier/work",
+        "--report",
+        "verifier/report",
+        "--json"
+      ],
+      "verdict": "verified",
+      "target": "civil.Hours#completeHours(int, int)",
+      "problem": null,
+      "ending": "counterexample",
+      "proofEnding": "verified",
+      "complete": true,
+      "unwind": 32,
+      "maxArrayLength": 8,
+      "vacuity": "non-vacuous",
+      "vacuityWitness": "completeHours(startTick=94, endTick=96)",
+      "replay": null,
+      "replayBy": null,
+      "counterexample": null,
+      "checkerIdentity": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (cadical-finite)",
+        "solver": "cadical-finite (exact reduced word diagrams, inputs<=8, nodes<=750000, cache<=500000; reconstructed CaDiCaL 1.9.5 (bundled) fallback)",
+        "fallback": null,
+        "sat": {
+          "solver": "cadical-finite",
+          "version": "1.9.5",
+          "source": "built-in finite word diagrams (lib/src/bmc/finite_words.rs) with reconstructed query fallback on CaDiCaL (bundled by the Rust crate cadical 0.1.16)",
+          "configuration": [
+            "strategy: cadical-finite (bounded word diagrams, then full query reconstruction into bit-blasted CaDiCaL)",
+            "exact reduced word diagrams up to 8 input bits, 750000 nodes and 500000 cached operations",
+            "on diagram limit, reconstructs the complete formula from original inputs, gate and word definitions, permanent assertions and assumptions under the remaining per-call deadline"
+          ]
+        }
+      },
+      "observedChronologyPremises": [
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191 && startTick >= 93 && startTick <= 98 && endTick >= 93 && endTick <= 98 && ((startTick < 96 && endTick >= 96) || (endTick < 96 && startTick >= 96)) && endTick - startTick > -4 && endTick - startTick < 4",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+          "basis": "engine",
+          "id": "jdk-model:java.util.concurrent.ConcurrentHashMap"
+        },
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "paths": 16,
+      "merges": 0,
+      "solverCalls": 81,
+      "wordOperations": 260,
+      "clauses": 1,
+      "variables": 5235,
+      "finiteQueries": {
+        "strategy": "cadical-finite",
+        "limits": {
+          "maxInputs": 8,
+          "maxNodes": 750000,
+          "maxCache": 500000
+        },
+        "diagrams": 0,
+        "backing": 81,
+        "fallback": "cadical",
+        "fallbackUsed": true,
+        "limitReached": "inputs"
+      },
+      "driver": {
+        "seconds": 0.251,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.083,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.168
+      },
+      "runs": 2,
+      "runEndings": [
+        "verified",
+        "counterexample"
+      ],
+      "symbolic": 0.015,
+      "encoding": 0.003,
+      "solving": 0.062,
+      "wall": 0.263,
+      "exit": 0,
+      "stdoutSha256": "64019608634790c8fb328e3f1862ef97bd7a7b6178229865f9af9b618f793663",
+      "cpuSeconds": 0.3362,
+      "peakRssBytes": 58159104,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    },
+    {
+      "label": "exhaustion-short-fix-nodes-64",
+      "task": "clock-fix-short-crossings",
+      "requestedSolver": "cadical-finite:nodes=64",
+      "bitwuzlaLibrarySha256": null,
+      "receipt": "examples/310-threeten-complete-hours/receipts/clock-fix-short-crossings/20261120T001851Z-e0f10b94/records/execution.json",
+      "receiptSha256": "42a127d09023d1c09bcc28883e3317ea080edcd05f4f2036f15515cbd8805a33",
+      "jdk": "21.0.13.0+9-tem",
+      "command": "prove",
+      "argv": [
+        "prove",
+        "civil.Hours#completeHours(int, int)",
+        "--classes",
+        "prepare/fix/adapter-fix.jar",
+        "--classpath",
+        "prepare/fix/slice/fix.jar",
+        "--assume",
+        "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191 && startTick >= 93 && startTick <= 98 && endTick >= 93 && endTick <= 98 && ((startTick < 96 && endTick >= 96) || (endTick < 96 && startTick >= 96)) && endTick - startTick > -4 && endTick - startTick < 4",
+        "--assert",
+        "result == 0",
+        "--engine",
+        "native",
+        "--gaps",
+        "strict",
+        "--model",
+        "java.util.concurrent.ConcurrentHashMap",
+        "--observed-initializer",
+        "org.threeten.bp.chrono.Chronology",
+        "--unwind",
+        "32",
+        "--max-array-length",
+        "8",
+        "--timeout",
+        "120",
+        "--work",
+        "verifier/work",
+        "--report",
+        "verifier/report",
+        "--json"
+      ],
+      "verdict": "verified",
+      "target": "civil.Hours#completeHours(int, int)",
+      "problem": null,
+      "ending": "counterexample",
+      "proofEnding": "verified",
+      "complete": true,
+      "unwind": 32,
+      "maxArrayLength": 8,
+      "vacuity": "non-vacuous",
+      "vacuityWitness": "completeHours(startTick=94, endTick=96)",
+      "replay": null,
+      "replayBy": null,
+      "counterexample": null,
+      "checkerIdentity": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (cadical-finite)",
+        "solver": "cadical-finite (exact reduced word diagrams, inputs<=18, nodes<=64, cache<=500000; reconstructed CaDiCaL 1.9.5 (bundled) fallback)",
+        "fallback": null,
+        "sat": {
+          "solver": "cadical-finite",
+          "version": "1.9.5",
+          "source": "built-in finite word diagrams (lib/src/bmc/finite_words.rs) with reconstructed query fallback on CaDiCaL (bundled by the Rust crate cadical 0.1.16)",
+          "configuration": [
+            "strategy: cadical-finite (bounded word diagrams, then full query reconstruction into bit-blasted CaDiCaL)",
+            "exact reduced word diagrams up to 18 input bits, 64 nodes and 500000 cached operations",
+            "on diagram limit, reconstructs the complete formula from original inputs, gate and word definitions, permanent assertions and assumptions under the remaining per-call deadline"
+          ]
+        }
+      },
+      "observedChronologyPremises": [
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "startTick >= 0 && startTick <= 191 && endTick >= 0 && endTick <= 191 && startTick >= 93 && startTick <= 98 && endTick >= 93 && endTick <= 98 && ((startTick < 96 && endTick >= 96) || (endTick < 96 && startTick >= 96)) && endTick - startTick > -4 && endTick - startTick < 4",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "java.util.concurrent.ConcurrentHashMap is the tool's model of the class wherever the check runs it (--model), not the JDK's code: single-threaded ConcurrentHashMap() and ConcurrentHashMap(int), get, putIfAbsent, size and isEmpty with String keys, non-null values and the JDK exception classes for null inputs (lib/models/java/util/concurrent/ConcurrentHashMap.java); a constructor or method the model does not keep is the JDK call it names",
+          "basis": "engine",
+          "id": "jdk-model:java.util.concurrent.ConcurrentHashMap"
+        },
+        {
+          "kind": "library",
+          "text": "the class initializer of org.threeten.bp.chrono.Chronology was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 3bebd61b1251), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read no system property; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)",
+          "basis": "engine",
+          "id": "observed-initializer:org.threeten.bp.chrono.Chronology:3bebd61b1251e62fd62a01f854e3654a5baf84bbd194e60eaba1706a4544898a:111c7fb5b516548660320f01bbff6980bf0b7c69bd7fbe068970753268e312b6"
+        }
+      ],
+      "paths": 16,
+      "merges": 0,
+      "solverCalls": 81,
+      "wordOperations": 260,
+      "clauses": 1,
+      "variables": 5235,
+      "finiteQueries": {
+        "strategy": "cadical-finite",
+        "limits": {
+          "maxInputs": 18,
+          "maxNodes": 64,
+          "maxCache": 500000
+        },
+        "diagrams": 0,
+        "backing": 81,
+        "fallback": "cadical",
+        "fallbackUsed": true,
+        "limitReached": "nodes"
+      },
+      "driver": {
+        "seconds": 0.213,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.085,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.128
+      },
+      "runs": 2,
+      "runEndings": [
+        "verified",
+        "counterexample"
+      ],
+      "symbolic": 0.015,
+      "encoding": 0.003,
+      "solving": 0.064,
+      "wall": 0.223,
+      "exit": 0,
+      "stdoutSha256": "12b047bd23738ff96ed86f2e01bc80d99bfcf6ddff9772f68eff85076a906e46",
+      "cpuSeconds": 0.2935,
+      "peakRssBytes": 58159104,
+      "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+    }
+  ]
+}
