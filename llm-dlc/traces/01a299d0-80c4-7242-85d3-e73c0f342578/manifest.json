@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T18:15:08.729Z",
-  "ended": "2026-12-21T19:04:49.314Z",
-  "duration_seconds": 2981,
+  "ended": "2026-12-21T19:12:20.264Z",
+  "duration_seconds": 3432,
   "stats": {
     "turns": 2,
-    "api_calls": 272,
-    "tool_calls": 479,
-    "tool_errors": 7,
+    "api_calls": 317,
+    "tool_calls": 564,
+    "tool_errors": 8,
     "compactions": 1,
     "peak_context_tokens": 406070,
     "usage": {
-      "input_tokens": 1063013,
-      "output_tokens": 105973,
-      "cache_read_input_tokens": 60411602,
+      "input_tokens": 1131359,
+      "output_tokens": 121630,
+      "cache_read_input_tokens": 73115412,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 227,
-    "Bash": 220,
-    "spawn_agent": 14,
-    "apply_patch": 11,
+    "exec": 268,
+    "Bash": 259,
+    "spawn_agent": 17,
+    "apply_patch": 13,
     "followup_task": 3,
     "list_agent_models": 2,
     "send_message": 2
@@ -41,13 +41,16 @@
     "CLAUDE.md",
     "briefs/README.md",
     "engine/README.md",
+    "jobs/README.md",
     "llm-dlc/README.md",
     "llm-dlc/operating-notes.md",
     "llm-dlc/tools/doc_links.py",
     "llm-dlc/tools/loop_review/README.md",
     "llm-dlc/tools/loop_review/native.py",
     "llm-dlc/tools/test_architecture.py",
+    "llm-dlc/tools/test_brief_batch.py",
     "llm-dlc/tools/test_loop_engine.py",
+    "llm-dlc/whole-brief.md",
     "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/jobs/setup.py",
     "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/jobs/test_setup.py",
     "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/llm-dlc/tools/batch_evidence.py",
@@ -71,24 +74,24 @@
     {
       "index": 1,
       "started": "2026-12-21T18:49:23.604Z",
-      "ended": "2026-12-21T19:04:49.314Z",
+      "ended": "2026-12-21T19:12:20.264Z",
       "turns": 1,
-      "api_calls": 89,
+      "api_calls": 134,
       "usage": {
-        "input_tokens": 250725,
-        "output_tokens": 33780,
-        "cache_read_input_tokens": 13553508,
+        "input_tokens": 319071,
+        "output_tokens": 49437,
+        "cache_read_input_tokens": 26257318,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 250580
+      "peak_context_tokens": 315221
     }
   ],
   "log": {
-    "sha256": "425b31d3711e6c2e4027f8e795cde17dde57a1b1fe7969b28b3d20c0d78026ac",
-    "bytes": 5200876,
-    "lines": 2101,
+    "sha256": "7efb1aaa8e133dc38e239d6a29d43ae20880ce338b6a37231461cf80c4c25ece",
+    "bytes": 5773391,
+    "lines": 2461,
     "gzip_bytes": null,
-    "cutId": "5fe863c7b87b01a08f2dacbf9e150be63d4ba051e12934d7333966302e89803d",
+    "cutId": "0f88e49a6f09c36b025961f8ace5817b3bc4d1e2d14ac93f4b8976ec2471ca89",
     "generation": 1,
     "stream": "01a299d0-80c4-7242-85d3-e73c0f342578"
   },
@@ -157,6 +160,14 @@
       "summary": "Guide recovery from a shared merge or an outdated Rust reader",
       "body": "List the actual parents of the shared working copy before creating an isolated workspace. Give a missing or stale reader the locked offline bridge command for its selected target and keep alternate builds opt-in. Show how to interpret a failed check and find a named result when the frozen input has a digest filename.\n\nA disposable two-parent jj merge kept an unrelated edit in the original checkout. The signed example and both reader profiles passed. The changed selection ran 3,870 tests including the engine workspace with no skips. Link, prompt, retirement and cost checks passed.",
       "log_sha256": "425b31d3711e6c2e4027f8e795cde17dde57a1b1fe7969b28b3d20c0d78026ac"
+    },
+    {
+      "change_id": "wrvkyqqlpryyytlqyusupokxnmvvpxqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Route shared setup manifests through the owning brief",
+      "body": "Make setup guidance reflect the registered phase. Both pin and task manifests in whole-brief setup need the queue to bind participating cases, resource allowances and waits. Show the right command at the point of submission and on a blocked pin. Keep ordinary submissions, admission checks and generated manifest bytes intact.\n\nSeparate setup, recovery, rounds and archive sections so a shell reader can open the relevant decision. The phase registration fixture rejected a raw submission, parsed the suggested command and kept job IDs scoped to their positions. All 207 selected suites passed with 3,425 tests, as did the offline guidance and cost checks.",
+      "log_sha256": "7efb1aaa8e133dc38e239d6a29d43ae20880ce338b6a37231461cf80c4c25ece"
     }
   ],
   "logs": {
@@ -229,6 +240,15 @@
       "lines": 2101,
       "gzip_bytes": null,
       "cutId": "5fe863c7b87b01a08f2dacbf9e150be63d4ba051e12934d7333966302e89803d",
+      "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
+      "generation": 1
+    },
+    "7efb1aaa8e133dc38e239d6a29d43ae20880ce338b6a37231461cf80c4c25ece": {
+      "url": null,
+      "bytes": 5773391,
+      "lines": 2461,
+      "gzip_bytes": null,
+      "cutId": "0f88e49a6f09c36b025961f8ace5817b3bc4d1e2d14ac93f4b8976ec2471ca89",
       "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
       "generation": 1
     }

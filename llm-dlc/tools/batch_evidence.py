@@ -79,7 +79,8 @@ def submission_guard(root, owner, path, raw, manifest):
     plan = next((r for r in gen["positions"] if r["kind"] == "work" and path.resolve() ==
                  (worker_row(folder, stage, r) / "manifests" / (digest + ".json")).resolve()), None)
     if not plan:
-        raise Problem(f"use brief_queue.py batch submit {owner['entry']} {stage} POSITION {path} to bind the job to its case")
+        shared = " Use all for a shared setup manifest." if stage == "setup" else ""
+        raise Problem(f"use brief_queue.py batch submit {owner['entry']} {stage} POSITION {path} to bind the job to its case.{shared}")
     if stage == "domain" and upstream["positions"][plan["position"] - 1]["state"] != "ready":
         raise Problem("the submitted job's position was withheld")
     history = events(folder, stage, plan)

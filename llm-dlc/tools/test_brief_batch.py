@@ -289,6 +289,8 @@ class WholeBrief(unittest.TestCase):
 
     def test_setup_uses_one_bounded_manifest_for_both_positions(self):
         import pipeline
+        import shlex
+        from project_evidence import job_setup
         config = queue.effective(queue.read(self.root),self.entry())
         self.assertEqual(batch_queue.profiles({**config,"setupClient":"codex","setup":"gpt-6.3-astra"})["setup"]["client"],"codex")
         ref = self.entry()["wholeBrief"]
@@ -315,6 +317,15 @@ class WholeBrief(unittest.TestCase):
         batch.put(setup/"request.json",batch.encoded({"batch":"together","cases":cases,"resolveFrom":["https://repo.example.org/"]}))
         manifest = setup / "tasks.manifest.json"
         batch.put(manifest,batch.encoded(sample))
+        with self.assertRaisesRegex(Problem, r"\ball\b"):
+            batch_evidence.submission_guard(self.root, owner, manifest, manifest.read_bytes(), sample)
+        with mock.patch.dict(os.environ, ITL_BRIEF_PHASE=json.dumps(owner)):
+            words = shlex.split(job_setup.submission_hint(manifest))
+        self.assertEqual(words[:2], ["python3", "llm-dlc/tools/brief_queue.py"])
+        args = queue.queue_parser().parse_args(words[2:])
+        self.assertEqual((args.operation, args.name, args.phase, args.position, args.file),
+                         ("submit", "sample", "setup", "all", manifest))
+
         def submit(argv, **kwargs):
             path = Path(argv[argv.index("--manifest")+1])
             scoped = batch.document(path)

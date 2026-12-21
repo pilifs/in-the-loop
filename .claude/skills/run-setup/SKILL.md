@@ -6,7 +6,8 @@ description: Set up a case or a batch for proof work, through jobs. Pin its inpu
 You set up inputs for proof work with [`jobs/setup.py`](../../../jobs/setup.py), whose jobs run in the pipeline
 described in [`jobs/README.md`](../../../jobs/README.md#setup-as-a-tool). Two callers use this page the same way:
 the setup agent of a brief, once for its batch, and a domain agent whose case reaches something its setup never
-prepared. Read the README's section before you start, if you have not this session.
+prepared. Read the linked setup overview and the sections for this task.
+For [a gap mid-proof](../../../jobs/README.md#add-a-task-mid-proof), check request ownership and start at step 6.
 
 Use the [proof storage router](../../../jobs/storage.md) for an allocation, a previous input receipt or a project lookup.
 
@@ -72,10 +73,8 @@ setup made, and each is now a default that is recorded where a domain agent read
      Three setups of one wave served `caller-runtime` as the template's `landed-tests`, said so in a judgment
      call, landed as complete and were refused by the proof stage (VF-108, 2026-12-04): a name is served by
      another task only through a record the tools read (step 5);
-   - **for a batch,** put all cases in one request. In a whole-brief setup submit the generated manifest with
-     `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY setup all FILE`. The command binds each
-     participating position to its own limits and wait set. Use this form in place of both ordinary submit
-     commands below. A shared pin is charged once to each participating allowance. Queue time is excluded.
+   - **for a batch,** put all participating cases in one request. In [whole-brief setup](../../../jobs/README.md#one-setup-across-a-whole-brief),
+     a shared pin counts once against each participating allowance. Queue time is excluded.
    - **for a prior verified deployment,** declare [`reuseReceipts`](../../../jobs/README.md#reusing-a-pinned-build)
      in the request. Keep the original specs available. The lock checks the digest, both pins, execution level,
      tool inputs and source job. If all tasks are reused, go straight to the record.
@@ -129,7 +128,7 @@ setup made, and each is now a default that is recorded where a domain agent read
      publisher's checksum. The pin job installs new template distributions by digest and verifies their
      release and tree. A claim that names an exact release says so in the case
      (`"template": {"task": "landed-tests", "jdkExact": {"17": "17.0.10+7"}}`). `hold-jdks` remains available for historical requests;
-   - additional evidence uses the template options [listed here](../../../jobs/README.md#reusing-a-pinned-build).
+   - additional evidence uses the [template options](../../../jobs/README.md#template-options-and-runtime-selection).
      For a Commons test JAR use `"attachedClassifiers":["tests"], "classpathScopes":["runtime","test"]`.
      For integration tests use Maven `failsafe` or Gradle `testTasks`. Use `keepMavenPlugins` with
      `pluginReports` for compatibility checks, `consumerCheck` for isolated Maven consumers and
@@ -145,8 +144,10 @@ setup made, and each is now a default that is recorded where a domain agent read
    `expand` changes the request's tools, so pin (again) after it. A case the template does not fit (no Maven or
    Gradle build, more than one build) keeps a task you write, as before.
 
-2. **Pin.** `python3 jobs/setup.py pin REQUEST` writes the pin job's manifest. Submit it (`python3
-   jobs/pipeline.py submit --manifest FILE`) and commit the request, the manifest, the jobs and the batch's map
+2. **Pin.** `python3 jobs/setup.py pin REQUEST` writes the pin job’s manifest. For both pin and task manifests,
+   use `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY setup all FILE` in a whole-brief setup.
+   This registers each position’s limits and wait set. For ordinary setup use `python3 jobs/pipeline.py submit --manifest FILE`.
+   Commit the request, the manifest, the jobs and the batch’s map
    with `(verification pending)`, as [`CLAUDE.md`](../../../CLAUDE.md#verification-jobs) says. For pins and other short jobs, run
    `python3 jobs/setup.py wait REQUEST --phase pin` in this cycle. It waits up to three minutes for this
    batch and checks the pin output wherever the runner staged or collected it. When it settles, run
@@ -165,7 +166,8 @@ setup made, and each is now a default that is recorded where a domain agent read
      records it, and the record says the revision is pinned by its id alone.
 
 3. **Make the tasks ready.** `python3 jobs/setup.py tasks REQUEST` writes one readiness operation a task, from
-   the lock, and the manifest of the jobs that need them. Submit and commit as in step 2, and use
+   the lock. If every task is reused and no new manifest is emitted, go to step 5. Otherwise submit the
+   returned manifest through the [same owner](../../../jobs/README.md#setup-as-a-tool) as the pin, commit as in step 2, and use
    `python3 jobs/setup.py wait REQUEST --phase tasks` for a short batch. Whoever keeps the queue (a run's watcher, or the session managing the pipeline with
    `/run-verification`) admits one resolution job for each operation: it runs the task's own steps once behind a
    repository door, which fetches and verifies what the build asks for from `resolveFrom`, and then proves the
@@ -257,12 +259,13 @@ setup made, and each is now a default that is recorded where a domain agent read
    each archive through that record (VF-110: two review jobs stopped at their first digest check because their
    setups staged under `main/`).
 
-6. **Mid-proof.** When your work on a case reaches a task its setup never made ready, say the case, the task and
+6. **Mid-proof.** For [an earlier assessment’s request](../../../jobs/README.md#reuse-an-earlier-assessments-request),
+   keep its folder unchanged. For a request your phase owns, say the case, the task and
    what you are missing: `python3 jobs/setup.py add REQUEST --case C --task TASK.json --missing "..." --by
    "..."`, then steps 3 and 5. A task already ready is the same request and is not asked for again, and a task of
    a name the case already has is refused unless you say `--replace`. A job of your
    own that needs the task waits for it by naming its operation: `python3 jobs/pipeline.py submit ...
-   --needs-readiness OPERATION`. Carry on with other work while it waits.
+   --needs-readiness OPERATION`. Use the task’s `operation` file from the output of `tasks`. Carry on with other work while it waits.
 
 7. **Report** what is ready and at which level, what was withheld and why, what you decided, and anything that
    waits for the user (a source, a stand-in, a failing signature), with the command that is theirs to run. When

@@ -591,7 +591,7 @@ The [cost inventory](../lib/README.md#tests) uses the committed baseline and mea
 After registering tests, check the diff and run `python3 lib/tools/test_costs.py lint`.
 An assembly worker uses its own ignored inventory.
 
-### Workspace lookup and trace performance
+## Workspace lookup and trace performance
 
 Use `run_common.workspaces(root)` or the sync tool's `workspace_roots()` for workspace paths.
 They read all recorded roots in one call and fall back to a lookup per name on older jj versions.

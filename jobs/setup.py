@@ -25,8 +25,9 @@ runs it: only the `--run` forms do work, and those are the steps of jobs.
     python3 jobs/setup.py pin REQUEST --run --out FILE                the pin job's step
     python3 jobs/setup.py released REQUEST --case C --run --out FILE  a released-input job's step
 
-Each manifest is submitted with `python3 jobs/pipeline.py submit --manifest FILE` and waited for with `wait
---batch NAME` (jobs/batch.py): the same ids however often it is written, so a second caller adds nothing.
+Use `python3 jobs/pipeline.py submit --manifest FILE` for an ordinary setup. In a whole-brief setup
+register both manifests with `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY setup all FILE`.
+Commit the jobs, then use `setup.py wait REQUEST --phase pin` or `--phase tasks`.
 
 A **request** (`itl-setup-request/v1`) says, once, what both callers say (a queue's setup phase for a batch, a
 domain agent for one case mid-proof): the `sources` (a repository and the bare mirror of it this machine keeps),
@@ -4103,6 +4104,23 @@ def retain_sources(pins, previous):
             seen.add(row["folder"])
 
 
+def submission_hint(target: Path) -> str:
+    """Suggest the owning command. The queue and runner still check every submission."""
+    phase = os.environ.get("ITL_BRIEF_PHASE")
+    if not phase:
+        return f"python3 jobs/pipeline.py submit --manifest {shlex.quote(rel(target))}"
+    try:
+        owner = json.loads(phase)
+    except ValueError:
+        owner = None
+    if isinstance(owner, dict) and owner.get("phase") == "setup":
+        entry = owner.get("entry")
+        if isinstance(entry, str) and entry:
+            return shlex.join(["python3", "llm-dlc/tools/brief_queue.py", "batch", "submit", entry,
+                               "setup", "all", rel(target)])
+    return "Check the whole-brief setup owner before submitting. See llm-dlc/whole-brief.md#set-up-and-prove."
+
+
 def cmd_pin(args) -> int:
     request = load(args.request)
     if args.run:
@@ -4123,7 +4141,7 @@ def cmd_pin(args) -> int:
     target = ROOT / folder_of(request) / "pin.manifest.json"
     write_json(target, pin_manifest(request, rel(args.request)))
     print(json.dumps({"manifest": rel(target), "batch": f"{request['batch']}-pin",
-                      "next": [f"python3 jobs/pipeline.py submit --manifest {rel(target)}", "commit the request, the manifest, the jobs and the batch's map, "
+                      "next": [submission_hint(target), "commit the request, the manifest, the jobs and the batch's map, "
                                "with (verification pending)", f"python3 jobs/setup.py wait {rel(args.request)} --phase pin",
                                f"python3 jobs/setup.py lock {rel(args.request)}"]}, indent=1))
     return 0
@@ -4153,7 +4171,7 @@ def cmd_lock(args) -> int:
     print(json.dumps({"lock": rel(target), "state": lock["state"], "entries": len(lock["entries"]), "problems": lock["problems"],
                       "from": lock["from"], "next": [f"python3 jobs/setup.py tasks {rel(args.request)}"] if lock["state"] == "pinned" else
                       ["the pin is blocked: put right in the request what `problems` names", f"python3 jobs/setup.py pin {rel(args.request)}   (the manifest again: "
-                       "a request whose inputs changed gets another pin job)", f"python3 jobs/pipeline.py submit --manifest {rel(target.with_name('pin.manifest.json'))}"]}, indent=1))
+                       "a request whose inputs changed gets another pin job)", submission_hint(target.with_name("pin.manifest.json"))]}, indent=1))
     return 0 if lock["state"] == "pinned" else 1
 
 
@@ -4179,10 +4197,10 @@ def cmd_tasks(args) -> int:
                       "tasks": [{"row": i["row"], "level": i["level"], "key": i["key"], "operation": f"{readiness.FOLDER}/{i['key']}.json"} for i in plan],
                       **({"waiting": waiting, "then": f"python3 jobs/setup.py tasks {rel(args.request)}   (again, once the rebuilt inputs are ready: it then writes the tasks that read them)"}
                          if waiting else {}),
-                      "next": [f"python3 jobs/pipeline.py submit --manifest {rel(target)}", f"commit {readiness.FOLDER}, the manifest, the jobs and the batch's map, "
+                      "next": [submission_hint(target), f"commit {readiness.FOLDER}, the manifest, the jobs and the batch's map, "
                                "with (verification pending): whoever keeps the queue admits a resolution job for each operation",
                                f"python3 jobs/setup.py wait {rel(args.request)} --phase tasks", f"python3 jobs/setup.py record {rel(args.request)}",
-                               "a job of your own that needs one of these: python3 jobs/pipeline.py submit ... --needs-readiness OPERATION"]}, indent=1))
+                               "For a consuming job, give --needs-readiness the operation path for its task."]}, indent=1))
     return 0
 
 
@@ -4861,7 +4879,9 @@ def cmd_record(args) -> int:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
+                                     epilog="See jobs/README.md#setup-as-a-tool for submission and recovery. "
+                                            "Whole-brief setups register both manifests with brief_queue.py batch submit ENTRY setup all FILE.")
     sub = parser.add_subparsers(dest="command", required=True)
     for name, func, about in (("check", cmd_check, "what the request asks for, and what is wrong with it"),
                               ("pin", cmd_pin, "write the manifest of the pin job; with --run, the pin job's own step"),

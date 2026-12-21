@@ -292,12 +292,18 @@ The shared controller ledger, disk checks and events between admissions stay sep
 
 ## Setup a running case asks for
 
-A case reaches a task its setup never exercised. It does not rerun setup, guess the first missing coordinate, or
-fail once for every missing artifact (VF-076). It says what it needs done, once, and waits:
+Describe the task once, so a build can discover all its missing inputs together (VF-076).
+For [a new task in an existing setup](#add-a-task-mid-proof), use the operation file that
+`setup.py tasks` emits. Check [source permissions](#readiness-sources) and the
+[Gradle command](#gradle-readiness-with-and-without-a-door) before submitting a consumer.
+
+For an ordinary test job, adapt the command, outputs, test minimum and estimates to your case.
 
 ```sh
-python3 jobs/pipeline.py submit --purpose test --case S48 --title "..." --description "..." \
-    --needs-readiness operation.json --network none --output out/readback.json --run "tools/read_wars.sh"
+python3 jobs/pipeline.py submit --purpose test --case S48 --title "Read the generated WARs" \
+    --description "Exercise the WAR reader using the prepared dependencies." --capability tests:war \
+    --needs-readiness operation.json --network none --output out/readback.json \
+    --phase test --tests 1 --run "tools/read_wars.sh" --cpus 2 --memory 2G --duration 5m
 ```
 
 ### Gradle readiness with and without a door
@@ -312,7 +318,8 @@ Inspect the operation's `door` field. Use the same command shape for resolution 
 Maven uses `$ITL_READINESS_M2` without a door and the supplied home’s `settings.xml` with one.
 The runner supplies `ITL_READINESS_DOOR` to steps with a door. Declare extra inputs in `reads`.
 Each step starts with an empty home and temporary space. A build daemon cannot prepare a later step.
-Check [source permissions](#readiness-sources) before submitting. For a withheld receipt, inspect
+Check [source permissions](#readiness-sources) before [submitting the consumer](#setup-a-running-case-asks-for).
+For a withheld receipt, inspect
 the stage and outcome in `python3 jobs/pipeline.py status ID` before asking for another resolution.
 
 ### Reusing a Gradle build
@@ -387,6 +394,8 @@ many things it asked for that no run had asked for before (`askedNew`), and `sto
 A module is fetched as its POM, its Gradle module metadata when the POM names it, and its main JAR, with the
 parent POMs its POM names, as far up as a repository has them (no tool reads a POM without them); a file a tool
 names beside those (a classifier's JAR: `Could not find a-1.0-linux.jar (g:a:1.0)`) is fetched by its name.
+
+#### How a door resolves a build
 
 **A fetch run behind a door** ([`door.py`](door.py)) comes before the rounds when the operation has a `door`.
 Rounds start the tool once for every level of the graph the base lacks (eleven for one S case), and cannot
@@ -475,6 +484,8 @@ in its place, never after it, and the receipt says so (`replaced`). A stand-in t
 needs no approval: the operation names it, since the door asks the operation's repositories and never the ones
 the build file names.
 
+#### Isolation for each step
+
 **The task runs on prepared inputs alone** ([`sandbox.py`](sandbox.py), `alone`), in a resolution's rounds and
 in every step of a job that needs a readiness (such a job's steps all have no network; `submit` sets it, and a
 job that says otherwise is not valid). Its home directory is an empty folder of that run's own and so are `/tmp`
@@ -497,6 +508,8 @@ a task keeps one home and does not empty it at each run: the setups of 2026-12-0
 remembered a miss and its resolution ended `no-progress`, and that fetched everything again each round for each of
 a batch's parallel resolutions (VF-097 item 4). A fetch run's scratch folder is another one, thrown away with it.
 The rest of the machine (`/usr`, `/etc`) is as it is.
+
+#### Cached files and receipt storage
 
 **A file fetched once is not asked for again.** What a resolution fetched and verified is kept in the store's
 pool by the address it came from. Another resolution that needs it (another case with the same dependencies)
@@ -565,6 +578,8 @@ end, and the bundle). Otherwise readiness is withheld, with the stage and a name
 | `unnamed-repository` | fetch | the build asks an Ivy repository the operation does not name (`door.ivy`): nothing was asked of it |
 | `door-unenforceable` | consumer | the task's door could not be shown to be the one thing that answers in its sandbox |
 
+#### A ready or withheld receipt
+
 **The handover.** A ready receipt wakes the job that asked. Before its steps, the runner reads the bundle in
 full against the receipt (one that changed since is handed to nobody, and the job is `blocked` until it is
 resolved again), lays it over the base as a view of that attempt's own, and gives the steps the variable the
@@ -599,6 +614,8 @@ no version to name (two S cases ended so against a folder with no index, on 2026
 for Maven and Gradle. A tool's own download of a distribution and a repository that needs credentials are not
 served, and a build that needs one of them fails in both runs alike.
 
+#### Verify a staged file
+
 **What vouches for a staged file.** A door stages a file only when something vouches for its bytes, and the
 bundle's manifest says what did (`verifiedBy`) beside the file's own digest:
 
@@ -624,6 +641,8 @@ serves no checksum, and its setup deleted that line of `settings.gradle` (J13). 
 setup does not turn a project's own verification off or edit its build to get past a door: a file a door
 withholds is pinned, with the judgment, or reported.
 
+#### Ivy repositories and content filters
+
 **An Ivy repository** lays its files by a pattern of its own, so its paths mean nothing in another repository.
 Gradle's init script points each Ivy repository of the build at a folder of the door that names it
 (`.itl-ivy/SCHEME/HOST/...`, its pattern unchanged), and the door asks that one repository for such a path, when
@@ -643,11 +662,16 @@ marker no repository has ended the build.
 
 ### Readiness sources
 
-Prefer a mirror on the machine and verify every pin and checksum. Under the default warning policy a
-suitable unlisted HTTPS repository may be fetched and proposed. Respect `fetch.unlisted: "refuse"` and
-the runner's `fetch_unlisted` restriction. Check `python3 jobs/pipeline.py sources` and tell the user
-what is pending. Only a person can allow a source or approve a replacement. Never use credentials
-in a URL, escaping or double-encoded paths, or an external redirect into the machine or its network.
+Prefer a local mirror. Verify pins and checksums. Only a person can allow an external source or
+[approve a replacement](#replacement-repositories). Check `python3 jobs/pipeline.py sources` and
+tell the user which source the job needs and why.
+
+| If an external source is unlisted | What to expect |
+|---|---|
+| HTTPS under the [default warning policy](#unlisted-sources) | The queued resolver can fetch it. Report the warning and proposal. |
+| The operation sets `fetch.unlisted: "refuse"`, the runner sets `fetch_unlisted = "refuse"`, or the source uses another protocol | [Resolution waits or is withheld](#refused-sources). Keep the refusal in force. |
+
+Never use credentials in a URL, escaping or double-encoded paths, or an external redirect into the machine or its network.
 
 #### Runner settings
 
@@ -688,6 +712,8 @@ what the pool gave). A resolution that asks outside for more than `fetch_warn_fi
 `fetch_warn_bytes` (1 GiB) is not stopped: its receipt has a line under `warnings`, and its job's result
 carries that line in `attention`, where whoever triages results reads it.
 
+#### Unlisted sources
+
 **Outside the list: judgment, a warning, and a person's answer** (the user, 2026-11-29). A source on the list
 is a folder: everything under it may be fetched, and nothing beside it is vouched for. Under the runner's
 `fetch_unlisted = "warn"`, the default, an operation may also name an https source outside the list. Its
@@ -701,6 +727,8 @@ A redirect from a listed source to another outside https host (repo.spring.io to
 noted in `fetch.redirects`, not warned. In every mode a source that is not https must be listed, an address may
 not carry a user part or a path that leads out of a folder, and an answer from outside is never followed back
 into this machine, its loopback, or a private, link-local or reserved address written as a number.
+
+#### Refused sources
 
 **Strict mode, and how a person answers.** Under `fetch_unlisted = "refuse"`, or an operation's own
 `fetch.unlisted: "refuse"` (an offline gate, a brief with its upstream off), and for any source that is not
@@ -717,6 +745,8 @@ that only shows during a resolution (a repository that redirects to another host
 `unauthorized-source`; the receipt keeps the URL (`asked`), it is listed the same way, and after the grant
 `resolve KEY --again` resolves it. An agent never allows a source and never edits either file: it submits the
 job, and tells the user what is asked for.
+
+#### Replacement repositories
 
 **A repository that is gone has a stand-in, which a person approves.** A historical build names repositories
 that have moved or closed. An operation names the repository as the build does, and the answer is `python3
@@ -740,10 +770,32 @@ by [`readiness_gate.py`](../verification/merged-pr-links/s01-s50/maven-war/readi
 
 ## Setup as a tool
 
+Use [`/run-setup`](../.claude/skills/run-setup/SKILL.md) for a new batch or a missing task.
+The [setup command](setup.py) writes manifests and records. Only jobs fetch, clone, build and run tests.
+On the S batch, 41 of 49 first jobs failed for setup reasons under the old free-form process (VF-070, VF-072).
+
+- For a new batch, [prepare one request](#prepare-a-request), [pin its inputs](#pin-inputs-and-check-signatures),
+  then [prepare its tasks](#prepare-tasks). Use the submission command below for each manifest you receive.
+- For a [missing task mid-proof](#add-a-task-mid-proof), keep the pin unless its inputs changed.
+  For a [reassessment](#reuse-an-earlier-assessments-request), preserve the first assessment’s request and records.
+- Only a [verified receipt](#read-the-setup-record) establishes readiness. Keep withheld cases and their reasons.
+
+| Owner | Submit the emitted manifest |
+|---|---|
+| Ordinary setup | `python3 jobs/pipeline.py submit --manifest FILE` |
+| [Whole-brief setup](#one-setup-across-a-whole-brief) | `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY setup all FILE` |
+
+Commit the request, generated files, jobs and batch map with [verification pending](../CLAUDE.md#verification-jobs).
+[Wait for the submitted phase](#wait-for-a-setup-batch). The watcher or queue manager runs the jobs.
+
 ### One setup across a whole brief
 
-Use `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY setup all FILE` for the pin and task
-manifests of the shared request. The command checks per-position source and resource limits, registers
+Register both manifests from the [phase owner’s workspace](../llm-dlc/whole-brief.md#set-up-and-prove)
+using `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY setup all FILE`.
+The setup command uses the launch context to suggest this route. If a resumed whole-brief session
+shows an ordinary submission instead, check the assigned workspace and phase before proceeding.
+The [runner](../llm-dlc/tools/batch_evidence.py) rejects a raw shared manifest. The queue checks
+per-position source and resource limits, registers
 the same manifest digest at each position and records only that position's job IDs. The frozen generation
 includes profile repositories, Ivy URLs and input repositories. These limits confer no source grants.
 The clock counts the union of actual job execution intervals. `setupClient` selects the setup provider.
@@ -762,11 +814,13 @@ identify the original job and bundle. Both pins and the task’s executable inpu
 template or scope needs its own resolution. The lock and record carry the original job. A manifest omits
 these rows. If every row is reused, run `record` directly. The dispatcher rechecks the lock at handoff.
 
+### Template options and runtime selection
+
 A plain pin can replace `revisions` with `"refs":{"release":{"tag":"v1"},"old":{"branch":"main","at":"2026-01-01T00:00:00Z"}}`.
 The job records the resolved commits and checks tag and commit signatures. The template uses immutable
 `fix` and `parent` commit IDs. An exact runtime can name its own `jdkId` alongside another patch of the same
 feature. A missing JDK is installed by the pin job from the checksum-verified archive, with its release and
-tree bound to the lock. Historical requests can still use `hold-jdks`.
+tree bound to the lock. Historical requests can still use `python3 jobs/setup.py hold-jdks REQUEST`.
 
 Template options include `attachedClassifiers`, `classpathScopes` (runtime, compile, test), `effectivePom`,
 `activeProfiles`, `keepMavenPlugins`, `pluginReports` (workspace-relative globs), `failsafe`, `testTasks`,
@@ -775,7 +829,7 @@ has its own installation repository and a generated POM. Gradle `inspectConfigur
 names and detached closures such as `{"name":"probe","dependencies":["g:a:1"]}`. Request `runtime: true`
 to also keep the default scope. Use `classpath.py write --scope test --classifier tests` for the test closure.
 
-
+### Reproduce a resolution
 
 A resolution runs on the newest active asking commit carrying the operation. To reproduce a specific tree use
 `resolve KEY --again --source REV`. A resolution resubmission preserves its source unless the submitter uses
@@ -785,10 +839,11 @@ alternate must list the alternate’s objects directory under `reads` or use an 
 needs jj metadata must declare the workspace and store it reads explicitly. The exported source alone has no
 working-copy metadata. Avoid taking a snapshot in a read-only store by using `jj --ignore-working-copy`.
 
+### Test evidence by step
+
 Unscoped test promises cover all the task’s steps. Only the final step checks the reports written since job
 start under its output folder. Use `byStep` for distinct named populations. A task allowing parent failures
 still executes the parent. Its fix must supply the required passing tests.
-
 
 | Setup capability | Evidence and boundary |
 | --- | --- |
@@ -800,9 +855,18 @@ A multi-step test task can name its evidence-producing steps in `tests.byStep`. 
 
 A member reusing a family request writes `member-setup.json` and `member-setup.md` beside its own comparison. The family lock retains the earlier pin job and source proposal when a re-pin reads the mirror locally. The setup record shows any later human grant and its date separately.
 
-`python3 jobs/setup.py wait REQUEST --phase pin|tasks` waits for this setup's batch in its current cycle (180 seconds by default, adjustable with `--timeout`). It follows resubmissions. The pin check reads the output and its receipt where they were staged or committed. Run `lock` after a successful pin or `record` after the tasks settle. The report lists each row and its reason. A timeout passes the batch to the watcher, whose `single_run.py jobs` can finish when these rows are done or blocked.
+### Wait for a setup batch
+
+After committing, use `python3 jobs/setup.py wait REQUEST --phase pin` for the pin or
+`python3 jobs/setup.py wait REQUEST --phase tasks` for task jobs. Exit 1 reports a blocked pin.
+On timeout (3), name the batch for the watcher. An unreadable queue (4) leaves the outcome
+unknown. A held batch (5) needs the action the rows describe.
+
+The wait follows resubmissions and defaults to 180 seconds. Adjust it with `--timeout`. The pin check reads the output and its receipt where they were staged or committed. Run `lock` after a successful pin or `record` after the tasks settle. The report lists each row and its reason. A timeout passes the batch to the watcher, whose `single_run.py jobs` can finish when these rows are done or blocked.
 The watcher resumes the stopped setup by name from the integration checkout. The agent keeps its private
 commits and can read a conflicting output through its job receipt and recorded diff before landing.
+
+### Wrapper versions and Gradle modules
 
 For Gradle builds with the default source layout, expansion includes modules with changed production
 Java files under versioned folders such as `spring-core/src/main/java24/`. When `runtime` lists modules,
@@ -823,31 +887,10 @@ identical contents in the isolated Gradle user home's `init.d` so that `buildSrc
 
 Setup expansion reads each revision’s Maven wrapper, including its distribution checksum when provided. Each side runs its pinned distribution. A case without a wrapper uses the highest numeric Maven version installed. The root Gradle Java or Kotlin toolchain and the root Maven compiler release and active Java enforcer rules inform JDK selection. Build-withhold reasons quote the failing step’s tool diagnostic. Signature coverage distinguishes verified inputs, unsigned inputs, and signed inputs whose key was unavailable.
 
-A setup used to be a session's own work: a setup agent cloned, fetched, verified and built in its shell, and wrote
-what it had done as free notes. On the S batch that left 41 of 49 first jobs failing for setup reasons, steps that
-passed with no test, and agents that built inline and split cases across helpers (VF-070, VF-072). Since
-2026-11-28 a setup is a **request**, a few **jobs**, and three records that always have the same shape. The
-[`/run-setup`](../.claude/skills/run-setup/SKILL.md) skill is how an agent runs it, and [`setup.py`](setup.py) is
-the command behind the skill: it writes manifests and records, and fetches, clones and builds nothing when a
-session runs it. Two callers use it the same way: a brief's setup phase, once for its batch, and a domain agent
-whose case reaches something its setup never prepared.
+### Prepare a request
 
-```bash
-python3 jobs/setup.py check REQUEST       # what the request asks for, and what is wrong with it
-python3 jobs/setup.py expand REQUEST      # each template case's tools, task and spec (the task template, below)
-python3 jobs/setup.py pin REQUEST         # the manifest of the pin job (and of each released-input job)
-python3 jobs/pipeline.py submit --manifest FOLDER/pin.manifest.json     # ... commit, wait --batch BATCH-pin
-python3 jobs/setup.py lock REQUEST        # the input lock, composed from what those jobs wrote
-python3 jobs/setup.py tasks REQUEST       # a readiness operation a task, and the manifest of their jobs
-python3 jobs/pipeline.py submit --manifest FOLDER/tasks.manifest.json   # ... commit, wait --batch BATCH
-python3 jobs/setup.py judge REQUEST --by WHO --what TEXT --why TEXT     # a judgment call, for the record (--supersedes N replaces J<N>)
-python3 jobs/setup.py record REQUEST [--into PAGE]                      # the setup record
-python3 jobs/setup.py add REQUEST --case C --task FILE --missing TEXT --by WHO   # one more task, mid-proof
-python3 jobs/setup.py map REQUEST --case C --plan-task NAME --task TASK --by WHO --why TEXT   # a task the plan names is served by another
-python3 jobs/setup.py staged REQUEST --case C --task TASK --at FOLDER   # where a task's steps keep their archives
-python3 jobs/setup.py fallback REQUEST    # the next step of the ladder for a SNAPSHOT parent that has gone
-python3 jobs/setup.py hold-jdks REQUEST   # hold each fetched JDK distribution as a folder of this machine
-```
+Check the request with `python3 jobs/setup.py check REQUEST`. For cases using a template, run
+`python3 jobs/setup.py expand REQUEST` to write the tools, tasks and specs. Review refusals before pinning.
 
 **The request** (`itl-setup-request/v1`) is one committed file, in `verification/setups/BATCH/` unless its
 `folder` names the batch's own (a folder under `verification/`, and none of the pipeline's). The table says what
@@ -865,6 +908,12 @@ says everything that is wrong with one before anything is written:
 | whose keys | `keys`: the folder of public keys a batch's setup retained (OpenPGP keys, and an `allowed_signers` file for SSH signatures) | No key is looked up anywhere else, and adding one is the user's |
 | a release to fall back to | a case's `released`: the candidate releases, each with its `sources` artifact and its `jar`; the side whose files are matched (`revision`, the fix unless said) and the side its diff is taken against (`against`, the parent); and, only where the diff is not what should be matched, the `files` themselves | For a pin whose build cannot be configured: the agent's decision |
 | a repository that is gone | `replacements`: each a `dead` URL, a `standIn` and the `evidence` | A proposal, repeated in the record: only a person adds one (`pipeline.py sources replace`) |
+
+### Pin inputs and check signatures
+
+Run `python3 jobs/setup.py pin REQUEST` and [submit the manifest](#setup-as-a-tool).
+After the pin settles, run `python3 jobs/setup.py lock REQUEST`. Report a failed signature and keep
+the pin blocked. Never edit the lock or job outputs to clear a failure.
 
 **The pin job** checks every input and writes what it found (`FOLDER/pins.json`); `setup.py lock` composes the
 **input lock** from that, wherever the job's result is recorded (a run's jobs are collected on the watcher's
@@ -923,12 +972,20 @@ digest (`operation.pinned`) is refused. What ties a task to its revisions is the
 checked to be in the mirror: the mirror itself is declared and not held to a digest, since it gains refs, and a
 task that checks out anything but the ids the operation names is outside what the lock says.
 
+### Prepare tasks
+
+With a pinned lock, run `python3 jobs/setup.py tasks REQUEST`. [Submit](#setup-as-a-tool) the manifest
+it returns. If all tasks are reused, go straight to [the record](#read-the-setup-record).
+If tasks are waiting for rebuilt inputs, repeat `tasks` when those inputs are ready.
+
 **The tasks.** `setup.py tasks` writes one readiness operation a task, from the request and the lock: the
 operation `reads` each JDK and tool tree against the lock's digest, carries each distribution under `pinned` with
 the lock's digest, and names the lock's entries it uses (`lock`), which its receipt repeats. Another digest in
 the lock is another operation. The manifest has one job a task, which needs that readiness and then runs the
 task's own steps with no network on what was prepared; at `tests-run` its steps promise their tests. Whoever
 keeps the queue admits one resolution job for each operation, as for any request.
+
+### Expand a pull request into a task
 
 **The task template.** A case of a merged pull request (its `fix` and its `parent`) does not write its task: it
 says `"template": "landed-tests"`, and `setup.py expand` writes the task, the case's tools and its spec
@@ -1029,6 +1086,8 @@ ready and what may be relied on:
   record says so (`specNotTheOperations`). (Micronaut Core #14581's first resolution ran a spec of folder names
   under the key of one of project names.)
 
+### Build the caller class path from a receipt
+
 **A caller's class path comes from the receipt.** A run that observes a caller on a JVM does not list its jars
 by hand. Six observations of Tika #3543 threw `NoClassDefFoundError` over such a list, which left out a
 dependency of the MIME registry reader that the sealed bundle held; Caffeine #2010's kept the changed JCache jar
@@ -1064,6 +1123,8 @@ that names a `module` needs no `runtime.json` for its class path at all
 ([`project_worker.py`](../llm-dlc/tools/project_worker.py), `scoped`). A receipt whose task kept no closure says
 what to ask for.
 
+### Propose a profile change
+
 **A setup proposes profile changes.** Keep a list of complete proposed profiles in
 `profile-proposal.json` beside the request, or beside a reassessment’s comparison when reusing a request.
 `setup.py check` validates them. A subsequent product change reviews and promotes them in `jobs/profiles/`. A
@@ -1074,6 +1135,12 @@ on the page under *Not yet in a build profile*) and on its own output, until the
 carries what a task needs to run as well as how to build it: `resources` with a `memoryLimit` of its own says why
 and where it was seen, like a setting (Micronaut Core's test run needed a 16 GiB cap after it was killed at the
 9 GiB the default estimate gives).
+
+### Recover a missing snapshot
+
+For an unreleased project input, try the pinned source rebuild described below first.
+For a missing SNAPSHOT parent, read the withheld receipt and write the record before running
+`python3 jobs/setup.py fallback REQUEST`. Review the conditions each step adds to the claim.
 
 **A SNAPSHOT parent that has gone.** A template case whose task was withheld at `fetch` as `absent` for a
 `-SNAPSHOT` (Jackson 3.1's build parent, which its snapshot repository had expired) has a ladder, and `setup.py
@@ -1125,6 +1192,8 @@ after); the record carries them on the task's row as `conditions`, each with its
 `build-edited`, `reconstructed-input`), its side and the setting or receipt behind it; the Proof Workflow's
 handoff repeats them, and the review lists them under *Setup conditions* with the receipt.
 
+### Qualify a released input
+
 **Released inputs** are for a pin whose build cannot be configured from any source the machine may use. A
 released-input job compares the git blob id of each changed main source file at the case's revision with the same
 file in each candidate release's sources artifact, at its own path in the artifact and never by its bare name. A
@@ -1148,6 +1217,13 @@ Using the nearest release all the same, with the pin's own changed files compile
 judgment call, recorded as that: it is then evidence about those files beside that release's other classes, and
 not a released input.
 
+### Read the setup record
+
+Record a decision using `python3 jobs/setup.py judge REQUEST --by WHO --what TEXT --why TEXT`.
+Use `--supersedes N` to correct an earlier decision. Run `python3 jobs/setup.py record REQUEST [--into PAGE]`
+after the tasks settle. Recheck the [plan’s task names](#match-a-plans-task-names) and
+[runtime pins](#check-runtime-pins) if the command reports an incomplete setup.
+
 **The setup record** (`itl-setup-record/v1`, and the section `## Setup record` of a page) replaces the free-form
 notes. It has five sections, always, so that the proof work starts from the same place: what was asked; what is
 ready, at which level, by which receipt; what was withheld, and why; the judgment calls, and by whom; what a
@@ -1162,6 +1238,13 @@ which build configuration to try, whether to fall back to released inputs and on
 receipt's level is enough for the claims, and when to stop and report. Handwritten briefs and setup notes may use the machine's home path as written.
 The generated setup record uses `~` for paths under the home, including local mirror addresses such as `file://~/...`.
 The request and the receipts keep the full address that the resolver and later tasks read.
+
+### Match a plan’s task names
+
+To record that another ready task serves a plan’s name, run
+`python3 jobs/setup.py map REQUEST --case C --plan-task NAME --task TASK --by WHO --why TEXT`.
+The mapping is kept under its digest in `task-mappings/` beside the request. The record, handoff and
+gate reject a handwritten `serves` entry without that evidence. The review lists each mapping it uses.
 
 **The tasks a plan names.** A case of the Proof Workflow has a plan (`plan.json` beside the `comparison` its
 case names), and the plan looks its tasks up by name: `route.setupTask`, the task the proof job runs on, and
@@ -1198,6 +1281,8 @@ exact names and nothing a setup read said so: three of twelve setups of one wave
 to the same check of the receipt; which names are a revision's is read from the frozen plan and the plan in
 force, not from what a revision's record says.
 
+### Check runtime pins
+
 **The runtimes a plan pins.** A plan may pin the JDK a role runs on: `environments.ROLE` with a `match` (`exact`:
 one release, as its `release` file states it; `compatible`: a feature version), a `version`, and optionally a
 `vendor`, a `treeSha256` or a `jdkId`. These are inputs of the setup. `expand` reads them into the request's case
@@ -1227,8 +1312,11 @@ that has pins and a handoff both ways, the record's and the gate's, and fails wh
 pinned its caller and its checker to 21.0.13+9-LTS, and the proof stage's gate was the first to compare that with
 the JDK 8 the handoff named.
 
-**A request that a later assessment reuses.** A reassessment of a comparison uses the first assessment's request
-and receipts (its comparison record names the request and the case, `setup.created: false`). The request's case
+### Reuse an earlier assessment’s request
+
+When the comparison says `setup.created: false`, leave the first assessment’s request folder unchanged.
+Use `record --into PAGE` to show any gaps against the later plan. Keep new judgments beside the later comparison.
+The request's case
 names the first assessment's `comparison`, which is not the later one's plan, and which a later assessment's
 narrowed checkout does not hold. `setup.py` therefore reads the request for the assessment a command is run for
 (`for_this_assessment`): the worker's own case, from the marker of its checkout, or `ITL_SETUP_COMPARISON` where
@@ -1244,11 +1332,9 @@ nothing of the later assessment's plan into it: the case keeps the pins and the 
 later plan pins and names beyond them is printed under `leftAsFiled`. Jackson Core #1825's third assessment could run neither `check` nor
 `record` nor `judge` from its view on 2026-12-06, and the watcher wrote its record from the default checkout.
 
-A mapping is a record of its own. `map` keeps it under its digest beside the request
-(`task-mappings/DIGEST.json`: the case, both names, who, why and when), and the request's entry names it
-(`event`). `record`, the handoff and the gate take a mapping only with that record: a `serves` entry typed into
-a request or a handoff is refused as one that "names no record of its own". The review lists each mapping it
-rests on.
+### Find staged archives
+
+For a nonstandard location, use `python3 jobs/setup.py staged REQUEST --case C --task TASK --at FOLDER`.
 
 **Where a task keeps its archives.** A job that builds a case's pins again (`CASE_JARS_TO`) finds each archive
 through the setup's record: the place the inventory's own row gives (`jars[].staged`), then the place the
@@ -1259,12 +1345,23 @@ one name are not chosen between (`project_evidence.staged_path`). The shared wor
 alone until 2026-12-04, and two review jobs whose setups staged under `main/` stopped at their first digest
 check (VF-110).
 
-**Mid-proof,** a domain agent says the case, the task and what it is missing (`setup.py add`), and writes the
-tasks again. A task that is ready is the same request and nothing of it is asked again; the new one is one more
-operation, one more job that waits, and one resolution. A task of a name the case already has is refused unless
-`--replace` says it takes the other's place. A job of the agent's own waits for it with
-`--needs-readiness OPERATION`. Who asked, and for want of what, is in the record and is not part of the request's
-identity.
+### Add a task mid-proof
+
+For a request your phase can change, use [`/run-setup`](../.claude/skills/run-setup/SKILL.md).
+Check [ownership](#reuse-an-earlier-assessments-request) first if the comparison reuses another setup.
+
+```sh
+python3 jobs/setup.py add REQUEST --case C --task TASK.json --missing TEXT --by WHO
+python3 jobs/setup.py tasks REQUEST
+```
+
+A new task alone keeps the pin. A duplicate name is refused unless you explicitly choose `--replace`.
+[Submit the emitted manifest and commit it](#setup-as-a-tool), [wait for tasks](#wait-for-a-setup-batch)
+and regenerate [the record](#read-the-setup-record). Already ready tasks keep their receipts.
+A separate [consumer](#setup-a-running-case-asks-for) uses `--needs-readiness` with the new task’s
+`operation` path from the output of `tasks`. The task spec and manifest serve different commands.
+
+### Limits of the setup tool
 
 **What it does not do.** It starts no session, run or model call, so a run's agent may use it. It decides no
 readiness: a receipt does. It allows no source and approves no stand-in. It does not resolve a pull request on

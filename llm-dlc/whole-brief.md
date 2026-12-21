@@ -29,6 +29,7 @@ A Markdown packet starts with a title. Each position starts with `## Case N`, a 
 External generation accepts that Markdown or a JSON manifest with `files` listing supplied Markdown paths relative to the manifest. Existing reviewed prose can use a separate `positions` index. Each index row supplies the case metadata above plus `position`, `file`, a unique verbatim `section`, and verbatim `observation` and `control` within it. The importer retains the full submitted files, each exact section and a separate routing index. It records the stated source, author, importer, parent revision, time and known external cost. Omit `--cost-usd` for unmeasured spend.
 
 ```sh
+q=llm-dlc/tools/brief_queue.py
 python3 "$q" batch import library-batch reviewed.md --revision "$revision" --author "$author" --preview
 python3 "$q" batch import library-batch reviewed.md --revision "$revision" --author "$author"
 python3 "$q" batch inspect "$directory" --position 2
@@ -42,7 +43,11 @@ The queue handover lock arbitrates an import against an internal start. Redelive
 
 Read the accepted generation and the original instructions for every assigned position. Use the setup skill to prepare one request for the participating cases. Submit its pin and task manifests with `setup all`. The runner assigns each task to its case and the shared pin to every participating position. A request dedicated to one position may still use its number. The generation includes each project's profile sources, subject to the normal source rules. Set `setupClient` alongside `setup` and `setupEffort` to choose the setup phase's client, model and effort together. A redelivered manifest returns the same job IDs. Record independent observations and preservation controls on their original pins. Publish each result through the ordinary project publisher.
 
+Follow [the setup sequence](../jobs/README.md#setup-as-a-tool) between submissions. Wait for the pin
+and compose the lock before preparing tasks. Submit only the manifests emitted for the current request.
+
 ```sh
+q=llm-dlc/tools/brief_queue.py
 python3 "$q" batch inspect "$directory" --position 2
 python3 "$q" batch submit library-batch setup all path/to/pin.manifest.json
 python3 "$q" batch submit library-batch setup all path/to/tasks.manifest.json
@@ -63,6 +68,6 @@ The runner checks each admitted setup manifest against its saved request and the
 
 ## Enable ordinary admission
 
-After a due live commission finishes, `python3 "$q" batch rollout library-batch` reopens the provider turn records, phase landings, interleaved positions and collected reviews. Two distinct PRs need job receipts produced by that domain run. A watcher or operator can add `--apply` to commit the qualified policy. New ordinary multi-PR commissions then select whole-brief execution. `prove FILE --per-pr` selects individual admission. Product briefs, previously admitted cases and explicit execution settings retain their recorded owners.
+After a due live commission finishes, `python3 llm-dlc/tools/brief_queue.py batch rollout library-batch` reopens the provider turn records, phase landings, interleaved positions and collected reviews. Two distinct PRs need job receipts produced by that domain run. A watcher or operator can add `--apply` to commit the qualified policy. New ordinary multi-PR commissions then select whole-brief execution. `prove FILE --per-pr` selects individual admission. Product briefs, previously admitted cases and explicit execution settings retain their recorded owners.
 
 The 15-PR rehearsal records the phase barriers, both recovered reviews and the external plan. Its results page includes the commands to restore the accepted instructions and the outstanding live requirement. [Brief 17 results](loops/17-one-session-per-brief-phase-results.md)

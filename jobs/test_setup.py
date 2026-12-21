@@ -43,8 +43,6 @@ from test_readiness import BUILD, Quiet  # noqa: E402
 
 del test_formats, test_readiness   # their tests are their own: only the helpers are used here
 
-sys.path.append(str(HERE.parent / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -78,6 +76,32 @@ def lock(**over) -> dict:
 
 
 class TheRequestAndTheRecord(unittest.TestCase):
+    def test_manifest_instructions_follow_the_setup_owner_without_changing_the_jobs(self):
+        import shlex
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as folder, patch.object(setup, "ROOT", Path(folder)), \
+                patch.object(setup, "queue_view", return_value={}), patch.object(setup, "read_lock", return_value=lock()):
+            path = Path(folder) / "request.json"
+            setup.write_json(path, request())
+            for phase in ("pin", "tasks"):
+                manifests = []
+                for owner, command in [
+                    ("", ["python3", "jobs/pipeline.py", "submit", "--manifest"]),
+                    (json.dumps({"phase": "setup", "entry": "study"}),
+                     ["python3", "llm-dlc/tools/brief_queue.py", "batch", "submit", "study", "setup", "all"]),
+                ]:
+                    with patch.dict(os.environ, ITL_BRIEF_PHASE=owner), contextlib.redirect_stdout(io.StringIO()) as out:
+                        self.assertEqual(setup.main([phase, str(path)]), 0)
+                    result = json.loads(out.getvalue())
+                    self.assertEqual(shlex.split(result["next"][0]), [*command, result["manifest"]])
+                    self.assertEqual(shlex.split(result["next"][2])[-2:], ["--phase", phase])
+                    manifests.append((Path(folder) / result["manifest"]).read_bytes())
+                self.assertEqual(*manifests)
+            for owner in ("?", "{}", json.dumps({"phase": "domain", "entry": "study"})):
+                with patch.dict(os.environ, ITL_BRIEF_PHASE=owner):
+                    self.assertNotIn("python3", setup.submission_hint(path))
+
     def test_repin_reads_superseded_source_evidence_after_collection(self):
         path = "verification/setups/made-up/pins.json"
         old, new = b'{"batch":"made-up","state":"blocked"}\n', b'{"batch":"made-up","state":"pinned"}\n'
