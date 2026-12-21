@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-21T22:29:00.984Z",
-  "duration_seconds": 2312,
+  "ended": "2026-12-21T22:37:33.336Z",
+  "duration_seconds": 2824,
   "stats": {
     "turns": 6,
-    "api_calls": 83,
-    "tool_calls": 175,
+    "api_calls": 114,
+    "tool_calls": 215,
     "tool_errors": 1,
     "compactions": 1,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 170,
-      "output_tokens": 196346,
-      "cache_read_input_tokens": 24292689,
-      "cache_creation_input_tokens": 798427
+      "input_tokens": 232,
+      "output_tokens": 246031,
+      "cache_read_input_tokens": 34337833,
+      "cache_creation_input_tokens": 917256
     }
   },
   "tools": {
-    "Bash": 166,
+    "Bash": 206,
     "Read": 4,
     "Agent": 3,
     "TaskStop": 1,
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2026-12-21T22:19:06.341Z",
-      "ended": "2026-12-21T22:29:00.984Z",
+      "ended": "2026-12-21T22:37:33.336Z",
       "turns": 0,
-      "api_calls": 30,
+      "api_calls": 61,
       "usage": {
-        "input_tokens": 60,
-        "output_tokens": 50700,
-        "cache_read_input_tokens": 5926647,
-        "cache_creation_input_tokens": 255086
+        "input_tokens": 122,
+        "output_tokens": 100385,
+        "cache_read_input_tokens": 15971791,
+        "cache_creation_input_tokens": 373915
       },
-      "peak_context_tokens": 276637
+      "peak_context_tokens": 395466
     }
   ],
   "log": {
-    "sha256": "77af538b73700dea7fc702a93355b5c32e7a95ccc0ee7b090eb7847a7ab454ab",
-    "bytes": 1823631,
-    "lines": 1226,
+    "sha256": "c0fdbf86b1b5056bcf4dd1a160579d1cf2608628b3cb9b5972e2ee3505ae93d4",
+    "bytes": 2196950,
+    "lines": 1490,
     "gzip_bytes": null,
-    "cutId": "733fe052c269436e1b51fc66b6ba6df78132c753213954185239d1f2597ebc04",
+    "cutId": "9717e99729e1a85b8c6f495897c1fc0cc3ef055d8c28583733a1a0676794c526",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -236,6 +236,14 @@
       "summary": "Run only the tests that use a change directly",
       "body": "Before a commit, 'test_costs.py run --changed' now takes the test files that changed, import a changed module or name a changed file. Until now it also took every test that reached the change through other modules, about 200 of 348 files for any shared tool and five minutes or more before each commit. '--indirect' adds those tests back, once, when the finished work is ready to land. This is the user's decision of 2026-12-21, and CLAUDE.md, GEMINI.md, the test guide, the operating notes, the pre-landing reviewer's text and the watcher's skill now say so.\n\nNaming a guide is stricter too. A string has to be the guide's whole path or file name, so a message that points a reader to CLAUDE.md no longer chooses its test, and the root README.md no longer matches the end of every other guide's path. One line of it chose 126 test files and now chooses 25. A numbered example's file counts by its folder, not by 'example.json'.\n\nThe selector also keeps what it parsed, by content, under ~/.cache/in-the-loop/test-selection.json. Choosing tests took 14 seconds and now takes about one.\n\nVerified on the real tree: for four shared modules '--indirect' chooses exactly what '--changed' chose before, with a cold and a warm cache. Breaking each new rule in a copy fails a test, and the unbroken copy passes. All 29 test files that use these changes directly pass. The Rust 'tiers' binary, which reads test_costs.py, waits for the run before landing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "77af538b73700dea7fc702a93355b5c32e7a95ccc0ee7b090eb7847a7ab454ab"
+    },
+    {
+      "change_id": "korsyzppvsvxrqyytnyxtukswlvwxktl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record how a turn ended when its reader is gone",
+      "body": "Stopping a run closes the stream that the loop reads before the client adapter has finished. The adapter then raised BrokenPipeError on its next event, so the turn's finish was never recorded, the turn stayed open in the journal, and the process exited 120 instead of 143.\n\nA closed stream now ends the turn the way the loop's own stop does. The client is terminated, the finish is recorded, and the exit status says the turn was stopped. Codex and Antigravity turns share the function that prints events, so both are covered. Compacting and forking set no stop handler and finish as before.\n\nVerified by stopping a stand-in client whose reader was already closed: exit 120 with a traceback on the landed code, 143 without one here. The new test covers the closed pipe directly.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c0fdbf86b1b5056bcf4dd1a160579d1cf2608628b3cb9b5972e2ee3505ae93d4"
     }
   ],
   "logs": {
@@ -317,6 +325,15 @@
       "lines": 1226,
       "gzip_bytes": null,
       "cutId": "733fe052c269436e1b51fc66b6ba6df78132c753213954185239d1f2597ebc04",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "c0fdbf86b1b5056bcf4dd1a160579d1cf2608628b3cb9b5972e2ee3505ae93d4": {
+      "url": null,
+      "bytes": 2196950,
+      "lines": 1490,
+      "gzip_bytes": null,
+      "cutId": "9717e99729e1a85b8c6f495897c1fc0cc3ef055d8c28583733a1a0676794c526",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

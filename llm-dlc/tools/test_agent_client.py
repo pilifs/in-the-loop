@@ -914,6 +914,21 @@ print(json.dumps(dict(added=[])))
         self.assertIsNotNone(self.binding())
 
     @cost("tool")
+    def test_a_turn_whose_reader_is_gone_is_stopped_and_still_reaches_its_record(self):
+        # 2026-12-21: a stop closed the stream's reader first, the result then raised BrokenPipeError, and neither the
+        # turn's finish record nor its exit status (120 instead of 143) said that it had been stopped.
+        code = ("import os, signal, sys\n"
+                "import agent_client\n"
+                "stops = []\n"
+                "signal.signal(signal.SIGTERM, lambda signum, _: stops.append(signum))\n"
+                "reader, writer = os.pipe()\n"
+                "os.dup2(writer, 1); os.close(writer); os.close(reader)\n"
+                "for n in range(2): agent_client.emit({'n': n})\n"
+                "sys.exit(128 + stops[0] if stops == [signal.SIGTERM] else 1)\n")
+        ran = subprocess.run([sys.executable, "-c", code], cwd=TOOLS, capture_output=True, text=True, timeout=30)
+        self.assertEqual((ran.returncode, ran.stderr), (128 + signal.SIGTERM, ""))
+
+    @cost("tool")
     def test_a_thread_that_compacts_itself_in_a_turn_is_told_as_claude_codes_is(self):
         # Codex prints nothing for it: the adapter reads it from the thread's log, with the context's size
         home = str(self.base / "codex-home")
