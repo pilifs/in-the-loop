@@ -69,10 +69,10 @@ watcher's place reads `brief_queue.py status` and carries on.
     brief or starts a run. A line that tells the reader to run `brief_queue.py add` on the brief, or to start a
     run of it, is for the person who queues it and belongs outside the brief. `add` warns of such a line and
     queues the brief all the same: take the line out of the user's original, with their word, before its run.
-  - *It states its stopping point*, under a `## Stopping point` heading: what is true when the work is done, in
-    terms someone else can check, and what is explicitly not part of it. The watcher's verdict is weighed
-    against it ([`SKILL.md`](SKILL.md)). A brief without one is not refused, but its run has only the agent's
-    own "done" to go by.
+  - *It states a stopping point or declares itself open-ended.* For bounded work, `## Stopping point`
+    says what someone else can check and what is excluded. For `queue.ending: open`, use
+    [Direction and progress](../../../briefs/README.md#open-ended-briefs-north-stars). Review any
+    intake warnings with the user. Judge the run by the [verdict rules](SKILL.md).
 - **A list of pull requests** is added the same way, by the inbox or `add`. A file whose every line is a GitHub
   pull request's link is taken for one, and `--generate` says so for any other. Its entry is a generation
   (see [`generation.md`](generation.md)):
@@ -239,7 +239,10 @@ watcher's place reads `brief_queue.py status` and carries on.
   read from their records, above). A setup run that stopped to wait on its jobs is not finished:
   `single_run.py jobs`, then `start`, as [`setup.md`](setup.md) says. The setup run is watched by that page's rules,
   and the domain run by [`SKILL.md`](SKILL.md).
-- **A waiting brief makes a plateau a reason to stop.** The user wants runs to go on while they advance. But when
+- **Open domains** (`cycle.ending` is `open`) continue while they advance the brief's direction.
+  Stop after two consecutive cycles without new capability or evidence, on repeated failure, when
+  the user is needed or on a person's hold. Waiting briefs alone do not end the run. Respect `holdAfter`.
+- **For bounded runs a waiting brief makes a plateau a reason to stop.** The user wants runs to go on while they advance. But when
   a brief is waiting and the run has had two cycles in a row with no claim decided, answer `stop`, give that as
   the reason, and hand over with `next --finished`. The question itself names what waits (`cycle.waitingBehind`)
   and the run's stopping point (`cycle.stoppingPoint`): a run past its stopping point, with briefs behind it,

@@ -33,9 +33,45 @@ briefs/
 
 The inbox is ignored locally. Keep your original. Supply a companion note as `NAME.intake.md` when there is context about commissioning the work. The note itself stays out of the durable brief, journal and viewer. Session conversations are published under the usual trace policy. Leave sensitive information out of instructions and notes.
 
-By default the agent presents the objective, stopping point and a table of proposed phases, models, efforts, sessions, ownership, prompts, limits and queue placement. It flags deviations from [intake preferences](preferences.md) or the [queue defaults](../llm-dlc/loops/brief-kinds.json). Ask to expand any section or try a different setting. Inspecting a plan starts nothing. Only confirmation admits the final plan. A changed source, note, enabled file, effective setting or affected position requires another preview.
+A bounded brief states what someone can check under `## Stopping point`. An open-ended brief declares `queue.ending: open` and describes its direction below. Intake presents the objective, the stopping point or **Ending: open (runs until held)**, and a table of proposed phases, models, efforts, sessions, ownership, prompts, limits and queue placement. It flags deviations from [intake preferences](preferences.md) or the [queue defaults](../llm-dlc/loops/brief-kinds.json). Ask to expand any section or try a different setting. Inspecting a plan starts nothing. Only confirmation admits the final plan. A changed source, note, enabled file, effective setting or affected position requires another preview.
 
 For unattended intake, finish the note and supporting files first. Move the finished Markdown into `inbox/auto/` last. This explicitly delegates assessment and admission to the active watcher. It can still ask for help. The queue and single-run waits check for changes at their regular polls, including when the queue is empty. A watcher needs to be running and waiting to notice arrivals. If it is away, the files wait. No background process starts a model. A hold continues to prevent starts. A position influences order within the existing family and capacity rules.
+
+## Open-ended briefs (north stars)
+
+Use an open ending when each useful result should suggest the next investigation. The name “north star” alone has no effect. Put the declaration at the very top of the file and close the brief with this section.
+
+```markdown
+---
+queue.ending: open
+---
+
+# <Ambition>
+
+<Work, context and verification>
+
+## Direction and progress
+
+<Long-term ambition in one or two sentences.>
+
+This brief has no finish line. It runs until a person holds it.
+Keep <milestones already achieved> as the baseline for every change.
+
+A cycle advances the work when <observable change for a reader, user or measurement>.
+Use further cycles to <investigate friction or failure exposed by real trials>.
+Prefer <a harder, less tested case> over <polishing a route that already works>.
+
+Never trade away <invariants>. Restore any you find broken first.
+Keep <exclusions> out of scope.
+
+Keep llm-dlc/loops/NAME-results.md as a progress record. Include revisions,
+decisions, exercises, evidence, checks and open limitations. Leave completion
+claims out. End each cycle's report with the most valuable next direction.
+```
+
+Omit `## Stopping point`, “finish when” and “done when”. State safety requirements as invariants. The [questions brief](accepted/getintheloop-questions-north-star.md) predates the declaration. Its “Use further cycles” paragraph gives a concrete example of choosing unfamiliar applications, failed transfers or disputed interpretations.
+
+The watcher judges progress toward this direction. Two consecutive cycles without new capability or evidence, repeated failure, a decision that needs the user or a person's hold are reasons to stop. Existing cycle limits and operational safeguards still apply.
 
 ## Prepare setup before the brief’s turn
 

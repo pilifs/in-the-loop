@@ -1178,7 +1178,7 @@ def budget_stop(q, root: Path, data: dict, why: str) -> list[str]:
 
 # -- resume
 
-def resume_text(q, root: Path, entry: dict, cont: str, fresh: dict | None = None) -> str:
+def resume_text(q, root: Path, entry: dict, cont: str, fresh: dict | None = None, *, open_ended=False) -> str:
     waits = entry["awaiting"]
     settled = waits["settled"]
     state = rounds.rounds_of(entry)[waits["round"]]
@@ -1192,8 +1192,9 @@ def resume_text(q, root: Path, entry: dict, cont: str, fresh: dict | None = None
             f"`{settled['sealSha256'][:12]}`). Read them first. You declared the round to decide this: {state.get('decision')}\n\n"
             f"This is phase {rounds.phase_number(entry)} of the brief. The round's first attempts are sealed: a repeat of one is "
             f"another assessment, declared as a `reassessment` that names it. If the brief calls for another delegated round "
-            f"(`python3 llm-dlc/tools/brief_queue.py delegate FILE`), commit, say which round waits, and end your turn; when "
-            f"the brief's stopping point is reached, say so.\n\n")
+            f"(`python3 llm-dlc/tools/brief_queue.py delegate FILE`), commit, say which round waits, and end your turn")
+    text += (". Otherwise report progress and the most valuable next direction.\n\n" if open_ended else
+             "; when the brief's stopping point is reached, say so.\n\n")
     curation = q.fork_curation(root, entry, waits["round"]) if hasattr(q, "fork_curation") else None
     if curation:
         text += curation.rstrip() + "\n\n"
@@ -1268,7 +1269,7 @@ def resume(q, root: Path, data: dict, entry: dict, s: dict) -> dict:
         folder = Path.home() / ".cache" / "in-the-loop" / "prompts"
         folder.mkdir(parents=True, exist_ok=True)
         first = folder / f"{name}-round-{round_}.txt"
-        first.write_text(resume_text(q, root, entry, cont.read_text(), fresh))
+        first.write_text(resume_text(q, root, entry, cont.read_text(), fresh, open_ended=s.get("ending") == "open"))
         target = f"{name}-p{rounds.phase_number(entry)}" if fresh else run
         q.single_run.Run(root, target)   # the name must be a run's
         note.parent.mkdir(parents=True, exist_ok=True)

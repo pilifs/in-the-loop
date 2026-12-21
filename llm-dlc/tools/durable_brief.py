@@ -97,7 +97,8 @@ SETTING_PATHS: dict[str, tuple[str, ...]] = {
     "proofMode": ("settings", "phases", "domain", "proofMode"),
     "first": ("prompts", "domain", "inlineFirst"),
     "continue": ("prompts", "domain", "inlineContinue"),
-    # Execution / placement / post-run (7)
+    # Execution / placement / post-run (8)
+    "ending": ("settings", "execution", "ending"),
     "earlySetup": ("settings", "execution", "earlySetup"),
     "workspace": ("settings", "execution", "workspace"),
     "holdAfter": ("settings", "execution", "holdAfter"),
@@ -204,7 +205,7 @@ ALLOWED_DEFINITION_KEYS = frozenset((
 ALLOWED_SETTINGS_KEYS = frozenset(("phases", "execution", "origins", "launchArgs", "requestedEnvelope", "defaultsSnapshot", "artifacts"))
 LAUNCH_ARG_KEYS = frozenset(("fork", "compactAt", "compactFirst", "startRevision", "verdictWait",
                              "verification", "summaryInterval", "changePlan"))
-ALLOWED_EXECUTION_KEYS = frozenset(("kind", "workspace", "memory", "cycles", "holdAfter", "earlySetup", "aimsToUnblock", "placement"))
+ALLOWED_EXECUTION_KEYS = frozenset(("kind", "workspace", "memory", "cycles", "holdAfter", "ending", "earlySetup", "aimsToUnblock", "placement"))
 ALLOWED_PHASE_KEYS = {
     "generate": frozenset(("enabled", "client", "model", "effort", "session", "compactAt", "kind", "generatedBrief", "recordPath")),
     "setup": frozenset(("enabled", "client", "model", "effort", "recordPath")),
@@ -389,6 +390,10 @@ def is_durable_text(text: str) -> bool:
     return False
 
 
+DIRECTION = re.compile(r"^(#{2,4})[ \t]+Direction and progress[ \t]*$", re.I | re.M)
+STOP_CLAIM = re.compile(r"^#{1,6}[ \t]+Stopping point\b", re.I | re.M)
+
+
 def strip_for_body(text: str) -> str:
     """Return the human-authored Markdown body of a durable, legacy-frontmatter, or headerless brief."""
     parsed = parse(text, strict=False)
@@ -428,6 +433,7 @@ def extract_flat_settings(definition: dict) -> dict[str, str]:
 
     out["workspace"] = str(execution.get("workspace") or queue_settings.DEFAULTS["workspace"])
     out["holdAfter"] = str(execution.get("holdAfter") or queue_settings.DEFAULTS["holdAfter"])
+    out["ending"] = execution.get("ending", "bounded")
     out["earlySetup"] = execution.get("earlySetup", "no")
     aims = execution.get("aimsToUnblock")
     if isinstance(aims, list):
@@ -543,8 +549,8 @@ def validate_definition(definition: dict, *, root: Path | None = None, check_pla
     bad_exec = sorted(set(execution) - ALLOWED_EXECUTION_KEYS)
     if bad_exec:
         raise Problem(f"settings.execution: unknown setting(s) {', '.join(bad_exec)}")
-    # Earlier v1 definitions did not store this opt-in. Keep their definition bytes untouched.
-    if record_kind == "runnable" and (missing := sorted(ALLOWED_EXECUTION_KEYS - {"placement", "earlySetup"} - set(execution))):
+    # Earlier v1 definitions did not store these opt-ins. Keep their definition bytes untouched.
+    if record_kind == "runnable" and (missing := sorted(ALLOWED_EXECUTION_KEYS - {"placement", "earlySetup", "ending"} - set(execution))):
         raise Problem(f"settings.execution: missing setting(s) {', '.join(missing)}")
 
     prompts = definition.get("prompts") or {}
@@ -1109,6 +1115,7 @@ def build(
                 "memory": flat["memory"],
                 "cycles": str(flat["cycles"]),
                 "holdAfter": flat["holdAfter"],
+                "ending": flat["ending"],
                 "earlySetup": flat["earlySetup"],
                 "aimsToUnblock": aims_list,
                 "placement": placement or {"position": "end", "other": None},
@@ -1615,6 +1622,7 @@ def _apply_settings_updates(definition: dict, updates: dict[str, str], *, origin
         "memory": flat["memory"],
         "cycles": str(flat["cycles"]),
         "holdAfter": flat["holdAfter"],
+        "ending": flat["ending"],
         "earlySetup": flat["earlySetup"],
         "aimsToUnblock": aims_list,
     })
@@ -1870,7 +1878,7 @@ def adopt_defaults(
     updates: dict[str, str] = {}
     changes = []
     for k in sorted(queue_settings.DEFAULTS):
-        if k == "earlySetup":
+        if k in ("earlySetup", "ending"):
             continue  # This authorization never comes from a checkout or queue default.
         if not include_explicit and cur_origins.get(k) in EXPLICIT_ORIGINS:
             continue
@@ -2673,8 +2681,10 @@ def to_shareable(
 def queue_metadata(doc: dict, *, copy_path: str | None = None) -> dict:
     """Compact metadata snapshot stored in `queue.json` `entry["durableBrief"]`."""
     flat = extract_flat_settings(doc["definition"])
-    if "earlySetup" not in doc["definition"]["settings"]["execution"]:
-        flat.pop("earlySetup")  # Keep retries of a previously staged v1 admission byte-compatible.
+    # Keep retries of a previously staged v1 admission byte-compatible.
+    for key in ("earlySetup", "ending"):
+        if key not in doc["definition"]["settings"]["execution"]:
+            flat.pop(key)
     ident = doc["definition"]["identity"]
     return {
         "format": doc["format"],

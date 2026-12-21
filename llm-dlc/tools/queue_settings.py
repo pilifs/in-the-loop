@@ -32,6 +32,7 @@ DEFAULTS = {
     "setup": run_record.SETUP_MODEL,   # the setup agent's model, or `none` for no setup phase
     "setupClient": run_record.SETUP_CLIENT,
     "setupEffort": run_record.SETUP_EFFORT,
+    "ending": "bounded",              # only a brief can declare itself open-ended
     "earlySetup": "no",                # opt-in by this brief alone, never inherited from ambient defaults
     "client": "codex",
     "model": "gpt-6.3-astra",
@@ -189,6 +190,8 @@ def checked(over: dict, allow_run: bool = False, root: Path | None = None, sourc
                 raise Problem("reviewCompactAt is a count of tokens (450k)")
         except agent_client.Problem as e:
             raise Problem(f"reviewCompactAt: {e}") from None
+    if "ending" in over and over["ending"] not in ("bounded", "open"):
+        raise Problem("ending is bounded or open")
     if "earlySetup" in over and over["earlySetup"] not in ("yes", "no"):
         raise Problem("earlySetup is yes or no")
     if "holdAfter" in over and over["holdAfter"] not in ("yes", "no"):
@@ -303,8 +306,9 @@ def resolved(data: dict, entry: dict) -> tuple[dict, dict]:
         s = {**DEFAULTS, **durable["pinnedSettings"]}
         pinned_orig = durable.get("pinnedOrigins") or {}
         origin = {k: pinned_orig.get(k, "durable") for k in DEFAULTS}
-        if "earlySetup" not in durable["pinnedSettings"]:
-            origin["earlySetup"] = "built-in"
+        for key in ("earlySetup", "ending"):
+            if key not in durable["pinnedSettings"]:
+                origin[key] = "built-in"
         own = entry.get("settings") or {}
         for k, v in own.items():
             if k in DEFAULTS and s.get(k) != v:
@@ -344,8 +348,9 @@ def resolved(data: dict, entry: dict) -> tuple[dict, dict]:
         preset = ((data.get("kinds") or {}).get(kind) or {}).get("proofModes", {}).get(entry.get("name"))
         if preset:
             s["proofMode"], origin["proofMode"] = preset, f"configured for {entry['name']}"
-    # Only an explicit per-brief decision can authorize work before a turn.
-    s["earlySetup"], origin["earlySetup"] = "no", "built-in"
+    # Neither advance preparation nor an open ending can come from ambient defaults.
+    for key in ("earlySetup", "ending"):
+        s[key], origin[key] = DEFAULTS[key], "built-in"
     s.update(given)
     origin.update(dict.fromkeys(given, "entry"))
     if entry.get("generatedBy"):

@@ -308,8 +308,9 @@ asked in words; it does none of the work and runs [`tools/single_run.py`](tools/
 in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a run over.
 
 - **Two texts.** The first cycle is given the starting prompt, and every later one the run's **continue message**
-  as it stands when that cycle starts (`--continue "TEXT"`, else a default that asks for the next piece, a
-  commit, and a plain word when the outcome is reached or the rest needs the user). Both reach the agent word for
+  as it stands when that cycle starts (`--continue "TEXT"`, else a bounded default that asks for the next piece, a
+  commit, and a plain word when the outcome is reached or the rest needs the user). For an open domain the default asks
+  for progress and the most valuable next direction. Both reach the agent word for
   word. `--brief FILE` adds one sentence after the text of every cycle that names the file and asks for it to be
   read in full, since after a compact the session's memory of it is a summary.
 - **A cycle is a context window.** The loop is `feature-loop.sh single-agent`: the text, the agent's turn, the
@@ -385,9 +386,10 @@ in files (`llm-dlc/loop-summaries/single-NAME/`), so another session can take a 
   count, and raising one is a person's command. `brief_queue.py report NAME` says which sessions worked a brief, in
   order, and `report --session ID` which briefs a session worked, each run leg by leg
   ([`tools/session_record.py`](tools/session_record.py)). `brief_queue.py set NAME first="..." continue="..."` gives a queued
-  brief texts of its own, checked as they are set. A brief states its stopping point under a `## Stopping point`
-  heading, which the watcher's verdict is weighed against, and does not tell its reader to queue it: `add` warns
-  of one that does. `brief_queue.py next [--finished]` is the whole handover between two briefs: it lands, checkpoints
+  brief texts of its own, checked as they are set. A brief either gives a checkable `## Stopping point` or declares
+  [`queue.ending: open`](../briefs/README.md#open-ended-briefs-north-stars) with `## Direction and progress`.
+  For open domains the watcher judges progress against the brief and disregards completion claims on the results page.
+  Keep instructions to queue the brief out of it. `add` warns about them. `brief_queue.py next [--finished]` is the whole handover between two briefs: it lands, checkpoints
   develop, clears failed jobs' work folders whose originals are archived, moves the workspace onto the line and
   starts the next run. It records each step, so it resumes after a failure. It never promotes `main` or runs the
   default tests, which stay the user's.

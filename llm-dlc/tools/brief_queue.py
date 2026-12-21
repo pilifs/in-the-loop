@@ -516,7 +516,7 @@ def front_matter(text: str) -> dict:
 
 def queue_defaults_for_display(data):
     """Per-brief permission cannot be configured as a queue default."""
-    return {k: v for k, v in {**DEFAULTS, **data["defaults"]}.items() if k != "earlySetup"}
+    return {k: v for k, v in {**DEFAULTS, **data["defaults"]}.items() if k not in ("earlySetup", "ending")}
 
 
 def ran_with(entry: dict, s: dict, base: dict, origin: dict, phase: str) -> dict:
@@ -534,6 +534,9 @@ def ran_with(entry: dict, s: dict, base: dict, origin: dict, phase: str) -> dict
                   "requestedEnvelope": {"memory": s.get("memory"),
                                         "cycles": s.get("reviewCycles" if phase == "review" else "cycles")},
                   "definitionSha256": durable["definitionSha256"]} if durable else {})}
+    if phase == "domain" and s.get("ending") == "open":
+        record["settings"]["ending"] = "open"
+        record["from"]["ending"] = origin.get("ending", "entry")
     if phase == "setup" and s.get("earlySetup") == "yes":
         record["settings"]["earlySetup"] = "yes"
         record["from"]["earlySetup"] = origin.get("earlySetup", "entry")
@@ -5393,6 +5396,8 @@ def cli_set(root: Path, args: argparse.Namespace):
                           f"new round, on a position that names that client")
         if over.get("review") == "none" and _watcher_landing_active(root, e):
             raise Problem("review is pinned by the active domain run; waive it with `brief_queue.py waive-review` instead of setting review=none")
+        if "ending" in over and e["runs"].get("domain"):
+            raise Problem("the domain run already has its ending")
         if "earlySetup" in over and (e["runs"] or e["done"] or e["state"] != "queued"):
             raise Problem("early setup is a choice for an unstarted brief")
         if early_setup.adopted(e):
@@ -5451,6 +5456,8 @@ def cli_set(root: Path, args: argparse.Namespace):
 
 def cli_defaults(root: Path, args: argparse.Namespace):
     given_pairs = settings(args.settings)
+    if "ending" in given_pairs:
+        raise Problem("ending is declared on each brief, never through defaults")
     if "earlySetup" in given_pairs:
         raise Problem("earlySetup is authorized on each brief, never through defaults")
     if given_pairs.get("prompt") == "verbatim":

@@ -172,6 +172,9 @@ DEFAULT_CONTINUE = ("Continue the work toward the outcome you were given. Take t
                     "finish it, verify it, and commit it as CLAUDE.md describes. If the outcome is reached, or what "
                     "is left needs a decision from the user, don't start something new: say so plainly at the end "
                     "of your reply, with what is left.")
+OPEN_CONTINUE = ("Continue in the direction set by the brief. Use the last cycle's evidence to choose the next "
+                 "useful advance. Verify and commit your work. Report what changed, what you learned and any "
+                 "decision needed from the user. End with the most valuable next direction.")
 REPORT_LIMIT = 8000  # characters of a cycle's report a question carries: the watcher's context is the run's memory
 def set_message(run: Run, text: str, why: str) -> bool:
     """Make TEXT the continue message, and keep when it was set. False when it is the message already."""
@@ -343,13 +346,17 @@ def fork_source(root: Path, client: str, session: str) -> Path | None:
     return None
 
 
+def open_domain(queue):
+    return (queue.get("phase") == "domain" and (queue.get("settings") or {}).get("ending") == "open")
+
+
 def verbatim_domain(queue):
     return (queue.get("phase") == "domain" and queue.get("kind") == "product"
             and (queue.get("settings") or {}).get("prompt") == "verbatim"
             and queue["settings"].get("proofMode") in ("single-parent", "as-briefed"))
 
 
-def start_texts(run, a, data, new, *, verbatim=False):
+def start_texts(run, a, data, new, *, verbatim=False, open_ended=False):
     """Read the requested messages and check whether they apply to a new or continued session."""
     prompt = text_of(a.prompt, a.prompt_file, "--prompt", verbatim=verbatim)
     given = text_of(getattr(a, "continue"), a.continue_file, "--continue", verbatim=verbatim)
@@ -366,6 +373,8 @@ def start_texts(run, a, data, new, *, verbatim=False):
     for flag, value in (("--session", a.session), ("--fork", a.fork)):
         if value and not run_common.SESSION.fullmatch(value):
             raise Problem(f"{flag}: not a session id: {value}")
+    if new and given is None and open_ended:
+        given = OPEN_CONTINUE + "\n"
     return prompt, given
 
 
@@ -650,7 +659,8 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
         raise _setup_wait_problem(run, pending)
     new = not data.get("session")
     queued_as = start_queue_record(a, data)
-    prompt, given = start_texts(run, a, data, new, verbatim=verbatim_domain(queued_as or {}))
+    prompt, given = start_texts(run, a, data, new, verbatim=verbatim_domain(queued_as or {}),
+                                open_ended=open_domain(queued_as or {}))
     workspace = a.workspace or data.get("workspace")
     if not new and a.workspace and a.workspace != data.get("workspace"):
         raise Problem(f"the run {run.name} works in {data.get('workspace') or 'this checkout'}, where its session is: "
@@ -968,6 +978,15 @@ def settle_fork(run: Run) -> None:
 
 def proof_guidance(queued: dict) -> str:
     """Domain ownership for this leg, delivered beside the person's first and continuation messages."""
+    guidance = ownership(queued)
+    if open_domain(queued):
+        return (guidance + "\n\nThis brief runs until a person holds it. Treat milestones as a foundation for "
+                "further work. Record progress and evidence in the results page without declaring completion. "
+                "End each cycle's report with the most valuable next direction.").strip()
+    return guidance
+
+
+def ownership(queued):
     if queued.get("phase") != "domain" or queued.get("kind") == "proof-domain":
         return ""
     mode = (queued.get("settings") or {}).get("proofMode")
@@ -975,8 +994,9 @@ def proof_guidance(queued: dict) -> str:
         return ("I trust you to carry this brief through in your own session. Choose how to break down the work "
                 "and which step to take next. Use another cycle when you need one. Submit builds, jobs or tests "
                 "when needed, and use their results to guide your next decision.\n\n"
-                "When you reach the stopping point, summarize the outcome and its evidence in your closing message. "
-                "If a proof is unsuccessful, record the first blocker and what would justify trying again later. "
+                + ("" if open_domain(queued) else
+                   "When you reach the stopping point, summarize the outcome and its evidence in your closing message. ")
+                + "If a proof is unsuccessful, record the first blocker and what would justify trying again later. "
                 "Leave that proof for a later attempt.")
     if mode == "as-briefed" and queued.get("kind") == "pull-requests":
         return ("For a pinned comparison index, use python3 llm-dlc/tools/brief_queue.py project-register REQUEST "
@@ -1308,9 +1328,10 @@ STOPPING_POINT = re.compile(r"^(#{2,4})[ \t]+Stopping point[ \t]*$", re.I | re.M
 STOPPING_LIMIT = 2000
 
 
-def stopping_point(folder: Path, brief: str | None) -> dict | None:
+def stopping_point(folder: Path, brief: str | None, *, ending="bounded") -> dict | None:
     """What the run's brief, or its results page, says its stopping point is: the text under a `Stopping point`
-    heading, to the next heading of that level or above. The results page is read first (`NAME-results.md` beside
+    heading, to the next heading of that level or above. An open domain takes its direction exclusively
+    from the brief. Otherwise the results page is read first (`NAME-results.md` beside
     the briefs, which the agent writes as it works), then the brief: the page is the later word. None when neither
     says, which is what both runs of 2026-12-02 were: continued for four cycles each because "the cycle is done" is
     not "the work is done", and a list of what is not built is never empty."""
@@ -1318,12 +1339,19 @@ def stopping_point(folder: Path, brief: str | None) -> dict | None:
         return None
     path = Path(brief).expanduser()
     path = path if path.is_absolute() else folder / path
-    for page in (folder / "llm-dlc" / "loops" / f"{path.stem}-results.md", path):
+    pages = (folder / "llm-dlc" / "loops" / f"{path.stem}-results.md", path)
+    for page in (path,) if ending == "open" else pages:
         try:
             text = page.read_text()
-        except OSError:
+        except (OSError, UnicodeError):
             continue
-        m = STOPPING_POINT.search(text)
+        if ending == "open":
+            import durable_brief
+            # A retained writer input can include annotations after the definition.
+            text = text.partition(durable_brief.DEF_START)[0].partition(brief_artifacts.START)[0]
+            m = durable_brief.DIRECTION.search(text)
+        else:
+            m = STOPPING_POINT.search(text)
         if not m:
             continue
         rest = text[m.end():]
@@ -1385,6 +1413,25 @@ def cycle_cost(run: Run, folder: Path, event: dict, client: str | None, fresh: b
     return sum(r["turnUsd"] for r in rows)
 
 
+OPEN_VERDICT = (
+    "Judge progress toward the direction in the brief. `continue` while the agent advances it. "
+    "`stop` after two consecutive cycles with no new capability or evidence, on repeated failure, "
+    "when work needs the user, or on a person's hold. Disregard completion claims on the results page. "
+    "Reaching a milestone, a single cycle without a commit and a waiting brief are each insufficient "
+    "grounds to stop. Respect holdAfter."
+)
+
+
+def open_flags(folder: Path, entry: str) -> list[str]:
+    # The frozen brief's filename may be a digest and the run name may include a restart suffix.
+    import durable_brief
+    page = folder / "llm-dlc" / "loops" / f"{Path(entry).name}-results.md"
+    try:
+        return ["agent-declared-stop"] if durable_brief.STOP_CLAIM.search(page.read_text()) else []
+    except (OSError, UnicodeError):
+        return []
+
+
 def assessment(run: Run, event: dict) -> dict:
     """What the watcher needs beside a `run` question: what the cycle did, by its own report and by the repository."""
     data = run.read()
@@ -1404,30 +1451,41 @@ def assessment(run: Run, event: dict) -> dict:
     client_error = (event.get("clientError") or "").strip() or None
     if client_error:  # the result event holds the client's error: the agent's own closing message is the report
         report = (closing_message(event.get("turn")) or report).strip()
-    stops, behind = stopping_point(folder, data.get("brief")), waiting_behind(run.root, run.name)
-    hint = ("Read the report against the outcome the run was given. `stop` when the outcome is reached, when what is "
-            "left needs the user (a decision, credentials, a review), or when the cycle shows the agent going round "
-            "the same failure. `continue` while the report shows work the agent can still do itself. ")
-    hint += ("This cycle made no commit: `stop` unless the report says why and another cycle would end with one."
-             if not committed else "")
+    queue = data.get("queue") or {}
+    behind = waiting_behind(run.root, run.name)
+    opened = open_domain(queue)
+    if opened:
+        direction = stopping_point(folder, data.get("brief"), ending="open")
+        flags = open_flags(folder, queue.get("entry") or run.name)
+        target = {"ending": "open", "direction": direction, "stoppingPoint": None, "flags": flags}
+        hint = OPEN_VERDICT
+    else:
+        stops = stopping_point(folder, data.get("brief"))
+        target = {"stoppingPoint": stops}
+        hint = ("Read the report against the outcome the run was given. `stop` when the outcome is reached, when what is "
+                "left needs the user (a decision, credentials, a review), or when the cycle shows the agent going round "
+                "the same failure. `continue` while the report shows work the agent can still do itself. ")
+        hint += ("This cycle made no commit: `stop` unless the report says why and another cycle would end with one."
+                 if not committed else "")
     if left:
         hint += " It left files uncommitted: another cycle finishes and commits them, a stop leaves them where they are."
     if client_error:
         hint += (" The client reported an error after this cycle's closing message. The cycle's commit stands and the report "
                  "is the agent's own, so judge it as any cycle; a `continue` resumes the same session, and a client that is "
                  "still failing stops the loop there, with nothing lost.")
-    if stops:
-        hint += (f" The run states its stopping point ({stops['from']}): judge the report against that, not against the "
-                 "agent's list of what is not built, which is never empty. `stop` when the stopping point is reached, "
-                 "even if the report names more it could do.")
-    else:
-        hint += (" Neither the brief nor its results page states a stopping point (a `Stopping point` section): "
-                 "\"the cycle is done\" is not \"the work is done\", so say in your answer what part of the outcome a "
-                 "further cycle would serve.")
-    if behind:
-        hint += (f" {len(behind)} brief(s) wait behind this run ({', '.join(behind[:6])}{', ...' if len(behind) > 6 else ''}). "
-                 "Weigh what another cycle here would find against starting them: findings past the stopping point go "
-                 "into the results page or a finding for a later brief, not into another cycle.")
+    if not opened:
+        if stops:
+            hint += (f" The run states its stopping point ({stops['from']}): judge the report against that, not against the "
+                     "agent's list of what is not built, which is never empty. `stop` when the stopping point is reached, "
+                     "even if the report names more it could do.")
+        else:
+            hint += (" Neither the brief nor its results page states a stopping point (a `Stopping point` section): "
+                     "\"the cycle is done\" is not \"the work is done\", so say in your answer what part of the outcome a "
+                     "further cycle would serve.")
+        if behind:
+            hint += (f" {len(behind)} brief(s) wait behind this run ({', '.join(behind[:6])}{', ...' if len(behind) > 6 else ''}). "
+                     "Weigh what another cycle here would find against starting them: findings past the stopping point go "
+                     "into the results page or a finding for a later brief, not into another cycle.")
     staged = staged_round(run.root, run.name)
     if staged:
         hint += (f" The run staged round {staged['round']} for the line ({staged['members']} membership(s); it expects to decide: "
@@ -1439,7 +1497,7 @@ def assessment(run: Run, event: dict) -> dict:
             "cost": costs.get(key), "commits": committed, "uncommitted": left[:20],
             **({"stagedRound": staged} if staged else {}),
             **({"clientError": client_error} if client_error else {}),
-            "stoppingPoint": stops, **({"waitingBehind": behind} if behind is not None else {}),
+            **target, **({"waitingBehind": behind} if behind is not None else {}),
             **watched_plan(folder, data),
             "report": report[:REPORT_LIMIT] + (f"\n[... {len(report) - REPORT_LIMIT} more characters, in the session's "
                                                 f"transcript: {run_common.transcript(folder, data['session'])}]"

@@ -21,6 +21,8 @@ SETTINGS = ("kind client model effort session handover handoverCompactAt "
 def plan(settings, origins):
     # Never copy inline instructions, attachment guidance, or a host session binding.
     safe = fields(settings, SETTINGS)
+    if settings.get("ending") == "open":  # preserve replay of older admissions
+        safe["ending"] = "open"
     for name in ("session", "reviewSession", "generateSession"):
         if name in safe and safe[name] not in ("previous", "new"):
             safe[name] = "fixed"

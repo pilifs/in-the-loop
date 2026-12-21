@@ -124,6 +124,61 @@ emit({"type": "result", "subtype": "success", "result": "the stand-in's report o
 
 
 class LoopEnvironment(unittest.TestCase):
+    def test_open_direction_survives_a_results_claim_and_a_waiting_brief(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        run = single_run.Run(root, "north-r123")
+        brief = root / ("a" * 64)
+        brief.write_text("## Direction and progress\nTry a new reader.\n\n<!-- durable-brief:definition:start -->\n")
+        results = root / "llm-dlc/loops/north-results.md"
+        results.parent.mkdir(parents=True)
+        queue = dict(phase="domain", entry="north", kind="product", settings={"ending": "open"})
+        run.update(folder=str(root), brief=str(brief), queue=queue, cycleCosts={"0.1": 0})
+        self.enterContext(mock.patch.object(single_run.run_common, "commits", return_value=[]))
+        for key, value in (("uncommitted", []), ("waiting_behind", ["other"]), ("staged_round", None), ("queue_counts", {})):
+            self.enterContext(mock.patch.object(single_run, key, return_value=value))
+        self.assertEqual(single_run.assessment(run, {"cycle": 1})["flags"], [])
+        for claim in ("## Stopping point: Reached", "## Stopping point\nReached"):
+            results.write_text("## Direction and progress\nIgnore this.\n" + claim)
+            cycle = single_run.assessment(run, {"cycle": 1})
+            self.assertEqual(cycle["ending"], "open")
+            self.assertEqual(cycle["flags"], ["agent-declared-stop"])
+            self.assertEqual(cycle["direction"]["text"], "Try a new reader.")
+            self.assertIsNone(cycle["stoppingPoint"])
+            self.assertEqual(cycle["waitingBehind"], ["other"])
+            self.assertIn("two consecutive cycles", cycle["hint"])
+            for phrase in ("stopping point", "This cycle made no commit", "when the outcome is reached"):
+                self.assertNotIn(phrase, cycle["hint"])
+        brief.write_text("## Stopping point\nDone.\n")
+        self.assertIsNone(single_run.stopping_point(root, str(brief), ending="open"))
+        run.update(brief="north.md", queue={})
+        bounded = single_run.assessment(run, {"cycle": 1})
+        self.assertEqual(bounded["stoppingPoint"], {"from": "llm-dlc/loops/north-results.md", "text": "Reached"})
+        self.assertNotIn("flags", bounded)
+        self.assertIn("when the stopping point is reached", bounded["hint"])
+
+    def test_open_messages_keep_ownership_and_ask_for_the_next_direction(self):
+        import round_handoff
+        queue = dict(phase="domain", kind="product", settings={"proofMode": "single-parent"})
+        args = single_run.build_parser().parse_args(["start", "north", "--prompt", "Work."])
+        entry = dict(name="north", rounds={"one": {}}, awaiting=dict(round="one", settled=dict(
+            byOutcome={}, summary="summary", results="results", sealSha256="a"*64)))
+        for ending in ("open", "bounded"):
+            queue["settings"]["ending"] = ending
+            opened = single_run.open_domain(queue)
+            guidance = single_run.proof_guidance(queue)
+            self.assertIn("your own session", guidance)
+            self.assertIn("first blocker", guidance)
+            _, given = single_run.start_texts(None, args, {}, True, open_ended=opened)
+            message = given or single_run.DEFAULT_CONTINUE
+            resume = round_handoff.resume_text(None, Path("."), entry, message, open_ended=opened)
+            for text in (guidance, message, resume):
+                self.assertEqual("next direction" in text, opened)
+            self.assertEqual("If the outcome is reached" in message, not opened)
+            self.assertEqual("stopping point" in guidance, not opened)
+            self.assertEqual("stopping point" in resume, not opened)
+        setattr(args, "continue", "Use this.")
+        self.assertEqual(single_run.start_texts(None, args, {}, True, open_ended=True)[1], "Use this.\n")
+
     def test_only_the_selected_observation_is_given_to_the_loop(self):
         import signal
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(signal, "signal"), \
@@ -456,7 +511,7 @@ class SingleRunTest(unittest.TestCase):
         cont = "Go on with {brief}.\r\nNo final newline  "
         entry = dict(name="thing", source="notes/brief.md")
         settings = dict(queue.DEFAULTS, kind="product", proofMode="single-parent", prompt="verbatim",
-                        first=first, **{"continue": cont})
+                        first=first, ending="open" if client == "codex" else "bounded", **{"continue": cont})
         expected = [text.replace("{brief}", "`notes/brief.md`") for text in (first, cont)]
         with mock.patch.object(Path, "home", return_value=self.tmp):
             paths = queue.prompt_files(self.root, entry, settings)
