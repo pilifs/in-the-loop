@@ -74,6 +74,39 @@ class RunnerAttempts(unittest.TestCase):
         with self.assertRaises(OccurrenceConflict):
             self.observe()
 
+    def test_staged_finish_is_visible_before_collection_and_requires_matching_bytes(self):
+        import hashlib
+        import job_events
+        a = self.attempt
+        spec = dict(id=JOB)
+        a.save(spec=spec).finished("passed")
+        result = dict(id=JOB, status="passed", sourceCommit=a.record["source"],
+                      job=dict(spec=spec, sha256=job_events.spec_digest(spec)), attempt=dict(id=a.id),
+                      startedAt=a.record["startedAt"], finishedAt=a.record["finishedAt"], summary="private")
+        raw = json.dumps(result).encode()
+        (a.folder / "result.json").write_bytes(raw)
+        observer.finished(a, self.history)
+        self.assertEqual(observer.finished(a, self.history), [])
+        self.assertEqual(self.observe()["added"], 0)
+        self.assertNotIn("private", json.dumps(self.history.rows))
+
+        def progress():
+            group, = job_events.progress([dict(r, id=i) for i, r in self.history.rows.items()])
+            return group
+
+        group = progress()
+        self.assertFalse(group["results"])
+        finish, = group["runnerFinishes"]
+        self.assertEqual(finish["status"], "passed")
+        for pin in ("0" * 64, hashlib.sha256(raw).hexdigest()):
+            result["collected"] = dict(at=a.record["finishedAt"], staged=pin)
+            self.history.append(job_events.receipt_events(JOB, json.dumps(result).encode()))
+        group = progress()
+        mismatch, exact = group["results"]
+        self.assertNotIn("runnerFinish", mismatch)
+        self.assertEqual(exact["runnerFinish"], finish["event"])
+        self.assertEqual(group["runnerFinishes"][0]["receipts"], [exact["event"]])
+
     def test_only_durable_interruption_counts_and_sealed_does_not_establish_completion(self):
         self.attempt.captured("sealed", dict(logs="private-log")).save(pid=0)
         with patch.object(attempts.Attempt, "state", side_effect=AssertionError):

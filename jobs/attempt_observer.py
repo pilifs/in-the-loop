@@ -183,5 +183,78 @@ def main(argv=None):
     return 1 if result["gaps"] else 0
 
 
+def finished(attempt, history):
+    """Use the same finish as a later scan. Pin the runner copy before collection changes it."""
+    folder = attempt.folder
+    rows = list(_rows(attempt.job, folder.name, (folder / attempts.RECORD).read_bytes()))
+    finish, = (row for row in rows if row["kind"] == "RunnerAttemptFinished")
+    raw = (folder / "result.json").read_bytes()
+    result = json.loads(raw, object_pairs_hook=_object)
+    if (result["id"] != attempt.job or result["attempt"]["id"] != attempt.id
+            or result["status"] != finish["data"]["status"] or result["sourceCommit"] != rows[0]["data"]["sourceCommit"]
+            or finish["data"]["attempt"] != attempt.id):
+        raise ValueError("runner result and attempt disagree")
+    source = finish["source"]
+    rows.append(event(source, attempt.id + "/stage", "RunnerResultStaged",
+                      dict(**finish["data"], stagedSha256=hashlib.sha256(raw).hexdigest()),
+                      inputs=[identity(source, finish["key"])], occurred=finish["occurred"]))
+    return history.append(rows)
+
+
+def project(rows, entry, on_gap):
+    """A staged result proves no admission. Link to collector bytes only through an exact pin."""
+    opened, specified, finished_by_id, stages = {}, {}, {}, {}
+    for row in rows:
+        source, kind, data, refs = row["source"], row["kind"], row["data"], row["inputs"]
+        try:
+            name, token = data["job"], data["attempt"]
+            if (not JOB.fullmatch(name) or not re.fullmatch(re.escape(name) + r"\.[0-9]{3,9}\.[a-f0-9]{6}", token)
+                    or row["id"] != identity(source, row["key"])):
+                raise ValueError
+            if kind == "CollectedStageRecorded":
+                pin = row["key"].removesuffix("/stage")
+                if (source != "collector/" + name or refs != [identity(source, pin)] or row["key"] != pin + "/stage"
+                        or not re.fullmatch("[0-9a-f]{64}", data["stagedSha256"])):
+                    raise ValueError
+                stages[refs[0]] = data
+                continue
+            if source != "runner-attempts/" + name:
+                raise ValueError
+            start = identity(source, token)
+            if kind == "RunnerAttemptOpened" and row["key"] == token and not refs:
+                opened[start] = data["sourceCommit"]
+            elif kind == "RunnerAttemptSpecified" and row["key"] == token + "/spec" and refs == [start]:
+                specified[start] = data["spec"]
+            elif kind == "RunnerAttemptFinished" and row["key"] == token + "/end":
+                expected = [start] + ([identity(source, token + "/spec")] if start in specified else [])
+                if refs != expected or data["status"] not in ("passed", "failed", "error", "cancelled", "timeout", "out-of-memory"):
+                    raise ValueError
+                item = dict(event=row["id"], attempt=token, status=data["status"], finishedAt=row["occurred"],
+                            sourceCommit=opened[start], spec=specified.get(start))
+                finished_by_id[row["id"]] = item
+                entry(name).setdefault("runnerFinishes", []).append(item)
+            elif (kind == "RunnerResultStaged" and row["key"] == token + "/stage"
+                  and refs == [identity(source, token + "/end")] and finished_by_id[refs[0]]["status"] == data["status"]
+                  and re.fullmatch("[0-9a-f]{64}", data["stagedSha256"])):
+                finished_by_id[refs[0]].update(stage=row["id"], stagedSha256=data["stagedSha256"])
+            else:
+                raise ValueError
+        except (KeyError, TypeError, ValueError):
+            if on_gap is None:
+                raise ValueError("invalid runner or collector observation") from None
+            on_gap(row)
+    for ref, stage in stages.items():
+        job, token = stage["job"], stage["attempt"]
+        finish = finished_by_id.get(identity("runner-attempts/" + job, token + "/end"))
+        for result in entry(job)["results"]:
+            if result["event"] == ref and result["attempt"].get("id") == token:
+                result["stagedSha256"] = stage["stagedSha256"]
+                if (finish and finish.get("stagedSha256") == stage["stagedSha256"]
+                        and finish["sourceCommit"] == result["sourceCommit"] and finish["status"] == result["status"]
+                        and finish["spec"] in (None, result["spec"])):
+                    result["runnerFinish"] = finish["event"]
+                    finish.setdefault("receipts", []).append(ref)
+
+
 if __name__ == "__main__":
     sys.exit(main())

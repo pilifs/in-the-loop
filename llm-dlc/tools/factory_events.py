@@ -545,6 +545,9 @@ def describe_jobs(groups, *, detailed=False):
             print("    resolved", request["event"], "→", " ".join(request["results"]) or "no matching receipt")
         if not group["requests"]:
             print("  no recorded request")
+        for finish in group.get("runnerFinishes", []):
+            receipts = " ".join(finish.get("receipts", ())) or "no matched collector receipt"
+            print("  runner", finish["attempt"], finish["status"], "·", receipts)
         for result in group["results"]:
             attempt = result["attempt"].get("id", "unknown")
             print(f'  {result["status"]}  execution {attempt}  result {result["event"]}')

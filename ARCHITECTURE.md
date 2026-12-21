@@ -643,7 +643,10 @@ Readiness resolution uses the same request and return path for actual job writes
 The [collector adapter](jobs/job_events.py) pins receipt bytes while collecting and
 checks retained outputs against the same bytes after releasing the collection locks.
 The [runner observer](jobs/attempt_observer.py) imports selected local attempt
-records by job ID. A reported start, outcome or capture state does not verify
+records by job ID. An opted-in runner also records completion and the staged
+result digest after it releases the job. The jobs view keeps these finishes
+separate from collector receipts and joins them by job, attempt, source,
+reported outcome and exact staging digest. A reported start, outcome or capture state does not verify
 any individual step or confirm delivery to the archive.
 
 The [plan operation observer](llm-dlc/tools/plan_attempts.py) records individual

@@ -109,7 +109,12 @@ def fixture(folder, cli, out, omit):
     job = calls[0]["job"]
     revision = commit("Count two lines", "items.txt", "verification/jobs", "verification/pipeline.toml")
     pipeline = ROOT / "jobs/pipeline.py"
-    call(sys.executable, "-B", pipeline, "run", "--rev", "HEAD", timeout=30)
+    with patch.dict(os.environ, ITL_EVENT_CLI=str(cli)):
+        call(sys.executable, "-B", pipeline, "run", "--rev", "HEAD", timeout=30)
+    group, = job_events.progress(Events(worker, cli).read(), job)
+    finish, = group["runnerFinishes"]
+    require(not group["results"] and finish["status"] == "passed" and finish["stagedSha256"],
+            "runner completion must be visible before collection")
     call(sys.executable, "-B", pipeline, "collect", "--json", timeout=30)
     import project_evidence
     result = project_evidence.JobOutput(worker, job)
@@ -129,7 +134,9 @@ def fixture(folder, cli, out, omit):
         require(Path(call(cli, "path")).parent == folder / "integration-state/itl", "wrong integration journal root")
         command = [sys.executable, "-IB", TOOLS / "factory_events.py", "--itl", cli, "import-job",
                    job, "--root", worker]
-        require(call(*command) == "3 new observations", "expected admission, result and stored receipt")
+        require(call(*command) == "4 new observations", "expected admission, result, storage and staging pin")
+        group, = job_events.progress(Events(integration, cli).read(), job)
+        require(group["results"][0]["stagedSha256"] == finish["stagedSha256"], "different collected stage")
         head = call(cli, "impact", "--head")
         require(call(*command) == "0 new observations" and call(cli, "impact", "--head") == head,
                 "repeating the same import changed the journal")

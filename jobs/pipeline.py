@@ -2628,6 +2628,15 @@ class Runner:
         self.release(job_id)
         print(f"{job_id}: {result['summary']}", flush=True)
 
+        # Outside the scheduler lock and after releasing claims and input leases.
+        if os.environ.get("ITL_EVENT_CLI") and not os.environ.get("ITL_EVENT_INVOCATION"):
+            try:
+                import attempt_observer
+                import job_events
+                attempt_observer.finished(attempt, job_events.destination(ROOT))
+            except Exception:
+                print("ITL runner history gap", file=sys.stderr)
+
     def raised(self, e) -> tuple[str, str]:
         """What a job is when the pipeline failed around its preparation or its steps: an error, unless the runner
         was being stopped. Then whatever was raised is the stop's doing as far as anyone can tell (an export or a

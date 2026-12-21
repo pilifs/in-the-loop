@@ -385,6 +385,17 @@ The storage follow-up is to remove this exception once a recorder outside
 the sandbox can accept bounded declarations, verify their provenance and
 identify missing evidence without requiring the worker to write the journal.
 
+## Runner and collector observations
+
+An explicitly configured runner with `ITL_EVENT_CLI` and no enclosing invocation
+records `RunnerAttemptFinished` and `RunnerResultStaged` after releasing the job.
+The runner needs the matching adapter and Python client. No service installation
+is changed by upgrading the foreground CLI. A later attempt scan can recover
+the finish alone. `jobs --json` shows these under `runnerFinishes` separately
+from collector results. A finish can link to `CollectedStageRecorded` only when
+the attempt, source, outcome and staged bytes agree in the same journal.
+No observation grants admission, proof status or authority to collect.
+
 ## Managed compaction history
 
 With a session-aware ITL binary, each controller leg continues one ITL session.

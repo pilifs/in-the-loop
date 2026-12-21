@@ -184,6 +184,12 @@ def receipt_events(job, raw, *, root=None):
     if collected := (receipt.get("collected") or {}).get("at"):
         yield event(source, pin + "/stored", "ReceiptStored", dict(job=job, receiptSha256=pin),
                     inputs=[identity(source, pin)], occurred=collected)
+    staged = (receipt.get("collected") or {}).get("staged")
+    token = attempt.get("id")
+    if (isinstance(staged, str) and re.fullmatch("[a-f0-9]{64}", staged) and isinstance(token, str)
+            and re.fullmatch(re.escape(job) + r"\.[0-9]{3,9}\.[a-f0-9]{6}", token)):
+        yield event(source, pin + "/stage", "CollectedStageRecorded",
+                    dict(job=job, attempt=token, stagedSha256=staged), inputs=[identity(source, pin)])
     yield from job_input_events.observations(receipt, pin)
 
 
@@ -360,6 +366,7 @@ def progress(rows, job=None, *, on_gap=None):
     """
     jobs = {}
     submissions, admitted, stored = {}, {}, {}
+    runner = []
     evidence = []
     sources = {"jobs/batch": "BatchSubmitted", "jobs/direct": "JobSubmitted"}
     matches = {}
@@ -371,7 +378,11 @@ def progress(rows, job=None, *, on_gap=None):
         source, kind, data = row["source"], row["kind"], row["data"]
         if row["version"] != 1:
             continue
-        if source in sources and kind in (sources[source], "JobResolved"):
+        if ((source.startswith("runner-attempts/") and kind in (
+                "RunnerAttemptOpened", "RunnerAttemptSpecified", "RunnerAttemptFinished", "RunnerResultStaged"))
+                or (source.startswith("collector/") and kind == "CollectedStageRecorded")):
+            runner.append(row)
+        elif source in sources and kind in (sources[source], "JobResolved"):
             try:
                 if kind == sources[source]:
                     direct = source == "jobs/direct"
@@ -416,6 +427,9 @@ def progress(rows, job=None, *, on_gap=None):
                 for key in result_keys(name, item):
                     matches.setdefault(key, []).append(row["id"])
 
+    if runner:
+        import attempt_observer
+        attempt_observer.project(runner, entry, on_gap)
     for name, group in jobs.items():
         for result in group["results"]:
             result["collectedAt"] = stored.get(result["event"])
