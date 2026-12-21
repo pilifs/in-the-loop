@@ -150,6 +150,8 @@ def _default(row):
             return "review-" + data["projection"]
     if source == "queue-lifecycle" and kind == "QueueTransitionRecorded":
         return "queue-transition"
+    if source.startswith("runner-admission/") and kind == "JobAdmissionRefused":
+        return "admission-refused"
     if source.startswith("runner-attempts/"):
         if kind == "RunnerAttemptInterrupted":
             return "runner-interrupted"
@@ -185,7 +187,7 @@ def _metadata(row, category):
                        "JobSubmissionAttempted", "BatchSubmissionAttempted", "PlanOperationAttempted",
                        "PlanOperationFinished", "TestRunRequested", "TestRunFinished", "WriterScanCompleted",
                        "DeliveryStateObserved", "CommandStateObserved", "SubmissionStateObserved",
-                       "AcceptedReviewChecked", "QueueTransitionRecorded", "RunnerAttemptInterrupted",
+                       "AcceptedReviewChecked", "QueueTransitionRecorded", "JobAdmissionRefused", "RunnerAttemptInterrupted",
                        "RunnerAttemptFinished", "RunnerAttemptObserved", *NATIVE_TAGS):
         result["kind"] = row["kind"]
     for name, choices in (("tool", ("file_read", "command_execution", "file_change", "manage_task", "web_search", "mcp_tool_call")),
@@ -291,7 +293,7 @@ def update(path, histories, *, rules=None, callback=None, callback_version=None,
     for func, version in ((callback, callback_version), (agent, agent_version)):
         _require((func is None and version is None) or (callable(func) and _label(version)),
                  "each supplied tagger requires a version")
-    policy = dict(builtin="v3", rules=digest, callback=callback_version, agent=agent_version)
+    policy = dict(builtin="v4", rules=digest, callback=callback_version, agent=agent_version)
     directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         info = os.fstat(directory)

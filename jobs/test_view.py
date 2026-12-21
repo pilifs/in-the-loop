@@ -350,6 +350,73 @@ class EveryJobHasOneStateAndItsReason(View):
         self.assertEqual({j["title"]: len(j["attempts"]) for j in view["jobs"]},
                          {"Unchanged registration": 1, "Changed adapter": 0, "Missing registered adapter": 0})
 
+    @cost("tool")
+    def test_project_refusal_survives_runner_polls_and_exit_until_the_reader_changes(self):
+        import project_inputs
+        repo = self.repo()
+        case = Path("verification/projects/example")
+        (repo.dir / case).mkdir(parents=True)
+        for path in ("comparison.json", "handoff.json"):
+            (repo.dir / case / path).write_text("{}")
+        plan = {"route": {"kind": "public-comparison", "asset": str(case)}}
+        (repo.dir / case / "plan.json").write_text(json.dumps(plan))
+        tools = repo.dir / "llm-dlc/tools"
+        tools.mkdir(parents=True)
+        for name in ("project_worker.py", "project_evidence.py", "project_reuse.py", "case_helpers.py"):
+            (tools / name).write_text("print('worker started')\n")
+        inputs = project_inputs.checkout(repo.dir, repo.dir / case)
+        key = project_inputs.work_key(inputs)
+        name = repo.submit2("Ready on the worker", "test", "--run", f"python3 llm-dlc/tools/project_worker.py {case} {key}")
+        job = repo.job(name)
+        job.update(projectWork=dict(directory=str(case), key=key, inputs=dict(inputs)), format=6)
+        repo.job_path(name).write_text(json.dumps(job))
+        repo.commit("registered job")
+
+        # Two readers of the same frozen commit, with one repository lock.
+        parent = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        worker = parent / "worker"
+        shutil.copytree(repo.dir, worker)
+        store = parent / "store"
+        store.mkdir()
+        env = {"VERIFY_REPO_STORE": str(store)}
+        reader = repo.dir / "jobs/project_inputs.py"
+        original = reader.read_bytes()
+        reader.write_bytes(original + b"\nold_inputs = inputs\ndef inputs(*a, **kw): return old_inputs(*a, **kw)[:-1]\n")
+        # Force two polls between scans, then inspect the exited runner from
+        # the side workspace. No sleep or scheduling race in the test.
+        drive = """import json,sys,pipeline as p
+polls = []
+def poll(self):
+    jobs = json.loads((self.state / 'scheduling.json').read_bytes())['jobs']
+    polls.append(jobs)
+    if len(polls) == 2:
+        self.stopping = True
+p.Runner.wait_for_worker = poll
+p.main(['run', '--rev', 'HEAD', '--watch'])
+assert len(polls) == 2 and polls[0] and polls[1] == polls[0]
+"""
+        output = subprocess.run([sys.executable, "-c", drive], cwd=repo.dir / "jobs", text=True,
+                                capture_output=True, env=dict(os.environ, VERIFY_REPO=str(repo.dir), **env), timeout=8)
+        self.assertEqual(output.returncode, 0, output.stderr)
+        self.assertIn("unrecognized registered project input:", output.stdout)
+        self.assertFalse((repo.dir / "verification/.state/attempts" / name).exists())
+
+        def wait():
+            script = ("import pathlib,sys,pipeline as p; root=pathlib.Path(sys.argv.pop(1)); p.starting_checkout=lambda: root; "
+                      "sys.exit(p.main())")
+            return subprocess.run([sys.executable, "-c", script, str(repo.dir), "wait", "--rev", "HEAD",
+                                   "--collected", name, "--timeout", "0", "--json"], cwd=worker / "jobs",
+                                  env=dict(os.environ, VERIFY_REPO=str(worker), **env), text=True, capture_output=True)
+
+        refusal = wait()
+        self.assertEqual(refusal.returncode, 5, refusal.stderr + refusal.stdout)
+        self.assertIn("last runner refused", refusal.stdout)
+        reader.write_bytes(original)
+        self.assertEqual(wait().returncode, 3)
+        repo.pipeline("run", "--rev", "HEAD", env=env)
+        row, = self.view(repo)[0]["jobs"]
+        self.assertEqual((row["state"], len(row["attempts"])), ("finished", 1))
+
     def test_from_a_file_nobody_committed_to_a_collected_result(self):
         repo = self.repo()
         passes = repo.submit2("Passes", "build", "--case", "C1", "--run", "true")
@@ -986,6 +1053,10 @@ class ARunnersCode(View):
             self.assertFalse(turn["additionalProperties"])
         self.assertEqual(pipeline.format_needed({"submitted": {"turn": {"leg": 1, "cycle": 2}}}),
                          (10, ["submitted.turn"]))
+        plain = {"projectWork": {"inputs": {}}}
+        self.assertEqual(pipeline.stamp_format(plain)["format"], 6)
+        plain["projectWork"]["reader"] = "schedule-cover/v1"
+        self.assertEqual(pipeline.stamp_format(plain)["format"], 11)
         self.assertEqual(table["level"], max([*table["introduced"].values(), *table["operation"].values()]))
         # A job on a readiness is of the level its operation's words need: the runner makes the view and the door its
         # steps run behind (gRPC #13083's and Jackson Dataformats Binary #905's task jobs failed on a runner of the

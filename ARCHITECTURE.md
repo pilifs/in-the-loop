@@ -2780,6 +2780,11 @@ standing collection error. The [pipeline](jobs/pipeline.py) exposes
 `wait --collected ID [ID ...]` for admitted receipts. A runner result alone
 cannot complete that wait. Status and collection use the same [batching
 window](jobs/batch.py).
+The runner publishes input refusals through the next scan. The [admission reader](jobs/admission_history.py)
+can report the last matching input refusal after exit, without controlling admission.
+The [project inventory](jobs/project_inputs.py) checks pinned data with the runner's own code.
+New registered schedule jobs declare their reader at job format level 11.
+An optional ITL refusal records identity and reason independently of attempts and receipts.
 
 Both automatic [collection paths](llm-dlc/tools/queue_keeping.py) share one 30-minute window from
 the oldest successful finish. One scoped collector commit covers the available jobs across batches.

@@ -43,6 +43,38 @@ class RunnerAttempts(unittest.TestCase):
     def observe(self, *jobs):
         return observer.observe(self.state, jobs or [JOB], self.history)
 
+    def test_refusal_pins_are_deduplicated_and_never_count_as_an_execution(self):
+        import admission_history as admission
+        import job_events
+        spec = {"id": JOB}
+        notice = admission.decision(spec, "b"*40, "c"*64, "invalid",
+                                    "unrecognized registered project input: private-path")
+        self.assertTrue(admission.matches(notice, spec, "b"*40))
+        self.assertFalse(admission.matches(notice, {"id": JOB, "format": 11}, "b"*40))
+        self.assertFalse(admission.matches(notice, spec, "d"*40))
+        with patch.dict(os.environ, {"ITL_EVENT_CLI": "stand-in"}, clear=True), \
+                patch.object(job_events, "destination") as destination:
+            history = destination.return_value
+            sent = set()
+            for _ in range(2):
+                admission.observe(self.state, {JOB: notice}, sent)
+            history.append_batches.assert_called_once()
+            row, = history.append_batches.call_args.args[0]
+            self.assertNotIn("private-path", json.dumps(row))
+            row["id"] = identity(row["source"], row["key"])
+            group, = job_events.progress([row])
+            self.assertEqual(group["refusals"][0]["reason"], "reader-inventory")
+            self.assertEqual((group["results"], group.get("runnerFinishes")), ([], None))
+            row["data"]["spec"] = "a"*64
+            gaps = []
+            self.assertEqual(job_events.progress([row], on_gap=gaps.append), [])
+            self.assertEqual(gaps, [row])
+            history.append_batches.side_effect = RuntimeError("private")
+            with contextlib.redirect_stderr(io.StringIO()) as diagnostics:
+                admission.observe(self.state, {JOB: notice}, set())
+            self.assertIn("ITL admission history gap", diagnostics.getvalue())
+            self.assertNotIn("private", diagnostics.getvalue())
+
     def test_opening_then_finish_then_capture_recovery_are_distinct_and_replayable(self):
         a = self.attempt
         attempts.begin(self.state, OTHER, None, "private-host").finished("passed")

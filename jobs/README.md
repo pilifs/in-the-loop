@@ -139,6 +139,13 @@ If the client drops the marker, the scope is unavailable or the checkout differs
 The marker is a local attribution claim. It grants no authority and supplies no proof of execution.
 The field requires [job format level 10](schema/job-format.json). Earlier runners hold such jobs until handover.
 
+Generated schedule jobs now name the `schedule-cover/v1` input reader in `projectWork.reader`.
+Submission stamps level 11. A runner below that level holds the job until compatible code lands.
+Older registrations retain their original level and input checks. When extending the input inventory,
+land the reader first and check the runner's level with `pipeline.py view` before submitting an
+expensive batch. Preparing a manifest alone queues nothing. A lower priority changes order only.
+Never remove a registration to make a job pass admission.
+
 ### Step timeout evidence
 
 [The time rules](timeout_policy.py) give an explicit job timeout precedence over the default of four times
@@ -1333,6 +1340,18 @@ Both observers are optional. The [walkthrough](../llm-dlc/factory-events.md) sho
 inspect one job, import an existing receipt and rebuild the request and result view offline.
 
 ## The state of every job, and its reason
+
+A runner keeps a refused job visible between scans. A worker can see a different input inventory
+from the checkout whose runner decides admission. When a one-shot runner exits, the worker can still
+report a hold from the last project input refusal (`lastAdmission`) for the same job, source,
+specification and runner code. A new runner or changed code invalidates it. A claim or receipt
+takes precedence. A recorded refusal consumes no attempt. `wait --collected` reports a hold
+with exit 5. A batch wait still accounts for all its rows.
+
+With the keeper's ITL opt-in, `JobAdmissionRefused` records a bounded reason, job, source,
+specification digest and runner digest. Repeated decisions with identical pins share one event.
+A later successful admission has its own evidence. The result's historical timing decisions
+remain distinct from live observations.
 
 `python3 jobs/pipeline.py view` prints one document, `itl-job-lifecycle/v1`, with every job the queue's commits
 hold, every job file not yet committed, and every result this machine has: each with **one state and the reason

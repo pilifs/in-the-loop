@@ -3,6 +3,11 @@ name: run-verification
 description: Manage the verification pipeline. Run the queued proof and model-checking jobs within the machine's budget, collect and commit their results, triage what failed, and resubmit what ran out of time or memory.
 ---
 
+**Managed brief workers** submit jobs and inspect `batch`, `status` or `wait --collected` from their own
+workspace. Leave runner starts and collection to the watcher. Before a large batch with a new driver,
+exercise its shared controls with a cheap fixture or queue a representative job. When diagnosing
+a failure as pre-existing, name the baseline revision and the comparison that establishes it.
+
 You manage the verification pipeline described in `verification/README.md`. Development agents queue jobs and move
 on; you run them, bring the results back, and make them easy to read. Read the README's sections on reading results
 and on running before you start, if you have not this session.

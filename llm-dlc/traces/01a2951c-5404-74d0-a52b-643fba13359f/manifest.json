@@ -12,30 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T13:07:32.768Z",
-  "duration_seconds": 60450,
+  "ended": "2026-12-21T13:12:46.708Z",
+  "duration_seconds": 60764,
   "stats": {
     "turns": 45,
-    "api_calls": 2197,
-    "tool_calls": 3866,
-    "tool_errors": 56,
+    "api_calls": 2235,
+    "tool_calls": 3930,
+    "tool_errors": 58,
     "compactions": 7,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 4389293,
-      "output_tokens": 923913,
-      "cache_read_input_tokens": 632651710,
+      "input_tokens": 4444703,
+      "output_tokens": 934183,
+      "cache_read_input_tokens": 643068860,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1885,
-    "Bash": 1840,
-    "followup_task": 63,
-    "send_message": 31,
+    "exec": 1911,
+    "Bash": 1872,
+    "followup_task": 64,
+    "send_message": 35,
     "spawn_agent": 23,
     "request_user_input_async": 12,
-    "list_agents": 5,
+    "list_agents": 6,
     "sleep": 3,
     "apply_patch": 2,
     "send_message_to_user_async": 2
@@ -150,24 +150,24 @@
     {
       "index": 7,
       "started": "2026-12-21T12:43:10.233Z",
-      "ended": "2026-12-21T13:07:32.768Z",
+      "ended": "2026-12-21T13:12:46.708Z",
       "turns": 2,
-      "api_calls": 85,
+      "api_calls": 123,
       "usage": {
-        "input_tokens": 245207,
-        "output_tokens": 29129,
-        "cache_read_input_tokens": 13105906,
+        "input_tokens": 300617,
+        "output_tokens": 39399,
+        "cache_read_input_tokens": 23523056,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 248989
+      "peak_context_tokens": 298728
     }
   ],
   "log": {
-    "sha256": "29d156898ac1f9adf2462a986ac2ca1e9a5523d6410dd1675d2382233e38c6de",
-    "bytes": 31775887,
-    "lines": 17535,
+    "sha256": "39f47cb1dbcb5bef56c8f1a6d9bd3cea2cca325c34d5245cf235aa35361200da",
+    "bytes": 32289296,
+    "lines": 17832,
     "gzip_bytes": null,
-    "cutId": "f099e61b26c881a5f0bfcd46008a765fd85b6b63a610dedc4adc23ab48e741fe",
+    "cutId": "3988a90541ff7861dfb89fe7da5a18dd0368e4be43e3f7a8cb3829ebddf3847b",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -844,6 +844,14 @@
       "summary": "Reuse writer state pages in stable event order",
       "body": "Store the state references in writer sequence order so new submissions cannot shift every subsequent page. Keep historical scan IDs across idle upgrades and preserve the status view's native ordering.\n\nNine writer observer tests passed. Replaying 82 scans kept all checked states and reduced new pages from 2,279 to 83. In disposable ITL journals eight changes to 7,500 states added 156,060 bytes instead of 2,358,634. Also exercised upgrades, rollback and no-op reads.",
       "log_sha256": "29d156898ac1f9adf2462a986ac2ca1e9a5523d6410dd1675d2382233e38c6de"
+    },
+    {
+      "change_id": "xpqrnyxnmsotnwzytmuozzlsxmpnrvsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retain pinned project refusals and declare the schedule reader",
+      "body": "A worker can have newer admission code than the runner. Keep refusals visible across polls, and show a matching input rejection after exit until the next runner or code change. Distinguish missing files from unrecognized inputs, mark new schedule jobs as requiring level 11 and observe opt-in admission refusals separately from attempts. Preserve the existing clock contract.\n\nPassed 40 focused tests covering cross-workspace waits, runner polls and exit, one execution after upgrade, legacy formats, mixed batches, project registration, ITL failure isolation, tags and clock controls.",
+      "log_sha256": "39f47cb1dbcb5bef56c8f1a6d9bd3cea2cca325c34d5245cf235aa35361200da"
     }
   ],
   "logs": {
@@ -1600,6 +1608,15 @@
       "lines": 17535,
       "gzip_bytes": null,
       "cutId": "f099e61b26c881a5f0bfcd46008a765fd85b6b63a610dedc4adc23ab48e741fe",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "39f47cb1dbcb5bef56c8f1a6d9bd3cea2cca325c34d5245cf235aa35361200da": {
+      "url": null,
+      "bytes": 32289296,
+      "lines": 17832,
+      "gzip_bytes": null,
+      "cutId": "3988a90541ff7861dfb89fe7da5a18dd0368e4be43e3f7a8cb3829ebddf3847b",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

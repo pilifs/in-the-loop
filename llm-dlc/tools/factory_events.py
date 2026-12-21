@@ -535,6 +535,9 @@ def describe_jobs(groups, *, detailed=False):
     import job_evidence
     for group in groups:
         print(group["job"])
+        for refusal in group.get("refusals", []):
+            print("  admission", refusal["state"], refusal["reason"], "at", refusal["sourceCommit"],
+                  "by runner", refusal["runner"][:12])
         for request in group["requests"]:
             row = f' batch {request["batch"]} row {request["row"]}' if request["row"] else ""
             print(f'  {request["action"]}{row}  request {json.dumps(request["request"])}  attempt {request["attempt"]}')
