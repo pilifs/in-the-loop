@@ -1,0 +1,611 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba",
+  "title": "ThreeTen 36,864-pair oracle and strategy evaluation (bitwuzla-finite)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 9.5s, peak 241.4 MiB (estimated 4m00s, 5.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (evaluate ThreeTen strategy) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/21/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.json",
+    "sha256": "506fafce563ffb5bdbf5fbbf90b753335592cd0351a70d7cee7fbc916451491d",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba",
+      "title": "ThreeTen 36,864-pair oracle and strategy evaluation (bitwuzla-finite)",
+      "description": "Reopen ThreeTen (examples/310-threeten-complete-hours) on its original classpath, observed org.threeten.bp.chrono.Chronology premise, ConcurrentHashMap model, unwind 32, max-array-length 8 and 600s deadline, check all 36,864 ordered pairs against the direct JVM oracle, and record strategy, limits, query counts, CPU, wall and peak RSS on the same checker revision.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "case": "310-threeten-complete-hours",
+      "batch": {
+        "id": "finite-words-310-strategies",
+        "row": "bitwuzla-finite",
+        "work": "afb310bae97d0b3832b8d5a21d862c3eba2f6a7ce3590bbb42f112a75ea7070b"
+      },
+      "submitted": {
+        "at": "2026-12-21T08:18:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b"
+        },
+        {
+          "readiness": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585"
+        },
+        {
+          "readiness": "042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "5G",
+        "duration": "4m",
+        "timeout": "15m",
+        "disk": "5G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "evaluate ThreeTen strategy",
+          "phase": "proof",
+          "run": "python3 verification/experiments/finite-words-and-schedule-checks/measure_310.py --mode bitwuzla-finite verification/experiments/finite-words-and-schedule-checks/threeten/bitwuzla-finite.json"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/finite-words-and-schedule-checks/threeten/bitwuzla-finite.json"
+      ]
+    }
+  },
+  "sourceCommit": "e1f54cbf81d0b93107c9c17e5688cd7c3c699b53",
+  "runnerRoles": {
+    "source": "e1f54cbf81d0b93107c9c17e5688cd7c3c699b53",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3bf86e73611f6364fb02ab36bc60c799536f04c9",
+        "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+        "formatLevel": 10
+      },
+      "inputs": [
+        {
+          "key": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-080548-resolve-c70c6da8c239-read-the-original-c",
+            "host": "claude-vm"
+          }
+        },
+        {
+          "key": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-081615-resolve-2bf8e5b101a7-threeten-310-source",
+            "host": "claude-vm"
+          }
+        },
+        {
+          "key": "042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261205-054839-resolve-042cc9534a0f-matched-checker-the",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3bf86e73611f6364fb02ab36bc60c799536f04c9",
+        "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+        "formatLevel": 10
+      }
+    }
+  },
+  "startedAt": "2026-12-21T08:35:53+00:00",
+  "finishedAt": "2026-12-21T08:40:31+00:00",
+  "wallSeconds": 278.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2523440,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "ad5201169e6641d5a7ebe0013d38158e",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 85666959360
+        }
+      ]
+    },
+    "code": {
+      "digest": "e80df6ba7ca47d58ba5e57365c1a5a458956087e62eb795067e8c90a75f88d60",
+      "commit": "3bf86e73611f6364fb02ab36bc60c799536f04c9",
+      "formatLevel": 10
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 8053063680,
+    "timeoutSeconds": 900.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 5368709120,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 253157376,
+    "wallSeconds": 9.5,
+    "cpuSeconds": 17.4,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "evaluate ThreeTen strategy",
+      "run": "python3 verification/experiments/finite-words-and-schedule-checks/measure_310.py --mode bitwuzla-finite verification/experiments/finite-words-and-schedule-checks/threeten/bitwuzla-finite.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 9.296149999834597,
+        "truncated": false
+      },
+      "timeoutSeconds": 900.0,
+      "cancelled": false,
+      "wallSeconds": 9.498,
+      "cpuSeconds": 17.447,
+      "cpuThrottledSeconds": 3.579,
+      "peakMemoryBytes": 253157376,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-evaluate-threeten-strategy.log",
+        "lines": 10,
+        "bytes": 1124,
+        "sha256": "7f6e4e44b9b2466435b46d763e54cb70a2ff2ee04e7757661831b216f2347b1c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/work/verification/experiments/finite-words-and-schedule-checks/measure_310.py\", line 505, in <module>",
+        "    main()",
+        "    ~~~~^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/work/verification/experiments/finite-words-and-schedule-checks/measure_310.py\", line 488, in main",
+        "    data[\"oracle\"] = verify_oracle(work, plan, prepared)",
+        "                     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/work/verification/experiments/finite-words-and-schedule-checks/measure_310.py\", line 135, in verify_oracle",
+        "    raise ValueError(f\"{rev} JVM correspondence control failed\")",
+        "ValueError: parent JVM correspondence control failed"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/finite-words-and-schedule-checks/threeten/bitwuzla-finite.json",
+      "change": "added",
+      "bytes": 530,
+      "sha256": "71bf7c61ae057dcdf3c9a8570a0ea8582ea50cbe58b662177004e6291002fe0f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-21T08:48:55+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/experiments/finite-words-and-schedule-checks/threeten/bitwuzla-finite.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "02dd52200e6439907eb20b817f511e55d947694d09beb4456eb42b467d6d2a8e",
+    "disk": {
+      "resultBytes": 65536,
+      "retainedBytes": 3840630784
+    }
+  },
+  "attempt": {
+    "id": "20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/001-9f8e0c",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "c70c6da8c23984a0068d2a1c743ab5fd4c3b36faa3af8ff04d3cf7201df9760b",
+      "view": "/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/readiness/c70c6da8c23984a0",
+      "env": "JVM_TIMING_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/readiness/c70c6da8c23984a0/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/readiness/c70c6da8c23984a0/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/readiness/c70c6da8c23984a0/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T08:06:44+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets/sha256",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/guava.git",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/e8f19222180ef96f-1968504a/out-1/jdk-17.0.10+7",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/parent/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "b70d2208e1ad61a1495af32cbf19fc3275f130ed6d5aa493c2e7d8ed9138d4b8",
+          "files": 1,
+          "bytes": 3086703
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/e6c51401d3c0914f-334437eb/out-1/artifacts/fix/guava-999.0.0-HEAD-jre-SNAPSHOT.jar",
+          "verified": true,
+          "sha256": "b1836bd04bded85cd00db8e28c0fca878b51e775c38883d8d6443002389ac071",
+          "files": 1,
+          "bytes": 3087714
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-080548-resolve-c70c6da8c239-read-the-original-c",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    },
+    {
+      "key": "2bf8e5b101a78f06a64724738ae9f1928b58a8201b1408bf433ea5c81b884585",
+      "view": "/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/readiness/2bf8e5b101a78f06",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/readiness/2bf8e5b101a78f06/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/readiness/2bf8e5b101a78f06/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/readiness/2bf8e5b101a78f06/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T08:19:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/threetenbp.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-081615-resolve-2bf8e5b101a7-threeten-310-source",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    },
+    {
+      "key": "042cc9534a0f4119462b7e9003a777f0087e4535d6a7d35a229db2ee1e3d8395",
+      "view": "/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/readiness/042cc9534a0f4119",
+      "env": "FVO_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/readiness/042cc9534a0f4119/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/readiness/042cc9534a0f4119/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba/20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c/readiness/042cc9534a0f4119/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-05T05:55:10+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cargo/registry",
+          "verified": false
+        },
+        {
+          "path": "~/code/in-the-loop/.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu",
+          "verified": true,
+          "sha256": "33fc8c6cca64dbab44206dd20b56221b3cc848d6bc7518c41e860dde772844f5",
+          "files": 154,
+          "bytes": 621105178
+        },
+        {
+          "path": "~/tools/z3/z3-5.3.3-x64-glibc-2.39",
+          "verified": true,
+          "sha256": "3916939f4bd155693acef39798409113993d2caee3745ad83bd154bb9bc3464d",
+          "files": 41,
+          "bytes": 223038427
+        },
+        {
+          "path": "~/tools/bitwuzla/bitwuzla-0.8.2",
+          "verified": true,
+          "sha256": "b2f8a1faa6cc2730f443874bb6f890d3e21d74bb42a7c0f2c1fc70f76c912aff",
+          "files": 13,
+          "bytes": 5724432
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261205-054839-resolve-042cc9534a0f-matched-checker-the",
+        "host": "claude-vm"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "b2a4c77de7f39b589cf7d40fe54d5c4b9f633f1e",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/b2a4c77de7f39b589cf7d40fe54d5c4b9f633f1e/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 267.2,
+  "declared": [
+    {
+      "path": "verification/experiments/finite-words-and-schedule-checks/threeten/bitwuzla-finite.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "evaluate ThreeTen strategy",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1073.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 278.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 267.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 9.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 17.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 9.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-21T08:35:08+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-21T08:35:51+00:00",
+      "admittedAt": "2026-12-21T08:35:53+00:00",
+      "startedAt": "2026-12-21T08:35:53+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 45.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261221T084031Z-060430b45d3e6114",
+      "outputs": "20261221T084031Z-202838ff32df4f62",
+      "diff": "20261221T084031Z-314865d800236214",
+      "workdir": "20261221T084346Z-414036be565a05d9"
+    }
+  },
+  "storage": {
+    "allocation": "20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba.001.9f8e0c",
+    "generation": "03450e5dd63d9ea4701f9eb1da275850",
+    "access": "ordinary",
+    "review": {
+      "members": 54,
+      "bytes": 633547,
+      "allocation": "5f1e6bbdeab7d9de02f3af88ce4808e6",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 5368709120,
+    "freeAtStartBytes": 376726953984,
+    "peakBytes": 3840606208,
+    "endBytes": 3840606208,
+    "retainedBytes": 3840606208,
+    "samples": 17,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3840585728,
+        "bytes": 3840585728,
+        "inodes": 144133
+      }
+    }
+  }
+}

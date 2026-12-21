@@ -12,27 +12,27 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-21T08:45:09.058Z",
-  "duration_seconds": 3079062,
+  "ended": "2026-12-21T08:49:04.177Z",
+  "duration_seconds": 3079297,
   "stats": {
-    "turns": 4581,
-    "api_calls": 21205,
-    "tool_calls": 18806,
+    "turns": 4582,
+    "api_calls": 21215,
+    "tool_calls": 18816,
     "tool_errors": 188,
     "compactions": 52,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 52078,
-      "output_tokens": 9098211,
-      "cache_read_input_tokens": 6626006085,
-      "cache_creation_input_tokens": 32764750
+      "input_tokens": 52100,
+      "output_tokens": 9104889,
+      "cache_read_input_tokens": 6630152503,
+      "cache_creation_input_tokens": 32775659
     }
   },
   "tools": {
-    "Bash": 18109,
+    "Bash": 18117,
     "SendMessage": 305,
-    "Edit": 110,
-    "Read": 56,
+    "Edit": 111,
+    "Read": 57,
     "ToolSearch": 55,
     "AskUserQuestion": 53,
     "Write": 47,
@@ -111,6 +111,7 @@
     "~/code/in-the-loop-checkpoint-review/llm-dlc/tools/test_checkpoint.py",
     "~/code/in-the-loop-keeper-ignored-outputs/jobs/pipeline.py",
     "~/code/in-the-loop-keeper-ignored-outputs/jobs/test_view.py",
+    "~/code/in-the-loop-keeper-ignored-outputs/llm-dlc/tools/queue_keeping.py",
     "~/code/in-the-loop-prove-setup/verification/default_tests.py",
     "~/code/in-the-loop-prove-setup/verification/pipeline.py",
     "~/code/in-the-loop-prove-setup/verification/test_default_tests.py",
@@ -854,24 +855,24 @@
     {
       "index": 52,
       "started": "2026-12-21T06:40:27.071Z",
-      "ended": "2026-12-21T08:45:09.058Z",
-      "turns": 17,
-      "api_calls": 284,
+      "ended": "2026-12-21T08:49:04.177Z",
+      "turns": 18,
+      "api_calls": 294,
       "usage": {
-        "input_tokens": 598,
-        "output_tokens": 158322,
-        "cache_read_input_tokens": 72070924,
-        "cache_creation_input_tokens": 395627
+        "input_tokens": 620,
+        "output_tokens": 165000,
+        "cache_read_input_tokens": 76217342,
+        "cache_creation_input_tokens": 406536
       },
-      "peak_context_tokens": 410029
+      "peak_context_tokens": 420938
     }
   ],
   "log": {
-    "sha256": "878ec2947090ca42be14f58a9aba6e7d32cc44a514c7b2b5d2942f1552b6d96f",
-    "bytes": 81863561,
-    "lines": 105498,
+    "sha256": "631639dcbeb729a85d4cc07fb35b10bf9acb9b8e3bfd712a2bdbb56d319665a5",
+    "bytes": 81908240,
+    "lines": 105565,
     "gzip_bytes": null,
-    "cutId": "5c38e7ba79fd5dee7327c88d6faa8c2bd970c91430fbf50f6c58279e4f3899ef",
+    "cutId": "449f6790e4182ec9dbfe5a8781f027607957e15e9ace6760792388986569d9dc",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -55402,6 +55403,14 @@
       "summary": "Record a finding for tests that download their own dependencies at run time",
       "body": "Boot U16 and U18's landed Log4J2LoggingSystemTests (and U16's jbossLogging tests) use @ClassPathOverrides, which Spring Boot's ModifiedClassPathClassLoader resolves inside the test JVM from ~/.m2 and then Maven Central, bypassing the repository door; setup could not make them ready offline, and the cases fell back to jars-offline at builds. Per the user (2026-12-21), tests should have no side effects and their dependencies should be set up in advance: the finding lists three options (static discovery of the coordinates, routing the test JVM through the door during the fetch run, a container per test step whose only egress is a recording cache) and cross-references S19 and VF-076.",
       "log_sha256": "878ec2947090ca42be14f58a9aba6e7d32cc44a514c7b2b5d2942f1552b6d96f"
+    },
+    {
+      "change_id": "kmuxzrxvpkoqsoksnuuryorpopvqpwlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "finite-words-310-strategies · 5 failed",
+      "body": "Outputs applied for 0 of the 5 job(s); 5 kept under outputs/, not applied (the job didn't pass). 20261221-081800-finite-words-310-str-bitwuzla-finite-afb310ba: failed: 1 failed step(s) in 9.5s, peak 241.4 MiB (estimated 4m00s, 5.0 GiB); 1 output file(s) changed 20261221-081800-finite-words-310-str-cadical-clock-b32d0fd4: failed: 1 failed step(s) in 9.7s, peak 217.1 MiB (estimated 12m00s, 5.0 GiB); 1 output file(s) changed 20261221-081800-finite-words-310-str-cadical-finite-6dc67fd6: failed: 1 failed step(s) in 9.7s, peak 214.5 MiB (estimated 12m00s, 5.0 GiB); 1 output file(s) changed 20261221-081800-finite-words-310-str-cadical-reversals-sa-fc25b627: failed: 1 failed step(s) in 9.7s, peak 237.2 MiB (estimated 22m00s, 5.0 GiB); 1 output file(s) changed 20261221-081800-finite-words-310-str-finite-words-7666b4c5: failed: 1 failed step(s) in 9.7s, peak 234.0 MiB (estimated 3m00s, 5.0 GiB); 1 output file(s) changed Collected by the watcher of the finite-words-and-schedule-checks run.",
+      "log_sha256": "631639dcbeb729a85d4cc07fb35b10bf9acb9b8e3bfd712a2bdbb56d319665a5"
     }
   ],
   "logs": {
@@ -78058,6 +78067,15 @@
       "lines": 105498,
       "gzip_bytes": null,
       "cutId": "5c38e7ba79fd5dee7327c88d6faa8c2bd970c91430fbf50f6c58279e4f3899ef",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "631639dcbeb729a85d4cc07fb35b10bf9acb9b8e3bfd712a2bdbb56d319665a5": {
+      "url": null,
+      "bytes": 81908240,
+      "lines": 105565,
+      "gzip_bytes": null,
+      "cutId": "449f6790e4182ec9dbfe5a8781f027607957e15e9ace6760792388986569d9dc",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
