@@ -497,7 +497,7 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
             "scenario": scenario,
             "actors": actors,
             "memoryModel": "sequential consistency",
-            "jvm": "stand-in",
+            "jvm": records[0]["jvm"],
             "jdk": schedule_explorer.jdk_release(jdk),
             "vmOptions": ["-Xint"],
             "timedWaits": options.get("timed_waits"),
@@ -652,6 +652,8 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
         bad_cases = [
             (lambda q: q["claims"][0].update(actors=0), "register the scenario"),
             (lambda q: q["claims"][0].update(runLimits={"parent": 0}), "runLimits must assign positive integers"),
+            (lambda q: q["claims"][0].update(runLimits=[]), "runLimits must assign positive integers"),
+            (lambda q: q["claims"][0].update(runLimits=None), "runLimits must assign positive integers"),
             (lambda q: q["claims"][0].update(maxTransitions=0), "maxTransitions must be a positive integer"),
             (lambda q: q["claims"][0].update(claim="UNKNOWN.99"), "register the scenario"),
             (
@@ -676,6 +678,9 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
             project_evidence.job_manifest(self.root, self.pair)
         self.write_registration(route_extra={"timeoutSeconds": 0})
         with self.assertRaisesRegex(Problem, "invalid route.scheduleCover.timeoutSeconds"):
+            project_evidence.job_manifest(self.root, self.pair)
+        self.write_registration(route_extra={"resources": []})
+        with self.assertRaisesRegex(Problem, "resources must be an object"):
             project_evidence.job_manifest(self.root, self.pair)
         self.write_registration()
 
@@ -708,6 +713,41 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
                 pw.run_public(self.plan, self.handoff_doc, self.handoff_doc["tasks"][0], self.public, legacy_out, self.root / "legacy-work", legacy_res)
         self.assertEqual(len(self.explore_calls), 0)
         self.assertEqual([r["kind"] for r in legacy_res["rows"]], ["finite", "finite"])
+
+    def test_worker_readback_requires_the_registered_stage_budget_and_jvm(self):
+        from unittest.mock import patch
+
+        self.question["claims"][0]["maxTransitions"] = 100
+        self.write_registration()
+        _, raw = self.run_worker_job()
+        out = self.directory / "runs" / raw["job"]
+        row = next(r for r in raw["rows"] if r["claim"] == "C.1" and r["side"] == "fix")
+        stage_path = self.directory / row["stageReceipt"]
+        receipt_path = self.directory / row["receipt"]
+        original = json.loads(stage_path.read_bytes())
+        receipt = json.loads(receipt_path.read_bytes())
+
+        def read(**kwargs):
+            return project_schedule_cover.qualify(self.root, self.directory, row, self.plan, raw, out, **kwargs)
+
+        self.assertEqual(read()["kind"], "schedule cover")
+        with patch.object(project_schedule_cover.job_setup, "shown", return_value=None):
+            with self.assertRaisesRegex(Problem, "missing registered schedule input"):
+                read(source_commit="a" * 40)
+        stage_path.unlink()
+        with self.assertRaisesRegex(Problem, "missing schedule-cover output"):
+            read()
+        for field, value in (("side", "parent"), ("claim", "F.1"), ("verdict", "refuted"), ("runLimit", 10),
+                             ("maxTransitions", 20), ("complete", 1), ("replayRuns", 2), ("objective", "first-outside-witness"),
+                             ("receiptSha256", "c" * 64), ("classpathSha256", "c" * 64), ("recordsSha256", "c" * 64)):
+            with self.subTest(field=field), self.assertRaisesRegex(Problem, "stage record disagrees"):
+                stage_path.write_text(json.dumps({**original, field: value}))
+                read()
+        for field, value in (("memoryModel", "other"), ("vmOptions", []), ("jdk", {"JAVA_VERSION": "8"})):
+            receipt_path.write_text(json.dumps({**receipt, field: value}))
+            stage_path.write_text(json.dumps({**original, "receiptSha256": sha(receipt_path.read_bytes())}))
+            with self.subTest(field=field), self.assertRaisesRegex(Problem, "JDK or registered JVM"):
+                read()
 
     def test_role_admission_and_control_dependencies_withhold_cleanly_after_full_validation(self):
         import contextlib
@@ -776,8 +816,11 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 project_worker.main(self.directory)
 
-        self.assertEqual([(c["claim"], c["side"]) for c in self.explore_calls], [("C.1", "parent"), ("C.1", "fix")])
+        # Independent workers may start in either order. The published rows still follow registration order.
+        self.assertCountEqual([(c["claim"], c["side"]) for c in self.explore_calls], [("C.1", "parent"), ("C.1", "fix")])
         raw = json.loads((self.directory / "runs" / job_id / "execution.json").read_bytes())
+        self.assertEqual([(r["claim"], r["side"]) for r in raw["rows"] if r["kind"] == "schedule-cover"],
+                         [("C.1", "parent"), ("C.1", "fix")])
         self.assertEqual(len(raw["rows"]), 8)
         rows_by_key = {(r["claim"], r["side"]): r for r in raw["rows"]}
         self.assertEqual(rows_by_key[("C.2", "parent")]["blocker"], "upstream-test role unavailable")
@@ -986,7 +1029,7 @@ class ExecutableRegisteredScheduleQuestion(unittest.TestCase):
         by_key2 = {(r["claim"], r["side"]): r for r in raw2["rows"]}
         out2 = self.directory / "runs" / job2
         swapped_row = {**by_key2[("C.1", "parent")], "receipt": by_key2[("C.1", "fix")]["receipt"]}
-        with self.assertRaisesRegex(Problem, "ordered classpath, roles or archive digests differ"):
+        with self.assertRaisesRegex(Problem, "evidence path differs from the registered claim or side"):
             project_schedule_cover.qualify(self.root, self.directory, swapped_row, self.plan, raw2, out2)
 
         # (b) Reordered dependencies in classpath.json -> refused!

@@ -370,7 +370,9 @@ and `stage.json` (`before-receipt`, `controller-refusal`, `limit-reached`, `earl
 
 The publisher independently reopens the collector outputs, reads the run records again with `lib/python/schedule_cover.py`,
 rederives the verdict, witness and any secondary checks, and requires the ordered classpath, roles, archive digests,
-scenario sources and explorer digests to match. The review then says `schedule cover` (complete search, every schedule
+scenario sources and explorer digests to match. For shared execution it also checks the JDK version and JVM options,
+the stage's claim and side, its file digests, the search policy and limits, and the rederived counts and verdict.
+The review then says `schedule cover` (complete search, every schedule
 allowed), `schedule counterexample` (a disallowed schedule repeated from the initial state), or `open` with the failing
 stage and first blocker. A cover is not a strict native proof and is counted apart from one.
 [Worker and qualification code](tools/project_schedule_cover.py)

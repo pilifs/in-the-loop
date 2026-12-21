@@ -35,6 +35,7 @@ from project_evidence import (
     pinned_runtime,
     route_task,
     scoped_runtime,
+    verify_public_runtime,
     within,
     write,
 )
@@ -100,7 +101,7 @@ def worker_route_options(plan: dict) -> dict:
     timeout_seconds = pin.get("timeoutSeconds", DEFAULT_TIMEOUT_SECONDS)
     if not _is_int(timeout_seconds) or timeout_seconds < 1:
         raise Problem(f"invalid route.scheduleCover.timeoutSeconds: {timeout_seconds!r}")
-    raw_res = pin.get("resources") or {}
+    raw_res = pin.get("resources", {})
     if not isinstance(raw_res, dict):
         raise Problem("route.scheduleCover.resources must be an object")
     unknown_res = sorted(set(raw_res) - {"cpus", "memory", "memoryLimit", "disk"})
@@ -202,7 +203,7 @@ def registration(directory: Path, plan: dict) -> dict[str, dict]:
                 raise Problem(f"{claim_id}: deployment must be a non-empty string")
             if entry.get("timedWaits") not in (None, "never-expire"):
                 raise Problem(f"{claim_id}: unsupported timedWaits {entry.get('timedWaits')!r}")
-            limits = entry.get("runLimits") or {}
+            limits = entry.get("runLimits", {})
             if (
                 not isinstance(limits, dict)
                 or not set(limits) <= set(expected)
@@ -682,6 +683,7 @@ def run_worker_schedules(
             "stage": stage,
             "objective": entry.get("objective", "exhaustive"),
             "runLimit": (entry.get("runLimits") or {}).get(side, DEFAULT_RUN_LIMIT),
+            **({"maxTransitions": entry["maxTransitions"]} if "maxTransitions" in entry else {}),
             "receiptPresent": True,
             "receiptSha256": digest(receipt_bytes),
             "classpathSha256": digest(classpath_bytes),
@@ -750,15 +752,21 @@ def first_stop(summary: dict) -> str:
     return f"The exploration stopped short: {stop}."
 
 
-def _committed_or_tree_sha(root: Path, rel_path: str, source_commit: str | None) -> str | None:
-    if source_commit and re.fullmatch(r"[0-9a-f]{40}", source_commit):
-        shown = job_setup.shown(source_commit, rel_path)
-        if shown is not None:
-            return digest(shown)
-    candidate = root / rel_path
-    if candidate.is_file():
-        return digest(candidate.read_bytes())
-    return None
+def _committed_or_tree_sha(root: Path, rel_path: str, source_commit: str | None) -> str:
+    if source_commit is None:
+        return digest(within(root, rel_path).read_bytes())
+    if not re.fullmatch(r"[0-9a-f]{40}", source_commit):
+        raise Problem("invalid schedule job sourceCommit")
+    shown = job_setup.shown(source_commit, rel_path)
+    if shown is None:
+        raise Problem(f"missing registered schedule input at job sourceCommit: {rel_path}")
+    return digest(shown)
+
+
+def _check_stage(document, **expected):
+    for field, value in expected.items():
+        if not isinstance(document, dict) or type(document.get(field)) is not type(value) or document[field] != value:
+            raise Problem(f"schedule-cover stage record disagrees with registration or evidence: {field}")
 
 
 def _read_case_output(root: Path, directory: Path, out: Path, rel_from_case: str, evidence=None, collector_case=None) -> bytes:
@@ -798,15 +806,13 @@ def _verify_worker_classpath_and_sources(
 ) -> list[dict]:
     """Independently verify source digests, explorer/controller digests, effective load order, roles and no-shadowing."""
     srcs = scenario_sources(directory, entry)
-    if source_commit and re.fullmatch(r"[0-9a-f]{40}", source_commit):
+    if source_commit is not None:
         case_rel = directory.relative_to(root).as_posix()
         pin_rel = f"{case_rel}/{plan['route']['scheduleCover']['path']}"
-        shown_q = job_setup.shown(source_commit, pin_rel)
-        if shown_q is not None and digest(shown_q) != plan["route"]["scheduleCover"]["sha256"]:
+        if _committed_or_tree_sha(root, pin_rel, source_commit) != plan["route"]["scheduleCover"]["sha256"]:
             raise Problem("committed schedule-cover question at job sourceCommit differs from registered plan")
         for _, rel_src, expected_sha in srcs:
-            shown_src = job_setup.shown(source_commit, f"{case_rel}/{rel_src}")
-            if shown_src is not None and digest(shown_src) != expected_sha:
+            if _committed_or_tree_sha(root, f"{case_rel}/{rel_src}", source_commit) != expected_sha:
                 raise Problem("committed scenario source at job sourceCommit differs from registration")
 
     expected_explorer = _committed_or_tree_sha(root, "examples/tools/targets/schedule_explorer.py", source_commit)
@@ -818,9 +824,9 @@ def _verify_worker_classpath_and_sources(
     )
     rec_sources = receipt.get("sources") or {}
     if (
-        (expected_explorer and receipt.get("explorer") != expected_explorer)
-        or (expected_controller and rec_sources.get("ScheduleController.java") != expected_controller)
-        or (expected_main and rec_sources.get("ScheduleMain.java") != expected_main)
+        receipt.get("explorer") != expected_explorer
+        or rec_sources.get("ScheduleController.java") != expected_controller
+        or rec_sources.get("ScheduleMain.java") != expected_main
     ):
         raise Problem("the schedule receipt's explorer, controller or launcher digest differs from the registered code")
 
@@ -842,7 +848,9 @@ def _verify_worker_classpath_and_sources(
         raise Problem("the compiled scenario entry in classpath.json does not match the registered scenario sources")
 
     compiled_classes = scen_entry.get("classes")
-    if not isinstance(compiled_classes, list) or not compiled_classes or "ScheduleMain.class" in compiled_classes:
+    if (not isinstance(compiled_classes, list) or "ScheduleMain.class" in compiled_classes
+            or entry["scenario"]["class"].replace(".", "/") + ".class" not in compiled_classes
+            or scen_entry.get("file") != "build/scenario" or not _HEX64.fullmatch(str(scen_entry.get("sha256")))):
         raise Problem("the compiled scenario classes are missing or shadow ScheduleMain")
 
     if handoff is None and (directory / "handoff.json").is_file():
@@ -859,10 +867,16 @@ def _verify_worker_classpath_and_sources(
         changes = json.loads(fresh_raw)
     dependencies: dict = {}
     registered_rt = pinned_runtime(root, plan)
-    if registered_rt is not None:
-        scoped_runtime(root, registered_rt, task, originals_map, dependencies=dependencies)
-
     deployment_name = entry.get("deployment", "pins")
+    if registered_rt is not None:
+        registered_rt = scoped_runtime(root, registered_rt, task, originals_map, dependencies=dependencies)
+        runtime = json.loads(_read_case_output(root, directory, out, f"runs/{raw['job']}/runtime.json", evidence))
+        verify_public_runtime(registered_rt, runtime, changes)
+        order = runtime["deployments"][deployment_name]["classpath"][side]
+        expected_order = [{"file": path, "sha256": runtime["sha256"][path]} for path in order]
+        if raw["classpath"][deployment_name][side] != expected_order:
+            raise Problem("the schedule deployment differs from the registered public runtime")
+
     expected_entries = derive_deployment_entries(
         deployment_name, side, raw.get("classpath") or {}, originals_map, dependencies, changes=changes
     )
@@ -925,8 +939,15 @@ def qualify(
         raise Problem(f"{row['claim']} has no registered schedule-cover question for the {side} side")
 
     recorded_stage = row.get("stage")
-    if recorded_stage is not None and recorded_stage not in STAGES:
+    if (worker_mode or recorded_stage is not None) and recorded_stage not in STAGES:
         raise Problem(f"unknown schedule-cover stage {recorded_stage!r}")
+
+    stage_rel = row.get("stageReceipt")
+    if worker_mode:
+        base = f"runs/{raw['job']}/schedule-cover/{row['claim']}/{side}"
+        expected_file = "stage.json" if recorded_stage == "before-receipt" else "receipt.json"
+        if stage_rel != f"{base}/stage.json" or row.get("receipt") != f"{base}/{expected_file}":
+            raise Problem("the schedule evidence path differs from the registered claim or side")
 
     if recorded_stage == "before-receipt":
         stage_rel = row.get("stageReceipt") or row.get("receipt")
@@ -988,9 +1009,14 @@ def qualify(
         raise Problem("the exploration ran another scenario, actor count or wait rule than the one registered")
 
     classpath_rel = f"{Path(receipt_rel).parent.as_posix()}/classpath.json"
-    loaded = json.loads(_read_case_output(root, directory, out, classpath_rel, evidence, collector_case))
+    classpath_bytes = _read_case_output(root, directory, out, classpath_rel, evidence, collector_case)
+    loaded = json.loads(classpath_bytes)
 
     if worker_mode:
+        if (receipt.get("memoryModel") != "sequential consistency" or receipt.get("vmOptions") != ["-Xint"]
+                or not raw.get("jdk") or (receipt.get("jdk") or {}).get("JAVA_VERSION") != raw["jdk"]
+                or not receipt.get("jvm") or any(rec.get("jvm") != receipt["jvm"] for rec in records)):
+            raise Problem("schedule records differ from the public JDK or registered JVM execution mode")
         verified_originals = _verify_worker_classpath_and_sources(
             root,
             directory,
@@ -1039,13 +1065,8 @@ def qualify(
         if not isinstance(stage_rel, str) or Path(stage_rel).name != "stage.json":
             raise Problem("checker-rejection schedule row must include stageReceipt pointing to stage.json")
         stage_doc = json.loads(_read_case_output(root, directory, out, stage_rel, evidence, collector_case))
-        if (
-            stage_doc.get("schema") != STAGE_SCHEMA
-            or stage_doc.get("stage") != "checker-rejection"
-            or stage_doc.get("receiptPresent") is not True
-            or stage_doc.get("receiptSha256") != digest(receipt_bytes)
-        ):
-            raise Problem("invalid checker-rejection stage record")
+        _check_stage(stage_doc, schema=STAGE_SCHEMA, stage=recorded_stage, claim=row["claim"], side=side,
+                     receiptPresent=True, receiptSha256=digest(receipt_bytes))
         try:
             schedule_cover.verify(receipt, records, allowed=entry["allowed"])
         except ValueError as refusal:
@@ -1075,6 +1096,25 @@ def qualify(
 
     explored = [r for r in records if "replayOf" not in r]
     replays = [r for r in records if "replayOf" in r]
+    if worker_mode:
+        objective = entry.get("objective", "exhaustive")
+        limit = entry.get("runLimits", {}).get(side, DEFAULT_RUN_LIMIT)
+        if len(explored) > limit or (actual_stage == "limit-reached" and len(explored) != limit):
+            raise Problem("schedule run count disagrees with the registered run limit")
+        if objective == "first-outside-witness" and summary["outside"] and "earlyStop" not in summary:
+            raise Problem("missing first-outside-witness stop for a disallowed observation")
+        stage_doc = json.loads(_read_case_output(root, directory, out, stage_rel, evidence, collector_case))
+        _check_stage(stage_doc, schema=STAGE_SCHEMA, stage=actual_stage, claim=row["claim"], side=side,
+                     receiptPresent=True, receiptSha256=digest(receipt_bytes), classpathSha256=digest(classpath_bytes),
+                     recordsSha256=digest(records_bytes), objective=objective, runLimit=limit,
+                     verdict=summary["verdict"], complete=summary["complete"], runs=len(explored),
+                     replayRuns=len(replays), transitions=summary["transitions"])
+        if "maxTransitions" in entry:
+            _check_stage(stage_doc, maxTransitions=entry["maxTransitions"])
+            if any(len(rec["events"]) > entry["maxTransitions"] for rec in records):
+                raise Problem("schedule exceeds the registered transition limit")
+        elif "maxTransitions" in stage_doc:
+            raise Problem("unregistered schedule transition limit")
     cover = {
         "verdict": summary["verdict"],
         "predicted": entry["expected"][side],
