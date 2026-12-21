@@ -1,0 +1,120 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52179",
+  "revisions": {
+    "parent": "686fa06c0e1d285a87dc13c8669f04b1fb7716f3",
+    "fix": "a6332d94a1f07bbe302db96c7e03022f95f238c9"
+  },
+  "entry": "org.springframework.boot.json.BasicJsonParser",
+  "questions": [
+    {
+      "id": "U06.1",
+      "role": "Intent",
+      "basis": "The extra space belongs to the separator. The same parser on `[1,2]` supplies the representation for the two integral tokens.",
+      "deployment": "pins",
+      "control": "U06.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 / [0]=java.lang.Double(1.0) longValue=1 / [1]=java.lang.Long(2) longValue=2 / jdkLongs=[1, 2] valuesMatch=true classesMatchCompact=false"
+        },
+        "fix": {
+          "return": "size=2 / [0]=java.lang.Long(1) longValue=1 / [1]=java.lang.Long(2) longValue=2 / jdkLongs=[1, 2] valuesMatch=true classesMatchCompact=true"
+        }
+      },
+      "args": [
+        "list",
+        "[1 ,2]"
+      ],
+      "history": "Parse `[1 ,2]`.",
+      "prediction": "`[Double(1.0), Long(2)]` → `[Long(1), Long(2)]`.",
+      "refutation": "The first merged number still has a different class from the compact form."
+    },
+    {
+      "id": "U06.2",
+      "role": "Variation",
+      "basis": "The array retains its order and the only disputed whitespace now follows 2.",
+      "deployment": "pins",
+      "control": "U06.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 / [0]=java.lang.Double(2.0) longValue=2 / [1]=java.lang.Long(1) longValue=1 / jdkLongs=[2, 1] valuesMatch=true classesMatchCompact=false"
+        },
+        "fix": {
+          "return": "size=2 / [0]=java.lang.Long(2) longValue=2 / [1]=java.lang.Long(1) longValue=1 / jdkLongs=[2, 1] valuesMatch=true classesMatchCompact=true"
+        }
+      },
+      "args": [
+        "list",
+        "[2 ,1]"
+      ],
+      "history": "Reverse the numbers alone, keeping the space in its original slot in `[2 ,1]`.",
+      "prediction": "`[Double(2.0), Long(1)]` → `[Long(2), Long(1)]`.",
+      "refutation": "The wrong type tracks the value 1 across positions, or the merge swaps the numbers back."
+    },
+    {
+      "id": "U06.3",
+      "role": "Control",
+      "basis": "Each decimal integer is representable exactly by `Long.valueOf`.",
+      "deployment": "pins",
+      "control": "U06.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 / [0]=java.lang.Long(1) longValue=1 / [1]=java.lang.Long(2) longValue=2 / jdkLongs=[1, 2] valuesMatch=true classesMatchCompact=true"
+        },
+        "fix": {
+          "return": "size=2 / [0]=java.lang.Long(1) longValue=1 / [1]=java.lang.Long(2) longValue=2 / jdkLongs=[1, 2] valuesMatch=true classesMatchCompact=true"
+        }
+      },
+      "args": [
+        "list",
+        "[1,2]"
+      ],
+      "history": "Parse compact `[1,2]`.",
+      "prediction": "Both yield `Long(1)` followed by `Long(2)`.",
+      "refutation": "Either compact result contains a floating-point number."
+    },
+    {
+      "id": "U06.4",
+      "role": "Challenge",
+      "basis": "The first number is one above 2 to the power 53. It fits in a long but rounds down in the nearest-even binary64 conversion.",
+      "deployment": "pins",
+      "control": "U06.3",
+      "expected": {
+        "parent": {
+          "return": "size=2 / [0]=java.lang.Double(9.007199254740992E15) longValue=9007199254740992 / [1]=java.lang.Long(2) longValue=2 / jdkLongs=[9007199254740993, 2] valuesMatch=false classesMatchCompact=false"
+        },
+        "fix": {
+          "return": "size=2 / [0]=java.lang.Long(9007199254740993) longValue=9007199254740993 / [1]=java.lang.Long(2) longValue=2 / jdkLongs=[9007199254740993, 2] valuesMatch=true classesMatchCompact=true"
+        }
+      },
+      "args": [
+        "list",
+        "[9007199254740993 ,2]"
+      ],
+      "history": "Parse `[9007199254740993 ,2]` and read the first `longValue()` alongside its class.",
+      "prediction": "`Double` giving `9007199254740992` → `Long` giving `9007199254740993`. The second element stays `Long(2)`.",
+      "refutation": "The merge agrees on small integers yet loses the low bit of this one."
+    },
+    {
+      "id": "U06.5",
+      "role": "Challenge",
+      "basis": "Up to 2^53 every integer is a binary64 value. Above it only the even ones are, so 512 of the 1,023 integers past the edge cannot survive a Double.",
+      "deployment": "pins",
+      "control": "U06.3",
+      "expected": {
+        "parent": {
+          "return": "window=[9007199254739968..9007199254742015] count=2048 / firstLong=0 firstDouble=2048 / exact=1536 inexact=512 lowestInexact=9007199254740993 / secondIsLong2=2048"
+        },
+        "fix": {
+          "return": "window=[9007199254739968..9007199254742015] count=2048 / firstLong=2048 firstDouble=0 / exact=2048 inexact=0 lowestInexact=none / secondIsLong2=2048"
+        }
+      },
+      "args": [
+        "window"
+      ],
+      "history": "Parse `[N ,2]` for every integer N from 2^53 − 1024 to 2^53 + 1023, with a new parser each time, and count the class and the exactness of the first element.",
+      "prediction": "Parent: 2,048 Doubles, of which 512 differ from N (each odd N above 2^53), the lowest 9007199254740993. Landing: 2,048 Longs, every one equal to N. The second element is Long(2) each time on both.",
+      "refutation": "A count differs on either revision, or the landing leaves a Double anywhere in the window."
+    }
+  ]
+}

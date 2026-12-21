@@ -1,0 +1,254 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/51892",
+  "revisions": {
+    "parent": "9e93588936652588e8ed399c7a9741e0ec3db4e9",
+    "fix": "e4b2ecf93423f99f8224768b7e981be7e462300d"
+  },
+  "routingSha256": "aed23060e47ca96ec678fe38552e44cb13d05e68dc6aeb09b5584c872112ca8f",
+  "brief": "llm-dlc/loops/boot-u06-u10-json-conversion.md",
+  "summary": "Spring Boot #51892 · Formatting a zero period in weeks",
+  "entry": "Call `PeriodStyle.SIMPLE.print(Period.ZERO, ChronoUnit.WEEKS)`. Record the literal text or the exception. If there is text, pass it to `PeriodStyle.SIMPLE.parse(String)` and compare with the input. Repeat through a field descriptor to catch loss of the selected unit during conversion.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/51892/9e93588936652588e8ed399c7a9741e0ec3db4e9-e4b2ecf93423f99f8224768b7e981be7e462300d/public",
+    "module": "core/spring-boot",
+    "provider": "org.springframework.boot.convert.PeriodStyle",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "8fb172eb397af55c9f414797334ac7ab2cb6399f3736edd2ad99bc0c4123f69c",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "boot-u06-u10-json-conversion-observations",
+    "row": "u10"
+  },
+  "claims": [
+    {
+      "id": "U10.1",
+      "role": "Intent",
+      "basis": "Zero weeks spans zero days. The simple grammar accepts `w` and the selected unit determines the zero suffix.",
+      "deployment": "pins",
+      "control": "U10.3",
+      "expected": {
+        "parent": {
+          "return": "print threw java.lang.IllegalStateException message=intValue cannot be extracted from WEEKS cause=null / afterwards print(ZERO, DAYS)=0d"
+        },
+        "fix": {
+          "return": "print=0w / parse=P0D equalsInput=true isZero=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.convert.PeriodStyle",
+        "org.springframework.boot.convert.PeriodStyle$Unit"
+      ],
+      "domain": "Print zero with `WEEKS`, then parse the result.",
+      "statement": "`IllegalStateException` mentioning `WEEKS` → `\"0w\"`, which parses as `Period.ZERO`.",
+      "falsifier": "The merge prints `\"0d\"`, rejects zero or cannot read its own text.",
+      "observerChallenge": {
+        "alternative": "The merge prints `\"0d\"`, rejects zero or cannot read its own text.",
+        "observation": "Print zero with `WEEKS`, then parse the result. `IllegalStateException` mentioning `WEEKS` → `\"0w\"`, which parses as `Period.ZERO`.",
+        "independentControl": "U10.3 — Zero with an established year suffix is covered by the existing converter examples."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U10.2",
+      "role": "Variation",
+      "basis": "A nonzero `Period` stores a week as seven days. Simple output uses the stored components.",
+      "deployment": "pins",
+      "control": "U10.3",
+      "expected": {
+        "parent": {
+          "return": "print=7d / parse=P7D equalsInput=true isZero=false"
+        },
+        "fix": {
+          "return": "print=7d / parse=P7D equalsInput=true isZero=false"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.convert.PeriodStyle",
+        "org.springframework.boot.convert.PeriodStyle$Unit"
+      ],
+      "domain": "Change only the value to `Period.ofWeeks(1)`.",
+      "statement": "Both print `\"7d\"` and read back `Period.ofDays(7)`.",
+      "falsifier": "Either version gives `\"1w\"` or rounds down to zero.",
+      "observerChallenge": {
+        "alternative": "Either version gives `\"1w\"` or rounds down to zero.",
+        "observation": "Change only the value to `Period.ofWeeks(1)`. Both print `\"7d\"` and read back `Period.ofDays(7)`.",
+        "independentControl": "U10.3 — Zero with an established year suffix is covered by the existing converter examples."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U10.3",
+      "role": "Control",
+      "basis": "Zero with an established year suffix is covered by the existing converter examples.",
+      "deployment": "pins",
+      "control": "U10.3",
+      "expected": {
+        "parent": {
+          "return": "print=0y / parse=P0D equalsInput=true isZero=true"
+        },
+        "fix": {
+          "return": "print=0y / parse=P0D equalsInput=true isZero=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.convert.PeriodStyle",
+        "org.springframework.boot.convert.PeriodStyle$Unit"
+      ],
+      "domain": "Print `Period.ZERO` using `ChronoUnit.YEARS`.",
+      "statement": "Both print `\"0y\"` and parse back to zero.",
+      "falsifier": "The merge always chooses weeks for zero.",
+      "observerChallenge": {
+        "alternative": "The merge always chooses weeks for zero.",
+        "observation": "Print `Period.ZERO` using `ChronoUnit.YEARS`. Both print `\"0y\"` and parse back to zero.",
+        "independentControl": "Zero with an established year suffix is covered by the existing converter examples."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U10.4",
+      "role": "Challenge",
+      "basis": "The field supplies the same style and unit as the direct call. A fallback ISO conversion would render `\"P0D\"`.",
+      "deployment": "pins",
+      "control": "U10.5",
+      "expected": {
+        "parent": {
+          "throws": "org.springframework.core.convert.ConversionFailedException",
+          "causes": [
+            "org.springframework.core.convert.ConversionFailedException",
+            "java.lang.IllegalStateException"
+          ]
+        },
+        "fix": {
+          "return": "annotated=true / class=java.lang.String value=0w iso=P0D"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.convert.PeriodStyle",
+        "org.springframework.boot.convert.PeriodStyle$Unit",
+        "org.springframework.boot.convert.ApplicationConversionService",
+        "org.springframework.core.convert.TypeDescriptor"
+      ],
+      "domain": "Convert zero with `new ApplicationConversionService().convert` using a `TypeDescriptor` for a `Period` field bearing `@PeriodFormat(PeriodStyle.SIMPLE)` and `@PeriodUnit(ChronoUnit.WEEKS)`, targeting `TypeDescriptor.valueOf(String.class)`.",
+      "statement": "Conversion fails with an `IllegalStateException` in the cause chain → a `String` equal to `\"0w\"`.",
+      "falsifier": "Direct printing succeeds on the merge but field conversion fails or returns ISO text.",
+      "observerChallenge": {
+        "alternative": "The direct call could be repaired while the converter loses the unit on the way, so that zero is printed in days, or falls back to the ISO style: the text would be 0d or P0D.",
+        "observation": "Record the literal printed text, or the thrown type with its message, and read the text back with the same style. Repeat through the conversion service with the descriptor of a real annotated field.",
+        "independentControl": "U10.5 — A nonzero period is printed from its stored components, which the change leaves alone. The descriptor, the converter and the style are in use on both revisions."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U10.5",
+      "role": "Control",
+      "basis": "A nonzero period is printed from its stored components, which the change leaves alone. The descriptor, the converter and the style are in use on both revisions.",
+      "deployment": "pins",
+      "control": "U10.5",
+      "expected": {
+        "parent": {
+          "return": "annotated=true / class=java.lang.String value=3d iso=P3D"
+        },
+        "fix": {
+          "return": "annotated=true / class=java.lang.String value=3d iso=P3D"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.convert.PeriodStyle",
+        "org.springframework.boot.convert.PeriodStyle$Unit",
+        "org.springframework.boot.convert.ApplicationConversionService",
+        "org.springframework.core.convert.TypeDescriptor"
+      ],
+      "domain": "Convert `Period.ofDays(3)` through the same service and the same annotated field’s descriptor.",
+      "statement": "Both return the String `3d`, and not the ISO text `P3D`.",
+      "falsifier": "Either revision fails or returns ISO text: the descriptor would then not carry the annotations, and U10.4 would say nothing about the change.",
+      "observerChallenge": {
+        "alternative": "Either revision fails or returns ISO text: the descriptor would then not carry the annotations, and U10.4 would say nothing about the change.",
+        "observation": "Convert `Period.ofDays(3)` through the same service and the same annotated field’s descriptor. Both return the String `3d`, and not the ISO text `P3D`.",
+        "independentControl": "A nonzero period is printed from its stored components, which the change leaves alone. The descriptor, the converter and the style are in use on both revisions."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U10.6",
+      "role": "Challenge",
+      "basis": "The style knows four units. The change makes zero printable in the one that had no accessor, and leaves the units it does not know refused.",
+      "deployment": "pins",
+      "control": "U10.3",
+      "expected": {
+        "parent": {
+          "return": "null=0d~P0D NANOS=IllegalArgumentException MICROS=IllegalArgumentException MILLIS=IllegalArgumentException SECONDS=IllegalArgumentException MINUTES=IllegalArgumentException HOURS=IllegalArgumentException HALF_DAYS=IllegalArgumentException DAYS=0d~P0D WEEKS=IllegalStateException MONTHS=0m~P0D YEARS=0y~P0D DECADES=IllegalArgumentException CENTURIES=IllegalArgumentException MILLENNIA=IllegalArgumentException ERAS=IllegalArgumentException FOREVER=IllegalArgumentException / printed=4 failed=13"
+        },
+        "fix": {
+          "return": "null=0d~P0D NANOS=IllegalArgumentException MICROS=IllegalArgumentException MILLIS=IllegalArgumentException SECONDS=IllegalArgumentException MINUTES=IllegalArgumentException HOURS=IllegalArgumentException HALF_DAYS=IllegalArgumentException DAYS=0d~P0D WEEKS=0w~P0D MONTHS=0m~P0D YEARS=0y~P0D DECADES=IllegalArgumentException CENTURIES=IllegalArgumentException MILLENNIA=IllegalArgumentException ERAS=IllegalArgumentException FOREVER=IllegalArgumentException / printed=5 failed=12"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.convert.PeriodStyle",
+        "org.springframework.boot.convert.PeriodStyle$Unit"
+      ],
+      "domain": "Print `Period.ZERO` under no unit and under each of the 16 `ChronoUnit` constants in their declared order, and read every printed text back.",
+      "statement": "Parent: `0d` for no unit and for DAYS, `0m` for MONTHS, `0y` for YEARS, IllegalStateException for WEEKS and IllegalArgumentException for the other twelve. Landing: the same, but WEEKS prints `0w`. Every printed text reads back as zero.",
+      "falsifier": "The landing changes the answer for any unit but WEEKS, or a printed zero does not read back as zero.",
+      "observerChallenge": {
+        "alternative": "A repair that prints zero without asking the unit for a value could start to accept units the style does not know, or print every zero in weeks.",
+        "observation": "Print `Period.ZERO` under no unit and under each of the 16 `ChronoUnit` constants in their declared order, and read every printed text back. Parent: `0d` for no unit and for DAYS, `0m` for MONTHS, `0y` for YEARS, IllegalStateException for WEEKS and IllegalArgumentException for the other twelve. Landing: the same, but WEEKS prints `0w`. Every printed text reads back as zero.",
+        "independentControl": "U10.3 — Zero with an established year suffix is covered by the existing converter examples."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "The annotated-member and conversion boundary of examples/589-boot-constructor-default-duration/caller/PublicCaller.java (as of a2597cc1379d) is kept, with a Period field, an explicit unit and the conversion service called directly in place of a bound Duration. No observation or verdict of that example is reused. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "limitations": [
+    "Rows U10.1 to U10.4 are the brief’s. Rows U10.5 to U10.6 were added by this run and registered with them, before any measurement. The observations are of PeriodStyle.SIMPLE and ApplicationConversionService on the two pinned core/spring-boot archives, released Spring Framework 7.0.9 and Temurin 25.0.5+8. Parsing with a unit, the ISO style and binding through an application context are outside them. U10.6 covers Period.ZERO under every ChronoUnit and under none; nonzero periods are asked in U10.2 and U10.5 alone."
+  ]
+}

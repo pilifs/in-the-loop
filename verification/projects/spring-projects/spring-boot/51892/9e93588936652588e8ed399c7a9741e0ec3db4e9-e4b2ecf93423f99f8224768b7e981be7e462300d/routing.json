@@ -1,0 +1,93 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/51892",
+  "revisions": {
+    "parent": "9e93588936652588e8ed399c7a9741e0ec3db4e9",
+    "fix": "e4b2ecf93423f99f8224768b7e981be7e462300d"
+  },
+  "trees": {
+    "parent": "19ae0bc1ba1d614d130d550e7af4bc4f6b6a63e4",
+    "fix": "5bea169c4ffe223ecb516f3e129021c400ab0e8e"
+  },
+  "changedFiles": 3,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/main/java/org/springframework/boot/convert/PeriodStyle.java",
+          "blob": "1feaafe59d34b778ff19605922e0fef6d7d25813",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/main/java/org/springframework/boot/convert/PeriodStyle.java",
+          "blob": "cb73a7142ad585feaf3e86bf339ed102e16f2bf2",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/convert/PeriodStyleTests.java",
+          "blob": "27f093a7ea8272737bc19b1c4a945493a5182743",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/convert/PeriodStyleTests.java",
+          "blob": "7de907443f3b11b6cf2d1cef1673ae21b09a3bd2",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/convert/PeriodToStringConverterTests.java",
+          "blob": "6ee242476983a76a002496eb0d653aa5a3b75693",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/convert/PeriodToStringConverterTests.java",
+          "blob": "a975ef5d3279120bc5fb50aa02dea7dc1264722e",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

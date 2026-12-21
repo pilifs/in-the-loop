@@ -1,0 +1,137 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52843",
+  "revisions": {
+    "parent": "e3f7b5b6192dd66b724a2b1149aadb0595229de7",
+    "fix": "936fa10b9e23e4f001fb7d47435021fb7be9c860"
+  },
+  "entry": "org.springframework.boot.json.JsonValueWriter",
+  "questions": [
+    {
+      "id": "U08.1",
+      "role": "Intent",
+      "basis": "The city is still a direct child of the outer payload map. The callback rule fixes the output spelling for that location.",
+      "deployment": "pins",
+      "control": "U08.3",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[city] / json={\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}"
+        },
+        "fix": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+        }
+      },
+      "args": [
+        "empty-first"
+      ],
+      "history": "Write the empty key followed by the city inside `payload`.",
+      "prediction": "Callback `city` and inner `{\"label\":\"first\",\"city\":\"Lyon\"}` → `payload.city` and `{\"label\":\"first\",\"town\":\"Lyon\"}`.",
+      "refutation": "The merged callback sees a root-level city or the writer emits the unprocessed name."
+    },
+    {
+      "id": "U08.2",
+      "role": "Variation",
+      "basis": "The first member now occurs before the empty input key. Its parent remains the same.",
+      "deployment": "pins",
+      "control": "U08.3",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"town\":\"Lyon\",\"label\":\"first\"}}"
+        },
+        "fix": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"town\":\"Lyon\",\"label\":\"first\"}}"
+        }
+      },
+      "args": [
+        "city-first"
+      ],
+      "history": "Reverse only the two inner insertions.",
+      "prediction": "Both see `payload.city` and write `{\"town\":\"Lyon\",\"label\":\"first\"}` inside `payload`.",
+      "refutation": "Either revision loses the path when city comes first or writes the fields in the opposite order."
+    },
+    {
+      "id": "U08.3",
+      "role": "Control",
+      "basis": "An ordinary sibling with the same emitted name provides a reference for the processor's scope.",
+      "deployment": "pins",
+      "control": "U08.3",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+        },
+        "fix": {
+          "return": "cityPaths=[payload.city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"}}"
+        }
+      },
+      "args": [
+        "named-first"
+      ],
+      "history": "Replace the empty input key with `label`, keeping the original order.",
+      "prediction": "Both see `payload.city` and write `{\"label\":\"first\",\"town\":\"Lyon\"}` inside `payload`.",
+      "refutation": "A normal first key also causes a shortened path."
+    },
+    {
+      "id": "U08.4",
+      "role": "Challenge",
+      "basis": "The two occurrences have different parents. Only one meets the declared rename condition.",
+      "deployment": "pins",
+      "control": "U08.3",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[city, city] / json={\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"},\"city\":\"Nice\"}"
+        },
+        "fix": {
+          "return": "cityPaths=[payload.city, city] / json={\"payload\":{\"label\":\"first\",\"town\":\"Lyon\"},\"city\":\"Nice\"}"
+        }
+      },
+      "args": [
+        "root-city"
+      ],
+      "history": "Append a root `city` with value `Nice` after the original payload.",
+      "prediction": "Paths `city, city` → `payload.city, city`. The inner Lyon field changes from `city` to `town` while the later root field stays `\"city\":\"Nice\"` on both.",
+      "refutation": "The merged output renames both occurrences, neither, or the outer one alone."
+    },
+    {
+      "id": "U08.5",
+      "role": "Variation",
+      "basis": "The filter and the name processor read the same current path. The pull request reports the filter; this row ties the name-processor rows to that report.",
+      "deployment": "pins",
+      "control": "U08.3",
+      "expected": {
+        "parent": {
+          "return": "filterPaths=[payload, payload, note] / json={\"payload\":{\"\":\"empty\",\"note\":\"hidden\"}}"
+        },
+        "fix": {
+          "return": "filterPaths=[payload, payload, payload.note] / json={\"payload\":{\"\":\"empty\"}}"
+        }
+      },
+      "args": [
+        "filter"
+      ],
+      "history": "Write `{\"payload\":{\"\":\"empty\",\"note\":\"hidden\"}}` through a writer whose path filter records every path it is asked about and removes exactly `payload.note`.",
+      "prediction": "Parent: the filter is asked about `payload`, `payload`, `note`, and the note is written. Landing: it is asked about `payload`, `payload`, `payload.note`, and the note is left out.",
+      "refutation": "The landing still writes the note, or either filter is asked about other paths."
+    },
+    {
+      "id": "U08.6",
+      "role": "Challenge",
+      "basis": "After the empty key the parent goes up one level from a path the empty key never extended: one level is lost, and no more.",
+      "deployment": "pins",
+      "control": "U08.3",
+      "expected": {
+        "parent": {
+          "return": "cityPaths=[outer.city] / json={\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}"
+        },
+        "fix": {
+          "return": "cityPaths=[outer.payload.city] / json={\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}"
+        }
+      },
+      "args": [
+        "deeper"
+      ],
+      "history": "Move the original payload one level down, under `outer`, and write it with the rename rule unchanged.",
+      "prediction": "Parent: the callback sees `outer.city`. Landing: `outer.payload.city`. Neither is `payload.city`, so both write `{\"outer\":{\"payload\":{\"label\":\"first\",\"city\":\"Lyon\"}}}`.",
+      "refutation": "The parent’s callback sees a root-level `city` at this depth, or the landing loses a level."
+    }
+  ]
+}
