@@ -1,0 +1,84 @@
+"""Managed recording controls in an isolated operator home."""
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import managed_recording as m
+
+
+class Recording(unittest.TestCase):
+    def setUp(self):
+        self.temp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.enterContext(patch.object(Path, "home", return_value=self.temp))
+        self.root = self.temp / "integration"
+        self.root.mkdir()
+        self.bin = self.temp / "itl"
+        self.bin.write_bytes(b"fixture")
+        self.bin.chmod(0o700)
+        self.directory = m.private(m.home(self.root), create=True)
+        m.private(self.directory / "attempts", create=True)
+        self.config = dict(root=str(self.root), schema=m.SCHEMA, enabled=True, required=True, keeper=True,
+                           binary=str(self.bin), sha256=m.pin(self.bin), journalWrite=False, attempts=True,
+                           briefs=["chosen"], preparations=["setup"], all=False)
+        self.owner = dict(entry="setup", earlySetup=dict(run="private", generation="a"*32, family="setup"))
+        self.ambient = dict(ITL_EVENT_INVOCATION="stale", ITL_EVENT_CLI="stale", ITL_EVENT_LEGS="stale",
+                            AGENT_CLIENT_ITL_JOURNAL_WRITE="stale", ITL_EVENT_INPUT="stale", PATH="/bin")
+
+    def save(self, **extra):
+        m.write(self.directory / "policy.json", {**self.config, **extra})
+
+    def select(self, queue=None, **opts):
+        return m.select(self.root, queue, environ=self.ambient, **opts)
+
+    def test_explicit_selection_covers_continuations_without_borrowing_parent_context(self):
+        self.assertEqual(self.select().env, self.ambient)
+        self.save()
+        for target in (self.owner, dict(entry="chosen")):
+            got = self.select(target, folder=m.ROOT)
+            got.require()
+            self.assertEqual(got.env["ITL_EVENT_LEGS"], str(self.bin))
+            self.assertTrue(got.describe()["roster"])
+            for k in ("ITL_EVENT_CLI", "ITL_EVENT_INVOCATION", "ITL_EVENT_INPUT", m.GRANT):
+                self.assertNotIn(k, got.env)
+        self.assertEqual(self.select(dict(entry="setup")).env, {"PATH": "/bin"})
+        env = self.select(keeper=True).env
+        self.assertEqual(env["ITL_EVENT_CLI"], str(self.bin))
+        self.assertNotIn("ITL_EVENT_LEGS", env)
+        self.assertNotIn("ITL_EVENT_INVOCATION", env)
+        self.save(enabled=False)
+        self.assertEqual(self.select(self.owner).env, {"PATH": "/bin"})
+
+    def test_old_worker_is_visible_and_a_required_recording_stops_before_dispatch(self):
+        self.save(required=False)
+        selected = self.select(self.owner, folder=self.root)
+        self.assertIn("loop", selected.gap)
+        selected.require()
+        self.save()
+        with self.assertRaises(m.Problem):
+            self.select(self.owner, folder=self.root).require()
+        self.save(journalWrite=True)
+        self.assertEqual(self.select(self.owner).env[m.GRANT], str(self.bin))
+        self.bin.write_bytes(b"changed")
+        self.assertNotIn("ITL_EVENT_LEGS", self.select(self.owner).env)
+        with self.assertRaises(m.Problem):
+            self.select(self.owner).require()
+
+    def test_a_redirected_policy_cannot_set_a_recorder(self):
+        self.save()
+        (self.directory / "policy.json").rename(self.temp / "old")
+        (self.directory / "policy.json").symlink_to(self.temp / "old")
+        self.assertEqual(self.select(self.owner).gap, "unreadable-policy")
+        self.assertNotIn("ITL_EVENT_LEGS", self.select(self.owner).env)
+
+    def test_keeper_applies_selected_environment_to_resolution_and_collection(self):
+        import queue_keeping
+        self.save()
+        with patch.object(queue_keeping.subprocess, "run") as call:
+            for verb in ("resolve", "collect"):
+                queue_keeping.pipeline(self.root, verb)
+                self.assertEqual(call.call_args.kwargs["env"]["ITL_EVENT_CLI"], str(self.bin))
+        self.assertFalse(m.home(self.root / "other").exists())
+

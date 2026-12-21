@@ -2406,6 +2406,12 @@ The [comparison](verification/replay/README.md#check-the-first-difference) keeps
 
 ## Who owns what
 
+[Managed recording](llm-dlc/tools/managed_recording.py) resolves the operator's
+host-local policy for a controller launch and the verification keeper. The
+controller checks the actual worker protocol before dispatch. Required
+recording can refuse an incompatible start. Optional recording reports a
+coverage gap and leaves the client in control of its exit.
+
 [Early setup](llm-dlc/early-setup.md) is an explicit per-brief choice. [Queue policy](llm-dlc/tools/early_setup.py)
 selects eligible future briefs and counts active and ready work. The [watcher](llm-dlc/tools/early_dispatch.py)
 reserves one owner per brief against the assembly budget and launches setup in a private workspace.

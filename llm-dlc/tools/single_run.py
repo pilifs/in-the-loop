@@ -146,6 +146,7 @@ import doctor
 import landing
 import loop_stats
 import queue_keeping
+import managed_recording
 import run_common
 from run_record import (single_parent, unfinished_setup, record_gaps, GENERATE_CLIENT, GENERATE_COMPACT, GENERATE_EFFORT, GENERATE_HANDOFF, GENERATE_KINDS,
                         GENERATE_MODEL, GENERATE_TEMPLATE, NAME, PLANNING_HANDOFF, PLANNING_TEMPLATE, Problem,
@@ -602,6 +603,10 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
     from writer_workspace import configured
     if getattr(a, "queue_record", None) and not run.read().get("session"):
         queue_keeping.require_clear_keeper(run.root)
+    previous = run.read()
+    selected = managed_recording.select(run.root, start_queue_record(a, previous),
+                                        folder=previous.get("folder") if previous.get("session") else None)
+    selected.require()
     if authority := configured(run.root):
         import sync
         import writer_runs
@@ -654,6 +659,7 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
     folder, made = ((workspace_folder(run, workspace, None if (is_review or private_head) else selected_parent)
                      if (ticket or selected_parent) else workspace_folder(run, workspace))
                     if workspace else (run.root, False))
+    managed_recording.select(run.root, queued_as, folder=folder).require()
     workspace_seconds = time.time() - workspace_began
     claimed, narrowed, prompt, given = claim_start_scope(run, folder, workspace, data, new, extra, prompt, given)
     onto = (ready_start_workspace(run, folder, workspace, new, made, pinned=True) if ticket else
@@ -976,6 +982,7 @@ def cmd_loop(run: Run, launch_intent=None) -> int:
     if launch_intent and launch_intent != identity:
         raise Problem("this controller's launch was superseded")
     if identity:
+        selection = managed_recording.select(run.root, run.read().get("queue"), folder=run.folder)
         from writer_workspace import configured
         import writer_runs
         authority = configured(run.root)
@@ -984,21 +991,26 @@ def cmd_loop(run: Run, launch_intent=None) -> int:
         answer = writer_runs.started(authority,run,identity,os.getpid())
         if answer.get("kind")=="AgentLegEnded":
             return int(answer["status"])
-        observation = None
-        if cli := os.environ.get("ITL_EVENT_LEGS"):
+        observation = binding = None
+        if selection.gap:
+            print(f"single_run.py: ITL recording gap ({selection.gap})", file=sys.stderr)
+        if cli := selection.env.get("ITL_EVENT_LEGS"):
             try:
                 import run_events
                 history = run_events.destination(run.folder, cli)
                 binding = run_events.record(authority, run, identity, history)
-                observation = (cli, binding)
+                managed_recording.annotate(history, binding, selection)
+                if not selection.gap or "loop" not in selection.gap:
+                    observation = (cli, binding)
             except Exception:
-                print("single_run.py: ITL controller observation unavailable, continuing run", file=sys.stderr)
-        code = _loop(run, observation)
+                print("single_run.py: ITL controller observation unavailable", file=sys.stderr)
+        refused = selection.required and (selection.gap or not observation)
+        code = _loop(run, observation, launch_env=selection.env, refused=bool(refused))
         try:
             writer_runs.ended(authority, run, identity, code)
         except writer_runs.WriterError as exc:
             raise Problem(str(exc)) from exc
-        if observation:
+        if binding:
             try:
                 run_events.record(authority, run, identity, history, ended=True)
             except Exception:
@@ -1007,7 +1019,7 @@ def cmd_loop(run: Run, launch_intent=None) -> int:
     return _loop(run)
 
 
-def _loop(run: Run, observation=None) -> int:
+def _loop(run: Run, observation=None, *, launch_env=None, refused=False) -> int:
     """The detached process of a run: the loop itself, and afterwards the record of how it ended."""
     with (run.dir / "lock").open("w") as lock:
         try:
@@ -1015,18 +1027,19 @@ def _loop(run: Run, observation=None) -> int:
         except OSError:
             print(f"single_run.py: the run {run.name} is already under way ({run.dir / 'lock'} is held)", flush=True)
             return 1
-        return _locked_loop(run, observation)
+        return _locked_loop(run, observation, launch_env=launch_env, refused=refused)
 
 
-def _locked_loop(run: Run, observation=None) -> int:
+def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) -> int:
+    launch_env = os.environ if launch_env is None else launch_env
     data = run.read()
     folder = Path(data["folder"])
-    env = {k: v for k, v in os.environ.items()
+    env = {k: v for k, v in launch_env.items()
            if not k.startswith(("FEATURE_LOOP_", "RUN_STREAMS_", "LOOP_WATCH_", "ITL_EVENT_")) and k not in ("TMUX", "TMUX_PANE")}
     for key in ("FEATURE_LOOP_UNCAPPED", "FEATURE_LOOP_AUTOCOMPACT", "FEATURE_LOOP_UNWATCHED", "FEATURE_LOOP_CONDUCTOR_WAIT",
                 "FEATURE_LOOP_TURN_RECEIPTS"):
-        if key in os.environ:  # the caller's own word on these stands
-            env[key] = os.environ[key]
+        if key in launch_env:  # the caller's own word on these stands
+            env[key] = launch_env[key]
     # Keep the watcher's invocation and journal out of the agent's worktree.
     if observation:
         env["FEATURE_LOOP_EVENT_CLI"], env["FEATURE_LOOP_EVENT_BINDING"] = observation
@@ -1035,11 +1048,11 @@ def _locked_loop(run: Run, observation=None) -> int:
             str(v)[:48] for v in (owner.get("entry"), run.name, owner.get("phase")) if v))
         # Only the controller can opt the newly bound leg into recording
         # publication attempts. Never forward a parent turn's destination.
-        if (os.environ.get("ITL_EVENT_LEGS") == observation[0]
-                and os.environ.get("ITL_EVENT_ATTEMPTS") == "1"
-                and not os.environ.get("ITL_EVENT_INVOCATION")):
+        if (launch_env.get("ITL_EVENT_LEGS") == observation[0]
+                and launch_env.get("ITL_EVENT_ATTEMPTS") == "1"
+                and not launch_env.get("ITL_EVENT_INVOCATION")):
             env["FEATURE_LOOP_EVENT_ATTEMPTS"] = "1"
-            if folder_name := os.environ.get("ITL_EVENT_ATTEMPT_ROSTER"):
+            if folder_name := launch_env.get("ITL_EVENT_ATTEMPT_ROSTER"):
                 env["FEATURE_LOOP_EVENT_ROSTER"] = folder_name
     env.pop("ITL_SETUP_ROUTING_INDEX",None)
     env.pop("ITL_BRIEF_PHASE", None)
@@ -1102,8 +1115,12 @@ def _locked_loop(run: Run, observation=None) -> int:
     # it to record the end.
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: None)
-    p = subprocess.Popen(command, cwd=folder, env=env, stdin=subprocess.DEVNULL)
-    status = p.wait()
+    if refused:
+        print("single_run.py: required ITL start unconfirmed. No client dispatched.", file=sys.stderr)
+        status = 2
+    else:
+        p = subprocess.Popen(command, cwd=folder, env=env, stdin=subprocess.DEVNULL)
+        status = p.wait()
     records = sorted((folder / "llm-dlc" / "loop-summaries").glob(f"*-{run.loop}.md"))
     record = str(records[-1]) if records else None
     how = {0: "the run was ended by its watcher, by a stop, or its cycles ran out",
@@ -1111,6 +1128,8 @@ def _locked_loop(run: Run, observation=None) -> int:
               "and no verdict came, the session compacted and was stopped, or the loop could not start: the record's "
               "last line says which",
            2: "the loop refused its arguments", SIGN_IN_STATUS: SIGN_IN, 130: "interrupted"}.get(status, "see the loop's output")
+    if refused:
+        how = "required ITL start unconfirmed. No client dispatched"
     needs = sign_in_needed(run, data) if status == SIGN_IN_STATUS else None
     if needs:
         how = needs["say"]

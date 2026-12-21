@@ -82,3 +82,34 @@ The queue journal records preparation state changes. The Viewer separates setup 
 the turn, remaining setup wait and handoff delay. Time before a turn measures overlap.
 It cannot by itself establish how much faster the proof ran. Cancelled and stale work keeps
 its recorded cost, with missing cost reports handled by the normal reservation rules.
+
+## Recording managed work
+
+Run the following in the integration checkout. Choose an absolute trusted ITL
+executable outside a mutable build directory. Configuration tests a synthetic
+launch in disposable storage and pins the executable digest. It starts no agent.
+
+```sh
+python3 llm-dlc/tools/managed_recording.py configure --itl "$ITL" \
+  --preparation NAME --keeper --attempts --required
+python3 llm-dlc/tools/managed_recording.py status --worker /absolute/path/to/worker
+python3 llm-dlc/tools/managed_recording.py disable
+```
+
+`--preparation` selects a brief's early setup or an exact preparation run.
+`--brief` selects all managed phases of the named entry. Repeat either option
+or use `--all` for all managed controllers. `--keeper` separately enables
+repository-wide keeper collection, resolution and new runner processes.
+An already running service keeps its environment. `--attempts` also creates
+a private submission roster. `--journal-write` explicitly requests the
+[temporary journal grant](factory-events.md) for eligible sandboxed clients.
+
+The settings live outside the repository under the operator's private
+`~/.local/share/in-the-loop/managed-recording` directory, keyed by the
+integration path. A saved policy replaces ambient recording selection for
+managed launches. Disablement suppresses inherited settings. Without a policy,
+the existing environment opt-in still works. The watcher, queue next, wait
+and direct continuation use the same controller. `--required` gates the
+launch on compatibility and a confirmed controller binding. After dispatch,
+observer failures never retry client work. Optional mode records missing
+capabilities where possible and warns on stderr.
