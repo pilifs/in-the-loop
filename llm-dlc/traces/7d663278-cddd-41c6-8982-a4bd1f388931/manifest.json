@@ -268,6 +268,14 @@
       "summary": "Open a finding by its number and report a returned root manual",
       "body": "Guides cite findings by number, but the section reader refused the findings file, and an agent had to open all 689 KB of it to follow one. 'doc_links.py --read verification/findings.md#vf-137' now prints that finding alone. A guide without headings prints whole instead of failing, which is what the setup skill's page did.\n\nThe guide check also reports a root ARCHITECTURE.md. That manual was split among the owning guides, and an older line or brief that still edits it could bring the file back without a conflict.\n\nThe check compares changed files against one snapshot of the working copy instead of taking a new one for each comparison, and the ownership tests parse each tool once.\n\nVerified by new tests on made-up pages and by opening VF-138 and the setup skill here.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b"
+    },
+    {
+      "change_id": "lzrmozzpozmnvqswplxplosnxtmkqxuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a proven answer when a later attempt reaches none",
+      "body": "Collecting a review stopped with 'successful attempts disagree' when a claim was proved in one job and a later job on the same claim timed out or failed. The same two jobs in the other order gave the proof.\n\nAn attempt that reaches no answer contradicts nothing. The qualified answer and its receipt now stay, and the review lists the later attempt with its blocker, as it already did for a retry that repeated the verdict without qualifying it. A retry with the opposite verdict still stops the collection, qualified or not. So does one job that records two kinds of row for a claim, which has caught two real harness defects.\n\nVerified by a new test in both orders, which fails on the landed code with that message. The stored cases collect as before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b"
     }
   ],
   "logs": {

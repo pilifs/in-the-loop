@@ -430,6 +430,28 @@ class ProjectComparison(unittest.TestCase):
                 self.assertNotEqual(text, good[0])
         self.assertEqual(headlines(opened), ["open on both revisions"] * 2)
 
+    def test_a_retry_that_reaches_no_answer_keeps_the_qualified_one_whichever_ran_first(self):
+        # Until 2026-12-21 an unresolved retry after a proof stopped the whole collection with "successful attempts
+        # disagree", and the same two attempts in the other order gave the proof.
+        choose = project_review.select_side
+        side = {"claim": "c", "side": "fix"}
+        proof = {**side, "kind": "formal proof", "conclusion": "established", "receipt": "runs/one/result.json"}
+        unresolved = {**side, "kind": "open", "conclusion": "unresolved", "blocker": "out of time",
+                      "receipt": "runs/two/result.json"}
+        stopped = {**side, "kind": "open", "conclusion": "operational failure", "blocker": "OutOfMemoryError"}
+        for retry in (unresolved, stopped):
+            attempt = {}
+            self.assertIs(choose(proof, retry, attempt), proof)
+            self.assertEqual(attempt["openTargets"], [{k: v for k, v in retry.items() if k not in ("kind", "conclusion")}])
+            attempt = {}
+            self.assertIs(choose(retry, proof, attempt), proof)
+            self.assertIs(choose(None, retry, attempt), retry)
+            self.assertEqual(attempt, {})  # with nothing qualified the side itself says why it is open
+        opposite = {**unresolved, "conclusion": "open", "checkerConclusion": "refuted"}
+        for contrary in (opposite, {**side, "kind": "qualified counterexample", "conclusion": "refuted"}):
+            with self.assertRaisesRegex(project_pr.Problem, "disagree"):
+                choose(proof, contrary, {})
+
     def test_paired_claims_require_the_registered_classpath_and_independent_observation(self):
         root = project_evidence.ROOT
         directory, = (root / "verification/projects/apache/commons-codec/448").glob("*")
