@@ -1,6 +1,7 @@
 # in-the-loop
 
 - [Install the ITL command line on Linux](engine/cli/README.md#install-one-binary) or [use the event engine](engine/guide.md).
+- [Check a reviewer’s answer offline](.itl/README.md#ask-a-question-about-this-checkout) with the pinned Commons Pool sample.
 - [Explore a loop](loops/README.md) or [review a past run](loops/README.md#review-a-run) without starting an agent.
 - [Review a Java pull request](llm-dlc/project-proof.md) from pinned revisions.
 - [Follow a brief through the factory](briefs/README.md) or [test a runner policy against recorded jobs](llm-dlc/tools/loop_review/README.md).
@@ -55,9 +56,6 @@ reset, is followed claim by claim in [the Java proof guide](loops/java-formal-ve
 [Design principles](docs/architecture.md) explain what a replay, a qualified result and a disclosure decision each establish.
 
 ## What is here
-
-Each part's page has its own layout that says where things are. The folders will be reorganized at some point, so
-follow the links from these pages instead of remembered paths.
 
 | Where | What it is | Its layout |
 |---|---|---|

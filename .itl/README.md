@@ -1,9 +1,47 @@
 # Ask a question about this checkout
 
-With [`itl`](../engine/cli/README.md) on PATH and Python 3.11 or newer, start anywhere in this Git worktree.
-Saved answer names are private and write-once. Choose fresh names when repeating a walkthrough.
-These questions read public samples offline. They never contact a model or start a job.
+With [`itl` installed](../engine/cli/README.md#install-one-binary) and Python 3.11+ on PATH,
+try these read-only commands anywhere in this Git worktree. They use a pinned public sample offline.
 
+```sh
+itl questions list --project java
+itl ask java/settled --case 3-2-ask
+itl questions check java/settled
+```
+
+The [question](projects/java/questions/settled.json) asks what reviewers recommended for an open claim.
+At `3-2-ask` one answered `established` despite an incomplete search. The [check](projects/java/checks/settled.json)
+passes when it sees that unexpected recommendation, an explicit `unknown` and a timeout.
+It checks three readings. The JVM verdict stays unchanged.
+
+[Trace the evidence](#how-often-did-a-reader-recommend-settling-an-open-claim) or
+[test a proposed rule change](../engine/cli/README.md#keep-examples-that-can-fail).
+In another worktree use `itl questions list` for its own declarations and inputs.
+[Start with an inventory](../engine/cli/README.md#start-with-an-inventory) if it has none.
+
+## Explore the two sample projects
+
+```sh
+itl questions list
+itl questions inspect
+itl ask global/overview --all
+itl ask global/trace --project java --id 0-1-status --against 0-1-selected
+```
+
+The [manifest](project.toml) pins separate default inventories of 345 Java and 162 Pelican observations.
+Choose a project for a shared question. Each project question already names its target.
+In the seven records behind `0-1-status`, look for the extra direct link to `status/diagnostic-54`.
+The adapter added the source and rule to the prepared prompt. Delivery and influence remain unknown.
+
+For [your own runs](../engine/cli/README.md#ask-about-your-own-runs), use
+`itl init --history` in your project to add four shared declarations. Then
+`itl ask global/outcomes --local` counts process results and
+`itl ask global/picks --local` shows which winners depend on selection order.
+The journal, its inventory and saved answers stay private.
+
+## Reopen or share an answer
+
+Saved answer names are private and write-once. Choose fresh names when repeating a walkthrough.
 Returning to earlier work? Run `itl questions private` to find an answer
 by its measure and input. Use `itl questions resume NAME --draft revisit`
 to [recover its question](../engine/cli/README.md#return-to-private-work)
@@ -29,24 +67,6 @@ Try an [overview of character references](examples/entities/README.md)
 to find two changes a length check misses.
 [Start from a colleague's answer](examples/editions/README.md) to
 find a failed word check and count peer returns on already passing drafts.
-
-```sh
-itl questions list
-itl questions inspect
-itl ask global/overview --all
-itl ask global/trace --project java --id 0-1-status --against 0-1-selected
-```
-
-The [manifest](project.toml) pins separate default inventories of 345 Java and 162 Pelican observations.
-Choose a project for a shared question. Each project question already names its target.
-In the seven records behind `0-1-status`, look for the extra direct link to `status/diagnostic-54`.
-The adapter added the source and rule to the prepared prompt. Delivery and influence remain unknown.
-
-For [your own runs](../engine/cli/README.md#ask-about-your-own-runs), use
-`itl init --history` in your project to add four shared declarations. Then
-`itl ask global/outcomes --local` counts process results and
-`itl ask global/picks --local` shows which winners depend on selection order.
-The journal, its inventory and saved answers stay private.
 
 ## Check a question before adopting a change
 

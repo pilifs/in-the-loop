@@ -9,7 +9,6 @@ From this checkout with Rust 1.89+, run
 
 ```sh
 cargo install --locked --path engine/cli
-itl demo first-review
 ```
 
 With the locked dependencies already cached, add `--offline`.
@@ -17,6 +16,9 @@ Cargo builds the CLI with the graph, journal, standard observations, local stora
 The build uses Cargo's usual cache and installation location. It requires no verifier, Python interpreter, provider SDK or factory.
 For a smaller binary, add `--no-default-features` to omit jj and swarm support.
 
+With Git and Python 3.11+, [check three recorded answers](../../.itl/README.md#ask-a-question-about-this-checkout)
+without saving anything. For a [browser review](#try-a-review-in-your-browser), `itl demo first-review`
+creates a private folder with an HTML page and its sample data.
 The demo and recording commands work without project initialization. No hook, service, telemetry, network request, Git or agent configuration change is needed.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
 
@@ -622,12 +624,9 @@ while another program records new events.
 In a repository already using ITL, run `itl questions list` from any subdirectory.
 The text listing gives paths you can open from there, starting with the worktree guide.
 Catalog JSON keeps project paths relative to the Git root.
-To [find a saved answer or draft](#return-to-private-work), run `itl questions private`.
-Use `itl questions verify NAME --export FILE` to [prepare an answer for review](#prepare-an-answer-for-review).
-Received an answer? Try `itl questions verify --file ANSWER --pin SHA256 --inventory FILE --case ID`
-for [one cited case](#inspect-one-case-in-a-saved-answer), or replace `--case ID` with `--show` for examples.
-To [find cases by result or reason](#find-cases-by-result-or-reason), use `--roster`.
-To [try a different rule](#challenge-a-single-answer), use the same files and pin with `questions challenge`.
+For a first answer, [check a reviewer’s recommendation](../../.itl/README.md#ask-a-question-about-this-checkout).
+To contribute a question, [try a draft against the same examples](#keep-examples-that-can-fail).
+
 The following examples work in this [checkout](../../.itl/README.md) after installation.
 These commands use Git and Python 3.11+ on PATH. The binary supplies its own matching Python modules.
 No provider account, checkout imports, installed Python packages or running factory are needed.
@@ -654,6 +653,17 @@ For a support question, use `--case ID` to see all visible inputs to one
 case when the overview shows a sample. Saving keeps the complete answer.
 A trace follows recorded dependencies and keeps repeated direct links in their original order.
 An additional input to a prepared prompt is evidence of preparation alone.
+
+### Find or check an earlier answer
+
+To [find a saved answer or draft](#return-to-private-work), run `itl questions private`.
+Use `itl questions verify NAME --export FILE` to [prepare an answer for review](#prepare-an-answer-for-review).
+Received an answer? Try `itl questions verify --file ANSWER --pin SHA256 --inventory FILE --case ID`
+for [one cited case](#inspect-one-case-in-a-saved-answer), or replace `--case ID` with `--show` for examples.
+To [find cases by result or reason](#find-cases-by-result-or-reason), use `--roster`.
+To [try a different rule](#challenge-a-single-answer), use the same files and pin with `questions challenge`.
+
+### Register a second inventory
 
 To register another inventory alongside a project’s default, use a table such as
 `[projects.java.inputs.receipts]` with its own `fixture` and `sha256`.
@@ -1501,20 +1511,28 @@ itl questions check java/settled
 itl questions copy java/settled stricter
 ```
 
-Change `expected` to `["open"]` in the private file. Test that change
-against the existing examples before proposing new ones.
+Change `expected` to `["open"]` in the printed private file. Update `assumptions` to explain
+that an explicit unknown now needs review. Keep timeouts unresolved. Check the draft first.
 
 ```sh
 itl questions check java/settled --draft stricter
-itl questions diff java/settled stricter --as open-only \
-  --check 3-2-ask --check 0-2-ask --check 2-3-ask
 ```
 
-The draft fails at `0-2-ask` because the explicit unknown is now
-unexpected. The patch proposes a new question and three case checks.
+Expect exit 1 with only `0-2-ask` mismatched. The explicit unknown is now unexpected.
+If that is the intended change, save the proposed patch outside the worktree.
+From the Git root, use a fresh file in your private scratch directory.
+
+```sh
+patch=$(mktemp "${TMPDIR:?set TMPDIR to your scratch directory}/question.XXXXXXXX")
+itl questions diff java/settled stricter --as open-only \
+  --check 3-2-ask --check 0-2-ask --check 2-3-ask > "$patch"
+git apply --check "$patch"
+```
+
+The patch proposes a new question and three case checks.
 Review both files. An example generated by the same calculation can
 preserve a mistake. Check it against the [original attempts](../../.itl/tests/verify_settled.py).
-After adopting the patch, run `itl questions check java/open-only`
+After review, `git apply "$patch"` adds both files. Run `itl questions check java/open-only`
 in your usual tests. See [an npm example](../../.itl/examples/requests/README.md#review-the-useful-part)
 where a change in policy passes a check on the total alone.
 
@@ -2406,7 +2424,7 @@ restricts a query to that prefix. An invalid frame ends the process.
 
 ## Try a review in your browser
 
-Open the printed `review.html` path. The demo runs outside a project with no Git, Python, service or account.
+Run `itl demo first-review` and open the printed `review.html` path. The demo runs outside a project with no Git, Python, service or account.
 Give it a new folder name. It creates only that private folder and its contents.
 
 1. Under **Plan**, choose **Clear** and select **Check citations**. The audit needs the draft to run.
