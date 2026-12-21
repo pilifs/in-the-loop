@@ -1321,7 +1321,11 @@ The [transfer budget](llm-dlc/tools/transfer_budget.py) owns host request slots 
 
 The [queue state store](llm-dlc/tools/queue_state.py) owns the [versioned queue format](llm-dlc/tools/queue.schema.json), migration, lifecycle and hold transitions, the queue lock and concurrent saves. A prepared transition audit is reconciled with the state actually saved before the next write. The [settings reader](llm-dlc/tools/queue_settings.py) resolves per-entry settings across kinds and defaults.
 
-The [dispatch workflow](llm-dlc/tools/queue_dispatch.py) advances the queue under its handover lock. An independent run watcher uses a nonblocking `next --poll` in a separate process so a code handover can restart the dispatcher safely. The [phase rules](llm-dlc/tools/phase_rules.py) read run endings and setup obligations. The [project submission workflow](llm-dlc/tools/project_submission.py) pins and queues comparisons. The [blocker workflow](llm-dlc/tools/queue_blockers.py) checks the landed evidence before returning a set-aside entry.
+The [dispatch workflow](llm-dlc/tools/queue_dispatch.py) advances the queue under its handover lock. An independent run watcher uses a nonblocking `next --poll` in a separate process so a code handover can restart the dispatcher safely. The [phase rules](llm-dlc/tools/phase_rules.py) read run endings and setup obligations. The [project submission workflow](llm-dlc/tools/project_submission.py) pins and queues comparisons.
+For an active as-briefed pull-request domain, [`project-register REQUEST`](llm-dlc/tools/project_register.py)
+checks the admitted comparison index against the ordered setup, collector-backed lock
+and local mirror. It reserves the parent's cases and writes comparison, routing and
+batch files in the worker. It creates no new queue entry and starts no jobs. The [blocker workflow](llm-dlc/tools/queue_blockers.py) checks the landed evidence before returning a set-aside entry.
 
 The [architecture test](llm-dlc/tools/test_architecture.py) checks two boundaries against the tools on disk: only the queue state store writes the queue file and an entry's lifecycle fields, and only the transport, archive and redaction modules read the storage credentials. Until 2026-12-08 it also held the tools to a recorded map of import layers, cycles and deferred imports, and to size budgets, each of which could only shrink; the user removed them, preferring a refactor when one is needed to limits on agents.
 

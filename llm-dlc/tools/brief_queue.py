@@ -5067,6 +5067,20 @@ def cli_prove(root: Path, args: argparse.Namespace):
             print(f"Submission batch  {projects[0]['submissionBatch']}")
 
 
+def cli_project_register(root: Path, args: argparse.Namespace):
+    import project_register
+    if AS_COMMAND:
+        # A missing object in a partial mirror belongs to setup.
+        os.environ.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
+    rows = project_register.register(sys.modules[__name__], root, args.request)
+    if args.json:
+        print(json.dumps(rows, indent=2))
+    else:
+        for row in rows:
+            show_project(row)
+        print(f"Submission batch  {rows[0]['submissionBatch']}")
+
+
 def cli_project_publish(root: Path, args: argparse.Namespace):
     import project_evidence
     import project_review
@@ -5911,6 +5925,7 @@ COMMAND_HANDLERS = {
     "next": cli_next,
     "waive-review": cli_waive_review,
     "project-job": cli_project_inputs,
+    "project-register": cli_project_register,
     "project-publish": cli_project_publish,
     "project-setup": cli_project_inputs,
     "prove": cli_prove,
@@ -5977,6 +5992,9 @@ def queue_parser() -> argparse.ArgumentParser:
     proof.add_argument("--reuse-from", help="requalify explicitly selected evidence at a full repository commit after classification")
     proof.add_argument("--audit", action="store_true", help="request behavioral conformance on a separate assessment")
     proof.add_argument("--family", help="the family the submitted entries belong to, where it is not business as usual (families.py)")
+    register = sub.add_parser("project-register", help="register the owning as-briefed domain's pinned comparisons without child entries")
+    register.add_argument("request", type=Path, help="the completed setup request in brief comparison order")
+    register.add_argument("--json", action="store_true")
     prep = sub.add_parser("project-setup", help="write the project worker's verified input handoff")
     prep.add_argument("url")
     prep.add_argument("--revision")

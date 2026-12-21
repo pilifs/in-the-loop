@@ -809,3 +809,115 @@ class Routes(unittest.TestCase):
             assess_measurement(row, finite, {**answers, **changed}, "originals.json", "retry")
             self.assertEqual((row["priorVerdict"], row["verdict"], row["freshObservation"]["status"]),
                              ("established", "open", status))
+
+
+class AsBriefed(unittest.TestCase):
+    """The worker gets one setup, five admitted decisions and no child launches."""
+
+    def setUp(self):
+        import os
+        import project_register
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.root = self.home / "worker"
+        self.root.mkdir()
+        self.run = brief_queue.single_run.Run(self.home, "campaign")
+        self.queued = dict(entry="campaign", phase="domain", kind="pull-requests",
+                           settings=dict(proofMode="as-briefed"), definitionSha256="c" * 64)
+        self.run.update(name=self.run.name, folder=str(self.root), session="parent", loop=dict(pid=os.getpid()),
+                        queue=self.queued)
+        with brief_queue.locked(self.home) as data:
+            data["entries"].append({**brief_queue.queue_state.new_entry("campaign"), "state": "domain",
+                                    "runs": {"domain": self.run.name}, "done": ["domain-start"], "copy": "brief.md",
+                                    "durableBrief": {"definitionSha256": self.queued["definitionSha256"]}})
+        self.enterContext(patch.object(brief_queue, "watcher_root", return_value=self.home))
+        self.enterContext(patch.object(brief_queue, "enclosing_run", return_value={"run": self.run.name}))
+        for module, name in ((brief_queue, "commit"), (brief_queue, "make_entry"), (project_pr, "github"),
+                             (project_pr, "comparison"), (project_pr, "setup_request"), (project_review, "publish")):
+            self.enterContext(patch.object(module, name, side_effect=AssertionError(name)))
+        self.path = Path("verification/setups/campaign/request.json")
+        cases, entries, index = [], [], []
+        self.pairs = []
+        source = change("src/main/java/C.java", "class Old {}", "class New {}")
+        for i in range(5):
+            url = URL[:-1] + str(i + 1)
+            name = "P" + str(i + 1)
+            route = dict(packet(source), url=url)
+            index.append(f"| {name} | subject | 1 | `{routing.digest(routing.classify(route))}` |")
+            cases.append(dict(case=name, pullRequest=url, revisions=route["revisions"], source="library"))
+            self.pairs.append(dict(PAIR, url=url))
+            for side, pin in route["revisions"].items():
+                entries.append(dict(kind="revision", source="library", commit=pin, tree=route["trees"][side],
+                                    cases=[{"case": name, "as": side}]))
+        self.lock = dict(state="pinned", entries=entries)
+        self.request = dict(batch="campaign", cases=cases)
+        project_evidence.write(self.root / self.path, self.request)
+        project_evidence.write(self.root / self.path.parent / "input-lock.json", self.lock)
+        project_evidence.write(self.root / self.path.parent / "setup-record.json",
+                               dict(batch="campaign", request=str(self.path), asked=cases))
+        table = "## Comparison index\n\n| Case | Subject | Count | Decision SHA-256 |\n|---|---|---|---|\n"
+        self.index = dict(body=table + "\n".join(index))
+        self.enterContext(patch.object(project_register.durable_brief, "read_admitted", return_value=self.index))
+        self.enterContext(patch.object(project_evidence.job_setup, "read_lock", return_value=self.lock))
+        self.enterContext(patch.object(project_evidence.job_setup, "queue_view", return_value={}))
+        self.enterContext(patch.object(routing, "mirror_for", return_value=self.home))
+        self.enterContext(patch.object(routing, "tree_packet", side_effect=lambda pair, _: dict(packet(source), url=pair["url"])))
+        def git(_, op, *args, **options):
+            if op == "rev-list":
+                return b"1"
+            if op == "log":
+                return b"New class"
+            return None if args[-1].endswith("^2") else PAIR["before"].encode()
+        self.enterContext(patch.object(routing, "git", side_effect=git))
+
+    def cli(self, *, success=False):
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
+            result = brief_queue.main(["project-register", str(self.path), "--json"], root=self.root)
+        self.assertEqual(result, 0 if success else 1, err.getvalue())
+        return json.loads(out.getvalue()) if success else err.getvalue()
+
+    def test_register_reopen_without_child_entries_or_publication(self):
+        self.assertIn("project-register", brief_queue.single_run.proof_guidance(self.queued))
+        self.assertNotIn("project-register", brief_queue.single_run.proof_guidance(dict(self.queued, phase="setup")))
+        original = self.cli(success=True)
+        self.assertEqual(self.cli(success=True), original)
+        parent, = brief_queue.read(self.home)["entries"]
+        paths = [str(project_pr.folder(pair)) for pair in self.pairs]
+        self.assertEqual(parent["ownedCases"], paths)
+        batch, = (self.root / "verification/project-submissions" / original[0]["submissionBatch"]).glob("*.json")
+        self.assertEqual([m["case"] for m in json.loads(batch.read_bytes())["members"]], paths)
+        self.assertFalse((self.home / project_pr.PROJECTS).exists())
+        for row in original:
+            self.assertEqual((row["parentRun"], row["queueEntry"]), ("campaign", None))
+            self.assertEqual(row["setup"]["request"], str(self.path))
+            case = self.root / project_pr.folder(row)
+            routing.checked(case, row)
+            with self.assertRaises(project_pr.Problem):
+                project_pr.lookup(self.root, row["url"], "e" * 40)
+            self.assertEqual({p.name for p in case.iterdir()}, {"comparison.json", "routing.json"})
+
+    def test_wrong_final_pin_or_existing_owner_refuses_the_entire_batch(self):
+        self.lock["entries"][-1]["tree"] = "0" * 40
+        self.assertIn("trees", self.cli())
+        self.lock["entries"][-1]["tree"] = "2" * 40
+        self.index["body"] = self.index["body"].replace("| P5 |", "| P6 |")
+        self.assertIn("in order", self.cli())
+        self.index["body"] = self.index["body"].replace("| P6 |", "| P5 |")
+        with brief_queue.locked(self.home) as data:
+            data["entries"].append({**brief_queue.queue_state.new_entry("another"),
+                                    "ownedCases": [str(project_pr.folder(self.pairs[-1]))]})
+        self.assertIn("already belongs", self.cli())
+        self.assertFalse((self.root / project_pr.PROJECTS).exists())
+        self.assertNotIn("ownedCases", brief_queue.read(self.home)["entries"][0])
+
+    def test_recheck_domain_and_workspace_after_source_checks(self):
+        self.run.update(folder=str(self.home))
+        self.assertIn("own workspace", self.cli())
+        self.run.update(folder=str(self.root), launchIntent="superseded")
+        self.assertIn("stale", self.cli())
+        self.run.update(launchIntent=None)
+        with patch.object(project_evidence.job_setup, "queue_view", side_effect=lambda: self.run.update(loop={})):
+            self.assertIn("active as-briefed", self.cli())
+        self.assertFalse((self.root / project_pr.PROJECTS).exists())
+        self.assertNotIn("ownedCases", brief_queue.read(self.home)["entries"][0])

@@ -1,0 +1,184 @@
+"""Register an admitted brief's ordered comparisons from its completed setup, without dispatch."""
+import json
+from pathlib import Path
+import re
+import subprocess
+
+import durable_brief
+import project_evidence as evidence
+import project_pr
+import project_routing as routing
+import project_submission as submission
+import proof_line
+import run_record
+from queue_settings import Problem
+
+import immutable
+
+
+def owner(root, home, run, data):
+    record = run.read()
+    queued = record.get("queue") or {}
+    if (root == home or record.get("name") != run.name or not record.get("session") or not run.running()
+            or Path(record["folder"]).resolve() != root or queued.get("phase") != "domain"
+            or queued.get("kind") != "pull-requests" or queued.get("settings", {}).get("proofMode") != "as-briefed"
+            or not queued.get("definitionSha256")):
+        raise Problem("project-register needs the active as-briefed PR domain in its own workspace")
+    if intent := record.get("launchIntent"):
+        from writer_runs import process_identity
+        loop = record["loop"]
+        if (intent != loop.get("launchIntent") or not loop.get("processIdentity")
+                or loop["processIdentity"] != process_identity(loop["pid"])):
+            raise Problem("the selected domain controller is stale")
+    entries = [e for e in data["entries"] if submission.owns_phase(e, record)]
+    if len(entries) != 1:
+        raise Problem("the domain no longer owns this queue entry")
+    entry = entries[0]
+    if (entry.get("project") or "domain-start" not in entry["done"] or "domain-land" in entry["done"]
+            or (entry.get("generation") or 0) != (record.get("memberGeneration") or 0)
+            or entry.get("durableBrief", {}).get("definitionSha256") != queued["definitionSha256"]):
+        raise Problem("the domain generation or brief changed")
+    return record, entry["copy"]
+
+
+def comparison(source, case, lock, expected, run):
+    """The admitted decision digest covers the PR, revisions, complete source routing and both trees."""
+    url = project_pr.canonical(case["pullRequest"])
+    owner_name, repo, number = project_pr.identity(url)
+    project = f"{owner_name}/{repo}"
+    before, after = (project_pr.sha(case["revisions"][side], side) for side in ("parent", "fix"))
+    pair = dict(schema="project-pr-comparison/v1", kind="landed", url=url, repository=project,
+                before=before, after=after, compare=f"https://github.com/{project}/compare/{before}...{after}")
+    mirror = routing.mirror_for(pair)
+    if not mirror:
+        raise Problem(f"{url}: the project mirror is unavailable")
+    trees = [(role["as"], row["commit"], row["tree"]) for row in lock["entries"]
+             if row["kind"] == "revision" and row["source"] == case["source"]
+             for role in row["cases"] if role["case"] == case["case"]]
+    decision = routing.classify(routing.tree_packet(pair, mirror))
+    if (not decision["complete"] or decision["decision"] not in ("build-proof", "focused")
+            or sorted(trees) != sorted((side, pin, decision["trees"][side]) for side, pin in case["revisions"].items())
+            or routing.digest(decision) != expected):
+        raise Problem(f"{url}: the pinned revisions, trees or executable routing differ from the comparison index")
+    steps = int(routing.git(mirror, "rev-list", "--count", "--first-parent", before + ".." + after))
+    if not steps or routing.git(mirror, "rev-parse", "--verify", f"{after}~{steps}").decode().strip() != before:
+        raise Problem(f"{url}: the registered parent must precede the landing on its first-parent chain")
+    second = routing.git(mirror, "rev-parse", "--verify", after + "^2", required=False)
+    title = routing.git(mirror, "log", "-1", "--format=%s", after).decode().strip()
+    pair.update(title=title or f"{project}#{number}", submittedHead=second.decode().strip() if second else None,
+                targetTip=None, method=f"Brief case {case['case']} matches the setup lock and the first-parent history.",
+                entry=project_pr.run_name(pair), parentRun=run.name, routingSha256=expected, setup=source)
+    return pair, decision
+
+
+def comparison_index(body):
+    # Decision hashes bind the URL and revisions as well as the exact source classification.
+    # Only the admitted comparison table can supply them. Ignore other digests in the brief.
+    sections = re.split(r"^## Comparison index[ \t]*$", body, flags=re.M)
+    if len(sections) != 2:
+        raise Problem("expected one comparison index in the admitted brief")
+    table = [line for line in sections[1].split("\n## ", 1)[0].splitlines() if line.startswith("|")]
+    if len(table) < 3 or not table[0].rstrip().endswith("Decision SHA-256 |"):
+        raise Problem("missing decision hashes in the comparison index")
+    index = []
+    for line in table[2:]:
+        cells = [field.strip() for field in line.split("|")]
+        digest = re.fullmatch(r"`([0-9a-f]{64})`", cells[-2])
+        if cells[-1] or not digest or not cells[1]:
+            raise Problem("expected one decision hash for each indexed case")
+        index.append((cells[1], digest[1]))
+    return index
+
+
+def prepare(root, request_path, body, run):
+    request = evidence.load(evidence.within(root, request_path))
+    setup = evidence.job_setup
+    folder = Path(setup.folder_of(request))
+    if folder / "request.json" != request_path or not request["cases"]:
+        raise Problem("select the original setup request with its complete list of cases")
+    saved = folder / "setup-record.json"
+    record = evidence.load(evidence.within(root, saved))
+    cases = request["cases"]
+    index = comparison_index(body)
+    names = [row["case"] for row in cases]
+
+    def identity(row):
+        return row["case"], row["source"], row["pullRequest"], row["revisions"]
+
+    by_case = {case["case"]: identity(case) for case in cases}
+    if (record["request"] != str(request_path) or record["batch"] != request["batch"]
+            or len(by_case) != len(names) or len(record["asked"]) != len(names)
+            or names != [name for name, _ in index]
+            or set(by_case) != {row["case"] for row in record["asked"]}
+            or any(identity(row) != by_case[row["case"]] for row in record["asked"])):
+        raise Problem("setup must match all cases of the admitted comparison index in order")
+    lock_path = folder / "input-lock.json"
+    lock = setup.read_lock(request, str(request_path), setup.queue_view())
+    if lock["state"] != "pinned":
+        raise Problem("resolve the blocked input lock first")
+    routes = setup.routed_tasks(request)
+    prepared = []
+    for case, (name, digest) in zip(cases, index, strict=True):
+        source = dict(request=str(request_path), case=name, record=str(saved), created=False)
+        pair, decision = comparison(source, case, lock, digest, run)
+        if routes and routes.get((pair["url"], pair["before"], pair["after"])) != decision:
+            raise Problem(f"{name}: setup used a different routing index")
+        prepared.append((pair, decision))
+    return prepared, {request_path: request, saved: record, lock_path: lock}
+
+
+def publish(root, run, data, prepared, submitted):
+    urls = [pair["url"] for pair, _ in prepared]
+    if len(set(urls)) != len(urls):
+        raise Problem("expected distinct PRs for the ordered setup cases")
+    batch = proof_line.digest(urls)
+    records = [pair for pair, _ in prepared]
+    path, content = submission.batch_record(batch, urls, records)
+    files = {path: content}
+    for pair, decision in prepared:
+        case = project_pr.folder(pair)
+        comparison_path = case / "comparison.json"
+        current = root / comparison_path
+        if current.resolve() != current:
+            raise Problem(f"indirect registration path at {comparison_path}")
+        pair.update(submittedAt=evidence.load(current)["submittedAt"] if current.is_file() else submitted)
+        for name, value in ((comparison_path, pair), (case / "routing.json", decision)):
+            files[name] = (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode()
+    missing = []
+    for name, raw in files.items():
+        path = root / name
+        if path.resolve() != path or (path.exists() and path.read_bytes() != raw):
+            raise Problem(f"registration conflicts with an existing path or comparison at {name}")
+        if not path.exists():
+            missing.append(name)
+    submission.reserve_cases(data, [str(project_pr.folder(r)) for r in records], run)
+    for name in missing:
+        immutable.publish(root / name, files[name])
+    return batch, records
+
+
+def register(api, root, request_path):
+    home = api.watcher_root(root)
+    submitter = api.enclosing_run(root, home)
+    if not submitter:
+        raise Problem("project-register requires a running as-briefed domain")
+    run = run_record.Run(home, submitter["run"])
+    try:
+        record, copy = owner(root, home, run, api.read(home))
+        body = durable_brief.read_admitted(home / copy, record["queue"]["definitionSha256"])["body"]
+        if request_path.is_absolute():
+            request_path = request_path.relative_to(root)
+        prepared, inputs = prepare(root, request_path, body, run)
+        # No queue lock spans a job view, Git lookup or source classification.
+        with api.locked(home) as data:
+            current, current_copy = owner(root, home, run, data)
+            if (copy != current_copy or durable_brief.read_admitted(
+                    home / copy, current["queue"]["definitionSha256"])["body"] != body
+                    or any(record.get(k) != current.get(k)
+                                           for k in ("queue", "session", "launchIntent", "loop"))
+                    or any(evidence.load(evidence.within(root, name)) != value for name, value in inputs.items())):
+                raise Problem("the domain launch or its setup changed during registration")
+            batch, records = publish(root, current, data, prepared, api.now())
+        return [dict(api.project_status(root, pair["url"], selected=pair), submissionBatch=batch) for pair in records]
+    except (AttributeError, KeyError, OSError, TypeError, subprocess.TimeoutExpired, evidence.job_setup.Problem) as exc:
+        raise Problem(f"cannot register the prepared cases: {exc}") from None

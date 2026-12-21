@@ -972,6 +972,11 @@ def proof_guidance(queued: dict) -> str:
                 "When you reach the stopping point, summarize the outcome and its evidence in your closing message. "
                 "If a proof is unsuccessful, record the first blocker and what would justify trying again later. "
                 "Leave that proof for a later attempt.")
+    if mode == "as-briefed" and queued.get("kind") == "pull-requests":
+        return ("For a pinned comparison index, use python3 llm-dlc/tools/brief_queue.py project-register REQUEST "
+                "in this workspace to register the setup cases. Here prove can queue separate PRs. "
+                "See llm-dlc/project-proof.md for registration and waiting. Use one bounded batch wait. "
+                "Do independent work or tell the watcher which jobs remain. Avoid sleep loops and runner workdirs.")
     if mode == "two-pr-fork":
         return ("Own the product decisions and evaluate the sealed results. Delegate the full registered proof backlog "
                 "for each PR to the brief-lived fork. Group eligible PRs in one round with their controls, allowed "

@@ -411,7 +411,7 @@ def lookup(root, url, revision=None, assessment=None):
     if revision:
         if not re.fullmatch(r"[0-9a-f]{7,40}", revision):
             raise Problem("give at least seven hexadecimal digits of the submitted or landed revision")
-        records = [r for r in records if any(r.get(k, "").startswith(revision) for k in ("after", "submittedHead"))]
+        records = [r for r in records if any((r.get(k) or "").startswith(revision) for k in ("after", "submittedHead"))]
         if len({(r["before"], r["after"]) for r in records}) > 1:
             raise Problem("the revision selects multiple comparisons; open the exact report path from status")
     if not records:
