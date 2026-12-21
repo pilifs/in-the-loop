@@ -252,6 +252,14 @@
       "summary": "Stop flagging a run that has just committed",
       "body": "The view of upcoming work marked a run 'required job head unavailable' after each of its commits, and for as long as a merge was open in its workspace. The view compares the commit the run stands on with a kept copy of the job queue. That copy was read before the commit, and an open merge has two parents where the check allowed one.\n\nA run now needs every parent of its working copy in the job view. When one is missing, the job view is read again once before the row asks for attention. A commit that no fresh view holds is still flagged.\n\nVerified through the real refresh on a disposable queue. The landed code flags the new commit and the open merge. This version flags neither, reads the job view once more for the commit and not at all for the merge, and still flags a commit that stays missing.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c0fdbf86b1b5056bcf4dd1a160579d1cf2608628b3cb9b5972e2ee3505ae93d4"
+    },
+    {
+      "change_id": "uxovzzsrxlyupwnzpkvpttrxvomwznvt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close the run that a restarted brief replaces",
+      "body": "Restarting an untouched domain starts a fresh run in place of the stopped one. Only a landing closed a run's row in its brief, so the replaced run stayed 'running' for good and the new one called itself 'original'. The documentation brief of 2026-12-21 shows both.\n\nWhen the restarted run launches, the brief now records the replaced run as stopped, at the time it ended and with the revision it ran, and labels the new run 'restart'. The landing and the restart share the code that writes how a run ended. A run whose turns were never measured shows its cost as unknown, not as $0.00.\n\nThe documentation brief's own ledger is corrected with the same functions. Its definition and digest are unchanged.\n\nVerified by a new test that restarts a brief after an amendment and records the launch twice. The 11 test files that use this change and the two before it directly pass. This commit also registers their three new tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c0fdbf86b1b5056bcf4dd1a160579d1cf2608628b3cb9b5972e2ee3505ae93d4"
     }
   ],
   "logs": {

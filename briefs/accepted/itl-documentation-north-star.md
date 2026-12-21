@@ -329,8 +329,8 @@ Domain run itl-documentation-north-star-r6aadea8ad17b landed at 0fec2d1641d1f4e0
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
-| domain | 1 | original | running | codex / gpt-6.3-astra (ultra) | `1a970fa2-6ae` | unknown | `rownlrvvlsxw` |
-| domain | 1 | original | established | codex / gpt-6.3-astra (ultra) | `33cde24c-762` | $162.17 | `0fec2d1641d1` |
+| domain | 1 | original | stopped | codex / gpt-6.3-astra (ultra) | `1a970fa2-6ae` | unknown | `rownlrvvlsxw` |
+| domain | 1 | restart | established | codex / gpt-6.3-astra (ultra) | `33cde24c-762` | $162.17 | `0fec2d1641d1` |
 
 ### Runtime Bindings
 
@@ -338,7 +338,7 @@ Domain run itl-documentation-north-star-r6aadea8ad17b landed at 0fec2d1641d1f4e0
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
-| domain | running | new | phase-start | `1a970fa2-6aeb-4105-b295-c003a12d70de` | — |
+| domain | stopped | new | phase-start | `1a970fa2-6aeb-4105-b295-c003a12d70de` | — |
 | domain | completed | new | phase-start | `33cde24c-762e-49af-ab20-2ffdbff8385a` | — |
 | review | inactive | disabled | admission | `—` | — |
 
@@ -434,6 +434,33 @@ Domain run itl-documentation-north-star-r6aadea8ad17b landed at 0fec2d1641d1f4e0
         "2026-12-21T17:53:55Z",
         "0-launch",
         "4b5db581601ca4"
+      ],
+      "kind": "run-recorded"
+    },
+    "restart-label-30f68c01b60928": {
+      "at": "2026-12-21T21:32:54Z",
+      "causalOrder": [
+        "2026-12-21T21:32:54Z",
+        "1-land",
+        "2f806a97e301f2"
+      ],
+      "kind": "run-recorded"
+    },
+    "stop-bind-30f68c01b60928": {
+      "at": "2026-12-21T17:56:34Z",
+      "causalOrder": [
+        "2026-12-21T17:56:34Z",
+        "1-stop",
+        "30f68c01b60928"
+      ],
+      "kind": "runtime-binding"
+    },
+    "stop-run-30f68c01b60928": {
+      "at": "2026-12-21T17:56:34Z",
+      "causalOrder": [
+        "2026-12-21T17:56:34Z",
+        "1-stop",
+        "30f68c01b60928"
       ],
       "kind": "run-recorded"
     }
@@ -672,32 +699,33 @@ Domain run itl-documentation-north-star-r6aadea8ad17b landed at 0fec2d1641d1f4e0
   },
   "runs": [
     {
-      "at": "2026-12-21T17:53:55Z",
+      "at": "2026-12-21T17:56:34Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "rownlrvvlsxwlrlsulnywlruuwlslkxq",
       "briefRevision": 3,
       "causalOrder": [
-        "2026-12-21T17:53:55Z",
-        "0-launch",
-        "4b5db581601ca4"
+        "2026-12-21T17:56:34Z",
+        "1-stop",
+        "30f68c01b60928"
       ],
       "client": "codex",
       "definitionSha256": "ef8b62025487b714e9ecf017cf6ae6bfafd5cbc6a5599e1339ea0ccb1839e80c",
       "effort": "ultra",
-      "eventId": "launch-run-4b5db581601ca4",
+      "endedAt": "2026-12-21T17:56:34Z",
+      "eventId": "stop-run-30f68c01b60928",
       "model": "gpt-6.3-astra",
       "phase": "domain",
       "runId": "itl-documentation-north-star",
       "session": "1a970fa2-6aeb-4105-b295-c003a12d70de",
       "startedAt": "2026-12-21T17:53:55Z",
-      "status": "running",
+      "status": "stopped",
       "workspace": "foundation-domain-streams"
     },
     {
       "at": "2026-12-21T21:32:54Z",
       "attempt": 1,
-      "attemptKind": "original",
+      "attemptKind": "restart",
       "baseRevision": "nlouwnvluupzvwpqlrlkquoqvwnrpzrn",
       "briefRevision": 4,
       "causalOrder": [
@@ -709,7 +737,7 @@ Domain run itl-documentation-north-star-r6aadea8ad17b landed at 0fec2d1641d1f4e0
       "definitionSha256": "a57e3883a1ce0312e9d60f9c3c7c02b2bbce5d141835bba9c2254ed73dd93dad",
       "effort": "ultra",
       "endedAt": "2026-12-21T21:17:32Z",
-      "eventId": "land-run-2f806a97e301f2",
+      "eventId": "restart-label-30f68c01b60928",
       "landedRevision": "0fec2d1641d1f4e02c188f0bb83a834b2c5992a3",
       "model": "gpt-6.3-astra",
       "phase": "domain",
@@ -739,19 +767,19 @@ Domain run itl-documentation-north-star-r6aadea8ad17b landed at 0fec2d1641d1f4e0
       "state": "inactive"
     },
     {
-      "at": "2026-12-21T17:53:55Z",
+      "at": "2026-12-21T17:56:34Z",
       "attempt": 1,
       "baseRevision": "rownlrvvlsxwlrlsulnywlruuwlslkxq",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-21T17:53:55Z",
-        "0-launch",
-        "4b5db581601ca4"
+        "2026-12-21T17:56:34Z",
+        "1-stop",
+        "30f68c01b60928"
       ],
       "client": "codex",
       "definitionSha256": "ef8b62025487b714e9ecf017cf6ae6bfafd5cbc6a5599e1339ea0ccb1839e80c",
       "effort": "ultra",
-      "eventId": "launch-bind-4b5db581601ca4",
+      "eventId": "stop-bind-30f68c01b60928",
       "hostAdmission": {
         "admitted": {
           "cycles": null,
@@ -774,7 +802,7 @@ Domain run itl-documentation-north-star-r6aadea8ad17b landed at 0fec2d1641d1f4e0
       "revision": 3,
       "run": "itl-documentation-north-star",
       "selectionRule": "new",
-      "state": "running",
+      "state": "stopped",
       "workspace": "foundation-domain-streams"
     },
     {
