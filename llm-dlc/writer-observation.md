@@ -60,7 +60,7 @@ A scan can refer to unrelated projects, changed paths, receipt identities and se
 
 ## Reopen additional evidence
 
-The standalone recorder and follower accept two independent flags. Run the basic
+The standalone recorder and follower accept three independent flags. Run the basic
 scan first to assess volume. Both additions read local Git objects at their recorded
 revisions. They never fall back to current working files. A nonzero exit for a gap
 in supplemental evidence leaves an already verified writer scan intact.
@@ -71,6 +71,18 @@ in supplemental evidence leaves an already verified writer scan intact.
   with hashed subjects, bounded operation names and state categories. Informational
   records can be skipped. A missing shard or unsupported Git object-mode query leaves
   a gap. No working queue, handler or watcher is needed.
+- **`--execution-job JOB`** selects one exact job. Repeat the flag for up to
+  64 jobs. For each matching `JobReceiptObserved`, the reader checks the earlier
+  accepted landing, its changed paths and the committed collector bytes.
+  `CollectedReceiptChecked` links that receipt to both writer records. A
+  collected Java execution can predate review. The reader opens the execution
+  at collection and the plan, comparison and handoff at the job's own source
+  commit. It verifies their digests and reuses the Java registration and
+  worker output checks. `CollectedExecutionChecked` connects them. This supports
+  finite and qualified-formal rows on public comparisons. A job without that
+  execution file, a reused measurement or another evidence type stays at the
+  receipt boundary. The counts report these skips separately from unavailable
+  or conflicting evidence. A worker output cannot establish a review verdict.
 - **`--reviews`** checks each published review against the exact earlier preparation
   command, accepted submission or batch member, generation, committed files, manifest
   and collector pins. `AcceptedReviewChecked` reports checked pins and the number of
@@ -80,7 +92,7 @@ in supplemental evidence leaves an already verified writer scan intact.
   projections and verified judgments have separate counts. A signed destination
   acknowledgment requires its own verification.
 
-Both options can revisit historical objects. The automatic maintenance sampler
+All three options can revisit historical objects. The automatic maintenance sampler
 performs the core scan only. Use explicit `import-job`, `import-java` or the
 [retained evidence workflow](factory-events.md#import-other-sources) for
 additional independently authorized inputs. Reviewing evidence never authorizes

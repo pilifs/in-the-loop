@@ -1002,7 +1002,11 @@ copy, scans every source page and uses the existing importer to preserve
 first-observation inputs. [Writer details](llm-dlc/tools/writer_details.py)
 add checked pins and causal references under a separate source. Command,
 submission and delivery state observations are selected by a complete scan.
-The [maintenance service](llm-dlc/tools/writer_service.py) can sample these
+For explicitly selected jobs the [execution observer](llm-dlc/tools/execution_observer.py)
+checks the landed collector bytes and reads the registered Java inputs at the
+recorded job source. It can recover a pre-review execution without assigning
+a judgment or inventing a plan check.
+The [maintenance service](llm-dlc/tools/writer_service.py) can sample writer
 states with a separate worker when the operator opts in. No observation
 takes a lease, reconciles the writer, authorizes a delivery or dispatches a handler.
 The [operator guide](llm-dlc/writer-observation.md) distinguishes recorded

@@ -168,3 +168,66 @@ class Reviews(unittest.TestCase):
         self.receipts[self.job]["outputs"][self.case + "/runs/count/runtime.json"] = "f" * 64
         self.assertEqual(observer.observe(self.authority, self.records(), self.history)["checked"], 0)
         self.assertFalse(self.history.rows)
+
+    def execution_records(self):
+        landing = self.records()[1]
+        landing["payload"].update(state="accepted", evidence=dict(changedPaths=[self.result]))
+        receipt = self.receipts[self.job]["receipt"]
+        fact = fact_document(self.repo, "JobReceiptObserved", "job/" + self.job, receipt,
+                             dict(job=self.job, revision=self.revision, receipt=receipt))
+        records = [landing, dict(id=fact["id"], kind=fact["kind"], payload=fact, seq=3)]
+        group = Group(self.history)
+        writer_events.observe_records(group, records)
+        group.flush()
+
+        def materialize(authority, revision, paths, destination):
+            expected = self.receipts[self.job]["source"] if self.case + "/plan.json" in paths else self.revision
+            self.assertEqual(expected, revision)
+            self.materialize(authority, self.revision, paths, destination)
+
+        self.materialize_mock.side_effect = materialize
+        return records
+
+    def test_selected_execution_joins_source_to_collection_before_review(self):
+        import execution_observer
+        records = self.execution_records()
+        report = execution_observer.observe(self.authority, records, self.history, [self.job])
+        self.assertEqual((report["checked"], report["skipped"], report["gaps"]), (1, [], []))
+        self.assertEqual(execution_observer.observe(self.authority, records, self.history, [self.job])["added"], 0)
+        _, jobs = job_activity(list(self.history.rows.values()))
+        result, = jobs[0]["results"]
+        self.assertEqual(len(result["plans"]), 1)
+        self.assertFalse(result.get("judgments"))
+        marker, = self.history.read(sources="writer-execution/" + self.repo)
+        self.assertEqual(marker["inputs"][-1], result["plans"][0]["execution"])
+        self.assertEqual(marker["data"]["sourceCommit"], self.receipts[self.job]["source"])
+        self.assertEqual(marker["data"]["revision"], self.revision)
+        self.history.rows.clear()
+        receipt = json.loads(self.files[self.result])
+        receipt["outputs"] = []
+        self.files[self.result] = json.dumps(receipt).encode()
+        self.receipts[self.job]["receipt"] = digest(self.files[self.result])
+        report = execution_observer.observe(self.authority, self.execution_records(), self.history, [self.job])
+        self.assertEqual((report["receipts"], report["checked"], report["skipped"][0]["reason"]),
+                         (1, 0, "no-execution"))
+        kinds = {row["kind"] for row in self.history.rows.values()}
+        self.assertTrue({"JobCollected", "CollectedReceiptChecked"} <= kinds)
+        self.assertFalse({"PlanRecorded", "ExecutionRecorded", "CollectedExecutionChecked"} & kinds)
+
+    def test_missing_execution_or_changed_pin_does_not_attach_a_plan(self):
+        import execution_observer
+        records = self.execution_records()
+        before = dict(self.history.rows)
+        with self.assertRaises(ValueError):
+            execution_observer.observe(self.authority, records, self.history, ["../other"])
+        for job, selected in (("other", records), (self.job, records[1:])):
+            report = execution_observer.observe(self.authority, selected, self.history, [job])
+            self.assertEqual((len(report["gaps"]), report["added"]), (1, 0))
+        self.materialize_mock.assert_not_called()
+        for name in (self.result, self.case + "/handoff.json", self.case + "/plan.json",
+                     self.case + "/runs/count/execution.json"):
+            self.files[name] += b" "
+            report = execution_observer.observe(self.authority, records, self.history, [self.job])
+            self.assertEqual((report["checked"], len(report["gaps"])), (0, 1))
+            self.files[name] = self.files[name][:-1]
+        self.assertEqual(self.history.rows, before)

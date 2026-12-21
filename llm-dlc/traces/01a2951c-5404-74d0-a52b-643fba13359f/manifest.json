@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T04:35:58.489Z",
-  "duration_seconds": 29756,
+  "ended": "2026-12-21T04:42:40.312Z",
+  "duration_seconds": 30158,
   "stats": {
     "turns": 33,
-    "api_calls": 1438,
-    "tool_calls": 2366,
+    "api_calls": 1478,
+    "tool_calls": 2446,
     "tool_errors": 35,
     "compactions": 4,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 2913019,
-      "output_tokens": 564739,
-      "cache_read_input_tokens": 423037417,
+      "input_tokens": 2970519,
+      "output_tokens": 580232,
+      "cache_read_input_tokens": 428935906,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1172,
-    "Bash": 1071,
+    "exec": 1212,
+    "Bash": 1111,
     "followup_task": 63,
     "send_message": 29,
     "spawn_agent": 11,
@@ -107,24 +107,24 @@
     {
       "index": 4,
       "started": "2026-12-21T04:29:49.794Z",
-      "ended": "2026-12-21T04:35:58.489Z",
+      "ended": "2026-12-21T04:42:40.312Z",
       "turns": 0,
-      "api_calls": 43,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 113191,
-        "output_tokens": 13430,
-        "cache_read_input_tokens": 3313619,
+        "input_tokens": 170691,
+        "output_tokens": 28923,
+        "cache_read_input_tokens": 9212108,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 116253
+      "peak_context_tokens": 173465
     }
   ],
   "log": {
-    "sha256": "34b41773cd26ce5dc8a6394fd9019399ba2d6f894aebb0fdbd6c3ada4ed97ec6",
-    "bytes": 18840168,
-    "lines": 11265,
+    "sha256": "ac0ca3fa31c555d674d30fd2a705da7f52de960d6c944e7047b7f109a001a108",
+    "bytes": 19402655,
+    "lines": 11571,
     "gzip_bytes": null,
-    "cutId": "7d0b0e3b53a2ec52a876d95855401857257de1fd5f6cc062f7a073345f5dff05",
+    "cutId": "976b9faa965a72cf03a4e1e952998856da7ff194e126eb60fd98888a920da8b4",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -561,6 +561,14 @@
       "summary": "Record plan operations, test runs and selected runner attempts in ITL",
       "body": "Keep repeated attempts distinct from shared plan facts and from known independent calls. Observe outer test runs before waiting and after unlocking, and support single-file checks without a measurement output. Import bounded local runner records without probing processes or loading logs. Bind native actions through claimed commands and use a fresh v3 tag file for workflow categories.\n\nVerified 147 tests in 21 focused Python suites without skips or retries and checked inventory lint. The pinned ITL binary verified a test evidence digest and two calls with one plan fact. An isolated two-attempt runner probe replayed all eleven events offline, and three repeat imports added zero. The live incident command passed all 31 tests with inherited launch variables and no observer calls.",
       "log_sha256": "34b41773cd26ce5dc8a6394fd9019399ba2d6f894aebb0fdbd6c3ada4ed97ec6"
+    },
+    {
+      "change_id": "utnpvvrlytywnpztlurkpqlusuytwzky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover selected Java executions across writer and worker revisions",
+      "body": "A collector can land before the registered source of a job. Check the accepted landing and receipt, reopen the original plan and handoff, and link supported worker outputs without assuming a plan check or a review. Preserve verified receipts when the Java execution is absent or requires another adapter.\n\nVerified with 149 tests in 21 focused suites, inventory lint and the synthetic writer sweep. A separate disposable journal recovered nine exact receipts and four executions with forty worker outputs from a pinned pilot selection. A repeated scan added zero and all nine receipts replayed offline.",
+      "log_sha256": "ac0ca3fa31c555d674d30fd2a705da7f52de960d6c944e7047b7f109a001a108"
     }
   ],
   "logs": {
@@ -1047,6 +1055,15 @@
       "lines": 11265,
       "gzip_bytes": null,
       "cutId": "7d0b0e3b53a2ec52a876d95855401857257de1fd5f6cc062f7a073345f5dff05",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "ac0ca3fa31c555d674d30fd2a705da7f52de960d6c944e7047b7f109a001a108": {
+      "url": null,
+      "bytes": 19402655,
+      "lines": 11571,
+      "gzip_bytes": null,
+      "cutId": "976b9faa965a72cf03a4e1e952998856da7ff194e126eb60fd98888a920da8b4",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

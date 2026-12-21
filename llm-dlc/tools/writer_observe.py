@@ -250,7 +250,10 @@ def read(history, *, at=None, offline=None, scan=None):
     return _checked_state(rows, sources.pop(), scan)
 
 
-def observe(authority, history, *, reviews=False, queue=False):
+def observe(authority, history, *, reviews=False, queue=False, execution_jobs=()):
+    if execution_jobs:
+        import execution_observer
+        execution_jobs = execution_observer.selection(execution_jobs)
     repo, records, deliveries, states, consumers, pending = read_source(authority)
     require(records, "empty writer ledger")
     source = STATE + repo
@@ -274,6 +277,8 @@ def observe(authority, history, *, reviews=False, queue=False):
     result = dict(schema="itl-writer-observation/v1", scan=scan, cut=cut, added=added, journalPending=pending,
                   records=len(records), kinds=dict(Counter(r["kind"] for r in records)), details=details,
                   states=dict(Counter(kind for _, kind, _ in states)), through=checked["through"])
+    if execution_jobs:
+        result["executions"] = execution_observer.observe(authority, records, history, execution_jobs)
     if reviews:
         import review_observer
         result["reviews"] = review_observer.observe(authority, records, history)
@@ -290,7 +295,7 @@ def _stamp(authority):
                                      for path in (db, wal) if path.exists() for s in [path.stat()]])
 
 
-def follow(authority, history, *, polls=None, interval=30, reviews=False, queue=False):
+def follow(authority, history, *, polls=None, interval=30, reviews=False, queue=False, execution_jobs=()):
     """One reader, outside the service and the writer's locks. An idle pass has no ITL writes."""
     require(polls is None or type(polls) is int and polls > 0, "invalid poll limit")
     require(1 <= interval <= 3600, "invalid interval")
@@ -307,7 +312,7 @@ def follow(authority, history, *, polls=None, interval=30, reviews=False, queue=
                 and binding == (git.st_dev, git.st_ino, authority.directory.resolve()), "writer source changed")
         stamp = _stamp(authority)
         if stamp != previous:
-            result = observe(authority, history, reviews=reviews, queue=queue)
+            result = observe(authority, history, reviews=reviews, queue=queue, execution_jobs=execution_jobs)
             previous = stamp
             yield result
         if polls is not None:
@@ -331,6 +336,8 @@ def main():
             command.add_argument("--scan")
         else:
             command.add_argument("--reviews", action="store_true", help="check accepted review pins after each scan")
+            command.add_argument("--execution-job", action="append", default=[], metavar="JOB",
+                                 help="verify a selected collected Java execution before review (repeatable)")
             command.add_argument("--queue", action="store_true", help="read committed queue lifecycle records")
         if name == "follow":
             command.add_argument("--interval", type=float, default=30)
@@ -357,12 +364,17 @@ def main():
         polls = 1 if args.action == "record" else args.polls
         incomplete = False
         for result in follow(authority, history, polls=polls, interval=getattr(args, "interval", 30),
-                             reviews=args.reviews, queue=args.queue):
-            gaps = sum(len(result.get(name, {}).get("gaps", ())) for name in ("reviews", "queue"))
+                             reviews=args.reviews, queue=args.queue, execution_jobs=args.execution_job):
+            gaps = sum(len(result.get(name, {}).get("gaps", ())) for name in ("reviews", "queue", "executions"))
             incomplete |= bool(gaps)
             if args.json:
                 print(json.dumps(result, sort_keys=True), flush=True)
             else:
+                if "executions" in result:
+                    extra = result["executions"]
+                    print("Receipts checked", extra["receipts"], "· executions checked", extra["checked"],
+                          "· executions skipped", len(extra["skipped"]),
+                          "· new observations", extra["added"], flush=True)
                 print("Writer through", result["through"], "· source events", result["records"],
                       "· new writer observations", result["added"], "· Git reconciliation pending", result["journalPending"],
                       "· supplemental gaps", gaps, "· scan", result["scan"], "· delivery cut", result["cut"], flush=True)
