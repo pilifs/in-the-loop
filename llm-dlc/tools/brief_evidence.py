@@ -73,7 +73,7 @@ def _job(native, integration, name, spec_raw, receipt_raw, root):
                                   collectedAt=(raw.get("collected") or {}).get("at"), decisions=prior))
 
 
-def enrich(root, integration, native, streams):
+def enrich(root, integration, native, streams, *, scratch=None):
     """Look up only work observed on the selected controller legs, at one admitted Git tree."""
     from writer_workspace import configured, LINE
     from records import layout
@@ -109,7 +109,7 @@ def enrich(root, integration, native, streams):
         paths = {name: ([layout.job_rel(name, shape) for shape in ("flat", "shards")],
                         [layout.result_rel(name, shape) + "/result.json" for shape in ("flat", "shards")])
                  for name in ordered[start:start + 32]}
-        with tempfile.TemporaryDirectory(prefix="brief-receipts-") as folder:
+        with tempfile.TemporaryDirectory(prefix="brief-receipts-", dir=scratch) as folder:
             base = Path(folder)
             writer_outputs.materialize(authority, line, [p for pair in paths.values() for group in pair for p in group], base)
             for name, (jobs, results) in paths.items():

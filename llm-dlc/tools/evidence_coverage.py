@@ -344,7 +344,8 @@ def summary(report):
             yield (f"  {leg['phase']} · {count(leg['selections'], 'client selection')} · "
                    f"{count(len(results), 'recorded result')} · {billed} · {measured}.")
             for t in by_leg[leg["stream"], leg["binding"]]:
-                yield (f"    {t['client']} {t.get('purpose') or 'turn'} {t.get('cycle') or '?'} · "
+                cycle = t["cycle"] if t.get("cycle") is not None else "?"
+                yield (f"    {t['client']} {t.get('purpose') or 'turn'} {cycle} · "
                        f"{count(t['paired'], 'paired tool')} · {count(len(t['candidates']), 'candidate')} · "
                        f"{count(len(t['work']), 'verified receipt')}.")
             for decision in leg["cycleDecisions"]:

@@ -214,7 +214,7 @@ def export(root, brief, cli, out, *, integration=False):
         _, _, histories, _ = evidence_coverage.load(work / "manifest.json", cli)
         if collector:
             import brief_evidence
-            brief_evidence.enrich(root, collector, native, histories)
+            brief_evidence.enrich(root, collector, native, histories, scratch=out.parent)
             save()
         work.rename(out)
     return out / "manifest.json"

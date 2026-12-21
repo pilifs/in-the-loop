@@ -127,6 +127,20 @@ class BriefEvidence(unittest.TestCase):
         brief_evidence.attach_work(report)
         self.assertEqual([len(t["work"]) for t in turns], [1, 0])
         self.assertEqual(turns[0]["work"][0]["resolution"], "written")
+        rendered = "\n".join(reader.summary(dict(
+            status="reconciled", reasons={}, nativeSessions=[], results=[], reviews=[], queue=[],
+            counts=dict(unconfirmedSubmissions=0, missingCalls=0, totalCalls=0, exhaustive=True,
+                        observedCalls=0, resolutions=0, jobs=0, results=0, executionRetries=0),
+            plans=dict(facts=0, observations=[], operations=[], observedCalls=0),
+            controllers=[dict(stream="worker", binding="b", state="matched", phase="review", selections=2,
+                              results=[], cycleDecisions=[], compactionPolicy=[])],
+            clients=dict(knownCalls=0, matchedFacts=0, observations=[
+                dict(stream="worker", controllerBound=True, legBinding="b", client="claude", purpose="compact",
+                     cycle=0, paired=0, candidates=[], work=[]),
+                dict(stream="worker", controllerBound=True, legBinding="b", client="codex", purpose="cycle",
+                     cycle=None, paired=1, candidates=[], work=[])]))))
+        self.assertIn("claude compact 0 ·", rendered)
+        self.assertIn("codex cycle ? ·", rendered)
 
 
 class Coverage(unittest.TestCase):

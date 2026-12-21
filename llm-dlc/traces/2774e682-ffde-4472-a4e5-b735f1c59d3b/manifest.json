@@ -12,30 +12,30 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-20T21:54:07Z",
-  "ended": "2026-12-21T13:22:40Z",
-  "duration_seconds": 55713,
+  "ended": "2026-12-21T13:31:12Z",
+  "duration_seconds": 56225,
   "stats": {
-    "turns": 20,
-    "api_calls": 530,
-    "tool_calls": 1125,
-    "tool_errors": 52,
+    "turns": 21,
+    "api_calls": 551,
+    "tool_calls": 1168,
+    "tool_errors": 54,
     "compactions": 6,
     "peak_context_tokens": 509987,
     "usage": {
-      "input_tokens": 4657556,
-      "output_tokens": 775729,
-      "cache_read_input_tokens": 153478044,
+      "input_tokens": 4741651,
+      "output_tokens": 794952,
+      "cache_read_input_tokens": 163493845,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 471,
-    "Bash": 463,
-    "Edit": 88,
-    "manage_task": 46,
-    "update_steps": 42,
-    "Write": 12,
-    "schedule": 3
+    "Read": 486,
+    "Bash": 478,
+    "Edit": 92,
+    "manage_task": 48,
+    "update_steps": 47,
+    "Write": 13,
+    "schedule": 4
   },
   "files_touched": [
     "~/.cache/in-the-loop/phase5-eval/exp1_queue_jj.py",
@@ -46,6 +46,7 @@
     "~/.gemini/antigravity-cli/brain/2774e682-ffde-4472-a4e5-b735f1c59d3b/main9-phase2-review-notes.md",
     "~/.gemini/antigravity-cli/brain/2774e682-ffde-4472-a4e5-b735f1c59d3b/main9-wave-b-review-notes.md",
     "~/.gemini/antigravity-cli/brain/2774e682-ffde-4472-a4e5-b735f1c59d3b/phase5-plan-and-experiment-inventory.md",
+    "~/.gemini/antigravity-cli/brain/2774e682-ffde-4472-a4e5-b735f1c59d3b/post-domain-phase-a-c-review-notes.md",
     "~/.local/share/in-the-loop/boolean-pilot/pilot",
     "~/.local/share/in-the-loop/boolean-pilot/watcher.txt",
     "~/.local/share/in-the-loop/itl-recording/pilot",
@@ -81,10 +82,14 @@
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/test_writer_observe.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/writer_ledger.py",
     "~/code/in-the-loop-itl-evidence-coverage-fixes/llm-dlc/tools/writer_observe.py",
+    "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/brief_evidence.py",
+    "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/evidence_coverage.py",
     "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/loop_events.py",
     "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/project_review.py",
     "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/project_schedule_cover.py",
     "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/queue_keeping.py",
+    "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/recording_archive.py",
+    "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/test_evidence_coverage.py",
     "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/test_feature_loop.py",
     "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/test_project_schedule_cover.py",
     "~/code/in-the-loop-itl-post-domain-fixes/llm-dlc/tools/test_queue_keeping.py",
@@ -179,24 +184,24 @@
     {
       "index": 6,
       "started": "2026-12-21T13:03:03Z",
-      "ended": "2026-12-21T13:22:40Z",
-      "turns": 1,
-      "api_calls": 52,
+      "ended": "2026-12-21T13:31:12Z",
+      "turns": 2,
+      "api_calls": 73,
       "usage": {
-        "input_tokens": 455501,
-        "output_tokens": 92090,
-        "cache_read_input_tokens": 14515466,
+        "input_tokens": 539596,
+        "output_tokens": 111313,
+        "cache_read_input_tokens": 24531267,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 440256
+      "peak_context_tokens": 505964
     }
   ],
   "log": {
-    "sha256": "93947eed3c5ce24c094eda11a17745d11963d187b87e7a1cca0dc41865cf4607",
-    "bytes": 8570808,
-    "lines": 1741,
+    "sha256": "4d25edfd590fca024ec407d4b4df1da6864e7501645a36191520d6c04a29ee3d",
+    "bytes": 8779844,
+    "lines": 1808,
     "gzip_bytes": null,
-    "cutId": "11ece4c8bb17b12e03050aa4ad289d36c5b610ea38fdd13205ebb6200db35136",
+    "cutId": "233e000b8bea40fc296bbaaec416ac513bc752ac32221c825a73d91825ecb3aa",
     "generation": 1,
     "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b"
   },
@@ -265,6 +270,14 @@
       "summary": "Harden post-domain schedule review, keeper fast path, loop observations and writer page checks",
       "body": "Review follow-ups on top of wtlznqmy (7c4b3573):\n- project_review.py / project_schedule_cover.py: reject unexpected change-plan/result.json when finiteWithheld is present, guard paired_claims() behind non-empty observations so it cannot raise KeyError, and use gate.get('eligible', ()) in all_finite_withheld().\n- queue_keeping.py: extract lock-free _setup_mail_candidates() so keep() only takes the writer lock for mail when run has own mail or a setup handoff actually matches, and tolerate incomplete result dicts inside _accepted_setup_mail().\n- loop_events.py: allow unset LOOP_CONDUCTOR for count/unavailable decisions, validate committed yes/no flag, and validate CycleDecision/CompactionPolicy fields before appending to the journal.\n- writer_observe.py: bound _prior_pages() against short inputs and compare against existing page inputs in memory (eliminating redundant SHA-256 hashing on upgraded and legacy no-op scans), and partition commands/submissions/deliveries in _checked_state() to avoid sorting deliveries or repeating index lookups.\n\nVerified with 216 focused unit/tool tests across test_writer_observe.py, test_queue_keeping.py, test_project_schedule_cover.py, test_feature_loop.py, test_factory_events.py, test_agent_client.py, and test_agy.py (all passing).",
       "log_sha256": "93947eed3c5ce24c094eda11a17745d11963d187b87e7a1cca0dc41865cf4607"
+    },
+    {
+      "change_id": "kvltkmvnnqxmvnxtzxsntwmrynvpzttn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep brief evidence receipt scratch off /tmp and preserve cycle 0 in coverage summary",
+      "body": "Follow-up polish on top of uxsnqmxk (64b5daf0):\n- brief_evidence.py / recording_archive.py: pass scratch=out.parent into brief_evidence.enrich() so temporary receipt materialization directories stay off /tmp when TMPDIR is unset.\n- evidence_coverage.py: render cycle 0 (e.g. before-first-cycle compactions) as '0' rather than '?' in summary() by checking 'is not None' instead of truthiness.\n\nVerified with 163 focused unit/tool tests across test_evidence_coverage.py, test_managed_recording.py, test_writer_observe.py, test_queue_events.py, test_writer_maintenance.py, test_queue_keeping.py, test_project_schedule_cover.py, test_feature_loop.py, test_loop_inventory.py, test_setup_hardening.py, test_attempt_observer.py, and test_evidence_follow.py (all passing).",
+      "log_sha256": "4d25edfd590fca024ec407d4b4df1da6864e7501645a36191520d6c04a29ee3d"
     }
   ],
   "logs": {
@@ -301,6 +314,15 @@
       "lines": 1741,
       "gzip_bytes": null,
       "cutId": "11ece4c8bb17b12e03050aa4ad289d36c5b610ea38fdd13205ebb6200db35136",
+      "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
+      "generation": 1
+    },
+    "4d25edfd590fca024ec407d4b4df1da6864e7501645a36191520d6c04a29ee3d": {
+      "url": null,
+      "bytes": 8779844,
+      "lines": 1808,
+      "gzip_bytes": null,
+      "cutId": "233e000b8bea40fc296bbaaec416ac513bc752ac32221c825a73d91825ecb3aa",
       "stream": "2774e682-ffde-4472-a4e5-b735f1c59d3b",
       "generation": 1
     }
