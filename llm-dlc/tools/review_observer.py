@@ -115,6 +115,7 @@ def _java(authority, root, group, pins, plan, report):
     base = root / pins["case"]
     paired = {c["paired"]["job"] for c in report["claims"] if c.get("paired")}
     assets = {"comparison.json"}
+    selector = False
     # Some historical adapters reopen another Git revision or a target
     # in the running checkout. Keep those editions at the pin boundary.
     for attempt in report["attempts"]:
@@ -128,16 +129,24 @@ def _java(authority, root, group, pins, plan, report):
             if (any(row["kind"] == "target" for row in execution["rows"])
                     or attempt.get("operationalStops") or (execution.get("roleAdmission") or {}).get("blocked")):
                 return [], "requires-historical-inputs"
+            if any(row["kind"] == "qualified-formal" for row in execution["rows"]):
+                selector = True
             if job in paired:
                 observations = json.loads(output.output(f'{pins["case"]}/runs/{job}/observations.json'))
                 assets.update(observations["inputs"])
+    if selector:
+        lock = load(base / "handoff.json")["lock"]
+        _require(lock.startswith("verification/setups/") and route.get("asset"))
+        writer_outputs.materialize(authority, pins["revision"], path_scope([lock]), root)
+        assets.update(("caller", "controls"))
     if asset := route.get("asset"):
         _require(asset.startswith(pins["case"] + "/"))
         members = [asset + "/" + name for name in path_scope(list(assets))]
         writer_outputs.materialize(authority, pins["revision"], members, root)
     case = Java(root, base)
     case.register(group)
-    return case.collect(group, pinned_review=(base / "review.json").read_bytes()), None
+    with review_preparation.reading(root, repository=authority.root):
+        return case.collect(group, pinned_review=(base / "review.json").read_bytes()), None
 
 
 def observe(authority, records, history):

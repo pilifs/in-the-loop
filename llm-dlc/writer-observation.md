@@ -93,6 +93,9 @@ in supplemental evidence leaves an already verified writer scan intact.
   command, accepted submission or batch member, generation, committed files, manifest
   and collector pins. `AcceptedReviewChecked` reports checked pins and the number of
   recorded judgments. Eligible public comparisons use the existing Java adapter.
+  For qualified Boolean selectors this includes rechecking the direct replay,
+  independent control and native batch with the source and setup lock pinned.
+  A mismatch rejects the edition before the append. No checker is rerun.
   Retained or historical assessments, unsupported routes including Lean, and reports
   that have not reached qualification can remain at `pins-only`. Gaps, skipped
   projections and verified judgments have separate counts. A signed destination

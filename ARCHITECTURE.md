@@ -1014,7 +1014,10 @@ states from transitions between scans. The optional
 [queue reader](llm-dlc/tools/queue_events.py) validates committed audit shards
 on accepted revisions. The [review reader](llm-dlc/tools/review_observer.py)
 reopens exact accepted editions and their collector receipts, using the Java
-adapter only for supported qualification routes. Missing or disputed evidence
+adapter only for supported qualification routes. A Boolean selector judgment
+requires the registered qualifier to reproduce the entire side from the pinned
+sources, setup and collected outputs. Its separate `SelectorQualification`
+links that review to the exact worker row. Missing or disputed evidence
 cannot turn a publication into a verified judgment.
 
 [Writer observations](llm-dlc/tools/writer_events.py) project the outstanding deliveries, select viewer invalidations

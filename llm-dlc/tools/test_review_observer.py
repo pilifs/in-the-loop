@@ -102,6 +102,33 @@ class Reviews(unittest.TestCase):
         return [dict(seq=i, id=p["id"], kind=p["kind"], payload=p)
                 for i,p in enumerate([command, landing, publication],1)]
 
+    def test_selector_qualification_requires_the_checked_answer_and_exact_worker(self):
+        import claim_events
+        from types import SimpleNamespace
+        case = SimpleNamespace(source="java/" + self.case, review_pin="7"*64, force={"planSha256": self.pin})
+        group = Group(self.history)
+        data = dict(claim="q", side="fix", receipt="runs/count/formal-fix.json")
+        worker = group.add(case.source, "1"*64, "WorkerOutput",
+                           dict(**data, kind="qualified-formal", job="count", planSha256=self.pin))
+        batch = dict(selectorCount=1, census=[True])
+        checked = dict(**data, selectorQualification=batch, formalConclusion="established")
+        attach = lambda answer: claim_events.selector_qualification(group, case, "q", "fix", answer, [(worker, checked)])
+        for forged in (dict(checked, selectorQualification=dict(batch, census=[1])),
+                       dict(checked, formalConclusion="refuted"), dict(checked, targetQualification={})):
+            with self.assertRaises(ValueError):
+                attach(forged)
+        selector = attach(checked)
+        detail = dict(**data, reviewSha256=case.review_pin, planSha256=self.pin, formalConclusion="established",
+                      conclusion="established", selectorQualificationSha256=claim_events.key(batch))
+        ref = group.add(case.source, "2"*64, "ClaimReviewed", detail, "3"*64, worker, selector)
+        group.flush()
+        rows = self.history.rows
+        self.assertEqual(claim_events.reviewed(rows[ref], rows)["selectorQualification"]["event"], selector)
+        self.assertNotIn("census", rows[selector]["data"])
+        rows[worker]["data"]["job"] = "other"
+        with self.assertRaises(ValueError):
+            claim_events.reviewed(rows[ref], rows)
+
     def test_exact_case_in_review_batch_is_enriched_once(self):
         records = self.records(batch=True)
         group = Group(self.history)

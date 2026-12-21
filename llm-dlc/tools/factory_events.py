@@ -313,6 +313,9 @@ class Java:
             if row["kind"] == "caller-target" and fulfilled:
                 from claim_events import caller_receipt
                 expected, qualified = caller_receipt(output, self.path, row, raw)
+            if row["kind"] == "qualified-formal" and current and attempt and name not in blocked:
+                from claim_events import selector_receipt
+                qualified = selector_receipt(self, output, row, raw, attempt)
             ref = group.add(self.source, key(job, execution_pin, index), kind,
                             dict(**detail, job=job, planSha256=pin,
                                  executionSha256=execution_pin, position=index),
@@ -339,7 +342,7 @@ class Java:
             raise ValueError("review belongs to another plan")
 
     def collect(self, group, *, pinned_review=None):
-        from claim_events import paired_review, qualification
+        from claim_events import paired_review, qualification, selector_qualification
         self.read_review(pinned_review)
         self.finite.clear()
         self.jobs.clear()
@@ -390,7 +393,11 @@ class Java:
                 if answer.get("kind") == "complete finite original JVM":
                     from attempt_events import selectors
                     refs.append(selectors(group, self, name, side, answer, support))
-                if "targetQualification" in answer:
+                selector = ("selectorQualification" in answer or
+                            any(checked and "selectorQualification" in checked for _, checked in matches))
+                if selector:
+                    refs.append(selector_qualification(group, self, name, side, answer, matches))
+                elif "targetQualification" in answer:
                     refs.append(qualification(group, self, name, side, answer, refs, support))
                 elif answer.get("formalConclusion") not in (None, "open"):
                     raise ValueError("formal caller conclusion needs its separate qualification")
@@ -399,6 +406,8 @@ class Java:
                 # An open side can carry the claim's own reason. Pending
                 # jobs and unavailable executions describe the whole review.
                 detail = fields(answer, "kind conclusion formalConclusion checkerBlocker blocker checkedEntry bounds assume assert receipt")
+                if selector:
+                    detail["selectorQualificationSha256"] = key(answer["selectorQualification"])
                 conclusions.append(group.add(self.source, key(review_pin, name, side), "ClaimReviewed",
                     dict(**detail, claim=name, side=side, planSha256=pin, reviewSha256=review_pin),
                     self.claims[pin, name], *refs))
