@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T13:06:50.657Z",
-  "duration_seconds": 60408,
+  "ended": "2026-12-21T13:07:32.768Z",
+  "duration_seconds": 60450,
   "stats": {
     "turns": 45,
-    "api_calls": 2193,
-    "tool_calls": 3858,
+    "api_calls": 2197,
+    "tool_calls": 3866,
     "tool_errors": 56,
     "compactions": 7,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 4384507,
-      "output_tokens": 922287,
-      "cache_read_input_tokens": 631671376,
+      "input_tokens": 4389293,
+      "output_tokens": 923913,
+      "cache_read_input_tokens": 632651710,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1881,
-    "Bash": 1836,
+    "exec": 1885,
+    "Bash": 1840,
     "followup_task": 63,
     "send_message": 31,
     "spawn_agent": 23,
@@ -150,24 +150,24 @@
     {
       "index": 7,
       "started": "2026-12-21T12:43:10.233Z",
-      "ended": "2026-12-21T13:06:50.657Z",
+      "ended": "2026-12-21T13:07:32.768Z",
       "turns": 2,
-      "api_calls": 81,
+      "api_calls": 85,
       "usage": {
-        "input_tokens": 240421,
-        "output_tokens": 27503,
-        "cache_read_input_tokens": 12125572,
+        "input_tokens": 245207,
+        "output_tokens": 29129,
+        "cache_read_input_tokens": 13105906,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 244581
+      "peak_context_tokens": 248989
     }
   ],
   "log": {
-    "sha256": "d84049cc249f6bcdb09d30f8a8393be1d98b054608c064393ace037aae740f09",
-    "bytes": 31727400,
-    "lines": 17497,
+    "sha256": "29d156898ac1f9adf2462a986ac2ca1e9a5523d6410dd1675d2382233e38c6de",
+    "bytes": 31775887,
+    "lines": 17535,
     "gzip_bytes": null,
-    "cutId": "43bc851440756eac98e094f8cdb3261d4c62b8555039d8b57e9b461654b9a06f",
+    "cutId": "f099e61b26c881a5f0bfcd46008a765fd85b6b63a610dedc4adc23ab48e741fe",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -836,6 +836,14 @@
       "summary": "Reconcile the registered and pre-landing schedule receipts",
       "body": "The two registered jobs ran once the compatible admission code landed. Keep their evidence distinct from the plans selected for the Pool and JUnit reviews. Record the actual script and review projections.\n\nRead back 98 outputs and four receipts against their own registrations, compared 58 finite rows and ten schedules including the additional Pool check, and matched both review pairs byte for byte. Checked 99 local links.",
       "log_sha256": "d84049cc249f6bcdb09d30f8a8393be1d98b054608c064393ace037aae740f09"
+    },
+    {
+      "change_id": "uyzttxowzwqynypnzzkywpwntmkutwtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse writer state pages in stable event order",
+      "body": "Store the state references in writer sequence order so new submissions cannot shift every subsequent page. Keep historical scan IDs across idle upgrades and preserve the status view's native ordering.\n\nNine writer observer tests passed. Replaying 82 scans kept all checked states and reduced new pages from 2,279 to 83. In disposable ITL journals eight changes to 7,500 states added 156,060 bytes instead of 2,358,634. Also exercised upgrades, rollback and no-op reads.",
+      "log_sha256": "29d156898ac1f9adf2462a986ac2ca1e9a5523d6410dd1675d2382233e38c6de"
     }
   ],
   "logs": {
@@ -1583,6 +1591,15 @@
       "lines": 17497,
       "gzip_bytes": null,
       "cutId": "43bc851440756eac98e094f8cdb3261d4c62b8555039d8b57e9b461654b9a06f",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "29d156898ac1f9adf2462a986ac2ca1e9a5523d6410dd1675d2382233e38c6de": {
+      "url": null,
+      "bytes": 31775887,
+      "lines": 17535,
+      "gzip_bytes": null,
+      "cutId": "f099e61b26c881a5f0bfcd46008a765fd85b6b63a610dedc4adc23ab48e741fe",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

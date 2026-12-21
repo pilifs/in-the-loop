@@ -23,6 +23,7 @@ COMMANDS = {"recorded", "preparing", "launching", "launch_unknown", "started", "
 ATTEMPTS = {"recorded", "blocked", "stale", "superseded", "accepted", "satisfied"}
 DELIVERIES = {"pending", "leased", "waiting", "blocked", "retry", "done"}
 STATE = "writer-state/"
+PAGE = 256
 KINDS = {"CommandStateObserved": COMMANDS, "SubmissionStateObserved": ATTEMPTS,
          "DeliveryStateObserved": DELIVERIES}
 
@@ -193,7 +194,28 @@ def _delivery_cut(existing, progress, cut):
     return cut
 
 
-def _publish(history, existing, group, cut, source, states, pending):
+def _state_page_order(records, states, refs):
+    """Keep a new command or submission from shifting every later page."""
+    sequence = {row["id"]: row["seq"] for row in records}
+
+    def order(item):
+        (owner, kind, data), _ = item
+        return sequence[owner], kind, data.get("consumer", "")
+
+    return [ref for _, ref in sorted(zip(states, refs, strict=True), key=order)]
+
+
+def _prior_pages(previous, refs):
+    """An unchanged legacy scan keeps its exact page IDs, even on upgrade."""
+    source = previous["source"]
+    for i in range(0, len(refs), PAGE):
+        chunk = refs[i:i + PAGE]
+        if identity(source, key("state-page", chunk)) != previous["inputs"][1 + i // PAGE]:
+            return False
+    return True
+
+
+def _publish(history, existing, group, cut, source, states, pending, records):
     """Only the final pair announces completion. Identical state can return after an intervening change."""
     progress = group.rows.pop()
     writer_source = "writer/" + source[len(STATE):]
@@ -204,12 +226,15 @@ def _publish(history, existing, group, cut, source, states, pending):
         if ref is None:
             ref = writer_refs[owner] = identity(writer_source, owner)
         refs.append(group.add(source, key(kind, ref, data), kind, data, ref))
-    for start in range(0, len(refs), 256):
-        chunk = refs[start:start + 256]
-        pages.append(group.add(source, key("state-page", chunk), "WriterStatePage", {}, *chunk))
     previous = next((row for row in reversed(existing.values()) if row["source"] == source
                      and row["kind"] == "WriterScanCompleted"), None)
     data = dict(through=progress["data"]["through"], journalPending=pending, entries=len(refs))
+    if not (previous and previous["data"] == data and previous["inputs"][0] == cut
+            and _prior_pages(previous, refs)):
+        refs = _state_page_order(records, states, refs)
+    for start in range(0, len(refs), PAGE):
+        chunk = refs[start:start + PAGE]
+        pages.append(group.add(source, key("state-page", chunk), "WriterStatePage", {}, *chunk))
     inputs = [cut, *pages]
     if (previous and previous["data"] == data and previous["inputs"][:len(inputs)] == inputs
             and len(previous["inputs"]) in (len(inputs), len(inputs) + 1)):
@@ -253,7 +278,7 @@ def _checked_state(index, source, completed=None):
             "wrong writer cutoff")
     progress = writer_events.progress(rows, cut=cut["id"])
     entries = []
-    pages = (data["entries"] + 255) // 256
+    pages = (data["entries"] + PAGE - 1) // PAGE
     require(len(refs) in (1 + pages, 2 + pages), "wrong number of state pages")
     if len(refs) == 2 + pages:
         prev = index[refs[-1]]
@@ -277,6 +302,18 @@ def _checked_state(index, source, completed=None):
               if r["kind"] == "DeliveryStateObserved"]
     expected = [(r["event"], r["consumer"], r["state"], r["tries"]) for r in progress["deliveries"]]
     require(actual == expected, "state snapshot and writer deliveries disagree")
+
+    def display(entry):
+        # Keep the native SQL order in status and the parity check. Delivery
+        # order has already been verified above and must remain untouched.
+        kind = entry["kind"]
+        if kind == "CommandStateObserved":
+            return 0, index[entry["writerEvent"]]["data"]["payload"]["command"]
+        if kind == "SubmissionStateObserved":
+            return 1, index[entry["writerEvent"]]["data"]["payload"]["attempt"]
+        return 2, ""
+
+    entries.sort(key=display)
     return dict(scan=closing["id"], cut=cut["id"], **data, consumers=progress["consumers"], states=entries)
 
 
@@ -308,7 +345,7 @@ def observe(authority, history, *, reviews=False, queue=False, execution_jobs=()
     cut = _delivery_cut(existing, progress, cut)
     details = writer_details.details(group, records)
     group.rows.append(progress)
-    scan, added = _publish(history, existing, group, cut, source, states, pending)
+    scan, added = _publish(history, existing, group, cut, source, states, pending, records)
     # The first read verified a single journal head. Reuse it only when
     # it already contained this scan. A concurrent import can also add zero.
     if not added and scan in existing:

@@ -56,6 +56,17 @@ without changing the existing scan ID or filling in missing state pages.
 The new complete marker is committed with the delivery
 cut only after all its pages. Do not use a partial prefix as a complete answer.
 
+State pages group references by the sequence of the originating writer event,
+then by state kind and consumer. A new command whose ID sorts before earlier
+commands can now reuse their full pages. Status still lists commands by ID,
+submissions by attempt ID, then deliveries by writer sequence and consumer.
+Readers verify delivery order before presenting the states.
+
+An unchanged scan from an older sampler keeps its pages and scan ID on upgrade.
+The first changed scan can write a new set of pages. Earlier cuts remain
+readable by ID. Older readers can open the new pages but list states in page
+order. Switching back to an older sampler can add one scan in the old order.
+
 Use the printed scan ID with `status --scan ID`. Its separate delivery cut ID works
 with `sync.py writer status --history COPY --itl "$itl" --cut ID`. For an offline check,
 take an [ITL snapshot](../engine/cli/README.md#replay-privacy-and-removal) and run
