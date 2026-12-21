@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-v01-v10-organic
-revision: 4
-definitionSha256: 22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18
-predecessor: f85ce4756d0ffb078062a8002f51070f289ec1ef48011636159da6c35782c988
+revision: 5
+definitionSha256: 52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c
+predecessor: 22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18
 recordKind: runnable
 ---
 
@@ -448,9 +448,9 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
       "copyPath": "llm-dlc/loops/boot-v01-v10-organic.md",
       "kind": "legacy-import"
     },
-    "predecessor": "f85ce4756d0ffb078062a8002f51070f289ec1ef48011636159da6c35782c988",
+    "predecessor": "22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18",
     "queueName": "boot-v01-v10-organic",
-    "revision": 4
+    "revision": 5
   },
   "members": {},
   "prompts": {
@@ -467,6 +467,25 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
       "templateName": "aspirational",
       "templatePath": "llm-dlc/loops/domain-prompt-aspirational.md",
       "templateSha256": "0ce72912d22628d4866e9272a4be9cf3327bb3869128f3f9554ecd388486e5bf"
+    },
+    "review": {
+      "continue": "Continue as the pre-landing FIXER / REVIEW AGENT for {brief} (reviewing `{base}..{head}` from `{domain_run}`). Finish any remaining check, apply only confident fixes with targeted verification, update `{section}` in {brief}, commit via `python3 llm-dlc/tools/sync.py commit` leaving a clean working copy, and stop with a concise summary.",
+      "continueInline": false,
+      "first": "You are the pre-landing FIXER / REVIEW AGENT for {brief}. You are reviewing the unlanded commits `{base}..{head}` produced by `{domain_run}` in this workspace before they land.\n\nCommits under review:\n{commits}\n\nInspect the brief ({brief}) and the diff (`jj --no-pager diff --from {base} --to {head}` and `jj --no-pager log -r '{base}..{head}'`). Your goal is to catch bugs, edge cases, regressions, missing or weak tests, inventory/doc drift (`lib/tests/costs.json`, `ARCHITECTURE.md`), or unmet brief requirements in this single cycle without stalling landing:\n\n1. **Fix confidently.** When you find a concrete issue you are confident how to fix, make the minimal, clean fix, verify with targeted tests (`python3 lib/tools/test_costs.py run --changed` or the affected test suites, plus `python3 lib/tools/test_costs.py lint` if tests changed), and commit via `python3 llm-dlc/tools/sync.py commit`.\n2. **Note uncertainties — never block.** If something is ambiguous, higher-risk, or outside a clean quick fix, leave the code untouched and record a clear follow-up note so a person can revisit it later without holding up the queue.\n3. **Update {brief}.** Add or update a `{section}` section at the end of {brief} summarizing:\n   - **Fixes applied:** what you fixed, commit/change IDs, and verification run (or `None`).\n   - **Notes / follow-ups:** any uncertain findings, trade-offs, or caveats with file paths (or `None`).\n   Commit the brief update via `python3 llm-dlc/tools/sync.py commit` so the working copy is completely clean.\n\nKeep edits tightly scoped to `{base}..{head}`. The queue returns substantive fixes to the original domain agent for a single final pass. Leave that handover to the watcher. Do not push, promote, or start any runs (VF-045). End with a brief summary of what you fixed and noted.",
+      "firstInline": false,
+      "inlineContinue": "",
+      "inlineFirst": "",
+      "placeholders": [
+        "brief",
+        "base",
+        "head",
+        "commits",
+        "domain_run",
+        "section"
+      ],
+      "templateName": "review-agent",
+      "templatePath": "llm-dlc/loops/review-agent-template.md",
+      "templateSha256": "7d2dcd7dd95cfb1a2a5a0dab10166f47a69c9dc9f57877e30c408030c8327e89"
     },
     "setup": {
       "continue": "Continue as the SETUP AGENT for {brief}. Your role is still ONLY setup, through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`): one request, its jobs, the input lock, the receipts and the record. Do not fetch, clone, build or run a test in your own shell; do not write claims, adapters, sidecars or recipes, run the verifier on claims, or change the checker or library code; leave all of that to the domain agent. Read the results of the jobs that came back (the skill's steps say with which command), finish what setup remains, record the judgment calls you made, keep `{record}` and its `## Setup record` section up to date with `python3 jobs/setup.py record REQUEST --into {record}`, and commit. If you were continued after you had said setup was complete, the queue found something still owed, and continued you instead of setting the case aside: `python3 jobs/setup.py record REQUEST --into {record}` says what (the record itself, a task the plan names, a runtime the plan pins), and where the brief's folder holds a `setup-stop.json`, or a `handoff.json` whose `roleAdmission` leaves nothing `eligible`, the landing's own check refused what was prepared and says why there. Put that right through the skill before anything else, and say plainly what you could not. When setup is complete, say so plainly, with a summary of what is ready, what was withheld and what waits for the user.",
@@ -524,7 +543,7 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
         }
       },
       "review": {
-        "enabled": false,
+        "enabled": true,
         "handover": {
           "bindingPoint": "review-start",
           "rule": "compact",
@@ -532,13 +551,13 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
         },
         "profile": {
           "bindingPoint": "review-start",
-          "rule": "disabled"
+          "rule": "explicit"
         },
         "session": {
           "bindingPoint": "phase-start",
           "rule": "previous",
           "scope": {
-            "reviewClient": "auto"
+            "reviewClient": "agy"
           },
           "value": "previous"
         }
@@ -602,12 +621,12 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
       "model": "amended",
       "prompt": "kind pull-requests",
       "proofMode": "built-in",
-      "review": "built-in",
-      "reviewClient": "built-in",
+      "review": "amended",
+      "reviewClient": "amended",
       "reviewCompactAt": "built-in",
       "reviewContinue": "built-in",
-      "reviewCycles": "built-in",
-      "reviewEffort": "built-in",
+      "reviewCycles": "amended",
+      "reviewEffort": "amended",
       "reviewFirst": "built-in",
       "reviewHandover": "built-in",
       "reviewSession": "built-in",
@@ -642,17 +661,17 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
         "session": "previous"
       },
       "review": {
-        "client": "auto",
+        "client": "agy",
         "compactAt": "450k",
         "cycles": "1",
-        "effort": "auto",
-        "enabled": false,
+        "effort": "xhigh",
+        "enabled": true,
         "handover": "compact",
-        "model": "none",
+        "model": "gemini-4-neon",
         "raw": {
-          "client": "auto",
-          "effort": "auto",
-          "model": "none"
+          "client": "agy",
+          "effort": "xhigh",
+          "model": "gemini-4-neon"
         },
         "session": "previous"
       },
@@ -679,8 +698,8 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-v01-v10-organic` · **Revision:** `4` · **Record kind:** `runnable`
-- **Definition SHA-256:** `22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18` · **Predecessor:** `f85ce4756d0ffb078062a8002f51070f289ec1ef48011636159da6c35782c988`
+- **Brief ID:** `boot-v01-v10-organic` · **Revision:** `5` · **Record kind:** `runnable`
+- **Definition SHA-256:** `52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c` · **Predecessor:** `22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18`
 
 ### Runs and Results
 
@@ -705,6 +724,7 @@ Not yet executed.
 | 2026-12-15T06:14:04Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.artifacts.enabled, settings.execution.earlySetup, settings.origins.earlySetup | The user enabled early setup for the remaining briefs that support it |
 | 2026-12-15T09:33:08Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.scope.client, settings.origins.client, settings.origins.effort, settings.origins.model, settings.phases.d… | The user moved boot-v01's domain work to Gemini Carbon at high after boot-u01's Codex filter stop (VF-061). |
 | 2026-12-15T18:00:02Z | 3 → 4 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.earlySetup | The user turned early setup off for future briefs; ordinary setup runs on each brief's turn. |
+| 2026-12-21T13:10:44Z | 4 → 5 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle. |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -723,6 +743,10 @@ Not yet executed.
     },
     "ev-828a94e06f7dce12": {
       "at": "2026-12-15T18:00:02Z",
+      "kind": "settings-change"
+    },
+    "ev-8965d5b00e8c28c7": {
+      "at": "2026-12-21T13:10:44Z",
       "kind": "settings-change"
     },
     "ev-fc964c87e6ecdb73": {
@@ -862,9 +886,176 @@ Not yet executed.
       "priorDefinitionSha256": "f85ce4756d0ffb078062a8002f51070f289ec1ef48011636159da6c35782c988",
       "priorRevision": 3,
       "reason": "The user turned early setup off for future briefs; ordinary setup runs on each brief's turn."
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "prompts.review.continue",
+        "prompts.review.continueInline",
+        "prompts.review.first",
+        "prompts.review.firstInline",
+        "prompts.review.inlineContinue",
+        "prompts.review.inlineFirst",
+        "prompts.review.placeholders",
+        "prompts.review.templateName",
+        "prompts.review.templatePath",
+        "prompts.review.templateSha256",
+        "runtimeRules.phases.review.enabled",
+        "runtimeRules.phases.review.profile.rule",
+        "runtimeRules.phases.review.session.scope.reviewClient",
+        "settings.origins.review",
+        "settings.origins.reviewClient",
+        "settings.origins.reviewCycles",
+        "settings.origins.reviewEffort",
+        "settings.phases.review.client",
+        "settings.phases.review.effort",
+        "settings.phases.review.enabled",
+        "settings.phases.review.model",
+        "settings.phases.review.raw.client",
+        "settings.phases.review.raw.effort",
+        "settings.phases.review.raw.model"
+      ],
+      "at": "2026-12-21T13:10:44Z",
+      "changes": [
+        {
+          "after": "Continue as the pre-landing FIXER / REVIEW AGENT for {brief} (reviewing `{base}..{head}` from `{domain_run}`). Finish any remaining check, apply only confident fixes with targeted verification, update `{section}` in {brief}, commit via `python3 llm-dlc/tools/sync.py commit` leaving a clean working copy, and stop with a concise summary.",
+          "before": null,
+          "field": "prompts.review.continue"
+        },
+        {
+          "after": false,
+          "before": null,
+          "field": "prompts.review.continueInline"
+        },
+        {
+          "after": "You are the pre-landing FIXER / REVIEW AGENT for {brief}. You are reviewing the unlanded commits `{base}..{head}` produced by `{domain_run}` in this workspace before they land.\n\nCommits under review:\n{commits}\n\nInspect the brief ({brief}) and the diff (`jj --no-pager diff --from {base} --to {head}` and `jj --no-pager log -r '{base}..{head}'`). Your goal is to catch bugs, edge cases, regressions, missing or weak tests, inventory/doc drift (`lib/tests/costs.json`, `ARCHITECTURE.md`), or unmet brief requirements in this single cycle without stalling landing:\n\n1. **Fix confidently.** When you find a concrete issue you are confident how to fix, make the minimal, clean fix, verify with targeted tests (`python3 lib/tools/test_costs.py run --changed` or the affected test suites, plus `python3 lib/tools/test_costs.py lint` if tests changed), and commit via `python3 llm-dlc/tools/sync.py commit`.\n2. **Note uncertainties — never block.** If something is ambiguous, higher-risk, or outside a clean quick fix, leave the code untouched and record a clear follow-up note so a person can revisit it later without holding up the queue.\n3. **Update {brief}.** Add or update a `{section}` section at the end of {brief} summarizing:\n   - **Fixes applied:** what you fixed, commit/change IDs, and verification run (or `None`).\n   - **Notes / follow-ups:** any uncertain findings, trade-offs, or caveats with file paths (or `None`).\n   Commit the brief update via `python3 llm-dlc/tools/sync.py commit` so the working copy is completely clean.\n\nKeep edits tightly scoped to `{base}..{head}`. The queue returns substantive fixes to the original domain agent for a single final pass. Leave that handover to the watcher. Do not push, promote, or start any runs (VF-045). End with a brief summary of what you fixed and noted.",
+          "before": null,
+          "field": "prompts.review.first"
+        },
+        {
+          "after": false,
+          "before": null,
+          "field": "prompts.review.firstInline"
+        },
+        {
+          "after": "",
+          "before": null,
+          "field": "prompts.review.inlineContinue"
+        },
+        {
+          "after": "",
+          "before": null,
+          "field": "prompts.review.inlineFirst"
+        },
+        {
+          "after": [
+            "brief",
+            "base",
+            "head",
+            "commits",
+            "domain_run",
+            "section"
+          ],
+          "before": null,
+          "field": "prompts.review.placeholders"
+        },
+        {
+          "after": "review-agent",
+          "before": null,
+          "field": "prompts.review.templateName"
+        },
+        {
+          "after": "llm-dlc/loops/review-agent-template.md",
+          "before": null,
+          "field": "prompts.review.templatePath"
+        },
+        {
+          "after": "7d2dcd7dd95cfb1a2a5a0dab10166f47a69c9dc9f57877e30c408030c8327e89",
+          "before": null,
+          "field": "prompts.review.templateSha256"
+        },
+        {
+          "after": true,
+          "before": false,
+          "field": "runtimeRules.phases.review.enabled"
+        },
+        {
+          "after": "explicit",
+          "before": "disabled",
+          "field": "runtimeRules.phases.review.profile.rule"
+        },
+        {
+          "after": "agy",
+          "before": "auto",
+          "field": "runtimeRules.phases.review.session.scope.reviewClient"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.review"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.reviewClient"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.reviewCycles"
+        },
+        {
+          "after": "amended",
+          "before": "built-in",
+          "field": "settings.origins.reviewEffort"
+        },
+        {
+          "after": "agy",
+          "before": "auto",
+          "field": "settings.phases.review.client"
+        },
+        {
+          "after": "xhigh",
+          "before": "auto",
+          "field": "settings.phases.review.effort"
+        },
+        {
+          "after": true,
+          "before": false,
+          "field": "settings.phases.review.enabled"
+        },
+        {
+          "after": "gemini-4-neon",
+          "before": "none",
+          "field": "settings.phases.review.model"
+        },
+        {
+          "after": "agy",
+          "before": "auto",
+          "field": "settings.phases.review.raw.client"
+        },
+        {
+          "after": "xhigh",
+          "before": "auto",
+          "field": "settings.phases.review.raw.effort"
+        },
+        {
+          "after": "gemini-4-neon",
+          "before": "none",
+          "field": "settings.phases.review.raw.model"
+        }
+      ],
+      "eventId": "ev-8965d5b00e8c28c7",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c",
+      "newRevision": 5,
+      "priorDefinitionSha256": "22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18",
+      "priorRevision": 4,
+      "reason": "The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle."
     }
   ],
-  "definitionSha256": "22450f9222f38c834588005ea36aaad893d10b36890648386ee1d5fc3f4bef18",
+  "definitionSha256": "52abcb1ac64c61b3e58fbb85ae33d1da55c7b1fdfb844d0e68a43c8131a32f1c",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
