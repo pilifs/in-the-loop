@@ -187,19 +187,49 @@ def receipt_events(job, raw, *, root=None):
     yield from job_input_events.observations(receipt, pin)
 
 
-def collection(root, report, layout):
-    """Revisiting a receipt after an interrupted collect is an idempotent import."""
+def pin_collection(root, report, layout):
+    """Capture only the selected result bytes while the collector owns them."""
     jobs = dict.fromkeys(row["id"] for key in ("collected", "already", "uncommitted") for row in report[key])
     for job in jobs:
         try:
             folder = layout.find_result(root, job)
             if not folder:
                 raise ValueError("missing collected receipt")
-            records = list(receipt_events(job, (folder / "result.json").read_bytes()))
+            yield job, (folder / "result.json").read_bytes()
+        except (OSError, ValueError) as exc:
+            print(f"{job}: ITL receipt gap ({type(exc).__name__})", file=sys.stderr)
+
+
+def collection_events(root, receipts):
+    """Apply the retained-import checks after unlocking. Never mix different receipt editions."""
+    for job, raw in receipts:
+        try:
+            records = list(receipt_events(job, raw, root=root))
         except (OSError, KeyError, ValueError, TypeError, AttributeError) as exc:
-            print(f"{job}: ITL receipt gap: {exc}", file=sys.stderr)
+            print(f"{job}: ITL receipt gap ({type(exc).__name__})", file=sys.stderr)
             continue
         yield from records
+        for row in records:
+            if row["kind"] != "ReadinessReported" or not any("outputSha256" in op for op in row["data"]["operations"]):
+                continue
+            try:
+                # A runner-only installation may omit the project evidence
+                # reader. Load it from the tool checkout, never VERIFY_REPO.
+                tools = str(Path(__file__).resolve().parents[1] / "llm-dlc/tools")
+                if tools not in sys.path:
+                    sys.path.insert(0, tools)
+                from project_evidence import JobOutput
+                output = JobOutput(root, job)
+                if output.raw != raw:
+                    raise ValueError("collected receipt changed")
+                yield from job_input_events.checked_outputs(row, output)
+            except Exception as exc:
+                print(f"{job}: ITL readiness output gap ({type(exc).__name__})", file=sys.stderr)
+
+
+def collection(root, report, layout):
+    """Revisiting a receipt after an interrupted collect is an idempotent import."""
+    return collection_events(root, pin_collection(root, report, layout))
 
 
 def keep_request_inputs(history, rows):

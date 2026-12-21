@@ -1,5 +1,9 @@
 """Collect and reopen input handoffs without a runner, writer or readiness store."""
+from contextlib import contextmanager, redirect_stderr
+from io import StringIO
 import json
+from pathlib import Path
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -72,6 +76,9 @@ class JobInputs(unittest.TestCase):
             row=registration["row"], batch=registration["id"], file_action="map-only",
             returned=dict(job=job, work=registration["work"])), request)
         factory.job_result(group, output)
+        from records import layout
+        report = dict(collected=[dict(id=job)], already=[], uncommitted=[])
+        self.assertEqual(list(job_events.collection(factory.ROOT, report, layout)), group.rows[2:])
         view, = job_events.progress([dict(r, id=factory.identity(r["source"], r["key"])) for r in group.rows])
         self.assertFalse(view["requests"][0]["results"])
         checked = view["results"][0]["retryRegistration"]
@@ -80,8 +87,11 @@ class JobInputs(unittest.TestCase):
         self.assertNotEqual(checked["registeredWork"], checked["specifiedWork"])
         stale = batch.read_map(factory.ROOT, registration["id"])
         stale["rows"][registration["row"]]["history"].pop(0)
-        with patch.object(batch, "read_map", return_value=stale), self.assertRaisesRegex(ValueError, "batch work"):
-            factory.job_result(factory.Group(None), output)
+        with patch.object(batch, "read_map", return_value=stale), redirect_stderr(StringIO()) as errors:
+            with self.assertRaisesRegex(ValueError, "batch work"):
+                factory.job_result(factory.Group(None), output)
+            self.assertEqual(list(job_events.collection(factory.ROOT, report, layout)), [])
+            self.assertIn("ITL receipt gap", errors.getvalue())
         changed = json.dumps(dict(output.receipt, sourceCommit="0"*40)).encode()
         with self.assertRaisesRegex(ValueError, "batch work"):
             list(job_events.receipt_events(job, changed, root=factory.ROOT))
@@ -130,6 +140,71 @@ class JobInputs(unittest.TestCase):
                  runnerRoles=dict(preparation=dict(inputs=[dict(bundle, bundleDigest=key)]))))
         with self.assertRaisesRegex(ValueError, "requested operations"):
             rows("consumer", receipt("consumer", dict(needs=[]), readiness=[bundle]))
+
+    def test_collector_reopens_only_the_pinned_readiness_output_after_unlock(self):
+        import pipeline
+        import project_evidence
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        key = "a" * 64
+        path = f"verification/readiness/receipts/{key}.json"
+        folder = pipeline.layout.new_result(root, "resolver")
+        asset = folder / "outputs" / path
+        asset.parent.mkdir(parents=True)
+        data = json.dumps(dict(schema="itl-readiness-receipt/v1", state="ready", key=key,
+                               bundle=dict(digest="b"*64), resolvedBy=dict(job="resolver"))).encode()
+        asset.write_bytes(data)
+        raw = receipt("resolver", dict(workload="resolution", labels=dict(readiness=[key])),
+                      conclusion=dict(readiness=[dict(key=key, verdict="none")]),
+                      outputs=[dict(path=path, bytes=len(data), sha256=factory.digest(data))])
+        original = folder / "result.json"
+        original.write_bytes(raw)
+        output = project_evidence.JobOutput(root, "resolver")
+        imported = factory.Group(None)
+        factory.job_result(imported, output)
+        self.assertEqual(imported.rows[-1]["kind"], "ReadinessReceiptChecked")
+        entry = dict(id="resolver")
+        report = dict(collected=[entry], already=[entry], uncommitted=[entry])
+        active, verified, appended = [], [], []
+        real = job_events.receipt_events
+
+        @contextmanager
+        def lock(path):
+            active.append(path)
+            try:
+                yield
+            finally:
+                active.pop()
+
+        def locked(args, config, pins):
+            self.assertEqual(len(active), 2)
+            pins.extend(job_events.pin_collection(root, report, pipeline.layout))
+            if args.changed:
+                original.write_bytes(raw + b" ")
+            return 0
+
+        def verify(*args, **kwargs):
+            verified.append(len(active))
+            return real(*args, **kwargs)
+
+        def append(history, rows):
+            appended.append((len(active), list(rows)))
+
+        with (patch.object(pipeline, "ROOT", root), patch.object(pipeline, "repo_store", return_value=None),
+              patch.object(pipeline, "load_config", return_value=dict(runner=dict(state_dir=root))),
+              patch.object(pipeline, "collect_locked", side_effect=locked),
+              patch.object(pipeline.batch.assembly_records, "collector_lock", side_effect=lock),
+              patch.object(job_events, "destination", return_value=Mock()),
+              patch.object(job_events, "append_collection", side_effect=append),
+              patch.object(job_events, "receipt_events", side_effect=verify),
+              patch.dict("os.environ", ITL_EVENT_CLI="/unused"), redirect_stderr(StringIO()) as errors):
+            self.assertEqual(pipeline.cmd_collect(SimpleNamespace(changed=False)), 0)
+            self.assertEqual(pipeline.cmd_collect(SimpleNamespace(changed=True)), 0)
+            original.write_bytes(raw)
+            asset.write_bytes(b"changed")
+            self.assertEqual(pipeline.cmd_collect(SimpleNamespace(changed=False)), 0)
+        self.assertEqual(verified, [0, 0, 0])
+        self.assertEqual(appended, [(0, imported.rows), (0, imported.rows[:-1]), (0, imported.rows[:-1])])
+        self.assertEqual(errors.getvalue().count("ITL readiness output gap"), 2)
 
     def test_step_output_can_supply_missing_evidence_without_changing_the_verdict(self):
         key, digest = "a"*64, "b"*64

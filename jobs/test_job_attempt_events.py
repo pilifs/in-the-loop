@@ -70,6 +70,35 @@ class Submissions(Batches):
         self.assertNotIn("private-actor", json.dumps(self.groups))
         self.assertNotIn("Unrelated description", json.dumps(self.groups))
 
+    def test_resolution_observes_the_stored_specification_only_for_new_work(self):
+        from types import SimpleNamespace
+        task = dict(task=dict(name="offline"))
+        key = pipeline.readiness.key(task)
+        view = dict(jobs=[dict(id="consumer", state="waiting")], snapshot=dict(queueHeads=[]),
+                    readiness=[dict(key=key, wantedBy=["consumer"], unanswered=True, state="waiting", resolvers=[])])
+        args = SimpleNamespace(keys=[], dry_run=True, json=True)
+        with (mock.patch.object(pipeline, "view_of", return_value=view),
+              mock.patch.object(pipeline, "request_operation", return_value=task),
+              mock.patch.object(pipeline, "submitted_by", return_value=dict(at="2026-12-15T01:00:00Z")),
+              mock.patch.object(pipeline, "sources_not_allowed", return_value=[])):
+            self.assertEqual(pipeline.cmd_resolve(args), 0)
+            self.assertFalse(self.job_files())
+            self.assertFalse(self.groups)
+            args.dry_run = False
+            self.assertEqual(pipeline.cmd_resolve(args), 0)
+            name, = self.job_files()
+            stored = json.loads((self.root / name).read_bytes())
+            view["jobs"].append(dict(id=stored["id"], state="uncommitted", path=name))
+            self.assertEqual(pipeline.cmd_resolve(args), 0)
+        (start,), (request, result) = self.groups
+        self.assertEqual(self.roster.record.call_count, 1)
+        self.assertEqual([n for n, _ in self.moments], [0, 1])
+        self.assertEqual(start["data"]["requestedSpec"], job_events.spec_digest(stored))
+        self.assertEqual(request["inputs"], [start["id"], "local", "context"])
+        self.assertEqual(result["data"]["returned"]["job"], stored["id"])
+        self.assertEqual(result["data"]["spec"], job_events.spec_digest(stored))
+        self.assertEqual(result["data"]["file_action"], "write")
+
     def test_interrupted_map_publication_keeps_only_a_start_then_retry_reuses_the_files(self):
         first = Observation(Invocation("request", "one"))
         with mock.patch.object(batch, "save_view", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):

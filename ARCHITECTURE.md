@@ -946,10 +946,13 @@ append `JobInputsRecorded` alongside the original receipt. The jobs view joins
 each selected job and receipt digest to its producer in either import order.
 Scheduling prerequisites alone establish no such link. For preparation bundles
 the view matches resolver job, operation key and bundle digest against
-`ReadinessReported`. Where the resolver reported no verdict, a retained
-`import-job` can separately verify the step's output through `JobOutput` and add
-`ReadinessReceiptChecked`. Both observations remain visible.
-When a historical retry added a source pin, the retained adapter requires
+`ReadinessReported`. Where the resolver reported no verdict, collection and
+`import-job` separately verify the step's output through `JobOutput` and add
+`ReadinessReceiptChecked`. The collector pins the original receipt bytes under
+both locks and verifies the exact edition and output after release. Both
+observations remain visible. Publishing a new resolver job through
+`pipeline.py resolve` follows the normal submission observer.
+When a historical retry added a source pin, both adapters require
 both job files and their adjacent batch history entries. It keeps the two
 work identities separate and excludes the result from batch request matching.
 Live resubmission and admission still require unchanged work.

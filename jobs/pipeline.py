@@ -3908,10 +3908,13 @@ def cmd_resolve(args):
             continue
         target = layout.new_job(ROOT, job["id"])
         if not args.dry_run:
+            published = ordered({"$schema": schema_ref(target, "job.schema.json", True), **job})
+            attempt = begin_submission(published)
             if not here:
                 write_json(path, operation)
-            write_json(target, ordered({"$schema": schema_ref(target, "job.schema.json", True), **job}))
+            write_json(target, published)
             job_moment(config["runner"]["state_dir"], job["id"], "written", by="resolve")
+            observe_submission(published, "write", attempt=attempt)
         written.append({"key": key, "job": job["id"], "path": target.relative_to(ROOT).as_posix(),
                         "operation": path.relative_to(ROOT).as_posix(), "wantedBy": request["wantedBy"]})
         if keeper and not args.dry_run:
@@ -5513,21 +5516,23 @@ def cmd_recover(args):
 def cmd_collect(args):
     config = load_config(args)
     state = config["runner"]["state_dir"]
-    observations = []
+    receipts = []
     with batch.assembly_records.collector_lock((repo_store() or state) / "assembly-writer"), batch.assembly_records.collector_lock(state):
         if getattr(args, "keeper", False):
             if not args.keep_staged or not args.ids or args.reindex:
                 raise ValueError("keeper collection requires an exact nonempty selection with --keep-staged")
             keeper_scope(state, set(args.ids))
-        status = collect_locked(args, config, observations)
-    # Pin the receipts under the collection lock. Never wait on another
-    # application's journal while holding either collector lock.
-    if observations:
+        status = collect_locked(args, config, receipts)
+    # Pin the receipts under the collection locks. Verify supplemental
+    # evidence and contact the journal only after releasing both locks.
+    if receipts:
         try:
             import job_events
-            job_events.append_collection(job_events.destination(ROOT), observations)
-        except (ImportError, OSError, ValueError) as exc:
-            print(f"results collected, ITL observation gap: {exc}", file=sys.stderr)
+            rows = list(job_events.collection_events(ROOT, receipts))
+            if rows:
+                job_events.append_collection(job_events.destination(ROOT), rows)
+        except Exception as exc:
+            print(f"results collected, ITL observation gap ({type(exc).__name__})", file=sys.stderr)
     return status
 
 
@@ -5606,7 +5611,7 @@ def keeper_inventory(report, spool):
     return {p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()) for p in sorted(paths)}
 
 
-def collect_locked(args, config, observations):
+def collect_locked(args, config, receipts):
     spool = config["runner"]["state_dir"]
     batch.assembly_records.recover_pending(spool)
     if getattr(args, "reindex", False):
@@ -5859,9 +5864,9 @@ def collect_locked(args, config, observations):
     if os.environ.get("ITL_EVENT_CLI"):
         try:
             import job_events
-            observations.extend(job_events.collection(ROOT, report, layout))
-        except (ImportError, OSError, ValueError) as exc:
-            print(f"results collected, ITL observation gap: {exc}", file=sys.stderr)
+            receipts.extend(job_events.pin_collection(ROOT, report, layout))
+        except Exception as exc:
+            print(f"results collected, ITL observation gap ({type(exc).__name__})", file=sys.stderr)
     return 0
 
 
