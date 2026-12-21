@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-test-time-dependency-downloads: tests that download their own dependencies at run time cannot be made ready, so their cases fall back to jars alone
+### VF-135: tests that download their own dependencies at run time cannot be made ready, so their cases fall back to jars alone
 
 - **Status**: open. For a product brief: setup should provide every dependency a test needs before the test runs. The user's principle (2026-12-21): tests have no side effects, and their dependencies are set up in advance.
 - **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`), from the early setup of `boot-u16-u20-logging` (run `prep-boot-u16-u20-logging-3ac20591b10b`, Claude Opus 5.5).
