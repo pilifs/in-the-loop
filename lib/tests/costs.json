@@ -226,7 +226,9 @@
    "engine/local/src/payload.rs": {"unit": 1, "tool": 0, "proof": 0, "estimated": 1, "retier pending": 0},
    "engine/local/src/snapshot.rs": {"unit": 1, "tool": 0, "proof": 0, "estimated": 1, "retier pending": 0},
    "engine/standard/tests/observations.rs": {"unit": 8, "tool": 0, "proof": 0, "estimated": 8, "retier pending": 0},
-   "engine/swarm/tests/swarm.rs": {"unit": 3, "tool": 0, "proof": 0, "estimated": 3, "retier pending": 0}
+   "engine/swarm/tests/swarm.rs": {"unit": 3, "tool": 0, "proof": 0, "estimated": 3, "retier pending": 0},
+   "engine/work/tests/ledger.rs": {"unit": 0, "tool": 1, "proof": 0, "estimated": 1, "retier pending": 0},
+   "engine/work/tests/rules.rs": {"unit": 7, "tool": 0, "proof": 0, "estimated": 7, "retier pending": 0}
   },
   "python": {
    "engine/python/test_catalog.py": {"unit": 59, "tool": 0, "proof": 0, "estimated": 59, "retier pending": 0},
@@ -1809,7 +1811,15 @@
   {"file": "engine/standard/tests/observations.rs", "name": "a_conversation_marker_binds_an_adjacent_use_of_a_completed_turn", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
   {"file": "engine/swarm/tests/swarm.rs", "name": "replay_checks_every_partition_including_the_shorter_last_one", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
   {"file": "engine/swarm/tests/swarm.rs", "name": "an_uncertain_attempt_needs_a_matching_answer_before_retry", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
-  {"file": "engine/swarm/tests/swarm.rs", "name": "reject_empty_or_oversized_simulations_before_allocation", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"}
+  {"file": "engine/swarm/tests/swarm.rs", "name": "reject_empty_or_oversized_simulations_before_allocation", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
+  {"file": "engine/work/tests/ledger.rs", "name": "random_requests_get_the_ledgers_answers", "tier": "tool", "calls": ["process"], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "spawns process"},
+  {"file": "engine/work/tests/rules.rs", "name": "a_repeated_request_acts_once", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
+  {"file": "engine/work/tests/rules.rs", "name": "a_clock_set_back_neither_extends_nor_revives_a_claim", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
+  {"file": "engine/work/tests/rules.rs", "name": "work_claimed_before_a_pause_cannot_finish_after_it", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
+  {"file": "engine/work/tests/rules.rs", "name": "a_request_can_depend_on_what_its_caller_read", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
+  {"file": "engine/work/tests/rules.rs", "name": "delayed_work_waits_and_filters_combine", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
+  {"file": "engine/work/tests/rules.rs", "name": "an_impossible_history_is_refused", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},
+  {"file": "engine/work/tests/rules.rs", "name": "a_malformed_request_is_invalid", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"}
  ],
  "python": [
   {"file": "engine/python/test_catalog.py", "name": "Catalog.test_selective_parsing_keeps_help_and_diagnostics_and_defers_rare_imports", "tier": "unit", "calls": [], "cost": {"seconds": null, "kind": "estimated", "sources": [], "estimated": "no past run names it: the tier is from what it calls"}, "why": "nothing outside the process"},

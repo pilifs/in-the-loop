@@ -1,0 +1,49 @@
+//! Work that every checkout of a repository shares. An event can be handed to
+//! consumers, who claim it, finish it or give it back. A command is an event
+//! that expects an answer.
+//!
+//! Callers send a [Request]. [Draft::decide] checks it against the rows so far
+//! and returns the [Entry] to record. [Draft::enter] applies a recorded entry.
+//! Nothing here reads a file or a clock, so a history replays to the same rows.
+#![forbid(unsafe_code)]
+
+mod json;
+mod model;
+mod request;
+mod rows;
+mod rules;
+mod view;
+
+pub use json::Json;
+pub use model::{Change, Entry, Event, Outcome, Target};
+pub use request::{Answer, Ask, Claim, Cover, Issue, Put, Record, Release, Renew, Request, Retry, Settle};
+pub use rows::{Draft, Memory, Row, Rows, State};
+pub use rules::{Decision, Failed, Fault, Reason, Reply, Work};
+pub use view::{Answered, Filter, Handed, Item, Listed, Progress, Shown};
+
+use itl_engine::{journal::{Identity, SingleFlight}, At, Rule};
+use serde::Serialize;
+
+/// Keep recorded entries as they are. The rows are rebuilt from them, so a
+/// later version can index the same history differently.
+#[derive(Clone, Copy, Serialize)]
+pub struct Entries;
+
+impl Entries {
+    pub fn identity(stream: &str) -> Identity<'_> {
+        Identity { stream, revision: "itl-work/v1", slots: 1 }
+    }
+}
+
+impl Rule for Entries {
+    type Input = Entry;
+    type State = ();
+    type Decision = ();
+    type Effect = ();
+
+    fn transition(&self, _: &mut (), _: At, _: &Entry, _: &mut Vec<()>) {}
+}
+
+impl SingleFlight for Entries {
+    fn settles(_: &Entry, _: &()) -> bool { false }
+}
