@@ -184,6 +184,7 @@ python3 llm-dlc/tools/brief_queue.py routing-report verification/project-submiss
 - **Landing and publication.** The run's agent pushes nothing. The watcher lands this line, and maintenance then publishes the five reviews.
 - **The U07.5 assessment.** One investigation pass was made for `RC-ce6290b337`, the only triggered candidate. Its preview validated against the prepared case: reviewed, a breach of the JSON string rule on a public API, demonstrated on both pins, pre-existing, repaired upstream (fix merged), action link-only. The frozen request is `~/.cache/in-the-loop/u06-u10/confirmation/preview-20261221T124116Z/request.json`. Recording it changes the canonical line and is done from integration after this evidence lands: `python3 llm-dlc/tools/review_candidates.py record FILE`. No issue was drafted and none is needed.
 - **A check nobody ran.** The U07.5 witness on `a8113be3b9b1`, the landing of #52528, would move that assessment from *fix merged* to *verified fixed*. It belongs to a successor assessment of that later pair, outside these five comparisons.
+- **Scratch.** The allocation `1e2ab72cbd903430de8e2597b7d85f7d` under `/srv/in-the-loop/proof-data/scratch/boot-u06-u10-json-conversion/` is reviewed and not released. It holds the scripts that registered these five comparisons through the library, because `brief_queue.py prove` does not serve a brief run `as-briefed` from its own workspace. The next brief of this shape can start from them. No evidence lives only there.
 
 ## Stopping point
 

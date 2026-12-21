@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-21T12:47:41.928Z",
-  "duration_seconds": 487459,
+  "ended": "2026-12-21T12:55:42.509Z",
+  "duration_seconds": 487940,
   "stats": {
     "turns": 3,
-    "api_calls": 177,
-    "tool_calls": 184,
+    "api_calls": 193,
+    "tool_calls": 201,
     "tool_errors": 5,
     "compactions": 1,
     "peak_context_tokens": 559210,
     "usage": {
-      "input_tokens": 352,
-      "output_tokens": 206754,
-      "cache_read_input_tokens": 49281723,
-      "cache_creation_input_tokens": 869686
+      "input_tokens": 384,
+      "output_tokens": 219450,
+      "cache_read_input_tokens": 53458281,
+      "cache_creation_input_tokens": 899086
     }
   },
   "tools": {
-    "Bash": 178,
-    "Read": 4,
-    "Edit": 1,
+    "Bash": 193,
+    "Read": 5,
+    "Edit": 2,
     "Write": 1
   },
   "files_touched": [
@@ -56,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-21T12:33:56.241Z",
-      "ended": "2026-12-21T12:47:41.928Z",
+      "ended": "2026-12-21T12:55:42.509Z",
       "turns": 0,
-      "api_calls": 60,
+      "api_calls": 76,
       "usage": {
-        "input_tokens": 120,
-        "output_tokens": 66896,
-        "cache_read_input_tokens": 9105662,
-        "cache_creation_input_tokens": 235046
+        "input_tokens": 152,
+        "output_tokens": 79592,
+        "cache_read_input_tokens": 13282220,
+        "cache_creation_input_tokens": 264446
       },
-      "peak_context_tokens": 246949
+      "peak_context_tokens": 276349
     }
   ],
   "log": {
-    "sha256": "33be60d43f992c908a5fa2fc3fc0cbc44f1038102932c9b0dc36bb75b8717dc3",
-    "bytes": 1875109,
-    "lines": 1131,
+    "sha256": "6207f97ef08ac071e241b6b0698d0c2e4dd41a214a51f5b1e3e2f294589a847e",
+    "bytes": 1971208,
+    "lines": 1234,
     "gzip_bytes": null,
-    "cutId": "011791cb4bbad05dc4ea47584114e8dea31bcee7b4e6266ab637d550afde56ad",
+    "cutId": "2cd159c10ef64782b919ce2450699ab8e9c2da0d0434df49123f12c58181d194",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -110,6 +110,14 @@
       "summary": "Report the five Spring Boot JSON and period comparisons: 30 histories, all as predicted",
       "body": "Results page for the brief boot-u06-u10-json-conversion (llm-dlc/loops/boot-u06-u10-json-conversion-results.md). The five observation jobs of the batch boot-u06-u10-json-conversion-observations (20261221-120827-boot-u06-u10-json-co-u06-a631aea7, -u07-9a1003c9, -u08-d612530e, -u09-f4df20fc, -u10-199908fd) passed on their first attempt and the watcher collected them in a4139604c4d9. All 60 observations (the brief's 21 rows and nine added ones, on parent and landing) equal the predictions registered at 94c1a335194c: 20 histories changed, 10 stayed the same, six of them controls, and nothing differed unexpectedly.\n\nThe page reports bounded proof (none, and none attempted, with the reason), checker counterexample (none), finite JVM observation (all rows, three of them exhaustive over a named finite domain) and open question (none) separately, and says for each case which earlier fixture was reused, from which path and revision. U07.5, the one registered remaining defect, matched on both sides; its investigation found the later upstream repair #52528, which stays outside the comparison.\n\nVerified by staging the five reviews from the collected receipts (brief_queue.py project-publish --stage), comparing every side with its registered value by script, comparing the 340 launch entries with the setup digests, and recomputing the parser, integer and UTF-8 predictions independently in Python. python3 lib/tools/test_costs.py run --changed chose no test for a page alone. The canonical reviews are published by maintenance after landing.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "33be60d43f992c908a5fa2fc3fc0cbc44f1038102932c9b0dc36bb75b8717dc3"
+    },
+    {
+      "change_id": "ulqzmtrmwsxrnuyvlrzlsvprllovvvur",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say where the registration scripts of the Spring Boot U06–U10 run are kept",
+      "body": "One line more in llm-dlc/loops/boot-u06-u10-json-conversion-results.md, under what waits for the watcher or the user: the run's scratch allocation 1e2ab72cbd903430de8e2597b7d85f7d is reviewed and not released, and holds the scripts that registered the five comparisons through the library. Its disposition was recorded with jobs/pipeline.py storage review. No evidence lives only there. A page alone: the changed-tests run chose nothing.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "6207f97ef08ac071e241b6b0698d0c2e4dd41a214a51f5b1e3e2f294589a847e"
     }
   ],
   "logs": {
@@ -146,6 +154,15 @@
       "lines": 1131,
       "gzip_bytes": null,
       "cutId": "011791cb4bbad05dc4ea47584114e8dea31bcee7b4e6266ab637d550afde56ad",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "6207f97ef08ac071e241b6b0698d0c2e4dd41a214a51f5b1e3e2f294589a847e": {
+      "url": null,
+      "bytes": 1971208,
+      "lines": 1234,
+      "gzip_bytes": null,
+      "cutId": "2cd159c10ef64782b919ce2450699ab8e9c2da0d0434df49123f12c58181d194",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
