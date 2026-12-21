@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T13:05:16.191Z",
-  "duration_seconds": 60314,
+  "ended": "2026-12-21T13:06:50.657Z",
+  "duration_seconds": 60408,
   "stats": {
     "turns": 45,
-    "api_calls": 2184,
-    "tool_calls": 3846,
+    "api_calls": 2193,
+    "tool_calls": 3858,
     "tool_errors": 56,
     "compactions": 7,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 4375527,
-      "output_tokens": 918974,
-      "cache_read_input_tokens": 629519938,
+      "input_tokens": 4384507,
+      "output_tokens": 922287,
+      "cache_read_input_tokens": 631671376,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1876,
-    "Bash": 1831,
+    "exec": 1881,
+    "Bash": 1836,
     "followup_task": 63,
-    "send_message": 29,
+    "send_message": 31,
     "spawn_agent": 23,
     "request_user_input_async": 12,
     "list_agents": 5,
@@ -150,24 +150,24 @@
     {
       "index": 7,
       "started": "2026-12-21T12:43:10.233Z",
-      "ended": "2026-12-21T13:05:16.191Z",
+      "ended": "2026-12-21T13:06:50.657Z",
       "turns": 2,
-      "api_calls": 72,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 231441,
-        "output_tokens": 24190,
-        "cache_read_input_tokens": 9974134,
+        "input_tokens": 240421,
+        "output_tokens": 27503,
+        "cache_read_input_tokens": 12125572,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 236561
+      "peak_context_tokens": 244581
     }
   ],
   "log": {
-    "sha256": "84e74b459662b3a1416725b82744a95c4ac3b373770ddb4a3132e90d2185085f",
-    "bytes": 31652618,
-    "lines": 17434,
+    "sha256": "d84049cc249f6bcdb09d30f8a8393be1d98b054608c064393ace037aae740f09",
+    "bytes": 31727400,
+    "lines": 17497,
     "gzip_bytes": null,
-    "cutId": "7228db27f4229333cb45248f52e6888b9d062e7061dadd221ab93434d072db8d",
+    "cutId": "43bc851440756eac98e094f8cdb3261d4c62b8555039d8b57e9b461654b9a06f",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -828,6 +828,14 @@
       "summary": "Check setup spec pins before publishing readiness operations",
       "body": "Share the effective template description across validation and task generation. Reject unsafe paths and mismatches against sorted JSON before writing the first task. Separate the U16 and U18 build request errors from the earlier test dependency limitation in VF-135.\n\nPassed 39 focused setup, request, rebuild and executor tests. Replayed historical inputs from 36a5569d and 6dc79e9d. Exactly the two bad jar specs failed before correction and all five cases passed afterward.",
       "log_sha256": "84e74b459662b3a1416725b82744a95c4ac3b373770ddb4a3132e90d2185085f"
+    },
+    {
+      "change_id": "uqzyotwyupqlqmpkwulqlkuvwlvtptxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile the registered and pre-landing schedule receipts",
+      "body": "The two registered jobs ran once the compatible admission code landed. Keep their evidence distinct from the plans selected for the Pool and JUnit reviews. Record the actual script and review projections.\n\nRead back 98 outputs and four receipts against their own registrations, compared 58 finite rows and ten schedules including the additional Pool check, and matched both review pairs byte for byte. Checked 99 local links.",
+      "log_sha256": "d84049cc249f6bcdb09d30f8a8393be1d98b054608c064393ace037aae740f09"
     }
   ],
   "logs": {
@@ -1566,6 +1574,15 @@
       "lines": 17434,
       "gzip_bytes": null,
       "cutId": "7228db27f4229333cb45248f52e6888b9d062e7061dadd221ab93434d072db8d",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "d84049cc249f6bcdb09d30f8a8393be1d98b054608c064393ace037aae740f09": {
+      "url": null,
+      "bytes": 31727400,
+      "lines": 17497,
+      "gzip_bytes": null,
+      "cutId": "43bc851440756eac98e094f8cdb3261d4c62b8555039d8b57e9b461654b9a06f",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
