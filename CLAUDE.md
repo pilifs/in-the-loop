@@ -150,7 +150,8 @@ With `proofMode=two-pr-fork` the parent implements and [declares the proof backl
 Group eligible PRs to overlap independent jobs. Brief writing and setup follow their phase procedures.
 A campaign with separate evaluators uses [families and rounds](llm-dlc/specification.md#families-and-rounds).
 The queue serves one family at a time. After `brief_queue.py delegate FILE`, end the turn. The watcher answers `await-round` and the queue resumes the brief.
-Never ask for requeueing. Keep the [run results and stopping point](llm-dlc/operating-notes.md#a-runs-results-page-says-where-the-work-stops) current.
+Never ask for requeueing. [Find the report](briefs/README.md#explore-the-result) with `python3 llm-dlc/tools/doc_links.py --result "$BRIEF"`.
+Keep [run results](llm-dlc/operating-notes.md#a-runs-results-page-says-where-the-work-stops) current.
 
 ## Architecture
 

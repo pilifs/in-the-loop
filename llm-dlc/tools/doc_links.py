@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Open a guide section or check local links and live prompt pairs offline."""
+"""Open guide or report sections, or check local links and live prompt pairs offline."""
 from __future__ import annotations
 
 import argparse
@@ -129,8 +129,12 @@ def read_guide(root: Path, target: str) -> str:
     path, _, fragment = target.partition("#")
     path, fragment = unquote(path), unquote(fragment)
     page = root / path
-    if Path(path).is_absolute() or page not in guides(root) or page.resolve() != page:
-        raise ValueError(f"{path}: expected a maintained guide relative to the repository root")
+    # A reader can open a specific report without making historical links a
+    # maintenance obligation. Do not widen this to other records or symlinks.
+    report = page.parent == root / "llm-dlc/loops" and page.name.endswith("-results.md")
+    if (Path(path).is_absolute() or page.resolve() != page or not page.is_file()
+            or not (report or page in guides(root))):
+        raise ValueError(f"{path}: expected a maintained guide or run report relative to the repository root")
     text = retired.text_of(page, root)
     if text is None:
         raise ValueError(f"{path}: cannot read guide")
@@ -162,6 +166,52 @@ def read_guide(root: Path, target: str) -> str:
         section = "\n".join(output).rstrip()
         return session_table.outside_table(section) if sessions else section
     raise ValueError(f"{target}: no such Markdown heading. List headings with --read {path}")
+
+
+def read_result(root: Path, target: str) -> str:
+    """Locate an ordinary product report without opening queue state or inferring a verdict."""
+    try:
+        import durable_brief
+        import queue_settings
+        import run_record
+    except ImportError as exc:
+        raise ValueError("brief tools unavailable. Use --read llm-dlc/loops/NAME-results.md for a known report.") from exc
+
+    source, _, fragment = target.partition("#")
+    path = root / source
+    accepted = root / "briefs/accepted"
+    retained = path.parent.name == "run-inputs" and durable_brief.HEX64.fullmatch(path.name)
+    if not retained and not (path.parent == accepted and path.suffix == ".md"):
+        raise ValueError("expected briefs/accepted/NAME.md or a retained run-inputs/DIGEST brief")
+    if not path.is_file() or path.resolve() != path:
+        raise ValueError("expected a regular brief file without symlinks")
+    try:
+        raw = path.read_bytes()
+        if retained and durable_brief.sha256_bytes(raw) != path.name:
+            raise ValueError("retained brief differs from its filename digest")
+        doc = durable_brief.parse(raw.decode("utf-8"))
+        header = doc["header"]
+        name = header.get("briefId", "")
+        if (doc["kind"] != "durable" or header["recordKind"] != "runnable"
+                or not run_record.NAME.fullmatch(name)):
+            raise ValueError("expected a runnable durable brief with an ordinary queue name")
+        named = accepted / f"{name}.md"
+        if not retained and named != path:
+            raise ValueError("accepted filename differs from briefId")
+        if retained:
+            if named.resolve() != named or not named.is_file():
+                raise ValueError(f"no regular accepted copy at briefs/accepted/{name}.md")
+            durable_brief.read_admitted(named, doc["definitionSha256"])
+    except (OSError, UnicodeError, queue_settings.Problem) as exc:
+        # Diagnostics from the record parser can include private settings.
+        raise ValueError("cannot verify the brief against its accepted definition. Check the revision and digest.") from exc
+    report = f"llm-dlc/loops/{name}-results.md"
+    if not (root / report).is_file():
+        raise ValueError(f"{report}: no report in this checkout. Check the handoff revision.")
+    identity = f"{name} rev {header['revision']} · {doc['definitionSha256']}"
+    outline = read_guide(root, report + "#" + fragment)
+    route = "" if fragment else f"{report} (check the reported revision)\n"
+    return f"{identity}\n{route}{outline}"
 
 
 def prompt_errors(root: Path) -> list[str]:
@@ -246,11 +296,13 @@ def main():
                       help="check changed pages and incoming links against each parent of @")
     mode.add_argument("--from", dest="base", metavar="REV", help="include changes since this jj revision")
     mode.add_argument("--read", metavar="PAGE[#HEADING]",
-                      help="list headings in a maintained guide or read to the next heading and list subsections")
+                      help="list headings or open one section in a maintained guide or llm-dlc/loops/NAME-results.md")
+    mode.add_argument("--result", metavar="BRIEF[#HEADING]",
+                      help="verify an accepted or retained durable brief and open its named report offline")
     args = parser.parse_args()
-    if args.read is not None:
+    if args.read is not None or args.result is not None:
         try:
-            print(read_guide(ROOT, args.read))
+            print(read_guide(ROOT, args.read) if args.read is not None else read_result(ROOT, args.result))
         except ValueError as exc:
             parser.error(str(exc))
         return 0

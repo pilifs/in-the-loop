@@ -1078,7 +1078,9 @@ the lookup; a brief or a setup written by hand has no text to do it.
 
 ## A run's results page says where the work stops
 
-Keep a `## Stopping point` in `llm-dlc/loops/NAME-results.md`. Use the brief’s filename without `.md`.
+For an ordinary run, keep a `## Stopping point` in `llm-dlc/loops/NAME-results.md`.
+If the user keeps a direction open, preserve that decision and report progress under the chosen heading.
+Use the brief’s filename without `.md`.
 For an accepted brief retained under a digest, [recover NAME from the admitted definition](../briefs/README.md#explore-the-result).
 Give the watcher the report path and revision because a digest lookup can return the original brief’s section.
 

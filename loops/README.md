@@ -15,6 +15,9 @@ Only explicit production and judging commands use model quota.
 
 ## Review a run
 
+For a product brief or retained input, [open the named report](../briefs/README.md#explore-the-result).
+Use the loop readers below for Java and Pelican.
+
 A run is one commissioned effort within a loop. It can span several agents and attempts.
 A report can describe more than one run. An agent may also stop before producing a report.
 

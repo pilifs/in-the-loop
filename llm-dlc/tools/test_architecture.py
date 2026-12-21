@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from doc_links import MODEL_HISTORY, broken, changed_paths, guides, links, prompt_errors, read_guide, slug
+from doc_links import MODEL_HISTORY, broken, changed_paths, guides, links, prompt_errors, read_guide, read_result, slug
 import queue_settings
 import run_record
 from session_table import INDEX_BEGIN, INDEX_END
@@ -252,6 +252,43 @@ class TheCheck(unittest.TestCase):
         self.assertNotEqual(missing.returncode, 0)
         self.assertIn("jobs/README.md#lost", missing.stderr)
         self.assertNotIn("Traceback", missing.stderr)
+
+    def test_a_retained_brief_finds_the_named_report_only_for_the_accepted_definition(self):
+        import durable_brief
+
+        doc = durable_brief.build(brief_id="trial", body="# Goal\n\n## Stopping point\nOriginal criterion.",
+                                  flat_settings={}, origins={}, embed_templates=False)
+        raw = durable_brief.render_definition_only(doc)
+        retained = self.put("run-inputs/" + durable_brief.sha256_bytes(raw.encode()), raw)
+        named = "briefs/accepted/trial.md"
+        accepted = self.put(named, durable_brief.render(doc))
+        with self.assertRaisesRegex(ValueError, "no report"):
+            read_result(self.root, named)
+        report = "llm-dlc/loops/trial-results.md"
+        page = self.put(report, "# Progress\n## Direction in progress\nStill open.\n## Checks\n[old](gone.md)")
+        self.assertNotIn(page, guides(self.root))
+        outline = read_result(self.root, str(retained))
+        self.assertEqual(outline, read_result(self.root, named))
+        self.assertIn(doc["definitionSha256"], outline)
+        self.assertIn(report, outline)
+        self.assertNotIn("Original criterion", outline)
+        heading = "#direction-in-progress"
+        self.assertEqual(read_result(self.root, str(retained) + heading).split("\n", 1)[1],
+                         read_guide(self.root, report + heading))
+        page.unlink()
+        page.symlink_to(accepted)
+        with self.assertRaises(ValueError):
+            read_result(self.root, named)
+        page.unlink()
+        page.write_text("# Later")
+        other = durable_brief.build(brief_id="trial", body="# New goal", flat_settings={}, origins={},
+                                    revision=2, predecessor=doc["definitionSha256"], embed_templates=False)
+        accepted.write_text(durable_brief.render(other))
+        with self.assertRaisesRegex(ValueError, "accepted definition"):
+            read_result(self.root, str(retained))
+        retained.write_text(durable_brief.render_definition_only(other))
+        with self.assertRaisesRegex(ValueError, "filename digest"):
+            read_result(self.root, str(retained))
 
     def test_read_one_heading_without_printing_its_children_or_the_session_table(self):
         page = self.put("llm-dlc/README.md", "# Guide\n## Try\nFirst\n## Try\nUse this.\n~~~md\n## Sample\n~~~\n"

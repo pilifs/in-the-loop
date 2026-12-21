@@ -433,7 +433,9 @@ text up to the next heading, then lists any subsections to open separately. Foll
 Reading works offline even if the checkout lacks the job and run tools. Checking the live prompts needs their readers.
 The section reader omits the generated session table and refuses this page if its markers are ambiguous.
 Check the markers before rendering. The link scan still examines the whole page when it cannot isolate the table.
-Use the original page for HTML anchors, full procedures and pages outside the maintained set.
+Use the original page for HTML anchors and full procedures. You can also open
+[a run report from a brief](../briefs/README.md#explore-the-result) or read a named report
+with `--read llm-dlc/loops/NAME-results.md`. Historical reports stay outside the live guide scan.
 
 Use `python3 llm-dlc/tools/doc_links.py --changed` for local links, including callers of moved pages.
 At a merge this compares with each parent. One line can add a link while the other removes its target.

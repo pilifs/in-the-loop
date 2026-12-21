@@ -103,15 +103,25 @@ The local queue can show a pending admission if publication was interrupted. `py
 
 ## Explore the result
 
-For an ordinary product brief accepted as `briefs/accepted/NAME.md`, look for
-`llm-dlc/loops/NAME-results.md` and its [stopping point](../llm-dlc/operating-notes.md#a-runs-results-page-says-where-the-work-stops).
-A [retained input](../llm-dlc/durable-briefs.md#legacy-compatibility-and-canonical-writer-custody)
-can have a digest for a filename. Read its header for `briefId`, then compare `revision` and
-`definitionSha256` with the header of `briefs/accepted/NAME.md` before using the named report.
-The [writer](../llm-dlc/tools/writer_runs.py) retains the definition without the changing delivery history,
-so hashing the entire accepted file can give a different digest. Keep the retained input unchanged.
-The [controller](../llm-dlc/tools/single_run.py) looks up results by filename stem.
-With a digest path it can show the original brief’s stopping point even when a named report exists.
-Include the report path and exact revision in the handoff.
+For an ordinary product brief, open the report from the repository root.
+Use the accepted file or the exact [retained input](../llm-dlc/durable-briefs.md#legacy-compatibility-and-canonical-writer-custody) supplied for your task.
+
+```sh
+python3 llm-dlc/tools/doc_links.py --result briefs/accepted/NAME.md
+python3 llm-dlc/tools/doc_links.py --result "$BRIEF"
+```
+
+Append `#HEADING` to either argument to open one of the headings listed.
+The reader verifies the definition against the accepted copy. A retained file also has to match
+its digest filename. The [writer](../llm-dlc/tools/writer_runs.py) omits changing delivery history
+from the retained bytes. Leave them untouched. For a mismatch, recover the exact revision
+from the handoff before relying on a similarly named report.
+
+If you already have the path, `python3 llm-dlc/tools/doc_links.py --read llm-dlc/loops/NAME-results.md`
+also works for older reports. Check the reported revision against the handoff. A report name can span
+several attempts. The [controller](../llm-dlc/tools/single_run.py) can return the brief’s original
+[stopping point](../llm-dlc/operating-notes.md#a-runs-results-page-says-where-the-work-stops)
+when the input has a digest filename or the report has no such section.
+That describes the goal. Only the watcher decides whether to continue.
 
 Use the viewer's `/briefs`, `/briefs/NAME` and `/throughput` pages or `intake show NAME`. The run history distinguishes observed execution from the intervals between legs. Costs come from the run's turn records. Missing historical evidence stays unknown. The older `llm-dlc/traces/loops.json` covers earlier loops and is insufficient for the modern queue. Local queue progress can precede the confirmed public checkpoint.
