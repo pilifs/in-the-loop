@@ -220,8 +220,10 @@ class TheCheck(unittest.TestCase):
     def test_guide_discovery_includes_live_callers_but_leaves_records_alone(self):
         target = self.put("engine/python/support.md", "## Changed\n")
         callers = ["engine/python/inference.md", ".agents/agents/worker.md", ".itl/examples/clock/README.md",
-                   "loops/worker/runs/README.md", ".claude/skills/worker/SKILL.md"]
-        for path in callers + ["llm-dlc/loops/task-results.md", "briefs/accepted/name.md", "loops/worker/runs/old.md"]:
+                   "loops/worker/runs/README.md", ".claude/skills/worker/SKILL.md", "examples/tools/contracts/README.md",
+                   "examples/apps/crosscut/spec/README.md", "lib/models/README.md", "examples/setup/README.md"]
+        for path in callers + ["llm-dlc/loops/task-results.md", "briefs/accepted/name.md", "loops/worker/runs/old.md",
+                               "examples/123-archived/README.md", "verification/results/old/README.md"]:
             self.put(path, f"[read]({'../' * path.count('/')}engine/python/support.md#original)")
         errors = [error for p in guides(self.root) for error in broken(p, self.root, {target})]
         self.assertCountEqual([error.split(':')[0] for error in errors], callers)
@@ -274,6 +276,28 @@ class TheCheck(unittest.TestCase):
             self.assertNotIn(page, changed)
             self.assertIn(self.root / "new.md", changed)
             self.assertEqual(len(broken(page, self.root, changed)), 2)
+
+    @cost("tool")
+    def test_clean_merge_checks_links_across_the_parent_lines(self):
+        def jj(*args):
+            return subprocess.check_output(["jj", *args], cwd=self.root, text=True, stderr=subprocess.PIPE).strip()
+
+        jj("git", "init", "--colocate")
+        page = self.put("README.md", "# Guide\n")
+        target = self.put("docs/details.md", "## Original\n")
+        unrelated = self.put("docs/draft.md", "[draft](unrelated.md)")
+        jj("new")
+        target.write_text("## Renamed\n")
+        jj("new", "@-")
+        page.write_text("[read](docs/details.md#original)")
+        jj("new", "@", "children(@-) ~ @")
+        self.assertEqual(jj("diff", "--name-only"), "")
+        changed = changed_paths(self.root)
+        self.assertTrue({page, target} <= changed)
+        self.assertNotIn(unrelated, changed)
+        errors = [error for p in guides(self.root) for error in broken(p, self.root, changed)]
+        self.assertEqual(len(errors), 1)
+        self.assertIn("README.md:1: docs/details.md#original", errors[0])
 
     def test_a_headings_anchor_is_the_one_github_gives_it(self):
         for heading, anchor in (("A single agent's run", "a-single-agents-run"),

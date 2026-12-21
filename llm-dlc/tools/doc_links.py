@@ -104,7 +104,10 @@ def guides(root):
     pages -= {root / "llm-dlc/summary-template.md", root / "llm-dlc/traces-readme-template.md"}
     for glob in ("docs/*.md", "briefs/*.md", ".agents/agents/*.md", ".itl/README.md",
                  ".itl/examples/*/*.md", ".itl/projects/*/*.md", "engine/*.md", "engine/*/*.md",
-                 "loops/README.md", "loops/*/*.md", "loops/*/runs/README.md", "examples/tools/targets/README.md",
+                 "loops/README.md", "loops/*/*.md", "loops/*/runs/README.md", "briefs/templates/*.md",
+                 "examples/tools/*/README.md", "examples/setup/README.md", "examples/apps/*/README.md",
+                 "examples/apps/*/spec/README.md", "lib/models/**/README.md", "lib/solvers/**/README.md",
+                 "verification/replay/README.md",
                  "llm-dlc/retired.md", "llm-dlc/tools/loop_review/*.md"):
         pages.update(root.glob(glob))
     return sorted(p for p in pages if p.is_file() and p.resolve().is_relative_to(root))
@@ -198,14 +201,19 @@ def prompt_errors(root: Path) -> list[str]:
 def changed_paths(root: Path, base: str | None = None) -> set[Path]:
     # --name-only reports only the destination of a rename. Directories can also
     # disappear when their last file moves, even though jj only tracks files.
-    args = ["--from", base, "--to", "@"] if base else []
-    names = subprocess.check_output(
-        ["jj", "diff", "-T", r'source.path() ++ "\0" ++ target.path() ++ "\0"', *args],
+    # A clean merge has an empty default diff even if one side just introduced
+    # a link to a heading removed by the other. Compare with each parent.
+    bases = [base] if base else subprocess.check_output(
+        ["jj", "log", "--no-graph", "-r", "parents(@)", "-T", 'commit_id ++ "\\n"'],
         cwd=root, text=True,
-    )
+    ).split()
     paths = set()
-    for name in names.split("\0"):
-        if name:
+    for revision in bases:
+        names = subprocess.check_output(
+            ["jj", "diff", "--from", revision, "--to", "@", "-T", r'source.path() ++ "\0" ++ target.path() ++ "\0"'],
+            cwd=root, text=True,
+        )
+        for name in filter(None, names.split("\0")):
             path = root / name
             paths.add(path.resolve())
             paths.update(p for p in path.parents if p.is_relative_to(root))
@@ -215,7 +223,8 @@ def changed_paths(root: Path, base: str | None = None) -> set[Path]:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--changed", action="store_true", help="check changed pages and links to changed targets")
+    mode.add_argument("--changed", action="store_true",
+                      help="check changed pages and incoming links against each parent of @")
     mode.add_argument("--from", dest="base", metavar="REV", help="include changes since this jj revision")
     mode.add_argument("--read", metavar="PAGE[#HEADING]",
                       help="list headings in a maintained guide or read to the next heading and list subsections")

@@ -434,6 +434,7 @@ Reading works offline even if the checkout lacks the job and run tools. Checking
 Use the original page for HTML anchors, full procedures and pages outside the maintained set.
 
 Use `python3 llm-dlc/tools/doc_links.py --changed` for local links, including callers of moved pages.
+At a merge this compares with each parent. One line can add a link while the other removes its target.
 Use `--from REV` for a series of commits or omit the options for all maintained guides.
 The check reads inline Markdown links, headings and explicit anchors.
 For a move, search the relevant tools and skills for the old path and fragment too. Check the output
