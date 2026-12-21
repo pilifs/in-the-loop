@@ -47,7 +47,7 @@ itl questions diff locks/findings trial
 There are 596 commits. Of the 133 that recur, 12 have different
 reported statuses. Across all 179 unordered pairs, 16 differ.
 The second question treats `not-checked` as a gap and keeps
-`missing` as [a report of no signature](../../../jobs/setup.py#L1249).
+`missing` as [a report of no signature](../../../jobs/setup.py#L1249-L1252).
 It resolves 102 repeated commits, all agreeing. The other 31 lack a
 finding in at least one batch. Both questions leave 463 singletons
 unresolved. Repeated batches can use the same sources and tools.

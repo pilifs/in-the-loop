@@ -195,6 +195,21 @@ class TheCheck(unittest.TestCase):
                           "PAGE.md:6: docs/other.md#thrice: no such heading or anchor in docs/other.md",
                           "PAGE.md:7: #who-owned-what: no such heading or anchor in PAGE.md"])
 
+    def test_a_source_line_link_breaks_when_only_its_target_gets_shorter(self):
+        code = self.put("engine/src/example.rs", "fn example() {\r\n    check();\r\n}")
+        page = self.put("engine/README.md", "[one](src/example.rs#L1)\n[range](src/example.rs#L2-L3)\n"
+                        "[elsewhere](https://example.org/old.rs#L99) [symbol](src/example.rs#example)")
+        self.assertEqual(broken(page, self.root), [])
+        code.write_text("fn example() {}\n")
+        errors = broken(page, self.root, {code})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("engine/README.md:2: src/example.rs#L2-L3", errors[0])
+        self.assertIn("1..1", errors[0])
+        self.assertEqual(broken(page, self.root, {self.root / "unrelated"}), [])
+        data = self.put("engine/data.csv", "heading\nvalue\n")
+        page.write_text("[zero](data.csv#L0) [backwards](data.csv#L2-L1) [ok](data.csv#L2)")
+        self.assertEqual(len(broken(page, self.root, {data})), 2)
+
     def test_a_moved_guide_or_anchor_invalidates_unchanged_callers(self):
         other = self.put("guide A.md", '<a id="tag-boot"></a>\n## Notes\n')
         caller = self.put("docs/index.md", "[link](../guide%20A.md#tag-boot)\n"

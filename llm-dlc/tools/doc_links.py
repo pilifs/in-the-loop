@@ -13,6 +13,7 @@ import session_table
 
 ROOT = Path(__file__).resolve().parents[2]
 LINK = re.compile(r'(?<!\\)\[[^\]\n]*\]\((?:<([^>]+)>|((?:\\.|[^()\s\\]|\([^()\s]*\))+))(?:\s+"[^"]*")?\)')
+LINE_RANGE = re.compile(r"L([0-9]+)(?:-L([0-9]+))?")
 HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.+?)(?:\s+#+)?\s*$")
 ANCHOR = re.compile(r"""<a\b[^>]*?\s(?:id|name)\s*=\s*["']([^"']+)["']""", re.I)
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
@@ -106,6 +107,20 @@ def broken(page: Path, root: Path, changed=None, cache=None, notes=None) -> list
                 cache[dest] = anchors(retired.text_of(dest, root) or "")
             if unquote(fragment) not in cache[dest]:
                 errors.append(f"{where}: no such heading or anchor in {dest.relative_to(root)}")
+        elif (fragment and dest.suffix.lower() in {".rs", ".py", ".csv", ".tab", ".json"}
+              and dest.is_file() and (span := LINE_RANGE.fullmatch(unquote(fragment)))):
+            # GitHub lines are one-based and inclusive. A range in bounds can
+            # still point to different code after an edit. Leave that to review.
+            try:
+                first, last = int(span[1]), int(span[2] or span[1])
+                if dest not in cache:
+                    with dest.open("rb") as data:
+                        cache[dest] = sum(1 for _ in data)
+            except (OSError, ValueError):
+                errors.append(f"{where}: cannot check line numbers in {dest.relative_to(root)}")
+                continue
+            if not 1 <= first <= last <= cache[dest]:
+                errors.append(f"{where}: expected ordered lines within 1..{cache[dest]} in {dest.relative_to(root)}")
     return errors
 
 
@@ -293,7 +308,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--changed", action="store_true",
-                      help="check changed pages and incoming links against each parent of @")
+                      help="check changed pages and incoming links, including source line ranges, against each parent of @")
     mode.add_argument("--from", dest="base", metavar="REV", help="include changes since this jj revision")
     mode.add_argument("--read", metavar="PAGE[#HEADING]",
                       help="list headings or open one section in a maintained guide or llm-dlc/loops/NAME-results.md")
