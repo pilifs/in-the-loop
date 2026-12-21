@@ -8,23 +8,30 @@ For a constructed example awaiting its first run, the index links the definition
   systems, each chosen to show what one verification approach catches that review and tests miss, or lets through.
   [`tools/build.py`](tools/build.py) applies each one's patch, runs the verifier, and generates its page, so no
   page claims a result the tool did not produce.
-- **Real-world** examples (`origin: real-world`) are pull requests and commits to published Java libraries, verified
-  from their bytecode with `jvmcontract`, as they came. Each folder's README is the report. One with a target
-  sidecar (`target.json`) can run tasks individually or in a batch and keeps a receipt for each completed attempt
-  ([Run an example](#run-an-example)).
+- **Real-world** examples (`origin: real-world`) concern actual changes to Java projects. Some have checker
+  receipts, others record observations or describe a question that is still open.
+  [Follow the evidence](#follow-the-evidence) before interpreting a report.
 
 ## Find an example
 
-The examples are meant to be searched: when you have a change to verify, a model to write or a verdict to explain,
-look for the examples closest to it and read those, rather than all of them.
+For a specific GitHub PR, give `OWNER/REPO#N` or its pull request URL. This matches the source link
+in [the index](index.json) offline. A number alone also matches words in other reports.
 
 ```bash
+python3 examples/tools/find.py spring-projects/spring-boot#50489
+python3 examples/tools/find.py --tag spring-boot --origin real-world --limit 3
 python3 examples/tools/find.py raft stale reply            # free text, ranked by tags, title, summary and notes
 python3 examples/tools/find.py --tag liveness --approach D1   # filters; --tag repeats, and all must match
 python3 examples/tools/find.py --system Mica --verdict violation
 python3 examples/tools/find.py --list-tags                 # the vocabulary, with counts
 python3 examples/tools/find.py --json idempotency retry      # for an agent: id, path, tags, summary, notes
 ```
+
+Check the source and [evidence](#follow-the-evidence) in each match. A PR can have a project review
+without a numbered example. Use `python3 llm-dlc/tools/earlier_work.py URL` for related work in
+that repository. A missing match leaves the question open.
+
+### Choose tags and filters
 
 Each example carries tags in three facets, from the vocabulary in [`tags.json`](tags.json):
 
@@ -46,13 +53,20 @@ A few starting points:
 | Spring Boot services: transactions, retries, breakers, idempotency, Kafka, JWT | 023 to 033 and 075 to 080 ([resilience](#tag-resilience), [idempotency](#tag-idempotency)) |
 | Replicated systems: Raft, two-phase commit, clocks | 013 to 022, then [leader-election](#tag-leader-election), [log-replication](#tag-log-replication), [distributed-transactions](#tag-distributed-transactions) |
 | A TLA+ model of your own | 011, 020, 059, then the [technique tags](#examples-by-tag) starting with `tla-` |
-| A pull request to a library | 105 to 109 ([open-source-libraries](#tag-open-source-libraries)) |
+| A pull request to a library | Search by PR or [pull-request-review](#tag-pull-request-review). Use [open-source-libraries](#tag-open-source-libraries) for related changes |
 | A verdict that seems wrong, or no verdict | [solver-limits](#tag-solver-limits), [jdk-models](#tag-jdk-models), [tla-coverage](#tag-tla-coverage) |
 
 Examples 001 to 005 were written by Opus 5.5, 006 to 104 by Fable 5.1, and 105 to 109 recorded from runs of
 `/verify-bytecode`, a skill removed on 2026-11-15: their reports still name its steps.
 
 ## Subject systems
+
+The example runner fingerprints the entire copied input tree, including guides inside an app.
+Even an editorial change there can mark a recorded claim stale. Keep shared instructions outside
+the app. The [Crosscut circuit breaker](apps/crosscut/spec/README.md#the-circuit-breaker-model)
+cites the [original Java plugin](https://github.com/pilifs/in-the-loop/blob/8c243ff3a840e741a39a19ef9775979a92d4b649/plugins/jvmcontract/README.md#add-tla-model-check-your-own-invariants-with-a-tla-model)
+as history. Use the [D1 procedure](approaches.md#level-d-distributed-systems) and
+[queue model checks](../verification/README.md#for-agents-making-changes-submitting-a-job).
 
 | System | What it is | Verified by |
 |---|---|---|
@@ -121,15 +135,36 @@ A constructed example's page has the same sections every time:
 | Notes | What belongs to this example alone: the configuration it needs, the examples it pairs with, what to try next |
 | Evidence | The verifier's console output and SARIF report, unedited; the JDK APIs a proof trusted; the generated statement a symbolic proof checked |
 
-A real-world example's page is a report written by hand:
-the verdict per changed method, each finding with its witness and command, what no proof reached and why, and how
-it was produced. Its `example.json` holds what the router needs, with its notes.
+A real-world example's page is a report written by hand. Its `example.json` names the source,
+notes and any files that register the questions. Check [which evidence it uses](#follow-the-evidence).
 
 ### Follow the evidence
 
-A page summarises; the files beside it are the evidence. In a numbered real-world target such as
-[338](338-commons-io-bom-reset/README.md) (Commons IO's byte-order-mark stream after a reset), follow a claim in
-this order:
+Inspect `example.json` or run `python3 examples/tools/build.py --plan NNN` offline. The approach alone
+does not tell you what ran. Follow the field for that example.
+
+| Field | Where to look |
+|---|---|
+| `target` | [Reopen a task](#reopen-a-target-task) with its frozen claim, controls and receipts. A catalog entry can have no attempts. |
+| `publicComparison` | Compare the registered histories and falsifiers in [586](586-junit-dynamic-suite-leaves/comparison.json) with its [caller](586-junit-dynamic-suite-leaves/caller/), [runtime inputs](586-junit-dynamic-suite-leaves/runtime.json) and [observations](586-junit-dynamic-suite-leaves/observations.json) on both deployments. |
+| `recordedComparison` | Follow the question IDs and repository-relative evidence paths in [597](597-boot-gradle-incremental-descriptions/recorded-comparison.json). Check the digests, inputs and observations against the registration linked in the [report](597-boot-gradle-incremental-descriptions/README.md). The [archive check](tools/targets/recorded_comparison.py) verifies the bytes. Repeating the experiment requires a separate run. |
+| None of these | For a constructed example check the [result and bundle](#claim-attempt-and-evidence-bundle). For an older hand-written report follow the cited witnesses and reproduction steps. |
+
+A finite comparison covers the recorded inputs, histories and environment. Check what changed,
+what the controls preserved and which assumptions still limit the answer.
+
+#### Reopen a target task
+
+These two commands read stored evidence without running a proof. The first narrows the history to
+one revision of a claim and distinguishes eligible evidence from the latest attempt. The second
+prints the task packet with input digests, prerequisites and proposed commands.
+
+```sh
+python3 examples/tools/targets/workflow_handoff.py handoff 338 --claim claims/bytes.json --revision fix --markdown
+python3 examples/tools/targets/workflow_handoff.py handoff 338 bytes-fix
+```
+
+In [338](338-commons-io-bom-reset/README.md), check what a caller can read after a reset.
 
 1. **The claim**, frozen before anything ran: [`claims/bytes.json`](338-commons-io-bom-reset/claims/bytes.json)
    says which inputs, which call history, what is read afterward, and the bounds.
@@ -143,14 +178,6 @@ this order:
    claim, the attempt, the conclusion and the evidence. Beside it are the plan it ran (`plan.json`), the digest of
    its completion and its records. A conclusion that does not match the task's expectation is reported as such,
    never rewritten.
-
-Two kinds of example differ:
-- **A finite comparison on the JVM**, with no checker, such as [586](586-junit-dynamic-suite-leaves/README.md).
-  The questions and their falsifiers are registered first (`comparison.json`). The same compiled caller
-  (`caller/`) runs on both deployments with the recorded inputs (`runtime.json`), and `observations.json` holds
-  what each did. Its result covers the histories, inputs and environment recorded, not every input.
-- **A report written by hand**, for an older real-world example. It has no receipts: each finding names its
-  witness and the command that reproduces it.
 
 [The Java proof guide](../loops/java-formal-verification/README.md#follow-a-claim-to-a-verdict) describes how these records come to exist, and
 [`tools/targets/README.md`](tools/targets/README.md) says which route a question takes and which module owns each step.
@@ -991,6 +1018,8 @@ own run without a verdict, and the ones before it keep their results. The result
 (the pipeline's own state, so a job run again after a timeout picks up where it stopped), else in the git-ignored
 `examples/.checkpoints`. `BUILD_CHECKPOINTS=off` keeps none. A run that did not complete is never kept.
 
+### Claim, attempt and evidence bundle
+
 Each run checks one **claim**, and is one **attempt** at it. Since 2026-11-05 `result.json` records both next to the
 flat fields, with the **conclusion** and the **bundle** of evidence:
 
@@ -1155,8 +1184,8 @@ kept for the examples a user added in a released copy of the repository on their
    `python3 examples/tools/find.py --readiness executable` lists the others.
 2. `python3 examples/tools/build.py --plan NNN` prints each task's plan, offline. Run a replay task inline with
    `build.py NNN --task T`, and queue a proof task (`pipeline.py submit --example NNN --task T`). Each attempt
-   leaves a receipt under `receipts/T/`, and `python3 examples/tools/targets/workflow_handoff.py NNN T` prints
-   what the next attempt needs. When a class reads a JDK class the tool has no model of, a violation is an artifact
+   leaves a receipt under `receipts/T/`. [Reopen the task](#reopen-a-target-task) to see what the next attempt needs.
+   When a class reads a JDK class the tool has no model of, a violation is an artifact
    until there is one: the tool's [models](../lib/models/README.md) are on the class path by themselves
    (`jvmcontract models` lists them), and a class beyond them needs a model added there.
 3. Write the folder's `README.md` as the report, from the receipts: keep every number tied to one (the witness, the

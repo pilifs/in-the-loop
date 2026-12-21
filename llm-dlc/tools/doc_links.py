@@ -17,6 +17,12 @@ ANCHOR = re.compile(r"""<a\b[^>]*?\s(?:id|name)\s*=\s*["']([^"']+)["']""", re.I)
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 CODE = re.compile(r"(`+)[^`]*?\1")
 
+# This worked example is part of the input digest of Crosscut and Deliveries
+# claims. Its account of how the model was written predates the plugin removal.
+MODEL_HISTORY = ("examples/apps/crosscut/spec/README.md",
+                 "../../../../plugins/jvmcontract/README.md#add-tla-model-check-your-own-invariants-with-a-tla-model")
+MODEL_ROUTE = "Historical plugin citation in a proof input. See examples/README.md#subject-systems."
+
 
 def prose(text: str):
     fence = ""
@@ -65,7 +71,7 @@ def links(text: str):
             yield number, re.sub(r"\\([()# ])", r"\1", target)
 
 
-def broken(page: Path, root: Path, changed=None, cache=None) -> list[str]:
+def broken(page: Path, root: Path, changed=None, cache=None, notes=None) -> list[str]:
     """Check unchanged callers too when a destination moves or loses a heading."""
     cache = {} if cache is None else cache
     source = page.relative_to(root).as_posix()
@@ -86,6 +92,10 @@ def broken(page: Path, root: Path, changed=None, cache=None) -> list[str]:
         if changed is not None and page not in changed and dest not in changed:
             continue
         where = f"{source}:{number}: {target}"
+        if (source, target) == MODEL_HISTORY:
+            if notes is not None:
+                notes.append(f"{source}:{number}: {MODEL_ROUTE}")
+            continue
         if dest == root / "ARCHITECTURE.md":
             errors.append(f"{where}: use the owning guide or pin a historical revision")
         elif not dest.is_relative_to(root) or not dest.exists():
@@ -134,6 +144,8 @@ def read_guide(root: Path, target: str) -> str:
         lines = text.splitlines()
         end = outline[i + 1][0] - 1 if i + 1 < len(outline) else len(lines)
         output = [f"{path}:{start}", *lines[start - 1:end]]
+        if path == MODEL_HISTORY[0] and any(MODEL_HISTORY[1] in line for line in output):
+            output.insert(1, MODEL_ROUTE)
         children = []
         for number, depth, child in outline[i + 1:]:
             if depth <= level:
@@ -238,7 +250,10 @@ def main():
     changed = changed_paths(ROOT, args.base) if args.changed or args.base else None
     cache = {}
     pages = guides(ROOT)
-    errors = [error for p in pages for error in broken(p, ROOT, changed, cache)]
+    notes = []
+    errors = [error for p in pages for error in broken(p, ROOT, changed, cache, notes)]
+    for note in notes:
+        print(f"note: {note}")
     prompts = prompt_errors(ROOT)
     for error in errors + prompts:
         print(error)

@@ -159,6 +159,32 @@ class BuildHooksTest(StubExamples):
 
 
 class IndexAndFindTest(StubExamples):
+    def test_search_identifies_the_source_pr_even_if_its_number_is_absent_from_the_text(self):
+        legacy = self.root / "105-handwritten"
+        source = "https://github.com/a/b/pull/42"
+        data = json.loads((legacy / "example.json").read_text())
+        data["source"].update(kind="pull-request", url=source)
+        (legacy / "example.json").write_text(json.dumps(data))
+        (legacy / "README.md").write_text("# Report")
+        build.render_index([legacy, self.folder])
+
+        def search(*args, status=0):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(find.main(list(args)), status)
+            return out.getvalue()
+
+        for query in ("A/B#42", source + "/", source + "#discussion", "42"):
+            with self.subTest(query=query):
+                [hit] = json.loads(search("--json", query))
+                self.assertEqual((hit["id"], hit["source"]), ("105", source))
+        self.assertIn("105-handwritten/README.md", search("a/b#42", "--origin", "real-world"))
+        self.assertIn(source, search("a/b#42"))
+        self.assertIn("285-a-target/example.json", search("--role", "negative"))
+        for args in (("a/other#42",), ("a/b#4",), ("a/b#42", "--role", "negative"), ("a/b#43", "fixture")):
+            self.assertEqual(json.loads(search("--json", *args)), [])
+        self.assertIn("earlier_work.py", search("a/b#420", status=1))
+
     def test_the_index_carries_the_projection_beside_the_historical_label(self):
         build.render_index(sorted(p for p in self.root.iterdir() if p.is_dir() and p.name[:3].isdigit()))
         index = {e["id"]: e for e in json.loads((self.root / "index.json").read_text())["examples"]}

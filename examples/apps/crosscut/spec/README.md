@@ -41,7 +41,7 @@ Examples 078 to 080 are about the record's expiry, which only the second configu
 
 A TLA+ model of a circuit breaker as a system: the component that owns the breaker (Resilience4j's `CircuitBreakerStateMachine`, or the `@CircuitBreaker` aspect), the calls it lets through to a dependency that is up or down, the sliding window of their outcomes, the probes of the half-open state, and the clock that ends the open state's wait.
 The kernel decides the transitions; the owner keeps the window, caps the probes, runs the timer, chooses which outcomes to report, and applies whatever the kernel returns (a call let through, a new metrics generation, the wait started or started over). The model writes the owner's part down and lets TLC run the two together.
-The [D1 check](../../../approaches.md#level-d-distributed-systems) uses two configurations. One checks invariants over every interleaving within the bounds. The other checks three liveness properties under fairness.
+It was written with the [`/add-tla-model`](../../../../plugins/jvmcontract/README.md#add-tla-model-check-your-own-invariants-with-a-tla-model) skill's procedure, as its worked example, and is checked under two configurations: its invariants over every interleaving, and three liveness properties under fairness.
 
 | File | Content |
 |---|---|

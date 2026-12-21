@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from doc_links import broken, changed_paths, guides, links, prompt_errors, read_guide, slug
+from doc_links import MODEL_HISTORY, broken, changed_paths, guides, links, prompt_errors, read_guide, slug
 import queue_settings
 import run_record
 from session_table import INDEX_BEGIN, INDEX_END
@@ -227,6 +227,16 @@ class TheCheck(unittest.TestCase):
             self.put(path, f"[read]({'../' * path.count('/')}engine/python/support.md#original)")
         errors = [error for p in guides(self.root) for error in broken(p, self.root, {target})]
         self.assertCountEqual([error.split(':')[0] for error in errors], callers)
+        # A citation in a frozen input stays visible without exempting the
+        # rest of that guide or another page pointing at the same old plugin.
+        path, target = MODEL_HISTORY
+        citation = f"[history]({target})"
+        frozen = self.put(path, f"## Model\n{citation}\n[lost](absent.tla)")
+        notes = []
+        self.assertEqual(broken(frozen, self.root, notes=notes), [f"{path}:3: absent.tla: no such local target"])
+        self.assertEqual(len(notes), 1)
+        self.assertIn("examples/README.md#subject-systems", read_guide(self.root, path + "#model"))
+        self.assertEqual(len(broken(self.put("examples/apps/new/spec/README.md", citation), self.root)), 1)
 
     @cost("tool")
     def test_read_guide_before_the_job_and_run_tools_are_available(self):

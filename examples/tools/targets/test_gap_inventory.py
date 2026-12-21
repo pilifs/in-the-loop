@@ -6,8 +6,10 @@ import contextlib
 import io
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -60,20 +62,27 @@ class GapInventoryTest(unittest.TestCase):
                          "regenerate it with the router: python3 examples/tools/build.py --index-only")
 
     def test_index_only_and_render_only_rewrite_the_page_with_the_router(self):
-        """Review item 2 of 2026-11-15: the page moves with the index, so build.py's two modes that rewrite the router
-        rewrite it too. Every write is captured, so nothing in the tree changes."""
+        """Exercise both writers in a disposable tree. Mocking write_text missed binary writes to the live guide."""
         import build
-        wanted = workflow_handoff.inventory_markdown(self.value, {e["id"]: f.name for f, e, _ in self.rows})
-        page = build.EXAMPLES / "gap-inventory.md"
-        for argv in (["--index-only"], ["--render-only", "285"]):
-            with self.subTest(argv=argv):
-                written = {}
-                with mock.patch.object(Path, "write_text", autospec=True,
-                                       side_effect=lambda path, text, *a, **k: written.__setitem__(path, text)), \
-                        contextlib.redirect_stdout(io.StringIO()):
+        rows = [r for r in self.rows if r[1]["id"] == "286"]
+        [(folder, example, _)] = rows
+        wanted = workflow_handoff.inventory_markdown(workflow_handoff.inventory(rows), {example["id"]: folder.name})
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(folder, root / folder.name)
+            shutil.copytree(EXAMPLES / "schema", root / "schema")
+            shutil.copy(EXAMPLES / "tags.json", root)
+            for argv in (["--index-only"], ["--render-only", example["id"]]):
+                with self.subTest(argv=argv), mock.patch.object(build, "EXAMPLES", root), contextlib.redirect_stdout(io.StringIO()):
+                    (root / "README.md").write_text("Intro.\n<!-- examples:begin --><!-- examples:end -->\n"
+                                                    "<!-- tags:begin --><!-- tags:end -->\n")
+                    (root / "index.json").write_text("")
+                    (root / "gap-inventory.md").write_text("")
                     build.main(argv)
-                self.assertIn(build.EXAMPLES / "index.json", written, "the router itself")
-                self.assertEqual(written.get(page), wanted)
+                    self.assertIn(folder.name, (root / "README.md").read_text())
+                    [hit] = json.loads((root / "index.json").read_text())["examples"]
+                    self.assertEqual(hit["id"], example["id"])
+                    self.assertEqual((root / "gap-inventory.md").read_text(), wanted)
 
     def test_the_observed_gaps_are_ranked_by_families_then_blocked_obligations(self):
         observed = [g for g in self.value["gaps"] if g["observed"]]

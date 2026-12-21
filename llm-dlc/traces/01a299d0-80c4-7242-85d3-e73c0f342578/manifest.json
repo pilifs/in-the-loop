@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T18:15:08.729Z",
-  "ended": "2026-12-21T19:26:38.167Z",
-  "duration_seconds": 4289,
+  "ended": "2026-12-21T19:39:07.077Z",
+  "duration_seconds": 5038,
   "stats": {
     "turns": 3,
-    "api_calls": 400,
-    "tool_calls": 700,
-    "tool_errors": 10,
+    "api_calls": 466,
+    "tool_calls": 823,
+    "tool_errors": 13,
     "compactions": 2,
     "peak_context_tokens": 406070,
     "usage": {
-      "input_tokens": 1303383,
-      "output_tokens": 143777,
-      "cache_read_input_tokens": 92041993,
+      "input_tokens": 1420679,
+      "output_tokens": 169990,
+      "cache_read_input_tokens": 105239235,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 335,
-    "Bash": 316,
-    "spawn_agent": 24,
-    "apply_patch": 17,
+    "exec": 395,
+    "Bash": 370,
+    "spawn_agent": 27,
+    "apply_patch": 23,
     "followup_task": 3,
     "list_agent_models": 3,
     "send_message": 2
@@ -42,7 +42,11 @@
     "CLAUDE.md",
     "briefs/README.md",
     "engine/README.md",
+    "examples/README.md",
     "examples/apps/crosscut/spec/README.md",
+    "examples/tools/find.py",
+    "examples/tools/targets/test_gap_inventory.py",
+    "examples/tools/targets/test_route.py",
     "jobs/README.md",
     "jobs/setup.py",
     "jobs/test_setup.py",
@@ -56,6 +60,7 @@
     "llm-dlc/tools/test_brief_batch.py",
     "llm-dlc/tools/test_loop_engine.py",
     "llm-dlc/whole-brief.md",
+    "loops/java-formal-verification/README.md",
     "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/jobs/setup.py",
     "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/jobs/test_setup.py",
     "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/llm-dlc/tools/batch_evidence.py",
@@ -97,24 +102,24 @@
     {
       "index": 2,
       "started": "2026-12-21T19:22:23.533Z",
-      "ended": "2026-12-21T19:26:38.167Z",
+      "ended": "2026-12-21T19:39:07.077Z",
       "turns": 1,
-      "api_calls": 35,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 138826,
-        "output_tokens": 8132,
-        "cache_read_input_tokens": 3080707,
+        "input_tokens": 256122,
+        "output_tokens": 34345,
+        "cache_read_input_tokens": 16277949,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 141875
+      "peak_context_tokens": 254739
     }
   ],
   "log": {
-    "sha256": "d8d6e7121c65009b56091c070a149be49d83f79ea15d24a492fe42d95e159276",
-    "bytes": 7050625,
-    "lines": 3117,
+    "sha256": "c706e4f14f9f31b1ff94912058e98c40dcf242e5f4148d5cf8379ec7ddde4c97",
+    "bytes": 7989547,
+    "lines": 3628,
     "gzip_bytes": null,
-    "cutId": "18431ceec3399fea9f77eeca180edbbdeb9a0eaf67c112961d3ab3a196d2e8a6",
+    "cutId": "70506541eccaaf9f92307bef8bf34cd3dcff274bec83183870fefb618561bce5",
     "generation": 1,
     "stream": "01a299d0-80c4-7242-85d3-e73c0f342578"
   },
@@ -223,6 +228,14 @@
       "summary": "Check incoming guide links across both sides of a clean merge",
       "body": "Compare the working copy with each parent so that removing a heading on one line and adding a link on another is visible even when the default diff is empty. Include the example, model, solver and replay guides and repair a Crosscut link to a removed plugin. A disposable jj merge reproduced the miss before the fix. All 13 selected tests, tier lint, retirement and both scans of 221 guides passed.",
       "log_sha256": "d8d6e7121c65009b56091c070a149be49d83f79ea15d24a492fe42d95e159276"
+    },
+    {
+      "change_id": "rlkkmtxlnypwysxmqptsqxpspkkmlqyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find examples by PR and keep index tests off the working tree",
+      "body": "Search the existing index by repository and number or URL. Distinguish recorded comparisons from JVM histories and checker receipts. All 273 indexed PRs resolved. A fresh reader reached example 597 directly and reopened the scoped fix evidence for 338.\n\nThe first selection exposed a binary write through a text-only test mock. It marked 18 claims stale after an edit to a fingerprinted model guide. Restore that input exactly, point readers to the archived citation and current D1 procedure, and exercise both writers in a disposable tree. All 368 executed tests passed on a stable rerun, two skipped without a release jvmcontract. The three index files retained their digests. Tier lint, retirement and 221 guides passed.",
+      "log_sha256": "c706e4f14f9f31b1ff94912058e98c40dcf242e5f4148d5cf8379ec7ddde4c97"
     }
   ],
   "logs": {
@@ -340,6 +353,15 @@
       "lines": 3117,
       "gzip_bytes": null,
       "cutId": "18431ceec3399fea9f77eeca180edbbdeb9a0eaf67c112961d3ab3a196d2e8a6",
+      "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
+      "generation": 1
+    },
+    "c706e4f14f9f31b1ff94912058e98c40dcf242e5f4148d5cf8379ec7ddde4c97": {
+      "url": null,
+      "bytes": 7989547,
+      "lines": 3628,
+      "gzip_bytes": null,
+      "cutId": "70506541eccaaf9f92307bef8bf34cd3dcff274bec83183870fefb618561bce5",
       "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
       "generation": 1
     }
