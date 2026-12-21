@@ -281,7 +281,8 @@ def emit(event: dict) -> None:
         print(json.dumps(event), flush=True)
     except BrokenPipeError:
         # Python flushes stdout once more as it exits, and a failure there replaces the turn's own status with 120.
-        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        with open(os.devnull, "wb") as sink:
+            os.dup2(sink.fileno(), sys.stdout.fileno())
         if callable(signal.getsignal(signal.SIGTERM)):  # a turn is running (compacting and forking set no handler)
             signal.raise_signal(signal.SIGTERM)
 

@@ -923,7 +923,9 @@ print(json.dumps(dict(added=[])))
                 "signal.signal(signal.SIGTERM, lambda signum, _: stops.append(signum))\n"
                 "reader, writer = os.pipe()\n"
                 "os.dup2(writer, 1); os.close(writer); os.close(reader)\n"
+                "before = len(os.listdir('/proc/self/fd'))\n"
                 "for n in range(2): agent_client.emit({'n': n})\n"
+                "assert len(os.listdir('/proc/self/fd')) == before\n"
                 "sys.exit(128 + stops[0] if stops == [signal.SIGTERM] else 1)\n")
         ran = subprocess.run([sys.executable, "-c", code], cwd=TOOLS, capture_output=True, text=True, timeout=30)
         self.assertEqual((ran.returncode, ran.stderr), (128 + signal.SIGTERM, ""))
