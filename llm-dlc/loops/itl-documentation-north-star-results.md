@@ -3,10 +3,18 @@
 The [shared procedure](../../CLAUDE.md) routes local changes to their owners. The 465,716-byte root manual is gone.
 [Design principles](../../docs/architecture.md) explain shared guarantees. Transfer the [temporary handoff](../../docs/planning-triage.md) to the project planning app and remove the page once every item has been transferred or explicitly disposed of.
 
-[Brief, revision 4](../../briefs/accepted/itl-documentation-north-star.md) · Base `7c3a6c0afd9f116b45949e7b30507e299f41e6dd` · Latest implementation `5a5c82d8a7762efbdc94f81d73bb177189bbc763`
+[Brief, revision 4](../../briefs/accepted/itl-documentation-north-star.md) · Base `7c3a6c0afd9f116b45949e7b30507e299f41e6dd` · Latest implementation `c901e2158c4c10e8b14684390eb3de776d36f556`
 
 The user kept this [direction open](#direction-in-progress) after the third cycle (`5628b4fd`).
 The report describes verified changes in the private workspace. The writer still owns admission and integrity checks.
+
+For the latest trials, see [recovering an exact citation](#recovering-an-exact-citation).
+For earlier trial details, use the [retained input](../../briefs/README.md#recover-an-earlier-edition)
+and the previous report commit.
+
+```sh
+python3 llm-dlc/tools/doc_links.py --result "$BRIEF" --at 07d850a215cdac5ebb05fdda4d043748baa888f5
+```
 
 ## What changed
 
@@ -34,78 +42,90 @@ Fresh Sol sessions at medium effort simulated the same tasks on the base and the
 
 ## Follow-up after the first report
 
-Starting at `839e7b648661070d5ac717d9c6d947cda1fe062b`, we added [section reading](../README.md#reviewing-guidance) to the link checker.
-It lists child headings separately.
-A moved heading in a Python guide exposed an unchecked incoming link in a disposable trial. The scan now includes Python guides, project examples, run guides and client definitions. A partial checkout can read sections without loading the queue.
+The [section reader](../README.md#reviewing-guidance) works in partial checkouts.
+Missed incoming links on a Python guide move and a clean merge led to broader coverage and checks against both parents.
 
-Two fresh Sol readers at medium effort tried the same merge and Gradle task on fixed extracts of that revision and `10bb9607`.
-The first proposed `parents(@-)` and read 24,039 bytes plus two failed lookups. The second read 23,826 bytes
-and chose one of the parents listed by `jj log -r '@-'`. A separate jj trial confirmed this left the original merge and an unrelated edit intact.
-Both kept source approval with the user. An earlier pair retrieved roughly 45 KB and 28 KB with different search paths.
-These simulations show a clearer decision. They do not establish a consistent reduction in reading.
-
-A simulated continuation recovered the registered [shared setup](../../jobs/README.md#one-setup-across-a-whole-brief) command and preserved a borrowed request.
-A domain reader selected a manifest for the ready position and the operation file for an ordinary job. The withheld position stayed out.
-A disposable queue with a simulated setup receipt and runner accepted a registered ready position and refused raw and withheld submissions. The ordinary example used a dry run.
-The [stale reader diagnostic](../tools/loop_review/README.md) now selects only the offline bridge and its matching target.
+On `839e7b64` a reader proposed `parents(@-)`. On `10bb9607` the next chose a parent from `jj log -r '@-'`.
+A disposable jj trial preserved the merge and an unrelated edit. A simulated continuation recovered
+[shared setup](../../jobs/README.md#one-setup-across-a-whole-brief) and a borrowed request.
+A disposable queue accepted a registered ready position and refused raw and withheld submissions.
 
 ## Reopening a PR and preparing verification
 
-Fresh Sol readers at medium effort compared `215a9376` with the third implementation `9efd084c`.
+From `215a9376` to `9efd084c`, Spring Boot #50489 moved from sixth in a broad search to
+the sole [exact match](../../examples/README.md#find-an-example). Both readers checked the archive and
+controls for 597. All 273 indexed PRs resolved. A reader repaired a wrong model description
+and ignored-test filter. The next used the [job previews](../../verification/README.md#for-agents-making-changes-submitting-a-job)
+unchanged. Simulated test counts of zero and one failed where two passed. Measurement still needs nextest.
 
-- **Spring Boot #50489.** The first reader found [597](../../examples/597-boot-gradle-incremental-descriptions/README.md) sixth in a broad search and confirmed the URL separately. The number alone missed. [Exact lookup](../../examples/README.md#find-an-example) returned just 597. Both readers checked the archive digests, explained the incremental and clean controls for the two recorded beans and opened the [338 fix history and task packet](../../examples/README.md#reopen-a-target-task). The second also tried a nonexistent Gradle README. All 273 indexed PRs resolved in a separate check.
-- **TLC and example 146.** The first reader repaired the ignored-test filter and a description of the wrong model. The second used both [job previews](../../verification/README.md#for-agents-making-changes-submitting-a-job) unchanged. The evidence reader rejected simulated counts of zero and one and accepted two. A JAR-only fixture then exposed the need for the verification workload. The measurement preview needs nextest, absent here. No job was submitted.
-
-In that comparison, opening example search fell from 2,725 to 1,186 bytes, [running an example](../../examples/README.md#run-an-example) from 21,181 to 1,009 and [reading the PR answer](../project-proof.md#what-a-review-says-first) from 10,588 to 1,515. These sizes cover the entry section and its routes. Total retrieval varies.
-
-In-memory controls on Commons IO #879 originally reported a fix despite failed replay and a vacuous proof.
-The review and reassessment now keep each unqualified side open. In a disposable history the collector
-preserved the qualifying receipt and showed the retry blocker in either order. Conflicting answers stopped.
-None of 4,282 sides in 343 stored project reviews had the mismatch.
+In-memory Commons IO #879 controls exposed a false fix despite failed replay and a vacuous proof.
+[Review](../project-proof.md#what-a-review-says-first) and reassessment now keep unqualified answers open.
+A qualifying receipt survived a blocked retry in either order. Conflicting answers stopped.
+None of 4,282 sides in 343 stored reviews showed the mismatch.
 
 ## Find the request, result and evidence separately
 
-Starting from `5628b4fd45ce734ea5f83092bee18010d9b18a68`, matched fresh Sol readers at medium effort simulated four assignments.
+Four matched Sol trials compared `5628b4fd` with `5a5c82d8`.
 
-- **Resume the work.** The first reader manually compared two headers. The section reader rejected the report.
-  The next found the report with [`--result`](../../briefs/README.md#explore-the-result) from either input,
-  then tried the brief’s heading on that page. `--read` now opens the request from the same path.
-  All 325 authored sections excluded settings and delivery blocks. Thirteen accepted briefs had named reports.
-  Nine had no such page in this checkout. A simulated continuation used two outlines and nine sections,
-  including two detours. The reader recovered the PR controls and identified the limits of the simulated evidence.
-  A retained copy generated from revision 3 at `94339449` was refused with empty stdout.
-  All four earlier edits to this report accompanied revision 4.
-- **Check a recommendation.** The first reader followed four guides. The second went directly from the front page to the
-  [three offline commands](../../.itl/README.md#ask-a-question-about-this-checkout). Both used the existing debug CLI,
-  absent from PATH. Both distinguished an explicit unknown from a timeout. In a disposable Git project the stricter
-  draft mismatched only `0-2-ask`. After review and application the proposed question passed its own three checks.
-- **Reopen a stopped proof.** A broad search truncated the first reader’s output. The second used eight focused sections.
-  Both kept a stopped attempt open and distinguished [a caller retry](../project-proof.md#exhausted-unwinding-and-retries)
-  from a new numbered scope. Opening the native checker fell from 114,644 to 2,184 bytes, regression from 55,157 to
-  1,412 and commands from 19,340 to 1,100. A comparison caught a dropped continuation line. All 67 executable
-  lines in that section matched after repair.
-- **Extend the graph API.** Both readers first tried the verifier library. Its [tested API example](../../lib/README.md#library-use)
-  now links the [engine example](../../engine/README.md#check-the-graph-example).
-  A one-line file used to satisfy a link to lines 386–397. The scanner rejected that control and accepted all 37
-  current line citations. An in-range link still needs review for meaning.
+- Manual header comparison became [separate request and result lookups](../../briefs/README.md#explore-the-result).
+  A continuation found the PR controls via two outlines and nine sections with two detours.
+  All 325 authored sections excluded settings and delivery. Thirteen accepted briefs had named reports and nine did not.
+- Four guides became [three offline commands](../../.itl/README.md#ask-a-question-about-this-checkout).
+  Both readers distinguished an explicit unknown from a timeout. A stricter draft in a disposable project
+  mismatched only `0-2-ask`. The proposed question passed its three checks after application.
+- Broad proof output was truncated. Eight sections sufficed to distinguish
+  [a caller retry](../project-proof.md#exhausted-unwinding-and-retries) from a new numbered scope.
+  Both readers kept stopped attempts open. The native checker entry fell from 114,644 to 2,184 bytes.
+- Both readers tried the verifier library first. Its [tested API example](../../lib/README.md#library-use)
+  links the [engine example](../../engine/README.md#check-the-graph-example).
+  The scanner now rejects out-of-range lines. All 37 real citations were in bounds. Meaning still needs review.
+
+## Recovering an exact citation
+
+Five fresh Sol pairs at medium effort simulated assignments on `07d850a2` and the fifth implementation.
+Both readers in each pair recovered the key qualifications. The new routes improved specific lookups.
+Some readers still searched broadly and hit truncation. Reading times were unmeasured.
+
+| Starting point | What changed and what the evidence supports |
+|---|---|
+| A tag and number after compaction | The section reader rejected the [vacuous proof tag](../../examples/README.md#tag-vacuous-proof). The repeat found 145 and 144 in 566 bytes. Searching for 146 as text ranked 288 first. [Exact lookup](../../examples/README.md#find-an-example) found 146. Its recorded diff changes two rows. Only the leader row enters the election model. Corrected 060 and 146, verified unchanged result, patch, SARIF and output hashes. Neither historical run has current input fingerprints. |
+| A change note | The first reader searched history manually. The repeat used [the note](../history.md#recover-the-cited-report) to recover the 47,794-byte report at `7a6dffde`. It records 14 matching events and zero additions on reimport. The same paragraph survives in a different 68,904-byte file. Neither a paragraph nor a snapshot identifies an execution. Both readers also tried noisy history searches. |
+| A shared report | The full path returned zero matches. [Source lookup](../../loops/README.md#review-a-run) by path or digest found both sweep commissions and their distinct admissions. A unique rename within the scanned set keeps attribution. A duplicate withholds it. |
+| A held assignment | The first reader detoured through example 338. The repeat followed the [held case](../../loops/java-formal-verification/runs/README.md#reopen-a-held-assignment) to gRPC Java #13083. Both found six finite JVM observations and zero strict proofs. Only the registered cancel and start order and its controls were checked. Thirteen other assignments stayed outside the follow-up. |
+| A disputed benchmark | Searching for bicycle found zero entries. The repeat opened the [pinned live report](../../loops/pelican-swarm-benchmark/runs/README.md) and verified it against the public change. Its timings show feasibility on one host. Private production records stayed outside review. The two scripted cover decisions remain separately comparable. |
+
+All 202 product report citations verified at the introducing commits. **196 cited different bytes from the current page.**
+Through `07d850a2`, all 426 edits found in the local histories of 13 reports accompanied their current brief revisions.
+In a disposable amendment, an earlier input selected the earlier report only at the old commit.
+A retained input reconstructed from revision 3 at `94339449` opened its request there and found no report.
+The current checkout rejected it with empty stdout. Bad pins, changed notes and a symlink also failed.
+
+All 105 tag and approach lists matched the index. Checked 531 IDs, 529 report outlines and two definitions.
+The full list section went from 150,605 bytes to a 134-byte lookup hint.
+The [Pelican preview](../../loops/pelican-swarm-benchmark/README.md#produce-a-book) went from 3,779 bytes to 882.
+Its plan supplies the current roster. Paid judging has a separate section from offline comparisons.
 
 ## Verification
 
-- The initial stable prompt run passed 184 tests. After removal, 22 suites reported a stale Rust bridge. Rebuilding it offline and repeating the selection gave 3,019 passes and three skips. Author and recovery checks passed 502 and nine tests. Section reading, recovery, shared setup, consumers and partial checkouts passed 1,395, 3,870, 3,425, 3,425 and 24 respectively. Third-cycle selections passed 13, 368, 3,428, 3,977, 1,075, 129 and 3,429. Counts overlap.
-- The inventory reproduced VF-136 on the base. `4441df49` changed only the post-step CPU warning. The [reviewed scope](../tools/loop_review/capacity.md#recognize-a-runner-after-a-collector-change) retained exact runner identities and rejected changed timeout and submission code.
-- Disposable controls caught malformed markers, moves, missing outputs, changed handoff bytes and a wrong role. Valid anchors, rewording and a partial guide passed. A damaged session table stopped reading with empty stdout. Recovery used temporary jj repositories and a simulated stale state.
-- Parsed 24 stored definitions and 48 message pairs. One shareable record withheld two pairs. Synthetic admissions preserved old and new messages through restart. Inputs from 61 routing files and one blocked fixture passed both readers.
-- A clean merge exposed a broken incoming link. Both parents now count. An index test that wrote the live example table now uses a disposable tree. Restoring a fingerprinted guide kept all 47 current snapshots and both generated tables intact. The [historical plugin citation](../../examples/README.md#subject-systems) remains advisory.
-- The latest selections executed 1,700, 2,619, 2,934, 15, 1,019 and 1,307 tests. The second and third each skipped three verifier or fixture checks. This checkout lacked a release verifier. The public library example, three native units, ten simulated retry checks, graph doctest and strict graph Rustdoc links passed. A damaged graph example previously failed with E0599.
-- Cost lint, retirement, both reader profiles and offline checks of 221 guides, live prompt pairs and 39 entry headings passed. Codex delivered both markers and Antigravity configuration passed. Claude used a stand-in. No live proof, promotion suite, publication, tracker write or new service.
+- Earlier selections, the failed Rust bridge check and its successful offline rebuild are recorded in the earlier report above.
+  The [VF-136 control](../tools/loop_review/capacity.md#recognize-a-runner-after-a-collector-change) retained exact runner identities after a CPU warning changed. Timeout and submission changes still failed.
+- Disposable controls caught malformed markers, broken moves, missing outputs, changed handoff bytes and wrong roles.
+  The real readers parsed 24 stored definitions and 48 message pairs. A shareable record withheld two pairs.
+  Rewording, valid anchors and a partial guide passed. Codex delivered both markers, Antigravity configuration passed and Claude used a stand-in.
+- The public library example, three native units, ten simulated retry checks, graph doctest and strict graph Rustdoc links passed. A damaged graph example failed with E0599.
+- The fifth cycle ran 1,121, 3,433 and 42 changed tests. Counts overlap. The first selection skipped three verifier or fixture checks.
+  Both examples passed validation. The historical Java control checked 2,546 events, 282 phase runs, 21 returns and both sweeps.
+  Nine press previews, a pilot plan and synthetic galleries before and after stand-in judging passed. Existing outputs were protected.
+- Cost lint, retirement, 221 guides and live prompt checks passed. The [historical plugin citation](../../examples/README.md#subject-systems)
+  remains advisory in a frozen proof input. No live proof, production, promotion suite, publication, tracker write or new service.
 
 ## Direction in progress
 
 Use the admitted request for the goal and this report for evidence. The watcher decides whether to continue.
-The incoming open-ending change `e1cc08fe` also edited the deleted root manual. Keep the deletion and the incoming
-[durable brief guide](../durable-briefs.md) at integration. Its domain ending section and watcher instructions preserve
-the new rules. A disposable source comparison combined the two guide edits and `test_single_run.py` cleanly.
-Twelve tests and a synthetic open brief passed there with host event observation disabled. The first scratch run reported a missing event observer. The writer still needs to reconcile generated records and integrate the lines.
+The incoming open-ending change `e1cc08fe` edited the deleted root manual. Keep the deletion and the incoming
+[durable brief guide](../durable-briefs.md) at integration. Its domain ending section and watcher instructions
+preserve the new rules. A disposable comparison with `1794b696` combined both guide edits and `test_single_run.py`
+cleanly. Thirteen tests passed with host event observation disabled. The writer still owns generated records and integration.
 
-Next, test how a returning reader follows an earlier report through an amended brief when the current revision differs.
-The lookup refuses mismatches, but locating the correct historical report still takes a manual history search.
+Next, test recovery when a lookup returns nothing. Can a reader distinguish an incomplete checkout,
+a changed report and a missing attribution without assuming that no work ran?
