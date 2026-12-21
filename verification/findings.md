@@ -18,6 +18,21 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-started-brief-review-setting: a started Brief Workflow brief cannot take a review (or any setting) before it lands
+
+- **Status**: open. For the owner of the brief queue (`brief_queue.py`, `brief_intake.py`). The user asked for a review leg on Boot u06 after its domain had started. No supported path could add it, so u06 landed without one at the user's word.
+- **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`), on `boot-u06-u10-json-conversion`.
+  - Its domain run had stopped at 13:01Z after one cycle; review was `none` from admission.
+  - It landed with `brief_queue.py next --finished` under a queue hold (`develop` `4fe587d3`).
+- **Found**:
+  - **`intake update` refuses.** `brief_intake.prepare` calls `movable()` for every update, a settings-only one included. That function refuses a started Brief Workflow entry: "cannot move: it has started (domain) and is a brief of the Brief Workflow … so its order is kept". While the run was going, it refused with "its run … is under way".
+  - **`set` refuses.** `brief_queue.py set NAME review=…` (and `holdAfter=…`) refuses an entry with an intake record: "use intake update and confirm its preview for a reviewed brief".
+  - **`brief amend` does not reach the queue.** It rewrites the durable brief file only. The live entry's settings stay as admitted, and a changed `definitionSha256` under a started entry risks the review handover's definition checks.
+  - **The queue itself would accept it.** `steps_of` derives the phases from the current settings at each handover, so `review-start` would follow the domain if `review` were set. Only the update paths stand in the way.
+  - **`holdAfter` is caught too.** It cannot be armed on a running brief. The watcher used a plain queue hold instead: a running loop does not check the hold, and `next --finished` lands the brief and starts nothing.
+- **Needs**: a settings-only amendment for a started entry with no phase running. Position stays fixed. It should allow at least `review*` and `holdAfter` (with a preview and `--confirm`, as for intake). The order guard in `movable()` should apply only when a placement is asked for.
+- **Closes when**: `intake update NAME --set review=auto --set holdAfter=yes` previews and confirms on a started Brief Workflow entry whose domain has stopped, and the next `next --finished` starts the review.
+
 ### VF-136: the runner's pinned clock contract no longer matches jobs/pipeline.py, so test_loop_inventory fails
 
 - **Status**: open. For the owner of the loop-review rules: decide whether the change is a contract change, then re-pin or restore it. The default run fails until then, and a promotion needs a passing one.

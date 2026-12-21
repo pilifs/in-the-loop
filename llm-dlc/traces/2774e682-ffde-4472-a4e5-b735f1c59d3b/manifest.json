@@ -264,6 +264,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "a74b01a123946848b20c5d731ea53b7db31c2585b1feb43f09d6be15ac985143"
+    },
+    {
+      "change_id": "ooqtpzwpvxzwwvkpysmuzkmzuprnnskx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record a finding: a started Brief Workflow brief cannot take a review setting before it lands",
+      "body": "The user asked for a review leg on Boot u06 after its domain had started. intake update refuses any update of a started Brief Workflow entry (movable() guards order even for settings only), set sends reviewed briefs back to intake update, and brief amend does not reach the live entry. u06 landed without a review at the user's word. The finding names the paths, notes the queue's step plan would accept the setting, and asks for a settings-only amendment of a stopped, started entry.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "a74b01a123946848b20c5d731ea53b7db31c2585b1feb43f09d6be15ac985143"
     }
   ],
   "logs": {

@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-21T13:03:46.654Z",
-  "duration_seconds": 3094580,
+  "ended": "2026-12-21T13:05:29.967Z",
+  "duration_seconds": 3094683,
   "stats": {
     "turns": 4596,
-    "api_calls": 21359,
-    "tool_calls": 18960,
+    "api_calls": 21364,
+    "tool_calls": 18966,
     "tool_errors": 189,
     "compactions": 53,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 52410,
-      "output_tokens": 9173904,
-      "cache_read_input_tokens": 6658416871,
-      "cache_creation_input_tokens": 33159209
+      "input_tokens": 52420,
+      "output_tokens": 9176662,
+      "cache_read_input_tokens": 6659684633,
+      "cache_creation_input_tokens": 33165262
     }
   },
   "tools": {
-    "Bash": 18256,
+    "Bash": 18261,
     "SendMessage": 305,
-    "Edit": 113,
+    "Edit": 114,
     "Read": 58,
     "AskUserQuestion": 55,
     "ToolSearch": 55,
@@ -870,24 +870,24 @@
     {
       "index": 53,
       "started": "2026-12-21T08:54:35.237Z",
-      "ended": "2026-12-21T13:03:46.654Z",
+      "ended": "2026-12-21T13:05:29.967Z",
       "turns": 14,
-      "api_calls": 133,
+      "api_calls": 138,
       "usage": {
-        "input_tokens": 288,
-        "output_tokens": 60992,
-        "cache_read_input_tokens": 23566016,
-        "cache_creation_input_tokens": 370709
+        "input_tokens": 298,
+        "output_tokens": 63750,
+        "cache_read_input_tokens": 24833778,
+        "cache_creation_input_tokens": 376762
       },
-      "peak_context_tokens": 251292
+      "peak_context_tokens": 257345
     }
   ],
   "log": {
-    "sha256": "957b73087769873dcf71f1da22c339239f1a1d49a9d2979425ebc414bc1240e6",
-    "bytes": 82655619,
-    "lines": 106536,
+    "sha256": "4e421ca2f1892b3a73f61897def70eaade17c1e09b8e43f99fbd1619ff50fd60",
+    "bytes": 82686212,
+    "lines": 106570,
     "gzip_bytes": null,
-    "cutId": "bfd3dc9cb749a8f171e5fb81fe7766d6fe542b00adbc7ff07cf300ad1b0b7bcf",
+    "cutId": "153f211c744ad8b07284652e62be527f14a9d771a2c3ca214ec772d658590c2c",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -55570,6 +55570,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "957b73087769873dcf71f1da22c339239f1a1d49a9d2979425ebc414bc1240e6"
+    },
+    {
+      "change_id": "ooqtpzwpvxzwwvkpysmuzkmzuprnnskx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record a finding: a started Brief Workflow brief cannot take a review setting before it lands",
+      "body": "The user asked for a review leg on Boot u06 after its domain had started. intake update refuses any update of a started Brief Workflow entry (movable() guards order even for settings only), set sends reviewed briefs back to intake update, and brief amend does not reach the live entry. u06 landed without a review at the user's word. The finding names the paths, notes the queue's step plan would accept the setting, and asks for a settings-only amendment of a stopped, started entry.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "log_sha256": "4e421ca2f1892b3a73f61897def70eaade17c1e09b8e43f99fbd1619ff50fd60"
     }
   ],
   "logs": {
@@ -78316,6 +78324,15 @@
       "lines": 106536,
       "gzip_bytes": null,
       "cutId": "bfd3dc9cb749a8f171e5fb81fe7766d6fe542b00adbc7ff07cf300ad1b0b7bcf",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "4e421ca2f1892b3a73f61897def70eaade17c1e09b8e43f99fbd1619ff50fd60": {
+      "url": null,
+      "bytes": 82686212,
+      "lines": 106570,
+      "gzip_bytes": null,
+      "cutId": "153f211c744ad8b07284652e62be527f14a9d771a2c3ca214ec772d658590c2c",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
