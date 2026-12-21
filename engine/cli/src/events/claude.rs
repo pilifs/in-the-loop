@@ -1,7 +1,9 @@
 //! Claude Code print mode, top-level messages only. A message can include
 //! multiple calls or results. A result supplies an ID but no operation name.
 use super::stream::{Handle, Update};
-use serde_json::Value;
+use serde::Serialize;
+use serde_json::{Map, Value};
+use std::collections::HashSet;
 
 pub(super) const IMPORT: &str = "claude-stream";
 
@@ -28,14 +30,53 @@ pub(super) fn tool(value: Option<&Value>) -> Option<&'static str> {
     CATEGORIES.iter().map(|&(_, kind)| kind).chain(["mcp_tool_call", "background_dispatch", "tool"]).find(|&kind| kind == name)
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Turn {
+    init_line: usize,
+    result_line: Option<usize>,
+    outcome: &'static str,
+}
+
 #[derive(Default)]
 pub(super) struct Parser {
     session: Option<String>,
-    pub(super) started: bool,
+    turns: Vec<Turn>,
+    tasks: HashSet<String>,
+    notified: bool,
 }
 
 impl Parser {
-    pub(super) fn read(&mut self, row: &Value, updates: &mut Vec<(Option<usize>, Update)>) -> Option<()> {
+    // One exec can produce several results. Only a notification for work
+    // started on this stream can join a new init to the previous result.
+    fn system(&mut self, row: &Value, line: usize, ended: bool) -> Option<()> {
+        let task = || row["task_id"].as_str().filter(|s| !s.is_empty());
+        match row["subtype"].as_str() {
+            Some("init") => {
+                if row.get("session_id").is_none() || self.turns.len() >= itl_local::MAX_RECORDS
+                    || (!self.turns.is_empty() && !(ended && self.notified)) { return None; }
+                self.notified = false;
+                self.turns.push(Turn { init_line: line, result_line: None, outcome: "unknown" });
+            }
+            Some("task_started") if !self.turns.is_empty() && !ended => {
+                if let Some(id) = task() {
+                    if self.tasks.len() >= itl_local::MAX_RECORDS { return None; }
+                    self.tasks.insert(id.to_owned());
+                }
+            }
+            Some("task_notification") => {
+                if task().is_some_and(|id| self.tasks.remove(id)) && ended {
+                    self.notified = true;
+                }
+            }
+            Some("task_progress" | "task_updated" | "background_tasks_changed") => {}
+            _ if ended => return None,
+            _ => {}
+        }
+        Some(())
+    }
+
+    pub(super) fn read(&mut self, row: &Value, line: usize, updates: &mut Vec<(Option<usize>, Update)>) -> Option<()> {
         let kind = row["type"].as_str()?;
         // Like the factory turn clock, count the delegating call only. A
         // subagent's session, result and tool IDs belong to another scope.
@@ -52,14 +93,12 @@ impl Parser {
                 self.session = Some(id.to_owned());
             }
         }
+        let ended = self.turns.last().is_some_and(|t| t.result_line.is_some());
         match kind {
-            "system" if row["subtype"] == "init" => {
-                if self.started || row.get("session_id").is_none() { return None; }
-                self.started = true;
-            }
-            // Lifecycle hooks can run before the main session starts.
-            "system" => {}
-            _ if !self.started => return None,
+            "system" => return self.system(row, line, ended),
+            // Manual compaction can contact the model before the first init.
+            "rate_limit_event" => {}
+            _ if ended || self.turns.is_empty() => return None,
             "result" => {
                 let failed = row.get("is_error").map_or(Some(false), Value::as_bool)?;
                 let outcome = match row["subtype"].as_str()? {
@@ -68,7 +107,10 @@ impl Parser {
                     s if s == "error" || s.starts_with("error_") => "failed",
                     _ => "unknown",
                 };
-                updates.push((None, Update::Outcome(outcome)));
+                let turn = self.turns.last_mut()?;
+                turn.result_line = Some(line);
+                turn.outcome = outcome;
+                updates.push((None, Update::TurnEnd));
             }
             "assistant" | "user" => {
                 let message = &row["message"];
@@ -98,5 +140,16 @@ impl Parser {
             _ => {}
         }
         Some(())
+    }
+
+    // Preserve the exact single-turn edition for existing imports and
+    // retries. The factory confirms one attempt against the entire digest.
+    pub(super) fn finish(&self, data: &mut Map<String, Value>) -> Option<&'static str> {
+        let first = self.turns.first()?;
+        if self.turns.len() == 1 { return Some(first.outcome); }
+        data.insert("turns".into(), serde_json::json!(self.turns));
+        Some(if self.turns.iter().any(|t| t.outcome == "failed") { "failed" }
+             else if self.turns.iter().all(|t| t.outcome == "completed") { "completed" }
+             else { "unknown" })
     }
 }

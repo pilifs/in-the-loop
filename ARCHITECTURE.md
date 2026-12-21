@@ -875,13 +875,15 @@ It ends observation of that attempt without establishing a client result or
 authorizing a capture link. The client keeps running. A failed journal call
 can still leave an incomplete turn without an interruption record.
 For Claude Code, [the loop](llm-dlc/tools/feature-loop.sh) adds `--tools claude` and allocates
-one invocation per cycle or summary. The [Claude observer](llm-dlc/tools/claude_events.py)
+one invocation per cycle, manual compaction or summary. The [Claude observer](llm-dlc/tools/claude_events.py)
 records the selection, returns its invocation ID through a fresh private file for this
 turn and replaces itself with the client. After the pipeline closes,
 it matches the loop's temporary stream to that invocation's observed stdout digest
 and checks the top-level initialization against the requested session. Only then
 does it confirm argument delivery, binding and result together. The reader follows
-the referenced stream's tool events. The loop retains its own process status and
+the referenced stream's tool events. A background notification can resume the
+same Claude process. Its confirmed attempt keeps one selection and lists the
+individual outcomes under `result.providerTurns`. The loop retains its own process status and
 turn handling. A declared import cannot confirm this binding.
 The child can reference the selection from its submissions. `factory_events.py turns` follows these references without a binding file or transcript.
 For the original `agent` adapter, conflicting `agent-client` results for one supplied prompt
@@ -1426,6 +1428,12 @@ on standard input with `itl events import-codex INVOCATION`, `import-claude` or 
 The Claude adapter records top-level tool blocks by line and block position, skipping
 subagent messages. An unambiguous result inherits its category from the matching
 start. A background dispatch result covers only the dispatch.
+The Claude parser accepts rate-limit notices before initialization. A new init
+after a result must name the same session and follow a notification for a task
+started on this stream. Each result closes its tool matching scope. For a
+multi-turn stream, the root's `turns` lists init and result lines with each
+outcome. A failure takes precedence over an unknown outcome, which takes
+precedence over success. The tool reader splits the turns at those lines.
 For agy a named init fixes the conversation. Both the declared and foreground
 readers then count foreign tool updates in `skippedForeignSteps` when present,
 excluding them from tool matching. With no named init, the result must name

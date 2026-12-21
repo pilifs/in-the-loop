@@ -131,6 +131,9 @@ session and an empty list. An unknown explicit selection fails.
   a binding only if it cites that binding. An `interruption` gives the stage
   and event ID where observation stopped. A turn's `outcome` and child
   `exit` can differ from individual tool results. Missing values are null.
+* When Claude resumes within one command, each turn has an `init_line`
+  and, if a result arrived, a `result_line`. They share the same stream
+  record. Inspect that record for the digest of the entire command output.
 * The `tools` list follows first observation. A call gives its `tool`
   category, `start` and `finish` event IDs, `finish_offset` in the journal,
   `status` and `exit`. Missing starts and finishes stay separate. A finish
@@ -255,7 +258,7 @@ Git checkout. Selecting an earlier moment never rewinds files or runs a command.
 
 ## Record tools while a command runs
 
-Use `itl run --tools FORMAT -- PROGRAM ...` to follow one JSON turn from
+Use `itl run --tools FORMAT -- PROGRAM ...` to follow one JSON stream from
 a command you trust. The child sees a pipe for stdout. ITL forwards those
 bytes to your terminal or the next program as they arrive. **That output
 can contain private text.** The recorder reads it in memory and saves only
@@ -292,8 +295,8 @@ itl run --tools claude -- claude -p "Review the rounding example" --output-forma
 itl run --tools agy -- agy -p "Review the rounding example" --output-format stream-json
 ```
 
-The start must be durable before launch. On completion, the process outcome
-and the turn appear together. Combine `--tools` with `--events` to let a
+The start must be durable before launch. At process exit, the process outcome
+and the recorded turns appear together. Combine `--tools` with `--events` to let a
 cooperating program record its own work during the turn. A later import of
 the identical stream adds nothing. A conflicting edition is refused.
 
@@ -384,12 +387,20 @@ to see its original line and content block, both numbered from one.
 The turn and the wrapper each succeeded independently.
 
 For an existing recording, use `itl events import-claude INVOCATION < authorized-turn.jsonl`.
-Supply one top-level `system` init with a session ID. A missing final result
-leaves the turn outcome unknown. The importer checks for conflicting session
-IDs and ignores subagent rows marked with `parent_tool_use_id`. It pairs
-top-level tool calls using unambiguous IDs. A result without `is_error`
-shows a finish with no verdict. A background dispatch result covers only
-the request to start the work.
+A top-level `system` init with a session ID begins the first turn. Hooks and
+rate-limit notices can precede it. Claude can emit a result, receive a
+background task notification and start another turn within the same process.
+The next init must name the same session and follow a notification for a
+task started on this stream. Concatenating independent recordings is invalid.
+The limit is 4,096 turns and 4,096 outstanding tasks per stream. The byte,
+line and tool limits apply across all turns.
+
+The importer ignores subagent rows marked with `parent_tool_use_id`. It
+pairs top-level tool calls by unambiguous ID within each turn. A tool result
+without `is_error` shows a finish with no verdict. A background dispatch
+result covers only the request to start the work. A missing final result
+leaves the last turn's outcome unknown. The stream reports failure if any
+turn failed, success if all completed and an unknown outcome otherwise.
 
 The snapshot keeps tool categories, positions, links, reported statuses and
 the stream digest. It drops provider IDs, custom tool names, arguments,

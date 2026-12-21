@@ -346,7 +346,7 @@ def turns(rows, *, on_gap=None):
             # Keep the recorder's observations separate until the loop
             # confirms the exact stream, selected invocation and session.
             if observed_claude(row, row["key"]):
-                streams[ident] = (row["key"], [])
+                streams[ident] = (row["key"], [], data.get("turns"))
             elif kind in ("ToolStarted", "ToolFinished") and row["inputs"]:
                 stream = streams.get(row["inputs"][0])
                 if stream and row.get("stdout") == stream[0]:
@@ -496,8 +496,13 @@ def turns(rows, *, on_gap=None):
             report["result"] = dict(event=ident, outcome=data.get("outcome", kind))
             if "exit" in data:
                 report["result"]["exit"] = data["exit"]
-            if source == CLAUDE and "loopStatus" in data:
-                report["result"]["loopStatus"] = data["loopStatus"]
+            if source == CLAUDE:
+                if "loopStatus" in data:
+                    report["result"]["loopStatus"] = data["loopStatus"]
+                # Only the confirmed stdout carries these positions. Several
+                # provider results still belong to one selection and attempt.
+                if "stream" in report and (parts := streams[report["stream"]][2]):
+                    report["result"]["providerTurns"] = parts
             results[ident] = report
     return reports
 
@@ -590,6 +595,8 @@ def describe(reports):
             status = f' · child exit {result["exit"]}' if "exit" in result else ""
             if "loopStatus" in result:
                 status += f' · shell status {result["loopStatus"]}'
+            for part in result.get("providerTurns", ()):
+                print("  Claude turn from line", part["initLine"], "through", part["resultLine"] or "EOF", part["outcome"])
             print("  result", result["outcome"] + status, result["event"])
         else:
             print("  no recorded result")

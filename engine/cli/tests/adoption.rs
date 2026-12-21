@@ -3060,6 +3060,113 @@ fn declared_claude_turn_pairs_parallel_blocks_only_with_top_level_results() {
 }
 
 #[test]
+fn claude_background_results_share_one_stream_but_keep_their_own_tools() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let id = read(&repo, &["id"]);
+    let step = id.trim();
+    let send = |args: &[&str], text: &str| {
+        let mut child = itl(&repo, args).stdin(Stdio::piped())
+            .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(text.as_bytes()).unwrap();
+        child.wait_with_output().unwrap()
+    };
+    // The first call stays open. Its handle cannot complete in the next turn.
+    let text = r#"{"type":"system","subtype":"init","session_id":"private-main"}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","id":"private-a"},{"type":"tool_use","name":"Bash","id":"private-b","input":{"run_in_background":true}}]}}
+{"type":"system","subtype":"task_started","task_id":"private-job","session_id":"private-main"}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"private-b","is_error":false}]}}
+{"type":"result","subtype":"success","session_id":"private-main"}
+{"type":"system","subtype":"task_updated","task_id":"private-job"}
+{"type":"system","subtype":"task_notification","task_id":"private-job","session_id":"private-main"}
+{"type":"system","subtype":"background_tasks_changed"}
+{"type":"system","subtype":"init","session_id":"private-main"}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"private-a"}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","id":"private-b"}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"private-b","is_error":true}]}}
+{"type":"system","subtype":"task_started","task_id":"private-next"}
+{"type":"result","subtype":"error_during_execution"}
+{"type":"system","subtype":"task_notification","task_id":"private-next","session_id":"private-main"}
+{"type":"system","subtype":"init","session_id":"private-main"}
+{"type":"result","subtype":"success"}
+"#;
+    let run = send(&["run","--events","--tools","claude","--once",step,"--","cat"], text);
+    assert_eq!(good(run), text);
+    let tools = |id: &str| serde_json::from_str::<serde_json::Value>(
+        &read(&repo, &["show",id,"--tools","--json"])).unwrap();
+    let view = tools(step);
+    let process = &view["invocations"][0];
+    assert_eq!(process["outcome"], serde_json::json!({"Exit":0}));
+    assert!(process["capture_failure"].is_null());
+    let turns = process["turns"].as_array().unwrap();
+    assert_eq!(turns.len(), 3);
+    assert_eq!(turns.iter().map(|t| t["outcome"].as_str().unwrap()).collect::<Vec<_>>(),
+               ["completed","failed","completed"]);
+    assert_eq!(turns[0]["tools"][1]["tool"], "background_dispatch");
+    assert!(turns[0]["tools"][0]["finish"].is_null() && turns[1]["tools"][0]["start"].is_null());
+    assert_eq!(turns[1]["tools"][1]["status"], "failed");
+    assert_eq!(turns[2]["tools"], serde_json::json!([]));
+    let raw = read(&repo, &["events","--json"]);
+    assert!(!raw.contains("private-"));
+    let rows: Vec<serde_json::Value> = serde_json::from_str(&raw).unwrap();
+    assert_eq!(rows.len(), 7);
+    let root = &rows[0];
+    assert_eq!(root["kind"], "TurnObserved");
+    assert_eq!(root["data"]["sha256"], itl_engine::digest_hex(itl_engine::sha256(text.as_bytes())));
+    assert_eq!(root["data"]["outcome"], "failed");
+    assert_eq!(root["data"]["turns"][1], serde_json::json!({"initLine":9,"resultLine":14,"outcome":"failed"}));
+    assert!(rows[1..].iter().all(|r| r["inputs"][0] == root["id"] && r["stdout"] == step));
+    assert!(good(send(&["events","import-claude",step], text)).contains("0 new events"));
+
+    let other = read(&repo, &["id"]);
+    let other = other.trim();
+    read(&repo, &["run","--once",other,"--","true"]);
+    let declare = |body: &str| send(&["events","import-claude",other], body);
+    let before = read(&repo, &["impact","--head"]);
+    for bad in [text.replace("task_notification", "task_updated"),
+                text.replacen("private-job", "private-other", 1),
+                text.replacen("private-main", "private-other", 1),
+                text.replace(r#""subtype":"init","session_id":"private-main""#,
+                             r#""subtype":"init","session_id":"private-other""#),
+                text.replace(r#""subtype":"task_notification""#,
+                             r#""subtype":"task_notification","parent_tool_use_id":"child""#),
+                text.replace(r#""type":"system","subtype":"task_updated""#, r#""type":"result","subtype":"success""#)] {
+        let q = declare(&bad);
+        assert!(!q.status.success() && !String::from_utf8_lossy(&q.stderr).contains("private-"));
+    }
+    assert_eq!(before, read(&repo, &["impact","--head"]));
+    let partial = text.split_inclusive('\n').take(11).collect::<String>();
+    good(declare(&partial));
+    let imported = tools(other);
+    let second = &imported["invocations"][0]["turns"][1];
+    assert_eq!(second["basis"], "declared");
+    assert!(second["outcome"].is_null() && second["tools"][1]["finish"].is_null());
+}
+
+
+#[test]
+fn claude_compaction_can_report_rate_limits_before_init() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (_tmp, repo) = dirty();
+    let body = r#"{"type":"system","subtype":"status","session_id":"private-main"}
+{"type":"rate_limit_event","session_id":"private-main","rate_limit_info":{"status":"private-limit"}}
+{"type":"system","subtype":"init","session_id":"private-main"}
+{"type":"system","subtype":"compact_boundary","session_id":"private-main"}
+{"type":"result","subtype":"success","num_turns":0}
+"#;
+    for (stream, ok) in [(body.to_owned(), true), (body.replace("rate_limit_event","assistant"), false),
+                          (body.replacen("private-main","private-other",1), false)] {
+        let out = itl(&repo, &["run","--tools","claude","--","printf","%s",&stream]).output().unwrap();
+        let owner = session(&out);
+        assert_eq!(good(out), stream);
+        let report = read(&repo, &["show",&owner,"--tools"]);
+        assert_eq!(report.contains("Claude turn (observed stdout)  completed"), ok);
+        assert_ne!(report.contains("tool capture unavailable"), ok);
+    }
+    assert!(!read(&repo, &["events","--json"]).contains("private-"));
+}
+
+#[test]
 fn foreground_tools_share_the_exit_group_and_relay_the_original_stream() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     use std::io::Read;

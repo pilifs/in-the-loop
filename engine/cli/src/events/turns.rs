@@ -37,6 +37,10 @@ struct Turn {
     stdout: Option<Id>,
     outcome: Option<&'static str>,
     result: Option<Id>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    init_line: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    result_line: Option<u64>,
     interruption: Option<Interruption>,
     supplied: Option<Id>,
     binding: Option<Id>,
@@ -50,6 +54,30 @@ struct Turn {
 }
 
 impl Turn {
+    // One stream root still owns every tool. Resolve each line against
+    // explicit, nonoverlapping ranges, including turns with no tools.
+    fn claude_turns(&self, parts: &Value, lines: u64) -> Option<Vec<Self>> {
+        let parts = parts.as_array()?;
+        if !(2..=itl_local::MAX_RECORDS).contains(&parts.len()) { return None; }
+        let mut previous = 0;
+        parts.iter().map(|part| {
+            let init = part.get("initLine")?.as_u64()?;
+            let result = match part.get("resultLine")? {
+                Value::Null => None,
+                n => Some(n.as_u64()?),
+            };
+            if init <= previous || init > lines || result.is_some_and(|r| r <= init || r > lines) {
+                return None;
+            }
+            previous = result.unwrap_or(lines);
+            Some(Self {
+                source: self.source, basis: self.basis, stdout: self.stdout, result: self.result,
+                init_line: Some(init), result_line: result,
+                outcome: result.and_then(|_| status(part.get("outcome"))), ..Self::default()
+            })
+        }).collect()
+    }
+
     fn item(&mut self, row: &Export, opening: bool) {
         let e = &row.event;
         let name = e.data.get("tool");
@@ -90,7 +118,7 @@ impl Turn {
 }
 
 #[derive(Clone, Copy)]
-enum Stage { Selection, Supplied, Bound, Stream }
+enum Stage { Selection, Supplied, Bound, Stream(usize) }
 
 #[derive(Default)]
 pub struct Turns {
@@ -160,7 +188,17 @@ impl Turns {
                     turn.skipped_foreign = data.get("skippedForeignSteps").and_then(Value::as_u64).unwrap_or(0);
                 }
                 turn.result = Some(row.id);
-                Stage::Stream
+                if source == claude::IMPORT {
+                    if let Some(parts) = data.get("turns") {
+                        let Some(lines) = data.get("lines").and_then(Value::as_u64) else { return };
+                        let Some(parts) = turn.claude_turns(parts, lines) else { return };
+                        let turns = self.turns.entry(parent).or_default();
+                        self.owners.insert(row.id, (parent, turns.len(), Stage::Stream(parts.len())));
+                        turns.extend(parts);
+                        return;
+                    }
+                }
+                Stage::Stream(1)
             } else {
                 if attempt.is_none() || data.get("invocation").and_then(Value::as_str) != Some(&parent.to_string()) { return; }
                 turn.basis = "client";
@@ -174,7 +212,19 @@ impl Turns {
             return;
         }
         let Some(&(start, i, stage)) = self.owners.get(&parent) else { return };
-        let turn = &mut self.turns.get_mut(&start).unwrap()[i];
+        let turns = self.turns.get_mut(&start).unwrap();
+        let turn = match stage {
+            Stage::Stream(n) if n > 1 => {
+                let Some(line) = data.get("line").and_then(Value::as_u64) else { return };
+                let parts = &mut turns[i..i + n];
+                let index = parts.partition_point(|t| t.init_line < Some(line));
+                if index == 0 { return; }
+                let part = &mut parts[index - 1];
+                if part.result_line.is_some_and(|end| line >= end) { return; }
+                part
+            }
+            _ => &mut turns[i],
+        };
         if source != turn.source || row.stdout != turn.stdout || attempt != turn.attempt.as_deref() { return; }
         // A factory result or observation stop closes this attempt. Standalone
         // stream roots declare the outcome before listing the tools.
@@ -223,7 +273,7 @@ impl Turns {
                     _ => None,
                 };
             }
-            (Stage::Stream | Stage::Supplied | Stage::Bound, "ToolStarted" | "ToolFinished") =>
+            (Stage::Stream(_) | Stage::Supplied | Stage::Bound, "ToolStarted" | "ToolFinished") =>
                 turn.item(row, kind == "ToolStarted"),
             _ => {}
         }

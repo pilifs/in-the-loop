@@ -492,8 +492,14 @@ python3 -I llm-dlc/tools/factory_events.py --itl "$itl" turns --offline "$claude
 ```
 
 Look for **observed stdout** in both reports. They use the same tool event
-IDs. Each recorded Claude cycle or summary has one invocation. A submitted job can
-already cite the selected instruction before the session is confirmed.
+IDs. Each recorded Claude cycle, manual compaction or summary has one
+invocation. A submitted job can already cite the selected instruction before
+the session is confirmed. When a background task finishes, Claude can resume
+within the same process. The loop can report multiple results while ITL
+still shows a pending invocation. At process exit, `itl show --tools` lists
+the individual turns. The factory keeps one attempt for the selected
+instruction and its submissions. For a resumed stream, `turns --json`
+includes `result.providerTurns` with each outcome and its line positions.
 When the command ends, the loop checks its temporary output against the
 recorded digest and the client's initialization against the selected
 session. The turn report then shows confirmed supply, session and result.
