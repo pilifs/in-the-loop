@@ -637,6 +637,10 @@ jobs, reads their files from one admitted tree and pins the independent receipts
 The [brief reader](llm-dlc/tools/brief_evidence.py) keeps direct writer outcomes, Git
 ancestry and active invocation assertions separate. The receipt summary counts
 each execution status once and reports withheld readiness separately.
+With `--integration --java`, the [Java reader](llm-dlc/tools/java_readback.py)
+reconstructs judgments from a matching review at that same admitted revision.
+It verifies the job, receipt, source, handoff, plan and outputs before retaining
+a separate digest-bound exhibit. No journal entry, acceptance or delivery is implied.
 Loop tags use the same decision and compaction vocabulary as the observer. Only a uniquely attributed write
 or resubmission can attach a matched receipt to a client turn. Tags have no role in evidence matching.
 

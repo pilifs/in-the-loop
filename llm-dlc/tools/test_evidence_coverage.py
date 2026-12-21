@@ -91,6 +91,30 @@ class BriefEvidence(unittest.TestCase):
                      dict(payload=dict(payload, state="satisfied", after="b"*40)), request)
         self.assertEqual(joined()[0]["writer"], "ambiguous")
 
+    def test_java_readback_verifies_the_review_pins_without_claiming_live_observation(self):
+        import java_readback as java
+        directory = next(ROOT.glob("verification/projects/spring-projects/spring-boot/52179/*-*"))
+        case = directory.relative_to(ROOT).as_posix()
+        attempt, = json.loads((directory / "review.json").read_bytes())["attempts"]
+        job = attempt["job"]
+        pin = dict(job=job, receipt=attempt["receiptSha256"], sourceCommit=attempt["sourceCommit"])
+        item, = java._project(ROOT, case, {job: pin})
+        self.assertEqual((item["registrations"], len(item["judgments"])), (5, 10))
+        self.assertNotIn("stream", item)
+        for other in ({}, {job: dict(pin, sourceCommit="0"*40)}, {job: dict(pin, receipt="1"*64)}):
+            with self.assertRaises(ValueError):
+                list(java._project(ROOT, case, other))
+        rev = "c" * 40
+        row = dict(item, revision=rev, ref=key(rev, item))
+        data = dict(results=[pin], sources=[dict(ref=rev, status="admitted tree")], javaReadback=[row])
+        java.validate(data)
+        self.assertIsNone(java.project(dict(outputs=["verification/projects/a/b/../c/runs"])))
+        for field in ("planSha256", "handoffSha256", "reviewSha256", "executionSha256"):
+            with self.assertRaises(ValueError):
+                java.validate(dict(data, javaReadback=[dict(row, **{field: "a"*64})]))
+        with self.assertRaisesRegex(ValueError, "no matching collector"):
+            analyze({}, legs=[], javaReadback=[row])
+
     def test_queue_name_and_preparation_cannot_claim_a_global_hold_or_a_foreign_landing(self):
         import brief_evidence
         g = Group(None)

@@ -67,6 +67,16 @@ A missing file stays unknown. Only exact receipt bytes and matching work identit
 can yield a verified result. This selection cannot find a call missing from both sources.
 The output contains whole journals, which may include other work. Keep the directory private.
 
+For project work add `--java` to the `export --integration` command. The private
+`javaReadback` list gives the review digest, execution and registration pins,
+and the reconstructed judgments by claim and side. The source is one admitted
+tree. Older jobs without `projectWork` need one declared case runs directory
+and matching inputs in the job's exact source commit. A different job for
+that same case cannot borrow the review. An unavailable readback has no judgments.
+Use a fresh export after the missing edition lands. The report keeps these
+exhibits separate from journal coverage, publication and delivery.
+No JVM runs during export or replay.
+
 Read `summary.txt` by phase and turn. The following fields in `report.json` distinguish
 what each source can establish.
 

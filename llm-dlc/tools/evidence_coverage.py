@@ -83,10 +83,13 @@ def validate_native(native, scope):
     require(isinstance(native, dict) and isinstance(native.get("calls"), list)
             and type(native.get("exhaustive")) is bool, "expected a call roster and explicit completeness")
     for section in ("calls", "turns", "plans", "jobs", "results", "legs", "sources", "history",
-                    "editions", "deliveries", "registrations", "candidateAncestry"):
+                    "editions", "deliveries", "registrations", "candidateAncestry", "javaReadback"):
         require(isinstance(native.get(section, []), list)
                 and all(isinstance(r, dict) and isinstance(r.get("ref"), str) and r["ref"]
                         for r in native.get(section, [])), "invalid independent evidence")
+    if "javaReadback" in native:
+        import java_readback
+        java_readback.validate(native)
     candidates = set()
     for pin in native.get("candidateAncestry", []):
         require(isinstance(pin.get("candidate"), str) and re.fullmatch("[0-9a-f]{40}", pin["candidate"])
@@ -230,6 +233,16 @@ def analyze(report, streams, native):
             issue("review", chain["job"], "unsupported", [chain["receipt"]],
                   [chain["result"]] if chain.get("result") else [], chain["firstMissing"],
                   "Verify the registration, execution and selected review or mark the workflow inapplicable.")
+    if "javaReadback" in native:
+        verified = {(r["job"], r["receipt"], r["sourceCommit"]) for r in work["results"] if r["state"] == "matched"}
+        report["javaReadback"] = []
+        for row in native["javaReadback"]:
+            if (row["job"], row["receipt"], row["sourceCommit"]) not in verified:
+                raise ValueError("Java readback has no matching collector observation")
+            report["javaReadback"].append(row)
+            if not row["judgments"]:
+                issue("Java readback", row["job"], "unavailable", [row["receipt"]], [],
+                      "matching published review", "Check the admitted plan, handoff and review at this cut.")
     # Independent exhibits remain inspectable and separate from observations.
     report["native"] = factory.fields(native, "calls turns plans legs registrations editions deliveries manifests")
     for finding in findings:
@@ -315,6 +328,7 @@ def compare(first, later):
         for unit in ("clients", "plans"):
             known.update(r["expected"] for r in report[unit]["comparisons"]
                          if not unmatched or r["state"] not in ("matched", "shared fact"))
+        known.update(r["ref"] for r in report.get("javaReadback", []))
         for unit in ("deliveries", "editions", "registrations"):
             known.update(r["ref"] for r in report["native"].get(unit, []))
         return known
@@ -347,7 +361,7 @@ def summary(report):
             results = leg["results"]
             costs = [r["turnUsd"] for r in results if r["turnUsd"] is not None]
             steps = [r["steps"] for r in results if r["steps"] is not None]
-            billed = f"${sum(costs):.2f} for {count(len(costs), 'priced result')}" if costs else "cost unknown"
+            billed = f"${sum(costs):.2f} subtotal for {count(len(costs), 'priced result')}" if costs else "cost unknown"
             measured = f"{count(sum(steps), 'step')} for {count(len(steps), 'measured result')}" if steps else "steps unknown"
             yield (f"  {leg['phase']} · {count(leg['selections'], 'client selection')} · "
                    f"{count(len(results), 'recorded result')} · {billed} · {measured}.")
@@ -422,9 +436,14 @@ def summary(report):
         matched = sum(bool(row["receipts"]) for row in finishes)
         yield (f"{count(len(finishes), 'runner completion')}. {matched} linked to collected bytes. "
                f"{len(finishes) - matched} without a matching receipt in this interval.")
+    if "javaReadback" in report:
+        rows = report["javaReadback"]
+        checked = [row for row in rows if row["judgments"]]
+        yield (f"Separate Java readback · {len(checked)} of {len(rows)} receipts · "
+               f"{count(sum(len(r['judgments']) for r in rows), 'reconstructed judgment')}.")
     if report["reviews"]:
         supported = Counter(row["strongest"] for row in report["reviews"])
-        yield "Strongest evidence per chain · " + ", ".join(f"{n} at {level}" for level, n in supported.items())
+        yield "Strongest journal evidence per chain · " + ", ".join(f"{n} at {level}" for level, n in supported.items())
     yield report["status"].capitalize() + "".join(f" · {n} {k}" for k, n in reasons.items())
 
 
