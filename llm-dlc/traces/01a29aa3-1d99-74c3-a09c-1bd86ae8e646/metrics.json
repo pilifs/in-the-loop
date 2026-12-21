@@ -1,0 +1,51 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+  "source": {"log_sha256":"52587a29956f8584a1819523294e59327c56b26a6ec11ccfdb1d5350ebb5baeb","log_lines":2109,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":1,"commands":0,"commits":9,"compactions":0,"subagents":0,"tool_errors":6,"peak_context_tokens":325736,"api_calls":273,"tool_calls":522,"input_tokens":318141,"output_tokens":72038,"thinking_tokens":21759,"cache_read_tokens":54373268,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":36.774506,"uncached_usd":616.469076,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":3090989,"agent_ms":3090958,"model_ms":2027602,"tool_ms":1688143,"busy_ms":3090958,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gpt-6.3-astra","api_calls":273,"tool_calls":522,"input_tokens":318141,"output_tokens":72038,"thinking_tokens":21759,"cache_read_tokens":54373268,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":36.774506,"uncached_usd":616.469076,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"max","api_calls":273,"tool_calls":522,"input_tokens":318141,"output_tokens":72038,"thinking_tokens":21759,"cache_read_tokens":54373268,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":36.774506,"uncached_usd":616.469076,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"exec","calls":267,"errors":0,"no_result":1,"total_ms":378986,"median_ms":364,"max_ms":14509,"result_chars":834797},
+    {"name":"Bash","calls":219,"errors":6,"no_result":0,"total_ms":931540,"median_ms":1,"max_ms":239451,"result_chars":886470},
+    {"name":"apply_patch","calls":30,"errors":0,"no_result":0,"total_ms":37,"median_ms":1,"max_ms":4,"result_chars":4381},
+    {"name":"sleep","calls":6,"errors":0,"no_result":0,"total_ms":745155,"median_ms":122053,"max_ms":287018,"result_chars":261}
+  ],
+  "by_bash_family": [
+    {"family":"mkdir","calls":218,"errors":6,"no_result":0,"total_ms":931540,"median_ms":1,"max_ms":239451,"result_chars":886460},
+    {"family":"awk","calls":1,"errors":0,"no_result":0,"total_ms":0,"median_ms":0,"max_ms":0,"result_chars":10}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-21","api_calls":273,"tool_calls":522,"input_tokens":318141,"output_tokens":72038,"thinking_tokens":21759,"cache_read_tokens":54373268,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":36.774506,"uncached_usd":616.469076,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-21T22:06:13.004Z","ended":"2026-12-21T22:57:43.962Z","prompts":1,"peak_context_tokens":325736,"api_calls":273,"tool_calls":522,"input_tokens":318141,"output_tokens":72038,"thinking_tokens":21759,"cache_read_tokens":54373268,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":36.774506,"uncached_usd":616.469076,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"ksmvpovmyszsrqzvpnxxxzslwksxslrn","summary":"Enforce work lease expiry and pauses on retry and replay","log_sha256":"b1ffeea8f1b30c21623f0a23be2c91c4cc0518e3993332d51321f0e2e63902e1","log_lines":521,"log_bytes":922617,"log_gzip_bytes":165515,"ts":"2026-12-21T22:17:20.106Z","api_calls":68,"tool_calls":122,"input_tokens":115999,"output_tokens":16707,"thinking_tokens":3359,"cache_read_tokens":5693831,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":3.873804,"uncached_usd":47.14692,"unpriced_calls":0,"prompts":1,"agent_ms":3090958,"tool_errors":2},
+    {"index":1,"change_id":"nvxyprtmyypvyrqmrxoxumlyltmpzqmv","summary":"Reuse work index rows and skip nonmatching delivery reads","log_sha256":"7b152483877766b866b5164aa58949de8aab1101c98956f9df19cb52bd1b9e09","log_lines":598,"log_bytes":987915,"log_gzip_bytes":173301,"ts":"2026-12-21T22:18:43.362Z","api_calls":10,"tool_calls":20,"input_tokens":7175,"output_tokens":2262,"thinking_tokens":532,"cache_read_tokens":1279151,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.659541,"uncached_usd":10.381088,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0},
+    {"index":2,"change_id":"nssvqnlvnzpplytlmolunsqvxstnrkqw","summary":"Merge the shared work client with the lease and query fixes","log_sha256":"06ed2de702012131094f1ff451f7f035a47a44b8639ba2f7ecad2afabac4dd0a","log_lines":1421,"log_bytes":2117770,"log_gzip_bytes":342691,"ts":"2026-12-21T22:44:03.012Z","api_calls":108,"tool_calls":211,"input_tokens":130234,"output_tokens":30700,"thinking_tokens":10274,"cache_read_tokens":21773466,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":10.97926,"uncached_usd":176.4576,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":3},
+    {"index":3,"change_id":"upooplvmpvzononxwuknrlqxynynnupy","summary":"Keep Python work retries safe after an unreadable reply","log_sha256":"af2cbe66a1f638099077ede2e8460ce32abab2e6ff682a47a026818516690d3c","log_lines":1460,"log_bytes":2148607,"log_gzip_bytes":346380,"ts":"2026-12-21T22:44:53.018Z","api_calls":5,"tool_calls":10,"input_tokens":2672,"output_tokens":895,"thinking_tokens":150,"cache_read_tokens":1314025,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.582786,"uncached_usd":10.569376,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0},
+    {"index":4,"change_id":"qylqqrrzmxtnnoownwpuroxnurtxywql","summary":"Validate work recovery and backups before changing stored data","log_sha256":"fbf300cd94c54e2d01542e8031514b02f207d4da542bdc419105cd56430db898","log_lines":1640,"log_bytes":2328166,"log_gzip_bytes":371121,"ts":"2026-12-21T22:48:00.894Z","api_calls":23,"tool_calls":43,"input_tokens":18622,"output_tokens":4404,"thinking_tokens":1555,"cache_read_tokens":6279183,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.532997,"uncached_usd":81.657076,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0},
+    {"index":5,"change_id":"msnwroxvmlqruyuquyrlutyvxpqzpmyt","summary":"Merge shared journal write recovery and clock handling","log_sha256":"c8f2c61dda0f3001331d77b6d41637cd4adf07d05d5289625b78c05e9188a28c","log_lines":1862,"log_bytes":2543226,"log_gzip_bytes":403069,"ts":"2026-12-21T22:51:42.448Z","api_calls":28,"tool_calls":55,"input_tokens":22662,"output_tokens":6895,"thinking_tokens":2452,"cache_read_tokens":8256283,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":7.381322,"uncached_usd":132.87682,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":1},
+    {"index":6,"change_id":"slrwyslnuuryvzvkulzrvtoktsukkuny","summary":"Preserve selections and pending work in ledger comparisons","log_sha256":"a505e20a634b739f1de778320082138a052f04c86a27bbc7951cc56e71d74824","log_lines":1911,"log_bytes":2588406,"log_gzip_bytes":409348,"ts":"2026-12-21T22:52:39.996Z","api_calls":6,"tool_calls":14,"input_tokens":4196,"output_tokens":1304,"thinking_tokens":238,"cache_read_tokens":1838838,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.616447,"uncached_usd":29.566784,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0},
+    {"index":7,"change_id":"oktznnsnlqwxnrtqtxnptunntnosqzkn","summary":"Reap timed-out work probes before retrying","log_sha256":"7b7b8deaa1f0b15fdd39513b9bd9bb644f0a78f4c7b481bd6c1bea21d42da4f4","log_lines":1974,"log_bytes":2647573,"log_gzip_bytes":417930,"ts":"2026-12-21T22:54:04.860Z","api_calls":8,"tool_calls":17,"input_tokens":6070,"output_tokens":2755,"thinking_tokens":613,"cache_read_tokens":2493709,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.257388,"uncached_usd":40.161764,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0},
+    {"index":8,"change_id":"kxmxrymtotltxqzrxurquvyzoyykxkpu","summary":"Bound ledger comparison requests across long retry histories","log_sha256":"52587a29956f8584a1819523294e59327c56b26a6ec11ccfdb1d5350ebb5baeb","log_lines":2109,"log_bytes":2736141,"log_gzip_bytes":429846,"ts":"2026-12-21T22:57:43.962Z","api_calls":17,"tool_calls":30,"input_tokens":10511,"output_tokens":6116,"thinking_tokens":2586,"cache_read_tokens":5444782,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":4.890961,"uncached_usd":87.651648,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-21T22:06:13.004Z","end":"2026-12-21T22:57:43.962Z","line":14,"window":0,"commit":0,"chars":430,"text":"The agent in main:4 is executing foundational work to optimize how Python is handled within this project, as well as bridge the gap between the old writer / event model and new ITL engine. Set a moni…","api_calls":273,"tool_calls":522,"input_tokens":318141,"output_tokens":72038,"thinking_tokens":21759,"cache_read_tokens":54373268,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":36.774506,"uncached_usd":616.469076,"unpriced_calls":0,"tool_errors":6,"models":["gpt-6.3-astra"],"agent_ms":3090958,"model_ms":2027602,"tool_ms":1688143,"busy_ms":3090958,"peak_context_tokens":325736,"efforts":["max"],"by_model":[{"model":"gpt-6.3-astra","api_calls":273,"usd":36.774506}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":273,"tools":522,"bytes":301852,"sha256":"b75234ce5b494cbf6c23923990f02cd381d0ce45f3d9d2a4ea9130a2449984a4"},
+  "cache_events": []
+}
