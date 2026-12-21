@@ -12,30 +12,30 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-19T23:34:11Z",
-  "duration_seconds": 866222,
+  "ended": "2026-12-21T04:44:53Z",
+  "duration_seconds": 971264,
   "stats": {
-    "turns": 54,
-    "api_calls": 2044,
-    "tool_calls": 3922,
-    "tool_errors": 149,
-    "compactions": 25,
+    "turns": 56,
+    "api_calls": 2327,
+    "tool_calls": 4243,
+    "tool_errors": 154,
+    "compactions": 27,
     "peak_context_tokens": 513739,
     "usage": {
-      "input_tokens": 21968926,
-      "output_tokens": 3587586,
-      "cache_read_input_tokens": 561272556,
+      "input_tokens": 23648215,
+      "output_tokens": 4110176,
+      "cache_read_input_tokens": 636336545,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1891,
-    "Read": 1423,
-    "Edit": 419,
+    "Bash": 2096,
+    "Read": 1483,
+    "Edit": 471,
     "update_steps": 74,
-    "manage_task": 69,
-    "Write": 24,
-    "schedule": 12,
+    "manage_task": 70,
+    "Write": 26,
+    "schedule": 13,
     "Agent": 6,
     "AskUserQuestion": 3,
     "send_message": 1
@@ -44,9 +44,11 @@
     "~/.cache/in-the-loop/migrate-cache-bind-mounts.sh",
     "~/.cargo/bin/rustc-cached",
     "~/.cargo/config.toml.pending",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/boolean-predicates-itl-pilot-review-log.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/causal-graph-north-star-review-log.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/discovery-north-star-cleanup-notes.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/discovery-north-star-review-log.md",
+    "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/events-north-star-cleanup-notes.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/events-north-star-review-log.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/north-star-2-review-log.md",
     "~/.gemini/antigravity-cli/brain/4e845798-efd9-4e2e-98ee-f174cf5c2176/north-star-cleanup-brief.md",
@@ -579,24 +581,52 @@
     {
       "index": 25,
       "started": "2026-12-19T12:44:39Z",
-      "ended": "2026-12-19T23:34:11Z",
+      "ended": "2026-12-20T07:05:21Z",
       "turns": 2,
-      "api_calls": 35,
+      "api_calls": 113,
       "usage": {
-        "input_tokens": 383162,
-        "output_tokens": 72818,
-        "cache_read_input_tokens": 3759822,
+        "input_tokens": 753415,
+        "output_tokens": 232739,
+        "cache_read_input_tokens": 30286885,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 194048
+      "peak_context_tokens": 505557
+    },
+    {
+      "index": 26,
+      "started": "2026-12-20T07:05:21Z",
+      "ended": "2026-12-20T19:34:20Z",
+      "turns": 0,
+      "api_calls": 140,
+      "usage": {
+        "input_tokens": 799454,
+        "output_tokens": 241961,
+        "cache_read_input_tokens": 37010730,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 510221
+    },
+    {
+      "index": 27,
+      "started": "2026-12-20T19:34:20Z",
+      "ended": "2026-12-21T04:44:53Z",
+      "turns": 2,
+      "api_calls": 65,
+      "usage": {
+        "input_tokens": 509582,
+        "output_tokens": 120708,
+        "cache_read_input_tokens": 11526196,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 324370
     }
   ],
   "log": {
-    "sha256": "399e7d0f9c8225cf9e135ad7f4bfaea1c70a219cb23fcd32df1018668822907c",
-    "bytes": 34405002,
-    "lines": 6365,
+    "sha256": "a19495f0ca0a700c213985ac3f67b1148a752f473e828689500699d16848511f",
+    "bytes": 37697781,
+    "lines": 7022,
     "gzip_bytes": null,
-    "cutId": "fc108d687a9ad97e5e905fc67f5155e877d1d78744649af8d40f452b00dc9fbb",
+    "cutId": "bbccf1aabae18a628d80cedf4544b0ddd5654cce6baa90aa8c60a1872623c47b",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -2072,6 +2102,14 @@
       "summary": "Job results · 1 passed, 1 failed",
       "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261219-155632-rehearse-2-301-commits-through-the-initi: failed: 1 failed step(s) in 0.4s, peak 43.8 MiB (estimated 1h05m, 12.0 GiB); not fulfilled: required output verification/experiments. 20261219-165631-rehearse-the-pinned-december-19-release: passed, wrote verification/experiments/event-driven-commits/initialized-release.json. Both were run by hand by the user and collected at their request.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
       "log_sha256": "399e7d0f9c8225cf9e135ad7f4bfaea1c70a219cb23fcd32df1018668822907c"
+    },
+    {
+      "change_id": "pqyyvwlqqxtksxrysuszttvmxpmmnknp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "a19495f0ca0a700c213985ac3f67b1148a752f473e828689500699d16848511f"
     }
   ],
   "logs": {
@@ -2951,6 +2989,15 @@
       "lines": 6365,
       "gzip_bytes": null,
       "cutId": "fc108d687a9ad97e5e905fc67f5155e877d1d78744649af8d40f452b00dc9fbb",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "a19495f0ca0a700c213985ac3f67b1148a752f473e828689500699d16848511f": {
+      "url": null,
+      "bytes": 37697781,
+      "lines": 7022,
+      "gzip_bytes": null,
+      "cutId": "bbccf1aabae18a628d80cedf4544b0ddd5654cce6baa90aa8c60a1872623c47b",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

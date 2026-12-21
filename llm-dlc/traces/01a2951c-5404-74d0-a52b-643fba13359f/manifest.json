@@ -12,30 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T02:02:12.957Z",
-  "duration_seconds": 20531,
+  "ended": "2026-12-21T04:44:21.582Z",
+  "duration_seconds": 30259,
   "stats": {
-    "turns": 26,
-    "api_calls": 1042,
-    "tool_calls": 1750,
-    "tool_errors": 29,
-    "compactions": 2,
+    "turns": 33,
+    "api_calls": 1483,
+    "tool_calls": 2455,
+    "tool_errors": 35,
+    "compactions": 4,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 2185826,
-      "output_tokens": 397491,
-      "cache_read_input_tokens": 312695608,
+      "input_tokens": 2976156,
+      "output_tokens": 584377,
+      "cache_read_input_tokens": 429812537,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 878,
-    "Bash": 800,
-    "followup_task": 48,
-    "request_user_input_async": 9,
-    "send_message": 7,
-    "list_agents": 3,
-    "spawn_agent": 3,
+    "exec": 1216,
+    "Bash": 1116,
+    "followup_task": 63,
+    "send_message": 29,
+    "spawn_agent": 11,
+    "request_user_input_async": 10,
+    "list_agents": 5,
+    "sleep": 3,
     "apply_patch": 2
   },
   "files_touched": [
@@ -78,24 +79,52 @@
     {
       "index": 2,
       "started": "2026-12-21T00:24:02.534Z",
-      "ended": "2026-12-21T02:02:12.957Z",
+      "ended": "2026-12-21T02:42:05.130Z",
       "turns": 18,
-      "api_calls": 357,
+      "api_calls": 358,
       "usage": {
-        "input_tokens": 488935,
-        "output_tokens": 156105,
-        "cache_read_input_tokens": 88509894,
+        "input_tokens": 500565,
+        "output_tokens": 159404,
+        "cache_read_input_tokens": 88960198,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 461739
+      "peak_context_tokens": 461934
+    },
+    {
+      "index": 3,
+      "started": "2026-12-21T02:42:05.138Z",
+      "ended": "2026-12-21T04:29:49.787Z",
+      "turns": 7,
+      "api_calls": 352,
+      "usage": {
+        "input_tokens": 602372,
+        "output_tokens": 150519,
+        "cache_read_input_tokens": 106577886,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 550162
+    },
+    {
+      "index": 4,
+      "started": "2026-12-21T04:29:49.794Z",
+      "ended": "2026-12-21T04:44:21.582Z",
+      "turns": 0,
+      "api_calls": 88,
+      "usage": {
+        "input_tokens": 176328,
+        "output_tokens": 33068,
+        "cache_read_input_tokens": 10088739,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 179058
     }
   ],
   "log": {
-    "sha256": "2d0d3f551ed000df98a47f3f6276dc5ea6e6e86455edf006f24ff1c2a7871ee1",
-    "bytes": 13547545,
-    "lines": 8190,
+    "sha256": "955c6f7238e7e1ae14d4cf0ff193cd5aad65bcef9ad341fd61023c9f1f610a28",
+    "bytes": 19458878,
+    "lines": 11609,
     "gzip_bytes": null,
-    "cutId": "f0c8a49a3befcab4daccadbca11cae5707b5c6002cd8ef8569375b322f9e65ea",
+    "cutId": "4ac9c42b3f198870ff99f6e0fe65971d45889dc5bd76fa416d095a83245aa7e6",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -452,6 +481,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "2d0d3f551ed000df98a47f3f6276dc5ea6e6e86455edf006f24ff1c2a7871ee1"
+    },
+    {
+      "change_id": "pqyyvwlqqxtksxrysuszttvmxpmmnknp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "955c6f7238e7e1ae14d4cf0ff193cd5aad65bcef9ad341fd61023c9f1f610a28"
     }
   ],
   "logs": {
@@ -848,6 +885,15 @@
       "lines": 8190,
       "gzip_bytes": null,
       "cutId": "f0c8a49a3befcab4daccadbca11cae5707b5c6002cd8ef8569375b322f9e65ea",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "955c6f7238e7e1ae14d4cf0ff193cd5aad65bcef9ad341fd61023c9f1f610a28": {
+      "url": null,
+      "bytes": 19458878,
+      "lines": 11609,
+      "gzip_bytes": null,
+      "cutId": "4ac9c42b3f198870ff99f6e0fe65971d45889dc5bd76fa416d095a83245aa7e6",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
