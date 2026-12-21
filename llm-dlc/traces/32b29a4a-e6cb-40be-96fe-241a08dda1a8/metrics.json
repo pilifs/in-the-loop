@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+  "source": {"log_sha256":"e13ce352a5c1967292d99e527b8cec14a8d8536e371ad020eb2714b05f59a123","log_lines":1267,"redaction_policy":11},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":3,"commands":0,"commits":6,"compactions":1,"subagents":0,"tool_errors":5,"peak_context_tokens":559210,"api_calls":198,"tool_calls":207,"input_tokens":396,"output_tokens":222129,"thinking_tokens":108872,"cache_read_tokens":55135686,"cache_write_tokens":906561,"cache_write_5m_tokens":0,"cache_write_1h_tokens":906561,"usd":34.420449,"uncached_usd":457.226304,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":487988783,"agent_ms":3512308,"model_ms":791858,"tool_ms":1094783,"busy_ms":1873487,"compaction_ms":138160,"paused_ms":484475010},
+  "reported": null,
+  "by_model": [
+    {"model":"claude-fable-5-2","api_calls":198,"tool_calls":207,"input_tokens":396,"output_tokens":222129,"thinking_tokens":108872,"cache_read_tokens":55135686,"cache_write_tokens":906561,"cache_write_5m_tokens":0,"cache_write_1h_tokens":906561,"usd":34.420449,"uncached_usd":457.226304,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"xhigh","api_calls":198,"tool_calls":207,"input_tokens":396,"output_tokens":222129,"thinking_tokens":108872,"cache_read_tokens":55135686,"cache_write_tokens":906561,"cache_write_5m_tokens":0,"cache_write_1h_tokens":906561,"usd":34.420449,"uncached_usd":457.226304,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":199,"errors":5,"no_result":1,"total_ms":1094798,"median_ms":246,"max_ms":246085,"result_chars":897081},
+    {"name":"Read","calls":5,"errors":0,"no_result":0,"total_ms":99,"median_ms":17,"max_ms":29,"result_chars":261883},
+    {"name":"Edit","calls":2,"errors":0,"no_result":0,"total_ms":6392,"median_ms":3681,"max_ms":3681,"result_chars":276},
+    {"name":"Write","calls":1,"errors":0,"no_result":0,"total_ms":35,"median_ms":35,"max_ms":35,"result_chars":296}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":48,"errors":3,"no_result":1,"total_ms":286970,"median_ms":233,"max_ms":120191,"result_chars":163617},
+    {"family":"sed","calls":25,"errors":0,"no_result":0,"total_ms":5875,"median_ms":200,"max_ms":980,"result_chars":194191},
+    {"family":"ls","calls":20,"errors":0,"no_result":0,"total_ms":17129,"median_ms":289,"max_ms":3680,"result_chars":68812},
+    {"family":"grep","calls":18,"errors":0,"no_result":0,"total_ms":4884,"median_ms":218,"max_ms":1007,"result_chars":57507},
+    {"family":"shell","calls":14,"errors":0,"no_result":0,"total_ms":29093,"median_ms":1769,"max_ms":9239,"result_chars":77756},
+    {"family":"wc","calls":13,"errors":0,"no_result":0,"total_ms":2765,"median_ms":191,"max_ms":379,"result_chars":92053},
+    {"family":"jj","calls":9,"errors":1,"no_result":0,"total_ms":15460,"median_ms":874,"max_ms":4147,"result_chars":32282},
+    {"family":"other","calls":9,"errors":0,"no_result":0,"total_ms":12674,"median_ms":269,"max_ms":6500,"result_chars":55309},
+    {"family":"cat","calls":8,"errors":0,"no_result":0,"total_ms":6275,"median_ms":943,"max_ms":1427,"result_chars":38479},
+    {"family":"timeout","calls":7,"errors":0,"no_result":0,"total_ms":195607,"median_ms":24617,"max_ms":66442,"result_chars":8551},
+    {"family":"git","calls":6,"errors":0,"no_result":0,"total_ms":1248,"median_ms":233,"max_ms":252,"result_chars":29577},
+    {"family":"mkdir","calls":5,"errors":0,"no_result":0,"total_ms":1984,"median_ms":301,"max_ms":807,"result_chars":8068},
+    {"family":"echo","calls":3,"errors":0,"no_result":0,"total_ms":708,"median_ms":240,"max_ms":246,"result_chars":20442},
+    {"family":"gh","calls":3,"errors":0,"no_result":0,"total_ms":3444,"median_ms":1266,"max_ms":1765,"result_chars":7269},
+    {"family":"tail","calls":3,"errors":0,"no_result":0,"total_ms":2033,"median_ms":167,"max_ms":1713,"result_chars":26087},
+    {"family":"sha256sum","calls":2,"errors":0,"no_result":0,"total_ms":7316,"median_ms":6751,"max_ms":6751,"result_chars":3230},
+    {"family":"sleep","calls":2,"errors":0,"no_result":0,"total_ms":352261,"median_ms":246085,"max_ms":246085,"result_chars":4647},
+    {"family":"du","calls":1,"errors":0,"no_result":0,"total_ms":120237,"median_ms":120237,"max_ms":120237,"result_chars":2221},
+    {"family":"find","calls":1,"errors":0,"no_result":0,"total_ms":199,"median_ms":199,"max_ms":199,"result_chars":5752},
+    {"family":"head","calls":1,"errors":1,"no_result":0,"total_ms":1572,"median_ms":1572,"max_ms":1572,"result_chars":436},
+    {"family":"kill","calls":1,"errors":0,"no_result":0,"total_ms":27064,"median_ms":27064,"max_ms":27064,"result_chars":795}
+  ],
+  "by_cache_cause": [
+    {"cause":"cache_expired","events":1,"tokens":101246,"write_usd":1.619936,"excess_usd":1.599687,"reread_usd":0},
+    {"cause":"large_input","events":3,"tokens":84147,"write_usd":1.346352,"excess_usd":1.329523,"reread_usd":1.823629},
+    {"cause":"compaction","events":1,"tokens":68410,"write_usd":1.09456,"excess_usd":1.080878,"reread_usd":0},
+    {"cause":"session_start","events":1,"tokens":36476,"write_usd":0.583616,"excess_usd":0.576321,"reread_usd":0}
+  ],
+  "by_day": [
+    {"date":"2026-12-15","api_calls":6,"tool_calls":11,"input_tokens":12,"output_tokens":1850,"thinking_tokens":210,"cache_read_tokens":363390,"cache_write_tokens":87275,"cache_write_5m_tokens":0,"cache_write_1h_tokens":87275,"usd":1.543175,"uncached_usd":3.679416,"unpriced_calls":0},
+    {"date":"2026-12-21","api_calls":192,"tool_calls":196,"input_tokens":384,"output_tokens":220279,"thinking_tokens":108662,"cache_read_tokens":54772296,"cache_write_tokens":819286,"cache_write_5m_tokens":0,"cache_write_1h_tokens":819286,"usd":32.877274,"uncached_usd":453.546888,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-15T21:23:24.527Z","ended":"2026-12-21T12:31:37.154Z","prompts":3,"peak_context_tokens":559210,"api_calls":116,"tool_calls":123,"input_tokens":232,"output_tokens":139858,"thinking_tokens":76362,"cache_read_tokens":40176061,"cache_write_tokens":634640,"cache_write_5m_tokens":0,"cache_write_1h_tokens":634640,"usd":23.785633,"uncached_usd":332.081784,"unpriced_calls":0},
+    {"index":1,"started":"2026-12-21T12:34:02.151Z","ended":"2026-12-21T12:56:31.335Z","prompts":0,"peak_context_tokens":283824,"api_calls":82,"tool_calls":84,"input_tokens":164,"output_tokens":82271,"thinking_tokens":32510,"cache_read_tokens":14959625,"cache_write_tokens":271921,"cache_write_5m_tokens":0,"cache_write_1h_tokens":271921,"usd":10.634816,"uncached_usd":125.14452,"unpriced_calls":0}
+  ],
+  "compactions": [
+    {"ts":"2026-12-21T12:33:56.241Z","line":764,"window":1,"trigger":"auto","pre_tokens":566782,"post_tokens":23788,"ms":138160}
+  ],
+  "pauses": [
+    {"start":"2026-12-15T21:23:53.784Z","end":"2026-12-21T11:58:28.794Z","ms":484475010,"line":58,"after_prompt":1}
+  ],
+  "commits": [
+    {"index":0,"change_id":"rtnxutzzokpruxtortrnupuuzummkyml","summary":"Pin five Spring Boot JSON and period comparisons","log_sha256":"94104555aa99069bea3b8a55588b6c4e810060404756924e8ea1df480dd54c4a","log_lines":615,"log_bytes":1174791,"log_gzip_bytes":288239,"ts":"2026-12-21T12:20:40.931Z","api_calls":92,"tool_calls":99,"input_tokens":184,"output_tokens":122420,"thinking_tokens":67628,"cache_read_tokens":27542181,"cache_write_tokens":577831,"cache_write_5m_tokens":0,"cache_write_1h_tokens":577831,"usd":19.652007,"uncached_usd":229.858368,"unpriced_calls":0,"prompts":3,"agent_ms":3512308,"tool_errors":3},
+    {"index":1,"change_id":"tovzrkmqxlqunwnmkrzvzuqullmvxztn","summary":"Register 30 Spring Boot JSON and period histories (verification pending)","log_sha256":"d85513d8c24bf9ba039927773ceb8cf64af6d8e7abc3b520948d809c3463e165","log_lines":632,"log_bytes":1192721,"log_gzip_bytes":291406,"ts":"2026-12-21T12:22:19.359Z","api_calls":3,"tool_calls":3,"input_tokens":6,"output_tokens":2356,"thinking_tokens":442,"cache_read_tokens":1513767,"cache_write_tokens":5039,"cache_write_5m_tokens":0,"cache_write_1h_tokens":5039,"usd":0.477665,"uncached_usd":12.244736,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0},
+    {"index":2,"change_id":"tmvslqountvtpnwzmxlnotlxpwyzpwrt","summary":"Explain the Unicode-escaped brace both Spring Boot #52182 builds leave undecoded","log_sha256":"f933b4e70d663fc15ba9d5eab3694926596e6b6c2625462ec8b4b7c061c9d916","log_lines":997,"log_bytes":1662970,"log_gzip_bytes":392153,"ts":"2026-12-21T12:40:41.966Z","api_calls":59,"tool_calls":59,"input_tokens":118,"output_tokens":43648,"thinking_tokens":20569,"cache_read_tokens":15742321,"cache_write_tokens":211010,"cache_write_5m_tokens":0,"cache_write_1h_tokens":211010,"usd":8.271491,"uncached_usd":129.373512,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0},
+    {"index":3,"change_id":"tnlosrlrxlvozmxousrunzslllquuosx","summary":"Report the five Spring Boot JSON and period comparisons: 30 histories, all as predicted","log_sha256":"33be60d43f992c908a5fa2fc3fc0cbc44f1038102932c9b0dc36bb75b8717dc3","log_lines":1131,"log_bytes":1875109,"log_gzip_bytes":440945,"ts":"2026-12-21T12:47:41.928Z","api_calls":22,"tool_calls":23,"input_tokens":44,"output_tokens":38330,"thinking_tokens":12487,"cache_read_tokens":4483454,"cache_write_tokens":75806,"cache_write_5m_tokens":0,"cache_write_1h_tokens":75806,"usd":3.64314,"uncached_usd":38.007632,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":2},
+    {"index":4,"change_id":"ulqzmtrmwsxrnuyvlrzlsvprllovvvur","summary":"Say where the registration scripts of the Spring Boot U06–U10 run are kept","log_sha256":"6207f97ef08ac071e241b6b0698d0c2e4dd41a214a51f5b1e3e2f294589a847e","log_lines":1234,"log_bytes":1971208,"log_gzip_bytes":461343,"ts":"2026-12-21T12:55:42.509Z","api_calls":16,"tool_calls":17,"input_tokens":32,"output_tokens":12696,"thinking_tokens":6639,"cache_read_tokens":4176558,"cache_write_tokens":29400,"cache_write_5m_tokens":0,"cache_write_1h_tokens":29400,"usd":1.813808,"uncached_usd":34.15576,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0},
+    {"index":5,"change_id":"tsuqlznrzurkvsnqmuymvolszklyprpw","summary":"Correct why the Spring Boot U06–U10 comparisons were registered through the library","log_sha256":"e13ce352a5c1967292d99e527b8cec14a8d8536e371ad020eb2714b05f59a123","log_lines":1267,"log_bytes":2002412,"log_gzip_bytes":468114,"ts":"2026-12-21T12:56:31.335Z","api_calls":6,"tool_calls":6,"input_tokens":12,"output_tokens":2679,"thinking_tokens":1107,"cache_read_tokens":1677405,"cache_write_tokens":7475,"cache_write_5m_tokens":0,"cache_write_1h_tokens":7475,"usd":0.562338,"uncached_usd":13.586296,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-15T21:23:23.450Z","end":"2026-12-15T21:23:53.784Z","line":3,"window":0,"commit":0,"chars":506,"text":"Review and implement `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/cb402ea8199395302f0d7ed461d3d8593c00e414e361fef7435e45d3650fe2a5`. The last few runs have gone quite well, so be aspirational wi…","api_calls":6,"tool_calls":11,"input_tokens":12,"output_tokens":1850,"thinking_tokens":210,"cache_read_tokens":363390,"cache_write_tokens":87275,"cache_write_5m_tokens":0,"cache_write_1h_tokens":87275,"usd":1.543175,"uncached_usd":3.679416,"unpriced_calls":0,"tool_errors":2,"models":["claude-fable-5-2"],"agent_ms":30334,"model_ms":12866,"tool_ms":14075,"busy_ms":22049,"peak_context_tokens":99119,"efforts":["xhigh"],"by_model":[{"model":"claude-fable-5-2","api_calls":6,"usd":1.543175}]},
+    {"index":1,"kind":"human","ts":"2026-12-15T21:23:53.784Z","end":"2026-12-15T21:23:53.784Z","line":57,"window":0,"commit":0,"chars":29,"text":"[Request interrupted by user]","api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0,"tool_errors":0,"models":[],"agent_ms":0,"model_ms":0,"tool_ms":0,"busy_ms":0,"peak_context_tokens":0,"efforts":[],"by_model":[]},
+    {"index":2,"kind":"human","ts":"2026-12-21T11:58:29.361Z","end":"2026-12-21T12:56:31.335Z","line":62,"window":0,"commit":0,"chars":518,"text":"Continue to review and implement `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/cb402ea8199395302f0d7ed461d3d8593c00e414e361fef7435e45d3650fe2a5`. The last few runs have gone quite well, so be asp…","api_calls":192,"tool_calls":196,"input_tokens":384,"output_tokens":220279,"thinking_tokens":108662,"cache_read_tokens":54772296,"cache_write_tokens":819286,"cache_write_5m_tokens":0,"cache_write_1h_tokens":819286,"usd":32.877274,"uncached_usd":453.546888,"unpriced_calls":0,"tool_errors":3,"models":["claude-fable-5-2"],"agent_ms":3481974,"model_ms":778992,"tool_ms":1080708,"busy_ms":1851438,"peak_context_tokens":559210,"efforts":["xhigh"],"by_model":[{"model":"claude-fable-5-2","api_calls":192,"usd":32.877274}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":198,"tools":207,"bytes":164876,"sha256":"bd6b7c80af0b79d628dbb54d8ff355c8d17c08c9c168f680d8f41d10e5390ac4"},
+  "cache_events": [
+    {"seq":0,"agent":null,"start":"2026-12-15T21:23:24.527Z","window":0,"prompt":0,"cause":"session_start","also":[],"tokens":36476,"cache_read_tokens":11842,"previous_context_tokens":null,"gap_ms":null,"after_tools":[],"later_calls":0,"write_usd":0.583616,"excess_usd":0.576321,"reread_usd":0},
+    {"seq":2,"agent":null,"start":"2026-12-15T21:23:33.532Z","window":0,"prompt":0,"cause":"large_input","also":[],"tokens":27659,"cache_read_tokens":49444,"previous_context_tokens":49446,"gap_ms":1708,"after_tools":["Read"],"later_calls":113,"write_usd":0.442544,"excess_usd":0.437012,"reread_usd":0.625093},
+    {"seq":6,"agent":null,"start":"2026-12-21T11:58:37.543Z","window":0,"prompt":2,"cause":"cache_expired","also":[],"tokens":101246,"cache_read_tokens":11843,"previous_context_tokens":99119,"gap_ms":484488177,"after_tools":["Bash","Bash"],"later_calls":0,"write_usd":1.619936,"excess_usd":1.599687,"reread_usd":0},
+    {"seq":7,"agent":null,"start":"2026-12-21T11:58:46.969Z","window":0,"prompt":2,"cause":"large_input","also":[],"tokens":29482,"cache_read_tokens":113089,"previous_context_tokens":113091,"gap_ms":9426,"after_tools":["Read","Bash"],"later_calls":108,"write_usd":0.471712,"excess_usd":0.465816,"reread_usd":0.636811},
+    {"seq":11,"agent":null,"start":"2026-12-21T11:59:13.848Z","window":0,"prompt":2,"cause":"large_input","also":[],"tokens":27006,"cache_read_tokens":155990,"previous_context_tokens":155992,"gap_ms":6965,"after_tools":["Read"],"later_calls":104,"write_usd":0.432096,"excess_usd":0.426695,"reread_usd":0.561725},
+    {"seq":116,"agent":null,"start":"2026-12-21T12:34:02.151Z","window":1,"prompt":2,"cause":"compaction","also":[],"tokens":68410,"cache_read_tokens":11901,"previous_context_tokens":559210,"gap_ms":150416,"after_tools":["Bash"],"later_calls":0,"write_usd":1.09456,"excess_usd":1.080878,"reread_usd":0}
+  ]
+}
