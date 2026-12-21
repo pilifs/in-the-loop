@@ -137,7 +137,8 @@ def question_result(claim, subject, old_dir, directory):
     if formal and "formal obligation" in claim["role"].lower():
         evidence = "strict bounded bytecode with JVM controls"
         if (not paired and set(formal) == {"parent", "fix"} and
-                all(claim["sides"][s].get("targetQualification") and f["status"] in ("established", "refuted")
+                all((claim["sides"][s].get("targetQualification") or claim["sides"][s].get("selectorQualification"))
+                    and f["status"] in ("established", "refuted")
                     and f.get("receipt") for s, f in formal.items()) and
                 all(formal["parent"].get(k) and formal["parent"][k] == formal["fix"].get(k)
                     for k in ("checkedEntry", "assert", "bounds", "jdk")) and

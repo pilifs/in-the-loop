@@ -149,6 +149,8 @@ enum Command {
     },
     /// Prove a property of a method on every input with JBMC, or show an input that violates it.
     Prove(ProveArgs),
+    /// Replay an exact `public static (I)Z` Boolean predicate directly on a fresh original JVM per signed int input.
+    Replay(ReplayArgs),
     /// Print the capability contract of a module (directories or jars), without touching any file.
     Capabilities {
         /// Directories of classes or jars. Each is analysed as one module unless --each is given.
@@ -816,6 +818,23 @@ struct EquivalenceArgs {
 }
 
 #[derive(Args)]
+struct ReplayArgs {
+    /// `pkg.Class#method` or `pkg.Class#method(int)`: an exact `public static (I)Z` Boolean predicate.
+    target: String,
+    #[command(flatten)]
+    classes: ClassesArgs,
+    /// Signed 32-bit integer selector(s) to evaluate, one fresh JVM per input (repeatable or comma-separated).
+    #[arg(long = "input", allow_hyphen_values = true, value_delimiter = ',', required = true)]
+    inputs: Vec<i32>,
+    /// Working directory for per-call JVM logs (a temporary directory by default).
+    #[arg(long)]
+    work: Option<PathBuf>,
+    /// Print `jvmcontract-predicate-replay/v1` JSON.
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Args)]
 struct ProveArgs {
     /// End a checked prefix immediately before calls named by Class#method. Requires strict native execution.
     #[arg(long)]
@@ -1113,6 +1132,30 @@ fn run(cli: Cli) -> Result<i32, Error> {
             let inventory = jvmcontract::discovery::sites(&load_classpath(&classes)?, &target)?;
             println!("{}", serde_json::to_string_pretty(&inventory).expect("site inventory"));
             Ok(0)
+        }
+        Command::Replay(args) => {
+            let classpath = args.classes.classpath_entries();
+            let (replay, code) = jvmcontract::jvm_witness::replay_predicate(
+                &args.classes.classes,
+                &classpath,
+                &args.target,
+                &args.inputs,
+                args.work.as_deref(),
+            )
+            .map_err(Error::new)?;
+            if args.json {
+                println!("{}", jvmcontract::proof_wire::replay_json(&replay));
+            } else {
+                for call in &replay.calls {
+                    match (&call.status[..], call.returned, &call.exception, &call.problem) {
+                        ("returned", Some(val), _, _) => println!("{} -> {val}", call.argument),
+                        ("threw", _, Some(exc), _) => println!("{} -> threw {}", call.argument, exc.class),
+                        (_, _, _, Some(prob)) => println!("{} -> failed: {prob}", call.argument),
+                        _ => println!("{} -> {}", call.argument, call.status),
+                    }
+                }
+            }
+            Ok(code)
         }
         Command::Construct { allow_non_public, receiver, observer, output, max_producers, null_collaborators, fresh_observer_inputs, classes } => {
             let plans = jvmcontract::discovery::construct_with_access(&load_classpath(&classes)?, &receiver, &observer, &output, max_producers, null_collaborators, fresh_observer_inputs, allow_non_public)?;

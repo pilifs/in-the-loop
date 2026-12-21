@@ -12,33 +12,58 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-15T05:46:05Z",
-  "duration_seconds": 7336,
+  "ended": "2026-12-21T04:45:50Z",
+  "duration_seconds": 522121,
   "stats": {
-    "turns": 2,
-    "api_calls": 222,
-    "tool_calls": 330,
-    "tool_errors": 12,
-    "compactions": 2,
-    "peak_context_tokens": 511825,
+    "turns": 6,
+    "api_calls": 771,
+    "tool_calls": 1160,
+    "tool_errors": 35,
+    "compactions": 7,
+    "peak_context_tokens": 512075,
     "usage": {
-      "input_tokens": 2177563,
-      "output_tokens": 254384,
-      "cache_read_input_tokens": 59225598,
+      "input_tokens": 5512319,
+      "output_tokens": 722314,
+      "cache_read_input_tokens": 220094539,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 187,
-    "Bash": 104,
-    "manage_task": 22,
-    "Write": 12,
-    "Edit": 5
+    "Read": 560,
+    "Bash": 312,
+    "manage_task": 190,
+    "Edit": 73,
+    "Write": 25
   },
   "files_touched": [
+    "ARCHITECTURE.md",
+    "examples/tools/targets/finite_check.py",
+    "examples/tools/targets/interval_cover.py",
+    "examples/tools/targets/native_selectors.py",
+    "examples/tools/targets/runtime_jar.py",
+    "examples/tools/targets/test_proof_output.py",
+    "lib/README.md",
+    "lib/python/jvmcontract_io.py",
+    "lib/python/lean_application.py",
+    "lib/python/test_jvmcontract_io.py",
+    "lib/src/batch.rs",
+    "lib/src/jvm_witness.rs",
+    "lib/src/main.rs",
+    "lib/src/proof_wire.rs",
+    "lib/tests/predicate_replay.rs",
     "llm-dlc/loops/14-transfer-10-round-3-handoff-results.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent-results.md",
+    "llm-dlc/loops/boolean-predicates-and-word-lemmas-results.md",
     "llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md",
+    "llm-dlc/project-proof.md",
+    "llm-dlc/tools/project_assessment.py",
+    "llm-dlc/tools/project_evidence.py",
+    "llm-dlc/tools/project_formal_predicate.py",
+    "llm-dlc/tools/project_review.py",
+    "llm-dlc/tools/project_worker.py",
+    "llm-dlc/tools/test_first_evidence.py",
+    "llm-dlc/tools/test_project_lean.py",
+    "verification/experiments/boolean-predicates-and-word-lemmas/lucene_word_lemmas_controls.py",
     "verification/experiments/concurrency-transfer-10/14b-schedule-cover-2.manifest.json",
     "verification/experiments/concurrency-transfer-10/turn-14-handoff.md",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/evidence-notes.md",
@@ -50,7 +75,19 @@
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/public/adapter/review_own_value_request_schedules.py",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/repaired-attempt.json",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/review.json",
-    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/schedule-cover.json"
+    "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/schedule-cover.json",
+    "~/.cache/in-the-loop/lean-probe/WordLemmas.lean",
+    "~/.cache/in-the-loop/lean-probe/probe_both.py",
+    "~/.cache/in-the-loop/lean-probe/stage/check_links.py",
+    "~/.cache/in-the-loop/lean-probe/stage/codec_word_lemmas_source.py",
+    "~/.cache/in-the-loop/lean-probe/stage/extract_all_metrics.py",
+    "~/.cache/in-the-loop/lean-probe/stage/inspect_collected.py",
+    "~/.cache/in-the-loop/lean-probe/stage/prepare_d07_wave2.py",
+    "~/.cache/in-the-loop/lean-probe/stage/prepare_h5_wave2.py",
+    "~/.cache/in-the-loop/lean-probe/stage/prepare_lucene_wave2.py",
+    "~/.cache/in-the-loop/lean-probe/stage/prepare_murmur_v2.py",
+    "~/.cache/in-the-loop/lean-probe/stage/prepare_wave1.py",
+    "~/.cache/in-the-loop/lean-probe/stage/write_results_page.py"
   ],
   "context_windows": [
     {
@@ -84,24 +121,94 @@
     {
       "index": 2,
       "started": "2026-12-15T05:02:55Z",
-      "ended": "2026-12-15T05:46:05Z",
-      "turns": 0,
-      "api_calls": 68,
+      "ended": "2026-12-21T02:08:04Z",
+      "turns": 2,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 750644,
-        "output_tokens": 98689,
-        "cache_read_input_tokens": 13131268,
+        "input_tokens": 1256590,
+        "output_tokens": 114187,
+        "cache_read_input_tokens": 18310571,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 350748
+      "peak_context_tokens": 456510
+    },
+    {
+      "index": 3,
+      "started": "2026-12-21T02:08:04Z",
+      "ended": "2026-12-21T02:18:09Z",
+      "turns": 0,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 505985,
+        "output_tokens": 33246,
+        "cache_read_input_tokens": 5311766,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 505950
+    },
+    {
+      "index": 4,
+      "started": "2026-12-21T02:18:09Z",
+      "ended": "2026-12-21T02:59:57Z",
+      "turns": 0,
+      "api_calls": 102,
+      "usage": {
+        "input_tokens": 649778,
+        "output_tokens": 176612,
+        "cache_read_input_tokens": 26582525,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 512075
+    },
+    {
+      "index": 5,
+      "started": "2026-12-21T02:59:57Z",
+      "ended": "2026-12-21T03:41:57Z",
+      "turns": 0,
+      "api_calls": 154,
+      "usage": {
+        "input_tokens": 676970,
+        "output_tokens": 91031,
+        "cache_read_input_tokens": 53656407,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 512001
+    },
+    {
+      "index": 6,
+      "started": "2026-12-21T03:41:57Z",
+      "ended": "2026-12-21T04:37:08Z",
+      "turns": 1,
+      "api_calls": 229,
+      "usage": {
+        "input_tokens": 813796,
+        "output_tokens": 118611,
+        "cache_read_input_tokens": 67222179,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 511892
+    },
+    {
+      "index": 7,
+      "started": "2026-12-21T04:37:08Z",
+      "ended": "2026-12-21T04:45:50Z",
+      "turns": 1,
+      "api_calls": 29,
+      "usage": {
+        "input_tokens": 182281,
+        "output_tokens": 32932,
+        "cache_read_input_tokens": 2916761,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 162800
     }
   ],
   "log": {
-    "sha256": "501c72c1344db10729e0d80155c1b60aac533c6d60bb1734c16e0102badfcc46",
-    "bytes": 3963907,
-    "lines": 574,
+    "sha256": "892eb209a22edffcabca8a41d3fdc7377b4d2d8444d460bdcc12f8fb4da1a012",
+    "bytes": 10698803,
+    "lines": 2026,
     "gzip_bytes": null,
-    "cutId": "a52b643e0bb83a880884d08b7c773e6a70af40ffe9c7c427e5e3d50c729c1c4c",
+    "cutId": "51d257a8749e1bb39a6f10e38ff084d512656a3a357a8ac600bcdff8ef107e9d",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -146,6 +253,62 @@
       "summary": "Align schedule-cover-2 review.json attempt states with canonical staged reviews",
       "body": "Match review.json byte-for-byte with brief_queue.py project-publish --stage (attempt state collected) for Commons Pool #452 (84e222b807e1) and JUnit #6261 (be097962fcb1), and update the recorded review.json digests in 14b-transfer-10-round-3-single-parent-results.md.",
       "log_sha256": "501c72c1344db10729e0d80155c1b60aac533c6d60bb1734c16e0102badfcc46"
+    },
+    {
+      "change_id": "myyxpvmsmxwpmsvymwmxwtvznkqwxypp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Support direct (I)Z predicate replay, specialization and batch checks",
+      "body": "Add direct original-JVM replay for public static (I)Z predicates (classes and interfaces, signed i32 selectors, private protocol channel isolating zero-byte stdout, class-load and CodeSource origin verification, jvmcontract-predicate-replay/v1), extend batch.rs and native_selectors.py with (I)Z -> ()Z specialization and independent signed-32-bit guard AST / disjunctive envelope verification, factor jvmcontract-batch-result/v1 envelope validation into jvmcontract_io.read_batch across native_selectors.py and interval_cover.py, and integrate preregistered independent controls with project_worker.py and project_review.py via project_formal_predicate.py. Verified with test_costs.py lint and test_costs.py run --changed (309 targets, 4,785 executed, 0 failures).",
+      "log_sha256": "fd2f0e3536943dca157e4e6f709984160211fdb2145c3f57b0bf45e1dfec4c61"
+    },
+    {
+      "change_id": "qvoovuuwkltvprruzqkxruxoyxzntypy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register Spring Data D01 direct (I)Z assessments and 345 compatibility batch (verification pending)",
+      "body": "Register Spring Data Elasticsearch #2859 (D01) assessments boolean-predicates-v1 (claims batch) and boolean-predicates-selectors-v1 (selectors specialization) with FieldLaw.main removed and unchanged FieldControl.java preregistered under controls/, alongside the Example 345 312-selector compatibility check. Spring Data D07 (#3206) is held until D01 completes and Priority 1 shared code freezes. Pending jobs: 20261221-032000-boolean-predicates-w-d01-claims-44268375, 20261221-032000-boolean-predicates-w-d01-selectors-4114a36f, 20261221-032000-boolean-predicates-w-example-345-compat-50d6cdd1.",
+      "log_sha256": "1bc6876d8110d0a764b845e7a58821c0e749ca9b0220407eb0d3b1b0a0093301"
+    },
+    {
+      "change_id": "nokrlvsqskmxruxsotuytpospztowpwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add shared Lean WordLemmas and Murmur v2 recipe for Commons Codec (verification pending)",
+      "body": "Add lib/lean/WordLemmas.lean with kernel-checked foundational proofs of sign-extended byte masking, 1-4 byte little-endian packing, 32-bit and 16-bit byte splitting/rejoining, rotations by 13 and 15, and XOR units under foundational-v1. Build murmur-stream-v2.lean-recipe.json (murmur3-x86-32-chunks/v2) keeping StreamHash.lean byte-identical in modules[0] and replacing bv_decide in codec_word_lemmas_source.py across rot13, rot15, pack1-pack4, and end0. Extend lean_application.wire_records_binding to locate WireRecords by module name in multi-module recipes and verify fresh calculusPath archives. Update lib/README.md, ARCHITECTURE.md, and llm-dlc/project-proof.md, verify test_project_lean.py (21/21), test_costs.py lint, and changed tests, and queue Commons Codec 1.14->1.15 Lean verification job 20261221-032200-lean-codec-word-lemm-first-ab54c89c.",
+      "log_sha256": "a0ea9d9e4542df5e1d51de7591786dc70572a9eac369cd568a5317f57e0d978d"
+    },
+    {
+      "change_id": "lrxmosvtnxyzrzmvuzppmwmnmuyupzzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register Wave 2 frozen-code D07 and Lucene WireRecordsV2 assessments and controls (verification pending)",
+      "body": "Without modifying frozen Priority 1 shared code (44762cfff699) or frozen lib/lean/WordLemmas.lean (13db574e131a, committed at 1c90d9db7116), register second-consumer Spring Data Elasticsearch #3206 (D07 StoredAction.named) assessments boolean-predicates-v1 (claims) and boolean-predicates-selectors-v1 (selectors) without StoredAction.main and with preregistered ScriptControl.java (ffed9f8d2ed5). Add WireRecordsV2.lean (262a610fdd48) and wire-records-v2.lean-recipe.json (lucene-wire-records/v2, 5d32c5e93748) discharging compatible and palindromeBijection (5/5 mathematical declarations) via frozen WordLemmas, matching wire-calculus-v2.json archive evidence, Lucene 8.11.0->9.0.0 assessment lean-lucene-word-lemmas, and offline negative-controls runner lucene_word_lemmas_controls.py covering reversed byte order, high-bit sign error, stale archive, broken import vs false theorem, and H5 Murmur-on-XXH32 refusal. Verified changed tests (be690e66781a4e21bce5febb85cb8813: 75/75 targets, 1,131 executed, 0 failed) and test_costs.py lint; queued jobs 20261221-034000-boolean-predicates-w-d07-claims-eb31ffdb, 20261221-034000-boolean-predicates-w-d07-selectors-f01a7ed7, 20261221-034200-lean-lucene-word-lem-first-40e0ce06, and 20261221-034200-lean-word-lemmas-con-controls-fe360d52.",
+      "log_sha256": "63d55f4a3f95083ccc6fe652529473f47c7da3ae516d779ff27f5a3ca815c6b7"
+    },
+    {
+      "change_id": "zwlusmxumkvumyqyzlvszqkvnmrvszmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix ROOT depth and concrete Lean decide controls in lucene_word_lemmas_controls.py (verification pending)",
+      "body": "Fix Path(__file__).resolve().parents[3] repository-root depth and concrete counterexample witnesses for reversed byte order and high-bit sign extension in lucene_word_lemmas_controls.py without modifying frozen lib/lean/WordLemmas.lean, superseding 20261221-034200-lean-word-lemmas-con-controls-fe360d52 with 20261221-034200-lean-word-lemmas-con-controls-6f57b3ab.",
+      "log_sha256": "67401063418889ca85f1c0aa3a9711ddda13ba8945691a4225e08f262f594cab"
+    },
+    {
+      "change_id": "orynlxyswpmxvpyotzqokzyxwsxuqmsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record boolean-predicates-and-word-lemmas results and stopping point",
+      "body": "Add llm-dlc/loops/boolean-predicates-and-word-lemmas-results.md summarizing Priority 1 direct (I)Z predicate replay, specialization, shared batch envelope and worker qualification on Spring Data D01 (#2859) and unchanged second consumer D07 (#3206) plus 312/312 Example 345 compatibility, and Priority 2 shared lib/lean/WordLemmas.lean clearing all 14 blocked declarations across Murmur v2 (17/17 + 2/2 Commons Codec Java sides) and unchanged second consumer Lucene WireRecordsV2 (5/5 + 5/5 negative controls). Verified staged review JSON/Markdown preparation, project_lean.reopen/show readbacks, relative links, test_costs.py run --changed, test_costs.py lint, and retired.py check.",
+      "log_sha256": "56a03fa27289fe2a7dcf3154f4c96dcd81859be3d1cd888014557c645be9ac0f"
+    },
+    {
+      "change_id": "qvktmypvrsoktlplvwztysvtlwlrsoyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind Lucene calculus evidence to the shared word lemmas",
+      "body": "Require the named WireRecords module and match the WordLemmas digest when the recipe or archive declares one. Keep single-module v1 readback working. Exercise the actual v2 plans, compare the exported propositions and control with v1, reject a changed dependency, and run the bridge generator in the existing tool-tier test.\n\nAll 21 project Lean tests and test-cost lint passed. Reopened both staged Lean reviews and checked their original collectors against the prepared revisions. No proof was rerun.",
+      "log_sha256": "892eb209a22edffcabca8a41d3fdc7377b4d2d8444d460bdcc12f8fb4da1a012"
     }
   ],
   "logs": {
@@ -191,6 +354,69 @@
       "lines": 574,
       "gzip_bytes": null,
       "cutId": "a52b643e0bb83a880884d08b7c773e6a70af40ffe9c7c427e5e3d50c729c1c4c",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "fd2f0e3536943dca157e4e6f709984160211fdb2145c3f57b0bf45e1dfec4c61": {
+      "url": null,
+      "bytes": 8753093,
+      "lines": 1320,
+      "gzip_bytes": null,
+      "cutId": "7ef1739e6c5e8b0e9f4903487346d465c28df5d24aa0ee29d77715571db1ce59",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "1bc6876d8110d0a764b845e7a58821c0e749ca9b0220407eb0d3b1b0a0093301": {
+      "url": null,
+      "bytes": 8784747,
+      "lines": 1342,
+      "gzip_bytes": null,
+      "cutId": "647e880c2b6b7da70ab2488fc892169af68ecdd5e4d04c51f6f19d9161c5dbb1",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "a0ea9d9e4542df5e1d51de7591786dc70572a9eac369cd568a5317f57e0d978d": {
+      "url": null,
+      "bytes": 9367985,
+      "lines": 1514,
+      "gzip_bytes": null,
+      "cutId": "86e13d771c3f0c8c34128232244195f7865158bb090715f07d8422b803ec962d",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "63d55f4a3f95083ccc6fe652529473f47c7da3ae516d779ff27f5a3ca815c6b7": {
+      "url": null,
+      "bytes": 9974449,
+      "lines": 1833,
+      "gzip_bytes": null,
+      "cutId": "0edd66971438204b26cb2b7015e62126e2e45930af4070724f3bb7983f3bd219",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "67401063418889ca85f1c0aa3a9711ddda13ba8945691a4225e08f262f594cab": {
+      "url": null,
+      "bytes": 10141947,
+      "lines": 1924,
+      "gzip_bytes": null,
+      "cutId": "9b5c7b1321fc5f28c2a3b63bf5ce6a27a994f6cd94ac5a61de3b96e6bdb15f2e",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "56a03fa27289fe2a7dcf3154f4c96dcd81859be3d1cd888014557c645be9ac0f": {
+      "url": null,
+      "bytes": 10600214,
+      "lines": 2009,
+      "gzip_bytes": null,
+      "cutId": "a9c2e347494c99b84a9a3b939a07c659f074691e1de8a1a313a69fbe4ffbb926",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "892eb209a22edffcabca8a41d3fdc7377b4d2d8444d460bdcc12f8fb4da1a012": {
+      "url": null,
+      "bytes": 10698803,
+      "lines": 2026,
+      "gzip_bytes": null,
+      "cutId": "51d257a8749e1bb39a6f10e38ff084d512656a3a357a8ac600bcdff8ef107e9d",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

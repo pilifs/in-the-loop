@@ -126,7 +126,35 @@ A public caller history and its project claim can select a named `deployment` fr
 
 When checking an additional provider from a dependency, name the original project class in `route.provider` and include both classes in the deployment’s `providers`. If a question specifies `callProviders`, include the original class on each call that checks the dependency. Use a receipt-selected classpath and pin the runtime file. The publisher verifies the dependency’s path and digest in the very bundle the job ran on (or, for a rebuilt-input dependency with `"bundle": null`, inside a verified `operation.door.held` tree attested by both the readiness receipt and the observation job's `reads`). A hand-written path or a replacement for an original JAR cannot qualify as a supporting provider.
 
-A plan may also name a `formalAttempt` with its checker entry, assumptions, assertion and independent JVM inputs. A receipt-bound change-plan job runs it on the same original JARs and records each side’s first checker operation and JVM readbacks.
+A plan may also name a `formalAttempt` with its checker entry, assumptions, assertion and independent JVM inputs. A receipt-bound change-plan job runs it on the same original JARs and records each side’s first checker operation and JVM readbacks. For an exact `public static (I)Z` Boolean predicate over a finite signed `int` guard, a fresh plan can omit `replay.main` and preregister `parameter`, `selectors`, `expected`, `providers`, `batchMode` (`"claims"` whole-guard + false-postcondition batch by default, or `"selectors"` `(I)Z` specialization + false-postcondition control) and a distinct `independentControl` under `controls/` ([`project_formal_predicate.py`](tools/project_formal_predicate.py)). The ordinary `project_worker.py` job then runs direct `jvmcontract replay` in a fresh JVM per selector, checks the independent public Java control with `-Xlog:class+load` origin bindings, executes the strict native batch and qualifies both sides during `brief_queue.py project-publish` without a handwritten replay launcher or follow-up control runner:
+
+```json
+"formalAttempt": {
+  "claim": "D01.law",
+  "entry": "FieldLaw#reciprocal(int)",
+  "parameter": "choice",
+  "assume": "choice >= 0 && choice <= 1",
+  "assert": "result",
+  "selectors": [0, 1],
+  "expected": {"parent": [false, true], "fix": [true, true]},
+  "unwind": 32,
+  "maxArrayLength": 96,
+  "providers": [
+    {"role": "caller", "class": "FieldLaw"},
+    {"role": "module", "class": "org.springframework.data.elasticsearch.core.query.SimpleField"},
+    {"role": "control", "class": "FieldControl"}
+  ],
+  "independentControl": {
+    "class": "FieldControl",
+    "source": "controls/FieldControl.java",
+    "sourceSha256": "<64 hex>",
+    "field": "property",
+    "summary": "Retrieve a fresh descriptor from a real HashMap; require lookup agreement, reflexive equality and non-null inequality."
+  }
+}
+```
+
+Register the module and dependency providers at their exact classpath positions in `runtime.json` under `deployments.pins.providers`. The publisher checks the control JVM against those positions and checks each provider reached during replay. At least one original module must be reached. Put the control in the single registered source file. A control may call the predicate to compare its answer with an independent operation, such as a real map lookup. The worker checks for an upstream method reference and the publisher checks the observations. Review the control source to confirm that the independent operation determines whether the check passes.
 
 A follow-up numbered target can qualify that same predicate on the original caller bytecode. The comparison’s `caller-target.json` identifies the frozen plan, earlier native receipts, target sources, bounds and controls. The publisher checks the ordered upstream dependencies against the original setup, verifies the target receipt and applies the registered oracle to the independently observed JVM inputs. The review retains both the prior readbacks and the new formal result for each revision. A case may link supporting upstream tests and its remaining obligations from `evidence-notes.md`.
 
@@ -333,7 +361,19 @@ decisions. A proposed downgrade from executable work to source-only scope first 
 
 ### Select a registered Lean theorem
 
-For an algebraic subproblem search `python3 jobs/lean.py find --algorithm ALGORITHM --property TEXT`, then select the exact declaration, proposition and domain in the recipe. Two original Java bindings may share a model. Their deployment evidence and qualification remain separate. [Commands, controls and trust profiles](../jobs/lean.md)
+For an algebraic subproblem search `python3 jobs/lean.py find --algorithm ALGORITHM --property TEXT`, then select the exact declaration, proposition and domain in the recipe. Multi-module `lean-kernel-recipe/v1` registrations can declare [`lib/lean/WordLemmas.lean`](../lib/lean/WordLemmas.lean) ahead of a consumer or generated bridge module to discharge sign-extended byte masking, 1–4 byte little-endian packing, 32-bit word splitting/rejoining, rotations by 13 and 15 and XOR unit laws under [`foundational-v1`](../lib/lean/foundational-v1.json):
+
+```json
+{
+  "name": "WordLemmas",
+  "source": "lib/lean/WordLemmas.lean",
+  "sha256": "<64 hex>",
+  "imports": [],
+  "open": ["WordLemmas"]
+}
+```
+
+Two original Java bindings may share a model. Their deployment evidence and qualification remain separate. [Commands, controls and trust profiles](../jobs/lean.md)
 
 ## Whole-brief phase ownership
 

@@ -1,0 +1,99 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-data-elasticsearch/pull/2859",
+  "revisions": {
+    "parent": "7a8a9a15f12a43ebf28a40f2ec389cb6350ad401",
+    "fix": "205d74b6dbdfc640c212d3421ef31bf47e278401"
+  },
+  "entry": "org.springframework.data.elasticsearch.core.query.SimpleField",
+  "questions": [
+    {
+      "id": "D01.1",
+      "role": "Intent",
+      "basis": "The same name, type and object path select the same query field. Equal keys must share a hash.",
+      "deployment": "pins",
+      "control": "D01.3",
+      "expected": {
+        "parent": {
+          "return": "equals=false/false, equalHashIfEqual=n/a"
+        },
+        "fix": {
+          "return": "equals=true/true, equalHashIfEqual=true"
+        }
+      },
+      "args": [
+        "compare",
+        "authors"
+      ],
+      "history": "Compare the two descriptors. Commons 3.3.0-20240516.231221-283 from setup.",
+      "prediction": "Both directions give false → both give true with equal hash codes.",
+      "refutation": "Asymmetric comparison or a merged pair with different hashes or unequal fields."
+    },
+    {
+      "id": "D01.2",
+      "role": "Variation",
+      "basis": "Two nested objects may have identically named properties.",
+      "deployment": "pins",
+      "control": "D01.3",
+      "expected": {
+        "parent": {
+          "return": "equals=false/false, equalHashIfEqual=n/a"
+        },
+        "fix": {
+          "return": "equals=false/false, equalHashIfEqual=n/a"
+        }
+      },
+      "args": [
+        "compare",
+        "editors"
+      ],
+      "history": "Change only the second path to `editors`. Commons 3.3.0-20240516.231221-283 from setup.",
+      "prediction": "False both ways on both revisions.",
+      "refutation": "An equality result that ignores the enclosing path."
+    },
+    {
+      "id": "D01.3",
+      "role": "Control",
+      "basis": "Java equality is reflexive and excludes null.",
+      "deployment": "pins",
+      "control": "D01.3",
+      "expected": {
+        "parent": {
+          "return": "true/false, true/false"
+        },
+        "fix": {
+          "return": "true/false, true/false"
+        }
+      },
+      "args": [
+        "self",
+        "authors"
+      ],
+      "history": "Compare each object with itself, then with null. Commons 3.3.0-20240516.231221-283 from setup.",
+      "prediction": "Each returns true, then false on both.",
+      "refutation": "Either check returns the opposite boolean."
+    },
+    {
+      "id": "D01.4",
+      "role": "Challenge",
+      "basis": "A second write through an equivalent key replaces the existing value.",
+      "deployment": "pins",
+      "control": "D01.3",
+      "expected": {
+        "parent": {
+          "return": "equals=false/false, equalHashIfEqual=n/a, get=null, size=2, first=7"
+        },
+        "fix": {
+          "return": "equals=true/true, equalHashIfEqual=true, get=7, size=1, first=9"
+        }
+      },
+      "args": [
+        "map",
+        "authors"
+      ],
+      "history": "Put `(first,7)` in the map. Get with the second instance, put `(second,9)`, then read size and the value under the first. Commons 3.3.0-20240516.231221-283 from setup.",
+      "prediction": "Parent reads null, then size 2 and value 7. Merge reads 7, then size 1 and value 9.",
+      "refutation": "Equality succeeds but the lookup misses or the second insertion grows the merged map."
+    }
+  ]
+}

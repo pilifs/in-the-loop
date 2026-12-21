@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261221-032000-boolean-predicates-w-d01-selectors-4114a36f",
+  "title": "Review https://github.com/spring-projects/spring-data-elasticsearch/pull/2859 on the pinned landed change",
+  "description": "Spring Data Elasticsearch #2859 · Direct (I)Z predicate replay, independent control and selectors batch",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "public:jvm",
+      "jvmcontract:prove"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-spring-data-ela-2859-091d2bd5947a",
+  "batch": {
+    "id": "boolean-predicates-wave1",
+    "row": "d01-selectors",
+    "work": "4114a36f7b4969557b3890babf61dc5db5dee89ae5e290bc9d133265e3ad20c6"
+  },
+  "submitted": {
+    "at": "2026-12-21T03:20:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "2129c07961180caaff7a017ff7d7458bbc5fa44f39470a028c2b3b8f7b61eddf"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/boolean-predicates-selectors-v1 700529ab3faf17aac9a843ef9b4294c7050395ad619da49552990631f8c990f3",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/boolean-predicates-selectors-v1/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/boolean-predicates-selectors-v1",
+    "key": "700529ab3faf17aac9a843ef9b4294c7050395ad619da49552990631f8c990f3",
+    "inputs": {
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/boolean-predicates-selectors-v1/comparison.json": "796a4a342e62115e78f3215b7c27ea55193ab933019e99088771deead1bba1ac",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/boolean-predicates-selectors-v1/plan.json": "c7c636dd51cbe7ae6cb7aaba2913866cf9bbb026824360c51bbc6638bdb6da99",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/boolean-predicates-selectors-v1/handoff.json": "c0ea789aa2a1d176b77ecd2e7f253eda8aa721708ed9eb76ee5b6b60060ec4df",
+      "llm-dlc/tools/project_worker.py": "22debc7a8ca1e2f9d15ce6b74accf7ca9072f703c81efe7876fb477bf1ea7c9e",
+      "llm-dlc/tools/project_evidence.py": "4bf2139f1c4331cec00a32a038d590d1a5792a7596d51d237690f4742e4b043d",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "e92910d6b7749e7665c991f99bc256b08689e5254f0e34bc6e1bd3314171cd79",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/boolean-predicates-selectors-v1/public/comparison.json": "d7c2a7b75da822ad6954c281e9f964f76a6de88b928a410368ea65e21f7406ee",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/boolean-predicates-selectors-v1/public/runtime.json": "7d6860d7bf17572cc77eb46881ef3b55388316e902429a5e8f39195c3af3f884",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/boolean-predicates-selectors-v1/public/caller/FieldLaw.java": "dabe4a7a3154d79342ae5c1d7b73d51ca1d08219a33fd4f7c829b83bf00ba895",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/boolean-predicates-selectors-v1/public/caller/Fields.java": "27a5b43fd69d30fb9f368bf33cd3b963638f706aa06a17982ad976261bd59e21",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/boolean-predicates-selectors-v1/public/caller/PublicCaller.java": "5b4211594a8d3e79384a4fbc37441d2faa850ce7dcc60473da6b57ae2b1ab332",
+      "verification/projects/spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/boolean-predicates-selectors-v1/public/controls/FieldControl.java": "3c1fa26a9d4bd022550ec34de674708b8267cc6eab8177672a2efc356a9fdc2b"
+    }
+  },
+  "format": 6
+}

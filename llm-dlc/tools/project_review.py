@@ -624,6 +624,9 @@ def collect(root, pair, view):
                 # every schedule of a registered scenario on the original classes, read again from its run records
                 import project_schedule_cover
                 answer = project_schedule_cover.qualify(root, directory, row, plan, raw, out)
+            elif row["kind"] == "qualified-formal":
+                import project_formal_predicate
+                answer = project_formal_predicate.qualify_review(root, directory, row, plan, handoff, raw, receipt, out)
             else:
                 answer = {**row, "conclusion": "open"}
                 formal = plan.get("route", {}).get("formalAttempt", {})
@@ -871,6 +874,19 @@ def render(review, directory=Path(".")):
                                     f"[Earlier attempt at unwind {prior['unwind']}]({proof['previousReceipt']})")
                     if proof.get("firstOperation"):
                         message += f" First unresolved operation — {proof['firstOperation']}."
+                elif sq := row.get("selectorQualification"):
+                    ctrl_field = sq["independentControl"].get("agreeField") or sq["independentControl"].get("field")
+                    message += (
+                        f" {sq['summary']} Native checker grade `{sq['nativeGrade']}` "
+                        f"(`{sq['batchMode']}` batch, false-control witness `{sq['falseControlWitness']}`). "
+                        f"Independent control `{sq['independentControl']['class']}` (`{ctrl_field}`) "
+                        f"agreed on all {sq['selectorCount']} selector(s). "
+                        f"[Direct replay]({sq['replayReceipt']}) · "
+                        f"[Independent control]({sq['controlReceipt']}) · "
+                        f"[Native batch]({sq['nativeReceipt']})"
+                    )
+                    if row.get("formalConclusion") == "open":
+                        message += f" The strict checker remains open at `{row['checkerBlocker']}`."
                 else:
                     message += f" The strict checker remains open at `{row['checkerBlocker']}`."
                     if offer := row.get("offeredBounds"):

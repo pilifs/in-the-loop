@@ -66,7 +66,7 @@ deciding differently. Update the row when a responsibility moves.
 
 | Decision | Owner | A working control |
 |---|---|---|
-| Proof serialization: what `prove --json` and `equivalence --json` print, the wire version, the process exit | [`src/proof_wire.rs`](src/proof_wire.rs) writes it and [`python/jvmcontract_io.py`](python/jvmcontract_io.py) reads it ([Proof output](#proof-output)) | [`test_proof_output.py`](../examples/tools/targets/test_proof_output.py): one archived row and three changed copies through every reader |
+| Proof serialization: what `prove --json`, `equivalence --json`, `replay --json` and `--batch-json` print, the wire version, the process exit | [`src/proof_wire.rs`](src/proof_wire.rs) and [`src/batch.rs`](src/batch.rs) write them and [`python/jvmcontract_io.py`](python/jvmcontract_io.py) reads them ([Proof output](#proof-output)) | [`test_proof_output.py`](../examples/tools/targets/test_proof_output.py): archived rows, batch envelopes and live `(I)Z` replay/specialization checks |
 | Prefix semantics, abstract returns and stream assumptions | [boundary.rs](src/bmc/boundary.rs) and [property.rs](src/property.rs) | [Scoped positive, negative and JVM controls](tests/scoped.rs) |
 | Class inventory, disassembly and method localization | [class_inspect.rs](src/class_inspect.rs), [deploy_diff.rs](src/deploy_diff.rs) and the [live Python adapter](../examples/tools/targets/jvm_inspect.py) | [Method and call-site parity](tests/inspect_diff.rs) |
 | The bytes and canonical ordered member list of a ZIP or ZIP64 file | [archive_id.rs](src/archive_id.rs) and [zip.rs](src/zip.rs), with [archives.py](../jobs/archives.py) for bootstrap and older binaries | [Python parity and integrity checks](tests/archive_tools.rs) |
@@ -74,6 +74,7 @@ deciding differently. Update the row when a responsibility moves.
 | Semantic proof methods and array induction | [Native BMC](src/bmc/mod.rs), [equivalence](src/equivalence.rs) and [induction.rs](src/induction.rs) own the obligations. [The target adapter](../examples/tools/targets/array_induction_native.py) binds the inputs. | [Byte-for-byte induction formula parity](tests/induction.rs) |
 | Solver pass boundaries, SAT assignments and LRAT certificates | [lrat.rs](src/bmc/lrat.rs) owns evidence generation and independent verification. [The Python adapter](python/jvmcontract_lrat.py) binds the ordinary receipt. | [Cross-reader evidence controls](tests/lrat_wire.rs) |
 | TLC command and state dump | [tla.rs](src/tla.rs) runs the model. [jvm_protocol.py](python/jvm_protocol.py) compares the registered invocation and dump. | [Three-state exploration and evidence job](../verification/experiments/jvmcontract-18/controls.py) |
+| Shared Lean 32-bit word lemmas and kernel-checked recipes | [`lean/WordLemmas.lean`](lean/WordLemmas.lean) proves byte masking, little-endian packing, word splitting/rejoining, rotations and XOR units under [`lean/foundational-v1.json`](lean/foundational-v1.json); [`python/lean_kernel.py`](python/lean_kernel.py) and [`python/lean_application.py`](python/lean_application.py) check [`lean/Inspect.lean`](lean/Inspect.lean) exports and Java archive bindings | [`test_project_lean.py`](../llm-dlc/tools/test_project_lean.py): recipe validation, stale-archive and wrong-algorithm refusals |
 | Receipt qualification: whether what a run reported answers the frozen claim | [`qualification.py`](../examples/tools/targets/qualification.py), with the consumer's own checks ([`native_selectors.py`](../examples/tools/targets/native_selectors.py)'s `disposition`, [`accept.py`](../examples/tools/accept.py)) | [`test_qualification.py`](../examples/tools/targets/test_qualification.py) |
 | Benchmark scoring: what a valid engine answer is worth against the expected one | [`benchmark/run.py`](benchmark/run.py)'s `classify` | [`benchmark/test_run.py`](benchmark/test_run.py) |
 
@@ -437,7 +438,7 @@ On `construct`, `--allow-non-public` places the generated producer and observer 
 
 Use `prove --engine native --gaps strict --json` with one of the following options. Each worker gets separate class lookup caches, shared read-only archive data and the original initializer snapshot. Solvers, mutable program state, time limits and work folders are per item. `--batch-jobs N` selects 1 to 64 workers, with one by default. Supply a fresh `--work` folder to retain the generated classes and item directories.
 
-- `--selectors-range 0:95` specializes a public static `(I)I` target and `--assert 'result == 1'`. The bounds are inclusive. The emitter evaluates the original `--assume` expression for every value, writes an admission class and a class with one constant call site per value, and proves the admitted calls.
+- `--selectors-range 0:95` specializes a public static `(I)I` target with `--assert 'result == 1'` or an `(I)Z` target with `--assert result`. The bounds are inclusive. The emitter evaluates the original `--assume` expression for every value, writes an admission class and a class with one constant call site per value, and proves the admitted calls. Use decimal literals without leading zeros. The selector qualifier refuses ambiguous octal spellings because Java and the native parser can assign them different values.
 - `--split-range 0:95:8` proves 12 disjoint closed intervals of eight values each. Each leaf keeps the original assumption and assertion. The result is scoped to the requested interval.
 - `--batch-json FILE` reads a `jvmcontract-batch/v1` request. Use `-` for standard input. A `claims` request contains `items`, each with a unique `id`, a `target`, an optional `assume` and an `assert`. A `selectors` request takes `lo` and `hi` and optionally `emit_only`, which generates bytecode without proving any item. An `intervals` request takes `lo`, `hi` and `cells`. Every cell has a closed `lo` and `hi`. The checker rejects gaps, overlaps and reordering before solving.
 
@@ -468,6 +469,25 @@ ingestion), the native-selector check, live and archived, the benchmark and the 
 - `prove --json` prints an array with one object for each property, in the order declared. `equivalence --json`
   prints one object. Each object is the outcome with `wire_version` beside its fields, 1 today; output from before
   the field has none and counts as version 0. A reader refuses a version it does not know, whatever the rest says.
+- `prove --batch-json REQUEST --json` prints one `jvmcontract-batch-result/v1` envelope with ordered `items`
+  (one versioned `prove` outcome and exit per item) and exits with the maximum item exit; `read_batch` in
+  [`python/jvmcontract_io.py`](python/jvmcontract_io.py) verifies the schema, item IDs/order/count, optional
+  target/guard/assertion bindings, per-item outcomes and aggregate exit. Constant selector specialization
+  ([`src/batch.rs`](src/batch.rs)) supports both `(I)I` (`()I` calls with `result == 1`) and `(I)Z` (`()Z` calls with
+  `result`, including `CONSTANT_InterfaceMethodref`), keeping `Admission.class` integer admission methods compatible.
+- `replay TARGET --classes DIR [--classpath JAR ...] --input N ... --json` ([`src/jvm_witness.rs`](src/jvm_witness.rs))
+  invokes an exact `public static (I)Z` Boolean predicate from `--classes` directly in a fresh original JVM per
+  signed 32-bit selector without a handwritten `main(String[])` launcher, printing `jvmcontract-predicate-replay/v1`
+  (`read_replay` in [`python/jvmcontract_io.py`](python/jvmcontract_io.py)). A nonzero JVM exit, `System.out` noise,
+  thrown exception or class-origin mismatch clears `returned` and exits non-zero. On JDK 9 and later replay checks
+  file-backed class loads against the ordered classpath, including providers reached through JAR manifests.
+  JDK 8 records only the predicate owner’s code source. Use a fresh `--work` directory to retain per-call logs.
+
+```sh
+jvmcontract replay 'FieldLaw#reciprocal(int)' --classes build/caller --classpath module.jar --input 0 --input 1 --json
+jvmcontract prove 'FieldLaw#reciprocal(int)' --classes build/caller --classpath module.jar \
+    --engine native --gaps strict --assume 'choice >= 0 && choice <= 1' --assert result --selectors-range 0:1 --json
+```
 - The process exits with 0 when every outcome is verified and with 1 when any is a violation or unverifiable: the
   maximum over a run's rows, so a refuted property among verified ones exits with 1 and each row keeps its own
   result. Exit 2 is the tool's failure, with no outcome.

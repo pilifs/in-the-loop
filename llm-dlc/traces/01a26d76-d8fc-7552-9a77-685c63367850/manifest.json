@@ -12,31 +12,37 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-15T06:06:07.342Z",
-  "duration_seconds": 181932,
+  "ended": "2026-12-21T05:32:31.057Z",
+  "duration_seconds": 698315,
   "stats": {
-    "turns": 6,
-    "api_calls": 365,
-    "tool_calls": 678,
-    "tool_errors": 9,
-    "compactions": 3,
-    "peak_context_tokens": 301370,
+    "turns": 8,
+    "api_calls": 605,
+    "tool_calls": 1141,
+    "tool_errors": 18,
+    "compactions": 4,
+    "peak_context_tokens": 365118,
     "usage": {
-      "input_tokens": 834480,
-      "output_tokens": 113361,
-      "cache_read_input_tokens": 64417944,
+      "input_tokens": 1396490,
+      "output_tokens": 195678,
+      "cache_read_input_tokens": 119023582,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 356,
-    "Bash": 290,
-    "apply_patch": 32
+    "exec": 587,
+    "Bash": 505,
+    "apply_patch": 42,
+    "wait": 7
   },
   "files_touched": [
     "ARCHITECTURE.md",
+    "examples/tools/targets/native_selectors.py",
+    "examples/tools/targets/test_proof_output.py",
     "jobs/lean.md",
+    "lib/README.md",
     "lib/python/lean_application.py",
+    "lib/src/batch.rs",
+    "lib/src/jvm_witness.rs",
     "llm-dlc/durable-briefs.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent.md",
     "llm-dlc/loops/16-durable-brief-records.md",
@@ -45,6 +51,7 @@
     "llm-dlc/tools/brief_queue.py",
     "llm-dlc/tools/brief_records.py",
     "llm-dlc/tools/durable_brief.py",
+    "llm-dlc/tools/project_formal_predicate.py",
     "llm-dlc/tools/project_lean.py",
     "llm-dlc/tools/single_run.py",
     "llm-dlc/tools/test_durable_brief.py",
@@ -99,24 +106,38 @@
     {
       "index": 3,
       "started": "2026-12-15T06:04:15.198Z",
-      "ended": "2026-12-15T06:06:07.342Z",
-      "turns": 1,
-      "api_calls": 11,
+      "ended": "2026-12-21T05:15:06.853Z",
+      "turns": 2,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 44260,
-        "output_tokens": 3570,
-        "cache_read_input_tokens": 396861,
+        "input_tokens": 401317,
+        "output_tokens": 57385,
+        "cache_read_input_tokens": 39869596,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 53507
+      "peak_context_tokens": 365118
+    },
+    {
+      "index": 4,
+      "started": "2026-12-21T05:15:06.862Z",
+      "ended": "2026-12-21T05:32:31.057Z",
+      "turns": 1,
+      "api_calls": 96,
+      "usage": {
+        "input_tokens": 204953,
+        "output_tokens": 28502,
+        "cache_read_input_tokens": 15132903,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 213746
     }
   ],
   "log": {
-    "sha256": "ac00c5629c8edf648605d687a5b2729be8aeadc25cf804ac9036af3f8a1ffea7",
-    "bytes": 6115068,
-    "lines": 2819,
+    "sha256": "f58a21494a0ab38661bb1e2597f11ed1c11e65e08e4ce6ecd5c5c6c7a64a7e28",
+    "bytes": 10453346,
+    "lines": 4705,
     "gzip_bytes": null,
-    "cutId": "37b2bcb2c9e3b19f7bed82648543549bd51aa7fc96a5866a9776ae5ba4e1a694",
+    "cutId": "d2be7b72ba2f8ddc16de5ab17defa1fb813769557239dc84c5d56a3c199303f9",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -241,6 +262,78 @@
       "summary": "Interim setup record for boot-u01-u05-archives",
       "body": "The input lock is pinned and the five landed-tests task jobs are queued; they wait for resolution jobs, which the watcher admits. setup.py record wrote the interim record into llm-dlc/loops/boot-u01-u05-archives-setup.md: nothing ready yet, all five waiting, three judgment calls (no routing index or comparison; loader/spring-boot-loader closure at tests-run; signature keys).",
       "log_sha256": "ac00c5629c8edf648605d687a5b2729be8aeadc25cf804ac9036af3f8a1ffea7"
+    },
+    {
+      "change_id": "qvktmypvrsoktlplvwztysvtlwlrsoyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind Lucene calculus evidence to the shared word lemmas",
+      "body": "Require the named WireRecords module and match the WordLemmas digest when the recipe or archive declares one. Keep single-module v1 readback working. Exercise the actual v2 plans, compare the exported propositions and control with v1, reject a changed dependency, and run the bridge generator in the existing tool-tier test.\n\nAll 21 project Lean tests and test-cost lint passed. Reopened both staged Lean reviews and checked their original collectors against the prepared revisions. No proof was rerun.",
+      "log_sha256": "858554988b3305f25dfaed9cb69af0fcca35e5dd67f6671ea1acb7c9cc2b0be9"
+    },
+    {
+      "change_id": "tpxxuwswzzwrrssumltptpxmuwuprxoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reject substituted providers and incomplete predicate replay records",
+      "body": "A manifest could redirect a helper to an unlisted JAR and change the answer while replay still succeeded. Check observed file providers against the checker’s selected classes on JVMs with class-load logging. Bind the predicate to --classes, verify process exit and output, require a JDK identity, and preserve existing call directories. Match the replay target and owner origins in the Python reader.\n\nThe manifest substitution fixture now fails with the offending provider. Passed 12 Rust tests covering witness calls, wire output, paired arrays and the CLI, 36 Python wire and proof-output tests, and cost lint. All six staged reviews still render identically.",
+      "log_sha256": "69e488b867dffe91508d546385575f87cc78f7c806e9d1cc40861ebc737640d1"
+    },
+    {
+      "change_id": "msmpyuloknuvuqonumztslnxpqnpywlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check Boolean selector replays and interval claims on readback",
+      "body": "Compare the replay JDK version to JAVA_VERSION in the archived JDK record. Require the correct predicate class digest, interface flag, selector and deployment at both checks. Reject ambiguous leading-zero guard constants, ill-typed selector evidence, unversioned batch items, invalid timings and interval substitutions that preserve the guard but change the target or assertion.\n\nPassed 28 proof-output, JAR and JDK tests with a live Boolean interface refutation, 18 wire tests and cost lint. Validated all 208 historical integer-selector records (13,739 rows) and reopened the six staged project reviews without changing their grades or renderings.",
+      "log_sha256": "8b7fbe57a55628c71b3460d82a22a665170bcd6a38aac345f5f50fb264a6805f"
+    },
+    {
+      "change_id": "uoysmvtkwoxzwoxvyusmzqmtowzzunvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Match predicate controls and witnesses to the registered deployment",
+      "body": "Check each provider at its recorded position and digest across the control and direct JVM, and check the replay against the native classpath. Compile the registered control source alone and reject an oracle field that aliases the predicate. Require a typed, admitted witness and the registered strict int statement before grading. Add provider substitution and false-witness tests and update the project guide and test inventory.\n\nAll 131 targeted Python tests passed under the test runner’s isolated environment. Cost estimate, tag and lint passed. All eight Spring sides qualified identically from the collected outputs and all six review renderings matched the staged files.",
+      "log_sha256": "0b6afb65c5515491ada794286f232acb21e643d20c5f1a328bb144bf0c17a715"
+    },
+    {
+      "change_id": "okyrkplwvnmryooyqsrqmsrxrqsnvxzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Align predicate and word lemma results with collector evidence",
+      "body": "Separate summed step times from elapsed job times. Correct the integer task counts, classpaths, authoring costs, replay and specialization descriptions, checker exits and the scope of the Lean controls. Preserve both Spring grades, all kernel results and Lucene’s open Java obligations.\n\nVerified 114 collector outputs, all 312 admitted Example 345 results, the matched Spring deployments, both Lean readiness receipts and 117 relative links. The documentation-only change selected no tests.",
+      "log_sha256": "1d47877a4f3a4b5aaf6754bf7fa7d93444e5310a85a7b446482b2fad03f27b93"
+    },
+    {
+      "change_id": "okvxuutxrrtsywyynpsswqxsquttmpzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the Boolean predicates and word lemmas review",
+      "body": "Added the review fixes, prepared revision IDs, verification and follow-ups through the durable brief delivery annotation. Confirmed the prepared input and definition are byte-identical and the review section round-trips. All 131 targeted Python tests, 12 Rust tests and three durable review tests passed on the stable tree. The brief alone selected no tests and cost lint passed.",
+      "log_sha256": "5e9b7374d03bdbd7445dc6d19ddfed98cd0ba63b7f9a8e141a223ad60bc8bfcd"
+    },
+    {
+      "change_id": "uxspvsxztnrlmlkpppqqtknxtvrnkvxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the requested JVM descriptor before selector specialization",
+      "body": "The emitter selected a Boolean member for Law#holds(I)I because method lookup treated a JVM descriptor as a bare name. Resolve the int overload once and check the exact descriptor before generating any calls. Keep Java parameter-list targets and integer specializations working.\n\nVerified all three Rust batch tests, the cross-language predicate replay test and cost lint. An emit-only CLI fixture with int and long overloads accepted (int) and (I)Z and refused (I)I, (J)Z, (long) and trailing text.",
+      "log_sha256": "e08bf440ef68edee4ac3b722da34ac67aba9ee2abe2176dfcb54b24c38013e65"
+    },
+    {
+      "change_id": "svmtlszzxlxvzusotnqymswpovknxozp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck strict selector batch evidence in both publishers",
+      "body": "A versionless specialized Boolean proof could qualify on readback, as could one carrying an assumed or contracted gap. Check each saved batch outcome against its recorded version, target, exit, assumptions and status in the example and project readers. Check live partition types and require Boolean member metadata. Preserve older integer receipts.\n\nAdded two unit controls and refreshed the inventory. All 102 targeted Python tests passed, including the live CLI check. Cost estimate, tag and lint passed. Revalidated 208 integer archives with 13,739 checked rows and all eight Spring sides. All six staged Markdown reviews matched byte for byte.",
+      "log_sha256": "7aa72bd1bdad1347d412f7b2f875c27c96b4c8a4fa21dff4e3f662a1b1f44472"
+    },
+    {
+      "change_id": "krkxvrwnwzymmmssonulxyllykzrnnuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record final selector checks in the durable review notes",
+      "body": "Record both passes, the descriptor and retained-evidence fixes, and the remaining limit on checking archived specialization commands and envelopes. Replaying the delivery annotations reproduces the file exactly. The prepared definition, body and settings stayed byte-identical.\n\nChanged tests on the stable tree of 998ed0df2303 passed all 244 selections, receipt 01e4ded410b14c9691da92985810cff4. All six skipped Python tests passed separately with the built checker. The 19 remaining skips are proof-tier Rust tests. All 24 durable brief tests passed after the annotation and the brief alone selected no additional tests.",
+      "log_sha256": "f58a21494a0ab38661bb1e2597f11ed1c11e65e08e4ce6ecd5c5c6c7a64a7e28"
     }
   ],
   "logs": {
@@ -328,6 +421,87 @@
       "lines": 2819,
       "gzip_bytes": null,
       "cutId": "37b2bcb2c9e3b19f7bed82648543549bd51aa7fc96a5866a9776ae5ba4e1a694",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "858554988b3305f25dfaed9cb69af0fcca35e5dd67f6671ea1acb7c9cc2b0be9": {
+      "url": null,
+      "bytes": 7719196,
+      "lines": 3191,
+      "gzip_bytes": null,
+      "cutId": "9081481093fccda73738dc8e5622398f1ce6f3f2873d37634d27cde967df9766",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "69e488b867dffe91508d546385575f87cc78f7c806e9d1cc40861ebc737640d1": {
+      "url": null,
+      "bytes": 7907399,
+      "lines": 3384,
+      "gzip_bytes": null,
+      "cutId": "8b91cee54aec590bedb03b6f7f73a343828fda81e658d0a482fbcdf7174f4f27",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "8b7fbe57a55628c71b3460d82a22a665170bcd6a38aac345f5f50fb264a6805f": {
+      "url": null,
+      "bytes": 8113610,
+      "lines": 3525,
+      "gzip_bytes": null,
+      "cutId": "8a4f1fab2a1e3582772af8569a189605e299f4ce0b0ab08e8db739180a9c0ad3",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "0b6afb65c5515491ada794286f232acb21e643d20c5f1a328bb144bf0c17a715": {
+      "url": null,
+      "bytes": 8427542,
+      "lines": 3717,
+      "gzip_bytes": null,
+      "cutId": "b725db12a7119486d8c521d7812bab4094577b56e77e5d2b0936b89e64c60582",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "1d47877a4f3a4b5aaf6754bf7fa7d93444e5310a85a7b446482b2fad03f27b93": {
+      "url": null,
+      "bytes": 8668237,
+      "lines": 3857,
+      "gzip_bytes": null,
+      "cutId": "1713c86f77ad9ff73b9e2856147d503fd5876ea5976ca579c04be52774ccc204",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "5e9b7374d03bdbd7445dc6d19ddfed98cd0ba63b7f9a8e141a223ad60bc8bfcd": {
+      "url": null,
+      "bytes": 8749714,
+      "lines": 3935,
+      "gzip_bytes": null,
+      "cutId": "1d277b6716f288410d600d6451b7d492ffa4227d384f7d7a72a9dfbddc85b512",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "e08bf440ef68edee4ac3b722da34ac67aba9ee2abe2176dfcb54b24c38013e65": {
+      "url": null,
+      "bytes": 9917890,
+      "lines": 4226,
+      "gzip_bytes": null,
+      "cutId": "e13a2dc0b35e9801ae50c8c7f151bcc7415f71ecbdba5ae947a0298c1a42fbaf",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "7aa72bd1bdad1347d412f7b2f875c27c96b4c8a4fa21dff4e3f662a1b1f44472": {
+      "url": null,
+      "bytes": 10122199,
+      "lines": 4381,
+      "gzip_bytes": null,
+      "cutId": "5c08d9757c012dbd7d0f119178ee34cd8a9722462e818ce24142d226de2524d9",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "f58a21494a0ab38661bb1e2597f11ed1c11e65e08e4ce6ecd5c5c6c7a64a7e28": {
+      "url": null,
+      "bytes": 10453346,
+      "lines": 4705,
+      "gzip_bytes": null,
+      "cutId": "d2be7b72ba2f8ddc16de5ab17defa1fb813769557239dc84c5d56a3c199303f9",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }

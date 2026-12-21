@@ -327,7 +327,11 @@ def run_public(plan, handoff, task, asset, out, work, result):
                       for deployment in measured["deployments"].values() for row in deployment["observations"]]
     spec = plan["route"].get("formalAttempt")
     if spec and spec["claim"] not in result.get("roleAdmission",{}).get("blocked",{}):
-        run_native_attempt(spec, asset, jdk, cache, bound["pins"], work, out, result)
+        import project_formal_predicate
+        if project_formal_predicate.is_qualified_predicate(spec):
+            project_formal_predicate.run_worker(plan, asset, jdk, cache, bound["pins"], work, out, result)
+        else:
+            run_native_attempt(spec, asset, jdk, cache, bound["pins"], work, out, result)
 
 
 # The first strict attempt's bounds. A loop that goes round more often is named in the row with the bound that covers
