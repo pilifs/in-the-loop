@@ -34,6 +34,7 @@ spawns JBMC or TLC, or goes over the tool tier's limits.
 """
 import argparse
 import atexit
+import functools
 import hashlib
 import importlib
 import json
@@ -834,10 +835,11 @@ def _shown(argv, env):
 RUST_INPUTS = re.compile(r"^lib/(?!tools/|README\.md$|.*\.md$)|^lib/tools/(test_costs|cost_tier)\.py$")
 SKIP_DIRS = {".git", ".jj", "target", "node_modules", "__pycache__", ".state"}
 # Files a test is not taken to read by naming them: records and generated files that every few modules name (the
-# trace index, the decision records, job results), and the test inventory, which every test file names through the
-# shared cost decorator. A test of them is chosen as any other, by changing or importing what changed.
+# trace index, the decision records, job results, the findings), and the test inventory, which every test file names
+# through the shared cost decorator. A test of them is chosen as any other, by changing or importing what changed.
 NOT_BY_NAME = re.compile(r"^(llm-dlc/traces/|llm-dlc/index\.json$|llm-dlc/README\.md$|llm-dlc/decisions/|verification/results/|"
-                         r"verification/jobs/|lib/tests/costs\.json$|examples/index\.json$|examples/README\.md$)")
+                         r"verification/jobs/|verification/findings\.md$|lib/tests/costs\.json$|examples/index\.json$|"
+                         r"examples/README\.md$)")
 INVENTORY_PATH = "lib/tests/costs.json"
 TIERS_READS = re.compile(r"lib/tools/(test_costs|cost_tier)\.py")
 # A case's own folder (the Proof Workflow's cases, one a pull request): its path, and its repository. What is in it
@@ -1220,6 +1222,11 @@ def bridge_build(runs, jobs):
                      "-p", "itl-bridge", "--target-dir", env["CARGO_TARGET_DIR"], "-j", str(max(1, jobs))], env, cwd)
 
 
+@functools.lru_cache(maxsize=2)  # one test's own strings and its whole text, asked for once per changed guide
+def _whole(text):
+    return frozenset(part.strip() for part in text.split("\n"))
+
+
 def _names(c, own, text, indirect=False):
     """Whether a test's code names the changed file C: a script it runs, or a file that it, or a module it imports,
     reads. OWN is the test's own strings, TEXT those and the strings of the modules it imports itself.
@@ -1236,7 +1243,7 @@ def _names(c, own, text, indirect=False):
     if example := EXAMPLE_LOCAL.match(c):
         return example[1] in text
     if c.endswith(".md"):
-        whole = {part.strip() for part in (text if "/" in c else own).split("\n")}
+        whole = _whole(text if "/" in c else own)
         return c in whole or distinctive and name in whole
     if c.endswith(".py") and not indirect:
         text = own

@@ -116,8 +116,8 @@ python3 lib/tools/test_costs.py run --changed --from BASE --indirect
 
 `BASE` is the commit the work started from. The agent that hands the work over runs this. In a reviewed run the
 pre-landing reviewer does. Say in the handoff that it ran and how it ended. A watcher asked to land work that
-doesn't say so runs it on that revision first. For a merge resolved by hand leave out `--from`, which compares
-the result with each parent. Fix what fails before the landing.
+doesn't say so runs it on that revision first. For a merge resolved by hand, leave out `--from`. The run then
+compares the result with each parent. Fix what fails before the landing.
 
 **Why:** changing any shared tool chose about 200 of 348 test files, five minutes or more before every commit. The
 documentation run of 2026-12-21 spent 97 of its 180 active minutes choosing and running tests. The price is that
@@ -646,7 +646,8 @@ update-stale` then resets the files on disk: edits jj had not yet seen were sile
 again 2026-11-17), and the working-copy change can be left in two copies.
 
 - Run `python3 llm-dlc/tools/unstale.py` at the workspace root. If it cannot reconcile copies,
-  keep its backup, inspect `jj log -r 'change_id(@)'` and report the diagnostic to a person.
+  keep its backup, list the copies with `jj --ignore-working-copy log -r 'change_id(ID)'`, where `ID` is the
+  change ID of `@`, and report the diagnostic to a person.
   Do not abandon either set of edits or try `update-stale` directly.
 - A loop does this itself. `feature-loop.sh` reads `@-` before and after each turn, while its agent isn't working.
   On a stale working copy it runs `unstale.py` there, and says so in its log and summary. It stops for a person

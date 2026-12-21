@@ -247,8 +247,12 @@ watcher's place reads `brief_queue.py status` and carries on.
   the reason, and hand over with `next --finished`. The question itself names what waits (`cycle.waitingBehind`)
   and the run's stopping point (`cycle.stoppingPoint`): a run past its stopping point, with briefs behind it,
   stops.
-- **When a client refuses a session** (Codex's cybersecurity filter, say), start the brief's domain run again by
-  hand:
+- **When a provider's filter stops a run** (Codex's cybersecurity filter, say), hold the entry with
+  `hold NAME --policy provider-filter-stop --reason TEXT`, record the case, the step and the stop's words in
+  VF-061 (`verification/findings.md#vf-061`), and let the queue go on. Never retry the same material or give
+  it to another model or client. That would be a way round the filter (the user, 2026-11-27).
+- **When a session is lost, or the user asks for a fresh one after a filter stop,** start the brief's domain run
+  again by hand:
   - use a new name and a new session, with the queue's prompt files (`~/.cache/in-the-loop/prompts/NAME-*.txt`);
   - point the queue at it with `brief_queue.py set NAME run=NEWNAME`;
   - for later briefs to continue the new session, nothing is needed: `previous` follows the queue's last start of

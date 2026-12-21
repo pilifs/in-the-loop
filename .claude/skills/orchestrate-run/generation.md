@@ -72,9 +72,9 @@ From it the author writes three things:
 
 `brief_queue.py`'s `brief` step then checks that the landed brief names every pull request of the list. When one
 is missing, it says so and the landing is undone in the queue's record: continue the run
-(`single_run.py generate NAME-generate`), and `next --finished` lands it again. A filter stop or a lost session is
-handled as for a domain run ([`queue.md`](queue.md), "When a client refuses a session"), with a new name and
-`brief_queue.py set NAME run=NEWNAME`. Record a new author's session with
+(`single_run.py generate NAME-generate`), and `next --finished` lands it again. A filter stop holds the entry, as for a
+domain run ([`queue.md`](queue.md), "When a provider's filter stops a run"). A lost session is started again there
+with a new name and `brief_queue.py set NAME run=NEWNAME`. Record a new author's session with
 `brief_queue.py defaults --last-generate-session ID`.
 
 The same step counts what the brief shows of the four case rules: the cases with a `Variation` row and those

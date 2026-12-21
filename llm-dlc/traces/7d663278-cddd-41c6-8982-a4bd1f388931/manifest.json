@@ -284,6 +284,14 @@
       "summary": "Pass the plan-attempts test in a colour terminal",
       "body": "The plan-attempts test closes its output stream, and Python 3.14's argparse asks that stream whether it is a terminal when colour is allowed. The test now sets NO_COLOR. It failed in this terminal before and passes now.\n\nVF-138 stays open for the stale jvmcontract in the default checkout. VF-136 notes that 49afb17a registered the missing runner scope and that a default run is what is left. VF-120 and VF-123 point at the planning handoff, where the open questions of the removed root manual now live.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b"
+    },
+    {
+      "change_id": "vmvpwkwlutyoysuxnqqyurlwnlzrknrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct the guides that the documentation run rewrote",
+      "body": "A comparison with the guides as they were before the documentation run found a few places where the new text was wrong or had dropped something a reader needs.\n\n- A native proof has no replay behind it, and the guide no longer said so or how to check one with JBMC. Its link to the circuit tests led to the wrong file.\n- The JBMC tests in heap.rs pass without JBMC. The guide said a passing run means they ran.\n- The recovery command for a workspace with two copies of its change did not parse. The tool now prints one with the change's own ID.\n- The watcher's skill said to restart by hand after a provider's filter stops a run, against the user's rule of 2026-11-27. Such a run is held, and its material goes to no other model or client.\n- A raw submission of a brief's shared setup manifest is refused only when the launch context is present. The guide promised a refusal in every case.\n- The measuring recipe required cargo-nextest, which the runner cannot find, so the job could never start. The step checks for it instead.\n- An unverifiable result fails the build, an open investigation holds up its promotion, and an interrupted batch of loop commands has an unknown outcome. The guides say so again.\n\nThe test selector also stops choosing tests because they name verification/findings.md. An edit to a finding chose 41 test files, and only the retirement check reads the real file. A change to many guides at once is chosen for faster.\n\nVerified against the code for each item, with the link and retirement checks clean.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0c9524aa34a7f5188ef47ceee7f82c9907643c20936c67717bb8cae2b454572b"
     }
   ],
   "logs": {

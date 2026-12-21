@@ -167,6 +167,7 @@ NAMED_FILES = {
     "tools/test_reads_notes.py": 'from pathlib import Path\nNOTES = Path("llm-dlc") / "operating-notes.md"\n',
     "tools/test_points_at_guides.py": 'HELP = "see jobs/README.md, llm-dlc/operating-notes.md and README.md"\n',
     "tools/test_root_guide.py": 'from pathlib import Path\nGUIDE = Path("..") / "README.md"\n',
+    "tools/test_numbers_findings.py": 'PAGE = "verification/findings.md"\n',
     "tools/checkout.py": 'PAGE = "README.md"\nSCRIPT = "tools/script.py"\nRECORD = "data/record.json"\n',
     "tools/test_made_up_checkout.py": "import checkout\n",
     # Examples: every one has an example.json.
@@ -199,6 +200,8 @@ class DirectNames(unittest.TestCase):
             self.assertEqual(self.chosen("README.md", indirect=indirect), {"tools/test_root_guide.py"})
             self.assertEqual(self.chosen("jobs/README.md", indirect=indirect), {"tools/test_reads_guide.py"})
             self.assertEqual(self.chosen("llm-dlc/operating-notes.md", indirect=indirect), {"tools/test_reads_notes.py"})
+            # A record that dozens of made-up checkouts hold is read by none of them.
+            self.assertEqual(self.chosen("verification/findings.md", indirect=indirect), set())
 
     def test_an_example_s_file_chooses_the_tests_that_name_the_example(self):
         self.assertEqual(self.chosen("examples/060-made-up/example.json"), {"tools/test_one_example.py"})
