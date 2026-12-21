@@ -1078,16 +1078,19 @@ the lookup; a brief or a setup written by hand has no text to do it.
 
 ## A run's results page says where the work stops
 
-For an ordinary run, keep a `## Stopping point` in `llm-dlc/loops/NAME-results.md`.
-If the user keeps a direction open, preserve that decision and report progress under the chosen heading.
-Use the brief’s filename without `.md`.
-For an accepted brief retained under a digest, [recover NAME from the admitted definition](../briefs/README.md#explore-the-result).
-Give the watcher the report path and revision because a digest lookup can return the original brief’s section.
+Keep `llm-dlc/loops/NAME-results.md` current. Use the brief’s filename without `.md`.
+For a retained input, [compare the request and report](../briefs/README.md#explore-the-result)
+to recover the name. Give the watcher the report path, exact revision, evidence and limits.
 
-Say what a reader can check, what is outside the work and whether the run reached its goal.
-The results page is the later word. The watcher weighs the report against the stopping point and the briefs waiting behind the run
-([run procedure](../.claude/skills/orchestrate-run/SKILL.md)).
-What the agent finds past the stopping point goes into the page or a finding, for a later brief.
+- **Bounded work.** Keep a `## Stopping point` in the report. Say what a reader can verify,
+  what is excluded and whether the goal was reached. The report is the later word.
+  A digest lookup can still return the original brief’s section. Record follow-ups on the page
+  or in a finding for a later brief.
+- **Open directions.** When the user keeps work open, preserve that decision. Follow the
+  direction in the admitted brief and describe progress, checks and the next useful investigation.
+  Leave completion claims out of the report. A title alone cannot change how the run was commissioned.
+
+The [watcher](../.claude/skills/orchestrate-run/SKILL.md) judges the cycle under the run’s instructions.
 
 **Why:** both runs of 2026-12-02 were continued for four cycles because their agents reported "the cycle is done"
 and a list of what was not built, which is never empty, while each round of reviews found more (11, 8, 40, then 17

@@ -13,7 +13,7 @@ Write a Markdown brief. Drop it in `briefs/inbox/manual/` in the **default watch
 
 ## Plan a product change
 
-For new work, start with the [planner’s handoff](../llm-dlc/loops/product-planning-handoff-v2.md).
+To plan one bounded product outcome, start with the [planner’s handoff](../llm-dlc/loops/product-planning-handoff-v2.md).
 Check the relevant component and the evidence for the proposed outcome.
 For a continuation, read the generation record first. Use the input, output and handoff named
 in the saved message. The [phase reader](../llm-dlc/tools/single_run.py) checks an earlier handoff against
@@ -111,7 +111,11 @@ python3 llm-dlc/tools/doc_links.py --result briefs/accepted/NAME.md
 python3 llm-dlc/tools/doc_links.py --result "$BRIEF"
 ```
 
-Append `#HEADING` to either argument to open one of the headings listed.
+Use `--result "$BRIEF#HEADING"` for a heading from the **report** list.
+To compare it with the **request**, run `python3 llm-dlc/tools/doc_links.py --read "$BRIEF"`.
+Append a heading from that list, for example `--read "$BRIEF#stopping-point"`.
+This reads the authored Markdown without printing settings or delivery history. Both commands accept either path.
+
 The reader verifies the definition against the accepted copy. A retained file also has to match
 its digest filename. The [writer](../llm-dlc/tools/writer_runs.py) omits changing delivery history
 from the retained bytes. Leave them untouched. For a mismatch, recover the exact revision
@@ -119,9 +123,10 @@ from the handoff before relying on a similarly named report.
 
 If you already have the path, `python3 llm-dlc/tools/doc_links.py --read llm-dlc/loops/NAME-results.md`
 also works for older reports. Check the reported revision against the handoff. A report name can span
-several attempts. The [controller](../llm-dlc/tools/single_run.py) can return the brief’s original
+several attempts. For a bounded run the [controller](../llm-dlc/tools/single_run.py) can return the brief’s original
 [stopping point](../llm-dlc/operating-notes.md#a-runs-results-page-says-where-the-work-stops)
 when the input has a digest filename or the report has no such section.
-That describes the goal. Only the watcher decides whether to continue.
+For an open direction use the admitted brief to identify the goal and the report to assess progress.
+The report cannot change the assignment. The watcher decides whether to continue.
 
 Use the viewer's `/briefs`, `/briefs/NAME` and `/throughput` pages or `intake show NAME`. The run history distinguishes observed execution from the intervals between legs. Costs come from the run's turn records. Missing historical evidence stays unknown. The older `llm-dlc/traces/loops.json` covers earlier loops and is insufficient for the modern queue. Local queue progress can precede the confirmed public checkpoint.

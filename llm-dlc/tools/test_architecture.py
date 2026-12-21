@@ -277,6 +277,12 @@ class TheCheck(unittest.TestCase):
         retained = self.put("run-inputs/" + durable_brief.sha256_bytes(raw.encode()), raw)
         named = "briefs/accepted/trial.md"
         accepted = self.put(named, durable_brief.render(doc))
+        line = accepted.read_text().splitlines().index("## Stopping point") + 1
+        for source in (named, str(retained)):
+            self.assertIn("#stopping-point", read_guide(self.root, source))
+            self.assertEqual(read_guide(self.root, source + "#stopping-point"),
+                             f"{source}:{line}\n## Stopping point\nOriginal criterion.")
+            self.assertNotIn("durable-brief-record", read_guide(self.root, source))
         with self.assertRaisesRegex(ValueError, "no report"):
             read_result(self.root, named)
         report = "llm-dlc/loops/trial-results.md"
@@ -301,6 +307,8 @@ class TheCheck(unittest.TestCase):
         accepted.write_text(durable_brief.render(other))
         with self.assertRaisesRegex(ValueError, "accepted definition"):
             read_result(self.root, str(retained))
+        with self.assertRaisesRegex(ValueError, "accepted definition"):
+            read_guide(self.root, str(retained))
         retained.write_text(durable_brief.render_definition_only(other))
         with self.assertRaisesRegex(ValueError, "filename digest"):
             read_result(self.root, str(retained))

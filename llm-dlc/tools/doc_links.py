@@ -144,15 +144,18 @@ def read_guide(root: Path, target: str) -> str:
     path, _, fragment = target.partition("#")
     path, fragment = unquote(path), unquote(fragment)
     page = root / path
-    # A reader can open a specific report without making historical links a
-    # maintenance obligation. Do not widen this to other records or symlinks.
+    # Briefs and reports can be opened on request. Their historical links
+    # stay out of guide maintenance. Never expose a brief's delivery ledger.
     report = page.parent == root / "llm-dlc/loops" and page.name.endswith("-results.md")
-    if (Path(path).is_absolute() or page.resolve() != page or not page.is_file()
-            or not (report or page in guides(root))):
-        raise ValueError(f"{path}: expected a maintained guide or run report relative to the repository root")
-    text = retired.text_of(page, root)
-    if text is None:
-        raise ValueError(f"{path}: cannot read guide")
+    if page.parent == root / "briefs/accepted" or page.parent.name == "run-inputs":
+        _, text = verified_brief(root, path)
+    else:
+        if (Path(path).is_absolute() or not page.is_file() or page.resolve() != page
+                or not (report or page in guides(root))):
+            raise ValueError(f"{path}: expected a maintained guide or run report relative to the repository root")
+        text = retired.text_of(page, root)
+        if text is None:
+            raise ValueError(f"{path}: cannot read guide")
     # retired.text_of preserves line positions. On damaged markers its scanner
     # deliberately sees everything. A section reader must never dump the index.
     sessions = page == root / "llm-dlc/README.md"
@@ -183,8 +186,8 @@ def read_guide(root: Path, target: str) -> str:
     raise ValueError(f"{target}: no such Markdown heading. List headings with --read {path}")
 
 
-def read_result(root: Path, target: str) -> str:
-    """Locate an ordinary product report without opening queue state or inferring a verdict."""
+def verified_brief(root: Path, source: str) -> tuple[dict, str]:
+    """Check both custody and definition before routing by briefId."""
     try:
         import durable_brief
         import queue_settings
@@ -192,7 +195,6 @@ def read_result(root: Path, target: str) -> str:
     except ImportError as exc:
         raise ValueError("brief tools unavailable. Use --read llm-dlc/loops/NAME-results.md for a known report.") from exc
 
-    source, _, fragment = target.partition("#")
     path = root / source
     accepted = root / "briefs/accepted"
     retained = path.parent.name == "run-inputs" and durable_brief.HEX64.fullmatch(path.name)
@@ -220,10 +222,23 @@ def read_result(root: Path, target: str) -> str:
     except (OSError, UnicodeError, queue_settings.Problem) as exc:
         # Diagnostics from the record parser can include private settings.
         raise ValueError("cannot verify the brief against its accepted definition. Check the revision and digest.") from exc
+    # Keep the authored text and source line numbers. The body returned by
+    # the parser is normalized for hashing and can lose leading blank lines.
+    text = doc["raw"]
+    start = durable_brief.FRONTMATTER_RE.match(text).end()
+    body = text[start:text.index(durable_brief.DEF_START, start)]
+    return header, "\n" * text.count("\n", 0, start) + body
+
+
+def read_result(root: Path, target: str) -> str:
+    """Locate an ordinary product report without opening queue state or inferring a verdict."""
+    source, _, fragment = target.partition("#")
+    header, _ = verified_brief(root, source)
+    name = header["briefId"]
     report = f"llm-dlc/loops/{name}-results.md"
     if not (root / report).is_file():
         raise ValueError(f"{report}: no report in this checkout. Check the handoff revision.")
-    identity = f"{name} rev {header['revision']} · {doc['definitionSha256']}"
+    identity = f"{name} rev {header['revision']} · {header['definitionSha256']}"
     outline = read_guide(root, report + "#" + fragment)
     route = "" if fragment else f"{report} (check the reported revision)\n"
     return f"{identity}\n{route}{outline}"
@@ -311,9 +326,9 @@ def main():
                       help="check changed pages and incoming links, including source line ranges, against each parent of @")
     mode.add_argument("--from", dest="base", metavar="REV", help="include changes since this jj revision")
     mode.add_argument("--read", metavar="PAGE[#HEADING]",
-                      help="list headings or open one section in a maintained guide or llm-dlc/loops/NAME-results.md")
+                      help="list headings or open a section in a guide, run report or the authored body of an accepted or retained brief")
     mode.add_argument("--result", metavar="BRIEF[#HEADING]",
-                      help="verify an accepted or retained durable brief and open its named report offline")
+                      help="verify a durable brief and open its named report offline. The heading belongs to the report")
     args = parser.parse_args()
     if args.read is not None or args.result is not None:
         try:
