@@ -12,26 +12,26 @@
     "claude-opus-5-5"
   ],
   "started": "2026-12-15T17:30:29.948Z",
-  "ended": "2026-12-21T08:16:50.200Z",
-  "duration_seconds": 485180,
+  "ended": "2026-12-21T08:32:10.880Z",
+  "duration_seconds": 486101,
   "stats": {
-    "turns": 12,
-    "api_calls": 130,
-    "tool_calls": 134,
+    "turns": 13,
+    "api_calls": 136,
+    "tool_calls": 140,
     "tool_errors": 2,
     "compactions": 2,
-    "peak_context_tokens": 183323,
+    "peak_context_tokens": 191730,
     "usage": {
-      "input_tokens": 272,
-      "output_tokens": 70839,
-      "cache_read_input_tokens": 14722278,
-      "cache_creation_input_tokens": 478955
+      "input_tokens": 286,
+      "output_tokens": 73489,
+      "cache_read_input_tokens": 15840259,
+      "cache_creation_input_tokens": 487362
     }
   },
   "tools": {
-    "Bash": 123,
+    "Bash": 128,
+    "Edit": 4,
     "Read": 4,
-    "Edit": 3,
     "ToolSearch": 2,
     "TaskStop": 1,
     "Write": 1
@@ -71,24 +71,24 @@
     {
       "index": 2,
       "started": "2026-12-15T18:30:55.660Z",
-      "ended": "2026-12-21T08:16:50.200Z",
-      "turns": 6,
-      "api_calls": 52,
+      "ended": "2026-12-21T08:32:10.880Z",
+      "turns": 7,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 112,
-        "output_tokens": 27781,
-        "cache_read_input_tokens": 6824681,
-        "cache_creation_input_tokens": 226045
+        "input_tokens": 126,
+        "output_tokens": 30431,
+        "cache_read_input_tokens": 7942662,
+        "cache_creation_input_tokens": 234452
       },
-      "peak_context_tokens": 183323
+      "peak_context_tokens": 191730
     }
   ],
   "log": {
-    "sha256": "c0dc0bc7057b809b44ca6e920495959681e378eb9a1118b551f39059e9218dd2",
-    "bytes": 979791,
-    "lines": 756,
+    "sha256": "341e9a66184317e56005ca0dd1a758423d8604c38bcf16584a95bc1b989a21bd",
+    "bytes": 1013882,
+    "lines": 800,
     "gzip_bytes": null,
-    "cutId": "8eef0ff6a1979b97dcc098fddd99071d087b37edb3c383bfb1a8231b30b5dfa2",
+    "cutId": "dcd6b1bf3cfbfd2dcaa94467210c561d8b1234225d68ae408438eac1df99f759",
     "generation": 1,
     "stream": "c415d5a6-2dc0-420a-ac52-9fcd75fdf5e2"
   },
@@ -141,6 +141,14 @@
       "summary": "Replace U16 and U18's build-only tasks with the spec digest corrected (verification pending)",
       "body": "The first jars-offline operations of boot-u16-u20-logging (16d87705f484, 87fcedc0570d) stated the spec's digest over the file's bytes, but case_task.py checks it over the spec as sorted JSON, so both resolutions refused the step before it built anything. The tasks were replaced with setup.py add --replace with the digest corrected, and judgment J8 replaces J6 for its operations and jobs. The setup record was rewritten by setup.py record --into.\n\nJobs: 20261215-173156-boot-u16-u20-logging-u16-jars-offline-537c249e (readiness 13cf9ce955c3) and 20261215-173156-boot-u16-u20-logging-u18-jars-offline-0d8b23fe (readiness 5163561cbb35); they supersede -u16-jars-offline-a1a19714 and -u18-jars-offline-79ee2ece.",
       "log_sha256": "c0dc0bc7057b809b44ca6e920495959681e378eb9a1118b551f39059e9218dd2"
+    },
+    {
+      "change_id": "kznyypolzzlotynorlotvkmpyrwvpmll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Setup record for boot-u16-u20-logging: U16 and U18 ready at builds; all five cases prepared",
+      "body": "The corrected jars-offline jobs passed: U16 (receipt 13cf9ce955c3, job 20261215-173156-boot-u16-u20-logging-u16-jars-offline-537c249e) and U18 (receipt 5163561cbb35, job -u18-jars-offline-0d8b23fe). Each built core/spring-boot offline at both pins and kept its runtime closure, 33 entries a side, with the landed test classes skipped. U16 and U18's landed-tests stay withheld (J3, J4) because those tests resolve artifacts from Maven Central inside the test JVM. U17, U19 and U20 are ready at tests-run, and their task jobs passed. The record was rewritten by setup.py record --into: 7 tasks asked, 5 ready, 2 withheld, 8 judgments.",
+      "log_sha256": "341e9a66184317e56005ca0dd1a758423d8604c38bcf16584a95bc1b989a21bd"
     }
   ],
   "logs": {
@@ -195,6 +203,15 @@
       "lines": 756,
       "gzip_bytes": null,
       "cutId": "8eef0ff6a1979b97dcc098fddd99071d087b37edb3c383bfb1a8231b30b5dfa2",
+      "stream": "c415d5a6-2dc0-420a-ac52-9fcd75fdf5e2",
+      "generation": 1
+    },
+    "341e9a66184317e56005ca0dd1a758423d8604c38bcf16584a95bc1b989a21bd": {
+      "url": null,
+      "bytes": 1013882,
+      "lines": 800,
+      "gzip_bytes": null,
+      "cutId": "dcd6b1bf3cfbfd2dcaa94467210c561d8b1234225d68ae408438eac1df99f759",
       "stream": "c415d5a6-2dc0-420a-ac52-9fcd75fdf5e2",
       "generation": 1
     }

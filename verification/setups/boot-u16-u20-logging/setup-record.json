@@ -101,6 +101,150 @@
   ],
   "ready": [
     {
+      "case": "U16",
+      "task": "jars-offline",
+      "level": "builds",
+      "key": "13cf9ce955c30ab795207ced74d7d2f62a4d12c0d168fafee122ac256216c49f",
+      "operation": "verification/readiness/13cf9ce955c30ab795207ced74d7d2f62a4d12c0d168fafee122ac256216c49f.json",
+      "job": {
+        "id": "20261215-173156-boot-u16-u20-logging-u16-jars-offline-537c249e",
+        "state": "finished",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/13cf9ce955c30ab795207ced74d7d2f62a4d12c0d168fafee122ac256216c49f.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 676,
+        "bytes": 403309911,
+        "seconds": 3.3,
+        "reused": 676,
+        "reusedBytes": 403309911,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 699,
+          "outside": 12,
+          "cachedAbsent": 6
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.47/io.spring.javaformat.gradle.plugin-0.0.47.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.47/io.spring.javaformat.gradle.plugin-0.0.47.jar",
+            "code": 303
+          },
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/develocity/conventions/io.spring.develocity.conventions.gradle.plugin/0.0.25/io.spring.develocity.conventions.gradle.plugin-0.0.25.jar",
+            "code": 303
+          }
+        ],
+        "downloadWaitSeconds": 0.005
+      },
+      "lock": [
+        "revision:spring-boot@2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d",
+        "revision:spring-boot@b75932f259ccabfa8d2c628e82c8f0ce854fb225",
+        "tool:gradle-9.6.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "468153d68fb28edfc8b5db875e7f1947fbad0224781cc04f7abf86b39d3b4351",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [],
+            "asked": false,
+            "jvms": 0
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot": {
+              "entries": 33,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-4.0.8-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/logging/log4j2/Log4J2LoggingSystem$Factory.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "build-only",
+            "said": "the parent holds none of the landed test classes",
+            "why": "absent"
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": false,
+            "jvms": 0
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot": {
+              "entries": 33,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-4.0.8-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/logging/log4j2/Log4J2LoggingSystem$Factory.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      },
+      "retainedArtifacts": {
+        "sha256": "6980c1130a95c30e24dd8397a6e39d7cd578d086f100eae93378f9127cf7d456",
+        "files": 2,
+        "bytes": 2745109,
+        "kept": "~/.cache/in-the-loop/readiness/produced/6980c1130a95c30e24dd8397a6e39d7cd578d086f100eae93378f9127cf7d456"
+      }
+    },
+    {
       "case": "U17",
       "task": "landed-tests",
       "level": "tests-run",
@@ -456,6 +600,145 @@
           }
         ],
         "maxDriftDays": -9.5
+      }
+    },
+    {
+      "case": "U18",
+      "task": "jars-offline",
+      "level": "builds",
+      "key": "5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b",
+      "operation": "verification/readiness/5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b.json",
+      "job": {
+        "id": "20261215-173156-boot-u16-u20-logging-u18-jars-offline-0d8b23fe",
+        "state": "finished",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 688,
+        "bytes": 415381914,
+        "seconds": 3.09,
+        "reused": 688,
+        "reusedBytes": 415381914,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 711,
+          "outside": 9,
+          "cachedAbsent": 9
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://plugins.gradle.org/m2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.48/io.spring.javaformat.gradle.plugin-0.0.48.jar",
+            "to": "https://repo.maven.apache.org/maven2/io/spring/javaformat/io.spring.javaformat.gradle.plugin/0.0.48/io.spring.javaformat.gradle.plugin-0.0.48.jar",
+            "code": 303
+          }
+        ],
+        "downloadWaitSeconds": 0.007
+      },
+      "lock": [
+        "revision:spring-boot@8ae250cb6798ef6ebd18f71d14a10fd86a48080b",
+        "revision:spring-boot@e0b90288665c06d4bead5624c61a32c2fa495895",
+        "tool:gradle-9.8.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "303655ccfa7d1e828373d03ef60e7b1fe3ea9dc83575278a4e3c870e809bec1d",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [],
+            "asked": false,
+            "jvms": 0
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot": {
+              "entries": 33,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/logging/log4j2/Log4J2LoggingSystem$Factory.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "build-only",
+            "said": "the parent holds none of the landed test classes",
+            "why": "absent"
+          },
+          "agentPreload": {
+            "agents": [],
+            "asked": false,
+            "jvms": 0
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot": {
+              "entries": 33,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/logging/log4j2/Log4J2LoggingSystem$Factory.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        }
+      },
+      "retainedArtifacts": {
+        "sha256": "6fa629bc0b061de56c5e9733cff8b4c5aacb3f2045015e91cdd43d36995487ed",
+        "files": 2,
+        "bytes": 2746282,
+        "kept": "~/.cache/in-the-loop/readiness/produced/6fa629bc0b061de56c5e9733cff8b4c5aacb3f2045015e91cdd43d36995487ed"
       }
     },
     {
@@ -1184,21 +1467,6 @@
       "why": "step fix exited 1 in the fetch run: Execution failed for task ':core:spring-boot:test'. > There were failing tests. See the report at: file:///srv/in-the-loop/proof-data/work/20261215-175019-resolve-d5a1e525ea6e-u16-build-the-jars/20261215-175019-resolve-d5a1e525ea6e-u16-build-the-jars.001.243b0a/resolution/d5a1e525ea6e297e-6683092d/scratch-fetch/.build-U16-fix-svelrob5/tree/core/spring-boot/build/reports/tests/test/index.html Deprecated Gradle features were used in this build, making it incompatible with Gradle 10."
     },
     {
-      "case": "U16",
-      "task": "jars-offline",
-      "level": "builds",
-      "key": "13cf9ce955c30ab795207ced74d7d2f62a4d12c0d168fafee122ac256216c49f",
-      "operation": "verification/readiness/13cf9ce955c30ab795207ced74d7d2f62a4d12c0d168fafee122ac256216c49f.json",
-      "job": {
-        "id": "20261215-173156-boot-u16-u20-logging-u16-jars-offline-537c249e",
-        "state": "uncommitted",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "not resolved yet"
-    },
-    {
       "case": "U18",
       "task": "landed-tests",
       "level": "tests-run",
@@ -1212,21 +1480,6 @@
       "stage": "consumer",
       "outcome": "gradle-build",
       "why": "step fix exited 1 in the fetch run: Execution failed for task ':core:spring-boot:test'. > There were failing tests. See the report at: file:///srv/in-the-loop/proof-data/work/20261215-175019-resolve-46a2faa50008-u18-build-the-jars/20261215-175019-resolve-46a2faa50008-u18-build-the-jars.001.baa32c/resolution/46a2faa500083633-14c7b5b8/scratch-fetch/.build-U18-fix-5h6w924o/tree/core/spring-boot/build/reports/tests/test/index.html Deprecated Gradle features were used in this build, making it incompatible with Gradle 10."
-    },
-    {
-      "case": "U18",
-      "task": "jars-offline",
-      "level": "builds",
-      "key": "5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b",
-      "operation": "verification/readiness/5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b.json",
-      "job": {
-        "id": "20261215-173156-boot-u16-u20-logging-u18-jars-offline-0d8b23fe",
-        "state": "uncommitted",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "not resolved yet"
     }
   ],
   "judgments": [
@@ -1304,6 +1557,12 @@
   ],
   "rely": {
     "may": [
+      "U16 jars-offline: ready at `builds` by receipt `13cf9ce955c3`: the task ran through with no network on the base and the bundle the receipt names.",
+      "U16 jars-offline: at the fix, the runtime closure was kept: core/spring-boot: 33 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 13cf9ce955c3 --module MODULE`), not by hand.",
+      "U16 jars-offline: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U16 jars-offline: at the parent, the runtime closure was kept: core/spring-boot: 33 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 13cf9ce955c3 --module MODULE`), not by hand.",
+      "U16 jars-offline: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U16 jars-offline: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
       "U17 landed-tests: ready at `tests-run` by receipt `9bc6671892fa`: the task ran through with no network on the base and the bundle the receipt names, and 26 test(s) executed.",
       "U17 landed-tests: at the fix, the runtime closure was kept: core/spring-boot: 33 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 9bc6671892fa --module MODULE`), not by hand.",
       "U17 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
@@ -1313,6 +1572,12 @@
       "U17 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "U17 landed-tests: landed tests transplanted onto the parent code failed (2 failing out of 14 test(s)): upstream test discrimination confirmed.",
       "U17 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U18 jars-offline: ready at `builds` by receipt `5163561cbb35`: the task ran through with no network on the base and the bundle the receipt names.",
+      "U18 jars-offline: at the fix, the runtime closure was kept: core/spring-boot: 33 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 5163561cbb35 --module MODULE`), not by hand.",
+      "U18 jars-offline: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U18 jars-offline: at the parent, the runtime closure was kept: core/spring-boot: 33 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 5163561cbb35 --module MODULE`), not by hand.",
+      "U18 jars-offline: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U18 jars-offline: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
       "U19 landed-tests: ready at `tests-run` by receipt `6bdf15d08c8d`: the task ran through with no network on the base and the bundle the receipt names, and 29 test(s) executed.",
       "U19 landed-tests: at the fix, the runtime closure was kept: core/spring-boot: 33 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 6bdf15d08c8d --module MODULE`), not by hand.",
       "U19 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
@@ -1338,10 +1603,10 @@
     ],
     "mayNot": [
       "U16 landed-tests: no readiness at `tests-run` (withheld at the consumer stage, gradle-build).",
-      "U16 jars-offline: no readiness yet (not resolved yet).",
+      "U16 jars-offline: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
       "U17 landed-tests: resolved 38 timestamped -SNAPSHOT module(s) with up to -9.5 day(s) drift from the fix commit (latest 2026-11-20T08:04:57+00:00).",
       "U18 landed-tests: no readiness at `tests-run` (withheld at the consumer stage, gradle-build).",
-      "U18 jars-offline: no readiness yet (not resolved yet).",
+      "U18 jars-offline: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",
       "U20 landed-tests: landed tests transplanted onto the parent code passed (32 test(s), 0 failing): the landed test(s) alone do not discriminate fix from parent.",
       "U20 landed-tests: resolved 41 timestamped -SNAPSHOT module(s) with up to +9.3 day(s) drift from the fix commit (latest 2026-10-26T08:04:23+00:00).",
       "revision `2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d` of spring-boot is pinned by its id alone: unsigned (no signature).",

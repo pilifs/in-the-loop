@@ -54,9 +54,13 @@ The record below holds the judgment calls and their reasons. In short:
   JVM, from `~/.m2/repository` and then Maven Central directly. It never goes through Gradle's repository door, so
   in the sandbox every such test fails with `UnknownHostException`. That held for all 112 failed test results, and
   it happened in the fetch run already. A retry would fail the same way: `skipTests` drops only whole classes, and
-  setup changes neither the template nor Spring Boot's build. So setup kept no jars for U16 or U18. Building
-  `core/spring-boot` at those pins is left to a job of the domain agent's, or to a person's decision on how a test
-  that resolves at run time may run (as for S19).
+  setup changes neither the template nor Spring Boot's build. The first cycle kept no jars for U16 or U18. The
+  second cycle's `jars-offline` tasks (J6, J8) keep them at `builds`. Running the landed tests themselves waits for a
+  person's decision on how a test that resolves at run time may run (as for S19).
+- **Result of J8:** `jars-offline` is ready at `builds` for U16 (receipt `13cf9ce955c3`) and U18 (`5163561cbb35`).
+  Both pins were built offline, and the runtime closure of `core/spring-boot` was kept, 33 entries a side. No test ran
+  in it. The record's line that the parent side "holds none of the landed test classes" is the template's wording
+  for a side that runs no test. Here the classes are skipped (`skipTests`) on both sides.
 - **J5 (U17, U19, U20):** `tests-run` is enough for setup on U17 (26 tests), U19 (29) and U20
   (64), each proved offline. Their task jobs, which add the transplant step, wait in the queue for the early-setup
   permit. The SNAPSHOT dependencies U17 and U20 resolved (about 9 days from the fix) are reported with the
@@ -93,22 +97,24 @@ Written by `jobs/setup.py record` from `verification/setups/boot-u16-u20-logging
 
 ### What is ready, at which level, by which receipt
 
+- U16: jars-offline at `builds`, by receipt `verification/readiness/receipts/13cf9ce955c30ab795207ced74d7d2f62a4d12c0d168fafee122ac256216c49f.json` (1 fetch run and 1 offline run(s)). Lock entries: `revision:spring-boot@2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d`, `revision:spring-boot@b75932f259ccabfa8d2c628e82c8f0ce854fb225`, `tool:gradle-9.6.1`, `tool:jdk-25.0.5-8-LTS`. Job `20261215-173156-boot-u16-u20-logging-u16-jars-offline-537c249e`: passed.
 - U17: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/9bc6671892fa69dc7c0b8b92de7935ace23dceb2453e651532b87631964310ea.json` (1 fetch run and 1 offline run(s), 26 test(s) executed). Lock entries: `revision:spring-boot@15845e127061aeb72719ea9dbbd6680a8718c809`, `revision:spring-boot@5367599f12c19caa933e79ccaf1a6dd296219aa0`, `tool:gradle-9.9.1`, `tool:jdk-25.0.5-8-LTS`. Job `20261215-173156-boot-u16-u20-logging-u17-landed-tests-91927bb9`: passed.
+- U18: jars-offline at `builds`, by receipt `verification/readiness/receipts/5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b.json` (1 fetch run and 1 offline run(s)). Lock entries: `revision:spring-boot@8ae250cb6798ef6ebd18f71d14a10fd86a48080b`, `revision:spring-boot@e0b90288665c06d4bead5624c61a32c2fa495895`, `tool:gradle-9.8.1`, `tool:jdk-25.0.5-8-LTS`. Job `20261215-173156-boot-u16-u20-logging-u18-jars-offline-0d8b23fe`: passed.
 - U19: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/6bdf15d08c8dcc35cfd808b36b005120db04fdff013beac4064c00b1e1088a43.json` (1 fetch run and 1 offline run(s), 29 test(s) executed). Lock entries: `revision:spring-boot@2de84614e20717e8c007826f880d2f9763c6c67c`, `revision:spring-boot@5c7849c175e2c5e6db1329099887422e566c5e3e`, `tool:gradle-9.9.2`, `tool:jdk-25.0.5-8-LTS`. Job `20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866`: passed.
 - U20: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/d2ec156261c7fd538cc80db4910c13f097d4b9ca8b397e5041f42bfc775ce74f.json` (1 fetch run and 1 offline run(s), 64 test(s) executed). Lock entries: `revision:spring-boot@43dfe6bb61d28ef0a4fae559d3984d77166b5757`, `revision:spring-boot@4b6d48b07c615da0d0cd6a029ffc80307cda6531`, `tool:gradle-9.8.1`, `tool:jdk-25.0.5-8-LTS`. Job `20261215-173156-boot-u16-u20-logging-u20-landed-tests-c3f26ff5`: passed.
 
 | Case | Task | Level | Tests | Transplant (landed on parent) | Upstream discrimination |
 |---|---|---|---|---|---|
+| `U16` | `jars-offline` | `builds` | — | — | — |
 | `U17` | `landed-tests` | `tests-run` | 26 | `fails` (2 failing / 14) | yes |
+| `U18` | `jars-offline` | `builds` | — | — | — |
 | `U19` | `landed-tests` | `tests-run` | 29 | `fails` (1 failing / 15) | yes |
 | `U20` | `landed-tests` | `tests-run` | 64 | `passes` (32 passed) | no |
 
 ### What was withheld, and why
 
 - U16: landed-tests at `tests-run`: withheld at the consumer stage (gradle-build): step fix exited 1 in the fetch run: Execution failed for task ':core:spring-boot:test'. > There were failing tests. See the report at: file:///srv/in-the-loop/proof-data/work/20261215-175019-resolve-d5a1e525ea6e-u16-build-the-jars/20261215-175019-resolve-d5a1e525ea6e-u16-build-the-jars.001.243b0a/resolution/d5a1e525ea6e297e-6683092d/scratch-fetch/.build-U16-fix-svelrob5/tree/core/spring-boot/build/reports/tests/test/index.html Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
-- U16: jars-offline at `builds`: not resolved yet
 - U18: landed-tests at `tests-run`: withheld at the consumer stage (gradle-build): step fix exited 1 in the fetch run: Execution failed for task ':core:spring-boot:test'. > There were failing tests. See the report at: file:///srv/in-the-loop/proof-data/work/20261215-175019-resolve-46a2faa50008-u18-build-the-jars/20261215-175019-resolve-46a2faa50008-u18-build-the-jars.001.baa32c/resolution/46a2faa500083633-14c7b5b8/scratch-fetch/.build-U18-fix-5h6w924o/tree/core/spring-boot/build/reports/tests/test/index.html Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
-- U18: jars-offline at `builds`: not resolved yet
 
 ### The judgment calls, and by whom
 
@@ -125,9 +131,13 @@ Written by `jobs/setup.py record` from `verification/setups/boot-u16-u20-logging
 
 **May rely on:**
 
+- U16 jars-offline: ready at `builds` by receipt `13cf9ce955c3`: the task ran through with no network on the base and the bundle the receipt names.
+- U16 jars-offline: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.
 - U17 landed-tests: ready at `tests-run` by receipt `9bc6671892fa`: the task ran through with no network on the base and the bundle the receipt names, and 26 test(s) executed.
 - U17 landed-tests: landed tests transplanted onto the parent code failed (2 failing out of 14 test(s)): upstream test discrimination confirmed.
 - U17 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.
+- U18 jars-offline: ready at `builds` by receipt `5163561cbb35`: the task ran through with no network on the base and the bundle the receipt names.
+- U18 jars-offline: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.
 - U19 landed-tests: ready at `tests-run` by receipt `6bdf15d08c8d`: the task ran through with no network on the base and the bundle the receipt names, and 29 test(s) executed.
 - U19 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 15 test(s)): upstream test discrimination confirmed.
 - U19 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.
@@ -141,7 +151,9 @@ Written by `jobs/setup.py record` from `verification/setups/boot-u16-u20-logging
 
 | Case | Task | JDK (fix / parent) | Applied profile settings | Byte Buddy | Runtime closure | Binding (fix / parent) |
 |---|---|---|---|---|---|---|
+| `U16` | `jars-offline` | `25.0.5+8-LTS` / `25.0.5+8-LTS` | `skip-buildsrc-tests` | — | `core/spring-boot` (33) | 1B+0E / 1B+0E |
 | `U17` | `landed-tests` | `25.0.5+8-LTS` / `25.0.5+8-LTS` | `skip-buildsrc-tests` | 1 / 1 JVMs | `core/spring-boot` (33) | 1B+0E / 1B+0E |
+| `U18` | `jars-offline` | `25.0.5+8-LTS` / `25.0.5+8-LTS` | `skip-buildsrc-tests` | — | `core/spring-boot` (33) | 1B+0E / 1B+0E |
 | `U19` | `landed-tests` | `25.0.5+8-LTS` / `25.0.5+8-LTS` | `skip-buildsrc-tests` | 1 / 1 JVMs | `core/spring-boot` (33) | 1B+0E / 1B+0E |
 | `U20` | `landed-tests` | `25.0.5+8-LTS` / `25.0.5+8-LTS` | `skip-buildsrc-tests` | 1 / 1 JVMs | `core/spring-boot` (33) | 1B+0E / 1B+0E |
 
@@ -150,10 +162,10 @@ Written by `jobs/setup.py record` from `verification/setups/boot-u16-u20-logging
 **May not rely on:**
 
 - U16 landed-tests: no readiness at `tests-run` (withheld at the consumer stage, gradle-build).
-- U16 jars-offline: no readiness yet (not resolved yet).
+- U16 jars-offline: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.
 - U17 landed-tests: resolved 38 timestamped -SNAPSHOT module(s) with up to -9.5 day(s) drift from the fix commit (latest 2026-11-20T08:04:57+00:00).
 - U18 landed-tests: no readiness at `tests-run` (withheld at the consumer stage, gradle-build).
-- U18 jars-offline: no readiness yet (not resolved yet).
+- U18 jars-offline: its parent side is build-only, decided by the task template and not set by hand: the parent holds none of the landed test classes. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.
 - U20 landed-tests: landed tests transplanted onto the parent code passed (32 test(s), 0 failing): the landed test(s) alone do not discriminate fix from parent.
 - U20 landed-tests: resolved 41 timestamped -SNAPSHOT module(s) with up to +9.3 day(s) drift from the fix commit (latest 2026-10-26T08:04:23+00:00).
 - revision `2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d` of spring-boot is pinned by its id alone: unsigned (no signature).
