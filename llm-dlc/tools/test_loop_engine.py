@@ -7,6 +7,29 @@ from loop_review import dependencies, digest, encode, native, path_graph, turn_p
 
 
 class ReviewEngine(unittest.TestCase):
+    def test_engine_recovery_builds_only_the_reader_in_its_selected_target(self):
+        import os
+        import shlex
+        from pathlib import Path
+
+        with mock.patch.dict(os.environ, ITL_ENGINE="rust", CARGO_TARGET_DIR="other"), \
+                mock.patch.object(Path, "is_file", return_value=False), \
+                self.assertRaisesRegex(ValueError, "missing engine") as missing:
+            native.library.__wrapped__()
+        with mock.patch.dict(os.environ, ITL_ENGINE="auto", CARGO_TARGET_DIR="other"), \
+                mock.patch.object(Path, "exists", return_value=True), \
+                mock.patch.object(Path, "is_file", return_value=True), \
+                mock.patch("ctypes.CDLL") as load, mock.patch.object(native, "_sources", return_value="new"), \
+                self.assertRaisesRegex(ValueError, "stale engine") as stale:
+            load.return_value.itl_sources_v1.return_value = b"old"
+            native.library.__wrapped__()
+        for error, target in ((missing, []), (stale, ["--target-dir", "engine/target"])):
+            words = shlex.split(str(error.exception).partition("cargo build ")[2])
+            self.assertCountEqual(words, ["--locked", "--offline", "--release", "--manifest-path",
+                                          "engine/Cargo.toml", "-p", "itl-bridge", *target])
+            self.assertEqual(words[words.index("-p") + 1], "itl-bridge")
+            self.assertEqual(words[words.index("--manifest-path") + 1], "engine/Cargo.toml")
+
     def test_explicit_rust_target_and_bounded_batches_on_small_inventories(self):
         import os
         from pathlib import Path

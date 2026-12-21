@@ -106,8 +106,10 @@ The local queue can show a pending admission if publication was interrupted. `py
 For an ordinary product brief accepted as `briefs/accepted/NAME.md`, look for
 `llm-dlc/loops/NAME-results.md` and its [stopping point](../llm-dlc/operating-notes.md#a-runs-results-page-says-where-the-work-stops).
 A [retained input](../llm-dlc/durable-briefs.md#legacy-compatibility-and-canonical-writer-custody)
-can have a digest for a filename. Recover the brief name from its `briefId` and check the accepted
-revision and definition digest. Keep the retained input unchanged.
+can have a digest for a filename. Read its header for `briefId`, then compare `revision` and
+`definitionSha256` with the header of `briefs/accepted/NAME.md` before using the named report.
+The [writer](../llm-dlc/tools/writer_runs.py) retains the definition without the changing delivery history,
+so hashing the entire accepted file can give a different digest. Keep the retained input unchanged.
 The [controller](../llm-dlc/tools/single_run.py) looks up results by filename stem.
 With a digest path it can show the original brief’s stopping point even when a named report exists.
 Include the report path and exact revision in the handoff.

@@ -559,19 +559,33 @@ user had already settled the matter (VF-036, "nothing to change now").
 
 ## A fresh jj workspace
 
-Start from one committed parent. If `@-` has two parents during a merge, select the single
-commit on the intended line. This keeps the merge and other sessions’ unfinished work out of the new checkout.
+Run `jj status` at the checkout root. If stale, run `python3 llm-dlc/tools/unstale.py` there.
+Inspect the restored files and `jj diff --stat`. Direct `jj workspace update-stale` can discard edits.
+If recovery fails, [keep both copies and report the diagnostic](#a-workspace-that-goes-stale).
 
-1. Run `jj status`. On a stale workspace run `python3 llm-dlc/tools/unstale.py` at its root.
-   Direct `jj workspace update-stale` can discard edits. If the helper cannot reconcile both copies,
-   [keep the copies and report the diagnostic](#a-workspace-that-goes-stale).
-2. Inspect the restored files and `jj diff --stat`. In a shared checkout
-   [commit only your files](#a-commit-from-a-working-copy-that-several-sessions-share) with
-   `sync.py commit --only PATH ...`. It takes each file whole. Check its path report and `jj diff --stat -r @-`.
-3. Leave workspace removal to the user. Workers read trace references from host custody.
-   Never copy logs into the checkout or bulk-adopt them. For missing bytes of one bound snapshot use
-   `python3 llm-dlc/tools/sync.py adopt-logs --session SESSION [--digest SHA]`.
-   A missing binding requires the producer’s landing or merge.
+If you already have an assigned workspace, work there. To create an independent checkout,
+list the committed parents of the shared working copy.
+
+```sh
+jj log -r '@-' --no-graph -T 'commit_id ++ " " ++ description.first_line() ++ "\n"'
+```
+
+When `@` is a merge in progress, `@-` selects **all** its parents. Pick the one on the intended line.
+Substitute its exact ID for `BASE`, choose an unused name and directory, then confirm the new
+working copy has just that parent. Leave the original merge and uncommitted edits with their owners.
+
+```sh
+jj workspace add --name NAME -r BASE ../REPO-NAME
+cd ../REPO-NAME
+jj status
+```
+
+In a shared checkout [commit only your files](#a-commit-from-a-working-copy-that-several-sessions-share)
+with `sync.py commit --only PATH ...`. It takes each file whole. Check its path report and `jj diff --stat -r @-`.
+Leave workspace removal to the user. Workers read trace references from host custody.
+Never copy logs into the checkout or bulk-adopt them. For missing bytes of one bound snapshot use
+`python3 llm-dlc/tools/sync.py adopt-logs --session SESSION [--digest SHA]`.
+A missing binding requires the producer’s landing or merge.
 
 The [cost inventory](../lib/README.md#tests) uses the committed baseline and measured observations.
 After registering tests, check the diff and run `python3 lib/tools/test_costs.py lint`.
@@ -1064,11 +1078,13 @@ the lookup; a brief or a setup written by hand has no text to do it.
 
 ## A run's results page says where the work stops
 
-The agent of a run keeps a `## Stopping point` section in its results page (`llm-dlc/loops/NAME-results.md`, NAME
-the brief's file name without `.md`): what is true when the work is done, in terms someone else can check, what is
-not part of it, and whether it is reached. The brief may state one too; the results page is the later word. The
-watcher's question after each cycle carries that text and the briefs that wait behind the run, and its verdict is
-weighed against both ([`.claude/skills/orchestrate-run/SKILL.md`](../.claude/skills/orchestrate-run/SKILL.md)).
+Keep a `## Stopping point` in `llm-dlc/loops/NAME-results.md`. Use the brief’s filename without `.md`.
+For an accepted brief retained under a digest, [recover NAME from the admitted definition](../briefs/README.md#explore-the-result).
+Give the watcher the report path and revision because a digest lookup can return the original brief’s section.
+
+Say what a reader can check, what is outside the work and whether the run reached its goal.
+The results page is the later word. The watcher weighs the report against the stopping point and the briefs waiting behind the run
+([run procedure](../.claude/skills/orchestrate-run/SKILL.md)).
 What the agent finds past the stopping point goes into the page or a finding, for a later brief.
 
 **Why:** both runs of 2026-12-02 were continued for four cycles because their agents reported "the cycle is done"

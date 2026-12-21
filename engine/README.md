@@ -33,18 +33,19 @@ An overdue process can keep running while making progress.
 
 ## Use the engine from Python
 
-Build once in a trusted checkout. The existing script commands use the in-process Rust implementation automatically when it is present.
-To require Rust and check a signed prompt example, run
+In a trusted checkout with dependencies cached, build just the bridge. The existing scripts use it
+automatically when present. To require Rust and check a signed prompt example, run
 
 ```sh
-cargo build --release --locked --manifest-path engine/Cargo.toml
+cargo build --locked --offline --release --manifest-path engine/Cargo.toml -p itl-bridge --target-dir engine/target
 export ITL_ENGINE=rust
 python3 llm-dlc/tools/loop.py turns --example --expect 75d8595de052c5e16864a7de513c3386d0589fda0462da1c571b663f37ce809e
 PYTHONPATH=llm-dlc/tools python3 -m unittest test_loop_engine
 ```
 
 [The adapter](../llm-dlc/tools/loop_review/native.py) looks in this checkout’s `engine/target/release` for the Linux or macOS library.
-When building elsewhere, set both `ITL_ENGINE=rust` and `CARGO_TARGET_DIR` to use a trusted alternate release directory.
+For a trusted alternate directory, set both `ITL_ENGINE=rust` and `CARGO_TARGET_DIR` and omit
+`--target-dir engine/target` when building. Keep those settings when running the check.
 Use an absolute target path or one relative to the checkout root. The adapter appends `release` and the library name.
 Automatic discovery stays in the checkout. The isolated quorum rehearsal mounts the selected build and rechecks its fingerprint.
 It checks the embedded fingerprint of the Rust sources, build script, manifests, shared digest implementation and lockfile.

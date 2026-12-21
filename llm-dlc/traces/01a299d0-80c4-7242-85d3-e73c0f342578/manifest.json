@@ -12,36 +12,46 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T18:15:08.729Z",
-  "ended": "2026-12-21T18:58:11.410Z",
-  "duration_seconds": 2583,
+  "ended": "2026-12-21T19:04:49.314Z",
+  "duration_seconds": 2981,
   "stats": {
     "turns": 2,
-    "api_calls": 240,
-    "tool_calls": 410,
-    "tool_errors": 6,
+    "api_calls": 272,
+    "tool_calls": 479,
+    "tool_errors": 7,
     "compactions": 1,
     "peak_context_tokens": 406070,
     "usage": {
-      "input_tokens": 996636,
-      "output_tokens": 90751,
-      "cache_read_input_tokens": 53431694,
+      "input_tokens": 1063013,
+      "output_tokens": 105973,
+      "cache_read_input_tokens": 60411602,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 195,
-    "Bash": 187,
+    "exec": 227,
+    "Bash": 220,
     "spawn_agent": 14,
-    "apply_patch": 7,
+    "apply_patch": 11,
     "followup_task": 3,
     "list_agent_models": 2,
     "send_message": 2
   },
   "files_touched": [
     "CLAUDE.md",
+    "briefs/README.md",
+    "engine/README.md",
     "llm-dlc/README.md",
+    "llm-dlc/operating-notes.md",
     "llm-dlc/tools/doc_links.py",
-    "llm-dlc/tools/test_architecture.py"
+    "llm-dlc/tools/loop_review/README.md",
+    "llm-dlc/tools/loop_review/native.py",
+    "llm-dlc/tools/test_architecture.py",
+    "llm-dlc/tools/test_loop_engine.py",
+    "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/jobs/setup.py",
+    "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/jobs/test_setup.py",
+    "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/llm-dlc/tools/batch_evidence.py",
+    "~/.cache/in-the-loop/codex-domain-streams/guide-routes.Im0G9a/llm-dlc/tools/test_brief_batch.py"
   ],
   "context_windows": [
     {
@@ -61,24 +71,24 @@
     {
       "index": 1,
       "started": "2026-12-21T18:49:23.604Z",
-      "ended": "2026-12-21T18:58:11.410Z",
+      "ended": "2026-12-21T19:04:49.314Z",
       "turns": 1,
-      "api_calls": 57,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 184348,
-        "output_tokens": 18558,
-        "cache_read_input_tokens": 6573600,
+        "input_tokens": 250725,
+        "output_tokens": 33780,
+        "cache_read_input_tokens": 13553508,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 184957
+      "peak_context_tokens": 250580
     }
   ],
   "log": {
-    "sha256": "d173a1963d0a5624913fb798f69eaedde8407a204023a113ab43121aa5761ee0",
-    "bytes": 4633725,
-    "lines": 1852,
+    "sha256": "425b31d3711e6c2e4027f8e795cde17dde57a1b1fe7969b28b3d20c0d78026ac",
+    "bytes": 5200876,
+    "lines": 2101,
     "gzip_bytes": null,
-    "cutId": "94f6a7a962f134bd86eaaca8ba1a72c4faf4b717cf11c62b04cfa00d9b2a21a2",
+    "cutId": "5fe863c7b87b01a08f2dacbf9e150be63d4ba051e12934d7333966302e89803d",
     "generation": 1,
     "stream": "01a299d0-80c4-7242-85d3-e73c0f342578"
   },
@@ -139,6 +149,14 @@
       "summary": "Open linked guide sections and check overlooked live callers",
       "body": "Use the same heading rules for shell readers and link checks. Show the source line and list child sections without printing their contents. Include Python guides, project examples, agent definitions and run guides in incoming link checks while leaving accepted briefs and historical reports alone.\n\nExercised a missing heading, a moved destination, duplicate headings and fenced examples. All 200 guides and the live prompts passed. The changed selection passed 63 suites, and the cost, retirement, Codex and Antigravity checks passed.",
       "log_sha256": "d173a1963d0a5624913fb798f69eaedde8407a204023a113ab43121aa5761ee0"
+    },
+    {
+      "change_id": "oxntqxusxuoqvwoqrwkmlpwsyvqxnron",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Guide recovery from a shared merge or an outdated Rust reader",
+      "body": "List the actual parents of the shared working copy before creating an isolated workspace. Give a missing or stale reader the locked offline bridge command for its selected target and keep alternate builds opt-in. Show how to interpret a failed check and find a named result when the frozen input has a digest filename.\n\nA disposable two-parent jj merge kept an unrelated edit in the original checkout. The signed example and both reader profiles passed. The changed selection ran 3,870 tests including the engine workspace with no skips. Link, prompt, retirement and cost checks passed.",
+      "log_sha256": "425b31d3711e6c2e4027f8e795cde17dde57a1b1fe7969b28b3d20c0d78026ac"
     }
   ],
   "logs": {
@@ -202,6 +220,15 @@
       "lines": 1852,
       "gzip_bytes": null,
       "cutId": "94f6a7a962f134bd86eaaca8ba1a72c4faf4b717cf11c62b04cfa00d9b2a21a2",
+      "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
+      "generation": 1
+    },
+    "425b31d3711e6c2e4027f8e795cde17dde57a1b1fe7969b28b3d20c0d78026ac": {
+      "url": null,
+      "bytes": 5200876,
+      "lines": 2101,
+      "gzip_bytes": null,
+      "cutId": "5fe863c7b87b01a08f2dacbf9e150be63d4ba051e12934d7333966302e89803d",
       "stream": "01a299d0-80c4-7242-85d3-e73c0f342578",
       "generation": 1
     }

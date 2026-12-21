@@ -23,6 +23,14 @@ def _target(mode):
     return ROOT / target if target else ROOT / "engine/target"
 
 
+def _build_hint(mode):
+    # Cargo honors an alternate target even when automatic discovery ignores it.
+    command = "cargo build --locked --offline --release --manifest-path engine/Cargo.toml -p itl-bridge"
+    if _target(mode) == ROOT / "engine/target":
+        command += " --target-dir engine/target"
+    return f"from the prepared checkout root run {command}"
+
+
 @cache
 def library():
     if PORTABLE:
@@ -38,13 +46,13 @@ def library():
     if mode == "auto" and not path.exists():
         return None
     if not path.is_file():
-        raise ValueError("missing engine, build with cargo build --release --locked --manifest-path engine/Cargo.toml")
+        raise ValueError(f"missing engine, {_build_hint(mode)}")
     import ctypes as c
 
     lib = c.CDLL(str(path))
     lib.itl_sources_v1.restype = c.c_char_p
     if lib.itl_sources_v1().decode() != _sources(root / "bridge"):
-        raise ValueError("stale engine, rebuild with cargo build --release --locked --manifest-path engine/Cargo.toml")
+        raise ValueError(f"stale engine, {_build_hint(mode)}")
     lib.itl_prepare_v1.argtypes = [c.c_void_p, c.c_size_t]
     lib.itl_prepare_v1.restype = c.c_uint64
     lib.itl_drop_v1.argtypes = [c.c_uint64]

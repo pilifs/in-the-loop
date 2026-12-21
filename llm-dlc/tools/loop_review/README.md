@@ -1,9 +1,9 @@
 # Review a change to the factory
 
-If a command reports `stale engine`, the [compiled reader](../../../engine/README.md#use-the-engine-from-python)
-does not match this checkout. In a prepared checkout rebuild just that reader with
-`cargo build --locked --offline --release --manifest-path engine/Cargo.toml -p itl-bridge`.
-Repeat the original check with the same reader selection.
+For `stale engine` or `missing engine`, use the command in the diagnostic from the prepared checkout root.
+It rebuilds just the [compiled reader](../../../engine/README.md#use-the-engine-from-python) in the target
+the command tried to load. Queue [missing inputs or work above the inline limits](../../../CLAUDE.md#verification-jobs).
+Repeat the original check with the same reader selection. A Python-only pass leaves the Rust reader unverified.
 
 ## Review a worker and publisher change together
 
