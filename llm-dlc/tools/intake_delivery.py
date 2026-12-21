@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import json
 import os
 import sys
 from pathlib import Path
@@ -211,24 +212,42 @@ def finish(api, root, name):
     return observed(root, receipt, paths)
 
 
+def _review_journal(root, entry, amendment, effective):
+    """A valid shard for a different confirmation cannot clear this pending amendment."""
+    paths = amendment.get("journal")
+    failure = "the saved review decision changed before publication"
+    if not isinstance(paths, list) or len(paths) != 1 or not isinstance(paths[0], str):
+        raise Problem(failure)
+    path = Path(paths[0])
+    try:
+        match = state.JOURNAL_NAME.fullmatch(path.relative_to(state.JOURNAL_DIR).as_posix())
+        if not match or path.as_posix() != paths[0]:
+            raise Problem(failure)
+        inbox.safe_dir(root, path)
+        raw = inbox.read(root / path)
+        decision = json.loads(raw)
+    except (OSError, ValueError, RecursionError):
+        raise Problem(failure) from None
+    intent = {k: v for k, v in amendment.items() if k not in ("journal", "commit")}
+    if (db.sha256_bytes(raw)[:12] != match[4] or not isinstance(decision, dict)
+            or decision.get("action") != "set" or decision.get("name") != entry["name"]
+            or decision.get("reviewAmendment") != intent
+            or not isinstance(decision.get("settings"), dict) or not decision["settings"]
+            or any(k not in effective or effective[k] != v for k, v in decision["settings"].items())):
+        raise Problem(failure)
+    return paths
+
+
 def _finish(api, root, name):
     with api.queue_lock(root, "reading an intake receipt"):
         state.recover_audit(root)
-        entry = find(state.read(root), name)
+        data = state.read(root)
+        entry = find(data, name)
     marker = entry["intake"]
     if amendment := marker.get("reviewAmendment"):
         if amendment.get("commit"):
             return {"name": name, "alreadyUpdated": True, "commit": amendment["commit"]}, []
-        paths = amendment.get("journal")
-        try:
-            relative = (Path(paths[0]).relative_to(state.JOURNAL_DIR)
-                        if isinstance(paths, list) and len(paths) == 1 and isinstance(paths[0], str) else None)
-            match = relative and state.JOURNAL_NAME.fullmatch(relative.as_posix())
-            ok = bool(match) and db.sha256_bytes(inbox.read(root / paths[0]))[:12] == match[4]
-        except (OSError, ValueError):
-            ok = False
-        if not ok:
-            raise Problem("the saved review decision changed before publication")
+        paths = _review_journal(root, entry, amendment, api.effective(data, entry))
         api.commit(root, paths, f"Record the review settings for {name}",
                    "Confirm the queue override for the stopped domain while preserving its admitted input.")
         rev = verify(api, root, entry, paths, None)

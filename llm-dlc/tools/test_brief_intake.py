@@ -455,13 +455,20 @@ class Intake(unittest.TestCase):
             launch.assert_called_once()
         with self.assertRaisesRegex(q.Problem, "already started"):
             self.preview(self.args("--set", "holdAfter=no", "--reason", "changed", operation="update"))
-        with q.locked(self.root) as data:
-            current, = data["entries"]
-            bad = dict(latest, journal=["outside/decision.json"])
-            bad.pop("commit", None)
-            state.update_entry(current, intake=dict(current["intake"], pending=True, reviewAmendment=bad))
-        with self.assertRaisesRegex(q.Problem, "saved review decision"):
-            delivery.finish(q, self.root, "sample")
+        self.commit.reset_mock()
+        # Even another genuine amendment of this very entry has a different preview.
+        earlier = pending["intake"]["reviewAmendment"]["journal"]
+        self.assertNotEqual(earlier, latest["journal"])
+        for paths in (["outside/decision.json"], earlier, prior["intake"]["journal"], [None]):
+            with q.locked(self.root) as data:
+                current, = data["entries"]
+                bad = dict(latest, journal=paths)
+                bad.pop("commit", None)
+                state.update_entry(current, intake=dict(current["intake"], pending=True, reviewAmendment=bad))
+            with self.assertRaisesRegex(q.Problem, "saved review decision"):
+                delivery.finish(q, self.root, "sample")
+            self.assertTrue(q.read(self.root)["entries"][0]["intake"]["pending"])
+        self.commit.assert_not_called()
 
     def test_stopped_review_requires_unchanged_workspace_receipt_and_no_competing_launch(self):
         prior = self.stopped()
