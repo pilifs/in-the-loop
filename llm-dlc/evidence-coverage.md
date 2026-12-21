@@ -119,7 +119,16 @@ Use a fresh export after the missing edition lands. The report keeps these
 exhibits separate from journal coverage, publication and delivery.
 No JVM runs during export or replay.
 
-Read `summary.txt` by phase and turn. The following fields in `report.json` distinguish
+Read `summary.txt` by phase and turn. Each candidate line gives the submitting
+phase from the matching worktree and selection, presence on the admitted line,
+individual writer outcome and invocation link status. A merge can include a
+candidate while its individual outcome remains unconfirmed. Multiple trace
+trailers can reflect other sessions active in the same checkout.
+The summary separates unmatched observations, receipt write errors and the
+first missing review evidence in ITL. A missing independent match does not
+establish that the journal dropped an event.
+
+The following fields in `report.json` distinguish
 what each source can establish.
 
 | Field | Evidence |

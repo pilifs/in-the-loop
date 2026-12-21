@@ -370,12 +370,29 @@ def count(n, unit):
     return f"{n} {unit}" + ("" if n == 1 else "s")
 
 
+def _submission_lines(report):
+    # Only a controller-bound selection in the same stream can name a phase.
+    phases = {(leg["stream"], leg["binding"]): leg["phase"]
+              for leg in report["controllers"] if leg["state"] == "matched"}
+    turns = {(t["stream"], t["event"]): phases.get((t["stream"], t.get("legBinding")))
+             for t in report["clients"]["observations"] if t.get("controllerBound")}
+    for row in report["commits"]:
+        phase = turns.get((row["stream"], row["selection"])) or "unknown phase"
+        included = (row["ancestry"] or {}).get("included")
+        line = {True: "on admitted line", False: "outside admitted line", None: "ancestry unknown"}[included]
+        links = row["assertions"]
+        link = "unchecked" if links is None else "linked" if links else "unlinked"
+        yield (f"  {row['candidate'][:12]} · {phase} submission · {line} · "
+               f"writer outcome {row['writer']} · invocation {link}.")
+
+
 def summary(report):
     c = report["counts"]
     reasons = report["reasons"]
     if report.get("controllers"):
         legs = report["controllers"]
         import brief_evidence
+        from client_events import policy_text
         by_leg = brief_evidence.by_leg(report)
         yield f"Managed legs matched {sum(r['state'] == 'matched' for r in legs)} of {len(legs)}."
         for leg in legs:
@@ -388,11 +405,20 @@ def summary(report):
             measured = f"{count(sum(steps), 'step')} for {count(len(steps), 'measured result')}" if steps else "steps unknown"
             yield (f"  {leg['phase']} · {count(leg['selections'], 'client selection')} · "
                    f"{count(len(results), 'recorded result')} · {billed} · {measured}.")
+            markers = (leg.get("recording") or {}).get("workerFeatures")
+            if markers:
+                missing = sorted(name for name, present in markers.items() if not present)
+                yield (f"    Worker source markers · {sum(markers.values())} of {len(markers)} present"
+                       + (" · missing " + ", ".join(missing) if missing else "") + ".")
+            else:
+                yield "    Worker source markers unknown at launch."
             for t in by_leg[leg["stream"], leg["binding"]]:
                 cycle = t["cycle"] if t.get("cycle") is not None else "?"
                 yield (f"    {t['client']} {t.get('purpose') or 'turn'} {cycle} · "
                        f"{count(t['paired'], 'paired tool')} · {count(len(t['candidates']), 'candidate')} · "
                        f"{count(len(t['work']), 'verified receipt')}.")
+                policy = t.get("policy")
+                yield "      Launch · " + (policy_text(policy) if policy else "policy unobserved") + "."
                 if status := t.get("streamStatus"):
                     yield f"      Claude stream · {status}."
                 if progress := t.get("progress"):
@@ -417,6 +443,7 @@ def summary(report):
         linked = sum(bool(row["assertions"]) for row in commits)
         checked = sum(row["assertions"] is not None for row in commits)
         yield f"{included} confirmed on the admitted line. Active invocation links on {linked} of {checked} checked."
+        yield from _submission_lines(report)
         if suggestions := sum("suggestedLink" in row for row in commits):
             yield f"{count(suggestions, 'link suggestion')} for explicit review in the originating worktree."
     if c["unconfirmedSubmissions"]:
@@ -477,6 +504,17 @@ def summary(report):
     if report["reviews"]:
         supported = Counter(row["strongest"] for row in report["reviews"])
         yield "Strongest journal evidence per chain · " + ", ".join(f"{n} at {level}" for level, n in supported.items())
+    unmatched = Counter(f["unit"] for f in report.get("findings", []) if f["reason"] == "unmatched")
+    if jobs := unmatched.pop("job", 0):
+        yield f"{count(jobs, 'job')} without a resolved submission in ITL."
+    if unmatched:
+        labels = {"selection": "client selection", "plan": "plan fact", "call": "submission call"}
+        yield "No independent match · " + " · ".join(
+            count(n, labels.get(unit, unit)) for unit, n in sorted(unmatched.items())) + "."
+    missing = Counter(r["firstMissing"] for r in report["reviews"] if r["firstMissing"] and not r.get("inapplicable"))
+    if missing:
+        yield "First missing review evidence in ITL · " + " · ".join(
+            f"{stage} ({count(n, 'chain')})" for stage, n in sorted(missing.items())) + "."
     writes = Counter((f["firstMissing"], f["reason"]) for f in report.get("findings", [])
                      if f["unit"] == "receipt write")
     if writes:

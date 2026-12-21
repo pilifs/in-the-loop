@@ -663,14 +663,17 @@ def describe_submissions(turn, indent):
                 print(indent + "   ", result["status"], "·", result["event"])
 
 
+def policy_text(policy):
+    if "permissionMode" in policy:
+        return f"permission mode {policy['permissionMode']} · sandbox and journal access unknown"
+    access = {"not-needed": "no extra journal grant needed",
+              "missing": "requested journal grant missing"}.get(policy["journalAccess"])
+    return f"sandbox {policy['sandbox']} · " + (access or "journal grant " + policy["journalAccess"])
+
+
 def describe_policy(turn, indent):
     if policy := turn.get("policy"):
-        if "permissionMode" in policy:
-            print(indent + "permission mode", policy["permissionMode"], "· sandbox and journal access unknown")
-            return
-        access = {"not-needed": "no extra journal grant needed",
-                  "missing": "requested journal grant missing"}.get(policy["journalAccess"])
-        print(indent + "sandbox", policy["sandbox"], "·", access or "journal grant " + policy["journalAccess"])
+        print(indent + policy_text(policy))
 
 
 def describe_progress(turn, indent):

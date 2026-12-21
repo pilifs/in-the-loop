@@ -67,7 +67,7 @@ class WhatATurnCost(unittest.TestCase):
         self.assertEqual((spent["turns"], spent["unknownTurns"], spent["usd"], spent["cents"]), (3, 0, 105.5, 10550))
         self.assertEqual(spent["sessions"], {CLAUDE: 514.33})
         self.assertEqual(costs.spent(earlier)["usd"], 408.83)
-        self.assertEqual(costs.said(rows[0]), "$85.21 this turn, session $494.04")
+        self.assertEqual(costs.said(rows[0]), "$85.21 this turn, session $494.04 cumulative")
 
     def test_a_session_this_ledger_never_saw_is_counted_from_the_cost_state_its_transcript_held_as_the_turn_began(self):
         self.transcript({"type": "user", "timestamp": "2026-12-03T14:00:00Z"},
@@ -95,7 +95,7 @@ class WhatATurnCost(unittest.TestCase):
         self.assertFalse(seen["fresh"])
         row = costs.account(self.root, result(211.0), seen=seen, run_dir=self.run_dir("r"))
         self.assertEqual((row["turnUsd"], row["sessionUsd"], row["basis"]), (None, 211.0, "no-earlier-total"))
-        self.assertEqual(costs.said(row), "this turn's cost unknown, session $211.00 (no earlier total of this session is on record)")
+        self.assertEqual(costs.said(row), "this turn's cost unknown, session $211.00 cumulative (no earlier total of this session is on record)")
         self.assertEqual(costs.account(self.root, result(213.5, n=2), run_dir=self.run_dir("r"))["turnUsd"], 2.5)
         self.assertEqual({k: costs.spent(self.run_dir("r"))[k] for k in ("turns", "unknownTurns", "usd")},
                          {"turns": 2, "unknownTurns": 1, "usd": 2.5})
@@ -114,7 +114,7 @@ class WhatATurnCost(unittest.TestCase):
         self.assertEqual([(r["turnUsd"], r["sessionUsd"], r["basis"]) for r in rows],
                          [(75.81, 75.81, "client-turn"), (0.61, 76.42, "client-turn"), (17.66, 94.08, "client-turn")])
         self.assertEqual(costs.spent(self.run_dir("intake"))["usd"], 94.08)
-        self.assertEqual(costs.said(rows[1]), "$0.61 this turn, session $76.42")
+        self.assertEqual(costs.said(rows[1]), "$0.61 this turn, session $76.42 cumulative")
 
     def test_a_client_that_names_the_turns_own_cost_is_taken_at_its_word(self):
         row = costs.account(self.root, result(999.0, turn_cost_usd=1.25), fresh=True)
@@ -175,6 +175,9 @@ class TheLinesOfALoopLog(unittest.TestCase):
         self.assertEqual(new, {"turnUsd": 1.25, "sessionUsd": 40.0, "meaning": "turn and session"})
         unknown = costs.read_line("[t] turn done: success, 4 steps, 1.0 min, this turn's cost unknown, session $211.00 (no earlier total of this session is on record)")
         self.assertEqual((unknown["turnUsd"], unknown["sessionUsd"]), (None, 211.0))
+        for expected in (new, unknown):
+            line = "turn done: success, 4 steps, 1.0 min, " + costs.said(expected)
+            self.assertEqual(costs.read_line(line), expected)
         old = "[2026-12-03 15:52:18] turn done: success, 212 steps, 59.5 min, $494.04"
         self.assertEqual(costs.read_line(old, "claude")["meaning"], "session-total")
         self.assertEqual((costs.read_line(old, "codex")["meaning"], costs.read_line(old, "codex")["turnUsd"]), ("turn", 494.04))

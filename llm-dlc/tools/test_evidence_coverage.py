@@ -206,10 +206,13 @@ class BriefEvidence(unittest.TestCase):
                               results=[], cycleDecisions=[], compactionPolicy=[])],
             clients=dict(knownCalls=0, matchedFacts=0, observations=[
                 dict(stream="worker", controllerBound=True, legBinding="b", client="claude", purpose="compact",
-                     cycle=0, paired=0, candidates=[], work=[]),
+                     cycle=0, paired=0, candidates=[], work=[], policy=dict(permissionMode="auto")),
                 dict(stream="worker", controllerBound=True, legBinding="b", client="codex", purpose="cycle",
-                     cycle=None, paired=1, candidates=[], work=[])]))))
+                     cycle=None, paired=1, candidates=[], work=[],
+                     policy=dict(sandbox="danger-full-access", journalAccess="not-needed"))]))))
         self.assertIn("claude compact 0 ·", rendered)
+        self.assertIn("permission mode auto · sandbox and journal access unknown", rendered)
+        self.assertIn("no extra journal grant needed", rendered)
         self.assertIn("codex cycle ? ·", rendered)
         self.assertIn("9 independently matched receipts", rendered)
         self.assertIn("1 passed · 1 failed · 1 error · 1 timeout · 1 out-of-memory · 1 cancelled · 1 withheld · 2 unknown", rendered)
@@ -455,6 +458,17 @@ class Coverage(unittest.TestCase):
         obs = multi_report["clients"]["observations"]
         self.assertEqual([r["candidate"] for r in obs[0]["candidates"]], ["c"*40])
         self.assertEqual(obs[1]["candidates"], [])
+        text = "\n".join(reader.summary(multi_report))
+        self.assertIn("Worker source markers unknown at launch", text)
+        self.assertIn("missing planReceipts", text)
+        self.assertIn("No independent match · 2 client selections", text)
+        self.assertIn("cccccccccccc · p1 submission · ancestry unknown · writer outcome unconfirmed · invocation unchecked", text)
+        candidate, = multi_report["commits"]
+        candidate.update(ancestry=dict(included=True), assertions=[])
+        self.assertIn("p1 submission · on admitted line · writer outcome unconfirmed · invocation unlinked",
+                      next(reader._submission_lines(multi_report)))
+        candidate.update(stream="foreign", assertions=["link"])
+        self.assertIn("unknown phase submission", next(reader._submission_lines(multi_report)))
         self.assertEqual((turn_reasons[obs[0]["event"]], turn_reasons[obs[1]["event"]]), ("unknown", "pending"))
 
         event = next(r for r in multi.rows if r["kind"] == "ManagedRecordingSelected")

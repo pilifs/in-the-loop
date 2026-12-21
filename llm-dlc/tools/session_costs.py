@@ -599,13 +599,13 @@ def said(row: dict) -> str:
     """A row as the loop's `turn done` line gives it: the turn's own cost first, the session's total beside it."""
     turn, total, why = row.get("turnUsd"), row.get("sessionUsd"), SAID.get(row.get("basis") or "", "")
     if turn is not None:
-        return f"{money(turn)} this turn, session {money(total)}" + (f" ({why})" if why else "")
+        return f"{money(turn)} this turn, session {money(total)} cumulative" + (f" ({why})" if why else "")
     if total is not None:
-        return f"this turn's cost unknown, session {money(total)}" + (f" ({why})" if why else "")
+        return f"this turn's cost unknown, session {money(total)} cumulative" + (f" ({why})" if why else "")
     return "cost unknown" + (f" ({why})" if why else "")
 
 
-# The lines of a loop.log. New: "$1.25 this turn, session $40.00"; old: one figure, whose meaning is the client's.
+# The trailing cumulative label is optional. Old single figures depend on the client.
 NEW_LINE = re.compile(r"turn done: .*?, (?:\$(?P<turn>\d+(?:\.\d+)?) this turn|this turn's cost unknown), session \$(?P<session>\d+(?:\.\d+)?)")
 OLD_LINE = re.compile(r"turn done: .*, \$(?P<figure>\d+(?:\.\d+)?)\s*$")
 NO_COST = re.compile(r"turn done: .*\bcost unknown")
