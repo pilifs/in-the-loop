@@ -160,7 +160,16 @@ class RouterTest(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue(name[:3] in index, f"{name} is not in examples/index.json")
                 self.assertEqual(index[name[:3]]["path"], f"examples/{name}")
-                self.assertIn(f"]({name}/README.md) |", readme)
+                folder = EXAMPLES / name
+                target = folder / "README.md"
+                if not target.is_file():
+                    entry = index[name[:3]]
+                    self.assertEqual((entry["origin"], entry["target"], entry["verdictLabel"]),
+                                     ("constructed", None, "not run"))
+                    self.assertFalse((folder / "result.json").exists())
+                    target = folder / "example.json"
+                self.assertTrue(target.is_file(), name)
+                self.assertIn(f"]({name}/{target.name}) |", readme)
                 if (EXAMPLES / name / "target.json").exists():
                     self.assertIsNotNone(index[name[:3]]["target"])
         for number in PACKETS:
