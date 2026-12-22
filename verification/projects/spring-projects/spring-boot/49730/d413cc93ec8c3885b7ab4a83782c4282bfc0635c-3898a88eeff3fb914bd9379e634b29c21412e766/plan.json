@@ -1,0 +1,246 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/49730",
+  "revisions": {
+    "parent": "d413cc93ec8c3885b7ab4a83782c4282bfc0635c",
+    "fix": "3898a88eeff3fb914bd9379e634b29c21412e766"
+  },
+  "routingSha256": "f908fecc1cd7ffbdfa2d27fa2d27bba38626d7e31a2c790b8b33b3f13f14a767",
+  "brief": "briefs/accepted/boot-u46-u50-customization.md",
+  "summary": "Spring Boot #49730 · Keep a user-supplied gRPC observation interceptor unique",
+  "entry": "Use `ApplicationContextRunner` with `AutoConfigurations.of(GrpcServerObservationAutoConfiguration.class)` and a bean returning `ObservationRegistry.create()`. Register a caller-owned `ObservationGrpcServerInterceptor` under `customMetrics`, declared with that concrete type and no primary designation. Read `getBeansOfType(ObservationGrpcServerInterceptor.class)` then call `getBean` by that type, comparing identities with the original instance.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/49730/d413cc93ec8c3885b7ab4a83782c4282bfc0635c-3898a88eeff3fb914bd9379e634b29c21412e766/public",
+    "module": "module/spring-boot-grpc-server",
+    "provider": "org.springframework.boot.grpc.server.autoconfigure.GrpcServerObservationAutoConfiguration",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "59eb40ef8eebe730eb25a7d80b3306c7dd60c90ecde13606ff331cbabee3d4b0",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "boot-u46-u50-customization-observations",
+    "row": "u47"
+  },
+  "claims": [
+    {
+      "id": "U47.1",
+      "role": "Intent",
+      "basis": "A caller supplying the precise interceptor type needs a unique injectable bean. The PR explicitly introduces conditional registration.",
+      "deployment": "runtime",
+      "control": "U47.3",
+      "expected": {
+        "parent": {
+          "return": "ObservationGrpcServerInterceptor beans [customMetrics = the supplied instance, grpcServerObservationInterceptor = an instance Boot created]; getBean by type throws org.springframework.beans.factory.NoUniqueBeanDefinitionException for 2 beans [customMetrics, grpcServerObservationInterceptor]"
+        },
+        "fix": {
+          "return": "ObservationGrpcServerInterceptor beans [customMetrics = the supplied instance]; getBean by type returns the bean customMetrics, the supplied instance"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerObservationAutoConfiguration",
+        "io.micrometer.core.instrument.binder.grpc.ObservationGrpcServerInterceptor"
+      ],
+      "domain": "Register `customMetrics` alongside enabled server observations.",
+      "statement": "Two candidates and a `NoUniqueBeanDefinitionException` on type lookup → only `customMetrics` and a lookup returning the user instance.",
+      "falsifier": "The merge still creates a second interceptor, replaces the user object or leaves type lookup ambiguous.",
+      "observerChallenge": {
+        "alternative": "The merge still creates a second interceptor, replaces the user object or leaves type lookup ambiguous.",
+        "observation": "Register `customMetrics` alongside enabled server observations. Two candidates and a `NoUniqueBeanDefinitionException` on type lookup → only `customMetrics` and a lookup returning the user instance.",
+        "independentControl": "U47.3 — The default bean serves applications without a replacement."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U47.2",
+      "role": "Variation",
+      "basis": "The replacement contract depends on type. Neither chosen name collides with Boot’s default.",
+      "deployment": "runtime",
+      "control": "U47.3",
+      "expected": {
+        "parent": {
+          "return": "ObservationGrpcServerInterceptor beans [grpcServerObservationInterceptor = an instance Boot created, manualObservation = the supplied instance]; getBean by type throws org.springframework.beans.factory.NoUniqueBeanDefinitionException for 2 beans [grpcServerObservationInterceptor, manualObservation]"
+        },
+        "fix": {
+          "return": "ObservationGrpcServerInterceptor beans [manualObservation = the supplied instance]; getBean by type returns the bean manualObservation, the supplied instance"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerObservationAutoConfiguration",
+        "io.micrometer.core.instrument.binder.grpc.ObservationGrpcServerInterceptor"
+      ],
+      "domain": "Change only the caller’s bean name to `manualObservation`.",
+      "statement": "Two candidates and ambiguity → a single candidate named `manualObservation`, identical to the supplied one.",
+      "falsifier": "Backoff depends on the original name or lookup returns a different object.",
+      "observerChallenge": {
+        "alternative": "Backoff depends on the original name or lookup returns a different object.",
+        "observation": "Change only the caller’s bean name to `manualObservation`. Two candidates and ambiguity → a single candidate named `manualObservation`, identical to the supplied one.",
+        "independentControl": "U47.3 — The default bean serves applications without a replacement."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U47.3",
+      "role": "Control",
+      "basis": "The default bean serves applications without a replacement.",
+      "deployment": "runtime",
+      "control": "U47.3",
+      "expected": {
+        "parent": {
+          "return": "ObservationGrpcServerInterceptor beans [grpcServerObservationInterceptor = an instance Boot created]; getBean by type returns the bean grpcServerObservationInterceptor, an instance Boot created; the same object as getBean(\"grpcServerObservationInterceptor\"): true"
+        },
+        "fix": {
+          "return": "ObservationGrpcServerInterceptor beans [grpcServerObservationInterceptor = an instance Boot created]; getBean by type returns the bean grpcServerObservationInterceptor, an instance Boot created; the same object as getBean(\"grpcServerObservationInterceptor\"): true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerObservationAutoConfiguration",
+        "io.micrometer.core.instrument.binder.grpc.ObservationGrpcServerInterceptor"
+      ],
+      "domain": "Omit the application interceptor and keep the registry.",
+      "statement": "Both supply exactly one `ObservationGrpcServerInterceptor`, also available under `grpcServerObservationInterceptor`.",
+      "falsifier": "No default, two defaults or a type lookup inconsistent with the named bean.",
+      "observerChallenge": {
+        "alternative": "No default, two defaults or a type lookup inconsistent with the named bean.",
+        "observation": "Omit the application interceptor and keep the registry. Both supply exactly one `ObservationGrpcServerInterceptor`, also available under `grpcServerObservationInterceptor`.",
+        "independentControl": "The default bean serves applications without a replacement."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U47.4",
+      "role": "Challenge",
+      "basis": "The PR also promises a supplied convention to the default interceptor. A lazy factory reveals resolution without requesting the convention directly.",
+      "deployment": "runtime",
+      "control": "U47.3",
+      "expected": {
+        "parent": {
+          "return": "ObservationGrpcServerInterceptor beans [grpcServerObservationInterceptor = an instance Boot created]; getBean by type returns the bean grpcServerObservationInterceptor, an instance Boot created; the convention's supplier ran 0 time(s)"
+        },
+        "fix": {
+          "return": "ObservationGrpcServerInterceptor beans [grpcServerObservationInterceptor = an instance Boot created]; getBean by type returns the bean grpcServerObservationInterceptor, an instance Boot created; the convention's supplier ran 1 time(s)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerObservationAutoConfiguration",
+        "io.micrometer.core.instrument.binder.grpc.ObservationGrpcServerInterceptor"
+      ],
+      "domain": "In the default-only control, add a lazy `GrpcServerObservationConvention` bean whose supplier increments a counter and returns a mock. Resolve only the interceptor and read the counter.",
+      "statement": "One default interceptor on both. Convention creations are `0` → `1`.",
+      "falsifier": "The merge ignores the convention, creates it repeatedly or suppresses the default because a different bean type is present.",
+      "observerChallenge": {
+        "alternative": "The merge could add the condition on a missing bean and leave the convention unread, or could ask for it more than once. A lazy bean is created only when something resolves it, so the counter tells apart never, once and repeatedly without reading a field of the interceptor.",
+        "observation": "In the context without a supplied interceptor, register a `GrpcServerObservationConvention` as a lazy bean whose supplier counts its calls, resolve `ObservationGrpcServerInterceptor` by type and read the counter. Nothing asks the context for the convention.",
+        "independentControl": "U47.3 — The default bean serves applications without a replacement."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U47.5",
+      "role": "Variation",
+      "basis": "With a supplied interceptor Boot creates none, so nothing of Boot reads the convention. Boot does not change an interceptor the application supplied.",
+      "deployment": "runtime",
+      "control": "U47.3",
+      "expected": {
+        "parent": {
+          "return": "ObservationGrpcServerInterceptor beans [customMetrics = the supplied instance, grpcServerObservationInterceptor = an instance Boot created]; getBean by type throws org.springframework.beans.factory.NoUniqueBeanDefinitionException for 2 beans [customMetrics, grpcServerObservationInterceptor]; the convention's supplier ran 0 time(s)"
+        },
+        "fix": {
+          "return": "ObservationGrpcServerInterceptor beans [customMetrics = the supplied instance]; getBean by type returns the bean customMetrics, the supplied instance; the convention's supplier ran 0 time(s)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerObservationAutoConfiguration",
+        "io.micrometer.core.instrument.binder.grpc.ObservationGrpcServerInterceptor"
+      ],
+      "domain": "Register `customMetrics` as in U47.1 together with the lazy counting convention of U47.4, and resolve the interceptor by type.",
+      "statement": "Two candidates and an ambiguous lookup → `customMetrics` alone, returned by the lookup. The convention’s supplier runs `0` times on both.",
+      "falsifier": "The merge creates the convention, or keeps two candidates because a convention is present.",
+      "observerChallenge": {
+        "alternative": "The merge could apply a supplied convention to whichever interceptor the context holds. A supplied interceptor then would be changed by Boot, and the lazy bean would be created.",
+        "observation": "Register `customMetrics` as in U47.1 together with the lazy counting convention of U47.4, and resolve the interceptor by type. Two candidates and an ambiguous lookup → `customMetrics` alone, returned by the lookup. The convention’s supplier runs `0` times on both.",
+        "independentControl": "U47.3 — The default bean serves applications without a replacement."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U47.6",
+      "role": "Challenge",
+      "basis": "The interceptor starts one observation for a call and names it from its custom convention when it has one, and from Micrometer’s default otherwise. The default convention’s name is `grpc.server`.",
+      "deployment": "runtime",
+      "control": "U47.3",
+      "expected": {
+        "parent": {
+          "return": "ObservationGrpcServerInterceptor beans [grpcServerObservationInterceptor = an instance Boot created]; one call to caller.Echo/Say returned a listener: true; observations started under the names [grpc.server]"
+        },
+        "fix": {
+          "return": "ObservationGrpcServerInterceptor beans [grpcServerObservationInterceptor = an instance Boot created]; one call to caller.Echo/Say returned a listener: true; observations started under the names [caller.convention]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.GrpcServerObservationAutoConfiguration",
+        "io.micrometer.core.instrument.binder.grpc.ObservationGrpcServerInterceptor"
+      ],
+      "domain": "In the default-only context register the convention as an ordinary bean, give the registry a handler that records each started observation’s name, and send one call for `caller.Echo/Say` through the default interceptor’s `interceptCall`.",
+      "statement": "One observation starts under the name `grpc.server` → one starts under `caller.convention`, the name the supplied convention gives.",
+      "falsifier": "The merge still names the observation `grpc.server`, no observation starts, or more than one starts.",
+      "observerChallenge": {
+        "alternative": "Creating the convention bean, which U47.4 shows, does not show that the interceptor uses it. The name of an observation that a call starts is where an application sees the convention.",
+        "observation": "In the default-only context register the convention as an ordinary bean, give the registry a handler that records each started observation’s name, and send one call for `caller.Echo/Say` through the default interceptor’s `interceptCall`. One observation starts under the name `grpc.server` → one starts under `caller.convention`, the name the supplied convention gives.",
+        "independentControl": "U47.3 — The default bean serves applications without a replacement."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "examples/602-boot-late-meter-ownership/caller/PublicCaller.java (as of 6b3d80f838e6), the fixture the brief names, starts a context with `MetricsAutoConfiguration`, registers meter registries of its own and checks by identity which of them the global registry holds. What is kept is that ownership check: the beans of one type are compared by identity with the instance the caller supplied. The type is the observation interceptor here, and it is resolved by type. No observation or verdict of it is reused. Recorder.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52179/686fa06c0e1d285a87dc13c8669f04b1fb7716f3-a6332d94a1f07bbe302db96c7e03022f95f238c9/public/caller/Recorder.java (registered at 94c1a335194c, SHA-256 b68e670b1c15): it writes a text with every character outside printable ASCII as its code unit. Starts.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52562/5d159c7acd57ea5ee9caf4a7be7274c6d5cd8153-ab3e42a3ea45fa3b8291325e181c980ac8aea789/public/caller/Starts.java (registered at 47c473de4d, SHA-256 e8e2f75d597a): it writes a failed context start as its chain of causes, which no row here predicts. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the conditional buildSrc rule at setup.",
+  "limitations": [
+    "Rows U47.1 to U47.4 are the brief’s. Rows U47.5 to U47.6 were added by this run and registered with them, before any measurement. The observations are of `GrpcServerObservationAutoConfiguration` in the two pinned module/spring-boot-grpc-server archives (4.1.0-SNAPSHOT) with Spring Framework 7.0.6, Micrometer 1.17.0-M3, Spring gRPC 1.1.0-M1 and gRPC 1.78.0 on Temurin 25.0.5+8. The class path is the module’s testRuntimeClasspath as setup recorded it (its J2 and J5): the runtime scope does not hold Boot Test’s context runners. The same names stand in the same order on both sides, and the changed module’s own jar is first. No JUnit engine runs in a history, and no mocking library is called. The class path also holds grpc-kotlin-stub and context-propagation, so Boot creates a coroutine interceptor beside the observed one (setup’s J6). Every lookup names the concrete type `ObservationGrpcServerInterceptor`, which that interceptor is not. The convention is a hand-written implementation of the interface where the brief says a mock: no mocking library and no agent runs in the observation JVM, and the counter is in the bean’s supplier either way. Bean names in an answer are sorted. U47.6 sends one call through the default interceptor with a hand-written `ServerCall` and reads the name each observation has when it starts, through an `ObservationHandler` on the registry. No server is started, no message is marshalled and the call is not completed. The landed test, which reads the interceptor’s private `customConvention` field, ran at setup and failed on the parent’s code. A started gRPC server, the order of global interceptors, the client side and the coroutine interceptor are outside the rows."
+  ]
+}

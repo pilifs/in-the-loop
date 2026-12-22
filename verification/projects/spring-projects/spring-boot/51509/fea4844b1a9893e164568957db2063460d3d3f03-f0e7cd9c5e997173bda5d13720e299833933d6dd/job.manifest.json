@@ -1,0 +1,79 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-u46-u50-customization-observations",
+  "created": "2026-12-22T12:17:22Z",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/51509 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "u48",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-boot/pull/51509 on the pinned landed change",
+        "description": "Spring Boot #51509 · Rejecting a missing HTTP client customizer at registration",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-spring-boot-51509-d0b67d639149",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "b6292c3b197ad250ce5b64b00a38fdb4621e6220a7e601a1ae6430457aed2075"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/spring-projects/spring-boot/51509/fea4844b1a9893e164568957db2063460d3d3f03-f0e7cd9c5e997173bda5d13720e299833933d6dd",
+          "key": "049f1255a72c948af5c3762d56028411c6f4449426a16f9a76451e057d944654",
+          "inputs": {
+            "verification/projects/spring-projects/spring-boot/51509/fea4844b1a9893e164568957db2063460d3d3f03-f0e7cd9c5e997173bda5d13720e299833933d6dd/comparison.json": "e7428c035e28bb1cf7430be8d722737e3203bd98dafdfd4c4aba34fa9f86d806",
+            "verification/projects/spring-projects/spring-boot/51509/fea4844b1a9893e164568957db2063460d3d3f03-f0e7cd9c5e997173bda5d13720e299833933d6dd/plan.json": "d5394fedcd383c029d98430da9bd86e97520c17375fa9a36265247111a69527a",
+            "verification/projects/spring-projects/spring-boot/51509/fea4844b1a9893e164568957db2063460d3d3f03-f0e7cd9c5e997173bda5d13720e299833933d6dd/handoff.json": "703eb0a960e6c79910eebdcb7bd53279fc2711a51f45b0e469a7470a8a1654f5",
+            "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+            "llm-dlc/tools/project_evidence.py": "5cb68108d853fe9efd1cf866be1217d6ffdb1fa23d83a3a5f444c6096c540228",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+            "examples/tools/targets/public_comparison.py": "f4db6d648d235537f7fe9a8d45c3f165e6844cc7926ad010936fd38cc5e21b98",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/spring-projects/spring-boot/51509/fea4844b1a9893e164568957db2063460d3d3f03-f0e7cd9c5e997173bda5d13720e299833933d6dd/public/comparison.json": "02c0fd43e7ac1e07fabbf3df6c17f883a0c08e8862ad7420d8ed377aa9bcb6ec",
+            "verification/projects/spring-projects/spring-boot/51509/fea4844b1a9893e164568957db2063460d3d3f03-f0e7cd9c5e997173bda5d13720e299833933d6dd/public/runtime.json": "41f49012e5e38e0321c34a9b637018a0ed0476f403b3ab6ea6be3121397a0dfe",
+            "verification/projects/spring-projects/spring-boot/51509/fea4844b1a9893e164568957db2063460d3d3f03-f0e7cd9c5e997173bda5d13720e299833933d6dd/public/caller/PublicCaller.java": "2a0a0ea3c1ffb30671c8d3c63e6c1e10bf50758436e3990059395508493fb217",
+            "verification/projects/spring-projects/spring-boot/51509/fea4844b1a9893e164568957db2063460d3d3f03-f0e7cd9c5e997173bda5d13720e299833933d6dd/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/51509/fea4844b1a9893e164568957db2063460d3d3f03-f0e7cd9c5e997173bda5d13720e299833933d6dd 049f1255a72c948af5c3762d56028411c6f4449426a16f9a76451e057d944654",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-boot/51509/fea4844b1a9893e164568957db2063460d3d3f03-f0e7cd9c5e997173bda5d13720e299833933d6dd/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      },
+      "projectParent": "boot-u46-u50-customization"
+    }
+  ],
+  "submitted": {
+    "run": "single-boot-u46-u50-customization",
+    "phase": "domain"
+  }
+}

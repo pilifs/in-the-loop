@@ -1,0 +1,228 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52878",
+  "revisions": {
+    "parent": "cfdaceca6eba4bc587ef71950ef6f9e48068babc",
+    "fix": "7af5fd93030caeb1216c75819b49ee162bf73953"
+  },
+  "entry": "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariables",
+  "questions": [
+    {
+      "id": "U50.1",
+      "role": "Intent",
+      "basis": "Zero means unlimited per the PR. A signed long cannot hold its maximum value multiplied by a billion. Its maximum nanosecond count is representable.",
+      "deployment": "brief-variables",
+      "control": "U50.3",
+      "expected": {
+        "parent": {
+          "return": "OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.timeout = PT2562047788015215H30M7S; Duration.parse gives 9223372036854775807 s and 0 ns; toNanos() throws java.lang.ArithmeticException(long overflow)"
+        },
+        "fix": {
+          "return": "OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.timeout = PT2562047H47M16.854775807S; Duration.parse gives 9223372036 s and 854775807 ns; toNanos() returns 9223372036854775807"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariables",
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariableEnvironmentPostProcessor"
+      ],
+      "args": [
+        "property",
+        "management.opentelemetry.logging.export.timeout"
+      ],
+      "history": "Read `management.opentelemetry.logging.export.timeout`.",
+      "prediction": "Parent maps to `Long.MAX_VALUE` seconds and `toNanos()` throws `ArithmeticException` → merge converts successfully to exactly `Long.MAX_VALUE` nanoseconds.",
+      "refutation": "The merge overflows, returns zero or truncates the limit."
+    },
+    {
+      "id": "U50.2",
+      "role": "Variation",
+      "basis": "The span and log processors have the same zero-timeout convention and both received zero.",
+      "deployment": "brief-variables",
+      "control": "U50.3",
+      "expected": {
+        "parent": {
+          "return": "OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.tracing.export.timeout = PT2562047788015215H30M7S; Duration.parse gives 9223372036854775807 s and 0 ns; toNanos() throws java.lang.ArithmeticException(long overflow)"
+        },
+        "fix": {
+          "return": "OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.tracing.export.timeout = PT2562047H47M16.854775807S; Duration.parse gives 9223372036 s and 854775807 ns; toNanos() returns 9223372036854775807"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariables",
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariableEnvironmentPostProcessor"
+      ],
+      "args": [
+        "property",
+        "management.opentelemetry.tracing.export.timeout"
+      ],
+      "history": "Change only the property selector to `management.opentelemetry.tracing.export.timeout` in the same environment.",
+      "prediction": "Parent overflows on conversion → merge returns `Long.MAX_VALUE` nanoseconds.",
+      "refutation": "The span timeout is missing or the merged conversion differs from the log timeout."
+    },
+    {
+      "id": "U50.3",
+      "role": "Control",
+      "basis": "The exporter received 250 milliseconds. Each millisecond contributes one million nanoseconds.",
+      "deployment": "brief-variables",
+      "control": "U50.3",
+      "expected": {
+        "parent": {
+          "return": "OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.otlp.timeout = PT0.25S; Duration.parse gives 0 s and 250000000 ns; toNanos() returns 250000000"
+        },
+        "fix": {
+          "return": "OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.otlp.timeout = PT0.25S; Duration.parse gives 0 s and 250000000 ns; toNanos() returns 250000000"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariables",
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariableEnvironmentPostProcessor"
+      ],
+      "args": [
+        "property",
+        "management.opentelemetry.logging.export.otlp.timeout"
+      ],
+      "history": "Select `management.opentelemetry.logging.export.otlp.timeout` for the finite exporter setting.",
+      "prediction": "Both return 250,000,000 nanoseconds.",
+      "refutation": "Either maps the exporter to infinity or scales it by a different unit."
+    },
+    {
+      "id": "U50.4",
+      "role": "Challenge",
+      "basis": "The SDK needs a duration it can consume. Successful parsing alone leaves the failing conversion untested.",
+      "deployment": "brief-variables",
+      "control": "U50.3",
+      "expected": {
+        "parent": {
+          "return": "OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.timeout = PT2562047788015215H30M7S handed to a context; the context failed to start; root cause java.lang.ArithmeticException(long overflow); the innermost bean that could not be created is openTelemetryBatchLogRecordProcessor"
+        },
+        "fix": {
+          "return": "OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.timeout = PT2562047H47M16.854775807S handed to a context; the context started; BatchLogRecordProcessor beans 1"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariables",
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariableEnvironmentPostProcessor",
+        "org.springframework.boot.opentelemetry.autoconfigure.logging.OpenTelemetryLoggingAutoConfiguration",
+        "io.opentelemetry.sdk.logs.export.BatchLogRecordProcessorBuilder"
+      ],
+      "args": [
+        "processor from the mapped text"
+      ],
+      "history": "Feed the original mapped log processor string directly to `ApplicationContextRunner.withPropertyValues` for the same key with `OpenTelemetrySdkAutoConfiguration` and `OpenTelemetryLoggingAutoConfiguration`. Inspect startup and request `BatchLogRecordProcessor`.",
+      "prediction": "Parent startup fails with an arithmetic overflow in the cause chain → merge starts and exposes one processor.",
+      "refutation": "The merged context fails to start with the mapped timeout, or starts without the expected processor."
+    },
+    {
+      "id": "U50.5",
+      "role": "Variation",
+      "basis": "The processor stores the timeout it was given in nanoseconds and prints it. The largest signed 64-bit value is the SDK’s own stand-in for no limit.",
+      "deployment": "brief-variables",
+      "control": "U50.3",
+      "expected": {
+        "parent": {
+          "return": "OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.timeout = PT2562047788015215H30M7S handed to a context; the context failed to start; root cause java.lang.ArithmeticException(long overflow); the innermost bean that could not be created is openTelemetryBatchLogRecordProcessor"
+        },
+        "fix": {
+          "return": "OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.timeout = PT2562047H47M16.854775807S handed to a context; the context started; BatchLogRecordProcessor beans 1; the processor reports exporterTimeoutNanos=9223372036854775807"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariables",
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariableEnvironmentPostProcessor",
+        "org.springframework.boot.opentelemetry.autoconfigure.logging.OpenTelemetryLoggingAutoConfiguration",
+        "io.opentelemetry.sdk.logs.export.BatchLogRecordProcessorBuilder"
+      ],
+      "args": [
+        "processor timeout from the mapped text"
+      ],
+      "history": "Repeat U50.4 and read the nanoseconds that the started processor reports in its own text.",
+      "prediction": "No processor, because the context does not start → `exporterTimeoutNanos=9223372036854775807`.",
+      "refutation": "The merged processor reports another number, or the parent’s context starts."
+    },
+    {
+      "id": "U50.6",
+      "role": "Variation",
+      "basis": "The general exporter variable is the fallback of the three signal-specific ones, and every timeout goes through the one method that the pull request changes.",
+      "deployment": "exporter-timeout-zero",
+      "control": "U50.3",
+      "expected": {
+        "parent": {
+          "return": "OTEL_ variables of this JVM {OTEL_EXPORTER_OTLP_TIMEOUT=0}; management.opentelemetry.tracing.export.otlp.timeout = PT2562047788015215H30M7S; Duration.parse gives 9223372036854775807 s and 0 ns; toNanos() throws java.lang.ArithmeticException(long overflow) | management.opentelemetry.logging.export.otlp.timeout = PT2562047788015215H30M7S; Duration.parse gives 9223372036854775807 s and 0 ns; toNanos() throws java.lang.ArithmeticException(long overflow) | management.otlp.metrics.export.read-timeout = PT2562047788015215H30M7S; Duration.parse gives 9223372036854775807 s and 0 ns; toNanos() throws java.lang.ArithmeticException(long overflow)"
+        },
+        "fix": {
+          "return": "OTEL_ variables of this JVM {OTEL_EXPORTER_OTLP_TIMEOUT=0}; management.opentelemetry.tracing.export.otlp.timeout = PT2562047H47M16.854775807S; Duration.parse gives 9223372036 s and 854775807 ns; toNanos() returns 9223372036854775807 | management.opentelemetry.logging.export.otlp.timeout = PT2562047H47M16.854775807S; Duration.parse gives 9223372036 s and 854775807 ns; toNanos() returns 9223372036854775807 | management.otlp.metrics.export.read-timeout = PT2562047H47M16.854775807S; Duration.parse gives 9223372036 s and 854775807 ns; toNanos() returns 9223372036854775807"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariables",
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariableEnvironmentPostProcessor"
+      ],
+      "args": [
+        "properties",
+        "management.opentelemetry.tracing.export.otlp.timeout",
+        "management.opentelemetry.logging.export.otlp.timeout",
+        "management.otlp.metrics.export.read-timeout"
+      ],
+      "history": "Start the JVM with `OTEL_EXPORTER_OTLP_TIMEOUT=0` alone and read the three exporter timeouts it maps to: tracing, logging and metrics.",
+      "prediction": "All three overflow on conversion → all three convert to `Long.MAX_VALUE` nanoseconds.",
+      "refutation": "One of the three keys is missing, keeps the old text, or converts to another number."
+    },
+    {
+      "id": "U50.7",
+      "role": "Challenge",
+      "basis": "The exporter builder converts the duration to nanoseconds when the timeout is set. Its HTTP client takes a timeout in milliseconds, and the SDK caps what it passes on.",
+      "deployment": "exporter-timeout-zero",
+      "control": "U50.3",
+      "expected": {
+        "parent": {
+          "return": "OTEL_ variables of this JVM {OTEL_EXPORTER_OTLP_TIMEOUT=0}; management.opentelemetry.logging.export.otlp.timeout = PT2562047788015215H30M7S handed to a context; the context failed to start; root cause java.lang.ArithmeticException(long overflow); the innermost bean that could not be created is otlpHttpLogRecordExporter"
+        },
+        "fix": {
+          "return": "OTEL_ variables of this JVM {OTEL_EXPORTER_OTLP_TIMEOUT=0}; management.opentelemetry.logging.export.otlp.timeout = PT2562047H47M16.854775807S handed to a context; the context started; OtlpHttpLogRecordExporter beans 1; the exporter reports timeoutNanos=9223372036854775807 and connectTimeoutNanos=10000000000"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariables",
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariableEnvironmentPostProcessor",
+        "org.springframework.boot.opentelemetry.autoconfigure.logging.otlp.OtlpLoggingConfigurations$Exporters",
+        "io.opentelemetry.exporter.otlp.http.logs.OtlpHttpLogRecordExporterBuilder"
+      ],
+      "args": [
+        "OTLP log exporter from the mapped text"
+      ],
+      "history": "In that JVM give the mapped logging exporter timeout, with an endpoint, to a context that also holds `OtlpLoggingAutoConfiguration`, and read the HTTP exporter’s own text.",
+      "prediction": "Startup fails with an arithmetic overflow, in the bean `otlpHttpLogRecordExporter` → the context starts with one `OtlpHttpLogRecordExporter`, which reports `timeoutNanos=9223372036854775807`.",
+      "refutation": "The merged context fails to start, or the exporter reports another timeout."
+    },
+    {
+      "id": "U50.8",
+      "role": "Variation",
+      "basis": "The post-processor adds a property only for a variable that is set. Boot’s default export timeout is 30 seconds.",
+      "deployment": "no-variables",
+      "control": "U50.3",
+      "expected": {
+        "parent": {
+          "return": "OTEL_ variables of this JVM {}; management.opentelemetry.logging.export.timeout: getRequiredProperty throws java.lang.IllegalStateException | management.opentelemetry.tracing.export.timeout: getRequiredProperty throws java.lang.IllegalStateException | management.opentelemetry.logging.export.otlp.timeout: getRequiredProperty throws java.lang.IllegalStateException; a context without the property: the context started; BatchLogRecordProcessor beans 1; the processor reports exporterTimeoutNanos=30000000000"
+        },
+        "fix": {
+          "return": "OTEL_ variables of this JVM {}; management.opentelemetry.logging.export.timeout: getRequiredProperty throws java.lang.IllegalStateException | management.opentelemetry.tracing.export.timeout: getRequiredProperty throws java.lang.IllegalStateException | management.opentelemetry.logging.export.otlp.timeout: getRequiredProperty throws java.lang.IllegalStateException; a context without the property: the context started; BatchLogRecordProcessor beans 1; the processor reports exporterTimeoutNanos=30000000000"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariables",
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariableEnvironmentPostProcessor",
+        "org.springframework.boot.opentelemetry.autoconfigure.logging.OpenTelemetryLoggingAutoConfiguration",
+        "io.opentelemetry.sdk.logs.export.BatchLogRecordProcessorBuilder"
+      ],
+      "args": [
+        "no variable",
+        "management.opentelemetry.logging.export.timeout",
+        "management.opentelemetry.tracing.export.timeout",
+        "management.opentelemetry.logging.export.otlp.timeout"
+      ],
+      "history": "Start the JVM with no `OTEL_` variable, read the three keys of U50.1 to U50.3 and start the context of U50.4 without the property.",
+      "prediction": "On both, none of the three keys exists, and the processor reports `exporterTimeoutNanos=30000000000`.",
+      "refutation": "A key exists without its variable, or the default differs between the revisions."
+    }
+  ]
+}

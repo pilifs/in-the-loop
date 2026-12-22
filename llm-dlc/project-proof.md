@@ -435,6 +435,14 @@ deployment on the same class path without the option when the UTF-8 default is t
 A JDK may ignore a name it does not support, and from JDK 18 only `UTF-8` and `COMPAT` are documented.
 The caller therefore returns `Charset.defaultCharset()` with its answer. Use a runner whose release honours the name.
 
+A history's environment holds the launcher's own `PATH`, `HOME`, `TMPDIR`, `TZ` and `LANG`, a service's variables
+and nothing from the machine. For a claim about a setting that the product reads from the process environment,
+give the deployment `"environment": {"NAME": "value"}`. Its histories then start with those variables as well.
+The launch refuses its own names and the ones a JVM or its loader reads, such as `JAVA_TOOL_OPTIONS`, `CLASSPATH`
+and `LD_PRELOAD`: any of them could change which classes run on an unchanged class path.
+Register a second deployment on the same class path without the option when the unset variable is the control.
+The caller returns what `System.getenv` gave it with its answer.
+
 For a public comparison with an optional strict attempt, declare `requiresRoles` on the independent JVM questions.
 The strict claim always requires its checker role. When only the JVM questions are eligible, the manifest requests
 a test job with Java and javac. The review links both withheld sides to the recorded admission decision.

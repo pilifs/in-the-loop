@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-121722-boot-u46-u50-customi-u50-76d73b79",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/52878 on the pinned landed change",
+  "description": "Spring Boot #52878 · Pass an unlimited export timeout to OpenTelemetry",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-spring-boot-52878-3a22611aadd9",
+  "batch": {
+    "id": "boot-u46-u50-customization-observations",
+    "row": "u50",
+    "work": "76d73b79c1db822cad696f58a3bc04ff64940e9dbaa40b57d89a241acf514b8d"
+  },
+  "submitted": {
+    "run": "single-boot-u46-u50-customization",
+    "phase": "domain",
+    "at": "2026-12-22T12:17:22Z"
+  },
+  "needs": [
+    {
+      "readiness": "d74799477f511d8f437d85f68d6c0da02ad03cca4a0728bd6747ba7c32592d10"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953 4ab951e916c005899bb5dc069685eddcfb798199a37a7f14dc50dc67a5872231",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953",
+    "key": "4ab951e916c005899bb5dc069685eddcfb798199a37a7f14dc50dc67a5872231",
+    "inputs": {
+      "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/comparison.json": "f5085ebd83ae5658e3709e05aebf441159b4761bcd2b3786bf8e7af02c9b36d3",
+      "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/plan.json": "703c4aab26c34b6b7afba11aaff18a73e2f888684eb938085b197ed010fb5493",
+      "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/handoff.json": "a94b766ed6bc53161571ded962f49f6713522475524a6d0ef7d6a4ef8e94e6ff",
+      "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+      "llm-dlc/tools/project_evidence.py": "5cb68108d853fe9efd1cf866be1217d6ffdb1fa23d83a3a5f444c6096c540228",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+      "examples/tools/targets/public_comparison.py": "f4db6d648d235537f7fe9a8d45c3f165e6844cc7926ad010936fd38cc5e21b98",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/public/comparison.json": "b4de472a58e762570c912e7384c2a55c3ca4594af624bbe0a864ff6447ff3675",
+      "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/public/runtime.json": "a1f8b7c10b2d09e1bdc26ed27609e55c9b368b3010831bb382f5c6b08d9afe37",
+      "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/public/caller/PublicCaller.java": "352d582844932ebf45f04b57b39bbf449df0d06c369eb396a5eebed95a47e4c6"
+    }
+  },
+  "format": 6
+}

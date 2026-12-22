@@ -19,6 +19,12 @@ EXAMPLES = Path(__file__).resolve().parents[2]
 SIDES = ("parent", "fix")
 # A charset name as java.nio.charset.Charset accepts it: nothing in it can end the option or begin another one.
 CHARSET_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:+\-]*")
+# A deployment may add variables to the environment its histories start with. The launcher's own variables, the ones
+# a service hands to the caller and the ones a JVM or its loader reads at launch stay out of a deployment's reach:
+# any of them could change which classes run without changing the registered class path.
+ENVIRONMENT_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+LAUNCH_ENVIRONMENT = frozenset({"PATH", "HOME", "TMPDIR", "TZ", "LANG", "LANGUAGE", "CLASSPATH", "_JAVA_OPTIONS"})
+LAUNCH_ENVIRONMENT_PREFIXES = ("JAVA_", "JDK_", "LD_", "LC_", "PUBLIC_COMPARISON_")
 
 
 def read(path):
@@ -74,6 +80,20 @@ def observed_file(trial, name):
     return {"type": "nonregular"}
 
 
+def deployment_environment(deploy):
+    """The variables a deployment adds to each history's environment, as checked names and text values."""
+    variables = deploy.get("environment", {})
+    if not isinstance(variables, dict) or ("environment" in deploy and not variables):
+        raise ValueError("a deployment's environment maps at least one variable name to a text value")
+    for name, value in variables.items():
+        if (not isinstance(name, str) or not ENVIRONMENT_NAME.fullmatch(name) or name in LAUNCH_ENVIRONMENT
+                or name.startswith(LAUNCH_ENVIRONMENT_PREFIXES)):
+            raise ValueError(f"a deployment's environment cannot set {name!r}: the name is malformed or the launch uses it")
+        if not isinstance(value, str) or "\x00" in value:
+            raise ValueError(f"a deployment's environment gives {name} one text value")
+    return dict(variables)
+
+
 def comparison_plan(folder):
     spec = read(folder / "comparison.json")
     runtime = read(folder / "runtime.json")
@@ -96,6 +116,7 @@ def comparison_plan(folder):
                 raise ValueError("invalid JVM module/package to open")
         if not isinstance(deploy.get("fileEncoding", "UTF-8"), str) or not CHARSET_NAME.fullmatch(deploy.get("fileEncoding", "UTF-8")):
             raise ValueError("a deployment's fileEncoding is one charset name, such as ISO-8859-1")
+        deployment_environment(deploy)
     ids = [row["id"] for row in spec["questions"]]
     if not ids or len(set(ids)) != len(ids):
         raise ValueError("empty or duplicate public questions")
@@ -206,14 +227,19 @@ def reached_classes(loaded, prepared):
 
 
 def observe(jdk, classpath, trial, caller, args, providers, *, label, service_env=None, open_modules=(), expected=None,
-            prepared=None, bindings=None, file_encoding="UTF-8"):
+            prepared=None, bindings=None, file_encoding="UTF-8", environment=None):
     """Run one public history and check which artifact actually supplied each original class.
 
     Every history starts with a UTF-8 default charset, whatever the machine's locale is. A deployment whose claim
     is about text read with the JVM's default (`"fileEncoding": "ISO-8859-1"` in runtime.json) starts with that name
     in `file.encoding` instead. A JDK may ignore a name it does not support, and the releases from 18 on document
     UTF-8 and COMPAT alone, so the caller reads `Charset.defaultCharset()` itself and returns it with its answer.
-    The launcher's own records do not depend on the default: arguments and returns travel as UTF-16 in base64."""
+    The launcher's own records do not depend on the default: arguments and returns travel as UTF-16 in base64.
+
+    A history's environment holds the launcher's five variables and a service's, and nothing of the machine's. A
+    deployment whose claim is about a setting the product reads from the process environment
+    (`"environment": {"NAME": "value"}` in runtime.json) starts with those variables as well. A deployment without
+    the option is the control that has none of them. The caller reads `System.getenv` itself and returns what it saw."""
     obs = trial / "observed"
     log = trial / "loaded"
     # HotSpot 8 writes class origins to stdout. Unified class logging starts with JDK 9.
@@ -230,7 +256,7 @@ def observe(jdk, classpath, trial, caller, args, providers, *, label, service_en
            f"-Dupgrade.observation.file={obs}", *class_log,
            "-cp", classpath, "UpgradeObservation", caller, *encoded]
     env = {"PATH": str(jdk / "bin") + ":/usr/bin:/bin", "HOME": str(trial),
-           "TMPDIR": str(trial), "TZ": "UTC", "LANG": "C.UTF-8", **(service_env or {})}
+           "TMPDIR": str(trial), "TZ": "UTC", "LANG": "C.UTF-8", **(environment or {}), **(service_env or {})}
     proc = subprocess.run(cmd, cwd=trial, env=env, capture_output=True, timeout=40)
     if proc.returncode or not obs.is_file():
         raise ValueError(f"{label} failed to run: {proc.stderr[-1200:].decode(errors='replace')}")
@@ -465,6 +491,7 @@ def replay(folder, record=False, *, authored=False):
                                              row["args"], providers, label=f"{folder.name} {side} {row['id']}",
                                              service_env=service_env, open_modules=deploy.get("openModules", ()), expected=expected,
                                              file_encoding=deploy.get("fileEncoding", "UTF-8"),
+                                             environment=deployment_environment(deploy),
                                              **({"prepared":prepared,"bindings":bindings} if prepared is not None else {}))
                         except BindingMismatch as exc:
                             blocker = str(exc)

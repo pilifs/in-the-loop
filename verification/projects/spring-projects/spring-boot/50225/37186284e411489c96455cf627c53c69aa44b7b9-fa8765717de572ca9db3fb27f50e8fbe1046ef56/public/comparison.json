@@ -1,0 +1,197 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/50225",
+  "revisions": {
+    "parent": "37186284e411489c96455cf627c53c69aa44b7b9",
+    "fix": "fa8765717de572ca9db3fb27f50e8fbe1046ef56"
+  },
+  "entry": "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+  "questions": [
+    {
+      "id": "U49.1",
+      "role": "Intent",
+      "basis": "Fifty milliseconds is a positive interval shorter than one whole second.",
+      "deployment": "runtime",
+      "control": "U49.3",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod 50 ms: the scheduler received 1 setter call(s), an effective limit of 0 ms; configure returned the supplied scheduler: true"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod 50 ms: the scheduler received 1 setter call(s), an effective limit of 50 ms; configure returned the supplied scheduler: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+        "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"
+      ],
+      "args": [
+        "configure",
+        "50"
+      ],
+      "history": "Configure `n = 50`.",
+      "prediction": "The recorder receives `0` → `50` ms.",
+      "refutation": "The merged call leaves the recorder unset or records zero."
+    },
+    {
+      "id": "U49.2",
+      "role": "Variation",
+      "basis": "The extra second contributes exactly 1000 ms and leaves the original 50 ms remainder.",
+      "deployment": "runtime",
+      "control": "U49.3",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod 1050 ms: the scheduler received 1 setter call(s), an effective limit of 1000 ms; configure returned the supplied scheduler: true"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod 1050 ms: the scheduler received 1 setter call(s), an effective limit of 1050 ms; configure returned the supplied scheduler: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+        "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"
+      ],
+      "args": [
+        "configure",
+        "1050"
+      ],
+      "history": "Change only `n` to `1050`.",
+      "prediction": "The effective limit is `1000` → `1050` ms.",
+      "refutation": "The merge records `1000`, `50` or a seconds-scaled value."
+    },
+    {
+      "id": "U49.3",
+      "role": "Control",
+      "basis": "Two seconds is exactly representable through either unit.",
+      "deployment": "runtime",
+      "control": "U49.3",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod 2000 ms: the scheduler received 1 setter call(s), an effective limit of 2000 ms; configure returned the supplied scheduler: true"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod 2000 ms: the scheduler received 1 setter call(s), an effective limit of 2000 ms; configure returned the supplied scheduler: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+        "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"
+      ],
+      "args": [
+        "configure",
+        "2000"
+      ],
+      "history": "Use `n = 2000`.",
+      "prediction": "Both record `2000` ms and return the supplied scheduler.",
+      "refutation": "A changed whole-second limit or a replacement scheduler."
+    },
+    {
+      "id": "U49.4",
+      "role": "Challenge",
+      "basis": "The builder returns a new configuration. Changing its period must leave the retained configuration usable.",
+      "deployment": "runtime",
+      "control": "U49.3",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod returned another builder: true; configured from the derived builder (2050 ms) and then from the kept one (50 ms): effective limits [2000 ms, 0 ms]"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod returned another builder: true; configured from the derived builder (2050 ms) and then from the kept one (50 ms): effective limits [2050 ms, 50 ms]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+        "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"
+      ],
+      "args": [
+        "derive",
+        "50",
+        "2050"
+      ],
+      "history": "Keep the builder for `50`, derive a second with `awaitTerminationPeriod(Duration.ofMillis(2050))` and configure fresh recorders from the derived builder then the first.",
+      "prediction": "The readbacks are `[2000, 0]` → `[2050, 50]` ms in call order.",
+      "refutation": "The first builder takes on the derived setting, or only one merged configuration preserves its remainder."
+    },
+    {
+      "id": "U49.5",
+      "role": "Challenge",
+      "basis": "The scheduler waits on shutdown only when its limit is above zero, and then asks its executor for exactly that limit in milliseconds. A limit of zero means that it does not wait at all.",
+      "deployment": "runtime",
+      "control": "U49.3",
+      "expected": {
+        "parent": {
+          "return": "on shutdown, by configured period: 50 ms: the executor is not asked to wait | 1050 ms: the executor is asked [awaitTermination(1000, MILLISECONDS) = 1000 ms] | 2000 ms: the executor is asked [awaitTermination(2000, MILLISECONDS) = 2000 ms]"
+        },
+        "fix": {
+          "return": "on shutdown, by configured period: 50 ms: the executor is asked [awaitTermination(50, MILLISECONDS) = 50 ms] | 1050 ms: the executor is asked [awaitTermination(1050, MILLISECONDS) = 1050 ms] | 2000 ms: the executor is asked [awaitTermination(2000, MILLISECONDS) = 2000 ms]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+        "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"
+      ],
+      "args": [
+        "shut down",
+        "50",
+        "1050",
+        "2000"
+      ],
+      "history": "Configure a recording scheduler for each of 50, 1050 and 2000 ms, start its executor and call `shutdown()` with no task submitted. Read what the executor’s `awaitTermination` is asked.",
+      "prediction": "`[no wait, 1000 ms, 2000 ms]` → `[50 ms, 1050 ms, 2000 ms]`, each asked once in milliseconds.",
+      "refutation": "The parent waits for the 50 ms period, the merge does not, or a wait is asked more than once."
+    },
+    {
+      "id": "U49.6",
+      "role": "Variation",
+      "basis": "The scheduler holds its limit in whole milliseconds. A period under one millisecond has zero of them, whichever unit the builder converts through.",
+      "deployment": "runtime",
+      "control": "U49.3",
+      "expected": {
+        "parent": {
+          "return": "a period of 999999 ns: the scheduler received 1 setter call(s), an effective limit of 0 ms; on shutdown the executor is not asked to wait"
+        },
+        "fix": {
+          "return": "a period of 999999 ns: the scheduler received 1 setter call(s), an effective limit of 0 ms; on shutdown the executor is not asked to wait"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+        "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"
+      ],
+      "args": [
+        "configure and shut down, nanoseconds",
+        "999999"
+      ],
+      "history": "Configure a period of 999,999 ns, one nanosecond under a millisecond, and shut the scheduler down as in U49.5.",
+      "prediction": "Both record 0 ms and neither asks the executor to wait.",
+      "refutation": "Either revision records a limit above zero, leaves the limit unset, or asks for a wait."
+    },
+    {
+      "id": "U49.7",
+      "role": "Variation",
+      "basis": "The executor builder of the same module already passed milliseconds at the parent. The pull request brings the scheduler builder in line with it.",
+      "deployment": "runtime",
+      "control": "U49.3",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod 50 ms on both builders: ThreadPoolTaskExecutorBuilder gave its executor 1 setter call(s), an effective limit of 50 ms; ThreadPoolTaskSchedulerBuilder gave its scheduler 1 setter call(s), an effective limit of 0 ms"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod 50 ms on both builders: ThreadPoolTaskExecutorBuilder gave its executor 1 setter call(s), an effective limit of 50 ms; ThreadPoolTaskSchedulerBuilder gave its scheduler 1 setter call(s), an effective limit of 50 ms"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+        "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler",
+        "org.springframework.boot.task.ThreadPoolTaskExecutorBuilder"
+      ],
+      "args": [
+        "executor builder and scheduler builder",
+        "50"
+      ],
+      "history": "Give the same 50 ms period to `ThreadPoolTaskExecutorBuilder` and to `ThreadPoolTaskSchedulerBuilder`, each configuring a recording receiver.",
+      "prediction": "The executor receives 50 ms on both. The scheduler receives `0` → `50` ms.",
+      "refutation": "The executor builder truncates on either revision, or the two builders still disagree on the merge."
+    }
+  ]
+}

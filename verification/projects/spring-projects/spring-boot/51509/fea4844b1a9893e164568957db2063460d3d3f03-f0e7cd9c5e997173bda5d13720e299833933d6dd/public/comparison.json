@@ -1,0 +1,164 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/51509",
+  "revisions": {
+    "parent": "fea4844b1a9893e164568957db2063460d3d3f03",
+    "fix": "f0e7cd9c5e997173bda5d13720e299833933d6dd"
+  },
+  "entry": "org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder",
+  "questions": [
+    {
+      "id": "U48.1",
+      "role": "Intent",
+      "basis": "The caller supplied an invalid argument. The PR and builder tests identify the diagnostic, and the method promises a separate builder for a successful registration.",
+      "deployment": "runtime",
+      "control": "U48.3",
+      "expected": {
+        "parent": {
+          "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; nothing was built before that; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
+        },
+        "fix": {
+          "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; nothing was built before that; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder",
+        "org.springframework.boot.http.client.AbstractClientHttpRequestFactoryBuilder"
+      ],
+      "args": [
+        "null on the JDK request factory builder"
+      ],
+      "history": "Pass null to the single-callback method.",
+      "prediction": "`NullPointerException` → `IllegalArgumentException` with `'customizer' must not be null`. Both reject during registration and the original builder still builds a `JdkClientHttpRequestFactory`.",
+      "refutation": "The merge waits until build time, names the collection instead, or leaves the receiver unusable."
+    },
+    {
+      "id": "U48.2",
+      "role": "Variation",
+      "basis": "The callback customizes a built factory and belongs to the returned builder.",
+      "deployment": "runtime",
+      "control": "U48.3",
+      "expected": {
+        "parent": {
+          "return": "withCustomizer(consumer) returns another builder: true; callbacks during registration 0; the returned builder builds org.springframework.http.client.JdkClientHttpRequestFactory and the consumer has been called 1 time(s), with that factory: true; the original builder then builds another factory: true, and the consumer has been called 1 time(s)"
+        },
+        "fix": {
+          "return": "withCustomizer(consumer) returns another builder: true; callbacks during registration 0; the returned builder builds org.springframework.http.client.JdkClientHttpRequestFactory and the consumer has been called 1 time(s), with that factory: true; the original builder then builds another factory: true, and the consumer has been called 1 time(s)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder",
+        "org.springframework.boot.http.client.AbstractClientHttpRequestFactoryBuilder"
+      ],
+      "args": [
+        "recording consumer"
+      ],
+      "history": "Change only the argument to a recording consumer and build the returned builder, then the original.",
+      "prediction": "Both perform no callback during registration, pass the first build result to the consumer once, and leave the count at one after the original builds.",
+      "refutation": "Either version calls it early, calls it twice or supplies a different factory."
+    },
+    {
+      "id": "U48.3",
+      "role": "Control",
+      "basis": "An existing collection containing one invalid element has a distinct diagnostic from a missing single argument.",
+      "deployment": "runtime",
+      "control": "U48.3",
+      "expected": {
+        "parent": {
+          "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizers(singletonList(null)) throws java.lang.IllegalArgumentException('customizers' must not contain null elements), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
+        },
+        "fix": {
+          "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizers(singletonList(null)) throws java.lang.IllegalArgumentException('customizers' must not contain null elements), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder",
+        "org.springframework.boot.http.client.AbstractClientHttpRequestFactoryBuilder"
+      ],
+      "args": [
+        "collection with one null element"
+      ],
+      "history": "Use `withCustomizers(Collections.singletonList(null))` on a fresh JDK builder.",
+      "prediction": "Both throw `IllegalArgumentException` with `'customizers' must not contain null elements` at registration.",
+      "refutation": "A revision accepts the element or gives the single-argument diagnostic."
+    },
+    {
+      "id": "U48.4",
+      "role": "Challenge",
+      "basis": "Implementations inheriting the default method and concrete reactive builders expose the same single-callback contract through different code paths.",
+      "deployment": "runtime",
+      "control": "U48.3",
+      "expected": {
+        "parent": {
+          "return": "ClientHttpConnectorBuilder.jdk().withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | a lambda ClientHttpRequestFactoryBuilder.withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in ClientHttpRequestFactoryBuilder.withCustomizer, and its build(settings) ran 0 time(s) | a lambda ClientHttpConnectorBuilder.withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in ClientHttpConnectorBuilder.withCustomizer, and its build(settings) ran 0 time(s)"
+        },
+        "fix": {
+          "return": "ClientHttpConnectorBuilder.jdk().withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | a lambda ClientHttpRequestFactoryBuilder.withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in ClientHttpRequestFactoryBuilder.withCustomizer, and its build(settings) ran 0 time(s) | a lambda ClientHttpConnectorBuilder.withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in ClientHttpConnectorBuilder.withCustomizer, and its build(settings) ran 0 time(s)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder",
+        "org.springframework.boot.http.client.reactive.ClientHttpConnectorBuilder",
+        "org.springframework.boot.http.client.reactive.AbstractClientHttpConnectorBuilder"
+      ],
+      "args": [
+        "null on the JDK connector builder and on two lambda builders"
+      ],
+      "history": "Repeat the null call on `ClientHttpConnectorBuilder.jdk()` and on lambda implementations of both builder interfaces whose `build(settings)` counts invocations.",
+      "prediction": "All three give `NullPointerException` → the same singular `IllegalArgumentException` and message. Neither lambda runs.",
+      "refutation": "The merge corrects the JDK request factory but one of these paths still fails with a null pointer or starts building."
+    },
+    {
+      "id": "U48.5",
+      "role": "Challenge",
+      "basis": "Each concrete builder passes the callback to its base class’s `mergedCustomizers`, except the reactive Apache builder, which has no `withCustomizer` of its own. The pull request changes both base classes and both default methods.",
+      "deployment": "runtime",
+      "control": "U48.3",
+      "expected": {
+        "parent": {
+          "return": "request factory httpComponents() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory jetty() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory reactor() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory simple() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | connector httpComponents() throws java.lang.NullPointerException(no message), no cause, refused in ClientHttpConnectorBuilder.withCustomizer | connector jetty() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | connector reactor() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers"
+        },
+        "fix": {
+          "return": "request factory httpComponents() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory jetty() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory reactor() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory simple() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | connector httpComponents() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in ClientHttpConnectorBuilder.withCustomizer | connector jetty() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | connector reactor() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder",
+        "org.springframework.boot.http.client.AbstractClientHttpRequestFactoryBuilder",
+        "org.springframework.boot.http.client.reactive.ClientHttpConnectorBuilder",
+        "org.springframework.boot.http.client.reactive.AbstractClientHttpConnectorBuilder"
+      ],
+      "args": [
+        "null on every other builder"
+      ],
+      "history": "Call `withCustomizer(null)` on every other builder the two interfaces offer here: `httpComponents()`, `jetty()`, `reactor()` and `simple()` for request factories, and `httpComponents()`, `jetty()` and `reactor()` for connectors.",
+      "prediction": "All seven throw `NullPointerException` → all seven throw `IllegalArgumentException` with `'customizer' must not be null`. The reactive `httpComponents()` builder is refused in the interface’s default method, and the other six in their abstract base class.",
+      "refutation": "One of the seven still throws a null pointer on the merge, accepts null, or reports another parameter."
+    },
+    {
+      "id": "U48.6",
+      "role": "Variation",
+      "basis": "A registration returns a new builder that holds the earlier callbacks followed by the new one, and a refused registration returns nothing and changes nothing.",
+      "deployment": "runtime",
+      "control": "U48.3",
+      "expected": {
+        "parent": {
+          "return": "on a builder that holds the customizer first, withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; withCustomizer(second) on the same builder, then build: callbacks [first, second], each with the built factory: true; the builder that holds first alone then builds another factory: true, with callbacks [first]"
+        },
+        "fix": {
+          "return": "on a builder that holds the customizer first, withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; withCustomizer(second) on the same builder, then build: callbacks [first, second], each with the built factory: true; the builder that holds first alone then builds another factory: true, with callbacks [first]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder",
+        "org.springframework.boot.http.client.AbstractClientHttpRequestFactoryBuilder"
+      ],
+      "args": [
+        "null between two customizers"
+      ],
+      "history": "Build `jdk().withCustomizer(first)`, call `withCustomizer(null)` on it, then `withCustomizer(second)` on the same builder, and build both the two-customizer builder and the one that holds `first` alone.",
+      "prediction": "The null call throws `NullPointerException` → `IllegalArgumentException`. On both, the later builder calls `[first, second]` in that order with its built factory, and the earlier builder calls `[first]` alone.",
+      "refutation": "The refused call loses `first`, a callback runs twice or out of order, or `second` reaches the earlier builder."
+    }
+  ]
+}
