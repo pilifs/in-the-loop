@@ -1,0 +1,186 @@
+case=U28 step=fix revision=ab3e42a3ea45fa3b8291325e181c980ac8aea789 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: module/spring-boot-batch-data-mongodb; landed test classes at this pin: org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfigurationTests
+profile setting skip-buildsrc-tests: applied
+build: /srv/in-the-loop/proof-data/work/20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea/20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea.001.9c025a/work/verification/setups/boot-u26-u30-transactions/out/U28/landed-tests/.build-U28-fix-j18cp96_/gradle-dist-9.8.1-bin/gradle-9.8.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea/20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea.001.9c025a/readiness/ca5e62b5dc0d3b51/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea/20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea.001.9c025a/work/verification/setups/boot-u26-u30-transactions/out/U28/landed-tests/.build-U28-fix-j18cp96_/preload.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea/20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea.001.9c025a/work/verification/setups/boot-u26-u30-transactions/out/U28/landed-tests/.build-U28-fix-j18cp96_/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea/20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea.001.9c025a/work/verification/setups/boot-u26-u30-transactions/out/U28/landed-tests/.build-U28-fix-j18cp96_/mavenlocal-empty -x :buildSrc:test --continue :module:spring-boot-batch-data-mongodb:test --tests org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfigurationTests :module:spring-boot-batch-data-mongodb:jar :core:spring-boot-test:jar :module:spring-boot-batch-data-mongodb:itlRuntimeClasspath :core:spring-boot-test:itlRuntimeClasspath
+
+Welcome to Gradle 9.8.1!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: /srv/in-the-loop/proof-data/work/20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea/20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea.001.9c025a/work/verification/setups/boot-u26-u30-transactions/out/U28/landed-tests/.build-U28-fix-j18cp96_/tree/buildSrc/src/test/java/org/springframework/boot/build/architecture/resources/noloads/ResourceUtilsWithoutLoading.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-autoconfigure:processResources
+> Task :module:spring-boot-batch:processResources
+> Task :module:spring-boot-micrometer-observation:processResources
+> Task :module:spring-boot-batch-data-mongodb:processResources
+> Task :module:spring-boot-data-commons:processResources
+> Task :core:spring-boot:syncJavaTemplates
+> Task :core:spring-boot-docker-compose:processResources
+> Task :core:spring-boot-testcontainers:processResources
+> Task :module:spring-boot-actuator:processResources
+> Task :core:spring-boot-test:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :module:spring-boot-web-server:processResources
+> Task :module:spring-boot-actuator-autoconfigure:processResources
+> Task :module:spring-boot-micrometer-metrics:processResources
+> Task :module:spring-boot-opentelemetry:processResources
+> Task :module:spring-boot-persistence:processResources
+> Task :module:spring-boot-servlet:processResources
+> Task :module:spring-boot-health:processResources
+> Task :module:spring-boot-gson:processResources
+> Task :module:spring-boot-http-converter:processResources
+> Task :module:spring-boot-jackson:processResources
+> Task :module:spring-boot-jackson2:processResources
+> Task :module:spring-boot-kotlinx-serialization-json:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :module:spring-boot-kotlinx-serialization-json:processResources
+> Task :module:spring-boot-tomcat:processResources
+> Task :module:spring-boot-validation:processResources
+> Task :module:spring-boot-webmvc:processResources
+> Task :module:spring-boot-data-mongodb:processResources
+> Task :module:spring-boot-mongodb:processResources
+> Task :module:spring-boot-reactor:processResources
+> Task :module:spring-boot-transaction:processResources
+> Task :module:spring-boot-batch-data-mongodb:extractLegalResources
+> Task :core:spring-boot-autoconfigure:extractLegalResources
+> Task :core:spring-boot-test:processResources
+> Task :core:spring-boot-test:extractLegalResources
+> Task :module:spring-boot-batch:extractLegalResources
+> Task :core:spring-boot-autoconfigure-processor:compileJava
+> Task :core:spring-boot-autoconfigure-processor:processResources
+> Task :core:spring-boot-autoconfigure-processor:classes
+> Task :core:spring-boot-autoconfigure-processor:extractLegalResources
+> Task :core:spring-boot-autoconfigure-processor:jar
+> Task :module:spring-boot-batch-data-mongodb:processTestResources NO-SOURCE
+> Task :module:spring-boot-data-commons:extractLegalResources
+> Task :module:spring-boot-data-mongodb:extractLegalResources
+> Task :module:spring-boot-mongodb:extractLegalResources
+> Task :module:spring-boot-persistence:extractLegalResources
+> Task :module:spring-boot-transaction:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 12 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 13 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot-test:compileKotlin NO-SOURCE
+> Task :core:spring-boot:jar
+> Task :core:spring-boot-autoconfigure:compileJava
+> Task :core:spring-boot-docker-compose:compileJava
+> Task :module:spring-boot-persistence:compileJava
+> Task :core:spring-boot-test:compileJava
+> Task :module:spring-boot-kotlinx-serialization-json:compileKotlin NO-SOURCE
+> Task :module:spring-boot-micrometer-observation:compileJava
+> Task :core:spring-boot-testcontainers:compileJava
+> Task :core:spring-boot-test-autoconfigure:compileJava
+> Task :module:spring-boot-batch:compileJava
+> Task :module:spring-boot-gson:compileJava
+> Task :module:spring-boot-opentelemetry:compileJava
+> Task :module:spring-boot-jsonb:compileJava
+> Task :module:spring-boot-kotlinx-serialization-json:compileJava
+> Task :module:spring-boot-validation:compileJava
+> Task :module:spring-boot-reactor:compileJava
+> Task :core:spring-boot-autoconfigure:classes
+> Task :module:spring-boot-jackson:compileJava
+> Task :core:spring-boot-autoconfigure:jar
+> Task :core:spring-boot-test:classes
+> Task :core:spring-boot-test:jar
+> Task :module:spring-boot-batch:classes
+> Task :module:spring-boot-batch:jar
+> Task :module:spring-boot-persistence:classes
+> Task :module:spring-boot-persistence:jar
+> Task :core:spring-boot-test:itlRuntimeClasspath
+> Task :module:spring-boot-transaction:compileJava
+> Task :module:spring-boot-transaction:classes
+> Task :module:spring-boot-transaction:jar
+> Task :module:spring-boot-web-server:compileJava
+> Task :module:spring-boot-jackson2:compileJava
+> Task :module:spring-boot-web-server-test:compileJava
+> Task :module:spring-boot-http-converter:compileJava
+> Task :module:spring-boot-actuator:compileJava
+> Task :module:spring-boot-actuator-autoconfigure:compileJava
+> Task :module:spring-boot-servlet:compileJava
+> Task :module:spring-boot-health:compileJava
+> Task :module:spring-boot-micrometer-metrics:compileJava
+> Task :module:spring-boot-mongodb:compileJava
+> Task :module:spring-boot-mongodb:classes
+> Task :module:spring-boot-mongodb:jar
+> Task :module:spring-boot-tomcat:compileJava
+> Task :module:spring-boot-webmvc:compileJava
+> Task :module:spring-boot-data-commons:compileJava
+> Task :module:spring-boot-data-commons:classes
+> Task :module:spring-boot-data-commons:jar
+> Task :module:spring-boot-data-mongodb:compileJava
+> Task :module:spring-boot-data-mongodb:classes
+> Task :module:spring-boot-data-mongodb:jar
+> Task :module:spring-boot-batch-data-mongodb:compileJava
+> Task :module:spring-boot-batch-data-mongodb:classes
+> Task :module:spring-boot-batch-data-mongodb:jar
+> Task :module:spring-boot-batch-data-mongodb:compileTestJava
+> Task :module:spring-boot-batch-data-mongodb:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :module:spring-boot-batch-data-mongodb:test
+> Task :module:spring-boot-batch-data-mongodb:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea/20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea.001.9c025a/work/verification/setups/boot-u26-u30-transactions/out/U28/landed-tests/.build-U28-fix-j18cp96_/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 47s
+113 actionable tasks: 113 executed
+build-exit=0
+{"buildExit": 0, "case": "U28", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.18.15.jar", "sha256": "9744e23dfbed9ca95f576fdd699409b76dc975a93a332022aeda6de0daf0c5b5"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}], "runtime": {"core/spring-boot-test": {"entries": 106, "siblings": ["spring-boot-4.1.3-SNAPSHOT.jar"]}, "module/spring-boot-batch-data-mongodb": {"entries": 31, "siblings": ["spring-boot-4.1.3-SNAPSHOT.jar", "spring-boot-autoconfigure-4.1.3-SNAPSHOT.jar", "spring-boot-batch-4.1.3-SNAPSHOT.jar", "spring-boot-data-commons-4.1.3-SNAPSHOT.jar", "spring-boot-data-mongodb-4.1.3-SNAPSHOT.jar", "spring-boot-mongodb-4.1.3-SNAPSHOT.jar", "spring-boot-persistence-4.1.3-SNAPSHOT.jar", "spring-boot-transaction-4.1.3-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfigurationTests"], "reports": 1, "revision": "ab3e42a3ea45fa3b8291325e181c980ac8aea789", "skipped": 0, "step": "fix", "tests": 14}
+binding control on spring-boot-batch-data-mongodb-4.1.3-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/boot/batch/mongodb/autoconfigure/BatchDataMongoAutoConfiguration$BatchMongoDatabaseInitializerConfiguration.class changed it is not bound
+10 jar(s) kept; changed classes found: 3
