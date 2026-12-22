@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "f49ebafa-c624-4575-96db-67352407e8d5",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `briefs/accepted/boot-u41-u45-resources.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`, whos",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.355"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-22T09:20:42.210Z",
+  "ended": "2026-12-22T09:27:03.388Z",
+  "duration_seconds": 381,
+  "stats": {
+    "turns": 1,
+    "api_calls": 15,
+    "tool_calls": 34,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 186886,
+    "usage": {
+      "input_tokens": 30,
+      "output_tokens": 17084,
+      "cache_read_input_tokens": 1826192,
+      "cache_creation_input_tokens": 172769
+    }
+  },
+  "tools": {
+    "Bash": 33,
+    "TaskStop": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-22T09:20:42.210Z",
+      "ended": "2026-12-22T09:27:03.388Z",
+      "turns": 1,
+      "api_calls": 15,
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 17084,
+        "cache_read_input_tokens": 1826192,
+        "cache_creation_input_tokens": 172769
+      },
+      "peak_context_tokens": 186886
+    }
+  ],
+  "log": {
+    "sha256": "c6a0b04178616a899bbc56ef8eef5989efda7bc90e0192e768cfa16c81cef953",
+    "bytes": 421165,
+    "lines": 198,
+    "gzip_bytes": null,
+    "cutId": "05888a23dc63332965e62240be86aa87060ec364467b35967ffa403d25b4ac22",
+    "generation": 1,
+    "stream": "f49ebafa-c624-4575-96db-67352407e8d5"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "prqoptoospnxmrsuowsnqqwslvsquzos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the setup of five Spring Boot input comparisons (verification pending)",
+      "body": "One request covers U41 to U45 of the boot-u41-u45-resources brief: both pins of each pull request, built with the runtime closure of the changed modules, and the landed tests run at the fix and at the parent. U42 is on the 3.5 line, whose Gradle 8.14.4 needs JDK 17. U43 changes two modules and keeps both.\n\nU45 needs a JVM whose default charset is not UTF-8, so JDK 17 is pinned beside the build's JDK 25. A sixth case, U45-latin1, runs the same landed tests in ISO-8859-1 test JVMs, because the project's own UTF-8 test JVMs should hide the defect.\n\nThe profile proposal repeats JDK 17 for the 3.5 line and names U42. Accepting it is a product change. The 51 direct test files, the link check and setup.py check passed. One of them, jobs/test_setup.py, passed only once TMPDIR was set outside /tmp, as the project's instructions ask.\n\nJob: 20261222-092219-boot-u41-u45-resourc-pin-91dbbef1\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c6a0b04178616a899bbc56ef8eef5989efda7bc90e0192e768cfa16c81cef953"
+    }
+  ],
+  "logs": {
+    "c6a0b04178616a899bbc56ef8eef5989efda7bc90e0192e768cfa16c81cef953": {
+      "url": null,
+      "bytes": 421165,
+      "lines": 198,
+      "gzip_bytes": null,
+      "cutId": "05888a23dc63332965e62240be86aa87060ec364467b35967ffa403d25b4ac22",
+      "stream": "f49ebafa-c624-4575-96db-67352407e8d5",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "by": "setup agent of boot-u41-u45-resources (Claude Opus 5.6)",
+    "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels U41-U45",
+    "why": "The brief is a durable-brief/v1 entry of kind pull-requests (lineage legacy-import, generate disabled), not a Proof Workflow brief, and it has no .routing.json sibling. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares pins and tasks by case label, as the Boot U batches before this one did.",
+    "at": "2026-12-22T09:22:42+00:00"
+  },
+  {
+    "by": "setup agent of boot-u41-u45-resources (Claude Opus 5.6)",
+    "what": "Every case uses the task template landed-tests at tests-run and keeps the runtime closure of its changed modules. U43 keeps two closures, the buildpack platform's and Docker Compose's",
+    "why": "Each observation is of the shipped module called through its public API. Every library a caller names in the brief (Jackson 3 and Spring Core for U44, Spring Core for U42 and U45) is a declared dependency of the changed module, so the build's own runtime closure should hold it, and no test class path is asked for. The brief says a single parser gives U43 only partial coverage, so both modules are built at both pins.",
+    "at": "2026-12-22T09:22:43+00:00"
+  },
+  {
+    "by": "setup agent of boot-u41-u45-resources (Claude Opus 5.6)",
+    "what": "U42 builds and runs its tests on JDK 17 (17.0.21+9), not on the build profile's JDK 25",
+    "why": "Its pins are 3.5.15-SNAPSHOT, whose wrapper names Gradle 8.14.4, which does not run on Java 25. The .sdkmanrc at the fix names java=17.0.18-librca. U22, U31 to U33 and U40, on the same line, were made ready this way. A caller for this case belongs on 17 as well, or its different runtime is to be stated.",
+    "case": "U42",
+    "at": "2026-12-22T09:22:43+00:00"
+  },
+  {
+    "by": "setup agent of boot-u41-u45-resources (Claude Opus 5.6)",
+    "what": "JDK 17.0.21+9 is pinned as a tool of U45 beside the JDK 25 its build runs on",
+    "why": "The brief asks for a JDK 17 runner started with a Latin-1 default charset. The build of the 4.0 line needs Java 25 and compiles for release 17, so the jars are the build's own and the runner is a second pinned input.",
+    "case": "U45",
+    "at": "2026-12-22T09:22:43+00:00"
+  },
+  {
+    "by": "setup agent of boot-u41-u45-resources (Claude Opus 5.6)",
+    "what": "A sixth case, U45-latin1, has U45's two pins and runs the landed tests on JDK 17 in test JVMs whose default charset is set to ISO-8859-1",
+    "why": "The project's build starts its test JVMs with UTF-8, where the landed regression should pass on the parent's code too, so U45 alone would not show the test failing before the change. The flags change the charset of the whole build JVM, so they are kept out of U45, whose jars are built with the project's own settings. The case is for the tests only: it keeps no runtime closure, and callers use U45's jars.",
+    "case": "U45-latin1",
+    "at": "2026-12-22T09:22:43+00:00"
+  }
+]
