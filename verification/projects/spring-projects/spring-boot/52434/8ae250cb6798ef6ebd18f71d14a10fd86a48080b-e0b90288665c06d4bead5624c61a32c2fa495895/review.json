@@ -1,0 +1,831 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52434",
+  "kind": "landed",
+  "summary": "Spring Boot #52434 · Reconcile individual and listed Log4j2 root levels",
+  "revisions": {
+    "parent": "8ae250cb6798ef6ebd18f71d14a10fd86a48080b",
+    "fix": "e0b90288665c06d4bead5624c61a32c2fa495895"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/8ae250cb6798ef6ebd18f71d14a10fd86a48080b...e0b90288665c06d4bead5624c61a32c2fa495895",
+  "submittedHead": "86bc72e072762dc93e28271a2903e2fd06ff117b",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U18.1",
+      "role": "Intent",
+      "basis": "The native root owns INFO. The first listed name must identify that same record in a direct lookup.",
+      "deployment": "log4j2",
+      "control": "U18.3",
+      "expected": {
+        "parent": {
+          "return": "single=null / first=(ROOT, null, INFO)"
+        },
+        "fix": {
+          "return": "single=(ROOT, INFO, INFO) / first=(ROOT, INFO, INFO)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.core.LoggerContext"
+      ],
+      "domain": "Read both views with Boot’s default INFO root.",
+      "statement": "Before, the single result is null and the first listed record is `(ROOT, null, INFO)`. After, both are `(ROOT, INFO, INFO)`.",
+      "falsifier": "The merge resolves only one view, loses the assignment or moves the root from first place.",
+      "observerChallenge": {
+        "alternative": "The merge resolves only one view, loses the assignment or moves the root from first place.",
+        "observation": "Read both views with Boot’s default INFO root. Before, the single result is null and the first listed record is `(ROOT, null, INFO)`. After, both are `(ROOT, INFO, INFO)`.",
+        "independentControl": "U18.3 — A named logger’s explicit assignment is independent of the root alias."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U18.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "single=null / first=(ROOT, null, INFO)"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "deployment": "log4j2"
+        },
+        "fix": {
+          "claim": "U18.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "single=(ROOT, INFO, INFO) / first=(ROOT, INFO, INFO)"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "deployment": "log4j2"
+        }
+      }
+    },
+    {
+      "id": "U18.2",
+      "role": "Variation",
+      "basis": "A successful public write supplies an independent expectation for the next read.",
+      "deployment": "log4j2",
+      "control": "U18.3",
+      "expected": {
+        "parent": {
+          "return": "single=null / first=(ROOT, null, DEBUG)"
+        },
+        "fix": {
+          "return": "single=(ROOT, DEBUG, DEBUG) / first=(ROOT, DEBUG, DEBUG)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.core.LoggerContext"
+      ],
+      "domain": "Change only the root level using `setLogLevel(\"ROOT\", LogLevel.DEBUG)` before both reads.",
+      "statement": "Before, null then `(ROOT, null, DEBUG)`. After, `(ROOT, DEBUG, DEBUG)` twice.",
+      "falsifier": "The merge keeps INFO in either view or reports inherited DEBUG.",
+      "observerChallenge": {
+        "alternative": "The merge keeps INFO in either view or reports inherited DEBUG.",
+        "observation": "Change only the root level using `setLogLevel(\"ROOT\", LogLevel.DEBUG)` before both reads. Before, null then `(ROOT, null, DEBUG)`. After, `(ROOT, DEBUG, DEBUG)` twice.",
+        "independentControl": "U18.3 — A named logger’s explicit assignment is independent of the root alias."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U18.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "single=null / first=(ROOT, null, DEBUG)"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "deployment": "log4j2"
+        },
+        "fix": {
+          "claim": "U18.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "single=(ROOT, DEBUG, DEBUG) / first=(ROOT, DEBUG, DEBUG)"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "deployment": "log4j2"
+        }
+      }
+    },
+    {
+      "id": "U18.3",
+      "role": "Control",
+      "basis": "A named logger’s explicit assignment is independent of the root alias.",
+      "deployment": "log4j2",
+      "control": "U18.3",
+      "expected": {
+        "parent": {
+          "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
+        },
+        "fix": {
+          "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.core.LoggerContext"
+      ],
+      "domain": "Assign `LogLevel.WARN` to `brief.named`. Read that name and its matching list entry.",
+      "statement": "Both return `(brief.named, WARN, WARN)` in both views.",
+      "falsifier": "A named assignment disappears from either result.",
+      "observerChallenge": {
+        "alternative": "A named assignment disappears from either result.",
+        "observation": "Assign `LogLevel.WARN` to `brief.named`. Read that name and its matching list entry. Both return `(brief.named, WARN, WARN)` in both views.",
+        "independentControl": "A named logger’s explicit assignment is independent of the root alias."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U18.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "deployment": "log4j2"
+        },
+        "fix": {
+          "claim": "U18.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "deployment": "log4j2"
+        }
+      }
+    },
+    {
+      "id": "U18.4",
+      "role": "Challenge",
+      "basis": "A real descendant inherits the effective setting. Only its parent owns the setting.",
+      "deployment": "log4j2",
+      "control": "U18.3",
+      "expected": {
+        "parent": {
+          "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
+        },
+        "fix": {
+          "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.core.LoggerContext"
+      ],
+      "domain": "With root INFO, create an otherwise unconfigured child via `LogManager.getLogger(\"brief.child\")` and keep it live. Read it, change the root to DEBUG and read it again.",
+      "statement": "Both give `(brief.child, null, INFO)` followed by `(brief.child, null, DEBUG)`.",
+      "falsifier": "Either read invents a child assignment or the child fails to follow the root.",
+      "observerChallenge": {
+        "alternative": "The merge could report the effective level as the configured one for every logger it finds. That makes the root right, and gives a child that only inherits a level of its own.",
+        "observation": "Record the individual record for a name and the matching record of the ordered list, each as (name, configured level, effective level) or null, and read the live Log4j logger’s own level where the history keeps one.",
+        "independentControl": "U18.3 — A named logger’s explicit assignment is independent of the root alias."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U18.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "deployment": "log4j2"
+        },
+        "fix": {
+          "claim": "U18.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "deployment": "log4j2"
+        }
+      }
+    },
+    {
+      "id": "U18.5",
+      "role": "Variation",
+      "basis": "The empty name reaches the root’s record on both revisions. Whether that record carries its assignment does not depend on which name asked.",
+      "deployment": "log4j2",
+      "control": "U18.3",
+      "expected": {
+        "parent": {
+          "return": "single=(ROOT, null, INFO)"
+        },
+        "fix": {
+          "return": "single=(ROOT, INFO, INFO)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.core.LoggerContext"
+      ],
+      "domain": "Read the root by Log4j’s own name, the empty string, with Boot’s default INFO root.",
+      "statement": "Parent returns `(ROOT, null, INFO)` → merge returns `(ROOT, INFO, INFO)`.",
+      "falsifier": "The merge reports no configured level for the empty name, or the parent reports one.",
+      "observerChallenge": {
+        "alternative": "The repair could map Boot’s name to Log4j’s and leave the record as it was. `ROOT` would then find what the empty name finds on the parent: the root, still without its assigned level.",
+        "observation": "Read the root by Log4j’s own name, the empty string, with Boot’s default INFO root. Parent returns `(ROOT, null, INFO)` → merge returns `(ROOT, INFO, INFO)`.",
+        "independentControl": "U18.3 — A named logger’s explicit assignment is independent of the root alias."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U18.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "single=(ROOT, null, INFO)"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "deployment": "log4j2"
+        },
+        "fix": {
+          "claim": "U18.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "single=(ROOT, INFO, INFO)"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "deployment": "log4j2"
+        }
+      }
+    },
+    {
+      "id": "U18.6",
+      "role": "Challenge",
+      "basis": "Log4j has a level of its own for each of Boot’s seven, so each assignment reads back as itself.",
+      "deployment": "log4j2",
+      "control": "U18.3",
+      "expected": {
+        "parent": {
+          "return": "TRACE:null|(ROOT, null, TRACE) DEBUG:null|(ROOT, null, DEBUG) INFO:null|(ROOT, null, INFO) WARN:null|(ROOT, null, WARN) ERROR:null|(ROOT, null, ERROR) FATAL:null|(ROOT, null, FATAL) OFF:null|(ROOT, null, OFF)"
+        },
+        "fix": {
+          "return": "TRACE:(ROOT, TRACE, TRACE)|(ROOT, TRACE, TRACE) DEBUG:(ROOT, DEBUG, DEBUG)|(ROOT, DEBUG, DEBUG) INFO:(ROOT, INFO, INFO)|(ROOT, INFO, INFO) WARN:(ROOT, WARN, WARN)|(ROOT, WARN, WARN) ERROR:(ROOT, ERROR, ERROR)|(ROOT, ERROR, ERROR) FATAL:(ROOT, FATAL, FATAL)|(ROOT, FATAL, FATAL) OFF:(ROOT, OFF, OFF)|(ROOT, OFF, OFF)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.core.LoggerContext"
+      ],
+      "domain": "Assign each of the seven `LogLevel` constants to `ROOT` in their declared order, and read both views after each.",
+      "statement": "Parent: null and `(ROOT, null, L)` after every assignment → merge: `(ROOT, L, L)` twice, for every level L.",
+      "falsifier": "Either view misses a level on the merge, or the two views disagree.",
+      "observerChallenge": {
+        "alternative": "INFO and DEBUG could be the only levels on which both views agree. A view wrong for OFF, or for FATAL, would pass U18.1 and U18.2.",
+        "observation": "Assign each of the seven `LogLevel` constants to `ROOT` in their declared order, and read both views after each. Parent: null and `(ROOT, null, L)` after every assignment → merge: `(ROOT, L, L)` twice, for every level L.",
+        "independentControl": "U18.3 — A named logger’s explicit assignment is independent of the root alias."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U18.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "TRACE:null|(ROOT, null, TRACE) DEBUG:null|(ROOT, null, DEBUG) INFO:null|(ROOT, null, INFO) WARN:null|(ROOT, null, WARN) ERROR:null|(ROOT, null, ERROR) FATAL:null|(ROOT, null, FATAL) OFF:null|(ROOT, null, OFF)"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "deployment": "log4j2"
+        },
+        "fix": {
+          "claim": "U18.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "TRACE:(ROOT, TRACE, TRACE)|(ROOT, TRACE, TRACE) DEBUG:(ROOT, DEBUG, DEBUG)|(ROOT, DEBUG, DEBUG) INFO:(ROOT, INFO, INFO)|(ROOT, INFO, INFO) WARN:(ROOT, WARN, WARN)|(ROOT, WARN, WARN) ERROR:(ROOT, ERROR, ERROR)|(ROOT, ERROR, ERROR) FATAL:(ROOT, FATAL, FATAL)|(ROOT, FATAL, FATAL) OFF:(ROOT, OFF, OFF)|(ROOT, OFF, OFF)"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "deployment": "log4j2"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261221-233646-boot-u16-u20-logging-u18-7d98bc59",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "54702dd83f4c7870c58deb9adcee210af36fa40a",
+      "finishedAt": "2026-12-22T00:14:06+00:00",
+      "receiptSha256": "a0167c6f60e0319125b29f756731b92ee76885a98c48041964dbd5ee09a1621d",
+      "specification": "../../../../../jobs/2026/12/21/20261221-233646-boot-u16-u20-logging-u18-7d98bc59.json",
+      "wallSeconds": 8.6,
+      "evidence": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-u16-u20-logging/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "jars-offline",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b.json",
+        "job": "20261215-173156-boot-u16-u20-logging-u18-jars-offline-0d8b23fe",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U18.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12
+    },
+    "timeToFirstUsefulSeconds": 2240.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "examples/624-boot-jul-paused-context/caller/PublicCaller.java (as of c679a48e3aac), the JUL fixture the brief names, cleans its logging state up after a history. That pattern is kept: the context is cleaned up and stopped and the JUL root put back (EW-1). No observation or verdict of that example is reused. JulState.java is new in this registration and byte-identical in U16, U17, U18 and U19: it reads the JUL root and the system properties before a history and puts them back after its last observation (EW-2 of the brief). Backends.java is new in this registration and byte-identical in U16 and U18: it gives one logging system on the class path of its own backend (EW-1). The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "planSha256": "4f350d4626a3b7b0fb8da475d4084f28d40a736de8350c84a4aa1aef9a57551d",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52434",
+    "revisions": {
+      "parent": "8ae250cb6798ef6ebd18f71d14a10fd86a48080b",
+      "fix": "e0b90288665c06d4bead5624c61a32c2fa495895"
+    },
+    "trees": {
+      "parent": "03b853b1eda38a6c6483421a238adfa7557f63ad",
+      "fix": "ecf75f2e2856912870a97a273d99a5a3669783bc"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/log4j2/Log4J2LoggingSystem.java",
+            "blob": "7fa31e361143b13182c7340f2080ec0850520246",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/log4j2/Log4J2LoggingSystem.java",
+            "blob": "0a88e62f2fdeef8326014f36cabe52cebb157251",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/log4j2/Log4J2LoggingSystemTests.java",
+            "blob": "5531e98bc43fd4c8680e8e5b3d707fd8b54fb180",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/log4j2/Log4J2LoggingSystemTests.java",
+            "blob": "81bf2fa675acc95aafaf0c25ae88f240b6e33728",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U18.1",
+      "domain": "Read both views with Boot’s default INFO root.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Before, the single result is null and the first listed record is `(ROOT, null, INFO)`. After, both are `(ROOT, INFO, INFO)`.",
+      "basis": "The native root owns INFO. The first listed name must identify that same record in a direct lookup.",
+      "falsifier": "The merge resolves only one view, loses the assignment or moves the root from first place.",
+      "control": "U18.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "single=null / first=(ROOT, null, INFO)"
+        },
+        "fix": {
+          "return": "single=(ROOT, INFO, INFO) / first=(ROOT, INFO, INFO)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "observed": {
+            "return": "single=null / first=(ROOT, null, INFO)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "observed": {
+            "return": "single=(ROOT, INFO, INFO) / first=(ROOT, INFO, INFO)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U18.2",
+      "domain": "Change only the root level using `setLogLevel(\"ROOT\", LogLevel.DEBUG)` before both reads.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Before, null then `(ROOT, null, DEBUG)`. After, `(ROOT, DEBUG, DEBUG)` twice.",
+      "basis": "A successful public write supplies an independent expectation for the next read.",
+      "falsifier": "The merge keeps INFO in either view or reports inherited DEBUG.",
+      "control": "U18.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "single=null / first=(ROOT, null, DEBUG)"
+        },
+        "fix": {
+          "return": "single=(ROOT, DEBUG, DEBUG) / first=(ROOT, DEBUG, DEBUG)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "observed": {
+            "return": "single=null / first=(ROOT, null, DEBUG)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "observed": {
+            "return": "single=(ROOT, DEBUG, DEBUG) / first=(ROOT, DEBUG, DEBUG)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U18.3",
+      "domain": "Assign `LogLevel.WARN` to `brief.named`. Read that name and its matching list entry.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return `(brief.named, WARN, WARN)` in both views.",
+      "basis": "A named logger’s explicit assignment is independent of the root alias.",
+      "falsifier": "A named assignment disappears from either result.",
+      "control": "U18.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
+        },
+        "fix": {
+          "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "observed": {
+            "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "observed": {
+            "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U18.4",
+      "domain": "With root INFO, create an otherwise unconfigured child via `LogManager.getLogger(\"brief.child\")` and keep it live. Read it, change the root to DEBUG and read it again.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both give `(brief.child, null, INFO)` followed by `(brief.child, null, DEBUG)`.",
+      "basis": "A real descendant inherits the effective setting. Only its parent owns the setting.",
+      "falsifier": "Either read invents a child assignment or the child fails to follow the root.",
+      "control": "U18.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
+        },
+        "fix": {
+          "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "observed": {
+            "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "observed": {
+            "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U18.5",
+      "domain": "Read the root by Log4j’s own name, the empty string, with Boot’s default INFO root.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent returns `(ROOT, null, INFO)` → merge returns `(ROOT, INFO, INFO)`.",
+      "basis": "The empty name reaches the root’s record on both revisions. Whether that record carries its assignment does not depend on which name asked.",
+      "falsifier": "The merge reports no configured level for the empty name, or the parent reports one.",
+      "control": "U18.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "single=(ROOT, null, INFO)"
+        },
+        "fix": {
+          "return": "single=(ROOT, INFO, INFO)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "observed": {
+            "return": "single=(ROOT, null, INFO)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "observed": {
+            "return": "single=(ROOT, INFO, INFO)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U18.6",
+      "domain": "Assign each of the seven `LogLevel` constants to `ROOT` in their declared order, and read both views after each.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent: null and `(ROOT, null, L)` after every assignment → merge: `(ROOT, L, L)` twice, for every level L.",
+      "basis": "Log4j has a level of its own for each of Boot’s seven, so each assignment reads back as itself.",
+      "falsifier": "Either view misses a level on the merge, or the two views disagree.",
+      "control": "U18.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "TRACE:null|(ROOT, null, TRACE) DEBUG:null|(ROOT, null, DEBUG) INFO:null|(ROOT, null, INFO) WARN:null|(ROOT, null, WARN) ERROR:null|(ROOT, null, ERROR) FATAL:null|(ROOT, null, FATAL) OFF:null|(ROOT, null, OFF)"
+        },
+        "fix": {
+          "return": "TRACE:(ROOT, TRACE, TRACE)|(ROOT, TRACE, TRACE) DEBUG:(ROOT, DEBUG, DEBUG)|(ROOT, DEBUG, DEBUG) INFO:(ROOT, INFO, INFO)|(ROOT, INFO, INFO) WARN:(ROOT, WARN, WARN)|(ROOT, WARN, WARN) ERROR:(ROOT, ERROR, ERROR)|(ROOT, ERROR, ERROR) FATAL:(ROOT, FATAL, FATAL)|(ROOT, FATAL, FATAL) OFF:(ROOT, OFF, OFF)|(ROOT, OFF, OFF)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "observed": {
+            "return": "TRACE:null|(ROOT, null, TRACE) DEBUG:null|(ROOT, null, DEBUG) INFO:null|(ROOT, null, INFO) WARN:null|(ROOT, null, WARN) ERROR:null|(ROOT, null, ERROR) FATAL:null|(ROOT, null, FATAL) OFF:null|(ROOT, null, OFF)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json",
+          "observed": {
+            "return": "TRACE:(ROOT, TRACE, TRACE)|(ROOT, TRACE, TRACE) DEBUG:(ROOT, DEBUG, DEBUG)|(ROOT, DEBUG, DEBUG) INFO:(ROOT, INFO, INFO)|(ROOT, INFO, INFO) WARN:(ROOT, WARN, WARN)|(ROOT, WARN, WARN) ERROR:(ROOT, ERROR, ERROR)|(ROOT, ERROR, ERROR) FATAL:(ROOT, FATAL, FATAL)|(ROOT, FATAL, FATAL) OFF:(ROOT, OFF, OFF)|(ROOT, OFF, OFF)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 6
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U18.1",
+      "U18.2",
+      "U18.3",
+      "U18.4",
+      "U18.5",
+      "U18.6"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "jars-offline",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b",
+        "jobReceiptSha256": "70478efde1c17d0d40fd0a9212fc64de33c72577d45d2fc3883e70cee26ae46f",
+        "revisions": {
+          "parent": "8ae250cb6798ef6ebd18f71d14a10fd86a48080b",
+          "fix": "e0b90288665c06d4bead5624c61a32c2fa495895"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "jars-offline",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b",
+        "jobReceiptSha256": "70478efde1c17d0d40fd0a9212fc64de33c72577d45d2fc3883e70cee26ae46f",
+        "revisions": {
+          "parent": "8ae250cb6798ef6ebd18f71d14a10fd86a48080b",
+          "fix": "e0b90288665c06d4bead5624c61a32c2fa495895"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U18.1 to U18.4 are the brief’s. Rows U18.5 to U18.6 were added by this run and registered with them, before any measurement. The observations are of the Log4J2LoggingSystem the public factory returns, on the two pinned core/spring-boot archives, Log4j Core 2.25.5 and Temurin 25.0.5+8, on a class path without Logback, with Boot’s packaged log4j2.xml. A logger literally named ROOT, custom Log4j levels, composite configurations and the Actuator endpoint are outside them. Both builds resolved released Spring Framework 7.0.10 jars.",
+  "findings": []
+}
