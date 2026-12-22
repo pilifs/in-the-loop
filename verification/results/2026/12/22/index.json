@@ -3,6 +3,65 @@
   "shard": "2026/12/22",
   "results": [
     {
+      "id": "20261222-143843-boot-v01-v10-organic-v02-landed-tests-700d1251",
+      "title": "V02: landed-tests on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 3 passed step(s) in 9m28s, peak 7.0 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+      "attention": [
+        "step 1 (fix) was held back by its 4-CPU quota. The cgroup recorded 3m12s of throttling across CPUs in 3m17s elapsed. Potential time savings are unknown.",
+        "step 2 (parent) was held back by its 4-CPU quota. The cgroup recorded 3m44s of throttling across CPUs in 3m06s elapsed. Potential time savings are unknown.",
+        "step 3 (transplant) was held back by its 4-CPU quota. The cgroup recorded 3m43s of throttling across CPUs in 3m04s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "V02",
+      "links": {},
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:29:50+00:00",
+      "wallSeconds": 568.1,
+      "peakMemoryBytes": 7530668032,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-143843-boot-v01-v10-organic-v02-landed-tests-700d1251/result.json"
+    },
+    {
+      "id": "20261222-145135-resolve-7c93186c04ac-v09-build-the-jars",
+      "title": "Resolve readiness 7c93186c04ac: V09: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 12m05s, peak 7.0 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) was held back by its 4-CPU quota. The cgroup recorded 12m34s of throttling across CPUs in 12m05s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "V09",
+      "links": {
+        "jobs": [
+          "20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0"
+        ],
+        "paths": [
+          "verification/readiness/7c93186c04ac028ee8e029774c69b32dc808df87bf4a46618e52576d2bb075ac.json"
+        ]
+      },
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:27:13+00:00",
+      "wallSeconds": 725.3,
+      "peakMemoryBytes": 7528878080,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-145135-resolve-7c93186c04ac-v09-build-the-jars/result.json"
+    },
+    {
       "id": "20261222-151800-checksum-view-lz4-re-first-d0a7c6f3",
       "title": "Live Checksum view (asChecksum) over StreamingXXHash32JavaSafe on lz4-java 1.7.1 and 1.8.0: 28-bit getValue() mask, live delegation, and four negative bytecode controls",
       "status": "passed",
