@@ -20,6 +20,7 @@ JOB = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,159}")
 SOURCES = ("watch.json", "turns.jsonl")
 PREPARATION_STATES = ("reserved", "running", "waiting", "stopped", "ready", "blocked", "stale", "consumed", "cancelled")
 PREPARATION_TIMES = ("started", "readyAt", "foregroundAt", "consumedAt", "blockedAt", "invalidatedAt", "cancelledAt")
+# The last row, `reopen`, `setup-continued` and `case-job-checkpoint` stand only in old logs (llm-dlc/retired.md).
 STAGES = {"add", "done", "remove", "release", "reopen", "archive-dead-letter", "dead-letter",
           "reported", "setup-continued", "setup-reused", "case-job-checkpoint", "review-pending",
           "review-waived", "review-skipped", "review-warning", "final-pending", "final-skipped", "final-warning",

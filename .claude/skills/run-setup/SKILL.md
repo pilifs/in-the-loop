@@ -63,18 +63,10 @@ setup made, and each is now a default that is recorded where a domain agent read
      When `expand` lists a case under `refused` (conflicting unnamed pins), its other cases are
      written; revise the plan or the case's template and run it again. A case with tasks of its own names the
      pinned JDK among its task's `tools` itself;
-   - **a request you reuse:** a later assessment of a comparison names the first assessment's request (its
-     comparison record has `setup.created: false`). Use it as it is: `check`, `record` and `judge` read it for
-     your assessment, from your own checkout, and you may not land changes to its folder. The queue
-     writes the setup page without a setup leg when the existing handoff qualifies. New judgments stay
-     in `setup-judgments.json` beside your comparison. `expand` writes nothing
-     of your plan into it and prints what your plan pins and names beyond it (`leftAsFiled`); `record --into`
-     then says which of those the request's tasks do not meet.
-     Three setups of one wave served `caller-runtime` as the template's `landed-tests`, said so in a judgment
-     call, landed as complete and were refused by the proof stage (VF-108, 2026-12-04): a name is served by
-     another task only through a record the tools read (step 5);
-   - **for a batch,** put all participating cases in one request. In [whole-brief setup](../../../jobs/README.md#one-setup-across-a-whole-brief),
-     a shared pin counts once against each participating allowance. Queue time is excluded.
+   - **a name another task serves:** three setups served `caller-runtime` as the template's `landed-tests`, said so
+     in a judgment call, landed as complete and were refused by the proof stage (VF-108, 2026-12-04). A name is
+     served by another task only through a record the tools read (step 5);
+   - **for a batch,** put all participating cases in one request.
    - **for a prior verified deployment,** declare [`reuseReceipts`](../../../jobs/README.md#reusing-a-pinned-build)
      in the request. Keep the original specs available. The lock checks the digest, both pins, execution level,
      tool inputs and source job. If all tasks are reused, go straight to the record.
@@ -105,8 +97,7 @@ setup made, and each is now a default that is recorded where a domain agent read
      settings earlier setups found, each with its reason, the revisions it was seen at and the judgment that
      introduced it. Start from it. Keep `jobs/` unchanged during setup. Try a setting in the case's
      `template` as `set` with `why`. Propose reusable changes in `profile-proposal.json`, a list of complete
-     profiles beside the request or, for a reused request, beside the assessment's comparison. Include the
-     reason, revisions and judgment. Run `setup.py check` to validate. A product change promotes accepted
+     profiles beside the request. Include the reason, revisions and judgment. Run `setup.py check` to validate. A product change promotes accepted
      profiles. Until then, `setup.py record` flags each case-level setting no profile holds, and a resolution you had to give
      more memory than its task states (a profile's `resources`), until the profile has it. A profile also states
      the files a task of the build fetches by itself (`prepared`: Caffeine's `downloadCaffeine`), which the pin
@@ -144,9 +135,8 @@ setup made, and each is now a default that is recorded where a domain agent read
    `expand` changes the request's tools, so pin (again) after it. A case the template does not fit (no Maven or
    Gradle build, more than one build) keeps a task you write, as before.
 
-2. **Pin.** `python3 jobs/setup.py pin REQUEST` writes the pin job’s manifest. For both pin and task manifests,
-   use `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY setup all FILE` in a whole-brief setup.
-   This registers each position’s limits and wait set. For ordinary setup use `python3 jobs/pipeline.py submit --manifest FILE`.
+2. **Pin.** `python3 jobs/setup.py pin REQUEST` writes the pin job’s manifest. Submit both the pin and the task
+   manifests with `python3 jobs/pipeline.py submit --manifest FILE`.
    Commit the request, the manifest, the jobs and the batch’s map
    with `(verification pending)`, as [`CLAUDE.md`](../../../CLAUDE.md#verification-jobs) says. For pins and other short jobs, run
    `python3 jobs/setup.py wait REQUEST --phase pin` in this cycle. It waits up to three minutes for this
@@ -236,8 +226,7 @@ setup made, and each is now a default that is recorded where a domain agent read
    setup is not complete, and its landing writes a stop in place of the handoff, so the entry waits where the
    reason is said. The same holds for a runtime the plan pins (`plan.runtime`): while the JDK a role would run
    on is not the pinned one, `record` says so in the proof stage's own words (`needs 21.0.13+9-LTS (exact),
-   prepared 1.8.0_512 from Eclipse Adoptium`) and exits 1. For a request you reuse from an earlier assessment,
-   `record --into PAGE` writes your page alone and leaves the request's own record as it is. A task under the plan's own name is held to its role too: one that `expand` wrote at `builds`
+   prepared 1.8.0_512 from Eclipse Adoptium`) and exits 1. A task under the plan's own name is held to its role too: one that `expand` wrote at `builds`
    because the template found no test is ready and does not serve a role that runs tests, and the record says so.
    The ways through, in the order to prefer them:
    - prepare the task under the plan's name (`expand`, or `add` for a task of your own);
@@ -259,11 +248,8 @@ setup made, and each is now a default that is recorded where a domain agent read
    each archive through that record (VF-110: two review jobs stopped at their first digest check because their
    setups staged under `main/`).
 
-6. **Mid-proof.** Keep [an earlier assessment’s request](../../../jobs/README.md#reuse-an-earlier-assessments-request)
-   unchanged. In a [whole-brief domain phase](../../../llm-dlc/whole-brief.md#set-up-and-prove), use the sealed
-   setup handoff. Report missing prerequisites. Submit a consumer only for a ready position, with
-   `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY domain POSITION FILE`.
-   For a [readiness dependency](../../../jobs/README.md#setup-a-running-case-asks-for), use the task’s `receiptKey` from the handoff.
+6. **Mid-proof.** Keep a request that another brief's setup wrote unchanged. For a
+   [readiness dependency](../../../jobs/README.md#setup-a-running-case-asks-for), use the task’s `receiptKey` from the handoff.
 
    For a request your phase can change, run
    `python3 jobs/setup.py add REQUEST --case C --task TASK.json --missing TEXT --by WHO`, then steps 3 and 5.

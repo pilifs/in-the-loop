@@ -1,6 +1,6 @@
 ---
 name: orchestrate-run
-description: Orchestrate a run in this repository, as its watcher. One agent works toward one outcome: a piece of work the user describes, a brief (with a setup phase first when it names outside sources), a brief written from a list of pull requests, or a queue of briefs run one after the other. The agent is given a starting prompt, and after each of its context windows the watcher judges whether it gets another, which takes the run's continue message. That message is the user's alone: a person can change it between two cycles, from their own terminal, to steer the run, and the watcher never does. Start it only when the user asks for this skill or for such a run, never as a step of other work: a run takes hours and spends their tokens. It was called single-agent-run until 2026-11-27 (llm-dlc/retired.md).
+description: Orchestrate a run in this repository, as its watcher. One agent works toward one outcome: a piece of work the user describes, a brief (with a setup phase first when it names outside sources), or a queue of briefs run one after the other. The agent is given a starting prompt, and after each of its context windows the watcher judges whether it gets another, which takes the run's continue message. That message is the user's alone: a person can change it between two cycles, from their own terminal, to steer the run, and the watcher never does. Start it only when the user asks for this skill or for such a run, never as a step of other work: a run takes hours and spends their tokens. It was called single-agent-run until 2026-11-27 (llm-dlc/retired.md).
 argument-hint: "[--name NAME] [--brief FILE] [--setup] [--continue \"TEXT\"] [--workspace NAME] [--cycles N] [--fork SESSION | --session SESSION] [--client claude|codex] [--model ID] [--effort LEVEL] [--memory SIZE] [--verdict-wait SECONDS] [--unattended] [--summary-interval SECONDS] <the starting prompt>"
 model: claude-opus-5-6
 effort: high
@@ -14,7 +14,7 @@ turn ends, you judge whether it gets another, and you keep the user informed. Ev
 `python3 llm-dlc/tools/single_run.py`, whose own first lines say what each command does, and for a queue of briefs
 `python3 llm-dlc/tools/brief_queue.py`.
 
-This is the repository's one run skill. A run comes in five kinds, and each but the first has a page of its own
+This is the repository's one run skill. A run comes in four kinds, and each but the first has a page of its own
 beside this one. **Read a kind's page in full before you act on it, and again after a compaction: what you remember
 of it is a summary.**
 
@@ -22,14 +22,14 @@ of it is a summary.**
 |---|---|---|---|
 | A domain run | one agent toward the outcome, on the user's two texts | this page | `single_run.py start` |
 | A setup phase | a setup agent does a brief's mechanical setup before its domain run | [`setup.md`](setup.md) | `single_run.py setup` |
-| A generation phase | a brief author writes a brief from a list of pull requests | [`generation.md`](generation.md) | `single_run.py generate` |
 | A pre-landing review phase | a fixer reviews private product commits, then the original domain session checks any fixes before one landing | [`review.md`](review.md) | `single_run.py review` |
 | A queue of briefs | briefs run one after the other, each through its phases | [`queue.md`](queue.md) | `brief_queue.py next` |
 
 The pages are in `.claude/skills/orchestrate-run/`, with [`redaction.md`](redaction.md) for the redaction decisions a
 user delegated to you. Work that should go on side by side is several runs, each in a workspace of its own and each
 landed when it is done. The other workflows this repository had (a brief's streams, the proof loop over examples,
-loops started by hand) are retired: [`llm-dlc/retired.md`](../../../llm-dlc/retired.md) says what each was and where
+loops started by hand, families of briefs and the assembly line, briefs written from a list of pull requests) are
+retired: [`llm-dlc/retired.md`](../../../llm-dlc/retired.md) says what each was and where
 to find it. Don't start one, and don't look for its commands.
 
 - **You run on Opus 5.6 in Claude Code, or on Sol 6.2 in Codex**, the two models approved for the watcher's role.
@@ -239,8 +239,6 @@ user.
 
 - **A setup phase** (`--setup`, or when the user asks for setup to be done first): [`setup.md`](setup.md). Its texts
   are the repository's, and you also judge that the setup agent keeps to its role.
-- **A generation phase** (the user gives a list of pull requests instead of a brief): [`generation.md`](generation.md).
-  A brief author writes the brief, and it then goes through a setup phase and a domain run as any other.
 - **A queue of briefs** (the user queues briefs, or one is in their inbox): [`queue.md`](queue.md). The queue is
   data, and the handover between two briefs is one command. A user may authorize early setup separately
   for individual queued briefs. Use the [early setup procedure](queue.md#early-setup) and give the run

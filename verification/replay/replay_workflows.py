@@ -12,7 +12,6 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-import unittest
 import uuid
 from unittest.mock import patch
 
@@ -72,8 +71,6 @@ def worker(recovery):
         state = store / queue.QUEUE
         state.parent.mkdir(parents=True)
         state.write_text(json.dumps(case["before"]))
-        for name, obj in case.get("files", {}).items():
-            (store / name).write_text(json.dumps(obj))
         steps = result[case["name"]] = []
         for step in case["steps"]:
             occurred = step.get("event", {})
@@ -90,8 +87,7 @@ def worker(recovery):
             historical = [event for event in events if event["action"] != "transition"]
             if occurred and (not historical or not contains(historical[-1], occurred)):
                 raise ValueError(f"{case['name']}: emitted event disagrees with journal line {step['line']}: {events[-1:]}")
-            declarations = {str(p.relative_to(store)): json.loads(p.read_bytes()) for p in sorted(store.glob("llm-dlc/loops/rounds/*/*/declaration.json"))}
-            steps.append({**observed, **({"declarations": declarations} if declarations else {}), "state": json.loads(state.read_bytes()), "journal": events, "effects": effects})
+            steps.append({**observed, "state": json.loads(state.read_bytes()), "journal": events, "effects": effects})
 
     trace = corpus["trace"]
     for sid, manifest in trace["manifests"].items():
@@ -120,39 +116,6 @@ def worker(recovery):
             run = single_run.Run(root, name)
             runs.append({**obs, "record": run.read(), "launches": list(launches)})
             assert obs["status"] == expected_status and run.read()["session"] == started["session"]
-
-    # The existing dispatcher stand-ins use the actual admission loop and a controllable runner clock.
-    sys.path.insert(0, "/standins/llm-dlc/tools")
-    from test_wave_operations import Wave
-    test = unittest.TestCase()
-    try:
-        wave = Wave(test)
-        wave.case(1)
-        wave.run()
-        result["admission-wave"] = {"state": wave.data, "starts": wave.starts, "lands": wave.lands,
-                                    "events": wave.log, "commits": wave.commits}
-
-        landing = corpus["landing"]
-        test.enterContext(patch.object(queue, "now", return_value=landing["time"]))
-        wave = Wave(test, sessions=1, generate=1)
-        entry = wave.case(0)
-        entry["name"] = landing["name"]
-        wave.case(1)
-        failure = (entry["name"], landing["step"])
-        wave.refuse[failure] = "fixture: integration needs a decision"
-        wave.api.land_refusal = lambda root, e, run: wave.refuse.get((e["name"], landing["step"]))
-        wave.poll()
-        wave.tick()
-        report = wave.poll()
-        # Persist the refused boundary before the stand-in integration writer resolves it.
-        refused = json.loads(json.dumps(wave.data))
-        del wave.refuse[failure]
-        wave.landing("resolved")
-        wave.run()
-        result["refused-landing"] = {"refused": refused, "report": report, "after": wave.data, "starts": wave.starts,
-                                     "lands": wave.lands, "events": wave.log, "commits": wave.commits}
-    finally:
-        test.doCleanups()
 
     source = sync.claude_project_dir() / "replay.jsonl"
     source.parent.mkdir(parents=True, exist_ok=True)
@@ -216,8 +179,6 @@ def replay(checkout, recovery=False):
            "--setenv", "PYTHONHASHSEED", "0", "--setenv", "CODEX_THREAD_ID", "replay-worker"]
     for path in ("llm-dlc/tools", "jobs", "lib/tools", "verification/layout.py", "verification/capture.py", "llm-dlc/summary-template.md", "llm-dlc/traces-readme-template.md", "llm-dlc/pricing.json"):
         cmd += ["--ro-bind", str(checkout / path), "/case/" + path]
-    cmd += ["--ro-bind", str(HERE.parents[1] / "llm-dlc/tools/test_wave_operations.py"), "/standins/llm-dlc/tools/test_wave_operations.py",
-            "--symlink", "/case/lib", "/standins/lib", "--symlink", "/case/jobs", "/standins/jobs"]
     jj = shutil.which("jj")
     if not jj:
         raise SystemExit("workflow replay requires jj on PATH")
@@ -244,14 +205,6 @@ def verify_sources(checkout):
     for row in [corpus["addedSetupBrief"], corpus["start"], *(step for case in corpus["queue"] for step in case["steps"] if "event" in step)]:
         if encode(json.loads(journal[row["line"] - 1])) != encode(row["event"]):
             raise SystemExit(f"journal line {row['line']} differs at {rev}")
-    landing = corpus["landing"]
-    event = json.loads(journal[landing["line"] - 1])
-    if (not contains(event, {k: landing[k] for k in ("name", "action", "time")})
-            or not contains(event["blocker"], {k: landing[k] for k in ("stage", "step")})):
-        raise SystemExit("historical landing refusal differs")
-    for case in corpus["queue"]:
-        if "source" in case and encode(json.loads(blob(case["source"]))) != encode(case["files"]["round.json"]):
-            raise SystemExit(f"{case['source']} differs at {rev}")
     trace = corpus["trace"]
     message = subprocess.check_output(["git", "show", "-s", "--format=%B", trace["commit"]], cwd=checkout, text=True)
     if message.rstrip("\n") != trace["description"].rstrip("\n"):
@@ -329,7 +282,6 @@ def audit(actual, baseline, version, recovery):
     if version:
         driver.append("workflow-v1.json")
     sources = {name: digest((HERE / name).read_bytes()) for name in driver}
-    sources["standin"] = digest((HERE.parents[1] / "llm-dlc/tools/test_wave_operations.py").read_bytes())
     inputs = dict(format=version, recovery=recovery, sources=sources)
     schema = "factory-workflow-replay/v1"
     basis = digest(encode([schema, inputs]))

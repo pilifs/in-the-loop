@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, changes `lkvtvkxt` and `zqpnmsmw`):** this page names `brief_queue.py prove`, which is no longer in the repository. See [`llm-dlc/retired.md#assembly-line`](../retired.md#assembly-line) for what replaced it and the last commit that has it.
+
 # First-attempt evidence on the disclosed Java PRs
 
 The four original caller stops now have paired JVM observations and passing controls. The ordinary writer published twelve named successor assessments. Eight answer their primary question and four report a narrower preservation result. Eight matched drivers cover all 44 registered selector/revision observations. The standard review also qualifies the Commons Lang and Guava method rules. The public diagnostic effect on the original Jackson parser and the original H2 write/force ordering remain open.

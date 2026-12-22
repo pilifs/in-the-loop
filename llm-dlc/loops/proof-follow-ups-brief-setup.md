@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, changes `lkvtvkxt` and `zqpnmsmw`):** this page names `brief_queue.py prove`, which is no longer in the repository. See [`llm-dlc/retired.md#assembly-line`](../retired.md#assembly-line) for what replaced it and the last commit that has it.
+
 # Setup for the proof-follow-ups brief
 
 Setup phase of [`proof-follow-ups-brief.md`](proof-follow-ups-brief.md), run on 2026-12-13 by its setup agent

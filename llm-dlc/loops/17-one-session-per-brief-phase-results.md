@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, change `workkupu`):** this page names `batch_rollout.py` and `whole-brief.md`, which are no longer in the repository. See [`llm-dlc/retired.md#whole-brief-mode`](../retired.md#whole-brief-mode) for what replaced them and the last commit that has them.
+
 # Whole-brief phase ownership
 
 **Whole-brief execution is available by explicit selection. The default rollout awaits an eligible live commission.** The watcher admits one owner for an entire generation, setup or domain phase. Each position binds its original instructions, pins, assessment and evidence. A later family's preparation can use spare capacity while the earlier family retains the domain turn. [Operator commands](../whole-brief.md)

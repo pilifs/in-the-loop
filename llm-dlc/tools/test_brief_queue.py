@@ -552,7 +552,7 @@ class TextsAndKinds(HeldQueue):
             entry = self.entry(name)
             base, origin = brief_queue.resolved(current, entry)
             return brief_queue.single_run.proof_guidance(brief_queue.ran_with(entry, base, base, origin, phase))
-        self.assertEqual(self.run_queue("set", "named", "proofMode=two-pr-fork")[0], 1, "a retired mode")
+        self.assertEqual(self.run_queue("set", "named", "proofMode=two-pr-fork")[0], 1, "a retired mode (llm-dlc/retired.md)")
         self.assertIn("I trust you to carry this brief through in your own session.", guidance("product", "domain"))
         self.assertEqual([guidance(name, phase) for name, phase in (("product", "setup"), ("named", "domain"))], ["", ""])
         # An entry from before kinds were recorded keeps the texts it had, and one that names a template keeps that.

@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, changes `lkvtvkxt`, `workkupu` and `zqpnmsmw`):** this page names `batch_queue.py`, `brief_batch.py` and `proof_line.py`, which are no longer in the repository. See [`llm-dlc/retired.md#whole-brief-mode`](../retired.md#whole-brief-mode) and [`llm-dlc/retired.md#assembly-line`](../retired.md#assembly-line) for what replaced them and the last commit that has them.
+
 # Durable brief records (`durable-brief/v1`)
 
 **A brief can now travel as one self-contained Markdown record carrying its identity, instructions, complete effective settings and origins, embedded multiline prompt templates, runtime bindings, append-only changelog, and runs/results.** Legacy flat `queue.KEY:` frontmatter and headerless briefs continue to work unchanged without bulk migration. [Operator reference](../durable-briefs.md) · [Published runnable record for Brief 16](records/16-durable-brief-records-runnable.md) · [Published shareable result for Spring Boot #51505 / two-drive pilot](records/in-the-loop-proof-storage-two-drives-shareable.md)

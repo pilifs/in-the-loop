@@ -75,7 +75,8 @@ def memberships(declaration: dict) -> list[dict]:
 
 
 def membership_record(declaration: dict, member: dict, entry: dict | None, *, family: str, admitted: dict, outcome: dict | None = None) -> dict:
-    """What the record of an admitted member has to say, for a reader that compares it with the one on file."""
+    """What the record of an admitted member of a retired round (llm-dlc/retired.md) has to say, for a reader that
+    compares it with the one on file."""
     view, linked = declaration["views"][member["view"]], member.get("existingIntake") or {}
     return {"schema": MEMBERSHIP, "family": family, "parent": declaration["parent"], "round": declaration["round"],
             **({"proofMode": member["proofMode"]} if member.get("proofMode") in ("two-pr-fork", "single-parent") else {}),

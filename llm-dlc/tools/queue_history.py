@@ -63,6 +63,7 @@ def _pin(value):
 
 
 def _retired(entry, event, *, phase=None, step=None, record=None, generation=None, round_id=None, plan=None, seal=None):
+    """One recorded step that the queue no longer takes (llm-dlc/retired.md), held to the rule it was taken under."""
     at, done, runs, wait = entry.get("state"), entry["done"], entry["runs"], entry.get("awaiting") or {}
     def need(condition, why):
         if not condition:
@@ -121,7 +122,8 @@ def apply(entry, event, actor, reason, **args):
 
 
 def subject(entry, event):
-    """What the log says of an entry before and after a step, with the parts that only retired steps changed."""
+    """What the log says of an entry before and after a step, with the parts that only retired steps changed
+    (llm-dlc/retired.md)."""
     row = state.event_subject(entry, event)
     if event in ("hold", "resume"):
         return row
@@ -247,8 +249,9 @@ def replay(rows, snapshot=None, *, root=None):
                         continue
                     item = copy.deepcopy(operation["input"])
                     if operation["event"] == "await-round" and "rounds" not in item and "rounds" in operation["result"]:
-                        # Recorded before the input carried the awaited round's plan (2026-12-07): the plan the
-                        # result names is the one the entry held, since the handoff changes no round.
+                        # A retired step (llm-dlc/retired.md), recorded before the input carried the awaited round's
+                        # plan (2026-12-07): the plan the result names is the one the entry held, since the handoff
+                        # changes no round.
                         item["rounds"] = copy.deepcopy(operation["result"]["rounds"])
                         exceptions.append({"line": line, "name": name, "why": "an await-round recorded without its round's plan in its input (before 2026-12-07)"})
                     apply(item, operation["event"], operation["actor"], operation["reason"], **operation["args"])

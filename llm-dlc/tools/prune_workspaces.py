@@ -508,7 +508,7 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("workspaces", nargs="*", help="names or directories; default: every workspace but the default")
     ap.add_argument("--into", default="@-", help="the revision a workspace's work must be merged into (default: the default workspace's @-)")
-    ap.add_argument("--prefix", action="append", default=[], help="only consider workspaces whose name starts with PREFIX (repeatable, e.g. proof-line-)")
+    ap.add_argument("--prefix", action="append", default=[], help="only consider workspaces whose name starts with PREFIX (repeatable, e.g. early-setup-)")
     ap.add_argument("--older-than", type=float, default=None, metavar="DAYS", help="only consider workspaces at least DAYS old")
     ap.add_argument("--json", action="store_true", help="emit a dry-run JSON audit report (cannot be combined with --delete)")
     ap.add_argument("--delete", action="store_true", help="forget and delete the named workspaces that are safe: a person only, from their own terminal")

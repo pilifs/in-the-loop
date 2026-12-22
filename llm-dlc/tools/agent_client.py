@@ -101,8 +101,8 @@ MODELS = {"claude-fable-5-2": "gpt-6.3-astra", "claude-opus-5-6": "gpt-6.2-sol",
 # Antigravity (agy) model equivalences for roles named by their Claude model.
 AGY_MODELS = {"claude-fable-5-2": "gemini-4-carbon", "claude-opus-5-6": "gemini-4-neon", "claude-opus-5-5": "gemini-4-neon"}
 EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra")
-# Codex's alone: "maximum reasoning with automatic task delegation" (its model catalog, 2026-11-25). The brief author
-# runs at it (single_run.py generate); Claude Code and agy have no such level.
+# Codex's alone: "maximum reasoning with automatic task delegation" (its model catalog, 2026-11-25). Claude Code and
+# agy have no such level.
 CODEX_ONLY_EFFORTS = ("ultra",)
 SESSION = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 INSTRUCTIONS = "CLAUDE.md"

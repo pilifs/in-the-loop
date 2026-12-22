@@ -87,8 +87,6 @@ Queue proofs, model checks and work exceeding one minute or 1 GB. This includes 
 `build.py` on B9, B11 or D1 and [proof-tier tests](#tests). Compile and run the changed unit, tool and existing `retier: pending` tests inline.
 For registered scratch, input references and reversible release use [proof storage](jobs/storage.md).
 
-- With `proofMode=whole-brief`, [register manifests by phase](llm-dlc/whole-brief.md#set-up-and-prove).
-  Shared setup uses `setup all`. Domain jobs use `domain POSITION` for a ready case.
 - [Submit an ordinary job](verification/README.md#for-agents-making-changes-submitting-a-job) with `python3 jobs/pipeline.py submit`
   (`--example ID` for a demo). Give a title, standalone description, capabilities and rough CPU, memory and duration estimates.
   For builds, tests, setup or measurements declare [`--purpose`](jobs/README.md#a-job-of-the-second-format).
@@ -131,7 +129,6 @@ For registered scratch, input references and reversible release use [proof stora
 - [Register new or renamed tests](lib/README.md#writing-a-test) with `python3 lib/tools/test_costs.py estimate`,
   then `tag FILE` and `lint`. Give every new proof test a reason and a default proxy.
   Only a person may add to `retier: pending` or `proxy: none yet`, or move a pending test out of the default run.
-  In an assembly project workspace commit the tests and immutable observations. The integration writer renders the public inventory.
 
 ## Examples
 
@@ -150,11 +147,8 @@ Only a person starts a run with `/orchestrate-run`. An agent never starts one.
 The [run procedure](llm-dlc/README.md#a-single-agents-run) belongs to the watcher outside the run.
 
 Follow the brief’s queue setting. With `proofMode=single-parent` the domain session implements, queues proofs and evaluates.
-With `proofMode=two-pr-fork` the parent implements and [declares the proof backlog in rounds](llm-dlc/project-proof.md#one-fork-owns-the-proof-work-for-each-pr).
-Group eligible PRs to overlap independent jobs. Brief writing and setup follow their phase procedures.
-A campaign with separate evaluators uses [families and rounds](llm-dlc/specification.md#families-and-rounds).
-The queue serves one family at a time. After `brief_queue.py delegate FILE`, end the turn. The watcher answers `await-round` and the queue resumes the brief.
-Never ask for requeueing. [Find the report](briefs/README.md#explore-the-result) with `python3 llm-dlc/tools/doc_links.py --result "$BRIEF"`.
+Group eligible PRs to overlap independent jobs. Setup follows its phase procedure.
+One brief has the turn at a time. The watcher keeps the order, so never ask for requeueing. [Find the report](briefs/README.md#explore-the-result) with `python3 llm-dlc/tools/doc_links.py --result "$BRIEF"`.
 Keep [run results](llm-dlc/operating-notes.md#a-runs-results-page-says-where-the-work-stops) current.
 
 ## Architecture

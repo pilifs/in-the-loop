@@ -140,8 +140,7 @@ Run at most one at a time. Enforce the time, memory and kill-order limits with
 Do not tune a larger run to fit the cap. The tool tier retains its own 1 GB limit.
 
 For a changed proof test, check [the tier and single-test exception](../CLAUDE.md#tests).
-With whole-brief ownership use the [registered batch route](../llm-dlc/whole-brief.md#set-up-and-prove).
-For ordinary jobs, choose a [numbered example](#queue-a-numbered-example) or
+Choose a [numbered example](#queue-a-numbered-example) or
 [a command that must run tests](#queue-a-test-command). [Describe the job](#describe-the-job) and [estimate resources](#estimate-resources)
 so the person reading its result knows what counts as a pass.
 

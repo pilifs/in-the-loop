@@ -21,7 +21,7 @@ from writer_ledger import Ledger
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = {"sources": "jobs/README.md#setup-a-running-case-asks-for", "spend": "llm-dlc/project-proof.md",
-          "dispatch": "brief_queue.py prove", "collectorConsumers": []}
+          "dispatch": "briefs/README.md", "collectorConsumers": []}
 
 
 def key(repo):

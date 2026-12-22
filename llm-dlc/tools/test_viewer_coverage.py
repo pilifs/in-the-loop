@@ -43,6 +43,7 @@ class Evidence(unittest.TestCase):
         self.assertFalse(history.replay([note, tx, event(history.EVIDENCE["dependentTransition"])])["differences"])
 
     def test_new_queue_observations_are_classified_and_never_advance(self):
+        # Some of these stand only in old logs (llm-dlc/retired.md).
         actions = {"add","hold","resume","start","unblocked","return","dead-letter","release","reopen",
                    "remove","reported","done","reuse-handoff","source-handoff","settled","await-round",
                    "round-abandoned","transition"} | history.INFORMATION | history.OBSERVATIONS.keys()

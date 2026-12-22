@@ -67,7 +67,7 @@ class WorkflowReplay(unittest.TestCase):
         cases.update(driver.interrupted_start.expected_cases(baseline))
         report, _ = driver.audit(cases, baseline, version, False)
         self.assertTrue(report["matched"])
-        self.assertEqual(report["expectedCases"], 27)
+        self.assertEqual(report["expectedCases"], 24)
         for value in (False, 0., None):
             changed = dict(cases)
             changed["run-legs"] = list(cases["run-legs"])

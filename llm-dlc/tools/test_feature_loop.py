@@ -377,11 +377,7 @@ class TheLoop(unittest.TestCase):
                 event = conductor.pending(self.run_dir)
                 if event is not None and event.get("needsVerdict"):
                     self.asked = event
-                    if verdict == "await-round":
-                        import single_run
-                        single_run.cmd_answer(single_run.Run(self.root, "made-up"), "await-round", reason, "high")
-                    else:
-                        conductor.cmd_decide(self.run_dir, event["n"], verdict, reason)
+                    conductor.cmd_decide(self.run_dir, event["n"], verdict, reason)
                     if verdict == "continue":
                         self.go.write_text("go\n")
                     return

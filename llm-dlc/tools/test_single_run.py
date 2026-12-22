@@ -1799,9 +1799,9 @@ class BriefNamed(unittest.TestCase):
     def test_setup_wait_gate_and_summary_chatter_suppression(self):
         import argparse
         import io
-        # 1. setup-agent-template.md explicitly tells Brief Workflow (pull-requests) setups to omit routingIndex.
+        # 1. setup-agent-template.md explicitly tells the setup of a brief with no routing file to omit routingIndex.
         tpl = (TOOLS.parent / "loops/setup-agent-template.md").read_text()
-        self.assertIn("Hand-written and Brief Workflow (`pull-requests`) briefs do not have a `.routing.json` sibling", tpl)
+        self.assertIn("Most briefs have none: simply omit `routingIndex` without logging a judgment call", tpl)
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

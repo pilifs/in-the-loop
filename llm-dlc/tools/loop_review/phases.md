@@ -62,8 +62,8 @@ An unsupported selection or an inconsistent binding fails the comparison.
 
 ## Evidence boundary
 
-* The [reader](phases.py) scans the [assembly events](../proof_line.py) at one local commit. It checks event identity, stage order and the producer, profile and tool revision of a matching finish. It treats each generation separately, in case path, generation and phase order.
-* It replays [the client planner](../agent_client.py) against the requested client, model and effort in a [launch decision](../merge_intake.py). It checks the wave, merge observation, revision pair and routing digest. For setup and domain it checks the frozen brief and finds the matching plan bytes within that comparison, including retained revisions.
+* The [reader](phases.py) scans the recorded events of the retired [assembly line](../../retired.md#assembly-line) at one local commit. It checks event identity, stage order and the producer, profile and tool revision of a matching finish. It treats each generation separately, in case path, generation and phase order.
+* It replays [the client planner](../agent_client.py) against the requested client, model and effort in a recorded launch decision. It checks the wave, merge observation, revision pair and routing digest. For setup and domain it checks the frozen brief and finds the matching plan bytes within that comparison, including retained revisions.
 * Domain decisions bind the handoff and its exact task receipts. When the current handoff differs, the [local reader](pinned.py) checks the full available history at that literal path in batches. It tries Git's ordinary path order first, then searches merged history for an exact SHA-256 match. A shallow checkout can leave a gap. The [job reader](../viewer_snapshot/job_history.py) reconciles each referenced result. A passing job alone establishes no claim about the original JVM.
 * The `before` and `after` digests bind the recorded start, resolved invocation and frozen brief input. The `finish` field locates the original phase record. Only unchanged decisions can carry that locator into `historicalFinish`. A later dependent row has no proposed request. A case report alone cannot establish which generation finished.
 
@@ -74,8 +74,8 @@ A changed input never borrows the original response.
 
 ## Read a new launch
 
-For a fresh Proof Workflow start without an intake effort receipt, the dispatcher can include a `proof-launch-choice/v1` observation in the existing start event.
-It checks that the returned start names the run, that the queue record identifies this entry and stage, and that the client, model and effort match the launch settings.
+A start recorded in December 2026 without an intake effort receipt can include a `proof-launch-choice/v1` observation. Nothing writes new ones.
+It says that the returned start named the run, that the queue record identified this entry and stage, and that the client, model and effort matched the launch settings.
 It records those three requested identifiers, the result of the client planner and the SHA-256 of the plan before setup or domain dispatch when available.
 The record describes an acknowledged queue choice. A provider response, prompt text, session identifier and later continuations are outside its scope.
 

@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, change `zqpnmsmw`):** this page names `merge_wave_view.py`, which is no longer in the repository. See [`llm-dlc/retired.md#merged-pr-campaign`](../retired.md#merged-pr-campaign) for what replaced it and the last commit that has it.
+
 # Continuous verification of Jackson merges
 
 **Stopping point reached for the bounded Core intake.** Both watcher rounds are sealed. The repaired source handoffs all reported under their original manual owners. Three fresh Core callers ran on original deployments. Discovery accounts for 47 Core merges and 94 shadow Databind merges through 09:01:50 UTC on December 10. Final evidence and costs are current through 19:00:50 UTC. [Human project view](../../verification/experiments/continuous-merged-pr-verification/project-view.md) · [Machine project view](../../verification/experiments/continuous-merged-pr-verification/project-view.json) · [Handoff for 08 and 09](../../verification/experiments/continuous-merged-pr-verification/commissioning-handoff.json)

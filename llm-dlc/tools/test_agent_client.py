@@ -381,8 +381,8 @@ class TurnAccounting(unittest.TestCase):
             self.assertIsNone(turn.measure("fixture", self.prices)[0])
 
 
-class TheBriefAuthorsSettings(unittest.TestCase):
-    """The brief author's run (single_run.py generate): Codex Astra at ultra effort, compacting at 600k tokens."""
+class CodexsOwnEffortAndCompaction(unittest.TestCase):
+    """What only a Codex run can be given: ultra effort, and a compaction point of its own (600k tokens here)."""
 
     def test_ultra_is_an_effort_of_codex_alone(self):
         self.assertEqual(agent_client.plan("codex", "gpt-6.2-astra", "ultra")["effort"], "ultra")
@@ -1074,10 +1074,9 @@ def kept(path: Path) -> tuple[bytes, int, int]:
 
 
 class Forking(Fixture):
-    """A session that starts as a copy of another (the user, 2026-12-06: a family's proving session starts as a fork
-    of the session its cases come from, compacted before its first case). The copy is made by the app server, with no
-    text sent, and the session it is made from is only read. The parent works in one folder and the fork in another,
-    each with its own bindings, as a proving session's workspace and its parent's are."""
+    """A session that starts as a copy of another. The copy is made by the app server, with no text sent, and the
+    session it is made from is only read. The parent works in one folder and the fork in another, each with its own
+    bindings."""
 
     def setUp(self):
         super().setUp()

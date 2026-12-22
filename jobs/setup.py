@@ -4686,8 +4686,7 @@ def cmd_record(args) -> int:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
-                                     epilog="See jobs/README.md#setup-as-a-tool for submission and recovery. "
-                                            "Whole-brief setups register both manifests with brief_queue.py batch submit ENTRY setup all FILE.")
+                                     epilog="See jobs/README.md#setup-as-a-tool for submission and recovery.")
     sub = parser.add_subparsers(dest="command", required=True)
     for name, func, about in (("check", cmd_check, "what the request asks for, and what is wrong with it"),
                               ("pin", cmd_pin, "write the manifest of the pin job; with --run, the pin job's own step"),
