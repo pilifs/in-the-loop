@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T10:43:28.636Z",
-  "duration_seconds": 566406,
+  "ended": "2026-12-22T10:53:43.490Z",
+  "duration_seconds": 567021,
   "stats": {
     "turns": 31,
-    "api_calls": 1059,
-    "tool_calls": 1133,
-    "tool_errors": 12,
+    "api_calls": 1099,
+    "tool_calls": 1174,
+    "tool_errors": 13,
     "compactions": 10,
     "peak_context_tokens": 563357,
     "usage": {
-      "input_tokens": 2126,
-      "output_tokens": 1833668,
-      "cache_read_input_tokens": 302685508,
-      "cache_creation_input_tokens": 5060469
+      "input_tokens": 2206,
+      "output_tokens": 1877751,
+      "cache_read_input_tokens": 322842472,
+      "cache_creation_input_tokens": 5158028
     }
   },
   "tools": {
-    "Bash": 1058,
+    "Bash": 1096,
     "Read": 34,
-    "Write": 28,
+    "Write": 31,
     "Edit": 13
   },
   "files_touched": [
@@ -58,7 +58,10 @@
     "/srv/in-the-loop/proof-data/scratch/boot-u36-u40-loading-tests/979e7b276c8c0e25de7a022992879f13/plans.py",
     "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/U41/PublicCaller.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/U42/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/U44.evidence-notes.template.md",
     "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/answers.py",
+    "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/page.py",
+    "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/page.template.md",
     "examples/tools/targets/test_upgrade_review.py",
     "llm-dlc/loops/boot-u06-u10-json-conversion-results.md",
     "llm-dlc/loops/boot-u36-u40-loading-tests-results.md",
@@ -214,24 +217,24 @@
     {
       "index": 10,
       "started": "2026-12-22T09:03:56.952Z",
-      "ended": "2026-12-22T10:43:28.636Z",
+      "ended": "2026-12-22T10:53:43.490Z",
       "turns": 4,
-      "api_calls": 86,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 174,
-        "output_tokens": 170719,
-        "cache_read_input_tokens": 23086846,
-        "cache_creation_input_tokens": 502585
+        "input_tokens": 254,
+        "output_tokens": 214802,
+        "cache_read_input_tokens": 43243810,
+        "cache_creation_input_tokens": 600144
       },
-      "peak_context_tokens": 451919
+      "peak_context_tokens": 549478
     }
   ],
   "log": {
-    "sha256": "2c1b6d6e8f0c7a79d9593b6ed21dbeb0585eb906c4ebe9f589cbcbe87e75cbdb",
-    "bytes": 10444504,
-    "lines": 7874,
+    "sha256": "f6e09073c7497effeeced88593f355a7e4ec31e24de75e233de7f27c5699d6c9",
+    "bytes": 10757249,
+    "lines": 8143,
     "gzip_bytes": null,
-    "cutId": "ccbac5e1a3102a50eda22a702668927bf9a0807489c5764e605b4a1cb451758d",
+    "cutId": "a9ed10b62f2989430808d8ba867c9cd8b3ae690e48a64e207dea3de35a6027fb",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -492,6 +495,14 @@
       "summary": "Register 32 predictions on five Spring Boot input comparisons (verification pending)",
       "body": "The domain run of boot-u41-u45-resources freezes its plans before any measurement: for each of the five merged pull requests a public caller, the deployments it runs on, and the predicted answer of every history on the parent and on the landing. 20 rows are the brief's and 12 are added by this run; 22 predict a difference between the two revisions and 10 predict none.\n\nU41 (#52508) reads an absent archive comment through Boot's ZIP view, through NestedJarFile on a stored archive and on a directory, and after close. The brief's U41.4 names new NestedJarFile(file), which is package-private at both pins, so that row uses the public two-argument constructor on a container holding the original bytes. U42 (#50382) asks Content.of for declared lengths past the int range and, in two added rows, for a real sparse file handed to the module's tar layout. U43 (#52828) gives the same names to the buildpack and the Docker Compose parsers in one JVM. U44 (#53002) calls accessors that are only a prefix, and one added row records that toString, hashCode and equals on a projection never return, on both revisions. U45 (#53040) reads UTF-8 config tree text on JDK 17 in JVMs started with an ISO-8859-1 default, using the launcher option of the previous commit, with a UTF-8 deployment as control.\n\nNothing has been measured. Every caller compiles against both sides' pinned class paths, the fixtures were checked with the JDK alone, project_plan.py check passes for all five with no first blocker, and the domain gate admits all 32 claims. The jobs of batch boot-u41-u45-resources-observations wait for the runner: 20261222-101238-boot-u41-u45-resourc-u41-8f947c20, 20261222-101238-boot-u41-u45-resourc-u42-b05e78c7, 20261222-101238-boot-u41-u45-resourc-u43-946abdcd, 20261222-101238-boot-u41-u45-resourc-u44-466b6a9e and 20261222-101238-boot-u41-u45-resourc-u45-bf26f113.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "2c1b6d6e8f0c7a79d9593b6ed21dbeb0585eb906c4ebe9f589cbcbe87e75cbdb"
+    },
+    {
+      "change_id": "spmlxmvooskusozlwrmsumzowxspuntq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Note why a buildpack JSON projection never answers toString",
+      "body": "Row U44.5 of boot-u41-u45-resources, added by the domain run and registered before measurement, matched on both pinned revisions of Spring Boot #53002: toString, hashCode and equals on a MappedObject projection return no value. The jobs of batch boot-u41-u45-resources-observations passed and the watcher collected them in 8d76e93815b8; all 64 observations of the five comparisons equal their registered predictions.\n\nThe notes beside the plan give the minimal reproduction, the observed error on each pin, the three lines of the invocation handler that both revisions share (a method of Object is invoked on the proxy again), since when they exist, the reading for and against a defect, who can reach it and the upstream search of 2026-12-22, which found no report. The pull request does not touch this branch, and the notes say so.\n\nVerified against the staged review of the case: the table's values are read from the collected observations by script. The candidate RC-6c3e89a91f was assessed once on the recorded evidence; its preview validated against the prepared case and waits in the private cache for the watcher.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "f6e09073c7497effeeced88593f355a7e4ec31e24de75e233de7f27c5699d6c9"
     }
   ],
   "logs": {
@@ -780,6 +791,15 @@
       "lines": 7874,
       "gzip_bytes": null,
       "cutId": "ccbac5e1a3102a50eda22a702668927bf9a0807489c5764e605b4a1cb451758d",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "f6e09073c7497effeeced88593f355a7e4ec31e24de75e233de7f27c5699d6c9": {
+      "url": null,
+      "bytes": 10757249,
+      "lines": 8143,
+      "gzip_bytes": null,
+      "cutId": "a9ed10b62f2989430808d8ba867c9cd8b3ae690e48a64e207dea3de35a6027fb",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
