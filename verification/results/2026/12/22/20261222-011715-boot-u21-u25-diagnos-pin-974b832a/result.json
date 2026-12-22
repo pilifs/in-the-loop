@@ -1,0 +1,384 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261222-011715-boot-u21-u25-diagnos-pin-974b832a",
+  "title": "Pin the inputs of the setup boot-u21-u25-diagnostics",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.6s, peak 384.8 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/22/20261222-011715-boot-u21-u25-diagnos-pin-974b832a.json",
+    "sha256": "03bdfb283aba812e942126a32f315b86fedfd39e852989b89449ced109f044a2",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261222-011715-boot-u21-u25-diagnos-pin-974b832a",
+      "title": "Pin the inputs of the setup boot-u21-u25-diagnostics",
+      "description": "The pin job of the setup request verification/setups/boot-u21-u25-diagnostics/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "boot-u21-u25-diagnostics"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "boot-u21-u25-diagnostics-pin",
+        "row": "pin",
+        "work": "974b832afa4b4635051dd845495d3eb7bd2a7d21331f9f50212a99422ea24e67"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/boot-u21-u25-diagnostics.md (Claude Opus 5.6), following the /run-setup skill's steps",
+        "at": "2026-12-22T01:17:15+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py pin verification/setups/boot-u21-u25-diagnostics/request.json --run --out verification/setups/boot-u21-u25-diagnostics/pins.json --inputs aecdfa2899edb2f0ac8dfaef75e3f93436b8399c23cbbb793175fd87258dbf77"
+        }
+      ],
+      "outputs": [
+        "verification/setups/boot-u21-u25-diagnostics/pins.json",
+        "verification/setups/boot-u21-u25-diagnostics/pin-snapshots/aecdfa2899edb2f0ac8dfaef75e3f93436b8399c23cbbb793175fd87258dbf77"
+      ]
+    }
+  },
+  "sourceCommit": "f5c318755de75f23aea33d17d1f6a4191d1a7f14",
+  "runnerRoles": {
+    "source": "f5c318755de75f23aea33d17d1f6a4191d1a7f14",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "6e63b2c0dac744e91d0548e43b7bdfd91c4d8b2e",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "6e63b2c0dac744e91d0548e43b7bdfd91c4d8b2e",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-22T01:20:32+00:00",
+  "finishedAt": "2026-12-22T01:20:50+00:00",
+  "wallSeconds": 18.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 2514502,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "c92e21ce70de4b908a026905f901b1f4",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 84958638080
+        }
+      ]
+    },
+    "code": {
+      "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+      "commit": "6e63b2c0dac744e91d0548e43b7bdfd91c4d8b2e",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 403472384,
+    "wallSeconds": 1.6,
+    "cpuSeconds": 1.3,
+    "memoryOfEstimate": 0.19,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/boot-u21-u25-diagnostics/request.json --run --out verification/setups/boot-u21-u25-diagnostics/pins.json --inputs aecdfa2899edb2f0ac8dfaef75e3f93436b8399c23cbbb793175fd87258dbf77",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 1.4034896621014923,
+        "truncated": false
+      },
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 1.604,
+      "cpuSeconds": 1.337,
+      "cpuThrottledSeconds": 0.108,
+      "peakMemoryBytes": 403472384,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "f5b76b623a235b693423b17a3f75f9103519426be1741197599df2458c90571c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 16 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/boot-u21-u25-diagnostics/pins.json",
+      "change": "added",
+      "bytes": 10461,
+      "sha256": "7e48963234f41d1b1d6e314bae6885fdbff47f88529982038d0c40ea92507ff2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/boot-u21-u25-diagnostics/pin-snapshots/aecdfa2899edb2f0ac8dfaef75e3f93436b8399c23cbbb793175fd87258dbf77/pins-20261222-011715-boot-u21-u25-diagnos-pin-974b832a.json",
+      "change": "added",
+      "bytes": 10461,
+      "sha256": "7e48963234f41d1b1d6e314bae6885fdbff47f88529982038d0c40ea92507ff2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-22T01:21:42+00:00",
+    "applied": [
+      "verification/setups/boot-u21-u25-diagnostics/pins.json",
+      "verification/setups/boot-u21-u25-diagnostics/pin-snapshots/aecdfa2899edb2f0ac8dfaef75e3f93436b8399c23cbbb793175fd87258dbf77/pins-20261222-011715-boot-u21-u25-diagnos-pin-974b832a.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "5479a6556ad528c081e77937019fac98a5d9d6de3b348f4adfeec66592c91c18",
+    "disk": {
+      "resultBytes": 49152,
+      "retainedBytes": 3877998592
+    }
+  },
+  "attempt": {
+    "id": "20261222-011715-boot-u21-u25-diagnos-pin-974b832a.001.132d9e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261222-011715-boot-u21-u25-diagnos-pin-974b832a/001-132d9e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.0,
+  "declared": [
+    {
+      "path": "verification/setups/boot-u21-u25-diagnostics/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261222-011715-boot-u21-u25-diagnos-pin-974b832a.001.132d9e"
+    },
+    {
+      "path": "verification/setups/boot-u21-u25-diagnostics/pin-snapshots/aecdfa2899edb2f0ac8dfaef75e3f93436b8399c23cbbb793175fd87258dbf77",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261222-011715-boot-u21-u25-diagnos-pin-974b832a.001.132d9e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 197.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 18.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 1.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-22T01:17:36+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-22T01:20:30+00:00",
+      "admittedAt": "2026-12-22T01:20:32+00:00",
+      "startedAt": "2026-12-22T01:20:32+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 176.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261222T012050Z-11513996e59f6488",
+      "outputs": "20261222T012050Z-15289609a719cd25",
+      "diff": "20261222T012050Z-184949d2b5c7bfb4"
+    }
+  },
+  "storage": {
+    "allocation": "20261222-011715-boot-u21-u25-diagnos-pin-974b832a.001.132d9e",
+    "generation": "4720fa950bd946cbfeab4e036901cdaa",
+    "access": "ordinary",
+    "review": {
+      "members": 35,
+      "bytes": 22651,
+      "allocation": "8788f58a5ea611d6487d69642fae6843",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 331346440192,
+    "peakBytes": 3877986304,
+    "endBytes": 3877986304,
+    "retainedBytes": 3877986304,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3877965824,
+        "bytes": 3877965824,
+        "inodes": 145269
+      }
+    }
+  }
+}
