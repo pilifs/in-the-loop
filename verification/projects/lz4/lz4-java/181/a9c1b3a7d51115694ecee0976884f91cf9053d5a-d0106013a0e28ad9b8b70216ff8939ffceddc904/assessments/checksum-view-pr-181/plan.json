@@ -4,6 +4,7 @@
   "assessment": "checksum-view-pr-181",
   "entry": "checksum-view-pr-181",
   "url": "https://github.com/lz4/lz4-java/pull/181",
+  "routingSha256": "82471f429d43bf300719b7affba5b752838665f03394e4daf4bc32e32dfbd109",
   "revisions": {
     "parent": "a9c1b3a7d51115694ecee0976884f91cf9053d5a",
     "fix": "d0106013a0e28ad9b8b70216ff8939ffceddc904"
@@ -15,11 +16,23 @@
   "claims": [
     {
       "id": "checksum-view-pr-181-mask-fix",
-      "role": "Formal obligation",
+      "subjectId": "subject-af0190bfc1b8",
+      "role": "Intent",
+      "control": "checksum-view-pr-181-delegation-preservation",
       "statement": "On PR #181 base (a9c1b3a7d511), StreamingXXHash32$1.getValue() masks with 0x0fffffffL and loses the top nibble on 14 of 28 safe-factory snapshots (reading 0f65b03e for stream cf65b03e on seed 0 byte 00); on mask-only and head (d0106013a0e2), getValue() masks with 0xffffffffL and preserves all 32 unsigned bits across all 28 safe-factory snapshots while preserving live single-byte and slice delegation and bidirectional resets.",
       "basis": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/compatibility/matrix.json",
       "domain": "every StreamingXXHash32JavaSafe receiver constructed after XXHashFactory.safeInstance(), its live StreamingXXHash32$1 Checksum view from asChecksum(), all 16 tail lengths, chunk updates 0..33 at offsets 0..1, single-byte update(int), interleaved stream/view updates, and bidirectional resets",
       "falsifier": "ChecksumView.view32 (StripeStream.update (StripeStream.start 0) [0x00]) = 0x000000000f65b03e"
+    },
+    {
+      "id": "checksum-view-pr-181-delegation-preservation",
+      "subjectId": "subject-af0190bfc1b8",
+      "role": "Preservation",
+      "control": "checksum-view-pr-181-delegation-preservation",
+      "statement": "Across base, mask-only, and head, StreamingXXHash32$1 binds the live backing StreamingXXHash32JavaSafe receiver without copying, preserves non-mutating getValue() reads on low-nibble-clear digests such as seed 0 byte 07 (002e0d32) and empty (02cc5d05), delegates single-byte and slice updates, resets in both directions, and rejects stale-wrapper-bytes, signed-widening, detached-copy, and wrong-reset-receiver mutations.",
+      "basis": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/compatibility/matrix.json",
+      "domain": "every StreamingXXHash32JavaSafe receiver constructed after XXHashFactory.safeInstance(), its live StreamingXXHash32$1 Checksum view from asChecksum(), all 16 tail lengths, chunk updates 0..33 at offsets 0..1, single-byte update(int), interleaved stream/view updates, and bidirectional resets",
+      "falsifier": "ChecksumView.view28 (StripeStream.update (StripeStream.start 0) [0x07]) != ChecksumView.view32 (StripeStream.update (StripeStream.start 0) [0x07])"
     }
   ],
   "route": {

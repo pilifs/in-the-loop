@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-22T16:03:13Z",
-  "duration_seconds": 649164,
+  "ended": "2026-12-22T16:24:02Z",
+  "duration_seconds": 650413,
   "stats": {
     "turns": 13,
-    "api_calls": 1724,
-    "tool_calls": 2504,
-    "tool_errors": 103,
+    "api_calls": 1752,
+    "tool_calls": 2532,
+    "tool_errors": 109,
     "compactions": 14,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 11046910,
-      "output_tokens": 1555417,
-      "cache_read_input_tokens": 492947057,
+      "input_tokens": 11155243,
+      "output_tokens": 1575107,
+      "cache_read_input_tokens": 504131924,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 1165,
-    "Bash": 782,
+    "Read": 1171,
+    "Bash": 800,
     "manage_task": 300,
-    "Edit": 206,
-    "Write": 51
+    "Edit": 209,
+    "Write": 52
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -119,6 +119,7 @@
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/comparison.json",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/plan.json",
     "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/comparison.json",
+    "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/plan.json",
     "~/.cache/in-the-loop/lean-probe/WordLemmas.lean",
     "~/.cache/in-the-loop/lean-probe/probe_both.py",
     "~/.cache/in-the-loop/lean-probe/stage/check_links.py",
@@ -133,6 +134,7 @@
     "~/.cache/in-the-loop/lean-probe/stage/write_results_page.py",
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-5a-manifest.json",
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-5a-v3-manifest.json",
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-5a-v4-manifest.json",
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-5b-manifest.json",
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-5b-v2-manifest.json",
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-6-manifest.json",
@@ -338,24 +340,24 @@
     {
       "index": 14,
       "started": "2026-12-22T15:18:37Z",
-      "ended": "2026-12-22T16:03:13Z",
+      "ended": "2026-12-22T16:24:02Z",
       "turns": 0,
-      "api_calls": 109,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 467588,
-        "output_tokens": 70621,
-        "cache_read_input_tokens": 24741256,
+        "input_tokens": 575921,
+        "output_tokens": 90311,
+        "cache_read_input_tokens": 35926123,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 377873
+      "peak_context_tokens": 434223
     }
   ],
   "log": {
-    "sha256": "e4071d9517d078e8e69f7bd0e1dc6af4138e8504f365c01009af05557cd7f4bc",
-    "bytes": 21168292,
-    "lines": 4430,
+    "sha256": "920161cedd547a995b76a932b337db3fdae38a8c76156aee0f813d9db59ac864",
+    "bytes": 21306370,
+    "lines": 4492,
     "gzip_bytes": null,
-    "cutId": "b0a842ed870267bbc8a37519da6a56137db6ff72704678683e2b41c7cac89b69",
+    "cutId": "565418530dff6be55a23e0f1fb5117b5242084f4701f1864046c7a69c607aa25",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -608,6 +610,14 @@
       "summary": "Add pinned routing.json to checksum-view-pr-181 assessment for staged review",
       "body": "Copy the pinned PR #181 routing.json (SHA-256 82471f429d43) into assessments/checksum-view-pr-181 so normal project-publish --stage review preparation and readback verify both JSON and Markdown outputs (test_costs.py run --changed run 91690ca5e1f64b568cb64b48ddd1261e: 3 targets, 29 tests clean-pass).",
       "log_sha256": "e4071d9517d078e8e69f7bd0e1dc6af4138e8504f365c01009af05557cd7f4bc"
+    },
+    {
+      "change_id": "yvzuyuplopmtkqpvkxmomlnoxsokxxuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record CLI 443 next strict blocker and submit routed PR 181 reuseModel job (verification pending)",
+      "body": "Allow cli_443.py to record the next strict blocker beyond HelpFormatter.appendWrappedText (Collections.unmodifiableCollection at Options.getOptions:279 once the line separator is bound, and LINE_SEPARATOR on unguarded PublicCaller#aligned(int)) across parent and fix without aborting before fix (job 20261222-162200-registered-schedule-cli-443-17b0ea1c), and submit routed checksum-view-pr-181 reuseModel job 20261222-153500-checksum-view-pr-181-first-c28a6238.\n\nVerified via test_costs.py run --changed (3 targets, 29 tests clean-pass).",
+      "log_sha256": "920161cedd547a995b76a932b337db3fdae38a8c76156aee0f813d9db59ac864"
     }
   ],
   "logs": {
@@ -869,6 +879,15 @@
       "lines": 4430,
       "gzip_bytes": null,
       "cutId": "b0a842ed870267bbc8a37519da6a56137db6ff72704678683e2b41c7cac89b69",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "920161cedd547a995b76a932b337db3fdae38a8c76156aee0f813d9db59ac864": {
+      "url": null,
+      "bytes": 21306370,
+      "lines": 4492,
+      "gzip_bytes": null,
+      "cutId": "565418530dff6be55a23e0f1fb5117b5242084f4701f1864046c7a69c607aa25",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

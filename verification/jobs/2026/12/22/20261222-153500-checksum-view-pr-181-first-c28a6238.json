@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-153500-checksum-view-pr-181-first-c28a6238",
+  "title": "Transfer the validated XXH32 Checksum view mathematics unchanged to lz4-java PR #181 base (28-bit mask), mask-only, and head (32-bit unsigned widening) with zero kernel executions",
+  "description": "On PR #181 base (a9c1b3a7d511), StreamingXXHash32$1.getValue() masks with 0x0fffffffL and loses the top nibble on 14 of 28 safe-factory snapshots (reading 0f65b03e for stream cf65b03e on seed 0 byte 00); on mask-only and head (d0106013a0e2), getValue() masks with 0xffffffffL and preserves all 32 unsigned bits across all 28 safe-factory snapshots while preserving live single-byte and slice delegation and bidirectional resets. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181"
+    ]
+  },
+  "case": "checksum-view-pr-181",
+  "batch": {
+    "id": "checksum-view-pr-181",
+    "row": "first",
+    "work": "c28a62387f0ff6e616d8b00d29c861d0fc7f404282adb9bcfdca0e82dca46c46"
+  },
+  "submitted": {
+    "at": "2026-12-22T15:35:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/plan.json edfb5a7d6890838c3b4a5c9908dd44ce994230a2347f71f34cc9ff6bd47c6cb0 first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs"
+  ],
+  "supersedes": "20261222-153500-checksum-view-pr-181-first-2c6e25a8",
+  "resultInputs": [
+    {
+      "job": "20261222-151800-checksum-view-lz4-re-first-d0a7c6f3",
+      "canonicalCommit": "81f9b28976e85865915a911264140f993561c48a",
+      "receiptSha256": "17eef00e27556df20f3fe169f5500d1454405c8ea9c7e9f0582f70d0f72c767f",
+      "review": {
+        "case": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases",
+        "job": "20261222-151800-checksum-view-lz4-re-first-d0a7c6f3",
+        "reviewSha256": "ff9644dde5bcdba1222cf45a3e9209bdb4af7fbeccac02a2acc99d684303e33b",
+        "collectorSha256": "17eef00e27556df20f3fe169f5500d1454405c8ea9c7e9f0582f70d0f72c767f",
+        "modelReceiptSha256": "08cc8ae853072d9b1bd8b1292e485d7cdb75f44b7f69e6975ae7eb861290b73b",
+        "stage": {
+          "prepared": "fcd228817e651d363c2177d711e5d33205ac2621",
+          "canonicalCommit": "81f9b28976e85865915a911264140f993561c48a",
+          "sourceCommit": "d7cb0fa5e6d22383cd92ecbcf9a2f53208279220",
+          "owner": "b3714da4af372f4779cb6a08c8fe5f70e1c078c180e65b3100fb0beedb36d3bf"
+        }
+      }
+    }
+  ],
+  "format": 8
+}
