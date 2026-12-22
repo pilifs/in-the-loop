@@ -1303,7 +1303,6 @@ class TheListsCommands(unittest.TestCase):
         self.assertIn("unblocked by the-briefs-", self.run_queue("unblocked", "product"))
 
     def test_archiving_terminal_entries_keeps_the_seal_policy_and_original_blockers(self):
-        import batch_queue
         import queue_history
         data = self.data()
         member, parent, stopped = data["entries"]
@@ -1329,7 +1328,6 @@ class TheListsCommands(unittest.TestCase):
         self.assertEqual([r["archive"]["outcome"] for r in rows], ["recovered", "policy-held"])
         self.assertEqual(rows[1]["blocker"], policy)
         self.assertTrue(all("nextStep" not in row for row in rows))
-        self.assertIn("later", batch_queue.protected_material(saved, {"a" * 64}))
         self.assertIn("sealed", self.run_queue("release", member["name"], status=1))
         self.assertIn("not released", self.run_queue("release", stopped["name"], status=1))
         self.assertEqual(self.run_queue(*args)["archived"], [])

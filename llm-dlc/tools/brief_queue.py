@@ -81,11 +81,6 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         its kind's, then the queue's defaults; one queued before the file existed has no kind's settings. `defaults`
         alone prints every kind with what an entry of it resolves to. `session=previous` is the last session of the
         same kind and client (`--last-session ID --kind KIND` tells one by hand). Refused from inside a run.
-        `agents=N` is a kind's count of agents, kept beside its settings (built on 2026-12-04 and switched off: no
-        kind has one, and absent is 1, one brief at a time as always). With N above 1 the queue has up to N briefs
-        of the kind at work at once: the first in the queue's workspace and the kind's own session, each further one
-        in a jj workspace of its own and a session forked from that one (FORKING_CLIENTS: refused for a client that
-        cannot fork, and for a phase of the Proof Workflow). `agents=` takes the count off.
   next [--finished [RUN]]       the handover. It does every step that is due, in order, and records each, so that it
         can be run again after a failure or a crash and carries on where it stopped: bring the inbox in; for a list
         of pull requests at the head, start its generation run, and when that has finished, land it, check that the
@@ -100,9 +95,7 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         the external brief if one exists, checkpoint develop, clear what is safe to clear, and go on to the next
         brief. A run that has stopped is taken as finished only with --finished: one stopped to wait on its jobs is
         continued with `single_run.py jobs` and `start`, not handed over. It never promotes `main` and never runs the
-        default tests: both are the user's to decide, and it says so when a brief is done. When several briefs of a
-        kind are at work (a kind's `agents`), --finished speaks for the only run that has stopped, and `--finished
-        RUN` says which when more than one has: landing stays one at a time, in the order the runs are named.
+        default tests: both are the user's to decide, and it says so when a brief is done.
         Before it dispatches anything, in either queue mode and held or not, it settles as reported each Proof
         Workflow entry that has not started and whose review is landed and reported (see `reconcile`). An entry that
         a `prove` from inside a run submitted names that run (`generatorRun`), and nothing is started for it while
@@ -199,15 +192,11 @@ import time
 from pathlib import Path
 
 import conductor
-import brief_batch
 import brief_records
 import brief_inbox
 import brief_intake
 import early_setup
 import early_dispatch
-import batch_queue
-import batch_commands
-import batch_rollout
 import dead_letter
 import durable_brief
 import queue_blockers
@@ -224,9 +213,9 @@ import round_handoff
 import rounds
 import run_common
 import queue_settings
-from queue_settings import (AGENTS, BY_KIND, DEFAULTS, FORKING_CLIENTS, HANDOVER, KINDS, KINDS_SCHEMA, KIND_KEYS,
+from queue_settings import (BY_KIND, DEFAULTS, HANDOVER, KINDS, KINDS_SCHEMA, KIND_KEYS,
                             KIND_PROMPT, LOOPS, PHASE_KEYS, PROMPT_TEMPLATE, PROOF_KINDS, Problem, SETTINGS_BY, name_for, placed,
-                            TEXT_KEYS, TEXT_MAX, agents_of, brief_kinds, checked, checked_agents, checked_kind,
+                            TEXT_KEYS, TEXT_MAX, brief_kinds, checked, checked_kind,
                             effective, kind_of, kind_settings, load_kinds, resolved, settings)
 from handover_policy import handover_decision
 from phase_rules import run_end, setup_owes, without_homes
@@ -554,48 +543,11 @@ def ran_with(entry: dict, s: dict, base: dict, origin: dict, phase: str) -> dict
     return record
 
 
-# -- several agents of one kind (FORKING_CLIENTS above; switched off while no kind has a count)
-
 def lane(data: dict) -> list[dict]:
-    """The entries a `next` may have at work at once, in the queue's order. The first entry that is not done, always:
-    with nothing more, the queue as it always was. Behind it, every entry that is at work as a further agent already
-    (it keeps being served whatever the count is now), and then, while the head's kind has a count above 1 and the
-    count is not reached, the entries that follow it, as long as each is a brief of the same kind, queued under the
-    kinds' settings, with no generation phase (the brief author's session is one) and a client that can fork. The
-    first entry that is not such a brief ends the lane: no entry is passed that has not started."""
-    live = [e for e in data["entries"] if e["state"] not in ("done", "removed")]
-    # The head is the first entry of the family the queue works for now, without a brief that waits for the round it
-    # delegated (families.scope). With no selection on record that is the first unfinished entry, as it always was.
-    mine = families.scope(data)
-    if not mine:
-        return []
-    head = mine[0]
-    live = live[live.index(head):]
-    # A further agent whose brief waits for the round it delegated holds no session: it is not in the lane, and is
-    # back in it, for its return, when the round has settled.
-    out = [head] + [e for e in live[1:] if e.get("agent") and not families.waiting_parent(e)]
-    if head.get("project") or head.get("wholeBrief") or head.get(SETTINGS_BY) != "kind":
-        return out
-    if families.keepers(data, sys.modules[__name__]):
-        return out   # a brief holds the queue after it: no further agent is started beside it, or past it
-    kind = effective(data, head)["kind"]
-    count = agents_of(data, kind)
-    for e in live[1:]:
-        if len(out) >= count:
-            break
-        if e in out or families.waiting_parent(e):
-            continue
-        if early_setup.enabled(e) or e.get("preparation"):
-            break
-        s = effective(data, e) if not e.get("project") and not e.get("wholeBrief") and e.get(SETTINGS_BY) == "kind" else None
-        if s is None or s["kind"] != kind or s["generate"] != "none" or s["client"] not in FORKING_CLIENTS:
-            break
-        # One family is active at a time: a further agent works within the head's family. A brief with no family of
-        # its own joins it when it starts (as_agent); one that was given another family waits for that family's turn.
-        if families.active(data) and families.key_of(e) != families.key_of(head) and isinstance(e.get("family"), dict):
-            break
-        out.append(e)
-    return [e for e in live if e in out]
+    """The entry a `next` may have at work: the first of the family the queue works for now, without a brief that
+    waits for the round it delegated (families.scope). With no selection on record that is the first unfinished
+    entry. Empty when nothing of the family can be at work."""
+    return families.scope(data)[:1]
 
 
 def _watcher_landing_active(root: Path, entry: dict) -> bool:
@@ -676,32 +628,6 @@ def finished_entry(root: Path, data: dict, working: list[dict], named: str | Non
     return stopped[0][0] if stopped else working[0]["name"]
 
 
-def agent_workspace(kind: str, name: str) -> str:
-    """The jj workspace of a further agent: named for its kind and its entry, within what a workspace's name may be."""
-    stem = re.sub(r"[^a-z0-9]+", "-", f"agent-{kind}-{name}".lower()).strip("-")[:40].strip("-")
-    return f"{stem}-{proof_line.digest([kind, name])[:6]}"
-
-
-def as_agent(data: dict, entry: dict, s: dict, working: list[dict]) -> dict:
-    """ENTRY's settings as it works them. An entry that begins while another entry of the lane holds the queue's
-    workspace becomes a further agent: it is marked (`agent`: its own workspace, beside whom, since when) and every
-    phase of it runs in that workspace. With one entry in the lane nothing is marked and S is returned as it is."""
-    mark = entry.get("agent")
-    if not mark:
-        if len(working) < 2 or entry.get("runs") or entry.get("done"):
-            return s
-        holder = next((e for e in working if e is not entry and not e.get("agent") and (e.get("runs") or e.get("done"))
-                       and effective(data, e)["workspace"] == s["workspace"]), None)
-        if holder is None:
-            return s
-        mark = {"workspace": agent_workspace(s["kind"], entry["name"]), "beside": holder["name"], "since": now()}
-        queue_state.update_entry(entry, agent=mark)
-        if families.active(data) and families.key_of(entry) != families.key_of(holder):
-            families.assign(entry, families.key_of(holder), method=f"it began as a further agent beside {holder['name']}",
-                            by="the queue", at=mark["since"])
-    return {**s, "workspace": mark["workspace"]}
-
-
 def session_holder(root: Path, data: dict, session: str, but: dict) -> tuple[dict, str] | None:
     """The entry at work in SESSION (a phase of it started with that session and has not landed), other than BUT,
     with its run: by the runs' own records, so that it holds for a run from before the sessions record."""
@@ -720,8 +646,7 @@ def kinds_view(data: dict) -> dict:
     entry of it with no settings of its own resolves to, each with where it comes from."""
     view = {}
     for name, kind in (data.get("kinds") or {}).items():
-        view[name] = {**({"for": kind["for"]} if kind.get("for") else {}), "settings": kind["settings"],
-                      **({AGENTS: kind[AGENTS]} if kind.get(AGENTS) else {})}
+        view[name] = {**({"for": kind["for"]} if kind.get("for") else {}), "settings": kind["settings"]}
         if name not in PROOF_KINDS:
             s, origin = resolved(data, {"name": "-", "kind": name, "settings": {}, SETTINGS_BY: "kind"})
             view[name]["anEntryWithNoSettingsRunsWith"] = {k: f"{s[k]} ({origin[k]})" for k in KIND_KEYS if k != "generate"}
@@ -746,29 +671,10 @@ def set_kind(root: Path, name: str, over: dict, new: bool = False) -> dict:
         raise Problem(f"the kind {name} is in {KINDS} already: leave --new out to change it")
     over = dict(over)
     said = over.pop("for", None)
-    count = over.pop(AGENTS, None)
     kind = kinds.setdefault(name, {"for": said or "", "settings": {}})
     before = dict(kind["settings"])
     merged = {k: v for k, v in {**before, **over}.items() if v != ""}
     checked_kind(name, merged, root=root)
-    # The count of agents, beside the settings: `agents=N` sets it and `agents=` takes it off (1 again). It is held to
-    # the client the kind's entries resolve to, when it is set and when the client is changed while it is above 1.
-    agents_before = kind.get(AGENTS)
-    if count is not None:
-        if count != "" and not re.fullmatch(r"[1-9]\d{0,2}", count):
-            raise Problem(f"the kind {name}: agents is a whole number, 1 or more")
-        wanted = None if count in ("", "1") else int(count)
-    else:
-        wanted = agents_before
-    client = {**DEFAULTS, **read(root)["defaults"], **merged}["client"]
-    checked_agents(name, wanted, client)
-    if (wanted or 1) > max(agents_before or 1, 1):
-        # Several agents of a kind have run on stand-ins alone (2026-12-04): switching them on, or adding one, is a
-        # person's decision, at their own terminal. Lowering the count, and every other setting, is the watcher's too.
-        person_only(f"raising the kind {name}'s count of agents to {wanted}")
-    kind.pop(AGENTS, None)
-    if wanted:
-        kind[AGENTS] = wanted
     kind["settings"] = merged
     if said is not None:
         kind["for"] = said
@@ -777,8 +683,7 @@ def set_kind(root: Path, name: str, over: dict, new: bool = False) -> dict:
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(document, indent=1) + "\n")
     os.replace(tmp, path)
-    return {"kind": name, "before": before, "settings": merged, **({"new": True} if new else {}),
-            **({AGENTS: kind.get(AGENTS, 1), "agentsBefore": agents_before or 1} if count is not None else {})}
+    return {"kind": name, "before": before, "settings": merged, **({"new": True} if new else {})}
 
 
 def self_commissioning(text: str) -> list[str]:
@@ -965,8 +870,7 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
     _check_unflagged_session(data, over.get("reviewSession"), f"{shown(source)} reviewSession")
     generating = over.get("generate", "none") != "none"
     planning = generating and over.get("generateKind", DEFAULTS["generateKind"]) != "pull-requests"
-    whole = over.get("proofMode") == brief_batch.MODE
-    if generating and not planning and not (brief_batch.urls(body_text) if whole else pull_requests(body_text)):
+    if generating and not planning and not pull_requests(body_text):
         raise Problem(f"{shown(source)} names no GitHub pull request (https://github.com/OWNER/REPO/pull/N): a "
                       f"generation phase writes a brief from a list of them")
     copy = f"{LOOPS}/{source.name}"
@@ -982,9 +886,9 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
     name = name or name_for(source, taken)
     if name in taken:
         raise Problem(f"a brief named {name} is on the queue already")
-    single_run.Run(root, name if whole else name + "-setup")
+    single_run.Run(root, name + "-setup")
     extra = {}
-    if generating and not whole:
+    if generating:
         try:
             single_run.Run(root, name + "-generate")
             single_run.Run(root, name + "-brief-setup")
@@ -1005,18 +909,15 @@ def make_entry(root: Path, data: dict, source: Path, name: str | None = None, wh
             raise Problem("reviewed input must be a durable brief in this checkout")
         copy = str(inside)
     elif inside is None:
-        raw = source.read_bytes()
         if target.exists():
             if durable_doc is not None and durable_brief.is_durable_text(target.read_text()):
                 existing_target = durable_brief.parse(target.read_text(), strict=True)
                 if existing_target["definitionSha256"] != durable_doc["definitionSha256"]:
                     raise Problem(f"{copy} exists and differs from {shown(source)}: name the brief's file differently")
-            elif (target.read_bytes() != raw if whole else target.read_text() != text):
+            elif target.read_text() != text:
                 raise Problem(f"{copy} exists and differs from {shown(source)}: name the brief's file differently")
         target.parent.mkdir(parents=True, exist_ok=True)
-        if whole:
-            target.write_bytes(raw)
-        elif durable_doc is not None:
+        if durable_doc is not None:
             durable_brief.write_atomic(target, text)
         else:
             target.write_text(text)
@@ -1088,17 +989,11 @@ def queued(root: Path, entry: dict, where: str | None = None, other: str | None 
 
 
 def add(root: Path, source: Path, name: str | None = None, where: str | None = None, other: str | None = None,
-        over: dict | None = None, auto: tuple = (), *, roster=None) -> dict:
+        over: dict | None = None, auto: tuple = ()) -> dict:
     if source.expanduser().resolve().is_relative_to(root.resolve() / brief_inbox.INBOX):
         raise Problem("review submissions with intake preview before admitting them")
     if not source.expanduser().is_file():
         raise Problem(f"no brief at {source}")
-    selected = {**front_matter(source.expanduser().read_text()), **(over or {})}
-    if selected.get("proofMode") == brief_batch.MODE or batch_rollout.ordinary(sys.modules[__name__], root, source.expanduser(), selected):
-        return batch_queue.register(sys.modules[__name__], root, source.expanduser(), name, over or {},
-                                    options=roster, where=where, other=other)
-    if roster is not None:
-        raise Problem("--roster belongs to proofMode=whole-brief")
     with locked(root) as data:
         before_names = {e["name"] for e in dead_letter.everywhere(data)}
         entry = make_entry(root, data, source, name, where, other, over, auto=auto)
@@ -1756,7 +1651,7 @@ def prompt_files(root: Path, entry: dict, s: dict) -> tuple[Path, Path]:
     verbatim = s["prompt"] == "verbatim"
     if verbatim:
         queue_settings.validate_verbatim(s)
-        if entry.get("project") or entry.get("wholeBrief") or entry.get("member"):
+        if entry.get("project") or entry.get("member"):
             raise Problem("verbatim texts require an ordinary product brief")
     template = root / PROMPT_TEMPLATE.format(s["prompt"])
     if durable := entry.get("durableBrief"):
@@ -2407,8 +2302,7 @@ def _accept_review(root, data, entry, run, workspace, ran, out, handed, *, at=No
     """The original reply and a recovered acknowledgement bind the same session and decision."""
     began = out["session"]
     rev_s = ran["settings"]
-    if not entry.get("agent"):
-        record_review_session(data, rev_s, began)
+    record_review_session(data, rev_s, began)
     if handed:
         queue_state.update_entry(entry, reviewHandover=handed)
     session_record.note(data, began, client=rev_s["reviewClient"], kind=ran["kind"], entry=entry["name"], phase="review",
@@ -2714,7 +2608,7 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
 
 def reuse_setup(root, data, entry):
     """Settle a verified reassessment before allocating a session. A failed check leaves the ordinary route open."""
-    if (not entry.get("project") or entry.get("runs", {}).get("setup") or entry.get("wholeBrief")
+    if (not entry.get("project") or entry.get("runs", {}).get("setup")
             or "setup-start" in entry.get("done", [])):
         return False
     import project_evidence
@@ -2780,8 +2674,7 @@ def _accept_start(root, data, entry, s, run, ran, out, moved, released, *,
     if kind == "generate":
         record_generate_session(data, s, began)
     if kind == "domain":
-        if not entry.get("agent"):
-            record_session(data, s["client"], began, by_kind)
+        record_session(data, s["client"], began, by_kind)
         if handed:
             queue_state.update_entry(entry, handover=handed)
     # Which session works which brief, kept with the queue for both directions (session_record.py; `report`).
@@ -2789,7 +2682,7 @@ def _accept_start(root, data, entry, s, run, ran, out, moved, released, *,
     session_record.note(data, began or out.get("session"), client=client, kind=ran["kind"], entry=entry["name"], phase=kind,
                         run=run, at=at, workspace=s.get("workspace"),
                         parent=forked["parent"] if forked else None, forked_at=forked["at"] if forked else None)
-    if kind == "domain" and by_kind and not entry.get("agent"):
+    if kind == "domain" and by_kind:
         session_record.primary(data, began, client, ran["kind"])
     queue_state.bind_run(entry, kind, run)
     if entry.get("state") != kind:
@@ -2864,14 +2757,11 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         run = entry["runs"].get(kind) or (domain_run_name(entry) if kind == "domain" else f"{entry['name']}-{kind}")
         state = run_state(root, run)
         if state != "none":  # a previous launch may have outlived the watcher
-            if (not any(entry.get(k) for k in ("project", "wholeBrief", "preparation", "agent", "awaiting"))
+            if (not any(entry.get(k) for k in ("project", "preparation", "awaiting"))
                     and (kind not in entry["runs"] or (kind == "domain" and entry["state"] == "domain"))):
                 return _recover_start(root, data, entry, s, run, kind)
             queue_state.bind_run(entry, kind, run)
             return None
-        if any(e.get("wholeBrief") for e in families.live(data)):
-            if holder := batch_queue.workspace_holder(sys.modules[__name__], root, data, s["workspace"], entry, only_batches=True):
-                return {"waitingFor": holder, "next": f"{holder} owns workspace {s['workspace']} until its phase lands"}
         released = generator_released(root, entry)
         moved = onto_line(root, s["workspace"])
         # What this run is started with, and where each setting came from: kept with the entry, in the queue's log
@@ -2883,7 +2773,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                   "--queue-record", json.dumps(ran, sort_keys=True)]
         by_kind = None if entry.get("project") else s["kind"]  # a Proof Workflow phase has a session of its own
         handed = None
-        began = forked = None  # the session the run works in, and what it was forked from (a further agent of its kind)
+        began = forked = None  # the session the run works in, and what it was forked from
         started_as = None      # for a turn that starts a proving session: how it starts (proving.source)
         if kind == "generate":
             # The brief author's own session, which every generation continues: never the domain runs'.
@@ -2904,29 +2794,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                        if s["session"] == "previous" else None if s["session"] == "new" else s["session"])
             _check_unflagged_session(data, session, entry["name"])
             first_compact = []
-            # A further agent of its kind (`agent`, as_agent) whose session is at work on another entry starts as a
-            # fork of it: a copy that knows what the session knew at that point, in the agent's own workspace. The
-            # session itself goes on untouched, and stays the one `previous` continues.
-            if session and entry.get("agent"):
-                # A further agent never continues the session itself: the session lives in the queue's workspace, where
-                # another entry is, or was a moment ago, at work in it. It takes a copy.
-                held = session_holder(root, data, session, entry)
-                if s["client"] not in FORKING_CLIENTS:
-                    raise Problem(f"{entry['name']} is a further agent of its kind (beside {entry['agent']['beside']}), which starts "
-                                  f"as a fork of the session {session}, and {s['client']} cannot fork a session: it starts "
-                                  f"when it is the only brief of its kind at work, or with `session=new` of its own")
-                # Measured where the session lives, the queue's own workspace. `handover=new` gives a new session here
-                # too; a session near its compaction point is not compacted for a fork, since it may be at work: the
-                # fork's own loop compacts the copy at its compaction point.
-                handed = handover(root, {**s, "workspace": effective(data, entry)["workspace"]}, session)
-                if handed["did"] == "compact-first":
-                    handed = {**handed, "did": "nothing", "why": handed["why"] + "; the session may be at work, so it is forked as "
-                                                                                 "it is and the fork's own loop compacts the copy"}
-                if handed["did"] != "new-session":
-                    forked = {"parent": session, "beside": held[0]["name"] if held else None, "parentRun": held[1] if held else None,
-                              "at": session_record.fork_point(root, session, now(), line(root))}
-                session = None
-            elif session:  # a session is continued: is it near its compaction point? (handover, handoverCompactAt)
+            if session:  # a session is continued: is it near its compaction point? (handover, handoverCompactAt)
                 handed = handover(root, s, session)
                 if proving.open_cases(entry) and handed["did"] == "new-session":
                     handed = {**handed, "did": "compact-first", "why": "compact the session that owns this PR batch"}
@@ -2951,10 +2819,7 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
                     common[-1] = json.dumps(ran, sort_keys=True)
                 if proving.forks(entry) is not None:
                     fork_texts(root, data, entry, s, started_as, Path(first), Path(cont))
-            if entry.get("agent"):  # what the run's own record says of it: whose agent it is, where, and what it was forked from
-                ran["agent"] = {**entry["agent"], **({"forkOf": forked["parent"], "forkedAt": forked["at"]} if forked else {})}
-                common[-1] = json.dumps(ran, sort_keys=True)
-            if handed and not entry.get("project") and not entry.get("agent"):
+            if handed and not entry.get("project"):
                 ran["launchHandover"] = handed
                 common[-1] = json.dumps(ran, sort_keys=True)
             # The writer reads the approved input from the durable queue.
@@ -3187,7 +3052,7 @@ def written_brief(root: Path, data: dict, entry: dict) -> None:
                        PULL.findall(source_text)]
         rows = document.get("positions", [])
         try:
-            brief_batch.check_routing(document, source_urls)
+            check_routing(document, source_urls)
         except Problem:
             raise again("the routing record does not cover every pinned comparison in input order")
         queue_state.update_entry(entry, routingSha256=project_evidence.digest(index.read_bytes()))
@@ -3303,11 +3168,22 @@ def generated_settings(entry: dict) -> dict:
     return own
 
 
+def check_routing(index: dict, urls: list[str]) -> None:
+    """Whether a frozen routing record covers every comparison of a list, in the list's order."""
+    rows = index.get("positions", [])
+    if (index.get("schema") != "project-generation-routing/v1" or
+            [(r.get("position"), r.get("url")) for r in rows] != list(enumerate(urls, 1))):
+        raise Problem("the routing record does not cover every comparison in input order")
+    for row in rows:
+        route = row.get("routing") or {}
+        if (row.get("routingSha256") != project_routing.digest(route) or route.get("url") != row["url"]
+                or route.get("revisions") != row.get("revisions")):
+            raise Problem(f"position {row['position']} has a different source routing digest or comparison")
+
+
 def steps_of(s: dict, *, review_required: bool = False) -> tuple[str, ...]:
     """A list of pull requests is done once its brief is written, landed, checked and queued (and develop has it);
     a brief has its setup phase, if any, its domain run, and its pre-landing review phase when configured."""
-    if s.get("proofMode") == brief_batch.MODE:
-        return tuple(f"{stage}-{edge}" for stage in brief_batch.STAGES for edge in ("start", "land"))
     if s["generate"] != "none":
         return STEPS_GENERATE + ("checkpoint",)
     domain = (("domain-start", "review-start", "final-start", "domain-land", "checkpoint", "cleanup")
@@ -3495,7 +3371,7 @@ def sync(data: dict) -> None:
 
 
 def save_admission(data: dict, admission: dict) -> bool:
-    """Commit a whole-brief claim and its charge together, before asking the controller to start."""
+    """Commit a phase's claim and its reservation together, before asking the controller to start."""
     if WORK is None or data is not WORK.data:
         raise Problem("a phase admission requires the watcher handover")
     WORK.save(admission=admission)
@@ -3834,7 +3710,7 @@ def watch_look(root: Path) -> dict | None:
     import queue_keeping
     tended = queue_keeping.tend_watch(root)
     data = read(root)
-    dispatches = polls(data) and (bool(data.get("assembly")) or any(e.get("wholeBrief") for e in families.live(data)))
+    dispatches = polls(data) and bool(data.get("assembly"))
     report = cmd_next(root, False, wait=0) if dispatches else {}
     polled = dispatches and report.get("busy") is None
     if not polled:
@@ -3990,24 +3866,6 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
             owner = spoken and next((e for e in dead_letter.everywhere(data) if spoken in (e.get("runs") or {}).values()), None)
             turn(root, data, report, {"steps": 1} if owner and families.key_of(owner) == families.active(data) else None)
             working = lane(data)
-            batch_head = working[0]["name"] if working and working[0].get("wholeBrief") else None
-            batch_results = batch_queue.poll(sys.modules[__name__], root, data, batch_head, finished)
-            if batch_results:
-                report["briefPhases"] = batch_results
-                for brief_name, action in batch_results.items():
-                    if action.get("started"):
-                        report.setdefault("startedRuns", []).append(action["started"])
-                    if action.get("landed") or action.get("sealed"):
-                        report["steps"].append(f"{brief_name} {action.get('landed') or action.get('sealed')}")
-                    if action.get("complete") and brief_name == batch_head:
-                        report["done"].append(brief_name)
-                if batch_head:
-                    action = batch_results[batch_head]
-                    report["next"] = action.get("reason") or action.get("blocked") or f"watch the whole-brief phases of {batch_head}"
-                    break
-                if named and any(named in e.get("runs", {}).values() for e in data["entries"] if e.get("wholeBrief")):
-                    finished, named = False, None
-                working = lane(data)
             several = len(working) > 1
             if finished and speaks_for is None and working and not (working[0].get("project") and data.get("assembly")):
                 speaks_for = finished_entry(root, data, working, named)
@@ -4080,7 +3938,7 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                 break
             if acknowledge or parked or resume_run:
                 raise Problem("that project run is outside the active Proof Workflow entries")
-            s = as_agent(data, entry, effective(data, entry), working)
+            s = effective(data, entry)
             its = finished and entry["name"] == speaks_for  # whether `--finished` speaks for this entry's run
             # An older dispatcher completed review-start on launch failure. A resumed waiver also
             # has to match the workspace again if landing was interrupted.
@@ -4155,8 +4013,6 @@ def next_steps(root: Path, finished: bool, carried: dict | None = None, *, ackno
                 if name.endswith("-land") and OWN and (pending := OWN.landed()):
                     stop = "handover"  # the landing brought the queue's own code: the steps after it are that code's
                     break
-            if entry.get("agent") and not entry.get("runs") and not entry.get("done"):
-                queue_state.discard_field(entry, "agent")  # it did not begin after all (a hold, a wait, a start that failed): decided when it does
             name = entry["name"]
             if stop is None:
                 queue_state.transition(entry, "complete", "queue", "workflow complete")
@@ -4362,7 +4218,6 @@ def describe(root: Path) -> dict:
                  for k, v in e.get("runs", {}).items() if (c := single_run.session_costs.spent(single_run.Run(root, v).dir))}
         due = queue_state.next_step(e, _entry_steps(root, e, s))
         rows.append({"name": e["name"], "workflow": workflow_name(e), "state": e["state"], "source": e["source"], "runs": runs, "nextStep": due,
-                     **({"briefPhases": batch_queue.state(sys.modules[__name__], root, e)} if e.get("wholeBrief") else {}),
                      **({"jobObservations": e["jobObservations"]} if e.get("jobObservations") else {}),
                      "family": families.key_of(e), **({"holdAfter": True} if s.get("holdAfter") == "yes" else {}),
                      **({"member": {k: e["member"][k] for k in ("parent", "round", "slot", "arm", "settings", "proving", "label") if k in e["member"]}}
@@ -4492,7 +4347,7 @@ def movable(root: Path, data: dict, name: str) -> dict:
     if running:
         raise Problem(f"{name} cannot move: its run {running[0]} is under way. A started entry moves when none of its phases "
                       f"is running: wait for the run's end, or stop it (`single_run.py stop {running[0]}`)")
-    if e["state"] == "queued" and not (e.get("project") or e.get("wholeBrief") or e.get("preparation")):
+    if e["state"] == "queued" and not (e.get("project") or e.get("preparation")):
         for phase in ("generate", "setup", "domain"):
             run = domain_run_name(e) if phase == "domain" else f"{name}-{phase}"
             if not single_run.NAME.fullmatch(run):
@@ -4500,7 +4355,7 @@ def movable(root: Path, data: dict, name: str) -> dict:
             record = single_run.Run(root, run).read()
             if record.get("session") and (record.get("queue") or {}).get("entry") == name:
                 raise Problem(f"{name} cannot move: reconcile the launch of {run} with brief_queue.py next first")
-    if e["state"] != "queued" and not (e.get("project") or e.get("wholeBrief")):
+    if e["state"] != "queued" and not e.get("project"):
         raise Problem(f"{name} cannot move: it has started ({e['state']}) and is a brief of the Brief Workflow, whose runs share "
                       f"one workspace and one session with the briefs around it, so its order is kept. A brief still "
                       f"waiting moves, and so does a started Proof Workflow entry with no phase running")
@@ -5043,22 +4898,7 @@ def cli_classify(root: Path, args: argparse.Namespace):
 
 
 def cli_prove(root: Path, args: argparse.Namespace):
-    default_batch = False
-    if (args.command == "prove" and not getattr(args, "whole_brief", False) and not getattr(args, "per_pr", False)
-            and not args.url_or_list.lower().startswith(("http:", "https:"))
-            and not any(getattr(args, k, None) for k in ("reassess", "revision", "audit", "reuse_from", "routing_index", "correction"))):
-        source = Path(args.url_or_list).expanduser()
-        if source.is_file():
-            default_batch = batch_rollout.ordinary(sys.modules[__name__], root, source, front_matter(source.read_text()), proof=True)
-    if getattr(args, "whole_brief", False) or default_batch:
-        if any(getattr(args, key, None) for key in ("reassess", "revision", "audit", "reuse_from", "routing_index", "correction")):
-            raise Problem("give whole-brief positions their own assessment keys and revisions in --roster")
-        return print(json.dumps(add(root, Path(args.url_or_list), args.name,
-                                    over={"proofMode": brief_batch.MODE, **({"family": args.family} if args.family else {})},
-                                    roster=brief_batch.document(args.roster) if args.roster else None), indent=2))
-    if args.command == "prove" and (getattr(args, "name", None) or getattr(args, "roster", None)):
-        raise Problem("--name and --roster require --whole-brief")
-    if args.command == "add" and (args.no_setup or args.settings or args.name or args.roster or any(position(args))):
+    if args.command == "add" and (args.no_setup or args.settings or args.name or any(position(args))):
         raise Problem("use prove URL for project admission; queue overrides apply to a supplied brief")
     projects = submit_project(root, args.url_or_list if args.command == "prove" else args.brief,
                               assessment=getattr(args, "reassess", None), revision=getattr(args, "revision", None),
@@ -5179,8 +5019,7 @@ def cli_add(root: Path, args: argparse.Namespace):
     if args.generate:
         over.setdefault("generate", single_run.GENERATE_MODEL)
     w, other = position(args)
-    print(json.dumps(add(root, Path(args.brief), args.name, w, other, over, auto=auto,
-                         roster=brief_batch.document(args.roster) if args.roster else None), indent=1))
+    print(json.dumps(add(root, Path(args.brief), args.name, w, other, over, auto=auto), indent=1))
 
 
 def cli_inbox(root: Path, args: argparse.Namespace):
@@ -5358,9 +5197,6 @@ def cli_set(root: Path, args: argparse.Namespace):
             raise Problem(f"no brief {args.name} on the queue or in its dead-letter list")
         if e.get("intake") and (e["intake"].get("pending") or set(over) - {"run", "generatorRun"}):
             raise Problem("use intake update and confirm its preview for a reviewed brief")
-        if ("proofMode" in over and (over["proofMode"] == brief_batch.MODE) != bool(e.get("wholeBrief"))
-                or e.get("wholeBrief") and "family" in over):
-            raise Problem("the whole-brief policy and family are frozen at roster admission")
         # `generatorRun=none` gives an entry back to the queue: the run that submitted it (a `prove` from
         # inside the run) will not land a review for it, and nothing else ends the wait for one that stopped
         # and is never landed.
@@ -5463,8 +5299,6 @@ def cli_defaults(root: Path, args: argparse.Namespace):
         raise Problem("earlySetup is authorized on each brief, never through defaults")
     if given_pairs.get("prompt") == "verbatim":
         raise Problem("choose prompt=verbatim on the individual brief")
-    if given_pairs.get("proofMode") == brief_batch.MODE:
-        raise Problem("whole-brief is opt-in until the real multi-PR session gate qualifies")
     if args.new and not args.kind:
         raise Problem("--new defines a kind: name it with --kind")
     # With --kind the pairs are that kind's, in the kinds' file; without, the queue's own defaults.
@@ -5931,7 +5765,6 @@ def cli_report(root: Path, args: argparse.Namespace):
 
 COMMAND_HANDLERS = {
     "preparation": lambda root, args: early_dispatch.cli(sys.modules[__name__], root, args),
-    "batch": lambda root, args: batch_commands.cli(sys.modules[__name__], root, args),
     "brief": brief_records.cli,
     "add": cli_add,
     "assembly": cli_assembly,
@@ -5975,7 +5808,6 @@ def queue_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", type=Path, help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="command", required=True)
-    batch_commands.parser(sub)
     early_dispatch.parser(sub)
     brief_records.parser(sub)
     brief_intake.parser(sub)
@@ -5990,7 +5822,6 @@ def queue_parser() -> argparse.ArgumentParser:
     a = where(sub.add_parser("add", help="put a brief on the queue"))
     a.add_argument("brief")
     a.add_argument("--name")
-    a.add_argument("--roster", type=Path, help="confirmed positions, pins and phase dependencies for whole-brief execution")
     a.add_argument("--no-setup", action="store_true")
     a.add_argument("--no-review", action="store_true")
     a.add_argument("--generate", action="store_true", help="write the file's brief first: it is a list of pull requests, or with generateKind=product-planning a handoff to plan from")
@@ -6003,11 +5834,6 @@ def queue_parser() -> argparse.ArgumentParser:
     route.add_argument("--output", type=Path, help="save this generation's immutable routing record")
     proof = sub.add_parser("prove", help="Proof Workflow: generate a brief and review each PR")
     proof.add_argument("url_or_list")
-    execution = proof.add_mutually_exclusive_group()
-    execution.add_argument("--whole-brief", action="store_true", help="one owner per phase for this ordinary multi-PR commission")
-    execution.add_argument("--per-pr", action="store_true", help="retain individual project admission for this list")
-    proof.add_argument("--name", help="whole-brief queue identity")
-    proof.add_argument("--roster", type=Path, help="confirmed positions for --whole-brief")
     proof.add_argument("--json", action="store_true")
     proof.add_argument("--reassess", metavar="KEY", help="open a distinct assessment on a recorded pair, or resume the same key")
     proof.add_argument("--revision", help="select the exact recorded revision for a single reassessment")

@@ -104,18 +104,6 @@ KIND_KEYS = ("proofMode", "client", "model", "effort", "session", "handover", "h
 PROOF_KINDS = {"proof-generate": ("generate", "generateClient", "generateEffort", "generateCompactAt"),
                "proof-setup": ("setupClient", "setup", "setupEffort"),
                "proof-domain": ("client", "model", "effort", "prompt")}
-# Several agents of one kind (the user's brief of 2026-12-04, section 6: built, and switched off). A kind may have a
-# count beside its settings (`kinds[KIND]["agents"]`, set with `defaults --kind KIND agents=N`; absent is 1, which is
-# the queue as it always was: one brief at a time). A count of N lets the queue have N briefs of the kind at work at
-# once: the first works in the queue's workspace and in the kind's own session (the one `previous` continues), and
-# each further one in a workspace of its own and in a session forked from that one, so that it starts with what the
-# session knows. Only a client that can fork a session may have a count above 1: a cold session beside a warm one is
-# not what the count asks for. Today that is Claude Code (single_run.py start --fork; feature-loop.sh, fork_session).
-# Since 2026-12-06 a Codex session can be forked too (agent_client.py fork), and the queue does it for one thing, a
-# family's proving session that starts as a copy of its brief's session (proving.py, `proving_start` below). A kind's
-# further agents were not widened with it: this list is theirs alone, and "cannot fork" in its messages means here.
-FORKING_CLIENTS = ("claude",)
-AGENTS = "agents"
 # What a run's record names of the settings it ran with, by phase.
 PHASE_KEYS = {"generate": ("generateClient", "generate", "generateEffort", "generateSession", "generateCompactAt", "generateKind"),
               "setup": ("setupClient", "setup", "setupEffort"),
@@ -172,8 +160,8 @@ def checked(over: dict, allow_run: bool = False, root: Path | None = None, sourc
     unknown = sorted(set(over) - keys)
     if unknown:
         raise Problem(f"unknown setting(s) {', '.join(unknown)}: the keys are {', '.join(sorted(keys))}")
-    if "proofMode" in over and over["proofMode"] not in ("single-parent", "two-pr-fork", "as-briefed", "whole-brief"):
-        raise Problem("proofMode is single-parent, two-pr-fork, as-briefed or whole-brief")
+    if "proofMode" in over and over["proofMode"] not in ("single-parent", "two-pr-fork", "as-briefed"):
+        raise Problem("proofMode is single-parent, two-pr-fork or as-briefed")
     if "cycles" in over and not str(over["cycles"]).isdigit():
         raise Problem("cycles is a count, 0 for no limit")
     if "setupClient" in over and over["setupClient"] not in agent_client.CLIENTS:
@@ -262,8 +250,7 @@ def validate_early_setup(plan: dict, entry: dict | None = None) -> None:
     if plan.get("earlySetup") != "yes":
         return
     entry = entry or {}
-    if plan.get("proofMode") == "whole-brief" or any(
-            entry.get(k) for k in ("wholeBrief", "project", "member", "agent", "view")):
+    if any(entry.get(k) for k in ("project", "member", "view")):
         raise Problem("earlySetup requires an ordinary brief without a separate owner or worker view")
     if plan.get("generate", "none") != "none" or any(
             entry.get(k) for k in ("brief", "generatorRun", "awaiting")):
@@ -385,24 +372,6 @@ def effective(data: dict, entry: dict) -> dict:
     return resolved(data, entry)[0]
 
 
-def checked_agents(name: str, count, client: str | None = None) -> int:
-    """A kind's count of agents as it may be kept: a whole number, 1 or more; none for a phase of the Proof Workflow,
-    whose stages have their own counts (the assembly policy); and, with CLIENT (a change, not a read), above 1 only
-    for a client that can fork a session."""
-    if count is None:
-        return 1
-    if isinstance(count, bool) or not isinstance(count, int) or count < 1:
-        raise Problem(f"the kind {name}: agents is a whole number, 1 or more (how many briefs of the kind may be at work at once)")
-    if name in PROOF_KINDS and count != 1:
-        raise Problem(f"the kind {name}: a phase of the Proof Workflow has no count of agents here: how many run at once is "
-                      f"the assembly policy's (`brief_queue.py assembly generate=N setup=N domain=N`)")
-    if client is not None and count > 1 and client not in FORKING_CLIENTS:
-        raise Problem(f"the kind {name}: {client} cannot fork a session, so each further agent would start cold, knowing "
-                      f"nothing of what the kind's session knows: a count above 1 is for a client that can "
-                      f"({', '.join(FORKING_CLIENTS)}). The count stays 1")
-    return count
-
-
 def checked_kind(name: str, over: dict, root: Path | None = None) -> dict:
     """A kind's settings as they may be kept: the keys a kind settles (KIND_KEYS, or its phase's for one of the Proof
     Workflow's), each value as `add` and `set` would take it, and with ROOT (a change, not a read) a client, model
@@ -475,16 +444,9 @@ def load_kinds(root: Path) -> dict | None:
                 if not run_record.NAME.fullmatch(entry_name):
                     raise Problem(f"{name}.proofModes: invalid brief name {entry_name!r}")
                 checked({"proofMode": mode})
-            checked_agents(name, kind.get(AGENTS))
         except Problem as e:
             raise Problem(f"{path}: {e}") from None
     return kinds
-
-
-def agents_of(data: dict, kind: str | None) -> int:
-    """How many briefs of KIND the queue may have at work at once: the kind's count, 1 where it has none."""
-    count = ((data.get("kinds") or {}).get(kind) or {}).get(AGENTS)
-    return count if isinstance(count, int) and not isinstance(count, bool) and count > 1 else 1
 
 
 class Problem(Exception):

@@ -9,7 +9,6 @@ import re
 import subprocess
 import uuid
 
-import batch_queue
 import brief_artifacts
 import brief_records
 import durable_brief
@@ -219,11 +218,20 @@ def _run_name(name, generation):
     return f"prep-{stem}-{generation[:12]}"
 
 
+def _sessions(api, root, data):
+    """The queue's phases with a session at work now."""
+    return [{"name": e["name"], "stage": stage, "active": True, "case": e.get("project") or f"brief/{e['name']}"}
+            for e in data["entries"] if e["state"] not in ("done", "removed")
+            for stage, run in e.get("runs", {}).items()
+            if stage in ("generate", "setup", "domain") and f"{stage}-land" not in e.get("done", [])
+            and api.run_state(root, run) == "running"]
+
+
 def _reserve(api, root, data, e, budget):
     """Reserve the real host and charge the existing model budget before any paid start."""
     settings = effective(data, e)
     policy = proof_line.configured(data.get("assembly") or {})
-    live = batch_queue.phase_activity(api, root, data)
+    live = _sessions(api, root, data)
     for owner in store.everywhere(data):
         if early.occupies_slot(owner) and not owner["runs"].get("setup"):
             live.append({"stage": "setup", "case": "early/" + owner["name"], "active": True})
@@ -555,7 +563,7 @@ def configure(api, root, data, args):
             raise Problem("select an enabled future setup while the queue is held")
         p = e.get("preparation") or {}
         if (p.get("draining") or (p and not p.get("retry") and p["state"] not in early.BUSY)
-                or any(e.get(k) for k in ("project", "member", "wholeBrief", "agent", "view", "brief",
+                or any(e.get(k) for k in ("project", "member", "view", "brief",
                                           "generatorRun", "awaiting", "deadLetter", "runs", "done"))):
             raise Problem("this entry cannot receive a held preparation permit")
         if (grant := limits.get("whileHeld")) and grant["name"] != selected:

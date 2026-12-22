@@ -23,7 +23,6 @@ import sys
 from pathlib import Path
 
 import agent_client
-import brief_batch
 import durable_brief
 import families
 import queue_settings
@@ -214,7 +213,6 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
     runs_map = entry.get("runs") or {}
     ran_with = entry.get("ranWith") or {}
     landed_map = entry.get("landed") or {}
-    wb = entry.get("wholeBrief") or {}
 
     for phase in queue_state.PHASES:
         run_name = runs_map.get(phase)
@@ -375,45 +373,6 @@ def _collect_run_records(home: Path, root: Path, entry: dict) -> tuple[list[dict
                 ),
                 "receipts": receipts,
             })
-
-    # Include Brief 17 external-generation receipts if present
-    if wb.get("path"):
-        folder = root / wb["path"]
-        if folder.is_dir():
-            with contextlib.suppress(Exception):
-                gen = brief_batch.generation(folder)
-                if gen and gen.get("origin") == "external":
-                    bindings_out.append({
-                        "phase": "generate",
-                        "attempt": gen.get("sequence", 1),
-                        "state": "external",
-                        "selectionRule": "external-import",
-                        "bindingPoint": "external-import",
-                        "author": gen.get("author"),
-                        "importer": gen.get("importer"),
-                        "launchReceipt": {
-                            "path": f"{wb['path']}/generate/{gen['sequence']:08}.json",
-                            "seal": gen.get("seal"),
-                            "submissionSha256": gen.get("submissionSha256"),
-                        },
-                    })
-                    runs_out.append({
-                        "runId": f"external-gen-{gen.get('sequence', 1)}",
-                        "phase": "generate",
-                        "attempt": gen.get("sequence", 1),
-                        "attemptKind": "external",
-                        "status": "established",
-                        "author": gen.get("author"),
-                        "importer": gen.get("importer"),
-                        "startedAt": gen.get("at"),
-                        "endedAt": gen.get("at"),
-                        "usage": {
-                            "externalCostUsd": gen.get("externalCostUsd"),
-                            "landingCostUsd": gen.get("landingCostUsd"),
-                            "source": f"{wb['path']}/generate/{gen['sequence']:08}.json",
-                        },
-                        "receipts": [f"{wb['path']}/generate/{gen['sequence']:08}.json"],
-                    })
 
     return runs_out, bindings_out
 
@@ -810,7 +769,7 @@ def reconstruct(
     if (entry or {}).get("reassessmentOf"):
         lineage["reassessmentOf"] = entry["reassessmentOf"]
 
-    # Journal, rounds, dependencies, wholeBrief
+    # Journal, rounds, dependencies
     journal = _journal_events_for(root, home, brief_id, fam_key, parent_name=parent_name) if not at_git_rev else []
     members = _collect_rounds_info(root, home, brief_id, entry, journal) if not at_git_rev else {}
     # For historical git snapshots (e.g. Kafka 38bd739b89 / 5af6253766), read forecast.json at that git rev!
@@ -834,30 +793,6 @@ def reconstruct(
         if hist_parks:
             dependencies["familyParks"] = hist_parks
 
-    wb_def: dict = {}
-    if entry and entry.get("wholeBrief"):
-        wb_ref = entry["wholeBrief"]
-        wb_folder = root / wb_ref["path"]
-        if (wb_folder / "roster.json").is_file():
-            with contextlib.suppress(OSError, ValueError):
-                roster = json.loads((wb_folder / "roster.json").read_text())
-                wb_def = {
-                    "executionPolicy": roster.get("executionPolicy", "whole-brief"),
-                    "rosterPath": wb_ref["path"],
-                    "revision": wb_ref["revision"],
-                    "briefSha256": roster.get("briefSha256"),
-                    "rosterSha256": roster.get("rosterSha256"),
-                    "sourceRevision": roster.get("sourceRevision"),
-                    "allReady": roster.get("allReady"),
-                    "view": roster.get("view"),
-                    "after": roster.get("after") or {},
-                    "positions": roster.get("positions") or [],
-                    **({"supersedes": roster["supersedes"]} if roster.get("supersedes") else {}),
-                    "preparationPolicy": ((qdata.get("batchPreparation") or {}).get("entries") or {}).get(brief_id),
-                }
-                if wb_def.get("after"):
-                    dependencies["phaseAfter"] = wb_def["after"]
-
     git_commits = _git_log_for_file(root, rel_str) if (include_git_history and rel_str and not at_git_rev) else []
     rev_num = max(1, len(git_commits)) if git_commits else 1
 
@@ -876,7 +811,6 @@ def reconstruct(
         intent=flat["kind"],
         lineage=lineage,
         members=members or None,
-        whole_brief=wb_def or None,
         dependencies=dependencies or None,
         raw_review=raw_review,
         actor="brief_records.py reconstruct",

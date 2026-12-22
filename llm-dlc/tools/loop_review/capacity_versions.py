@@ -208,6 +208,8 @@ _CLOCK_SCOPES = {
     "19a47de33dfbb23565f47676d67c19533c3a8e1b18d552d5e29cbf7595f85d7d",
     # 4441df49 rewords the post-step CPU quota warning. Its threshold and the admission clocks are unchanged.
     "d8f49a2b487ee442d6a7a6a65b9ef8191b5b3d20e319356741dc25d7d1ec7cda",
+    # Whole-brief mode is gone, with its two checks before a submission. No admission or clock changes.
+    "c4422b87c72cd383b6339f93c7448e2908324968bc497655dd2fa906bfc85a32",
 }
 
 

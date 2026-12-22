@@ -214,7 +214,7 @@ def group(directory):
     for i, part in enumerate(parts[:-2]):
         if part == "projects" and i and parts[i - 1] in ("verification", "java-verification", "java-formal-verification"):
             return "/".join(parts[i + 1:i + 3]).lower()
-    return str(directory)  # An opaque case or whole-brief phase is its own group.
+    return str(directory)  # An opaque case is its own group.
 
 
 def project_id(root, directory, pair=None):
@@ -1290,13 +1290,8 @@ def admit(root, data, api, budget, *, acknowledge=None, parked=None, resume=None
         turn = families.record(data) if only else {}
         share = families.settings(data, turn.get("active") or families.BAU)["projectShare"] if only else policy["projectShare"]
         parked = families.park_hold(data) if only else None   # the active family is parked: it starts nothing more, and lands what it has
-        live_batches = [e for e in data["entries"] if e.get("wholeBrief") and e["state"] not in ("done", "removed")]
-        concurrent = []
-        if live_batches:
-            from batch_queue import phase_activity
-            concurrent = phase_activity(api, root, {"entries": live_batches})
-        row, why = choose([*work, *concurrent], {**policy, "projectShare": share or 1 << 30}, ledger,
-                          bool(data.get("hold") or parked), usage, len(flying) + len(concurrent))
+        row, why = choose(work, {**policy, "projectShare": share or 1 << 30}, ledger,
+                          bool(data.get("hold") or parked), usage, len(flying))
         if row is None and why == "queue held" and parked and not data.get("hold"):
             why = parked["reason"]
         if row is None:

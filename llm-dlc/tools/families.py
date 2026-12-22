@@ -345,8 +345,6 @@ def keepers(data: dict, api) -> list[tuple[str, str]]:
     for entry in [*(data.get("entries") or []), *(data.get("deadLetter") or [])]:
         if entry.get("state") in ("done", "removed") or entry.get("project") or not has_begun(entry):
             continue
-        if entry.get("wholeBrief") and "domain" not in entry.get("runs", {}) and key_of(entry) != active(data):
-            continue
         if api.effective(data, entry).get("holdAfter") == "yes":
             found.append((key_of(entry), entry["name"]))
     return found
@@ -400,9 +398,6 @@ def stand(root, data: dict, entry: dict, api, *, deferred=None) -> str:
     due), `jobs` (it waits on its own jobs), `awaiting` (a brief whose round is out), or what it waits for outside
     the queue: `person`, `budget`, `prerequisite`; or `generator` (the run that submitted it has not landed); or
     `unreleased` (a case of a round whose release has not finished: rounds.unreleased)."""
-    if entry.get("wholeBrief"):
-        from batch_queue import standing
-        return standing(api, root, data, entry)
     waits = entry.get("awaiting")
     if waits:
         if not waits.get("settled"):

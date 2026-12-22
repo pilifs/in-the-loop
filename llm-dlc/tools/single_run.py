@@ -1107,14 +1107,10 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
             if folder_name := launch_env.get("ITL_EVENT_ATTEMPT_ROSTER"):
                 env["FEATURE_LOOP_EVENT_ROSTER"] = folder_name
     env.pop("ITL_SETUP_ROUTING_INDEX",None)
-    env.pop("ITL_BRIEF_PHASE", None)
     env.pop("ITL_EARLY_SETUP", None)
     phase_owner = data.get("queue") or {}
     if phase_owner.get("phase") == "setup" and phase_owner.get("earlySetup"):
         env["ITL_EARLY_SETUP"] = json.dumps(phase_owner["earlySetup"], sort_keys=True)
-    if phase_owner.get("wholeBrief") and phase_owner.get("phase") in ("setup", "domain"):
-        env["ITL_BRIEF_PHASE"] = json.dumps({"commission": phase_owner["wholeBrief"], "input": phase_owner["input"],
-                                            "phase": phase_owner["phase"], "entry": phase_owner["entry"], "run": run.name})
     if routing_index := (data.get("setup") or {}).get("routingIndex"):
         env["ITL_SETUP_ROUTING_INDEX"] = json.dumps(routing_index)
     if phase_owner.get("phase") == "final":

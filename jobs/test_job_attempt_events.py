@@ -21,7 +21,7 @@ class Submissions(Batches):
         self.enterContext(mock.patch.dict(os.environ, ITL_EVENT_CLI="/unused", ITL_EVENT_ATTEMPTS="1",
                                           ITL_EVENT_ATTEMPT_ROSTER="/unused", ITL_EVENT_REQUEST="repeat",
                                           ITL_EVENT_INVOCATION="local", ITL_EVENT_INPUT="context", ITL_EVENT_START="",
-                                          ITL_BRIEF_PHASE="", VERIFY_CGROUP_FILE=os.devnull))
+                                          VERIFY_CGROUP_FILE=os.devnull))
         self.roster = mock.Mock()
         self.enterContext(mock.patch.dict(sys.modules, attempt_roster=self.roster))
         self.history = mock.Mock()

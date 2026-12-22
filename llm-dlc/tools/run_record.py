@@ -98,7 +98,7 @@ class Problem(Exception):
 def single_parent(queue: dict) -> bool:
     """Whether this admitted domain leg owns its case work in the parent session."""
     return (queue.get("phase") == "domain" and queue.get("kind") != "proof-domain"
-            and (queue.get("settings") or {}).get("proofMode") in ("single-parent", "whole-brief"))
+            and (queue.get("settings") or {}).get("proofMode") == "single-parent")
 
 
 def owning_parent(home: Path, submitter: dict | None) -> dict | None:
@@ -106,7 +106,7 @@ def owning_parent(home: Path, submitter: dict | None) -> dict | None:
     if submitter:
         run = Run(home, submitter["run"]).read()
         queued = run.get("queue") or {}
-        if single_parent(queued) or (queued.get("wholeBrief") and queued.get("phase") in ("generate", "setup", "domain")):
+        if single_parent(queued):
             return run
     return None
 

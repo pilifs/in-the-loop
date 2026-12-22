@@ -25,7 +25,6 @@ if str(TOOLS) not in sys.path:
 sys.path.append(str(REPO / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
-import brief_batch  # noqa: E402
 import brief_queue  # noqa: E402
 import brief_records  # noqa: E402
 import durable_brief  # noqa: E402
@@ -159,9 +158,9 @@ class CompletenessContract(unittest.TestCase):
         opted = queue_settings.effective(ambient, {**legacy, "settings": {"earlySetup": "yes"}})
         self.assertEqual(opted["earlySetup"], "yes")
         for incompatible in ({"member": {"slot": "x"}}, {"view": {"narrow": True}},
-                             {"view": {"mode": "ordinary"}}, {"agent": {"beside": "other"}},
+                             {"view": {"mode": "ordinary"}},
                              {"generatorRun": {"run": "prior"}}, {"brief": "awaiting.md"}, {"awaiting": {"round": 1}},
-                             {"project": "sample"}, {"wholeBrief": {"revision": "1"}}):
+                             {"project": "sample"}):
             with self.assertRaisesRegex(queue_settings.Problem, "earlySetup"):
                 queue_settings.validate_early_setup(opted, incompatible)
         for value in ("maybe", True, 1, ""):

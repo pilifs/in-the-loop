@@ -120,7 +120,7 @@ def delegate(q, root: Path, source: Path) -> dict:
             if submitter:
                 run_record = q.single_run.Run(home, submitter["run"]).read()
                 mode = ((run_record.get("queue") or {}).get("settings") or {}).get("proofMode", mode)
-        if mode in ("single-parent", "whole-brief") and any(m["operation"] == "delegate" for m in rounds.memberships(declaration)):
+        if mode == "single-parent" and any(m["operation"] == "delegate" for m in rounds.memberships(declaration)):
             raise q.Problem(f"{name} uses proofMode={mode}: its domain session owns these proofs. "
                             "Select proofMode=two-pr-fork on the brief to delegate a new proof round.")
         unsealed = [need["round"] for need in declaration["requires"] if (known.get(need["round"]) or {}).get("state") != "sealed"]

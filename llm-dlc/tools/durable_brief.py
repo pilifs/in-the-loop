@@ -996,7 +996,6 @@ def build(
     lineage: dict | None = None,
     placement: dict | None = None,
     members: dict | None = None,
-    whole_brief: dict | None = None,
     dependencies: dict | None = None,
     launch_args: dict | None = None,
     requested_envelope: dict | None = None,
@@ -1127,7 +1126,7 @@ def build(
         },
         "prompts": embedded_prompts,
         "members": copy.deepcopy(members or {}),
-        "wholeBrief": copy.deepcopy(whole_brief or {}),
+        "wholeBrief": {},  # a field of the format: whole-brief mode was removed on 2026-12-22 (llm-dlc/retired.md)
         "dependencies": copy.deepcopy(dependencies or {}),
         "runtimeRules": build_runtime_rules(flat, members=members),
         "withheld": [],
@@ -1689,7 +1688,6 @@ def amend(
     settings_updates: dict[str, str] | None = None,
     prompt_updates: dict[str, dict] | None = None,
     member_updates: dict | None = None,
-    whole_brief_update: dict | None = None,
     dependency_updates: dict | None = None,
     lineage_updates: dict | None = None,
     placement_update: dict | None = None,
@@ -1735,8 +1733,6 @@ def amend(
                 else:
                     m[k] = copy.deepcopy(v)
             next_def["runtimeRules"] = build_runtime_rules(extract_flat_settings(next_def), members=m)
-        if whole_brief_update is not None:
-            next_def["wholeBrief"] = copy.deepcopy(whole_brief_update)
         if dependency_updates:
             next_def.setdefault("dependencies", {}).update(copy.deepcopy(dependency_updates))
         if lineage_updates:
@@ -2299,21 +2295,9 @@ def portability_check(doc: dict, root: Path, *, queue_data: dict | None = None) 
             entry_info["sessionStatus"] = f"late-bound ({srule})"
         phase_checks[phase] = entry_info
 
-    # Check referenced workspace, roster, view assets, and evidence links
+    # Check referenced workspace, view assets, and evidence links
     ws = flat.get("workspace")
     ws_exists = bool(ws and (root / ".jj").exists() and ws in run_common.workspaces(root))
-    wb = doc["definition"].get("wholeBrief") or {}
-    if wb.get("rosterPath"):
-        rpath = root / wb["rosterPath"] / "roster.json"
-        if not rpath.is_file():
-            missing.append({
-                "kind": "whole-brief-roster",
-                "phase": "generate",
-                "target": str(Path(wb["rosterPath"]) / "roster.json"),
-                "detail": "frozen whole-brief roster directory is absent from this checkout",
-                "rebindHint": "fetch or restore the committed roster revision before dispatch",
-            })
-
     for view in (doc["definition"].get("members") or {}).get("views") or []:
         for asset in view.get("assets") or []:
             ap = root / asset["path"]

@@ -22,11 +22,6 @@ def owns_phase(entry, run):
     stage = queued["phase"]
     if entry.get("name") != queued["entry"] or entry.get("deadLetter") or entry.get("state") in ("done", "removed"):
         return False
-    if commission := queued.get("wholeBrief"):
-        ref = entry.get("wholeBrief") or {}
-        claim = ref.get("claims", {}).get(stage) or {}
-        return (ref.get("revision") == commission["revision"] and claim.get("run") == run["name"]
-                and claim.get("input") == queued["input"] and not claim.get("landed"))
     return entry.get("runs", {}).get(stage) == run["name"] and entry.get("state") == stage
 
 
@@ -106,26 +101,6 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
     submitter = enclosing_run(root, home)
     run = run_record.owning_parent(home, submitter) if inputs is None else None
     parent_run = run["name"] if run else None
-    batch_plans = {}
-    phase = run["queue"]["phase"] if run else None
-    if run and (commission := run["queue"].get("wholeBrief")):
-        import brief_batch
-        import batch_queue
-        folder, roster = brief_batch.reopen(root, commission)
-        if blocked := batch_queue.exclusion(home, queue_state.read(home), roster["positions"]):
-            raise Problem(blocked)
-        generation = brief_batch.generation(folder)
-        authorized = (generation or roster)["positions"]
-        batch_plans = {row["url"]: row for row in authorized if row["assessment"] == (assessment or "original")
-                       and row.get("kind", "work") == "work"}
-        if phase == "domain":
-            setup = brief_batch.receipt(folder, "setup")
-            if not setup or setup["seal"] != run["queue"]["input"]:
-                raise Problem("the domain run needs its original sealed setup handoff")
-            ready = {row["position"] for row in setup["positions"] if row["state"] == "ready"}
-            batch_plans = {url: row for url, row in batch_plans.items() if row["position"] in ready}
-        if any(url not in batch_plans for url in urls):
-            raise Problem("the PR or assessment is outside this phase's runnable roster")
     if run and Path(run["folder"]).resolve() != root.resolve():
         raise Problem(f"register this case in the workspace of {parent_run}: {run['folder']}")
     if not run:
@@ -145,7 +120,7 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
         try:
             if assessment:
                 try:
-                    original = project_pr.lookup(root, url, revision or (batch_plans.get(url) or {}).get("revisions", {}).get("fix")
+                    original = project_pr.lookup(root, url, revision
                                                  or (frozen[url]["revisions"]["fix"] if url in frozen else None))
                 except project_pr.Problem:
                     if not pin_missing:
@@ -180,12 +155,6 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                     record.pop("previousReport", None)
                     if isinstance(inputs.get("previousReport"), str):
                         record["previousReport"] = inputs["previousReport"]
-            elif url in batch_plans and batch_plans[url]["revisions"]["fix"]:
-                wanted = batch_plans[url]["revisions"]
-                try:
-                    record = dict(project_pr.lookup(root, url, wanted["fix"]))
-                except project_pr.Problem:
-                    record = project_pr.comparison(url, get or project_pr.github)
             else:
                 record = dict(resolved) if resolved is not None else project_pr.comparison(url, get or project_pr.github)
         except project_pr.Problem as exc:
@@ -207,9 +176,6 @@ def submit_project(root: Path, argument: str, get=None, *, assessment=None, revi
                 record["requestedRevisions"] = frozen[url]["revisions"]
         elif url in frozen and {"parent": record.get("before"), "fix": record.get("after")} != frozen[url]["revisions"]:
             raise Problem("the resolved comparison differs from the selected generation")
-        if url in batch_plans and batch_plans[url]["revisions"]["fix"] and batch_plans[url]["revisions"] != {
-                "parent": record.get("before"), "fix": record.get("after")}:
-            raise Problem("the registered comparison differs from the commissioned position")
         directory = project_pr.folder(record)
         name = project_pr.run_name(record)
         made = None

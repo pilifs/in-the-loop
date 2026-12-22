@@ -153,7 +153,7 @@ def eligible(data, e):
         return "not enabled"
     if e.get("state") != "queued" or e.get("runs") or e.get("done"):
         return "already started"
-    if e.get("project") or e.get("member") or e.get("wholeBrief") or e.get("agent") or e.get("view"):
+    if e.get("project") or e.get("member") or e.get("view"):
         return "separately owned workflow"
     if e.get("brief") or e.get("generatorRun") or e.get("awaiting"):
         return "requires a handoff"

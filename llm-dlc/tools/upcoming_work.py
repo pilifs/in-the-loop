@@ -170,16 +170,11 @@ def _project_turn(root, data, states, now):
         if policy["limitScope"] == "batch":
             row["batch"] = queue.dead_letter.batch_of(root, data, entry)
         work.append(row)
-    if any(e.get("wholeBrief") for e in families.live(data)):
-        from batch_queue import phase_activity
-        active = phase_activity(queue, root, {"entries": [e for e in families.live(data) if e.get("wholeBrief")]})
-    else:
-        active = []
     choice, why = proof_line.choose(
-        [*work, *active], {**policy, "projectShare": share or 1 << 30}, ledger,
+        work, {**policy, "projectShare": share or 1 << 30}, ledger,
         bool(data.get("hold") or families.park_hold(data)),
         lambda row=None: proof_line.scope_usage(ledger, policy, (row or {}).get("batch"), now),
-        len(opened) + len(active))
+        len(opened))
     limits = _capacity(root, policy)
     reasons = {}
     for row in work:

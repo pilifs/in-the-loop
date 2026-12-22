@@ -38,8 +38,7 @@ def polls(data: dict) -> bool:
     land, to continue or to start), a brief whose round is out or whose return is due (the seal of a round and the
     brief's return are the queue's own steps, and after a round's last member has landed nothing of it is in the
     dispatcher's reach), or a park whose condition is met."""
-    return (any(e.get("wholeBrief") for e in families.live(data)) or
-            bool(proof_line.prefix(data["entries"], families.in_scope(data))) or bool(any(e.get("awaiting") and e.get("state") not in ("removed", "done") for e in data["entries"]))
+    return (bool(proof_line.prefix(data["entries"], families.in_scope(data))) or bool(any(e.get("awaiting") and e.get("state") not in ("removed", "done") for e in data["entries"]))
             or any(families.park_met(data, row) for row in families.parks(data).values()))
 
 

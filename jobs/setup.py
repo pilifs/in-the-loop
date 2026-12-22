@@ -25,8 +25,7 @@ runs it: only the `--run` forms do work, and those are the steps of jobs.
     python3 jobs/setup.py pin REQUEST --run --out FILE                the pin job's step
     python3 jobs/setup.py released REQUEST --case C --run --out FILE  a released-input job's step
 
-Use `python3 jobs/pipeline.py submit --manifest FILE` for an ordinary setup. In a whole-brief setup
-register both manifests with `python3 llm-dlc/tools/brief_queue.py batch submit ENTRY setup all FILE`.
+Submit both manifests with `python3 jobs/pipeline.py submit --manifest FILE`.
 Commit the jobs, then use `setup.py wait REQUEST --phase pin` or `--phase tasks`.
 
 A **request** (`itl-setup-request/v1`) says, once, what both callers say (a queue's setup phase for a batch, a
@@ -4105,20 +4104,7 @@ def retain_sources(pins, previous):
 
 
 def submission_hint(target: Path) -> str:
-    """Suggest the owning command. The queue and runner still check every submission."""
-    phase = os.environ.get("ITL_BRIEF_PHASE")
-    if not phase:
-        return f"python3 jobs/pipeline.py submit --manifest {shlex.quote(rel(target))}"
-    try:
-        owner = json.loads(phase)
-    except ValueError:
-        owner = None
-    if isinstance(owner, dict) and owner.get("phase") == "setup":
-        entry = owner.get("entry")
-        if isinstance(entry, str) and entry:
-            return shlex.join(["python3", "llm-dlc/tools/brief_queue.py", "batch", "submit", entry,
-                               "setup", "all", rel(target)])
-    return "Check the whole-brief setup owner before submitting. See llm-dlc/whole-brief.md#set-up-and-prove."
+    return f"python3 jobs/pipeline.py submit --manifest {shlex.quote(rel(target))}"
 
 
 def cmd_pin(args) -> int:
@@ -4200,8 +4186,8 @@ def cmd_tasks(args) -> int:
                       "next": [submission_hint(target), f"commit {readiness.FOLDER}, the manifest, the jobs and the batch's map, "
                                "with (verification pending): whoever keeps the queue admits a resolution job for each operation",
                                f"python3 jobs/setup.py wait {rel(args.request)} --phase tasks", f"python3 jobs/setup.py record {rel(args.request)}",
-                               "Ordinary consumers take --needs-readiness OPERATION. For a whole-brief domain job "
-                               "declare readiness by key in the position manifest (jobs/README.md#setup-a-running-case-asks-for)."]}, indent=1))
+                               "a job that reads one of them takes --needs-readiness OPERATION. In a manifest name the "
+                               "operation by key (jobs/README.md#setup-a-running-case-asks-for)."]}, indent=1))
     return 0
 
 

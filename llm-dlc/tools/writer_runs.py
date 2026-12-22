@@ -1423,14 +1423,13 @@ def _finish(authority, root, finished, acknowledge, advance, bind=False, carry=N
                 return True  # the next finish belongs to the review controller
             if stage == "review" and (row.get("runs") or {}).get("final") and "final-start" in done:
                 return True
-            if stage in ("domain", "review", "final") and not row.get("project") and not row.get("wholeBrief"):
+            if stage in ("domain", "review", "final") and not row.get("project"):
                 return all(name in done for name in ("domain-land", "checkpoint", "cleanup"))
             return bool(stage and stage + "-land" in done)
 
         if complete(entry) and not carry:
             result = {"alreadyFinished": run}
-            if (old and (old.get("answer") or {}).get("journalPending")) or (
-                    not entry.get("project") and not entry.get("wholeBrief")):
+            if (old and (old.get("answer") or {}).get("journalPending")) or not entry.get("project"):
                 # The phase and its durable journal are separate submissions. A
                 # crash after saving queue.json can leave the latter uncommitted.
                 brief_queue.commit_log(root, result, "Recover the brief queue's handover",

@@ -3,7 +3,7 @@
 (in-the-loop-parent-child-assembly-operations, increments 1 to 3): the queue's handover from a brief to its round
 and back (round_handoff.py), the one-family policy (families.py), declared write scopes, and the accounting.
 Run: python3 llm-dlc/tools/test_round_handoff.py
-Through the queue's own `next`, on test_queue_agents.py's made-up checkout. Stand-ins throughout: a run is a record
+Through the queue's own `next`, on test_queue_kinds.py's made-up checkout. Stand-ins throughout: a run is a record
 that the test ends, a case's phases are steps that write what the real ones leave (a frozen brief, a setup handoff, a
 published review), the landed line is a snapshot of the files each landing and each commit put on it, and the
 runner has no job. No model is called, no job is submitted, and nothing touches this repository or the real queue."""
@@ -30,8 +30,8 @@ import round_handoff
 import rounds
 import single_run
 import worker_view
-from test_queue_agents import TWO, Agents
-from test_queue_kinds import KINDS
+import session_record
+from test_queue_kinds import KINDS, World
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 import family_gate  # noqa: E402
@@ -45,6 +45,68 @@ BRIEF_ROWS = "| A.1 Intent | input | changed | caller |\n| A.2 Control | other |
 
 def url(number: int) -> str:
     return f"https://github.com/made/up/pull/{number}"
+
+
+PRIMARY = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"  # the product kind's session, as `previous` means it
+
+
+class Agents(World):
+    """The kinds tests' world, with runs that have records: a started run is under way until the test ends it."""
+    def setUp(self):
+        super().setUp()
+        self.landed, self.clock = [], 0
+        for name, title in (("more-brief.md", "Make the tool list more"), ("fourth-brief.md", "Make the tool quieter")):
+            (self.briefs / name).write_text(f"# {title}\n\nAnd say so.\n")
+
+        def run_tool(root, command, run, *args):
+            args = [str(a) for a in args]
+            self.started.append((command, run, args))
+            record = single_run.Run(root, run)
+            if command == "land":
+                self.landed.append(run)
+                record.update(landed=f"commit-{len(self.landed)}")
+                return {"commit": f"commit-{len(self.landed)}"}
+            given = lambda flag: args[args.index(flag) + 1] if flag in args else None
+            session = given("--session") or f"{len(self.started):08x}-0000-4000-8000-000000000000"
+            began = self.tick()
+            record.update(name=run, session=session, fork=given("--fork"), client=given("--client"), model=given("--model"),
+                          effort=given("--effort"), workspace=given("--workspace"), continued=bool(given("--session")),
+                          queue=json.loads(given("--queue-record")), legs=[{"started": began, "first": "the prompt"}],
+                          loop={"pid": os.getpid(), "started": began})
+            return {"session": session, "model": given("--model")}
+
+        for p in (mock.patch.object(brief_queue, "run_tool", run_tool),
+                  mock.patch.object(brief_queue, "checkpoint", lambda root: {"checkpoint": "a stand-in"}),
+                  mock.patch.object(brief_queue, "cleanup", lambda root: {"cleared": 0}),
+                  mock.patch.object(brief_queue, "line", lambda root: "the-line-then"),
+                  mock.patch.object(brief_queue, "conflict_refusal", lambda root, command: None),
+                  mock.patch.object(session_record, "fork_point", lambda root, parent, at, line, projects=None:
+                                    {"time": at, "line": line, "parentTranscript": {"bytes": 4096, "lines": 12}})):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def tick(self) -> str:
+        self.clock += 1
+        return f"2026-12-05T00:{self.clock:02}:00Z"
+
+    def end(self, run: str, status: int = 0) -> None:
+        record = single_run.Run(self.root, run)
+        data, at = record.read(), self.tick()
+        record.update(loop={**data["loop"], "ended": at, "status": status}, legs=[*data["legs"][:-1], {**data["legs"][-1], "ended": at, "status": status}])
+
+    def product(self, brief: str, *more) -> str:
+        return self.add(brief, "kind=product", *more)["name"]
+
+    def previous_is(self, session: str = PRIMARY) -> None:
+        code, _, err = self.queue("defaults", "--last-session", session, "--last-session-client", "claude", "--kind", "product")
+        self.assertEqual(code, 0, err)
+
+    def starts(self) -> list[tuple[str, dict]]:
+        return [(run, {flag: self.given(args, flag)[0] for flag in ("--session", "--fork", "--workspace", "--client")})
+                for command, run, args in self.started if command == "start"]
+
+    def data(self) -> dict:
+        return brief_queue.read(self.root)
 
 
 class Campaign(Agents):
@@ -1950,91 +2012,6 @@ class WhatAReviewOfTheTurnRulesFound(Campaign):
             (workspace / staged).unlink()   # no declaration names it any more: an ordinary handoff, written as before
             code, _, err = self.queue("project-setup", "https://example.invalid/made/up/pull/12")
             self.assertEqual((code, written), (0, [handoff]), err)
-
-
-class WithMoreThanOneProductAgent(Campaign):
-    kinds = TWO    # an operator's own choice (`defaults --kind product agents=2`): the default is one
-
-    def test_a_further_agent_works_within_the_head_briefs_family_and_a_brief_of_another_family_waits(self):
-        one = self.product("campaign-brief.md")
-        named = self.add("other-brief.md", "kind=product", "family=tooling")["name"]
-        self.poll()
-        self.assertEqual(self.running(cases_only=False), [one], "a brief that was given another family is no further agent of this one")
-        code, _, err = self.queue("remove", named)
-        self.assertEqual(code, 0, err)
-        joins = self.add("more-brief.md", "kind=product")["name"]
-        self.poll()
-        joined = self.named(joins)
-        self.assertEqual(sorted(self.running(cases_only=False)), sorted([one, joins]))
-        self.assertEqual((joined["family"]["key"], joined["family"]["method"], joined["family"]["by"]),
-                         (one, f"it began as a further agent beside {one}", "the queue"))
-        self.assertEqual((families.active(self.data()), self.gate()["parked"]), (one, []), "still one family at work")
-
-    def test_no_further_agent_is_started_beside_a_brief_that_holds_the_queue_after_it(self):
-        one = self.product("campaign-brief.md")
-        self.poll()
-        self.assertEqual(self.queue("set", one, "holdAfter=yes")[0], 0)
-        joins = self.add("more-brief.md", "kind=product")["name"]
-        self.poll()
-        self.assertEqual((self.running(cases_only=False), self.named(joins)["runs"]), ([one], {}), "something new past the keeper")
-
-    def test_a_further_agent_that_delegated_a_round_holds_no_session_and_is_returned_to_once(self):
-        one = self.product("campaign-brief.md")
-        joins = self.add("more-brief.md", "kind=product")["name"]
-        self.poll()
-        self.delegate(joins, "1", [position("alpha", 11)])
-        self.end(joins)
-        single_run.record_handoff(single_run.Run(self.root, joins), "await-round", "the round waits")
-        brief_queue.cmd_next(self.root, joins)
-        self.poll()
-        waits = self.named(joins)
-        self.assertEqual((waits["state"], [d for d in waits["done"] if d == "domain-start"], [e["name"] for e in brief_queue.lane(self.data())]),
-                         ("awaiting", [], [one]), "a brief that waits for its round is not in the lane, whichever agent it began as")
-        # The head brief concludes; the round's case runs, the round comes back, and the brief that declared it is started again.
-        self.hand_off(one, "stop")
-        self.drain()
-        after = self.named(joins)
-        self.assertEqual((after["rounds"]["1"]["state"], after["rounds"]["1"]["resumed"]["run"], len(single_run.Run(self.root, joins).read()["legs"]),
-                          single_run.Run(self.root, joins).running()), ("sealed", joins, 2, True))
-        self.assertIn("Round 1 of this brief is back", self.prompts[joins][-1])
-
-
-    def test_a_product_brief_a_generation_wrote_has_not_begun_and_starts_as_a_further_agent(self):
-        one = self.product("campaign-brief.md")
-        joins = self.add("more-brief.md", "kind=product")["name"]
-        with brief_queue.locked(self.root) as data:
-            next(e for e in data["entries"] if e["name"] == joins)["generatedBy"] = "more"   # as the brief of a list or a handoff is marked
-        out = self.poll()
-        self.assertNotIn("problem", out)
-        self.assertEqual((sorted(self.running(cases_only=False)), self.named(joins)["family"]["key"]), (sorted([one, joins]), one))
-        # Before it starts it may be given a family, as any brief; the brief of a case began with the case's generation.
-        written = {"name": "list-brief", "generatedBy": "list", "runs": {}, "done": [], "state": "queued"}
-        self.assertEqual(families.assign(written, "tooling", method="named by `set`", by="a person", at="t")["key"], "tooling")
-        self.assertEqual((families.has_begun(written), families.has_begun({**written, "project": "verification/projects/made/up/1/a"})), (False, True))
-
-    def test_a_seal_that_cannot_be_committed_keeps_no_other_briefs_round_from_its_seal(self):
-        one = self.product("campaign-brief.md")
-        joins = self.add("more-brief.md", "kind=product")["name"]
-        self.poll()
-        self.delegate(one, "1", [position("alpha", 11)])
-        self.delegate(joins, "1", [position("beta", 12)])
-        for run in (one, joins):
-            self.end(run)
-            single_run.record_handoff(single_run.Run(self.root, run), "await-round", "the round waits")
-            brief_queue.cmd_next(self.root, run)
-        real = brief_queue.commit
-
-        def fails(root, paths, title, body):
-            if title == f"Seal round 1 of {one}":
-                raise brief_queue.Problem("the line could not be written")
-            return real(root, paths, title, body)
-        with mock.patch.object(brief_queue, "commit", fails):
-            reports = self.drain()
-        states = lambda: [self.named(name)["rounds"]["1"]["state"] for name in (one, joins)]
-        self.assertEqual((states(), single_run.Run(self.root, joins).running()), (["released", "sealed"], True))
-        self.assertTrue(any(f"settle: {one}: the line could not be written" in said for r in reports for said in r.get("roundProblems") or []))
-        self.drain()
-        self.assertEqual((states(), len(self.logged("settled"))), (["sealed", "sealed"], 2))
 
 
 class WhatASiblingMayWrite(Campaign):

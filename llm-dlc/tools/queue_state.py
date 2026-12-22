@@ -294,8 +294,6 @@ RULES = {
     "retry-land": Rule(ACTIVE, ENGINE),
     "restart-domain": Rule(frozenset({"domain"}), ENGINE),
     "retry-review": Rule(frozenset({"domain"}), ENGINE),
-    "amend-batch-setup": Rule(ACTIVE, ENGINE),
-    "revise-batch": Rule(ACTIVE, OPERATORS | ENGINE),
     "publish-handoff": Rule(ACTIVE | {"done"}, ENGINE),
     "await-round": Rule(ACTIVE, ENGINE),
     "round-release": Rule(frozenset({"awaiting"}), ENGINE),
@@ -391,22 +389,6 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
         if step not in ("generate-land", "setup-land") or step not in entry["done"]:
             raise Problem(f"cannot retry incomplete landing {step!r}")
         entry["done"].remove(step)
-    elif event == "revise-batch":
-        prior = entry.get("wholeBrief", {})
-        if (prior.get("revision") != record.get("previous") or "domain" in entry["runs"]
-                or any(not c.get("landed") for c in prior.get("claims", {}).values())):
-            raise Problem("the current commission has an open owner or already admitted domain")
-        entry["wholeBrief"] = record["next"]
-        entry["runs"], entry["done"], entry["state"] = {}, [], "queued"
-    elif event == "amend-batch-setup":
-        batch = entry.get("wholeBrief") or {}
-        claim = batch.get("claims", {}).get("setup") or {}
-        if not claim.get("landed") or claim["input"] != record["previous"] or "domain" in entry["runs"]:
-            raise Problem("only a completed setup before the domain turn can receive a generation amendment")
-        batch.setdefault("earlierClaims", []).append(batch["claims"].pop("setup"))
-        entry["runs"].pop("setup", None)
-        entry["done"] = [s for s in entry["done"] if s not in ("setup-start", "setup-land")]
-        entry["state"] = "generate" if "generate" in entry["runs"] else "queued"
     elif event == "publish-handoff":
         if step not in ("source-handoff", "reuse-handoff"):
             raise Problem(f"unknown handoff {step!r}")
@@ -493,7 +475,6 @@ def transition(entry: dict, event: str, actor: Actor, reason: str, *, phase=None
 
 
 class QueueRecord(TypedDict, total=False):
-    batchPreparation: dict
     earlySetup: dict
     assembly: dict
     assemblyLedger: dict
@@ -514,7 +495,6 @@ class QueueRecord(TypedDict, total=False):
 
 
 class EntryFields(TypedDict, total=False):
-    wholeBrief: dict
     preparation: dict
     ownedCases: list[str]
     intake: dict
@@ -522,7 +502,6 @@ class EntryFields(TypedDict, total=False):
     durableBrief: dict
     jobObservations: list
     added: str
-    agent: dict
     asIs: dict
     attention: dict
     auto: list
@@ -1075,8 +1054,6 @@ def event_subject(entry, event):
         # live await-round as differing from its rule).
         row["rounds"] = {k: {f: r[f] for f in ("planSha256", "membersOnLine") if f in r}
                          for k, r in entry["rounds"].items() if isinstance(r, dict)}
-    if event in ("revise-batch", "amend-batch-setup") and isinstance(entry.get("wholeBrief"), dict):
-        row["wholeBrief"] = copy.deepcopy(entry["wholeBrief"])
     if wait := entry.get("awaiting"):
         r = (entry.get("rounds") or {}).get(wait["round"]) or {}
         row["rounds"] = {wait["round"]: {k: r[k] for k in ("planSha256", "membersOnLine") if k in r}}
@@ -1366,9 +1343,7 @@ def set_preparation_policy(data: QueueRecord, policy: dict):
 
 
 def set_queue_fields(data: QueueRecord, *, assembly: dict | None = None, landings: dict | int | None = None,
-                     deadLetterChecked: int | None = None, watchSaid: str | None = None, batchPreparation: dict | None = None):
-    if batchPreparation is not None:
-        data["batchPreparation"] = batchPreparation
+                     deadLetterChecked: int | None = None, watchSaid: str | None = None):
     for key, value in (("assembly", assembly), ("landings", landings), ("deadLetterChecked", deadLetterChecked), ("watchSaid", watchSaid)):
         if value is not None:
             data[key] = value

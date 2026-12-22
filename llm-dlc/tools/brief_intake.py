@@ -185,8 +185,6 @@ def new_document(api, root, data, args, source, name, raw, placement_info, overr
     settings.checked(own, root=root, source=source.name)
     seed = {"name": name, "kind": guess, "settingsBy": "kind", "settings": own, "auto": inferred}
     flat, origins = settings.resolved(data, seed)
-    if flat["proofMode"] == "whole-brief" or api.batch_rollout.ordinary(api, root, source, own):
-        raise Problem("whole-brief requires its existing roster review and batch admission")
     for key in own:
         if key not in inferred:
             label = "review override" if key in overrides else "front matter"
@@ -218,8 +216,8 @@ def amend(api, root, data, args, entry, position, overrides):
         raise Problem("resume the previous intake before changing it")
     if entry["state"] != "queued" or entry["done"] or entry["runs"]:
         raise Problem("an execution has begun. Its approved input stays pinned. Inspect ranWith and use the phase controls")
-    if entry.get("wholeBrief") or entry.get("project") or entry.get("member") or entry.get("generatedBy"):
-        raise Problem("this entry belongs to a roster, project or generated handoff. Use its existing queue controls")
+    if entry.get("project") or entry.get("member") or entry.get("generatedBy"):
+        raise Problem("this entry belongs to a project or generated handoff. Use its existing queue controls")
     if not (overrides or args.body or position or args.artifacts or args.artifact_note is not None):
         raise Problem("supply a setting, a position or replacement instructions")
     if not args.reason.strip():
@@ -278,7 +276,7 @@ def amend(api, root, data, args, entry, position, overrides):
                        body=replacement, settings_updates=overrides, placement_update=position,
                        root=root, check_plan=True)
     flat = db.extract_flat_settings(amended["definition"])
-    if (flat["proofMode"] == "whole-brief" or (flat["generate"] != "none") != bool(entry.get("brief"))
+    if ((flat["generate"] != "none") != bool(entry.get("brief"))
             or (bool(entry.get("brief")) and (flat["generateKind"] != "pull-requests") != api.planned(entry))):
         raise Problem("a change of workflow needs a new submission")
     return amended, raw
@@ -296,7 +294,7 @@ def review_update(api, root, data, args, entry, changes, *, confirming=False):
     domain = runs.get("domain")
     if (not domain or "domain-start" not in entry["done"] or "domain-land" in entry["done"]
             or any(phase in runs or phase + "-start" in entry["done"] for phase in ("review", "final"))
-            or any(entry.get(k) for k in ("wholeBrief", "member", "project", "staged", "awaiting", "finalNote"))
+            or any(entry.get(k) for k in ("member", "project", "staged", "awaiting", "finalNote"))
             or (entry.get("reviewNote") or {}).get("status") not in (None, "pending")
             or domain in (entry.get("landed") or {}) or not intake.get("commit") or intake.get("pending")
             or not entry.get("approvedBrief") or entry.get("settingsBy") != "durable"):
@@ -386,7 +384,7 @@ def restart_domain(api, root, data, args, entry, changes, confirming):
     if (not data.get("hold") or entry["state"] != "domain" or entry["done"] != ["domain-start"]
             or set(entry["runs"]) != {"domain"} or not prior.get("commit") or prior.get("pending")
             or prior.get("reviewAmendment") or not entry.get("approvedBrief") or plan["kind"] != "product"
-            or any(entry.get(k) for k in ("agent", "project", "member", "wholeBrief", "preparation", "reviewNote",
+            or any(entry.get(k) for k in ("project", "member", "preparation", "reviewNote",
                                           "finalNote", "landed", "staged", "awaiting", "rounds", "generatedBy"))):
         raise Problem("restart needs a held queue and an untouched, reviewed product domain")
     if (args.body or args.artifacts or args.artifact_note is not None or api.position(args)[0]
