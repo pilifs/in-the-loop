@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-143843-boot-v01-v10-organic-pin-80d75fed",
+  "title": "Pin the inputs of the setup boot-v01-v10-organic",
+  "description": "The pin job of the setup request verification/setups/boot-v01-v10-organic/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "boot-v01-v10-organic"
+    ],
+    "proof-producer": [
+      "prep-boot-v01-v10-organic-7e07bfde013f"
+    ],
+    "proof-family": [
+      "boot-v01-v10-organic"
+    ],
+    "early-setup": [
+      "7e07bfde013f467686911abdbd0baa37"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "boot-v01-v10-organic-pin",
+    "row": "pin",
+    "work": "80d75fedfe9d4556dd221675efda2636957c0c4c9a7b6821a50f1613ed3c5b4b"
+  },
+  "submitted": {
+    "by": "the setup agent of briefs/accepted/boot-v01-v10-organic.md (Claude Opus 5.6), following the /run-setup skill's steps",
+    "run": "prep-boot-v01-v10-organic-7e07bfde013f",
+    "phase": "setup",
+    "at": "2026-12-22T14:38:43+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py pin verification/setups/boot-v01-v10-organic/request.json --run --out verification/setups/boot-v01-v10-organic/pins.json --inputs a74ef0d369be57dc3cdf6b5ef17e2fd4f25cf39dabc0b1dc1b92f1aa0f176080"
+    }
+  ],
+  "outputs": [
+    "verification/setups/boot-v01-v10-organic/pins.json",
+    "verification/setups/boot-v01-v10-organic/pin-snapshots/a74ef0d369be57dc3cdf6b5ef17e2fd4f25cf39dabc0b1dc1b92f1aa0f176080"
+  ],
+  "format": 9
+}
