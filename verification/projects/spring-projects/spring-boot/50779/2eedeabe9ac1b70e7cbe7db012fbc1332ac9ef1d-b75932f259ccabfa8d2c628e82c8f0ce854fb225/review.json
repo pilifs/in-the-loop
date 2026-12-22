@@ -1,0 +1,1215 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/50779",
+  "kind": "landed",
+  "summary": "Spring Boot #50779 · Preserving an application’s JUL bridge during logging cleanup",
+  "revisions": {
+    "parent": "2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d",
+    "fix": "b75932f259ccabfa8d2c628e82c8f0ce854fb225"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d...b75932f259ccabfa8d2c628e82c8f0ce854fb225",
+  "submittedHead": "a2af5acbe2f19e4c37f49446bc1a149ce83aebee",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U16.1",
+      "role": "Intent",
+      "basis": "Boot had no reason to install a bridge on a root already managed by the application. The saved object identifies the owner.",
+      "deployment": "logback",
+      "control": "U16.3",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize=1[app:SLF4JBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize=1[app:SLF4JBridgeHandler] / cleanUp=1[app:SLF4JBridgeHandler]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.logback.LogbackLoggingSystem",
+        "org.slf4j.bridge.SLF4JBridgeHandler"
+      ],
+      "domain": "Install the application bridge before Boot initializes.",
+      "statement": "One unchanged application handler before cleanup on both. Cleanup leaves no bridge → the original handler remains alone.",
+      "falsifier": "The merge removes or replaces the existing handler, or duplicates it.",
+      "observerChallenge": {
+        "alternative": "The merge removes or replaces the existing handler, or duplicates it.",
+        "observation": "Install the application bridge before Boot initializes. One unchanged application handler before cleanup on both. Cleanup leaves no bridge → the original handler remains alone.",
+        "independentControl": "U16.3 — The logging system owns the bridge created during this lifecycle."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U16.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize=1[app:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "logback"
+        },
+        "fix": {
+          "claim": "U16.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize=1[app:SLF4JBridgeHandler] / cleanUp=1[app:SLF4JBridgeHandler]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "logback"
+        }
+      }
+    },
+    {
+      "id": "U16.2",
+      "role": "Variation",
+      "basis": "The second installation adds another instance. Both revisions use the class-wide uninstall operation after a Boot installation.",
+      "deployment": "logback",
+      "control": "U16.3",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / install=2[boot:SLF4JBridgeHandler,app:SLF4JBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / install=2[boot:SLF4JBridgeHandler,app:SLF4JBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.logback.LogbackLoggingSystem",
+        "org.slf4j.bridge.SLF4JBridgeHandler"
+      ],
+      "domain": "Reverse only installation order. Call `beforeInitialize()` first, then `SLF4JBridgeHandler.install()`, then clean up.",
+      "statement": "Both produce one Boot handler then two distinct handlers, followed by no bridge after cleanup.",
+      "falsifier": "The second install is ignored or cleanup preserves either handler.",
+      "observerChallenge": {
+        "alternative": "The second install is ignored or cleanup preserves either handler.",
+        "observation": "Reverse only installation order. Call `beforeInitialize()` first, then `SLF4JBridgeHandler.install()`, then clean up. Both produce one Boot handler then two distinct handlers, followed by no bridge after cleanup.",
+        "independentControl": "U16.3 — The logging system owns the bridge created during this lifecycle."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U16.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / install=2[boot:SLF4JBridgeHandler,app:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "logback"
+        },
+        "fix": {
+          "claim": "U16.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / install=2[boot:SLF4JBridgeHandler,app:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "logback"
+        }
+      }
+    },
+    {
+      "id": "U16.3",
+      "role": "Control",
+      "basis": "The logging system owns the bridge created during this lifecycle.",
+      "deployment": "logback",
+      "control": "U16.3",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.logback.LogbackLoggingSystem",
+        "org.slf4j.bridge.SLF4JBridgeHandler"
+      ],
+      "domain": "Omit the application install.",
+      "statement": "Both go from zero to one bridge after `beforeInitialize()` and back to zero after `cleanUp()`.",
+      "falsifier": "Suppressing cleanup unconditionally leaves the Boot bridge behind.",
+      "observerChallenge": {
+        "alternative": "Suppressing cleanup unconditionally leaves the Boot bridge behind.",
+        "observation": "Omit the application install. Both go from zero to one bridge after `beforeInitialize()` and back to zero after `cleanUp()`.",
+        "independentControl": "The logging system owns the bridge created during this lifecycle."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U16.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "logback"
+        },
+        "fix": {
+          "claim": "U16.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "logback"
+        }
+      }
+    },
+    {
+      "id": "U16.4",
+      "role": "Challenge",
+      "basis": "The alternate logging backend has an independent cleanup path with the same ownership distinction.",
+      "deployment": "log4j2",
+      "control": "U16.6",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / install=1[app:Log4jBridgeHandler] / beforeInitialize=1[app:Log4jBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / install=1[app:Log4jBridgeHandler] / beforeInitialize=1[app:Log4jBridgeHandler] / cleanUp=1[app:Log4jBridgeHandler]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.jul.Log4jBridgeHandler"
+      ],
+      "domain": "Use `Log4J2LoggingSystem` with `Log4jBridgeHandler.install(false, null, true)` before `beforeInitialize()`. Keep the standard JUL log manager.",
+      "statement": "Both start cleanup with the sole application bridge. None remains → that exact handler remains.",
+      "falsifier": "Only the Logback path preserves the original object.",
+      "observerChallenge": {
+        "alternative": "The repair could be made in the Logback system alone. The Log4j2 system has a cleanup of its own, which would then still remove a bridge the application installed, and a check on the Logback path, or a count of bridges of either class, would not show it.",
+        "observation": "After each step read the JUL root’s handlers in order: how many there are, the class of each, and whether each is the very object an earlier step left. The application’s handler and Spring Boot’s are told apart by identity, never by class.",
+        "independentControl": "U16.6 — The Log4j2 system owns the bridge it installs in this lifecycle, as the Logback system does in U16.3. This is the unchanged behaviour on the path U16.4 and U16.8 take."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U16.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / install=1[app:Log4jBridgeHandler] / beforeInitialize=1[app:Log4jBridgeHandler] / cleanUp=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "log4j2"
+        },
+        "fix": {
+          "claim": "U16.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / install=1[app:Log4jBridgeHandler] / beforeInitialize=1[app:Log4jBridgeHandler] / cleanUp=1[app:Log4jBridgeHandler]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "log4j2"
+        }
+      }
+    },
+    {
+      "id": "U16.5",
+      "role": "Remaining defect",
+      "basis": "A record that Boot installed something earlier cannot identify the current handler. Class-wide removal still reaches a replacement Boot never installed.",
+      "deployment": "logback",
+      "control": "U16.3",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.logback.LogbackLoggingSystem",
+        "org.slf4j.bridge.SLF4JBridgeHandler"
+      ],
+      "domain": "After Boot installs its sole SLF4J bridge, remove that object from the root and install a fresh application bridge before cleanup. Verify there is only the replacement.",
+      "statement": "Both revisions are predicted to remove the replacement, losing the application’s sole bridge.",
+      "falsifier": "Either revision retains the replacement by identity after cleanup.",
+      "observerChallenge": {
+        "alternative": "A cleanup that asks whether this system installed a bridge could also ask which one. It would then remove the handler it installed and no other, and the replacement would survive.",
+        "observation": "After Boot installs its sole SLF4J bridge, remove that object from the root and install a fresh application bridge before cleanup. Verify there is only the replacement. Both revisions are predicted to remove the replacement, losing the application’s sole bridge.",
+        "independentControl": "U16.3 — The logging system owns the bridge created during this lifecycle."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U16.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "logback"
+        },
+        "fix": {
+          "claim": "U16.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "logback"
+        }
+      }
+    },
+    {
+      "id": "U16.6",
+      "role": "Control",
+      "basis": "The Log4j2 system owns the bridge it installs in this lifecycle, as the Logback system does in U16.3. This is the unchanged behaviour on the path U16.4 and U16.8 take.",
+      "deployment": "log4j2",
+      "control": "U16.6",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.jul.Log4jBridgeHandler"
+      ],
+      "domain": "Use `Log4J2LoggingSystem` with no application install: `beforeInitialize()`, then `cleanUp()`, on the standard JUL log manager.",
+      "statement": "Both go from zero to one `Log4jBridgeHandler` after `beforeInitialize()` and back to zero after `cleanUp()`.",
+      "falsifier": "Either revision installs no bridge on an empty root, or leaves its own behind: U16.4 would then say nothing about ownership on this backend.",
+      "observerChallenge": {
+        "alternative": "Either revision installs no bridge on an empty root, or leaves its own behind: U16.4 would then say nothing about ownership on this backend.",
+        "observation": "Use `Log4J2LoggingSystem` with no application install: `beforeInitialize()`, then `cleanUp()`, on the standard JUL log manager. Both go from zero to one `Log4jBridgeHandler` after `beforeInitialize()` and back to zero after `cleanUp()`.",
+        "independentControl": "The Log4j2 system owns the bridge it installs in this lifecycle, as the Logback system does in U16.3. This is the unchanged behaviour on the path U16.4 and U16.8 take."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U16.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / cleanUp=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "log4j2"
+        },
+        "fix": {
+          "claim": "U16.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / cleanUp=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "log4j2"
+        }
+      }
+    },
+    {
+      "id": "U16.7",
+      "role": "Challenge",
+      "basis": "After its first cleanup the system owns no bridge. A bridge installed afterwards is the application’s, whatever the system installed before.",
+      "deployment": "logback",
+      "control": "U16.3",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize2=1[app:SLF4JBridgeHandler] / cleanUp2=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize2=1[app:SLF4JBridgeHandler] / cleanUp2=1[app:SLF4JBridgeHandler]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.logback.LogbackLoggingSystem",
+        "org.slf4j.bridge.SLF4JBridgeHandler"
+      ],
+      "domain": "On one `LogbackLoggingSystem`, run a first lifecycle with no application bridge (`beforeInitialize()`, `cleanUp()`), then call `SLF4JBridgeHandler.install()` and run `beforeInitialize()` and `cleanUp()` again.",
+      "statement": "Both end the first lifecycle with no bridge and enter the second cleanup with the application’s handler alone. None remains → that exact handler remains.",
+      "falsifier": "The landing removes the application’s handler in the second cleanup, or the parent keeps it.",
+      "observerChallenge": {
+        "alternative": "The record that Boot installed a bridge could outlive the cleanup that removed it. A later cleanup of the same system would then take a bridge the application installed in between, and a single lifecycle would never show it.",
+        "observation": "On one `LogbackLoggingSystem`, run a first lifecycle with no application bridge (`beforeInitialize()`, `cleanUp()`), then call `SLF4JBridgeHandler.install()` and run `beforeInitialize()` and `cleanUp()` again. Both end the first lifecycle with no bridge and enter the second cleanup with the application’s handler alone. None remains → that exact handler remains.",
+        "independentControl": "U16.3 — The logging system owns the bridge created during this lifecycle."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U16.7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize2=1[app:SLF4JBridgeHandler] / cleanUp2=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "logback"
+        },
+        "fix": {
+          "claim": "U16.7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize2=1[app:SLF4JBridgeHandler] / cleanUp2=1[app:SLF4JBridgeHandler]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "logback"
+        }
+      }
+    },
+    {
+      "id": "U16.8",
+      "role": "Variation",
+      "basis": "Once the system has installed a bridge, the Log4j2 cleanup removes every `Log4jBridgeHandler` on the root, as the Logback cleanup uninstalls class-wide.",
+      "deployment": "log4j2",
+      "control": "U16.6",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / replace=1[replacement:Log4jBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / replace=1[replacement:Log4jBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.jul.Log4jBridgeHandler"
+      ],
+      "domain": "Repeat U16.5 on `Log4J2LoggingSystem`: after Boot installs its sole `Log4jBridgeHandler`, remove that object from the root and call `Log4jBridgeHandler.install(false, null, true)` before `cleanUp()`.",
+      "statement": "Both revisions are predicted to remove the replacement.",
+      "falsifier": "Either revision retains the replacement by identity after cleanup.",
+      "observerChallenge": {
+        "alternative": "The loss of a replaced bridge in U16.5 could belong to SLF4J’s class-wide uninstall alone. The Log4j2 system removes handlers one by one, and could have kept one it did not install.",
+        "observation": "Repeat U16.5 on `Log4J2LoggingSystem`: after Boot installs its sole `Log4jBridgeHandler`, remove that object from the root and call `Log4jBridgeHandler.install(false, null, true)` before `cleanUp()`. Both revisions are predicted to remove the replacement.",
+        "independentControl": "U16.6 — The Log4j2 system owns the bridge it installs in this lifecycle, as the Logback system does in U16.3. This is the unchanged behaviour on the path U16.4 and U16.8 take."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U16.8",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / replace=1[replacement:Log4jBridgeHandler] / cleanUp=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "log4j2"
+        },
+        "fix": {
+          "claim": "U16.8",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / replace=1[replacement:Log4jBridgeHandler] / cleanUp=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "log4j2"
+        }
+      }
+    },
+    {
+      "id": "U16.9",
+      "role": "Challenge",
+      "basis": "The landing records the installation in the system that made it. Another system has no such record, and the parent removed bridges class-wide whoever asked.",
+      "deployment": "logback",
+      "control": "U16.3",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUpByOther=0[] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUpByOther=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.logback.LogbackLoggingSystem",
+        "org.slf4j.bridge.SLF4JBridgeHandler"
+      ],
+      "domain": "Let one `LogbackLoggingSystem` install Boot’s bridge with `beforeInitialize()`. Call `cleanUp()` on a second, new `LogbackLoggingSystem` of the same class loader, read the root, then call `cleanUp()` on the first.",
+      "statement": "The second system’s cleanup removes Boot’s bridge → leaves it. After the first system’s own cleanup no bridge remains on either.",
+      "falsifier": "The landing’s second system removes the bridge, or the first system’s own cleanup leaves it.",
+      "observerChallenge": {
+        "alternative": "Ownership could be recorded once for the JVM and not in each system. Any system’s cleanup would then remove Boot’s bridge, as on the parent.",
+        "observation": "Let one `LogbackLoggingSystem` install Boot’s bridge with `beforeInitialize()`. Call `cleanUp()` on a second, new `LogbackLoggingSystem` of the same class loader, read the root, then call `cleanUp()` on the first. The second system’s cleanup removes Boot’s bridge → leaves it. After the first system’s own cleanup no bridge remains on either.",
+        "independentControl": "U16.3 — The logging system owns the bridge created during this lifecycle."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U16.9",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUpByOther=0[] / cleanUp=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "logback"
+        },
+        "fix": {
+          "claim": "U16.9",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUpByOther=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "deployment": "logback"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261221-233646-boot-u16-u20-logging-u16-525504a6",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "54702dd83f4c7870c58deb9adcee210af36fa40a",
+      "finishedAt": "2026-12-22T00:14:05+00:00",
+      "receiptSha256": "79275dc36fcab43092741f9b74eafbbdc2b8f3dc625dbea9491a54a09eed449e",
+      "specification": "../../../../../jobs/2026/12/21/20261221-233646-boot-u16-u20-logging-u16-525504a6.json",
+      "wallSeconds": 6.7,
+      "evidence": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-u16-u20-logging/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "jars-offline",
+        "level": "builds",
+        "receipt": "verification/readiness/receipts/13cf9ce955c30ab795207ced74d7d2f62a4d12c0d168fafee122ac256216c49f.json",
+        "job": "20261215-173156-boot-u16-u20-logging-u16-jars-offline-537c249e",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U16.3",
+      "U16.6"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 18
+    },
+    "timeToFirstUsefulSeconds": 2239.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "examples/624-boot-jul-paused-context/caller/PublicCaller.java (as of c679a48e3aac), the JUL fixture the brief names, asks which handler a java.util.logging event reaches after a lifecycle step. That question is kept and asked of the root’s handler list, by identity (EW-1, EW-3). Its Logback list appender, its application contexts and its child JVM are not kept: these histories call the logging system directly. No observation or verdict of that example is reused. JulState.java is new in this registration and byte-identical in U16, U17, U18 and U19: it reads the JUL root and the system properties before a history and puts them back after its last observation (EW-2 of the brief). Backends.java is new in this registration and byte-identical in U16 and U18: it gives one logging system on the class path of its own backend (EW-1). The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "planSha256": "19e19560297a514adba00596a6a614def1f09bf2e02ed7eb741413dba7c925f4",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "3325179d0de4200438713ce81531e29b252970e711381125ab080a1a9b914a71"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/50779",
+    "revisions": {
+      "parent": "2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d",
+      "fix": "b75932f259ccabfa8d2c628e82c8f0ce854fb225"
+    },
+    "trees": {
+      "parent": "2a5d53e8e689dd01f59e0c5fc32e3704629b8541",
+      "fix": "307301ee63247dac0f54097ad1e6f57f7d09b954"
+    },
+    "changedFiles": 4,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/log4j2/Log4J2LoggingSystem.java",
+            "blob": "e093a4ce6a36bc16c096f8350799bb17e36c9012",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/log4j2/Log4J2LoggingSystem.java",
+            "blob": "8ca48215727b34a830da4e2fc8683317f99aa34c",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/logback/LogbackLoggingSystem.java",
+            "blob": "3c991980ad59991d97cc037948c2fae9acd1a598",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/logback/LogbackLoggingSystem.java",
+            "blob": "b772c0885e366815a8572ff49be6ea915ab8e010",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/log4j2/Log4J2LoggingSystemTests.java",
+            "blob": "ecb14ddbd980c7fa9f9f9bfc45a7fc5b3a1ea1bc",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/log4j2/Log4J2LoggingSystemTests.java",
+            "blob": "0ab9c8490d7e2b51d1e27c440a237db10e4e07c6",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/logback/LogbackLoggingSystemTests.java",
+            "blob": "6adaeb4d8def144ccc68bae089251a57507e6655",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/logback/LogbackLoggingSystemTests.java",
+            "blob": "02d9a1d39b46d22b8e86c5276e964d4e8d4b6a1a",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U16.1",
+      "domain": "Install the application bridge before Boot initializes.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "One unchanged application handler before cleanup on both. Cleanup leaves no bridge → the original handler remains alone.",
+      "basis": "Boot had no reason to install a bridge on a root already managed by the application. The saved object identifies the owner.",
+      "falsifier": "The merge removes or replaces the existing handler, or duplicates it.",
+      "control": "U16.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize=1[app:SLF4JBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize=1[app:SLF4JBridgeHandler] / cleanUp=1[app:SLF4JBridgeHandler]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize=1[app:SLF4JBridgeHandler] / cleanUp=0[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize=1[app:SLF4JBridgeHandler] / cleanUp=1[app:SLF4JBridgeHandler]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U16.2",
+      "domain": "Reverse only installation order. Call `beforeInitialize()` first, then `SLF4JBridgeHandler.install()`, then clean up.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both produce one Boot handler then two distinct handlers, followed by no bridge after cleanup.",
+      "basis": "The second installation adds another instance. Both revisions use the class-wide uninstall operation after a Boot installation.",
+      "falsifier": "The second install is ignored or cleanup preserves either handler.",
+      "control": "U16.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / install=2[boot:SLF4JBridgeHandler,app:SLF4JBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / install=2[boot:SLF4JBridgeHandler,app:SLF4JBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / install=2[boot:SLF4JBridgeHandler,app:SLF4JBridgeHandler] / cleanUp=0[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / install=2[boot:SLF4JBridgeHandler,app:SLF4JBridgeHandler] / cleanUp=0[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U16.3",
+      "domain": "Omit the application install.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both go from zero to one bridge after `beforeInitialize()` and back to zero after `cleanUp()`.",
+      "basis": "The logging system owns the bridge created during this lifecycle.",
+      "falsifier": "Suppressing cleanup unconditionally leaves the Boot bridge behind.",
+      "control": "U16.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U16.4",
+      "domain": "Use `Log4J2LoggingSystem` with `Log4jBridgeHandler.install(false, null, true)` before `beforeInitialize()`. Keep the standard JUL log manager.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both start cleanup with the sole application bridge. None remains → that exact handler remains.",
+      "basis": "The alternate logging backend has an independent cleanup path with the same ownership distinction.",
+      "falsifier": "Only the Logback path preserves the original object.",
+      "control": "U16.6",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / install=1[app:Log4jBridgeHandler] / beforeInitialize=1[app:Log4jBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / install=1[app:Log4jBridgeHandler] / beforeInitialize=1[app:Log4jBridgeHandler] / cleanUp=1[app:Log4jBridgeHandler]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / install=1[app:Log4jBridgeHandler] / beforeInitialize=1[app:Log4jBridgeHandler] / cleanUp=0[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / install=1[app:Log4jBridgeHandler] / beforeInitialize=1[app:Log4jBridgeHandler] / cleanUp=1[app:Log4jBridgeHandler]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U16.5",
+      "domain": "After Boot installs its sole SLF4J bridge, remove that object from the root and install a fresh application bridge before cleanup. Verify there is only the replacement.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Both revisions are predicted to remove the replacement, losing the application’s sole bridge.",
+      "basis": "A record that Boot installed something earlier cannot identify the current handler. Class-wide removal still reaches a replacement Boot never installed.",
+      "falsifier": "Either revision retains the replacement by identity after cleanup.",
+      "control": "U16.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U16.6",
+      "domain": "Use `Log4J2LoggingSystem` with no application install: `beforeInitialize()`, then `cleanUp()`, on the standard JUL log manager.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both go from zero to one `Log4jBridgeHandler` after `beforeInitialize()` and back to zero after `cleanUp()`.",
+      "basis": "The Log4j2 system owns the bridge it installs in this lifecycle, as the Logback system does in U16.3. This is the unchanged behaviour on the path U16.4 and U16.8 take.",
+      "falsifier": "Either revision installs no bridge on an empty root, or leaves its own behind: U16.4 would then say nothing about ownership on this backend.",
+      "control": "U16.6",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / cleanUp=0[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / cleanUp=0[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U16.7",
+      "domain": "On one `LogbackLoggingSystem`, run a first lifecycle with no application bridge (`beforeInitialize()`, `cleanUp()`), then call `SLF4JBridgeHandler.install()` and run `beforeInitialize()` and `cleanUp()` again.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both end the first lifecycle with no bridge and enter the second cleanup with the application’s handler alone. None remains → that exact handler remains.",
+      "basis": "After its first cleanup the system owns no bridge. A bridge installed afterwards is the application’s, whatever the system installed before.",
+      "falsifier": "The landing removes the application’s handler in the second cleanup, or the parent keeps it.",
+      "control": "U16.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize2=1[app:SLF4JBridgeHandler] / cleanUp2=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize2=1[app:SLF4JBridgeHandler] / cleanUp2=1[app:SLF4JBridgeHandler]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize2=1[app:SLF4JBridgeHandler] / cleanUp2=0[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize2=1[app:SLF4JBridgeHandler] / cleanUp2=1[app:SLF4JBridgeHandler]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U16.8",
+      "domain": "Repeat U16.5 on `Log4J2LoggingSystem`: after Boot installs its sole `Log4jBridgeHandler`, remove that object from the root and call `Log4jBridgeHandler.install(false, null, true)` before `cleanUp()`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both revisions are predicted to remove the replacement.",
+      "basis": "Once the system has installed a bridge, the Log4j2 cleanup removes every `Log4jBridgeHandler` on the root, as the Logback cleanup uninstalls class-wide.",
+      "falsifier": "Either revision retains the replacement by identity after cleanup.",
+      "control": "U16.6",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / replace=1[replacement:Log4jBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / replace=1[replacement:Log4jBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / replace=1[replacement:Log4jBridgeHandler] / cleanUp=0[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / replace=1[replacement:Log4jBridgeHandler] / cleanUp=0[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U16.9",
+      "domain": "Let one `LogbackLoggingSystem` install Boot’s bridge with `beforeInitialize()`. Call `cleanUp()` on a second, new `LogbackLoggingSystem` of the same class loader, read the root, then call `cleanUp()` on the first.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "The second system’s cleanup removes Boot’s bridge → leaves it. After the first system’s own cleanup no bridge remains on either.",
+      "basis": "The landing records the installation in the system that made it. Another system has no such record, and the parent removed bridges class-wide whoever asked.",
+      "falsifier": "The landing’s second system removes the bridge, or the first system’s own cleanup leaves it.",
+      "control": "U16.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUpByOther=0[] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUpByOther=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUpByOther=0[] / cleanUp=0[]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+          "observed": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUpByOther=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 9
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U16.1",
+      "U16.2",
+      "U16.3",
+      "U16.4",
+      "U16.5",
+      "U16.6",
+      "U16.7",
+      "U16.8",
+      "U16.9"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "jars-offline",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "13cf9ce955c30ab795207ced74d7d2f62a4d12c0d168fafee122ac256216c49f",
+        "jobReceiptSha256": "dca9a778ce20c3658bd7b604d9f56abab569531d4b81c524656322c19605edef",
+        "revisions": {
+          "parent": "2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d",
+          "fix": "b75932f259ccabfa8d2c628e82c8f0ce854fb225"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "jars-offline",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "13cf9ce955c30ab795207ced74d7d2f62a4d12c0d168fafee122ac256216c49f",
+        "jobReceiptSha256": "dca9a778ce20c3658bd7b604d9f56abab569531d4b81c524656322c19605edef",
+        "revisions": {
+          "parent": "2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d",
+          "fix": "b75932f259ccabfa8d2c628e82c8f0ce854fb225"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U16.1 to U16.5 are the brief’s. Rows U16.6 to U16.9 were added by this run and registered with them, before any measurement. The observations are of LogbackLoggingSystem and Log4J2LoggingSystem called directly, on the two pinned core/spring-boot archives and Temurin 25.0.5+8, with the JDK’s standard log manager and a root emptied first. Each backend has a class path of its own: Logback 1.5.34 with jul-to-slf4j 2.0.18, and Log4j Core 2.25.4 with log4j-jul 2.25.4. Shutdown timing (issue #33697), an application context, the Log4j log manager and a root that still holds the JDK’s console handler are outside them. Both builds resolved released Spring Framework 7.0.8 jars.",
+  "findings": [
+    {
+      "id": "RC-6c3b5df6bd",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "U16.5",
+      "role": "Remaining defect",
+      "statement": "Both revisions are predicted to remove the replacement, losing the application’s sole bridge.",
+      "domain": "After Boot installs its sole SLF4J bridge, remove that object from the root and install a fresh application bridge before cleanup. Verify there is only the replacement.",
+      "observed": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+        "fix": "runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json"
+      },
+      "observedSha256": "9e8b5d5ccb1b5e54fe3464279587010a5a6096027057ce473e2dbcd2f8a01daf",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+        }
+      }
+    }
+  ]
+}
