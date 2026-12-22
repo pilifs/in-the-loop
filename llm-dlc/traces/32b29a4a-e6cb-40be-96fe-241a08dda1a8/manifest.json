@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T10:27:41.321Z",
-  "duration_seconds": 565459,
+  "ended": "2026-12-22T10:43:28.636Z",
+  "duration_seconds": 566406,
   "stats": {
     "turns": 31,
-    "api_calls": 1030,
-    "tool_calls": 1104,
+    "api_calls": 1059,
+    "tool_calls": 1133,
     "tool_errors": 12,
     "compactions": 10,
     "peak_context_tokens": 563357,
     "usage": {
-      "input_tokens": 2068,
-      "output_tokens": 1737990,
-      "cache_read_input_tokens": 291432815,
-      "cache_creation_input_tokens": 4933548
+      "input_tokens": 2126,
+      "output_tokens": 1833668,
+      "cache_read_input_tokens": 302685508,
+      "cache_creation_input_tokens": 5060469
     }
   },
   "tools": {
-    "Bash": 1032,
+    "Bash": 1058,
     "Read": 34,
-    "Write": 25,
+    "Write": 28,
     "Edit": 13
   },
   "files_touched": [
@@ -56,6 +56,9 @@
     "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/plans.py",
     "/srv/in-the-loop/proof-data/scratch/boot-u36-u40-loading-tests/979e7b276c8c0e25de7a022992879f13/answers.py",
     "/srv/in-the-loop/proof-data/scratch/boot-u36-u40-loading-tests/979e7b276c8c0e25de7a022992879f13/plans.py",
+    "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/U41/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/U42/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/answers.py",
     "examples/tools/targets/test_upgrade_review.py",
     "llm-dlc/loops/boot-u06-u10-json-conversion-results.md",
     "llm-dlc/loops/boot-u36-u40-loading-tests-results.md",
@@ -211,24 +214,24 @@
     {
       "index": 10,
       "started": "2026-12-22T09:03:56.952Z",
-      "ended": "2026-12-22T10:27:41.321Z",
+      "ended": "2026-12-22T10:43:28.636Z",
       "turns": 4,
-      "api_calls": 57,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 116,
-        "output_tokens": 75041,
-        "cache_read_input_tokens": 11834153,
-        "cache_creation_input_tokens": 375664
+        "input_tokens": 174,
+        "output_tokens": 170719,
+        "cache_read_input_tokens": 23086846,
+        "cache_creation_input_tokens": 502585
       },
-      "peak_context_tokens": 324998
+      "peak_context_tokens": 451919
     }
   ],
   "log": {
-    "sha256": "7224a09f73ab2acb97834313a36a59a068b377cbbc9cc8ed5af61de699410002",
-    "bytes": 10179392,
-    "lines": 7665,
+    "sha256": "2c1b6d6e8f0c7a79d9593b6ed21dbeb0585eb906c4ebe9f589cbcbe87e75cbdb",
+    "bytes": 10444504,
+    "lines": 7874,
     "gzip_bytes": null,
-    "cutId": "3ee2fe5af4ecb9df4792754ac5975b38abda95e197457a368395ce5e26d94547",
+    "cutId": "ccbac5e1a3102a50eda22a702668927bf9a0807489c5764e605b4a1cb451758d",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -481,6 +484,14 @@
       "summary": "Let a deployment name the default charset its histories start with",
       "body": "A public comparison ran every history with -Dfile.encoding=UTF-8, so a claim about text the product decodes with the JVM's default charset could not be observed: Spring Boot #53040 (case U45 of boot-u41-u45-resources) reads a config tree file as UTF-8 only since its merge, and its brief asks for a JVM whose default is ISO-8859-1.\n\nA deployment in runtime.json may now say \"fileEncoding\": NAME. Its histories start with that name in file.encoding; without the option nothing changes. The name is checked as one charset name when the comparison is planned, so it cannot carry another JVM option. The registered runtime.json is already pinned by digest and compared with the executed one, and the measurement reuse key covers it. Schedule exploration, which starts its own JVMs, refuses such a deployment as it refuses the other extra launch inputs. The guide llm-dlc/project-proof.md says when to use the option, to keep a UTF-8 deployment as the control, and that the caller returns Charset.defaultCharset() itself because a JDK may ignore a name.\n\nVerified by the new test_a_deployment_names_the_default_charset_its_histories_start_with (two deployments on one class path answer UTF-8 and ISO-8859-1 from inside their JVMs; four malformed names are refused), 1.6 s alone, and by test_costs.py run --changed: 18 suites, 359 tests, clean pass (run e0fd247541ea). test_costs.py lint and doc_links.py --changed agree.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "7224a09f73ab2acb97834313a36a59a068b377cbbc9cc8ed5af61de699410002"
+    },
+    {
+      "change_id": "roymzuqwrrknqprtwwmlmxsryprnyyvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 32 predictions on five Spring Boot input comparisons (verification pending)",
+      "body": "The domain run of boot-u41-u45-resources freezes its plans before any measurement: for each of the five merged pull requests a public caller, the deployments it runs on, and the predicted answer of every history on the parent and on the landing. 20 rows are the brief's and 12 are added by this run; 22 predict a difference between the two revisions and 10 predict none.\n\nU41 (#52508) reads an absent archive comment through Boot's ZIP view, through NestedJarFile on a stored archive and on a directory, and after close. The brief's U41.4 names new NestedJarFile(file), which is package-private at both pins, so that row uses the public two-argument constructor on a container holding the original bytes. U42 (#50382) asks Content.of for declared lengths past the int range and, in two added rows, for a real sparse file handed to the module's tar layout. U43 (#52828) gives the same names to the buildpack and the Docker Compose parsers in one JVM. U44 (#53002) calls accessors that are only a prefix, and one added row records that toString, hashCode and equals on a projection never return, on both revisions. U45 (#53040) reads UTF-8 config tree text on JDK 17 in JVMs started with an ISO-8859-1 default, using the launcher option of the previous commit, with a UTF-8 deployment as control.\n\nNothing has been measured. Every caller compiles against both sides' pinned class paths, the fixtures were checked with the JDK alone, project_plan.py check passes for all five with no first blocker, and the domain gate admits all 32 claims. The jobs of batch boot-u41-u45-resources-observations wait for the runner: 20261222-101238-boot-u41-u45-resourc-u41-8f947c20, 20261222-101238-boot-u41-u45-resourc-u42-b05e78c7, 20261222-101238-boot-u41-u45-resourc-u43-946abdcd, 20261222-101238-boot-u41-u45-resourc-u44-466b6a9e and 20261222-101238-boot-u41-u45-resourc-u45-bf26f113.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "2c1b6d6e8f0c7a79d9593b6ed21dbeb0585eb906c4ebe9f589cbcbe87e75cbdb"
     }
   ],
   "logs": {
@@ -760,6 +771,15 @@
       "lines": 7665,
       "gzip_bytes": null,
       "cutId": "3ee2fe5af4ecb9df4792754ac5975b38abda95e197457a368395ce5e26d94547",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "2c1b6d6e8f0c7a79d9593b6ed21dbeb0585eb906c4ebe9f589cbcbe87e75cbdb": {
+      "url": null,
+      "bytes": 10444504,
+      "lines": 7874,
+      "gzip_bytes": null,
+      "cutId": "ccbac5e1a3102a50eda22a702668927bf9a0807489c5764e605b4a1cb451758d",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }

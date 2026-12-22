@@ -1,0 +1,157 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52508",
+  "revisions": {
+    "parent": "fc1dc39b342644ada72cc43f39ad7abde976ac67",
+    "fix": "099ddaebbc753f9a6a713019965e1b88220b4b5d"
+  },
+  "entry": "org.springframework.boot.loader.zip.ZipContent",
+  "questions": [
+    {
+      "id": "U41.1",
+      "role": "Intent",
+      "basis": "The documented absent value is `null` and JDK `JarFile.getComment()` distinguishes it from empty text.",
+      "deployment": "runtime",
+      "control": "U41.3",
+      "expected": {
+        "parent": {
+          "return": "end record declares a comment of 0 bytes; Boot ZipContent: kind ZIP, comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, size 1, comment null; JDK JarFile: comment null, 1.dat comment null data (1)=01"
+        },
+        "fix": {
+          "return": "end record declares a comment of 0 bytes; Boot ZipContent: kind ZIP, comment null, then 1.dat found, size 1, comment null; JDK JarFile: comment null, 1.dat comment null data (1)=01"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.loader.zip.ZipContent"
+      ],
+      "args": [
+        "no comment"
+      ],
+      "history": "Read the archive comment with no comment present.",
+      "prediction": "`UncheckedIOException` wrapping `EOFException` → `null`, with the entry available on both.",
+      "refutation": "The merge throws or returns an empty string."
+    },
+    {
+      "id": "U41.2",
+      "role": "Variation",
+      "basis": "Entry and archive comments have different owners.",
+      "deployment": "runtime",
+      "control": "U41.3",
+      "expected": {
+        "parent": {
+          "return": "end record declares a comment of 0 bytes; Boot ZipContent: kind ZIP, comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, size 1, comment String(10)=entry-note; JDK JarFile: comment null, 1.dat comment String(10)=entry-note data (1)=01"
+        },
+        "fix": {
+          "return": "end record declares a comment of 0 bytes; Boot ZipContent: kind ZIP, comment null, then 1.dat found, size 1, comment String(10)=entry-note; JDK JarFile: comment null, 1.dat comment String(10)=entry-note data (1)=01"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.loader.zip.ZipContent"
+      ],
+      "args": [
+        "entry comment only"
+      ],
+      "history": "Add only an entry comment `entry-note` to `1.dat`.",
+      "prediction": "The archive read still gives the EOF failure → `null`. JDK entry lookup returns `entry-note` on both.",
+      "refutation": "The merged archive returns the entry note or reports a failed read."
+    },
+    {
+      "id": "U41.3",
+      "role": "Control",
+      "basis": "The writer explicitly supplied a nonempty archive comment.",
+      "deployment": "runtime",
+      "control": "U41.3",
+      "expected": {
+        "parent": {
+          "return": "end record declares a comment of 5 bytes; Boot ZipContent: kind ZIP, comment String(5)=outer, then 1.dat found, size 1, comment null; JDK JarFile: comment String(5)=outer, 1.dat comment null data (1)=01"
+        },
+        "fix": {
+          "return": "end record declares a comment of 5 bytes; Boot ZipContent: kind ZIP, comment String(5)=outer, then 1.dat found, size 1, comment null; JDK JarFile: comment String(5)=outer, 1.dat comment null data (1)=01"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.loader.zip.ZipContent"
+      ],
+      "args": [
+        "archive comment outer"
+      ],
+      "history": "Starting from the original, set the archive comment to `outer`.",
+      "prediction": "Both return `outer` and resolve `1.dat`.",
+      "refutation": "Either revision returns null or discards part of the text."
+    },
+    {
+      "id": "U41.4",
+      "role": "Challenge",
+      "basis": "A consumer using the JAR interface expects the same absence semantics as `JarFile`.",
+      "deployment": "runtime",
+      "control": "U41.3",
+      "expected": {
+        "parent": {
+          "return": "the stored entry equals the original file: true; original end record declares 0 bytes, container end record declares 9; Boot NestedJarFile(container, lib/original.jar): kind NESTED_ZIP, comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, data (1)=01; JDK JarFile(original): comment null, 1.dat comment null data (1)=01; JDK JarFile(container): comment String(9)=container"
+        },
+        "fix": {
+          "return": "the stored entry equals the original file: true; original end record declares 0 bytes, container end record declares 9; Boot NestedJarFile(container, lib/original.jar): kind NESTED_ZIP, comment null, then 1.dat found, data (1)=01; JDK JarFile(original): comment null, 1.dat comment null data (1)=01; JDK JarFile(container): comment String(9)=container"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.loader.zip.ZipContent",
+        "org.springframework.boot.loader.jar.NestedJarFile"
+      ],
+      "args": [
+        "JAR view of the stored original"
+      ],
+      "history": "On the original file call `new NestedJarFile(file).getComment()` while open alongside the JDK reader.",
+      "prediction": "Boot throws the wrapped EOF failure → Boot returns `null`. JDK returns `null` in both runs.",
+      "refutation": "Only the direct ZIP view returns null on the merge."
+    },
+    {
+      "id": "U41.5",
+      "role": "Variation",
+      "basis": "An executable archive reads its own classes this way. A directory view takes the comment position and length of the archive that holds it, so an absent comment is the same read of zero bytes.",
+      "deployment": "runtime",
+      "control": "U41.3",
+      "expected": {
+        "parent": {
+          "return": "container end record declares 0 bytes; Boot NestedJarFile(container, classes/): kind NESTED_DIRECTORY, comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, data (1)=01; JDK JarFile(container): comment null, classes/1.dat comment null data (1)=01"
+        },
+        "fix": {
+          "return": "container end record declares 0 bytes; Boot NestedJarFile(container, classes/): kind NESTED_DIRECTORY, comment null, then 1.dat found, data (1)=01; JDK JarFile(container): comment null, classes/1.dat comment null data (1)=01"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.loader.zip.ZipContent",
+        "org.springframework.boot.loader.jar.NestedJarFile"
+      ],
+      "args": [
+        "JAR view of a directory"
+      ],
+      "history": "Write a container without an archive comment that holds a directory `classes/` with `1.dat` in it, and read `new NestedJarFile(container, \"classes/\").getComment()`.",
+      "prediction": "Boot throws the wrapped EOF failure → Boot returns `null`. `1.dat` is read through the same view on both, and the JDK returns `null` for the container on both.",
+      "refutation": "The directory view returns null on the parent, or fails on the merge."
+    },
+    {
+      "id": "U41.6",
+      "role": "Challenge",
+      "basis": "The class says content must not be used after `close()`, and the existing test expects this message for an archive that has a comment. The merge answers an absent comment without reading, so it has to check for a closed file itself.",
+      "deployment": "runtime",
+      "control": "U41.3",
+      "expected": {
+        "parent": {
+          "return": "end record declares a comment of 0 bytes; Boot ZipContent after close(): throws java.lang.IllegalStateException(Zip content closed) caused by java.io.UncheckedIOException(java.nio.channels.ClosedChannelException) caused by java.nio.channels.ClosedChannelException(no message); opened again: comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, size 1, comment null; JDK JarFile: comment null, 1.dat comment null data (1)=01"
+        },
+        "fix": {
+          "return": "end record declares a comment of 0 bytes; Boot ZipContent after close(): throws java.lang.IllegalStateException(Zip content closed); opened again: comment null, then 1.dat found, size 1, comment null; JDK JarFile: comment null, 1.dat comment null data (1)=01"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.loader.zip.ZipContent"
+      ],
+      "args": [
+        "closed"
+      ],
+      "history": "Open the original file with `ZipContent.open`, close it, and call `getComment()` on the closed content. Then open the same path again and read the comment.",
+      "prediction": "After `close()` both throw `IllegalStateException` with the message `Zip content closed`. The parent’s is caused by the `UncheckedIOException` of a `ClosedChannelException` → the merge’s has no cause. Opened again, the comment is the EOF failure → `null`.",
+      "refutation": "The merge returns `null` from closed content, or the parent returns a value."
+    }
+  ]
+}
