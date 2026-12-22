@@ -1,0 +1,142 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "06221c3ee47cdee8c309bfb53578fbb5b617cf3799c0cdccff36b08635ca2152",
+  "runtimeSha256": "047f3505c16addd9ea033aff8ad244c9899a163ef3d6b3e7ebeb1dea12c548d7",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "25205221aaa78ff74e151a53a7fa11ad3164acfb28696432a4f7e80b4a65b8fa",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "latin-1": {
+      "callerClasses": {
+        "PublicCaller.class": "beb56e7dfbcef6b54751741a6a374d08b7e6f8111b3a7a37a2fca570b70bcb2e",
+        "Recorder.class": "efaa64618669f6ade1d6d1e9ff048e01f26dba27a4d4e7e52c3158624c04ec7e",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U45.1",
+          "outcome": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; getInputStream() equals the file: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U45.2",
+          "outcome": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (3)=E2 82 AC; toString() gives String(3)=\\u00E2\\u0082\\u00AC code points U+00E2 U+0082 U+00AC; getInputStream() equals the file: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U45.3",
+          "outcome": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 65; toString() gives String(4)=cafe code points U+0063 U+0061 U+0066 U+0065; getInputStream() equals the file: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U45.4",
+          "outcome": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; length() 5; charAt(3) U+00C3; getInputStream() reads (5)=63 61 66 C3 A9, equal to the file: true; a UTF-8 reader of the file gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U45.5",
+          "outcome": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; Binder binds label as String: String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; as byte[]: (5)=63 61 66 C3 A9, equal to the file: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U45.6",
+          "outcome": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 E9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U45.1",
+          "outcome": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U45.2",
+          "outcome": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (3)=E2 82 AC; toString() gives String(1)=\\u20AC code points U+20AC; getInputStream() equals the file: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U45.3",
+          "outcome": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 65; toString() gives String(4)=cafe code points U+0063 U+0061 U+0066 U+0065; getInputStream() equals the file: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U45.4",
+          "outcome": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; length() 4; charAt(3) U+00E9; getInputStream() reads (5)=63 61 66 C3 A9, equal to the file: true; a UTF-8 reader of the file gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U45.5",
+          "outcome": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; Binder binds label as String: String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; as byte[]: (5)=63 61 66 C3 A9, equal to the file: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U45.6",
+          "outcome": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 E9; toString() gives String(4)=caf\\uFFFD code points U+0063 U+0061 U+0066 U+FFFD; getInputStream() equals the file: true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    },
+    "utf-8": {
+      "callerClasses": {
+        "PublicCaller.class": "beb56e7dfbcef6b54751741a6a374d08b7e6f8111b3a7a37a2fca570b70bcb2e",
+        "Recorder.class": "efaa64618669f6ade1d6d1e9ff048e01f26dba27a4d4e7e52c3158624c04ec7e",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U45.7",
+          "outcome": {
+            "return": "JDK 17, default charset UTF-8; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U45.7",
+          "outcome": {
+            "return": "JDK 17, default charset UTF-8; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

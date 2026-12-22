@@ -1,0 +1,118 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "41b0bd5c14e561dfa0ccce212caf6a81d63b71ec42650d4a7da040099f60e70b",
+  "runtimeSha256": "6de8afdbc6aba1ddbaf879b5649e58b5d8e5cabc6b32e69fd409180650951f37",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "6881c164bbaac0d04fed16bd2b6caa698cb0679f274410426947883d9469b30f",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller$1.class": "b3cc3fd9b8b5dc0672f1073e8badac2118ce269ac3b747fd5087450997f6d994",
+        "PublicCaller.class": "89402b58029aa107947fee7b027a4ca36b84582d1672ee5620c130883d0932c1",
+        "Recorder.class": "efaa64618669f6ade1d6d1e9ff048e01f26dba27a4d4e7e52c3158624c04ec7e",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U42.1",
+          "outcome": {
+            "return": "length() gives the long 2147483648, which narrows to the int -2147483648; Content.of(file) throws java.lang.IllegalArgumentException('size' must not be negative), no cause"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U42.2",
+          "outcome": {
+            "return": "length() gives the long 4294967296, which narrows to the int 0; Content.of(file) returns content, size() 0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U42.3",
+          "outcome": {
+            "return": "length() gives the long 2147483647, which narrows to the int 2147483647; Content.of(file) returns content, size() 2147483647"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U42.4",
+          "outcome": {
+            "return": "first: length() gives the long 7, which narrows to the int 7; Content.of(file) returns content, size() 7; second: length() gives the long 4294967303, which narrows to the int 7; Content.of(file) returns content, size() 7; the consumer recorded [7, 7]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U42.5",
+          "outcome": {
+            "return": "Files.size gives 4294967303 for a plain java.io.File, which narrows to the int 7; Content.of(file) returns content, size() 7; TarArchive.writeTo throws java.io.IOException(Request to write '8192' bytes exceeds size in header of '7' bytes for entry 'payload'), no cause"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U42.6",
+          "outcome": {
+            "return": "Files.size gives 7 for a plain java.io.File, which narrows to the int 7; Content.of(file) returns content, size() 7; TarArchive.writeTo returns; the archive read back holds entry payload header size 7 data (7)=41 42 43 44 45 46 47"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U42.1",
+          "outcome": {
+            "return": "length() gives the long 2147483648, which narrows to the int -2147483648; Content.of(file) throws java.lang.IllegalStateException('file' is too large (2147483648 bytes) to be used as content), no cause"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U42.2",
+          "outcome": {
+            "return": "length() gives the long 4294967296, which narrows to the int 0; Content.of(file) throws java.lang.IllegalStateException('file' is too large (4294967296 bytes) to be used as content), no cause"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U42.3",
+          "outcome": {
+            "return": "length() gives the long 2147483647, which narrows to the int 2147483647; Content.of(file) returns content, size() 2147483647"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U42.4",
+          "outcome": {
+            "return": "first: length() gives the long 7, which narrows to the int 7; Content.of(file) returns content, size() 7; second: length() gives the long 4294967303, which narrows to the int 7; Content.of(file) throws java.lang.IllegalStateException('file' is too large (4294967303 bytes) to be used as content), no cause; the consumer recorded [7]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U42.5",
+          "outcome": {
+            "return": "Files.size gives 4294967303 for a plain java.io.File, which narrows to the int 7; Content.of(file) throws java.lang.IllegalStateException('file' is too large (4294967303 bytes) to be used as content), no cause; no layout is written"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U42.6",
+          "outcome": {
+            "return": "Files.size gives 7 for a plain java.io.File, which narrows to the int 7; Content.of(file) returns content, size() 7; TarArchive.writeTo returns; the archive read back holds entry payload header size 7 data (7)=41 42 43 44 45 46 47"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

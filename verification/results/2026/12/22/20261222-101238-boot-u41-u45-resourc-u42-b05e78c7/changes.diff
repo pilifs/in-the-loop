@@ -1,0 +1,618 @@
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/50382/0ecdaa659e8ee465b30ec950f2ca59a8f75380e3-f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a/runs/20261222-101238-boot-u41-u45-resourc-u42-b05e78c7/execution.json
+@@ -0,0 +1,364 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/spring-projects/spring-boot/pull/50382",
++  "revisions": {
++    "parent": "0ecdaa659e8ee465b30ec950f2ca59a8f75380e3",
++    "fix": "f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a"
++  },
++  "job": "20261222-101238-boot-u41-u45-resourc-u42-b05e78c7",
++  "planSha256": "8aa3ad736a9cd70d94a51f06b23a6f2f9c90f41f8ee31aff7d9df44dc789a82e",
++  "handoffSha256": "91dd4c73cb3f5235da6c6106c0af24a83c2324f2d24be8cf7c40b0e6280ef883",
++  "rows": [
++    {
++      "claim": "U42.1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "length() gives the long 2147483648, which narrows to the int -2147483648; Content.of(file) throws java.lang.IllegalArgumentException('size' must not be negative), no cause"
++      }
++    },
++    {
++      "claim": "U42.2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "length() gives the long 4294967296, which narrows to the int 0; Content.of(file) returns content, size() 0"
++      }
++    },
++    {
++      "claim": "U42.3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "length() gives the long 2147483647, which narrows to the int 2147483647; Content.of(file) returns content, size() 2147483647"
++      }
++    },
++    {
++      "claim": "U42.4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "first: length() gives the long 7, which narrows to the int 7; Content.of(file) returns content, size() 7; second: length() gives the long 4294967303, which narrows to the int 7; Content.of(file) returns content, size() 7; the consumer recorded [7, 7]"
++      }
++    },
++    {
++      "claim": "U42.5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "Files.size gives 4294967303 for a plain java.io.File, which narrows to the int 7; Content.of(file) returns content, size() 7; TarArchive.writeTo throws java.io.IOException(Request to write '8192' bytes exceeds size in header of '7' bytes for entry 'payload'), no cause"
++      }
++    },
++    {
++      "claim": "U42.6",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "Files.size gives 7 for a plain java.io.File, which narrows to the int 7; Content.of(file) returns content, size() 7; TarArchive.writeTo returns; the archive read back holds entry payload header size 7 data (7)=41 42 43 44 45 46 47"
++      }
++    },
++    {
++      "claim": "U42.1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "length() gives the long 2147483648, which narrows to the int -2147483648; Content.of(file) throws java.lang.IllegalStateException('file' is too large (2147483648 bytes) to be used as content), no cause"
++      }
++    },
++    {
++      "claim": "U42.2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "length() gives the long 4294967296, which narrows to the int 0; Content.of(file) throws java.lang.IllegalStateException('file' is too large (4294967296 bytes) to be used as content), no cause"
++      }
++    },
++    {
++      "claim": "U42.3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "length() gives the long 2147483647, which narrows to the int 2147483647; Content.of(file) returns content, size() 2147483647"
++      }
++    },
++    {
++      "claim": "U42.4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "first: length() gives the long 7, which narrows to the int 7; Content.of(file) returns content, size() 7; second: length() gives the long 4294967303, which narrows to the int 7; Content.of(file) throws java.lang.IllegalStateException('file' is too large (4294967303 bytes) to be used as content), no cause; the consumer recorded [7]"
++      }
++    },
++    {
++      "claim": "U42.5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "Files.size gives 4294967303 for a plain java.io.File, which narrows to the int 7; Content.of(file) throws java.lang.IllegalStateException('file' is too large (4294967303 bytes) to be used as content), no cause; no layout is written"
++      }
++    },
++    {
++      "claim": "U42.6",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "Files.size gives 7 for a plain java.io.File, which narrows to the int 7; Content.of(file) returns content, size() 7; TarArchive.writeTo returns; the archive read back holds entry payload header size 7 data (7)=41 42 43 44 45 46 47"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "U42.1",
++      "U42.2",
++      "U42.3",
++      "U42.4",
++      "U42.5",
++      "U42.6"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "17.0.21+9",
++          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++          "vendor": "Eclipse Adoptium"
++        },
++        "resolved": {
++          "version": "17.0.21+9",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
++        },
++        "receiptKey": "fa5981dfbe0e5b58ca55d98cfc308b0961bf0d72ca2808d4989cb281ce55f645",
++        "jobReceiptSha256": "effb5dd262016707518ed8d121ca532b4033689ef8fbf6925ceafa343b40672a",
++        "revisions": {
++          "parent": "0ecdaa659e8ee465b30ec950f2ca59a8f75380e3",
++          "fix": "f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "17.0.21+9",
++          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
++          "vendor": "Eclipse Adoptium"
++        },
++        "resolved": {
++          "version": "17.0.21+9",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
++        },
++        "receiptKey": "fa5981dfbe0e5b58ca55d98cfc308b0961bf0d72ca2808d4989cb281ce55f645",
++        "jobReceiptSha256": "effb5dd262016707518ed8d121ca532b4033689ef8fbf6925ceafa343b40672a",
++        "revisions": {
++          "parent": "0ecdaa659e8ee465b30ec950f2ca59a8f75380e3",
++          "fix": "f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpathFrom": {
++    "runtime": {
++      "receipt": "fa5981dfbe0e5b58ca55d98cfc308b0961bf0d72ca2808d4989cb281ce55f645",
++      "module": "spring-boot-project/spring-boot-tools/spring-boot-buildpack-platform",
++      "exceptions": []
++    }
++  },
++  "retainedArtifacts": {
++    "reused": true,
++    "digest": "71c2d461b3e80dc15e42714f83b42b10c6640ca3e2ec9a6b344fd2ab11037eb8"
++  },
++  "freshBuilds": "fresh-builds.json",
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "d421f2b8e32fd324edd8ca553e7d8ef21c6920afbb96a13b343000e879e3fac3",
++    "fields": {
++      "plan": "b1f79243a2df4f47218e19140f2b9a775ac3bc5d8631e017a6244fd7142dda01",
++      "handoff": "f26beee8a172970afd40c3d210b851265f249f1c6a6cf1547cc950ca992d1172",
++      "jdk": "397141611c4978041c0bdc524f6365e9eb3b8d9f23debad569ed1f619bd9daf1",
++      "orderedClasspaths": "fb144654d855ff6d484e0cee22dd2bdf9ec87584652ca1e15eefe1a1493dc4c8",
++      "caller": "07f9aeb59255c5ea461c9d5aaf247916816311c5d82ac94a305c0241ce74d1aa",
++      "inputs": "e088562856df58d67716f2782b4c14b67df4b3babd222ad37691f5ac9865b6c7",
++      "runtime": "99c59f0f01a478c3ca9fb0cd4423042b39951d0f54c7299bd4f6e8e985b8a207",
++      "classOrigins": "fb92d654e4784709700c4d14858191666e069a07094b0c27b19ff6c1638e93df",
++      "measurement": "6db2a76b5407a6ebafd2de83ca7d1a558eaf0de58cc86caa14976f3ff417b9b0"
++    },
++    "records": {
++      "observations.json": "7dc269cc3686cb8a7d9e39b09a7d18ede7f4151c438555c8b179f470560b10cf",
++      "runtime.json": "6de8afdbc6aba1ddbaf879b5649e58b5d8e5cabc6b32e69fd409180650951f37"
++    }
++  },
++  "classpath": {
++    "runtime": {
++      "fix": [
++        {
++          "file": "fix/spring-boot-buildpack-platform-3.5.15-SNAPSHOT.jar",
++          "sha256": "b8d12453ec1d18c22f76ca43d9474b2491b3c4270e1437866313a9183d6bf00a"
++        },
++        {
++          "file": "dependencies/jackson-module-parameter-names-2.21.3.jar",
++          "sha256": "4905644b60627c3813c7c3a302fd0becca32ce19b065d0300652714572d9a969"
++        },
++        {
++          "file": "dependencies/jackson-core-2.21.3.jar",
++          "sha256": "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb"
++        },
++        {
++          "file": "dependencies/jackson-databind-2.21.3.jar",
++          "sha256": "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25"
++        },
++        {
++          "file": "dependencies/jna-platform-5.17.0.jar",
++          "sha256": "b7e3d46c87bad2eb409b0e704916bcd81206168e357312dfddd0e253679cd9e0"
++        },
++        {
++          "file": "dependencies/commons-compress-1.27.1.jar",
++          "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
++        },
++        {
++          "file": "dependencies/httpclient5-5.5.2.jar",
++          "sha256": "5aec3f3447ec816e593e380b59fbe3e42083318af6b215bc177386f7742f6146"
++        },
++        {
++          "file": "dependencies/spring-core-6.2.18.jar",
++          "sha256": "8f4e9f833b952c9af78e7aa1e38d742df4471648e39bc5696d2f03c0543208d5"
++        },
++        {
++          "file": "dependencies/tomlj-1.0.0.jar",
++          "sha256": "32697c7567b2921c473678a820b13fc64700aa87bb14576eeb48d0ed5847cfd4"
++        },
++        {
++          "file": "dependencies/antlr4-runtime-4.7.2.jar",
++          "sha256": "4c518b87d4bdff8b44cd8cbc1af816e944b62a3fe5b80b781501cf1f4759bbc4"
++        },
++        {
++          "file": "dependencies/jsr305-3.0.2.jar",
++          "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
++        },
++        {
++          "file": "dependencies/commons-codec-1.18.0.jar",
++          "sha256": "ba005f304cef92a3dede24a38ad5ac9b8afccf0d8f75839d6c1338634cf7f6e4"
++        },
++        {
++          "file": "dependencies/commons-io-2.16.1.jar",
++          "sha256": "f41f7baacd716896447ace9758621f62c1c6b0a91d89acee488da26fc477c84f"
++        },
++        {
++          "file": "dependencies/commons-lang3-3.17.0.jar",
++          "sha256": "6ee731df5c8e5a2976a1ca023b6bb320ea8d3539fbe64c8a1d5cb765127c33b4"
++        },
++        {
++          "file": "dependencies/jna-5.17.0.jar",
++          "sha256": "b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0"
++        },
++        {
++          "file": "dependencies/httpcore5-h2-5.3.6.jar",
++          "sha256": "479a8aa5e6f99030a2a446a68d1f62320698932746f811fc656a1ea06b94184d"
++        },
++        {
++          "file": "dependencies/httpcore5-5.3.6.jar",
++          "sha256": "8fb4528d3e970aca440523a1bd698a389fa710ecfea4c5c6096698b86d1669ce"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.17.jar",
++          "sha256": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++        },
++        {
++          "file": "dependencies/spring-jcl-6.2.18.jar",
++          "sha256": "c0c0f3b2a22799cc04b91419c0b057e6470d1c58e5f3827852e7defa36514f14"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/spring-boot-buildpack-platform-3.5.15-SNAPSHOT.jar",
++          "sha256": "a0e6c41f966b515e9cac6dc0b8f3f6de8070c9fba0be31684358d0e21b3980f0"
++        },
++        {
++          "file": "dependencies/jackson-module-parameter-names-2.21.3.jar",
++          "sha256": "4905644b60627c3813c7c3a302fd0becca32ce19b065d0300652714572d9a969"
++        },
++        {
++          "file": "dependencies/jackson-core-2.21.3.jar",
++          "sha256": "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb"
++        },
++        {
++          "file": "dependencies/jackson-databind-2.21.3.jar",
++          "sha256": "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25"
++        },
++        {
++          "file": "dependencies/jna-platform-5.17.0.jar",
++          "sha256": "b7e3d46c87bad2eb409b0e704916bcd81206168e357312dfddd0e253679cd9e0"
++        },
++        {
++          "file": "dependencies/commons-compress-1.27.1.jar",
++          "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
++        },
++        {
++          "file": "dependencies/httpclient5-5.5.2.jar",
++          "sha256": "5aec3f3447ec816e593e380b59fbe3e42083318af6b215bc177386f7742f6146"
++        },
++        {
++          "file": "dependencies/spring-core-6.2.18.jar",
++          "sha256": "8f4e9f833b952c9af78e7aa1e38d742df4471648e39bc5696d2f03c0543208d5"
++        },
++        {
++          "file": "dependencies/tomlj-1.0.0.jar",
++          "sha256": "32697c7567b2921c473678a820b13fc64700aa87bb14576eeb48d0ed5847cfd4"
++        },
++        {
++          "file": "dependencies/antlr4-runtime-4.7.2.jar",
++          "sha256": "4c518b87d4bdff8b44cd8cbc1af816e944b62a3fe5b80b781501cf1f4759bbc4"
++        },
++        {
++          "file": "dependencies/jsr305-3.0.2.jar",
++          "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
++        },
++        {
++          "file": "dependencies/commons-codec-1.18.0.jar",
++          "sha256": "ba005f304cef92a3dede24a38ad5ac9b8afccf0d8f75839d6c1338634cf7f6e4"
++        },
++        {
++          "file": "dependencies/commons-io-2.16.1.jar",
++          "sha256": "f41f7baacd716896447ace9758621f62c1c6b0a91d89acee488da26fc477c84f"
++        },
++        {
++          "file": "dependencies/commons-lang3-3.17.0.jar",
++          "sha256": "6ee731df5c8e5a2976a1ca023b6bb320ea8d3539fbe64c8a1d5cb765127c33b4"
++        },
++        {
++          "file": "dependencies/jna-5.17.0.jar",
++          "sha256": "b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0"
++        },
++        {
++          "file": "dependencies/httpcore5-h2-5.3.6.jar",
++          "sha256": "479a8aa5e6f99030a2a446a68d1f62320698932746f811fc656a1ea06b94184d"
++        },
++        {
++          "file": "dependencies/httpcore5-5.3.6.jar",
++          "sha256": "8fb4528d3e970aca440523a1bd698a389fa710ecfea4c5c6096698b86d1669ce"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.17.jar",
++          "sha256": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++        },
++        {
++          "file": "dependencies/spring-jcl-6.2.18.jar",
++          "sha256": "c0c0f3b2a22799cc04b91419c0b057e6470d1c58e5f3827852e7defa36514f14"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "17.0.21"
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/50382/0ecdaa659e8ee465b30ec950f2ca59a8f75380e3-f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a/runs/20261222-101238-boot-u41-u45-resourc-u42-b05e78c7/fresh-builds.json
+@@ -0,0 +1,40 @@
++[
++  {
++    "side": "fix",
++    "jar": "spring-boot-buildpack-platform-3.5.15-SNAPSHOT.jar",
++    "setupSha256": "027659ab44e095ad92c49657878ca9420b7989a879bad57c151d222a7ac46c1b",
++    "executedSha256": "b8d12453ec1d18c22f76ca43d9474b2491b3c4270e1437866313a9183d6bf00a",
++    "level": "entries",
++    "entries": {
++      "count": 214,
++      "sha256": "30342e6e8828561956611a6609351818e0785c34ac03c2d484bd8bbc959ef92c"
++    },
++    "changedClasses": {
++      "org/springframework/boot/buildpack/platform/docker/LogUpdateEvent$1.class": "e942dc7685826f2e83aa3c0b7cd077fc2c1ee0de79daecbc2aaf84472317065d",
++      "org/springframework/boot/buildpack/platform/docker/LogUpdateEvent$StreamType.class": "44477b4783b9db786c590fdc60ac4e16fc8af4aec6e1189ae84ff6b0c2cbaa56",
++      "org/springframework/boot/buildpack/platform/docker/LogUpdateEvent.class": "3a541dab14eef37a5b7b59847fe199cb86f1f740e8033bcedffc447395546187",
++      "org/springframework/boot/buildpack/platform/io/Content$1.class": "69f0d4db23951a9316a9db3f4af438040c376100172dd82455af9e13e121b00e",
++      "org/springframework/boot/buildpack/platform/io/Content.class": "f0ca52eb08b5655023fe266913d2e9b735dcf3af34160e49c8ed712109eb18be"
++    },
++    "memberChanges": {}
++  },
++  {
++    "side": "parent",
++    "jar": "spring-boot-buildpack-platform-3.5.15-SNAPSHOT.jar",
++    "setupSha256": "5bac269ce0a1bc9edce61bd94607f7b97af4fc35d2e9e28ed500d6b094a4c249",
++    "executedSha256": "a0e6c41f966b515e9cac6dc0b8f3f6de8070c9fba0be31684358d0e21b3980f0",
++    "level": "entries",
++    "entries": {
++      "count": 214,
++      "sha256": "52dbd4fa149ea0f05ecab9c7a18b69ad88dddf9a7bc13da52739cf1b86919118"
++    },
++    "changedClasses": {
++      "org/springframework/boot/buildpack/platform/docker/LogUpdateEvent$1.class": "e942dc7685826f2e83aa3c0b7cd077fc2c1ee0de79daecbc2aaf84472317065d",
++      "org/springframework/boot/buildpack/platform/docker/LogUpdateEvent$StreamType.class": "7acadfd45cb01531898c083fba97e38c654550db5fd31fc11421df023e5668a7",
++      "org/springframework/boot/buildpack/platform/docker/LogUpdateEvent.class": "4815501ccef743a39e182b35de8b087879cb71dfac39f93ed0aa3b9e9abb22e8",
++      "org/springframework/boot/buildpack/platform/io/Content$1.class": "ace720026d2183cd936b8c18672ed17b7f71bce382079402e2e44f608162b5e3",
++      "org/springframework/boot/buildpack/platform/io/Content.class": "29f11b62faaa4f913f15eb57b681279e5531f649b70253d01be43db4a6693eae"
++    },
++    "memberChanges": {}
++  }
++]
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/50382/0ecdaa659e8ee465b30ec950f2ca59a8f75380e3-f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a/runs/20261222-101238-boot-u41-u45-resourc-u42-b05e78c7/observations.json
+@@ -0,0 +1,118 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "41b0bd5c14e561dfa0ccce212caf6a81d63b71ec42650d4a7da040099f60e70b",
++  "runtimeSha256": "6de8afdbc6aba1ddbaf879b5649e58b5d8e5cabc6b32e69fd409180650951f37",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "6881c164bbaac0d04fed16bd2b6caa698cb0679f274410426947883d9469b30f",
++    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
++  },
++  "deployments": {
++    "runtime": {
++      "callerClasses": {
++        "PublicCaller$1.class": "b3cc3fd9b8b5dc0672f1073e8badac2118ce269ac3b747fd5087450997f6d994",
++        "PublicCaller.class": "89402b58029aa107947fee7b027a4ca36b84582d1672ee5620c130883d0932c1",
++        "Recorder.class": "efaa64618669f6ade1d6d1e9ff048e01f26dba27a4d4e7e52c3158624c04ec7e",
++        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "U42.1",
++          "outcome": {
++            "return": "length() gives the long 2147483648, which narrows to the int -2147483648; Content.of(file) throws java.lang.IllegalArgumentException('size' must not be negative), no cause"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U42.2",
++          "outcome": {
++            "return": "length() gives the long 4294967296, which narrows to the int 0; Content.of(file) returns content, size() 0"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U42.3",
++          "outcome": {
++            "return": "length() gives the long 2147483647, which narrows to the int 2147483647; Content.of(file) returns content, size() 2147483647"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U42.4",
++          "outcome": {
++            "return": "first: length() gives the long 7, which narrows to the int 7; Content.of(file) returns content, size() 7; second: length() gives the long 4294967303, which narrows to the int 7; Content.of(file) returns content, size() 7; the consumer recorded [7, 7]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U42.5",
++          "outcome": {
++            "return": "Files.size gives 4294967303 for a plain java.io.File, which narrows to the int 7; Content.of(file) returns content, size() 7; TarArchive.writeTo throws java.io.IOException(Request to write '8192' bytes exceeds size in header of '7' bytes for entry 'payload'), no cause"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U42.6",
++          "outcome": {
++            "return": "Files.size gives 7 for a plain java.io.File, which narrows to the int 7; Content.of(file) returns content, size() 7; TarArchive.writeTo returns; the archive read back holds entry payload header size 7 data (7)=41 42 43 44 45 46 47"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U42.1",
++          "outcome": {
++            "return": "length() gives the long 2147483648, which narrows to the int -2147483648; Content.of(file) throws java.lang.IllegalStateException('file' is too large (2147483648 bytes) to be used as content), no cause"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U42.2",
++          "outcome": {
++            "return": "length() gives the long 4294967296, which narrows to the int 0; Content.of(file) throws java.lang.IllegalStateException('file' is too large (4294967296 bytes) to be used as content), no cause"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U42.3",
++          "outcome": {
++            "return": "length() gives the long 2147483647, which narrows to the int 2147483647; Content.of(file) returns content, size() 2147483647"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U42.4",
++          "outcome": {
++            "return": "first: length() gives the long 7, which narrows to the int 7; Content.of(file) returns content, size() 7; second: length() gives the long 4294967303, which narrows to the int 7; Content.of(file) throws java.lang.IllegalStateException('file' is too large (4294967303 bytes) to be used as content), no cause; the consumer recorded [7]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U42.5",
++          "outcome": {
++            "return": "Files.size gives 4294967303 for a plain java.io.File, which narrows to the int 7; Content.of(file) throws java.lang.IllegalStateException('file' is too large (4294967303 bytes) to be used as content), no cause; no layout is written"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U42.6",
++          "outcome": {
++            "return": "Files.size gives 7 for a plain java.io.File, which narrows to the int 7; Content.of(file) returns content, size() 7; TarArchive.writeTo returns; the archive read back holds entry payload header size 7 data (7)=41 42 43 44 45 46 47"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/50382/0ecdaa659e8ee465b30ec950f2ca59a8f75380e3-f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a/runs/20261222-101238-boot-u41-u45-resourc-u42-b05e78c7/runtime.json
+@@ -0,0 +1,84 @@
++{
++  "cache": "prepared",
++  "jdk": "17.0.21.0+9-tem",
++  "jdkReleaseSha256": "9568390645661374febde48f3c7a019f21cb116d6e4c627de29c119aa7bd0efc",
++  "sha256": {
++    "fix/spring-boot-buildpack-platform-3.5.15-SNAPSHOT.jar": "b8d12453ec1d18c22f76ca43d9474b2491b3c4270e1437866313a9183d6bf00a",
++    "dependencies/jackson-module-parameter-names-2.21.3.jar": "4905644b60627c3813c7c3a302fd0becca32ce19b065d0300652714572d9a969",
++    "dependencies/jackson-core-2.21.3.jar": "baf8b739e9d9b93bcdb33f25046bfdb8dbd74c97de2a8698539fbe0c7eeac0bb",
++    "dependencies/jackson-databind-2.21.3.jar": "f397563d8e67630c10cab8c2334ca0e55af832fa3ebde160a379c2c96d43bf25",
++    "dependencies/jna-platform-5.17.0.jar": "b7e3d46c87bad2eb409b0e704916bcd81206168e357312dfddd0e253679cd9e0",
++    "dependencies/commons-compress-1.27.1.jar": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16",
++    "dependencies/httpclient5-5.5.2.jar": "5aec3f3447ec816e593e380b59fbe3e42083318af6b215bc177386f7742f6146",
++    "dependencies/spring-core-6.2.18.jar": "8f4e9f833b952c9af78e7aa1e38d742df4471648e39bc5696d2f03c0543208d5",
++    "dependencies/tomlj-1.0.0.jar": "32697c7567b2921c473678a820b13fc64700aa87bb14576eeb48d0ed5847cfd4",
++    "dependencies/antlr4-runtime-4.7.2.jar": "4c518b87d4bdff8b44cd8cbc1af816e944b62a3fe5b80b781501cf1f4759bbc4",
++    "dependencies/jsr305-3.0.2.jar": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
++    "dependencies/commons-codec-1.18.0.jar": "ba005f304cef92a3dede24a38ad5ac9b8afccf0d8f75839d6c1338634cf7f6e4",
++    "dependencies/commons-io-2.16.1.jar": "f41f7baacd716896447ace9758621f62c1c6b0a91d89acee488da26fc477c84f",
++    "dependencies/commons-lang3-3.17.0.jar": "6ee731df5c8e5a2976a1ca023b6bb320ea8d3539fbe64c8a1d5cb765127c33b4",
++    "dependencies/jna-5.17.0.jar": "b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0",
++    "dependencies/httpcore5-h2-5.3.6.jar": "479a8aa5e6f99030a2a446a68d1f62320698932746f811fc656a1ea06b94184d",
++    "dependencies/httpcore5-5.3.6.jar": "8fb4528d3e970aca440523a1bd698a389fa710ecfea4c5c6096698b86d1669ce",
++    "dependencies/slf4j-api-2.0.17.jar": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
++    "dependencies/jackson-annotations-2.21.jar": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++    "dependencies/spring-jcl-6.2.18.jar": "c0c0f3b2a22799cc04b91419c0b057e6470d1c58e5f3827852e7defa36514f14",
++    "parent/spring-boot-buildpack-platform-3.5.15-SNAPSHOT.jar": "a0e6c41f966b515e9cac6dc0b8f3f6de8070c9fba0be31684358d0e21b3980f0"
++  },
++  "deployments": {
++    "runtime": {
++      "classpath": {
++        "fix": [
++          "fix/spring-boot-buildpack-platform-3.5.15-SNAPSHOT.jar",
++          "dependencies/jackson-module-parameter-names-2.21.3.jar",
++          "dependencies/jackson-core-2.21.3.jar",
++          "dependencies/jackson-databind-2.21.3.jar",
++          "dependencies/jna-platform-5.17.0.jar",
++          "dependencies/commons-compress-1.27.1.jar",
++          "dependencies/httpclient5-5.5.2.jar",
++          "dependencies/spring-core-6.2.18.jar",
++          "dependencies/tomlj-1.0.0.jar",
++          "dependencies/antlr4-runtime-4.7.2.jar",
++          "dependencies/jsr305-3.0.2.jar",
++          "dependencies/commons-codec-1.18.0.jar",
++          "dependencies/commons-io-2.16.1.jar",
++          "dependencies/commons-lang3-3.17.0.jar",
++          "dependencies/jna-5.17.0.jar",
++          "dependencies/httpcore5-h2-5.3.6.jar",
++          "dependencies/httpcore5-5.3.6.jar",
++          "dependencies/slf4j-api-2.0.17.jar",
++          "dependencies/jackson-annotations-2.21.jar",
++          "dependencies/spring-jcl-6.2.18.jar"
++        ],
++        "parent": [
++          "parent/spring-boot-buildpack-platform-3.5.15-SNAPSHOT.jar",
++          "dependencies/jackson-module-parameter-names-2.21.3.jar",
++          "dependencies/jackson-core-2.21.3.jar",
++          "dependencies/jackson-databind-2.21.3.jar",
++          "dependencies/jna-platform-5.17.0.jar",
++          "dependencies/commons-compress-1.27.1.jar",
++          "dependencies/httpclient5-5.5.2.jar",
++          "dependencies/spring-core-6.2.18.jar",
++          "dependencies/tomlj-1.0.0.jar",
++          "dependencies/antlr4-runtime-4.7.2.jar",
++          "dependencies/jsr305-3.0.2.jar",
++          "dependencies/commons-codec-1.18.0.jar",
++          "dependencies/commons-io-2.16.1.jar",
++          "dependencies/commons-lang3-3.17.0.jar",
++          "dependencies/jna-5.17.0.jar",
++          "dependencies/httpcore5-h2-5.3.6.jar",
++          "dependencies/httpcore5-5.3.6.jar",
++          "dependencies/slf4j-api-2.0.17.jar",
++          "dependencies/jackson-annotations-2.21.jar",
++          "dependencies/spring-jcl-6.2.18.jar"
++        ]
++      },
++      "providers": {
++        "org.apache.commons.compress.archivers.tar.TarArchiveOutputStream": 5,
++        "org.springframework.boot.buildpack.platform.io.Content": 0,
++        "org.springframework.boot.buildpack.platform.io.TarArchive": 0
++      },
++      "compileAgainst": "fix"
++    }
++  }
++}

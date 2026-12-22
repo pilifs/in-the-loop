@@ -1,0 +1,120 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "cf4bb8a6fe47dacb7f3fc3672fe139ab33bc48b4d41f0d2224864bca1e66e069",
+  "runtimeSha256": "c81fc0050459509834d05240e424e1fdaef55f35d56903e9efc6b14ff3adb685",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "f453d692352c00b80c8376ee2538a358bf28229bdbc554d6954a198312bd58f6",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller$Document.class": "a7af3f78a08110d92c5966ece9c09e84da4de75802e655e114a548e02ea98234",
+        "PublicCaller$Flags.class": "400b041b461f7b125fd9d1596b8735358228cf852ccc9c4d97ecd8c7d4353fa0",
+        "PublicCaller$Person.class": "edda8c55d9318dd2950570c9013d898013e3bb4da32151aa2fd6183e16cf24d1",
+        "PublicCaller.class": "7acab801e8c15610a70b66daf8b31ebe752a09be1e1912ab2da92f8bcd30a1f6",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U44.1",
+          "outcome": {
+            "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U44.2",
+          "outcome": {
+            "return": "projection created as a proxy: true; is() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U44.3",
+          "outcome": {
+            "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U44.4",
+          "outcome": {
+            "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U44.5",
+          "outcome": {
+            "return": "projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; equals(itself) does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; then getName() returns String(3)=Ada"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U44.6",
+          "outcome": {
+            "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U44.1",
+          "outcome": {
+            "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U44.2",
+          "outcome": {
+            "return": "projection created as a proxy: true; is() throws java.lang.IllegalStateException(Missing name), no cause"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U44.3",
+          "outcome": {
+            "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U44.4",
+          "outcome": {
+            "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U44.5",
+          "outcome": {
+            "return": "projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; equals(itself) does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; then getName() returns String(3)=Ada"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U44.6",
+          "outcome": {
+            "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

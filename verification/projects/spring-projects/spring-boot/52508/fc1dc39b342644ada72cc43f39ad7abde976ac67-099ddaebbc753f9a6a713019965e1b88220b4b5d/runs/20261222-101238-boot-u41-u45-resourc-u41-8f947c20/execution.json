@@ -1,0 +1,211 @@
+{
+  "schema": "project-execution/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52508",
+  "revisions": {
+    "parent": "fc1dc39b342644ada72cc43f39ad7abde976ac67",
+    "fix": "099ddaebbc753f9a6a713019965e1b88220b4b5d"
+  },
+  "job": "20261222-101238-boot-u41-u45-resourc-u41-8f947c20",
+  "planSha256": "7b3d373348c1de04c20061e594e34fb1243c87c66dd74c4fe9884cddebb2f377",
+  "handoffSha256": "75396b0d5f110a9587b2f633edcc74fb9ba2545e555c79d91b2a87cfd8c0df9f",
+  "rows": [
+    {
+      "claim": "U41.1",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "end record declares a comment of 0 bytes; Boot ZipContent: kind ZIP, comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, size 1, comment null; JDK JarFile: comment null, 1.dat comment null data (1)=01"
+      }
+    },
+    {
+      "claim": "U41.2",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "end record declares a comment of 0 bytes; Boot ZipContent: kind ZIP, comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, size 1, comment String(10)=entry-note; JDK JarFile: comment null, 1.dat comment String(10)=entry-note data (1)=01"
+      }
+    },
+    {
+      "claim": "U41.3",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "end record declares a comment of 5 bytes; Boot ZipContent: kind ZIP, comment String(5)=outer, then 1.dat found, size 1, comment null; JDK JarFile: comment String(5)=outer, 1.dat comment null data (1)=01"
+      }
+    },
+    {
+      "claim": "U41.4",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "the stored entry equals the original file: true; original end record declares 0 bytes, container end record declares 9; Boot NestedJarFile(container, lib/original.jar): kind NESTED_ZIP, comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, data (1)=01; JDK JarFile(original): comment null, 1.dat comment null data (1)=01; JDK JarFile(container): comment String(9)=container"
+      }
+    },
+    {
+      "claim": "U41.5",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "container end record declares 0 bytes; Boot NestedJarFile(container, classes/): kind NESTED_DIRECTORY, comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, data (1)=01; JDK JarFile(container): comment null, classes/1.dat comment null data (1)=01"
+      }
+    },
+    {
+      "claim": "U41.6",
+      "kind": "finite",
+      "side": "parent",
+      "outcome": {
+        "return": "end record declares a comment of 0 bytes; Boot ZipContent after close(): throws java.lang.IllegalStateException(Zip content closed) caused by java.io.UncheckedIOException(java.nio.channels.ClosedChannelException) caused by java.nio.channels.ClosedChannelException(no message); opened again: comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, size 1, comment null; JDK JarFile: comment null, 1.dat comment null data (1)=01"
+      }
+    },
+    {
+      "claim": "U41.1",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "end record declares a comment of 0 bytes; Boot ZipContent: kind ZIP, comment null, then 1.dat found, size 1, comment null; JDK JarFile: comment null, 1.dat comment null data (1)=01"
+      }
+    },
+    {
+      "claim": "U41.2",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "end record declares a comment of 0 bytes; Boot ZipContent: kind ZIP, comment null, then 1.dat found, size 1, comment String(10)=entry-note; JDK JarFile: comment null, 1.dat comment String(10)=entry-note data (1)=01"
+      }
+    },
+    {
+      "claim": "U41.3",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "end record declares a comment of 5 bytes; Boot ZipContent: kind ZIP, comment String(5)=outer, then 1.dat found, size 1, comment null; JDK JarFile: comment String(5)=outer, 1.dat comment null data (1)=01"
+      }
+    },
+    {
+      "claim": "U41.4",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "the stored entry equals the original file: true; original end record declares 0 bytes, container end record declares 9; Boot NestedJarFile(container, lib/original.jar): kind NESTED_ZIP, comment null, then 1.dat found, data (1)=01; JDK JarFile(original): comment null, 1.dat comment null data (1)=01; JDK JarFile(container): comment String(9)=container"
+      }
+    },
+    {
+      "claim": "U41.5",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "container end record declares 0 bytes; Boot NestedJarFile(container, classes/): kind NESTED_DIRECTORY, comment null, then 1.dat found, data (1)=01; JDK JarFile(container): comment null, classes/1.dat comment null data (1)=01"
+      }
+    },
+    {
+      "claim": "U41.6",
+      "kind": "finite",
+      "side": "fix",
+      "outcome": {
+        "return": "end record declares a comment of 0 bytes; Boot ZipContent after close(): throws java.lang.IllegalStateException(Zip content closed); opened again: comment null, then 1.dat found, size 1, comment null; JDK JarFile: comment null, 1.dat comment null data (1)=01"
+      }
+    }
+  ],
+  "roleAdmission": {
+    "eligible": [
+      "U41.1",
+      "U41.2",
+      "U41.3",
+      "U41.4",
+      "U41.5",
+      "U41.6"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "7818e99f67b7a9d808a6a9b4e37c0cc640029d7ea8585b99e50d9f389a069426",
+        "jobReceiptSha256": "067ed2b81e8d5806e0740503a0caf31988362662f5e4caa5de577ed83234a8cb",
+        "revisions": {
+          "parent": "fc1dc39b342644ada72cc43f39ad7abde976ac67",
+          "fix": "099ddaebbc753f9a6a713019965e1b88220b4b5d"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "7818e99f67b7a9d808a6a9b4e37c0cc640029d7ea8585b99e50d9f389a069426",
+        "jobReceiptSha256": "067ed2b81e8d5806e0740503a0caf31988362662f5e4caa5de577ed83234a8cb",
+        "revisions": {
+          "parent": "fc1dc39b342644ada72cc43f39ad7abde976ac67",
+          "fix": "099ddaebbc753f9a6a713019965e1b88220b4b5d"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "classpathFrom": {
+    "runtime": {
+      "receipt": "7818e99f67b7a9d808a6a9b4e37c0cc640029d7ea8585b99e50d9f389a069426",
+      "module": "loader/spring-boot-loader",
+      "exceptions": []
+    }
+  },
+  "retainedArtifacts": {
+    "reused": true,
+    "digest": "b7a9a5e414dd125449020b73c6737850b1bfea58de12cddc46ae162bb0c68c3a"
+  },
+  "measurement": {
+    "schema": "project-measurement/v1",
+    "key": "accc7dc39131980de5778ecf6dac3e1cd556b51391aefbd488376847413b87c3",
+    "fields": {
+      "plan": "2862e88fe4961a431395fc4b9fe80f8f63f316e292ce627289c00b9aa77dc763",
+      "handoff": "205c35b070c8de29c3bf259854b2565c2175d33cb41aceb69fbe2040a21beca7",
+      "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
+      "orderedClasspaths": "6f43aa23126559050afab2ca7a72a2b71d90325650e6ab0349056b3fc6e17823",
+      "caller": "7a46b164ece9b24a63a83ddb6d27a2aded566482ace85671dfb79da734b32f43",
+      "inputs": "f83810c5330167aba954636b96c46ef77489a1b272659385b84b6c5ea4272504",
+      "runtime": "8d63c09fb99aea68759972c93c523ad819e6c6af5cae13efa685e69a9ca771f0",
+      "classOrigins": "5359cb8029b47c989eec918ded4b19a9175c271f959bbbb678cf5a66d5fb6f05",
+      "measurement": "6db2a76b5407a6ebafd2de83ca7d1a558eaf0de58cc86caa14976f3ff417b9b0"
+    },
+    "records": {
+      "observations.json": "874c8acd72906657e81b441b5088abebe34cdfd7e4e5a7159ffbea2e24bd22c6",
+      "runtime.json": "1a65fec47b523132f224af5bd6d1e7263622742169dd32d402250ff4c550872e"
+    }
+  },
+  "classpath": {
+    "runtime": {
+      "fix": [
+        {
+          "file": "fix/spring-boot-loader-4.0.10-SNAPSHOT.jar",
+          "sha256": "de8ed44cb2a34d866f5a30fc9190ebbe663ce9bc385ee484818d540b21dd57e6"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/spring-boot-loader-4.0.10-SNAPSHOT.jar",
+          "sha256": "fe13c00f10710c05cf2e888f7204e725aa984d53ccaf6c736537695043f1d5c2"
+        }
+      ]
+    }
+  },
+  "observations": "observations.json",
+  "jdk": "25.0.5"
+}

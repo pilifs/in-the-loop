@@ -1,0 +1,12 @@
+runtime parent U44.1 {'return': 'projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause'}
+runtime parent U44.2 {'return': 'projection created as a proxy: true; is() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause'}
+runtime parent U44.3 {'return': 'projection created as a proxy: true; getName() returns String(3)=Ada'}
+runtime parent U44.4 {'return': 'projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada'}
+runtime parent U44.5 {'return': 'projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; equals(itself) does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; then getName() returns String(3)=Ada'}
+runtime parent U44.6 {'return': 'projection created as a proxy: true; isActive() returns java.lang.Boolean(true)'}
+runtime fix U44.1 {'return': 'projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause'}
+runtime fix U44.2 {'return': 'projection created as a proxy: true; is() throws java.lang.IllegalStateException(Missing name), no cause'}
+runtime fix U44.3 {'return': 'projection created as a proxy: true; getName() returns String(3)=Ada'}
+runtime fix U44.4 {'return': 'projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada'}
+runtime fix U44.5 {'return': 'projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; equals(itself) does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; then getName() returns String(3)=Ada'}
+runtime fix U44.6 {'return': 'projection created as a proxy: true; isActive() returns java.lang.Boolean(true)'}

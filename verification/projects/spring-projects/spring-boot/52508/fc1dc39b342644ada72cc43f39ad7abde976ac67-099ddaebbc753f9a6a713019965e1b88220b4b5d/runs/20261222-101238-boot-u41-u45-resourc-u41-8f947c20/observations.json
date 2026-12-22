@@ -1,0 +1,117 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "b973ef386360769ac2ddccca4782bf919a2ab5641eeeab6e8fef18fb8aa1561a",
+  "runtimeSha256": "1a65fec47b523132f224af5bd6d1e7263622742169dd32d402250ff4c550872e",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "26fcec36b4550cc6bbbb2593546acb5b8cfe0b93dd6f08552ab1d18758c06c72",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller.class": "f9d813617a6ddac9e81453fe989beb9851d6259d2de0d998ff747713d93de7dc",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U41.1",
+          "outcome": {
+            "return": "end record declares a comment of 0 bytes; Boot ZipContent: kind ZIP, comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, size 1, comment null; JDK JarFile: comment null, 1.dat comment null data (1)=01"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U41.2",
+          "outcome": {
+            "return": "end record declares a comment of 0 bytes; Boot ZipContent: kind ZIP, comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, size 1, comment String(10)=entry-note; JDK JarFile: comment null, 1.dat comment String(10)=entry-note data (1)=01"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U41.3",
+          "outcome": {
+            "return": "end record declares a comment of 5 bytes; Boot ZipContent: kind ZIP, comment String(5)=outer, then 1.dat found, size 1, comment null; JDK JarFile: comment String(5)=outer, 1.dat comment null data (1)=01"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U41.4",
+          "outcome": {
+            "return": "the stored entry equals the original file: true; original end record declares 0 bytes, container end record declares 9; Boot NestedJarFile(container, lib/original.jar): kind NESTED_ZIP, comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, data (1)=01; JDK JarFile(original): comment null, 1.dat comment null data (1)=01; JDK JarFile(container): comment String(9)=container"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U41.5",
+          "outcome": {
+            "return": "container end record declares 0 bytes; Boot NestedJarFile(container, classes/): kind NESTED_DIRECTORY, comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, data (1)=01; JDK JarFile(container): comment null, classes/1.dat comment null data (1)=01"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U41.6",
+          "outcome": {
+            "return": "end record declares a comment of 0 bytes; Boot ZipContent after close(): throws java.lang.IllegalStateException(Zip content closed) caused by java.io.UncheckedIOException(java.nio.channels.ClosedChannelException) caused by java.nio.channels.ClosedChannelException(no message); opened again: comment throws java.io.UncheckedIOException(java.io.EOFException) caused by java.io.EOFException(no message), then 1.dat found, size 1, comment null; JDK JarFile: comment null, 1.dat comment null data (1)=01"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U41.1",
+          "outcome": {
+            "return": "end record declares a comment of 0 bytes; Boot ZipContent: kind ZIP, comment null, then 1.dat found, size 1, comment null; JDK JarFile: comment null, 1.dat comment null data (1)=01"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U41.2",
+          "outcome": {
+            "return": "end record declares a comment of 0 bytes; Boot ZipContent: kind ZIP, comment null, then 1.dat found, size 1, comment String(10)=entry-note; JDK JarFile: comment null, 1.dat comment String(10)=entry-note data (1)=01"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U41.3",
+          "outcome": {
+            "return": "end record declares a comment of 5 bytes; Boot ZipContent: kind ZIP, comment String(5)=outer, then 1.dat found, size 1, comment null; JDK JarFile: comment String(5)=outer, 1.dat comment null data (1)=01"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U41.4",
+          "outcome": {
+            "return": "the stored entry equals the original file: true; original end record declares 0 bytes, container end record declares 9; Boot NestedJarFile(container, lib/original.jar): kind NESTED_ZIP, comment null, then 1.dat found, data (1)=01; JDK JarFile(original): comment null, 1.dat comment null data (1)=01; JDK JarFile(container): comment String(9)=container"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U41.5",
+          "outcome": {
+            "return": "container end record declares 0 bytes; Boot NestedJarFile(container, classes/): kind NESTED_DIRECTORY, comment null, then 1.dat found, data (1)=01; JDK JarFile(container): comment null, classes/1.dat comment null data (1)=01"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U41.6",
+          "outcome": {
+            "return": "end record declares a comment of 0 bytes; Boot ZipContent after close(): throws java.lang.IllegalStateException(Zip content closed); opened again: comment null, then 1.dat found, size 1, comment null; JDK JarFile: comment null, 1.dat comment null data (1)=01"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "622d45c7c6684eb9dee4c66dedcf5be7625bbb27d9199417aa6913d4c89eeb76",
+  "runtimeSha256": "57f5e3e420f71208ea82f785be77bee9cb3a7cd2fdc2a06c9e15c4034c05ee20",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "46e978f274a9465ddf1f1f20b021967fb24461bf463fb177fec8b2f5a1e69619",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller.class": "1eb44a7b08250c2c327df0a788d032535765af955f372d5b526db33c75814258",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U43.1",
+          "outcome": {
+            "return": "buildpack: throws java.lang.IllegalArgumentException; compose: throws java.lang.IllegalArgumentException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U43.2",
+          "outcome": {
+            "return": "buildpack: docker.io/team/my..app:1.0 (domain docker.io, name team/my..app, tag 1.0, digest null); compose: docker.io/team/my..app:1.0 (domain docker.io, name team/my..app, tag 1.0, digest null)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U43.3",
+          "outcome": {
+            "return": "buildpack: docker.io/team/my__app:1.0 (domain docker.io, name team/my__app, tag 1.0, digest null); compose: docker.io/team/my__app:1.0 (domain docker.io, name team/my__app, tag 1.0, digest null)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U43.4",
+          "outcome": {
+            "return": "buildpack: throws java.lang.IllegalArgumentException; compose: throws java.lang.IllegalArgumentException; compose reading the buildpack rendering: nothing to read; buildpack reading the compose rendering: nothing to read"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U43.5",
+          "outcome": {
+            "return": "buildpack: docker.io/team/my._app:1.0 (domain docker.io, name team/my._app, tag 1.0, digest null); compose: docker.io/team/my._app:1.0 (domain docker.io, name team/my._app, tag 1.0, digest null)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U43.6",
+          "outcome": {
+            "return": "buildpack: docker.io/team/my--app:1.0 (domain docker.io, name team/my--app, tag 1.0, digest null); compose: docker.io/team/my--app:1.0 (domain docker.io, name team/my--app, tag 1.0, digest null)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U43.7",
+          "outcome": {
+            "return": "buildpack forJarFile: throws java.lang.IllegalArgumentException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U43.1",
+          "outcome": {
+            "return": "buildpack: docker.io/team/my---app:1.0 (domain docker.io, name team/my---app, tag 1.0, digest null); compose: docker.io/team/my---app:1.0 (domain docker.io, name team/my---app, tag 1.0, digest null)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U43.2",
+          "outcome": {
+            "return": "buildpack: throws java.lang.IllegalArgumentException; compose: throws java.lang.IllegalArgumentException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U43.3",
+          "outcome": {
+            "return": "buildpack: docker.io/team/my__app:1.0 (domain docker.io, name team/my__app, tag 1.0, digest null); compose: docker.io/team/my__app:1.0 (domain docker.io, name team/my__app, tag 1.0, digest null)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U43.4",
+          "outcome": {
+            "return": "buildpack: registry.example:5000/team/my---app:1.0 (domain registry.example:5000, name team/my---app, tag 1.0, digest null); compose: registry.example:5000/team/my---app:1.0 (domain registry.example:5000, name team/my---app, tag 1.0, digest null); compose reading the buildpack rendering: registry.example:5000/team/my---app:1.0 (domain registry.example:5000, name team/my---app, tag 1.0, digest null); buildpack reading the compose rendering: registry.example:5000/team/my---app:1.0 (domain registry.example:5000, name team/my---app, tag 1.0, digest null)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U43.5",
+          "outcome": {
+            "return": "buildpack: throws java.lang.IllegalArgumentException; compose: throws java.lang.IllegalArgumentException"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U43.6",
+          "outcome": {
+            "return": "buildpack: docker.io/team/my--app:1.0 (domain docker.io, name team/my--app, tag 1.0, digest null); compose: docker.io/team/my--app:1.0 (domain docker.io, name team/my--app, tag 1.0, digest null)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U43.7",
+          "outcome": {
+            "return": "buildpack forJarFile: docker.io/library/my---app:1.0 (domain docker.io, name library/my---app, tag 1.0, digest null)"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

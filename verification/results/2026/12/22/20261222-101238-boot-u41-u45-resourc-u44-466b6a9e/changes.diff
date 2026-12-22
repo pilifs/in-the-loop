@@ -1,0 +1,576 @@
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/execution.json
+@@ -0,0 +1,363 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/spring-projects/spring-boot/pull/53002",
++  "revisions": {
++    "parent": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd",
++    "fix": "e27cc0d10a1d2ae929429e8c0b690a74c4229078"
++  },
++  "job": "20261222-101238-boot-u41-u45-resourc-u44-466b6a9e",
++  "planSha256": "ff2eda61877c28f8dd686efedf2073b7b0dfeedd21b568714790014766ac7875",
++  "handoffSha256": "b68489de2f9109f18ac995e5195556d9a6f6d8336139b0ff79b409180ba8fc6d",
++  "rows": [
++    {
++      "claim": "U44.1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
++      }
++    },
++    {
++      "claim": "U44.2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "projection created as a proxy: true; is() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
++      }
++    },
++    {
++      "claim": "U44.3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
++      }
++    },
++    {
++      "claim": "U44.4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
++      }
++    },
++    {
++      "claim": "U44.5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; equals(itself) does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; then getName() returns String(3)=Ada"
++      }
++    },
++    {
++      "claim": "U44.6",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
++      }
++    },
++    {
++      "claim": "U44.1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause"
++      }
++    },
++    {
++      "claim": "U44.2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "projection created as a proxy: true; is() throws java.lang.IllegalStateException(Missing name), no cause"
++      }
++    },
++    {
++      "claim": "U44.3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
++      }
++    },
++    {
++      "claim": "U44.4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
++      }
++    },
++    {
++      "claim": "U44.5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; equals(itself) does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; then getName() returns String(3)=Ada"
++      }
++    },
++    {
++      "claim": "U44.6",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "U44.1",
++      "U44.2",
++      "U44.3",
++      "U44.4",
++      "U44.5",
++      "U44.6"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "vendor": "Eclipse Adoptium"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "4f281bbe3bfbda4adfd13730cd3ab49c91060142885876dfb523284ffed035b1",
++        "jobReceiptSha256": "6b6a1cc8521dfc7751c48cf131b8b87fcf1e811be501223040344725739126a1",
++        "revisions": {
++          "parent": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd",
++          "fix": "e27cc0d10a1d2ae929429e8c0b690a74c4229078"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "vendor": "Eclipse Adoptium"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "4f281bbe3bfbda4adfd13730cd3ab49c91060142885876dfb523284ffed035b1",
++        "jobReceiptSha256": "6b6a1cc8521dfc7751c48cf131b8b87fcf1e811be501223040344725739126a1",
++        "revisions": {
++          "parent": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd",
++          "fix": "e27cc0d10a1d2ae929429e8c0b690a74c4229078"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpathFrom": {
++    "runtime": {
++      "receipt": "4f281bbe3bfbda4adfd13730cd3ab49c91060142885876dfb523284ffed035b1",
++      "module": "buildpack/spring-boot-buildpack-platform",
++      "exceptions": []
++    }
++  },
++  "retainedArtifacts": {
++    "reused": true,
++    "digest": "4e9fae20b612785c158da8213f4388127d0ba52d782a56ee477bfdd9470d8650"
++  },
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "e3d4d8c318a37373cd5a104cdb6669af9ba36a6b2705fa7820aaa129d9c46b18",
++    "fields": {
++      "plan": "481000c2e1530429dc2d3175606ab5dcdd9babdae570bc424d3821f2b121bdc9",
++      "handoff": "264360cde0d60e676a2b827d45d17558113386eb9c087107c46374d9fea6f26a",
++      "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
++      "orderedClasspaths": "cddff61c75a33492614bebc5c979bdf0a983fd6f56d1eee89228ae3081b75303",
++      "caller": "4026b95246cd6836dd92e212af2a1536cc7ed4e61f7089c9d881149fc59c6717",
++      "inputs": "81e99dd17e55c341f83de9e0dfd01f616f8419591d599a4ec2cbccf3b474ad6c",
++      "runtime": "3bd5ac4513b6f742076cb9ce89a5a70ed276286ed23d57e5695bccde302a4ae9",
++      "classOrigins": "a835f2feb3202f16602b1361920673311210479e941677dae928b4e713431c89",
++      "measurement": "6db2a76b5407a6ebafd2de83ca7d1a558eaf0de58cc86caa14976f3ff417b9b0"
++    },
++    "records": {
++      "observations.json": "e5941255ff94b839bbcec7b58eff204357ac465f40e5f520e2719511d487b7ba",
++      "runtime.json": "c81fc0050459509834d05240e424e1fdaef55f35d56903e9efc6b14ff3adb685"
++    }
++  },
++  "classpath": {
++    "runtime": {
++      "fix": [
++        {
++          "file": "fix/spring-boot-buildpack-platform-4.0.11-SNAPSHOT.jar",
++          "sha256": "f4add03323b489afc0cb7a91a3f4991e3c370d7881e5c10e7a5729a079d35c91"
++        },
++        {
++          "file": "dependencies/jna-platform-5.17.0.jar",
++          "sha256": "b7e3d46c87bad2eb409b0e704916bcd81206168e357312dfddd0e253679cd9e0"
++        },
++        {
++          "file": "dependencies/commons-compress-1.27.1.jar",
++          "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
++        },
++        {
++          "file": "dependencies/httpclient5-5.5.2.jar",
++          "sha256": "5aec3f3447ec816e593e380b59fbe3e42083318af6b215bc177386f7742f6146"
++        },
++        {
++          "file": "dependencies/spring-core-7.0.11.jar",
++          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
++        },
++        {
++          "file": "dependencies/tomlj-1.0.0.jar",
++          "sha256": "32697c7567b2921c473678a820b13fc64700aa87bb14576eeb48d0ed5847cfd4"
++        },
++        {
++          "file": "dependencies/jackson-core-3.1.9.jar",
++          "sha256": "dc6e0d853415795ada57874748af9bbe48ac20d402f8d327368569fa1732ddb6"
++        },
++        {
++          "file": "dependencies/jackson-databind-3.1.9.jar",
++          "sha256": "925583a256e5be730f9b58b86c76f63ab25f26e1a43ff52544de60418653a229"
++        },
++        {
++          "file": "dependencies/jsr305-3.0.2.jar",
++          "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
++        },
++        {
++          "file": "dependencies/commons-codec-1.19.0.jar",
++          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++        },
++        {
++          "file": "dependencies/commons-io-2.16.1.jar",
++          "sha256": "f41f7baacd716896447ace9758621f62c1c6b0a91d89acee488da26fc477c84f"
++        },
++        {
++          "file": "dependencies/commons-lang3-3.19.0.jar",
++          "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
++        },
++        {
++          "file": "dependencies/jna-5.17.0.jar",
++          "sha256": "b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0"
++        },
++        {
++          "file": "dependencies/antlr4-runtime-4.7.2.jar",
++          "sha256": "4c518b87d4bdff8b44cd8cbc1af816e944b62a3fe5b80b781501cf1f4759bbc4"
++        },
++        {
++          "file": "dependencies/commons-logging-1.3.6.jar",
++          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
++        },
++        {
++          "file": "dependencies/httpcore5-h2-5.3.6.jar",
++          "sha256": "479a8aa5e6f99030a2a446a68d1f62320698932746f811fc656a1ea06b94184d"
++        },
++        {
++          "file": "dependencies/httpcore5-5.3.6.jar",
++          "sha256": "8fb4528d3e970aca440523a1bd698a389fa710ecfea4c5c6096698b86d1669ce"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/spring-boot-buildpack-platform-4.0.11-SNAPSHOT.jar",
++          "sha256": "502f28f20c16ab2d83c277672161eb8c1e4ac51e50ef68f3a1e5bc0c92924dcd"
++        },
++        {
++          "file": "dependencies/jna-platform-5.17.0.jar",
++          "sha256": "b7e3d46c87bad2eb409b0e704916bcd81206168e357312dfddd0e253679cd9e0"
++        },
++        {
++          "file": "dependencies/commons-compress-1.27.1.jar",
++          "sha256": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16"
++        },
++        {
++          "file": "dependencies/httpclient5-5.5.2.jar",
++          "sha256": "5aec3f3447ec816e593e380b59fbe3e42083318af6b215bc177386f7742f6146"
++        },
++        {
++          "file": "dependencies/spring-core-7.0.11.jar",
++          "sha256": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26"
++        },
++        {
++          "file": "dependencies/tomlj-1.0.0.jar",
++          "sha256": "32697c7567b2921c473678a820b13fc64700aa87bb14576eeb48d0ed5847cfd4"
++        },
++        {
++          "file": "dependencies/jackson-core-3.1.9.jar",
++          "sha256": "dc6e0d853415795ada57874748af9bbe48ac20d402f8d327368569fa1732ddb6"
++        },
++        {
++          "file": "dependencies/jackson-databind-3.1.9.jar",
++          "sha256": "925583a256e5be730f9b58b86c76f63ab25f26e1a43ff52544de60418653a229"
++        },
++        {
++          "file": "dependencies/jsr305-3.0.2.jar",
++          "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
++        },
++        {
++          "file": "dependencies/commons-codec-1.19.0.jar",
++          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++        },
++        {
++          "file": "dependencies/commons-io-2.16.1.jar",
++          "sha256": "f41f7baacd716896447ace9758621f62c1c6b0a91d89acee488da26fc477c84f"
++        },
++        {
++          "file": "dependencies/commons-lang3-3.19.0.jar",
++          "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
++        },
++        {
++          "file": "dependencies/jna-5.17.0.jar",
++          "sha256": "b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0"
++        },
++        {
++          "file": "dependencies/antlr4-runtime-4.7.2.jar",
++          "sha256": "4c518b87d4bdff8b44cd8cbc1af816e944b62a3fe5b80b781501cf1f4759bbc4"
++        },
++        {
++          "file": "dependencies/commons-logging-1.3.6.jar",
++          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
++        },
++        {
++          "file": "dependencies/httpcore5-h2-5.3.6.jar",
++          "sha256": "479a8aa5e6f99030a2a446a68d1f62320698932746f811fc656a1ea06b94184d"
++        },
++        {
++          "file": "dependencies/httpcore5-5.3.6.jar",
++          "sha256": "8fb4528d3e970aca440523a1bd698a389fa710ecfea4c5c6096698b86d1669ce"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "25.0.5"
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json
+@@ -0,0 +1,120 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "cf4bb8a6fe47dacb7f3fc3672fe139ab33bc48b4d41f0d2224864bca1e66e069",
++  "runtimeSha256": "c81fc0050459509834d05240e424e1fdaef55f35d56903e9efc6b14ff3adb685",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "f453d692352c00b80c8376ee2538a358bf28229bdbc554d6954a198312bd58f6",
++    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
++  },
++  "deployments": {
++    "runtime": {
++      "callerClasses": {
++        "PublicCaller$Document.class": "a7af3f78a08110d92c5966ece9c09e84da4de75802e655e114a548e02ea98234",
++        "PublicCaller$Flags.class": "400b041b461f7b125fd9d1596b8735358228cf852ccc9c4d97ecd8c7d4353fa0",
++        "PublicCaller$Person.class": "edda8c55d9318dd2950570c9013d898013e3bb4da32151aa2fd6183e16cf24d1",
++        "PublicCaller.class": "7acab801e8c15610a70b66daf8b31ebe752a09be1e1912ab2da92f8bcd30a1f6",
++        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "U44.1",
++          "outcome": {
++            "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U44.2",
++          "outcome": {
++            "return": "projection created as a proxy: true; is() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U44.3",
++          "outcome": {
++            "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U44.4",
++          "outcome": {
++            "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U44.5",
++          "outcome": {
++            "return": "projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; equals(itself) does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; then getName() returns String(3)=Ada"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U44.6",
++          "outcome": {
++            "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U44.1",
++          "outcome": {
++            "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U44.2",
++          "outcome": {
++            "return": "projection created as a proxy: true; is() throws java.lang.IllegalStateException(Missing name), no cause"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U44.3",
++          "outcome": {
++            "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U44.4",
++          "outcome": {
++            "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U44.5",
++          "outcome": {
++            "return": "projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; equals(itself) does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; then getName() returns String(3)=Ada"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U44.6",
++          "outcome": {
++            "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/runtime.json
+@@ -0,0 +1,84 @@
++{
++  "cache": "prepared",
++  "jdk": "25.0.5.0+8-tem",
++  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "sha256": {
++    "fix/spring-boot-buildpack-platform-4.0.11-SNAPSHOT.jar": "f4add03323b489afc0cb7a91a3f4991e3c370d7881e5c10e7a5729a079d35c91",
++    "dependencies/jna-platform-5.17.0.jar": "b7e3d46c87bad2eb409b0e704916bcd81206168e357312dfddd0e253679cd9e0",
++    "dependencies/commons-compress-1.27.1.jar": "293d80f54b536b74095dcd7ea3cf0a29bbfc3402519281332495f4420d370d16",
++    "dependencies/httpclient5-5.5.2.jar": "5aec3f3447ec816e593e380b59fbe3e42083318af6b215bc177386f7742f6146",
++    "dependencies/spring-core-7.0.11.jar": "0a062b6d1a31b75edb016f79ddb0c70387aa3b5331de0a3b768a70ed3e3aaf26",
++    "dependencies/tomlj-1.0.0.jar": "32697c7567b2921c473678a820b13fc64700aa87bb14576eeb48d0ed5847cfd4",
++    "dependencies/jackson-core-3.1.9.jar": "dc6e0d853415795ada57874748af9bbe48ac20d402f8d327368569fa1732ddb6",
++    "dependencies/jackson-databind-3.1.9.jar": "925583a256e5be730f9b58b86c76f63ab25f26e1a43ff52544de60418653a229",
++    "dependencies/jsr305-3.0.2.jar": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
++    "dependencies/commons-codec-1.19.0.jar": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++    "dependencies/commons-io-2.16.1.jar": "f41f7baacd716896447ace9758621f62c1c6b0a91d89acee488da26fc477c84f",
++    "dependencies/commons-lang3-3.19.0.jar": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735",
++    "dependencies/jna-5.17.0.jar": "b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0",
++    "dependencies/antlr4-runtime-4.7.2.jar": "4c518b87d4bdff8b44cd8cbc1af816e944b62a3fe5b80b781501cf1f4759bbc4",
++    "dependencies/commons-logging-1.3.6.jar": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357",
++    "dependencies/httpcore5-h2-5.3.6.jar": "479a8aa5e6f99030a2a446a68d1f62320698932746f811fc656a1ea06b94184d",
++    "dependencies/httpcore5-5.3.6.jar": "8fb4528d3e970aca440523a1bd698a389fa710ecfea4c5c6096698b86d1669ce",
++    "dependencies/jspecify-1.0.1.jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++    "dependencies/slf4j-api-2.0.20.jar": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
++    "dependencies/jackson-annotations-2.21.jar": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++    "parent/spring-boot-buildpack-platform-4.0.11-SNAPSHOT.jar": "502f28f20c16ab2d83c277672161eb8c1e4ac51e50ef68f3a1e5bc0c92924dcd"
++  },
++  "deployments": {
++    "runtime": {
++      "classpath": {
++        "fix": [
++          "fix/spring-boot-buildpack-platform-4.0.11-SNAPSHOT.jar",
++          "dependencies/jna-platform-5.17.0.jar",
++          "dependencies/commons-compress-1.27.1.jar",
++          "dependencies/httpclient5-5.5.2.jar",
++          "dependencies/spring-core-7.0.11.jar",
++          "dependencies/tomlj-1.0.0.jar",
++          "dependencies/jackson-core-3.1.9.jar",
++          "dependencies/jackson-databind-3.1.9.jar",
++          "dependencies/jsr305-3.0.2.jar",
++          "dependencies/commons-codec-1.19.0.jar",
++          "dependencies/commons-io-2.16.1.jar",
++          "dependencies/commons-lang3-3.19.0.jar",
++          "dependencies/jna-5.17.0.jar",
++          "dependencies/antlr4-runtime-4.7.2.jar",
++          "dependencies/commons-logging-1.3.6.jar",
++          "dependencies/httpcore5-h2-5.3.6.jar",
++          "dependencies/httpcore5-5.3.6.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/slf4j-api-2.0.20.jar",
++          "dependencies/jackson-annotations-2.21.jar"
++        ],
++        "parent": [
++          "parent/spring-boot-buildpack-platform-4.0.11-SNAPSHOT.jar",
++          "dependencies/jna-platform-5.17.0.jar",
++          "dependencies/commons-compress-1.27.1.jar",
++          "dependencies/httpclient5-5.5.2.jar",
++          "dependencies/spring-core-7.0.11.jar",
++          "dependencies/tomlj-1.0.0.jar",
++          "dependencies/jackson-core-3.1.9.jar",
++          "dependencies/jackson-databind-3.1.9.jar",
++          "dependencies/jsr305-3.0.2.jar",
++          "dependencies/commons-codec-1.19.0.jar",
++          "dependencies/commons-io-2.16.1.jar",
++          "dependencies/commons-lang3-3.19.0.jar",
++          "dependencies/jna-5.17.0.jar",
++          "dependencies/antlr4-runtime-4.7.2.jar",
++          "dependencies/commons-logging-1.3.6.jar",
++          "dependencies/httpcore5-h2-5.3.6.jar",
++          "dependencies/httpcore5-5.3.6.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/slf4j-api-2.0.20.jar",
++          "dependencies/jackson-annotations-2.21.jar"
++        ]
++      },
++      "providers": {
++        "org.springframework.boot.buildpack.platform.json.MappedObject": 0,
++        "org.springframework.boot.buildpack.platform.json.MappedObject$MappedInvocationHandler": 0,
++        "tools.jackson.databind.JsonNode": 7
++      },
++      "compileAgainst": "fix"
++    }
++  }
++}
