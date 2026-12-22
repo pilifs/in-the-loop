@@ -1,0 +1,270 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52562",
+  "revisions": {
+    "parent": "5d159c7acd57ea5ee9caf4a7be7274c6d5cd8153",
+    "fix": "ab3e42a3ea45fa3b8291325e181c980ac8aea789"
+  },
+  "routingSha256": "19b49816131c021940a75bcc59ba55010645822f07ab8f4aefac3860e3a3d9a9",
+  "brief": "briefs/accepted/boot-u26-u30-transactions.md",
+  "summary": "Spring Boot #52562 · Customize the private MongoDB manager used by Batch",
+  "entry": "Run `ApplicationContextRunner` with `BatchDataMongoAutoConfiguration`, `TransactionManagerCustomizationAutoConfiguration` and one mock `MongoDatabaseFactory` F. Register named `TransactionManagerCustomizer<MongoTransactionManager>` beans A and B implementing `Ordered` with orders 10 and 20. Each records its label and the receiver identity, then calls `setDefaultTimeout` with 11 for A or 29 for B. Once the context is ready, check the `JobRepository`, count `MongoTransactionManager` beans and read `getDatabaseFactory()` and `getDefaultTimeout()` on the captured receiver if any.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/52562/5d159c7acd57ea5ee9caf4a7be7274c6d5cd8153-ab3e42a3ea45fa3b8291325e181c980ac8aea789/public",
+    "module": "module/spring-boot-batch-data-mongodb",
+    "provider": "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfiguration",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "f2d9092b17a587ac722416c3b11a241899a333ace9b999dc9eea65ddc8348e12",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "boot-u26-u30-transactions-observations",
+    "row": "u28"
+  },
+  "claims": [
+    {
+      "id": "U28.1",
+      "role": "Intent",
+      "basis": "The customizers target the fallback manager. The last setter determines the observable timeout.",
+      "deployment": "runtime",
+      "control": "U28.3",
+      "expected": {
+        "parent": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=none / no receiver"
+        },
+        "fix": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=A, B / receivers=one object / receiver is the application's own instance=no / type=org.springframework.data.mongodb.MongoTransactionManager / database factory=F / timeout=29 / listeners=[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.data.mongodb.MongoTransactionManager",
+        "org.springframework.batch.core.repository.JobRepository",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "domain": "Supply no transaction manager bean. Start the Batch context and read the callback trace.",
+      "statement": "Both expose one job repository and zero manager beans. No calls → `[A, B]` on one manager backed by F with final timeout 29.",
+      "falsifier": "A manager becomes a bean, the callbacks see different instances, or 29 is missing after the merge.",
+      "observerChallenge": {
+        "alternative": "A manager becomes a bean, the callbacks see different instances, or 29 is missing after the merge.",
+        "observation": "Supply no transaction manager bean. Start the Batch context and read the callback trace. Both expose one job repository and zero manager beans. No calls → `[A, B]` on one manager backed by F with final timeout 29.",
+        "independentControl": "U28.3 — The supplied manager satisfies Batch’s need without constructing the fallback."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U28.2",
+      "role": "Variation",
+      "basis": "Only callback order changed. A now writes the last value.",
+      "deployment": "runtime",
+      "control": "U28.3",
+      "expected": {
+        "parent": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=none / no receiver"
+        },
+        "fix": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=B, A / receivers=one object / receiver is the application's own instance=no / type=org.springframework.data.mongodb.MongoTransactionManager / database factory=F / timeout=11 / listeners=[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.data.mongodb.MongoTransactionManager",
+        "org.springframework.batch.core.repository.JobRepository",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "domain": "Reverse only the priorities by changing B’s order to 5.",
+      "statement": "No calls → `[B, A]` on one manager backed by F with final timeout 11. Bean counts stay one repository and zero managers.",
+      "falsifier": "The merge fixes the original order or leaves the timeout at 29.",
+      "observerChallenge": {
+        "alternative": "The merge fixes the original order or leaves the timeout at 29.",
+        "observation": "Reverse only the priorities by changing B’s order to 5. No calls → `[B, A]` on one manager backed by F with final timeout 11. Bean counts stay one repository and zero managers.",
+        "independentControl": "U28.3 — The supplied manager satisfies Batch’s need without constructing the fallback."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U28.3",
+      "role": "Control",
+      "basis": "The supplied manager satisfies Batch’s need without constructing the fallback.",
+      "deployment": "runtime",
+      "control": "U28.3",
+      "expected": {
+        "parent": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / timeout=47 / listeners=[] / customizer calls=none / no receiver"
+        },
+        "fix": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / timeout=47 / listeners=[] / customizer calls=none / no receiver"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.data.mongodb.MongoTransactionManager",
+        "org.springframework.batch.core.repository.JobRepository",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "domain": "Provide a single user `MongoTransactionManager(F)` with timeout 47 alongside both customizers.",
+      "statement": "Both have one repository, that one manager bean at 47 and an empty trace.",
+      "falsifier": "A customizer runs on either a hidden second manager or the user instance.",
+      "observerChallenge": {
+        "alternative": "A customizer runs on either a hidden second manager or the user instance.",
+        "observation": "Provide a single user `MongoTransactionManager(F)` with timeout 47 alongside both customizers. Both have one repository, that one manager bean at 47 and an empty trace.",
+        "independentControl": "The supplied manager satisfies Batch’s need without constructing the fallback."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U28.4",
+      "role": "Challenge",
+      "basis": "Listener installation is independent of the two user callbacks. It should reach the same privately constructed object.",
+      "deployment": "runtime",
+      "control": "U28.3",
+      "expected": {
+        "parent": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=none / no receiver"
+        },
+        "fix": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=A, B / receivers=one object / receiver is the application's own instance=no / type=org.springframework.data.mongodb.MongoTransactionManager / database factory=F / timeout=29 / listeners=[L]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.data.mongodb.MongoTransactionManager",
+        "org.springframework.batch.core.repository.JobRepository",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "domain": "With no manager bean, add one `TransactionExecutionListener` L to the original context. Read `getTransactionExecutionListeners()` on A’s recorded receiver after startup.",
+      "statement": "Before, no receiver is recorded. After, `[A, B]` still yields 29 and the same receiver contains exactly `[L]`. Neither publishes a manager bean.",
+      "falsifier": "A and B run but the merged receiver lacks L, contains duplicates or escapes as a bean.",
+      "observerChallenge": {
+        "alternative": "The listeners could be installed on another manager than the one A and B received, or the customized manager could be published as a bean. A trace of A and B alone would show neither.",
+        "observation": "Start the context with a `TransactionExecutionListener` bean L beside A and B. After startup read `getTransactionExecutionListeners()` on the object A’s call received, and count the `MongoTransactionManager` beans.",
+        "independentControl": "U28.3 — The supplied manager satisfies Batch’s need without constructing the fallback."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U28.5",
+      "role": "Challenge",
+      "basis": "Boot’s transaction properties are themselves a customizer without a declared order, so they are applied after customizers that declare one. The last setter decides the timeout.",
+      "deployment": "runtime",
+      "control": "U28.3",
+      "expected": {
+        "parent": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=none / no receiver"
+        },
+        "fix": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=A, B / receivers=one object / receiver is the application's own instance=no / type=org.springframework.data.mongodb.MongoTransactionManager / database factory=F / timeout=17 / listeners=[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.data.mongodb.MongoTransactionManager",
+        "org.springframework.batch.core.repository.JobRepository",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "domain": "Keep A at 10 and B at 20 and add `spring.transaction.default-timeout=17s`.",
+      "statement": "No calls → `[A, B]` on one manager backed by F with final timeout 17.",
+      "falsifier": "The merged timeout is 29 or 11, or the property changes the order of A and B.",
+      "observerChallenge": {
+        "alternative": "The application’s ordered customizers could be applied last and keep 29. The property would then have no effect on the manager Batch uses whenever a customizer sets a timeout.",
+        "observation": "Keep A at 10 and B at 20 and add `spring.transaction.default-timeout=17s`. No calls → `[A, B]` on one manager backed by F with final timeout 17.",
+        "independentControl": "U28.3 — The supplied manager satisfies Batch’s need without constructing the fallback."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U28.6",
+      "role": "Variation",
+      "basis": "Boot calls a customizer only with a manager of the type it declares. A MongoDB manager is an `AbstractPlatformTransactionManager` and is no `JdbcTransactionManager`.",
+      "deployment": "runtime",
+      "control": "U28.3",
+      "expected": {
+        "parent": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=none / no receiver"
+        },
+        "fix": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=A, B, D / receivers=one object / receiver is the application's own instance=no / type=org.springframework.data.mongodb.MongoTransactionManager / database factory=F / timeout=29 / listeners=[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.data.mongodb.MongoTransactionManager",
+        "org.springframework.batch.core.repository.JobRepository",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "domain": "Add customizer C for `JdbcTransactionManager` at order 1 and customizer D for `AbstractPlatformTransactionManager` at order 30. Neither sets a timeout.",
+      "statement": "No calls → `[A, B, D]` on one manager with final timeout 29. C is never called.",
+      "falsifier": "C is called, D is skipped, or the calls reach different objects.",
+      "observerChallenge": {
+        "alternative": "The merge could call only customizers declared for `MongoTransactionManager` itself, or every customizer whatever its type. A customizer for the common base class, which is how the timeout property and the listeners arrive, tells these apart.",
+        "observation": "Add customizer C for `JdbcTransactionManager` at order 1 and customizer D for `AbstractPlatformTransactionManager` at order 30. Neither sets a timeout. No calls → `[A, B, D]` on one manager with final timeout 29. C is never called.",
+        "independentControl": "U28.3 — The supplied manager satisfies Batch’s need without constructing the fallback."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "examples/611-boot-mongo-batch-writer/caller/PublicCaller.java (as of 34da303ab8), the fixture the brief names, starts `BatchDataMongoAutoConfiguration` in an `ApplicationContextRunner` with a `MongoDatabaseFactory` bean and reads the `JobRepository`. That entry is kept. Its replica set, its write and its recording manager are not used: the factory is a double, nothing is written, and the private manager is seen through the application’s customizers. No observation or verdict of that example is reused. Callbacks.java is new in this registration and byte-identical in U26, U27 and U28 (the callback recorder of EW-1): one ordered log, and transaction listeners that are named by object identity. It uses Spring Framework’s transaction interfaces and no Spring Boot class. Doubles.java is new in this registration and byte-identical in U26 to U29: JDK dynamic proxies for the provider interfaces, which answer false, zero, an empty container or null unless the caller says otherwise. It was checked on Temurin 25.0.5+8 with no Spring class on the class path before registration (13 checks). The factory F is such a double in place of the Mockito mock of the upstream regression, and returns `MongoExceptionTranslator.DEFAULT_EXCEPTION_TRANSLATOR` as that mock does. Starts.java is new in this registration and byte-identical in all five cases: it reports a context that failed to start, which no row predicts. Recorder.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52179/686fa06c0e1d285a87dc13c8669f04b1fb7716f3-a6332d94a1f07bbe302db96c7e03022f95f238c9/public/caller/Recorder.java (registered at 94c1a335194c, SHA-256 b68e670b1c15): Starts.java uses it to write every character outside printable ASCII as its code unit. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "limitations": [
+    "Rows U28.1 to U28.4 are the brief’s. Rows U28.5 to U28.6 were added by this run and registered with them, before any measurement. The observations are of the context Boot builds from the two pinned module/spring-boot-batch-data-mongodb archives (4.1.3-SNAPSHOT) with Spring Batch 6.0.6, Spring Data MongoDB 5.1.2, the MongoDB driver 5.8.1, Spring Framework 7.0.10 and Temurin 25.0.5+8. No MongoDB server takes part, no job runs and no transaction begins: the rows read how the manager is built and configured. A manager qualified with `@BatchTransactionManager`, schema initialization and `@EnableBatchProcessing` are outside the rows. The class path is the changed module’s runtime scope followed by that of core/spring-boot-test, which brings the context runner, as setup recorded them (its J2 and J5). It holds no library twice."
+  ]
+}

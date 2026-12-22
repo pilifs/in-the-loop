@@ -1,0 +1,214 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52592",
+  "revisions": {
+    "parent": "979ccd4e9ff5d5a34f2552ff5973a2254dcebc4f",
+    "fix": "efc07db70d8b74118a0509f3dee6719133d34065"
+  },
+  "entry": "org.springframework.boot.pulsar.autoconfigure.PulsarAutoConfiguration",
+  "questions": [
+    {
+      "id": "U27.1",
+      "role": "Intent",
+      "basis": "The uncustomized manager has the default timeout sentinel. The property supplies seconds and L is the only listener bean.",
+      "deployment": "runtime",
+      "control": "U27.3",
+      "expected": {
+        "parent": {
+          "return": "PulsarAwareTransactionManager beans=1 [pulsarTransactionManager] / type=org.springframework.pulsar.transaction.PulsarTransactionManager / client=C / timeout=-1 / listeners=[] / a manager made directly from C: timeout=-1 / listeners=[]"
+        },
+        "fix": {
+          "return": "PulsarAwareTransactionManager beans=1 [pulsarTransactionManager] / type=org.springframework.pulsar.transaction.PulsarTransactionManager / client=C / timeout=17 / listeners=[L] / a manager made directly from C: timeout=-1 / listeners=[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.pulsar.autoconfigure.PulsarAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.pulsar.transaction.PulsarTransactionManager",
+        "org.apache.pulsar.client.api.PulsarClient",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "auto",
+        "17s"
+      ],
+      "history": "Read the auto-configured manager with the 17-second timeout.",
+      "prediction": "`(-1, [])` → `(17, [L])` with client C on both.",
+      "refutation": "The merge adds L but leaves the timeout unset, uses another client or omits L."
+    },
+    {
+      "id": "U27.2",
+      "role": "Variation",
+      "basis": "Two minutes is 120 seconds. Only the duration changed.",
+      "deployment": "runtime",
+      "control": "U27.3",
+      "expected": {
+        "parent": {
+          "return": "PulsarAwareTransactionManager beans=1 [pulsarTransactionManager] / type=org.springframework.pulsar.transaction.PulsarTransactionManager / client=C / timeout=-1 / listeners=[] / a manager made directly from C: timeout=-1 / listeners=[]"
+        },
+        "fix": {
+          "return": "PulsarAwareTransactionManager beans=1 [pulsarTransactionManager] / type=org.springframework.pulsar.transaction.PulsarTransactionManager / client=C / timeout=120 / listeners=[L] / a manager made directly from C: timeout=-1 / listeners=[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.pulsar.autoconfigure.PulsarAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.pulsar.transaction.PulsarTransactionManager",
+        "org.apache.pulsar.client.api.PulsarClient",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "auto",
+        "2m"
+      ],
+      "history": "Change only the timeout value to `2m`.",
+      "prediction": "`(-1, [])` → `(120, [L])` with the same client.",
+      "refutation": "A timeout of 2 or 17, or a changed listener list on the merge."
+    },
+    {
+      "id": "U27.3",
+      "role": "Control",
+      "basis": "Supplying a Pulsar-aware manager suppresses Boot’s manager factory.",
+      "deployment": "runtime",
+      "control": "U27.3",
+      "expected": {
+        "parent": {
+          "return": "PulsarAwareTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / client=C / timeout=43 / listeners=[] / container factory manager=the PulsarTransactionManager bean"
+        },
+        "fix": {
+          "return": "PulsarAwareTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / client=C / timeout=43 / listeners=[] / container factory manager=the PulsarTransactionManager bean"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.pulsar.autoconfigure.PulsarAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.pulsar.transaction.PulsarTransactionManager",
+        "org.apache.pulsar.client.api.PulsarClient",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "own-manager"
+      ],
+      "history": "Provide a user `PulsarTransactionManager(C)` with `setDefaultTimeout(43)` and no listeners. Keep the original properties and L.",
+      "prediction": "Both return that exact user instance with `(43, [])`.",
+      "refutation": "The context replaces the supplied instance, rewrites 43 or installs L."
+    },
+    {
+      "id": "U27.4",
+      "role": "Challenge",
+      "basis": "The listener container must use the unique configured transaction manager. A separate default manager would drop its settings.",
+      "deployment": "runtime",
+      "control": "U27.3",
+      "expected": {
+        "parent": {
+          "return": "container factory transactions enabled=true / its manager=the PulsarTransactionManager bean / timeout=-1 / listeners=[]"
+        },
+        "fix": {
+          "return": "container factory transactions enabled=true / its manager=the PulsarTransactionManager bean / timeout=17 / listeners=[L]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.pulsar.autoconfigure.PulsarAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.pulsar.transaction.PulsarTransactionManager",
+        "org.apache.pulsar.client.api.PulsarClient",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "container"
+      ],
+      "history": "With the original auto-configured manager, follow `ConcurrentPulsarListenerContainerFactory.getContainerProperties().transactions()` to `getTransactionManager()` and check `isEnabled()` on the settings.",
+      "prediction": "Both report enabled and reference the context manager. Its state goes from `(-1, [])` to `(17, [L])`.",
+      "refutation": "The factory is disabled, holds a different object or exposes default settings after customization."
+    },
+    {
+      "id": "U27.5",
+      "role": "Control",
+      "basis": "Boot declares the manager only when transactions are enabled. A timeout or a listener bean does not enable them.",
+      "deployment": "runtime",
+      "control": "U27.5",
+      "expected": {
+        "parent": {
+          "return": "PulsarAwareTransactionManager beans=0 [] / container factory transactions enabled=false / its manager=none"
+        },
+        "fix": {
+          "return": "PulsarAwareTransactionManager beans=0 [] / container factory transactions enabled=false / its manager=none"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.pulsar.autoconfigure.PulsarAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.apache.pulsar.client.api.PulsarClient"
+      ],
+      "args": [
+        "disabled"
+      ],
+      "history": "Omit `spring.pulsar.transaction.enabled`. Keep the client, the 17-second timeout and L.",
+      "prediction": "Both contexts have no Pulsar transaction manager bean, and the listener container factory reports transactions disabled with no manager.",
+      "refutation": "Either revision creates a manager, or the factory reports transactions enabled."
+    },
+    {
+      "id": "U27.6",
+      "role": "Challenge",
+      "basis": "Spring for Apache Pulsar 2.0.8 passes the manager’s default timeout to the client’s transaction builder and adds one second, so that the native transaction does not expire first. Without a default timeout it sets none.",
+      "deployment": "runtime",
+      "control": "U27.3",
+      "expected": {
+        "parent": {
+          "return": "client=C / one transaction: client.newTransaction, builder.build, body, transaction.commit / completed=true"
+        },
+        "fix": {
+          "return": "client=C / one transaction: L.beforeBegin, client.newTransaction, builder.withTransactionTimeout(18 SECONDS), builder.build, L.afterBegin, body, L.beforeCommit, transaction.commit, L.afterCommit / completed=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.pulsar.autoconfigure.PulsarAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.pulsar.transaction.PulsarTransactionManager",
+        "org.apache.pulsar.client.api.PulsarClient",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "begin"
+      ],
+      "history": "With the 17-second timeout and L, begin one transaction on the auto-configured manager with the default definition, record `body` and commit. The client double records what it and its transaction builder are asked.",
+      "prediction": "The client is asked for a transaction with no timeout, and L is not called → L is called before and after the begin and the commit, and the builder is given a timeout of 18 seconds.",
+      "refutation": "The merged manager begins without a timeout on the builder, gives 17 or another value, or does not call L."
+    },
+    {
+      "id": "U27.7",
+      "role": "Variation",
+      "basis": "The transaction properties carry two defaults, and Boot applies both to a manager it customizes.",
+      "deployment": "runtime",
+      "control": "U27.3",
+      "expected": {
+        "parent": {
+          "return": "timeout=-1 / rollbackOnCommitFailure=false / listeners=[]"
+        },
+        "fix": {
+          "return": "timeout=17 / rollbackOnCommitFailure=true / listeners=[L]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.pulsar.autoconfigure.PulsarAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.pulsar.transaction.PulsarTransactionManager",
+        "org.apache.pulsar.client.api.PulsarClient",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "defaults"
+      ],
+      "history": "Add `spring.transaction.rollback-on-commit-failure=true` to the 17-second timeout.",
+      "prediction": "`(-1, false, [])` → `(17, true, [L])`, read as the timeout, `isRollbackOnCommitFailure()` and the listeners.",
+      "refutation": "The merge applies the timeout and leaves the commit-failure setting false."
+    }
+  ]
+}

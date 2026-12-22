@@ -1,0 +1,175 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52399",
+  "revisions": {
+    "parent": "e63f2055a04f825b70778a12e1cf967a7882bfe8",
+    "fix": "512a4f742eda1891fcba1f2f7a900e9adb1b45aa"
+  },
+  "entry": "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration",
+  "questions": [
+    {
+      "id": "U29.1",
+      "role": "Intent",
+      "basis": "With translation disabled, a commit error remains a transaction-system failure. The JDBC translator instead recognizes the timeout subclass.",
+      "deployment": "runtime",
+      "control": "U29.3",
+      "expected": {
+        "parent": {
+          "return": "PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.support.JdbcTransactionManager / commit threw org.springframework.dao.QueryTimeoutException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, rollback, setAutoCommit(true), close"
+        },
+        "fix": {
+          "return": "PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.datasource.DataSourceTransactionManager / commit threw org.springframework.transaction.TransactionSystemException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, setAutoCommit(true), close"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.jdbc.datasource.DataSourceTransactionManager",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "persistence=false"
+      ],
+      "history": "Set only `spring.persistence.exceptiontranslation.enabled=false`.",
+      "prediction": "`(J, QueryTimeoutException)` → `(D, TransactionSystemException)`. Both retain E.",
+      "refutation": "The merge still exposes J or a translated timeout, or loses E."
+    },
+    {
+      "id": "U29.2",
+      "role": "Variation",
+      "basis": "Enabling translation agrees with the default and selects the JDBC exception translator.",
+      "deployment": "runtime",
+      "control": "U29.3",
+      "expected": {
+        "parent": {
+          "return": "PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.support.JdbcTransactionManager / commit threw org.springframework.dao.QueryTimeoutException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, rollback, setAutoCommit(true), close"
+        },
+        "fix": {
+          "return": "PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.support.JdbcTransactionManager / commit threw org.springframework.dao.QueryTimeoutException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, rollback, setAutoCommit(true), close"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.jdbc.datasource.DataSourceTransactionManager",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "persistence=true"
+      ],
+      "history": "Change only the current flag from false to true.",
+      "prediction": "Both produce `(J, QueryTimeoutException)` caused by E.",
+      "refutation": "Either revision treats the enabled case as a plain system failure."
+    },
+    {
+      "id": "U29.3",
+      "role": "Control",
+      "basis": "The upstream default case selects the translating manager without an explicit property.",
+      "deployment": "runtime",
+      "control": "U29.3",
+      "expected": {
+        "parent": {
+          "return": "PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.support.JdbcTransactionManager / commit threw org.springframework.dao.QueryTimeoutException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, rollback, setAutoCommit(true), close"
+        },
+        "fix": {
+          "return": "PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.support.JdbcTransactionManager / commit threw org.springframework.dao.QueryTimeoutException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, rollback, setAutoCommit(true), close"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.jdbc.datasource.DataSourceTransactionManager",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "defaults"
+      ],
+      "history": "Omit both the current property and its old DAO spelling.",
+      "prediction": "Both produce `(J, QueryTimeoutException)` caused by E.",
+      "refutation": "The default manager or exception type changes."
+    },
+    {
+      "id": "U29.4",
+      "role": "Challenge",
+      "basis": "The conflicting settings distinguish which namespace decides. The current persistence key should govern the merged context.",
+      "deployment": "runtime",
+      "control": "U29.3",
+      "expected": {
+        "parent": {
+          "return": "PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.datasource.DataSourceTransactionManager / commit threw org.springframework.transaction.TransactionSystemException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, setAutoCommit(true), close"
+        },
+        "fix": {
+          "return": "PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.support.JdbcTransactionManager / commit threw org.springframework.dao.QueryTimeoutException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, rollback, setAutoCommit(true), close"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.jdbc.datasource.DataSourceTransactionManager",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "persistence=true",
+        "dao=false"
+      ],
+      "history": "Keep the current flag true and add `spring.dao.exceptiontranslation.enabled=false`.",
+      "prediction": "`(D, TransactionSystemException)` → `(J, QueryTimeoutException)` with cause E.",
+      "refutation": "The old spelling overrides the new flag on the merge or both disable translation."
+    },
+    {
+      "id": "U29.5",
+      "role": "Variation",
+      "basis": "The merge reads the current key alone, and its default is true. Boot’s metadata marks the old key as replaced since 4.0.0, at level error.",
+      "deployment": "runtime",
+      "control": "U29.3",
+      "expected": {
+        "parent": {
+          "return": "PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.datasource.DataSourceTransactionManager / commit threw org.springframework.transaction.TransactionSystemException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, setAutoCommit(true), close"
+        },
+        "fix": {
+          "return": "PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.support.JdbcTransactionManager / commit threw org.springframework.dao.QueryTimeoutException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, rollback, setAutoCommit(true), close"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.jdbc.datasource.DataSourceTransactionManager",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "dao=false"
+      ],
+      "history": "Set only the old spelling, `spring.dao.exceptiontranslation.enabled=false`.",
+      "prediction": "`(D, TransactionSystemException)` → `(J, QueryTimeoutException)`, both with cause E.",
+      "refutation": "The merged context still selects D for the old key, or the parent ignores it."
+    },
+    {
+      "id": "U29.6",
+      "role": "Control",
+      "basis": "Boot declares its manager only when the application has none. The setting selects the class of Boot’s manager and does not replace or wrap one the application supplies.",
+      "deployment": "runtime",
+      "control": "U29.6",
+      "expected": {
+        "parent": {
+          "return": "PlatformTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / class=org.springframework.jdbc.datasource.DataSourceTransactionManager / commit threw org.springframework.transaction.TransactionSystemException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, setAutoCommit(true), close"
+        },
+        "fix": {
+          "return": "PlatformTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / class=org.springframework.jdbc.datasource.DataSourceTransactionManager / commit threw org.springframework.transaction.TransactionSystemException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, setAutoCommit(true), close"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.jdbc.datasource.DataSourceTransactionManager",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "persistence=true",
+        "own-manager"
+      ],
+      "history": "Supply a plain `DataSourceTransactionManager` bean of the application’s own on the same data source, with `spring.persistence.exceptiontranslation.enabled=true`.",
+      "prediction": "Both use that one instance and produce `(D, TransactionSystemException)` caused by E.",
+      "refutation": "Either revision adds a second manager, or the failure of the supplied manager is translated."
+    }
+  ]
+}
