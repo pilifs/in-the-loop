@@ -17,6 +17,8 @@ from targets import class_binding, runtime_jdk, upgrade_claims, upgrade_replay
 
 EXAMPLES = Path(__file__).resolve().parents[2]
 SIDES = ("parent", "fix")
+# A charset name as java.nio.charset.Charset accepts it: nothing in it can end the option or begin another one.
+CHARSET_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:+\-]*")
 
 
 def read(path):
@@ -92,6 +94,8 @@ def comparison_plan(folder):
         for package in deploy.get("openModules", []):
             if not re.fullmatch(r"[a-zA-Z][\w.]*/[a-zA-Z][\w.]*", package):
                 raise ValueError("invalid JVM module/package to open")
+        if not isinstance(deploy.get("fileEncoding", "UTF-8"), str) or not CHARSET_NAME.fullmatch(deploy.get("fileEncoding", "UTF-8")):
+            raise ValueError("a deployment's fileEncoding is one charset name, such as ISO-8859-1")
     ids = [row["id"] for row in spec["questions"]]
     if not ids or len(set(ids)) != len(ids):
         raise ValueError("empty or duplicate public questions")
@@ -202,8 +206,14 @@ def reached_classes(loaded, prepared):
 
 
 def observe(jdk, classpath, trial, caller, args, providers, *, label, service_env=None, open_modules=(), expected=None,
-            prepared=None, bindings=None):
-    """Run one public history and check which artifact actually supplied each original class."""
+            prepared=None, bindings=None, file_encoding="UTF-8"):
+    """Run one public history and check which artifact actually supplied each original class.
+
+    Every history starts with a UTF-8 default charset, whatever the machine's locale is. A deployment whose claim
+    is about text read with the JVM's default (`"fileEncoding": "ISO-8859-1"` in runtime.json) starts with that name
+    in `file.encoding` instead. A JDK may ignore a name it does not support, and the releases from 18 on document
+    UTF-8 and COMPAT alone, so the caller reads `Charset.defaultCharset()` itself and returns it with its answer.
+    The launcher's own records do not depend on the default: arguments and returns travel as UTF-16 in base64."""
     obs = trial / "observed"
     log = trial / "loaded"
     # HotSpot 8 writes class origins to stdout. Unified class logging starts with JDK 9.
@@ -216,7 +226,7 @@ def observe(jdk, classpath, trial, caller, args, providers, *, label, service_en
     encoded = [base64.b64encode(s.encode("utf-16-be")).decode() for s in args]
     cmd = [jdk / "bin/java", "-XX:-UsePerfData", "-Xmx256m",
            *(f"--add-opens={package}=ALL-UNNAMED" for package in open_modules), f"-Djava.io.tmpdir={trial}",
-           f"-Duser.home={trial}", "-Duser.timezone=UTC", "-Dfile.encoding=UTF-8",
+           f"-Duser.home={trial}", "-Duser.timezone=UTC", f"-Dfile.encoding={file_encoding}",
            f"-Dupgrade.observation.file={obs}", *class_log,
            "-cp", classpath, "UpgradeObservation", caller, *encoded]
     env = {"PATH": str(jdk / "bin") + ":/usr/bin:/bin", "HOME": str(trial),
@@ -454,6 +464,7 @@ def replay(folder, record=False, *, authored=False):
                             actual = observe(jdk, os.pathsep.join(caller_path), trial, "PublicCaller",
                                              row["args"], providers, label=f"{folder.name} {side} {row['id']}",
                                              service_env=service_env, open_modules=deploy.get("openModules", ()), expected=expected,
+                                             file_encoding=deploy.get("fileEncoding", "UTF-8"),
                                              **({"prepared":prepared,"bindings":bindings} if prepared is not None else {}))
                         except BindingMismatch as exc:
                             blocker = str(exc)
