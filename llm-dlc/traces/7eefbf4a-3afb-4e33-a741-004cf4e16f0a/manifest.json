@@ -12,24 +12,24 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-22T07:12:34Z",
-  "duration_seconds": 801013,
+  "ended": "2026-12-22T07:22:36Z",
+  "duration_seconds": 801615,
   "stats": {
     "turns": 31,
-    "api_calls": 786,
-    "tool_calls": 1282,
+    "api_calls": 790,
+    "tool_calls": 1285,
     "tool_errors": 84,
     "compactions": 7,
     "peak_context_tokens": 511783,
     "usage": {
-      "input_tokens": 8727481,
-      "output_tokens": 849281,
-      "cache_read_input_tokens": 208174208,
+      "input_tokens": 8742568,
+      "output_tokens": 854321,
+      "cache_read_input_tokens": 209355301,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 610,
+    "Bash": 613,
     "Read": 494,
     "manage_task": 129,
     "Edit": 48,
@@ -182,24 +182,24 @@
     {
       "index": 7,
       "started": "2026-12-22T04:52:54Z",
-      "ended": "2026-12-22T07:12:34Z",
+      "ended": "2026-12-22T07:22:36Z",
       "turns": 2,
-      "api_calls": 49,
+      "api_calls": 53,
       "usage": {
-        "input_tokens": 371853,
-        "output_tokens": 70236,
-        "cache_read_input_tokens": 8643284,
+        "input_tokens": 386940,
+        "output_tokens": 75276,
+        "cache_read_input_tokens": 9824377,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 294004
+      "peak_context_tokens": 304992
     }
   ],
   "log": {
-    "sha256": "6064290591e42719aaea31667344ca36f101eb54773bf22a9664ef5dcae4e9a0",
-    "bytes": 10801956,
-    "lines": 2228,
+    "sha256": "3b6779f10c62b178330460cbda3dfff5c57f7805659f2010bec30b1eac4a5e53",
+    "bytes": 10821555,
+    "lines": 2236,
     "gzip_bytes": null,
-    "cutId": "6d7b94c686a75ac8a9e0aa03ded3421eafea026f67e1738f7cded507714693ac",
+    "cutId": "6fd1b98ebbd10e468ea582658dc478a3ddd407c2ff426c2aaa1f2fddb56cc4ea",
     "generation": 1,
     "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
   },
@@ -444,6 +444,14 @@
       "summary": "Fix broken #52524 helper links in actuator results page",
       "body": "Corrected the two relative paths to #52524's Doubles.java and Starts.java in llm-dlc/loops/boot-u31-u35-actuator-results.md (lines 78 and 102), where the second half of both commit SHAs in the pair folder name was wrong (4f67ceb843a890b56bf37cdcd01409d2767ed7fa-ada21161fd77f2a3a3a54ef3d65c4f7a9f9f8eb8 -> 4f67ceb843a890b56bf37cdcd0144729c1f553de-ada21161199a13bab8044c4898915f6f08af1ddc). Verified all 49 local Markdown links in the results page and all 5 in evidence-notes.md resolve cleanly, both targets are byte-identical to U32/U33/U34/U35 copies, doc_links.py --from ecab46dea443 passes (222 guides, 0 errors), and test_costs.py run --changed passes (0 directly affected suites).",
       "log_sha256": "6064290591e42719aaea31667344ca36f101eb54773bf22a9664ef5dcae4e9a0"
+    },
+    {
+      "change_id": "kzkqmwtmwxvwyzzwqztvmpqlsylowuxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for boot-u31-u35-actuator",
+      "body": "Attached the pre-landing Review & Fixer Notes annotation to briefs/accepted/boot-u31-u35-actuator.md via brief_records.py review-notes after auditing ecab46dea443..6097ce0e3ea2 (6 commits, 80 files), fixing two broken #52524 helper links in llm-dlc/loops/boot-u31-u35-actuator-results.md (rmutknmt / 1358eeac), and running the full indirect test suite from ecab46dea443 (209/209 suites, 3,458 tests, clean-pass). Verified brief_records.py inspect (revision 7 intact) and test_costs.py run --changed (clean-pass).",
+      "log_sha256": "3b6779f10c62b178330460cbda3dfff5c57f7805659f2010bec30b1eac4a5e53"
     }
   ],
   "logs": {
@@ -672,6 +680,15 @@
       "lines": 2228,
       "gzip_bytes": null,
       "cutId": "6d7b94c686a75ac8a9e0aa03ded3421eafea026f67e1738f7cded507714693ac",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "3b6779f10c62b178330460cbda3dfff5c57f7805659f2010bec30b1eac4a5e53": {
+      "url": null,
+      "bytes": 10821555,
+      "lines": 2236,
+      "gzip_bytes": null,
+      "cutId": "6fd1b98ebbd10e468ea582658dc478a3ddd407c2ff426c2aaa1f2fddb56cc4ea",
       "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
       "generation": 1
     }

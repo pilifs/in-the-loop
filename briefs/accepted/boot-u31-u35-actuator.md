@@ -504,6 +504,7 @@ Not yet executed.
 | 2026-12-21T22:21:03Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 | 2026-12-21T23:17:20Z | 6 → 7 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
 | 2026-12-22T05:47:10Z | 7 → 7 | setup-handoff | boot-u31-u35-actuator-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u31-u35-actuator-setup.md |
+| 2026-12-22T07:22:34Z | 7 → 7 | review-notes | boot-u31-u35-actuator-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-u31-u35-actuator-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -522,6 +523,18 @@ Not yet executed.
       "kind": "setup-annotation",
       "record": "llm-dlc/loops/boot-u31-u35-actuator-setup.md",
       "setupRun": "boot-u31-u35-actuator-setup"
+    },
+    {
+      "at": "2026-12-22T07:22:34Z",
+      "causalOrder": [
+        "2026-12-22T07:22:34Z",
+        "review-notes-boot-u31-u35-actuator-review-671f99b32e7c"
+      ],
+      "eventId": "review-notes-boot-u31-u35-actuator-review-671f99b32e7c",
+      "kind": "review-notes",
+      "reviewRun": "boot-u31-u35-actuator-review",
+      "sha256": "671f99b32e7c84bd3c709bd28f0c2672c87a0988c10163e2ffb693fac24bc4ff",
+      "text": "## Review & Fixer Notes\n\n- **Fixes applied:**\n  - `rmutknmt` (`1358eeac`, submission `commit/d6f01047031fd80e97aed0366f9a47b36027f20d46c004d19ae117dc575fc819`): Fixed two broken relative links in `llm-dlc/loops/boot-u31-u35-actuator-results.md` (lines 78 and 102, citing `#52524`'s `Doubles.java` and `Starts.java`), where the second half of both commit SHAs in the pair folder name did not exist on disk (`4f67ceb843a890b56bf37cdcd01409d2767ed7fa-ada21161fd77f2a3a3a54ef3d65c4f7a9f9f8eb8` → `4f67ceb843a890b56bf37cdcd0144729c1f553de-ada21161199a13bab8044c4898915f6f08af1ddc`).\n  - **Verification:** `python3 lib/tools/test_costs.py run --changed --from ecab46dea443 --indirect` (209/209 suites, 3,458 tests, clean-pass, run `247c63d3891043c68d3265afb29ae7a7`); `python3 lib/tools/test_costs.py run --changed` (clean-pass, 0 directly affected suites); `python3 lib/tools/test_costs.py lint` (OK); `python3 llm-dlc/tools/test_project_classpath.py -v` (7/7 OK); `python3 llm-dlc/tools/doc_links.py --from ecab46dea443` (222 guides, 0 errors); full local Markdown link/anchor scan across `llm-dlc/loops/boot-u31-u35-actuator-results.md` (49 links) and U35 `evidence-notes.md` (5 links), 0 broken links; `project_plan.py check` on all 5 PRs (`#50373`, `#49942`, `#50273`, `#51441`, `#50799`, 5/5 OK); programmatic audit of all 60 collected JVM observations (30 histories × 2 sides; 21 changed, 9 unchanged, 7 controls; brief's 20 rows: 13 changed, 7 unchanged; 0 unexpected differences), 1,890 launch classpath entries (945/side), 24 entry-bound 3.5.x Boot archives and 9 container-only sibling byte diffs, 1,961 archive members (20 changed classes, 1 removed class), timing/peak-memory receipts, staged `review.md`/plan/routing/receipt SHA-256 digests, shared helper byte-identity (`Recorder.java`, `Doubles.java`, `Starts.java`), U31 `MappingsEndpointTests.java` Git blob `1f1522e62ebec6871ab02fba9cc0067b7620900f`, frozen confirmation request `~/.cache/in-the-loop/u31-u35/confirmation/U35-RC-d45a747ada/request.json` (9/9 bound files verified), `jobs/test_script_inventory.py` (9/9 OK), `retired.py check`, `finding_numbers.py check`, `brief_queue.py routing-report`, and `sync.py check` (0 errors, 0 warnings).\n\n- **Notes / follow-ups:**\n  - **Named scope option with isolated `workerReceipt` (`llm-dlc/tools/project_evidence.py`, `jobs/classpath.py`, `llm-dlc/tools/test_project_classpath.py`, `jobs/README.md`):** Commit `prnrvzqv` (`35671ff4`) cleanly forwards `spec.get(\"scope\")` to `jobs/classpath.py`, records it in `classpathFrom`, updates `jobs/README.md`, and covers host and isolated worker resolution in `test_project_classpath.py`. As intended, `worker_receipt()` still trims `bundle.files` to the `runtime` scope only and preserves `item[\"runtime\"]` (including nested `runtime[module][\"scopes\"]`) without top-level `item[\"scopes\"]`, keeping existing `handoff.json` digests compatible with `checked_receipt()`. All five U31–U35 receipts are full receipts (no `workerReceipt`), and `spring-graphql-1.4.6-SNAPSHOT` is in `runtime` as well as `testRuntimeClasspath`. If a future metadata-compacted receipt ever combines a non-runtime `scope` with a test-only renamed timestamped `-SNAPSHOT` or non-`m2/` bundle file (where `classpath.dependency()` cannot fall back via `rglob(name)`), or stores top-level `scopes` without a `runtime` record, `handoff()` will need to pass those scope bundle paths via `extra`.\n  - **Post-landing publication, `runs/` joins, and candidate recording (`llm-dlc/loops/boot-u31-u35-actuator-results.md`):** The 5 staged `review.md`/`review.json` files live under `verification/.state/staged-reviews/` and the 5 `runs/<job>/` output trees live on collector commit `2511e612b16d`; those relative links resolve after landing and maintenance publication. The frozen `held` assessment (`~/.cache/in-the-loop/u31-u35/confirmation/U35-RC-d45a747ada/request.json`) is ready for `review_candidates.py record` from integration after landing.\n  - **U35.5 (`RC-d45a747ada`) & unrun checks (`verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/evidence-notes.md`, `llm-dlc/loops/boot-u31-u35-actuator-results.md`):** U35.5 is held (not recommended as a bug report; putting the question to maintainers about what `check(\"\")` should answer when `include-overall-health=false` remains the user's decision). Unrun checks documented outside these five comparisons remain a servlet container for U32, a scoped proxy (`@RefreshScope`) or 4.x / Jackson 3 line for U33, a directory server for U34, and a started gRPC server, channel, `watch`, and scheduler for U35.\n  - **Reused `Recorder.java` header & documented setup limits (`verification/projects/spring-projects/spring-boot/*/public/caller/Recorder.java`, `llm-dlc/loops/boot-u31-u35-actuator-results.md`):** Byte-for-byte reuse of `Recorder.java` from `#52179` retains its class Javadoc naming U06–U09 (left untouched to preserve frozen digests); setup boundaries (Temurin 17 for 3.5.x U31–U33 vs profile JDK 25, Spring GraphQL `1.4.6-SNAPSHOT` 28 days newer than U31/U33 pins, unsigned Spring Boot commits, and reviewed unreleased scratch `6e1bccc5ab5721c236ea909451ee27fe`) are recorded in the results page."
     }
   ],
   "appliedEvents": {
@@ -588,6 +601,14 @@ Not yet executed.
         "cf87aebbed79fd"
       ],
       "kind": "run-recorded"
+    },
+    "review-notes-boot-u31-u35-actuator-review-671f99b32e7c": {
+      "at": "2026-12-22T07:22:34Z",
+      "causalOrder": [
+        "2026-12-22T07:22:34Z",
+        "review-notes-boot-u31-u35-actuator-review-671f99b32e7c"
+      ],
+      "kind": "annotation"
     },
     "setup-ann-29680efec64be7e0": {
       "at": "2026-12-22T05:47:10Z",
@@ -1015,6 +1036,26 @@ Not yet executed.
       "priorDefinitionSha256": "a34e4effaf0a7ef8854240ed3b3db48df6755675a64b8713daf91cfae2e5cf80",
       "priorRevision": 7,
       "reason": "Attached setup record annotation from llm-dlc/loops/boot-u31-u35-actuator-setup.md"
+    },
+    {
+      "actor": "boot-u31-u35-actuator-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-22T07:22:34Z",
+      "causalOrder": [
+        "2026-12-22T07:22:34Z",
+        "review-notes-boot-u31-u35-actuator-review-671f99b32e7c"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-u31-u35-actuator-review-671f99b32e7c",
+      "eventRef": "boot-u31-u35-actuator-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "a34e4effaf0a7ef8854240ed3b3db48df6755675a64b8713daf91cfae2e5cf80",
+      "newRevision": 7,
+      "priorDefinitionSha256": "a34e4effaf0a7ef8854240ed3b3db48df6755675a64b8713daf91cfae2e5cf80",
+      "priorRevision": 7,
+      "reason": "Recorded pre-landing review & fixer notes from boot-u31-u35-actuator-review"
     }
   ],
   "definitionSha256": "a34e4effaf0a7ef8854240ed3b3db48df6755675a64b8713daf91cfae2e5cf80",
