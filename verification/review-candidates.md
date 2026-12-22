@@ -6,9 +6,9 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**158 candidates** from 91 reviews of 83 pull requests: 38 regression candidate(s) on a merged revision, 87 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
+**160 candidates** from 93 reviews of 85 pull requests: 40 regression candidate(s) on a merged revision, 87 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
 
-**Confirmation coverage** · 5 of 129 eligible candidates reviewed · 2 confirmed external findings from 2 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
+**Confirmation coverage** · 5 of 131 eligible candidates reviewed · 2 confirmed external findings from 2 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
 
 ## Assessed candidates
 
@@ -45,7 +45,7 @@ Each decision names its scope. A review may leave impact open.
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (38)
+### Changed by the merge, not yet classified (40)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -183,6 +183,14 @@ The merge changed each of these. One classified a regression is ready to be conf
   The lazy owner changes from text/html to text/x-demo. Expect the view to return null then text/x-demo on the parent, and text/html twice on the landing. Under live view semantics each revision misses one read.
   Parent `6e3602f4a3d2` returned `view=null -> text/x-demo / owner=text/html -> text/x-demo / previous=text/html original=text/html`. Merge `aaca41eb4262` returned `view=text/html -> text/html / owner=text/html -> text/x-demo / previous=text/html original=text/html`.
   [Review](projects/spring-projects/spring-boot/52282/6e3602f4a3d208d15e48e250d28653c85d324d76-aaca41eb4262b0570d610d97e30857fb3cb17089/review.md#remaining-defect--b085) · [Evidence](projects/spring-projects/spring-boot/52282/6e3602f4a3d208d15e48e250d28653c85d324d76-aaca41eb4262b0570d610d97e30857fb3cb17089/runs/20261214-201315-spring-03-boot-obser-b08-74f8a1b1/observations.json)
+- <a id="rc-3f71ce296c"></a>**`RC-3f71ce296c`** · [spring-projects/spring-boot #52507](https://github.com/spring-projects/spring-boot/pull/52507) · `U24.6` (Remaining defect) · registered as a defect; the two revisions differ
+  First event: `short_message` is null → `(blank)`, and on both `full_message` begins with the text `null` before the exception line. Second event: on both `_error_message` is present with JSON null.
+  Parent `ada21161199a` returned `null message, exception with a message: formatted=null / $={12} / $.version="1.1" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name="INFO" / $._process_thread_name="main" / $.host="cart" / $._log_…`. Merge `0b8c2a7ef227` returned `null message, exception with a message: formatted=null / $={12} / $.version="1.1" / $.short_message="(blank)" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name="INFO" / $._process_thread_name="main" / $.host="cart" / $.…`.
+  [Review](projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/review.md#remaining-defect--u246) · [Evidence](projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json)
+- <a id="rc-19e660450e"></a>**`RC-19e660450e`** · [spring-projects/spring-boot #52509](https://github.com/spring-projects/spring-boot/pull/52509) · `U25.6` (Remaining defect) · registered as a defect; the two revisions differ
+  Parent says `waiting to lock`, with the monitor and the owning thread → merge says `waiting on` with the monitor and names no owner. The state line says `BLOCKED` on both.
+  Parent `5ee8f7edb165` returned `fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=" java.lang.Thread.State: BLOCKED" top frame=java.lang.Object.wait0 line below="\u0009- waiting to lock <target> (…`. Merge `fc1dc39b3426` returned `fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=" java.lang.Thread.State: BLOCKED" top frame=java.lang.Object.wait0 line below="\u0009- waiting on <target> (a jav…`.
+  [Review](projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/review.md#remaining-defect--u256) · [Evidence](projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json)
 - <a id="rc-f31935a20c"></a>**`RC-f31935a20c`** · [spring-projects/spring-data-elasticsearch #3023](https://github.com/spring-projects/spring-data-elasticsearch/pull/3023) · `D10.5` (Variation) · the fix side did not behave as predicted
   Predict [null,ok] on the parent and ["",ok] on the landing.
   Parent `5f297f1dc3da` returned `[null, "ok"]`. Merge `944e7e81ddf0` returned `["bronze", "ok"]`, predicted to return `["", "ok"]`.
