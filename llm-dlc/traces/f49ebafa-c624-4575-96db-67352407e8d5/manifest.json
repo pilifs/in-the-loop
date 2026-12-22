@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-22T09:20:42.210Z",
-  "ended": "2026-12-22T09:31:29.556Z",
-  "duration_seconds": 647,
+  "ended": "2026-12-22T10:09:07.220Z",
+  "duration_seconds": 2905,
   "stats": {
-    "turns": 1,
-    "api_calls": 18,
-    "tool_calls": 38,
+    "turns": 5,
+    "api_calls": 39,
+    "tool_calls": 76,
     "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 193058,
+    "compactions": 1,
+    "peak_context_tokens": 195058,
     "usage": {
-      "input_tokens": 36,
-      "output_tokens": 18541,
-      "cache_read_input_tokens": 2392386,
-      "cache_creation_input_tokens": 178941
+      "input_tokens": 80,
+      "output_tokens": 40157,
+      "cache_read_input_tokens": 4718317,
+      "cache_creation_input_tokens": 326136
     }
   },
   "tools": {
-    "Bash": 37,
+    "Bash": 75,
     "TaskStop": 1
   },
   "files_touched": [],
@@ -37,24 +37,38 @@
     {
       "index": 0,
       "started": "2026-12-22T09:20:42.210Z",
-      "ended": "2026-12-22T09:31:29.556Z",
+      "ended": "2026-12-22T09:34:04.617Z",
       "turns": 1,
-      "api_calls": 18,
+      "api_calls": 19,
       "usage": {
-        "input_tokens": 36,
-        "output_tokens": 18541,
-        "cache_read_input_tokens": 2392386,
-        "cache_creation_input_tokens": 178941
+        "input_tokens": 38,
+        "output_tokens": 19483,
+        "cache_read_input_tokens": 2585442,
+        "cache_creation_input_tokens": 180941
       },
-      "peak_context_tokens": 193058
+      "peak_context_tokens": 195058
+    },
+    {
+      "index": 1,
+      "started": "2026-12-22T09:34:51.386Z",
+      "ended": "2026-12-22T10:09:07.220Z",
+      "turns": 4,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 42,
+        "output_tokens": 20674,
+        "cache_read_input_tokens": 2132875,
+        "cache_creation_input_tokens": 145195
+      },
+      "peak_context_tokens": 159312
     }
   ],
   "log": {
-    "sha256": "34939fb52b8c845e5c024fb63792efd46f60fa8483766a92a2c5856c2d5f9fb1",
-    "bytes": 443046,
-    "lines": 222,
+    "sha256": "92ea6d559503d8d037d779b99d05808be4abf9ae66cdba7802a5641121e28e25",
+    "bytes": 792170,
+    "lines": 466,
     "gzip_bytes": null,
-    "cutId": "637ff519d8432b98f9bd9f8b7dbe4dae277f09de2c379d98acb256a545bc4882",
+    "cutId": "b022b235af792131d23f26392d18b41925ace3e392418ca1604d94a86a1c980c",
     "generation": 1,
     "stream": "f49ebafa-c624-4575-96db-67352407e8d5"
   },
@@ -75,6 +89,14 @@
       "summary": "Pin five Spring Boot input comparisons (verification pending)",
       "body": "The pin job passed and the input lock holds 16 entries with no problems. All ten revisions are unsigned, so each is pinned by its commit id alone. The three Gradle releases are pinned by checksums kept on this machine.\n\nSix task jobs are submitted: one for each of U41 to U45, and U45-latin1, which runs U45's landed tests in test JVMs with an ISO-8859-1 default charset. Each builds both pins and runs the landed tests offline. The 34 direct test files passed.\n\nJobs: 20261222-092219-boot-u41-u45-resourc-u41-landed-tests-f2be1cc4, 20261222-092219-boot-u41-u45-resourc-u42-landed-tests-21f18e46, 20261222-092219-boot-u41-u45-resourc-u43-landed-tests-b7ba8918, 20261222-092219-boot-u41-u45-resourc-u44-landed-tests-a1e4be07, 20261222-092219-boot-u41-u45-resourc-u45-landed-tests-1ba12563, 20261222-092219-boot-u41-u45-resourc-u45-latin1-landed-te-c01c2129\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "34939fb52b8c845e5c024fb63792efd46f60fa8483766a92a2c5856c2d5f9fb1"
+    },
+    {
+      "change_id": "wzovownuzrvzxmzyrrprltrwxxnkvnxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the finished setup of five Spring Boot input comparisons",
+      "body": "All six cases are ready at tests-run and nothing is withheld. Both pins of U41 to U45 build offline, and the landed tests pass at each fix. On the parent's code, only tests of the change fail. U45's regression shows only in U45-latin1, whose test JVMs default to ISO-8859-1. It passes on the parent in the project's UTF-8 test JVMs.\n\nThe page and the judgment calls say what a caller needs. The class paths of the two sides differ only in the changed module's jar. U45 needs a Latin-1 JVM, and its caller must print the JVM's release and default charset, because the test run recorded neither. U45's snapshot dependencies are the same files on both sides, but some were built after the merge.\n\nVerified by reading the six receipts and job results and by comparing the generated class paths by digest. All 58 direct test files passed (1,297 tests), as did the link check and setup.py check and record. The profile proposal now names U42's receipt.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "92ea6d559503d8d037d779b99d05808be4abf9ae66cdba7802a5641121e28e25"
     }
   ],
   "logs": {
@@ -93,6 +115,15 @@
       "lines": 222,
       "gzip_bytes": null,
       "cutId": "637ff519d8432b98f9bd9f8b7dbe4dae277f09de2c379d98acb256a545bc4882",
+      "stream": "f49ebafa-c624-4575-96db-67352407e8d5",
+      "generation": 1
+    },
+    "92ea6d559503d8d037d779b99d05808be4abf9ae66cdba7802a5641121e28e25": {
+      "url": null,
+      "bytes": 792170,
+      "lines": 466,
+      "gzip_bytes": null,
+      "cutId": "b022b235af792131d23f26392d18b41925ace3e392418ca1604d94a86a1c980c",
       "stream": "f49ebafa-c624-4575-96db-67352407e8d5",
       "generation": 1
     }
