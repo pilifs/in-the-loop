@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-v01-v10-organic
-revision: 10
-definitionSha256: 224f4042af65e6c6a685f6d358807345b5e01223b4f2c80dfe4a8b22f3acbfd4
-predecessor: 7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec
+revision: 11
+definitionSha256: 5b12da4423b934db435edfcc1809e8fcb51957a16a6018a137981e56c8802c21
+predecessor: 224f4042af65e6c6a685f6d358807345b5e01223b4f2c80dfe4a8b22f3acbfd4
 recordKind: runnable
 ---
 
@@ -448,9 +448,9 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
       "copyPath": "llm-dlc/loops/boot-v01-v10-organic.md",
       "kind": "legacy-import"
     },
-    "predecessor": "7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec",
+    "predecessor": "224f4042af65e6c6a685f6d358807345b5e01223b4f2c80dfe4a8b22f3acbfd4",
     "queueName": "boot-v01-v10-organic",
-    "revision": 10
+    "revision": 11
   },
   "members": {},
   "prompts": {
@@ -587,7 +587,7 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
     "execution": {
       "aimsToUnblock": [],
       "cycles": "0",
-      "earlySetup": "no",
+      "earlySetup": "yes",
       "ending": "bounded",
       "holdAfter": "no",
       "kind": "pull-requests",
@@ -699,8 +699,8 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-v01-v10-organic` · **Revision:** `10` · **Record kind:** `runnable`
-- **Definition SHA-256:** `224f4042af65e6c6a685f6d358807345b5e01223b4f2c80dfe4a8b22f3acbfd4` · **Predecessor:** `7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec`
+- **Brief ID:** `boot-v01-v10-organic` · **Revision:** `11` · **Record kind:** `runnable`
+- **Definition SHA-256:** `5b12da4423b934db435edfcc1809e8fcb51957a16a6018a137981e56c8802c21` · **Predecessor:** `224f4042af65e6c6a685f6d358807345b5e01223b4f2c80dfe4a8b22f3acbfd4`
 
 ### Runs and Results
 
@@ -731,6 +731,7 @@ Not yet executed.
 | 2026-12-21T23:18:49Z | 7 → 8 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
 | 2026-12-22T14:14:57Z | 8 → 9 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | body | Correct V05's comparison digest: the changed file is mode 100755 in both pinned trees |
 | 2026-12-22T14:18:01Z | 9 → 10 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.rule, runtimeRules.phases.domain.session.scope.client, runtimeRules.phases.domain.session.value, runtimeR… | User's choice: Opus 5.6 xhigh in a new session for the domain, Gemini Neon high for the review |
+| 2026-12-22T14:34:46Z | 10 → 11 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.earlySetup | User's choice: prepare the setup of boot-v01-v10-organic before its turn |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -773,6 +774,10 @@ Not yet executed.
     },
     "ev-b69dbc444c8c847d": {
       "at": "2026-12-22T14:14:57Z",
+      "kind": "settings-change"
+    },
+    "ev-bfd9592019511f3b": {
+      "at": "2026-12-22T14:34:46Z",
       "kind": "settings-change"
     },
     "ev-fc964c87e6ecdb73": {
@@ -1370,9 +1375,31 @@ Not yet executed.
       "priorDefinitionSha256": "7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec",
       "priorRevision": 9,
       "reason": "User's choice: Opus 5.6 xhigh in a new session for the domain, Gemini Neon high for the review"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "settings.execution.earlySetup"
+      ],
+      "at": "2026-12-22T14:34:46Z",
+      "changes": [
+        {
+          "after": "yes",
+          "before": "no",
+          "field": "settings.execution.earlySetup"
+        }
+      ],
+      "eventId": "ev-bfd9592019511f3b",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "5b12da4423b934db435edfcc1809e8fcb51957a16a6018a137981e56c8802c21",
+      "newRevision": 11,
+      "priorDefinitionSha256": "224f4042af65e6c6a685f6d358807345b5e01223b4f2c80dfe4a8b22f3acbfd4",
+      "priorRevision": 10,
+      "reason": "User's choice: prepare the setup of boot-v01-v10-organic before its turn"
     }
   ],
-  "definitionSha256": "224f4042af65e6c6a685f6d358807345b5e01223b4f2c80dfe4a8b22f3acbfd4",
+  "definitionSha256": "5b12da4423b934db435edfcc1809e8fcb51957a16a6018a137981e56c8802c21",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
