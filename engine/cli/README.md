@@ -34,14 +34,11 @@ It adds `.itl/README.md`, [a short guide](src/init/guide.md) to recording for th
 and `.itl/project.toml`. Then it lists what is left: point others to the guide, commit,
 record a quick check and link it to that commit. It names the branch, or jj if the checkout uses it.
 You decide which steps to take and what the files say. Existing files are kept, and nothing else is changed or committed.
-Both setup paths must be regular files if present. If either is a symlink, a shared hard link or a directory,
-setup stops before adding the other file. The guide pointer check looks in regular instruction files up to 1 MiB
-and skips symlinks.
+If one of the two files is a folder or a link, it stops and adds nothing.
 
 Run it again to see what is left. Python is not needed.
-For a new link to `HEAD`, setup suggests a passing check only if it started at that commit
-and its details are available. Otherwise it asks you to record a check after committing the setup.
-An existing active link to a passing check still counts when you move to another commit.
+It offers to link a check that passed on the current commit or just before that commit was made.
+A link you already have still counts after later commits.
 
 A repository is one project by default, even a monorepo.
 [List projects in `.itl/project.toml`](#set-up-one-git-worktree) only if you want to split it.

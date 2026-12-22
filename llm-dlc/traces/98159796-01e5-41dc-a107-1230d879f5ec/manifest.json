@@ -632,6 +632,14 @@
       "summary": "Keep unrelated project files out of itl setup and removal",
       "body": "Name the two setup files and the instruction line instead of telling an agent to commit all of .itl. A project can already store shared questions, examples and tests there. Explain how to return to the project after building, keep an existing source checkout and remove the binary without deleting team files.\n\nAll 315 selected tests passed, including the setup prompt and the offline release checks. The guide checker scanned 224 guides without errors.\n\nFirst committed as 0b575dd1a27d by the agent that reviewed this work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
+    },
+    {
+      "change_id": "uqpopouzyoutorqxvomtmnpuyltlzwnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fit the setup review to how projects already work",
+      "body": "An external review hardened itl init and the install page. This keeps its findings and adjusts four places where the fix would have got in the way of ordinary use.\n\nA passing check from just before a commit is offered for that commit again. Many projects ask for tests before a commit, and all three agents in the release test worked in that order, so asking them for a second check only cost time. Older checks are still not offered. Instruction files that link to another file in the project are followed and named by that file. Before, a CLAUDE.md that links to docs/agents.md left setup unfinished for good, in the reviewed version and in the one before it. Links that leave the project still don't count. The commit step names the two setup files, and itl init --history now says to commit the questions you keep.\n\nThe install page returns to the project at the end of the build, so it needs no warning about the folder. Updating is a git pull in the source folder. On a copy of the repository that took under 9 seconds across nine days of commits. Two shortcuts that saved a few milliseconds of Git work are gone again in favour of simpler code. A repeated init takes 14 ms.\n\nVerified with the reviewer's own reproductions, a comparison of all three versions in five kinds of project, and the 393 tests that use the changed files.\n\nFirst committed as 39022901d5c9.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
     }
   ],
   "logs": {

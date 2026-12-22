@@ -144,7 +144,7 @@ def add_history_questions(ws):
     for key in HISTORY_QUESTIONS:
         name = f".itl/questions/{key}.json"
         print("Added" if name in missing else "Kept", name)
-    print("Review the shared questions, then try itl ask global/outcomes --local")
+    print("Review the shared questions and commit the ones you keep. Try itl ask global/outcomes --local")
 
 
 def declaration(raw):

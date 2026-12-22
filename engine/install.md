@@ -13,6 +13,7 @@ git clone --depth 1 --filter=blob:none --sparse --branch develop https://github.
 cd ~/.cache/itl-source
 git sparse-checkout set engine
 cargo install --locked --path engine/cli
+cd -
 itl version
 ```
 
@@ -20,8 +21,7 @@ The download is under 40 MB, and the build takes about a minute. Warnings are fi
 
 ## Set up your project
 
-Return to your project's folder first. The build commands above leave you in `~/.cache/itl-source`.
-Run this in your project, then follow the list it prints.
+Run this in the project, then follow the list it prints.
 
 ```sh
 itl init
@@ -31,10 +31,8 @@ It adds `.itl/README.md` and `.itl/project.toml` if missing. It changes no other
 
 ## Update or remove it
 
-To update, repeat the build. If you still have the previous source folder, choose a fresh path for both `git clone` and `cd`.
+To update, run `git pull` in `~/.cache/itl-source` and repeat the `cargo install` line there.
 
-To remove the program from your machine, run `cargo uninstall itl`. You can leave the project files in place.
-If the team also wants to undo setup, review the setup commit and remove only the files and guide reference it added.
-Other files in `.itl/` can contain shared questions, examples and tests.
+To remove the program, run `cargo uninstall itl` and delete `~/.cache/itl-source`. Projects can keep their `.itl/` files, because nothing needs them. To take the setup out of a project too, revert the commit that added it. Don't delete all of `.itl/`, which can also hold shared questions, examples and tests.
 
-Uninstalling leaves your private history in `~/.local/state/itl` (or `$XDG_STATE_HOME/itl` if configured). That folder holds the history of every project.
+Your recorded history stays in `~/.local/state/itl`, or in `$XDG_STATE_HOME/itl` if you set that. It covers every project.

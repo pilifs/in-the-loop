@@ -1413,23 +1413,23 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     assert!(init()[1].ends_with("to README.md:"));
     fs::remove_file(repo.join(".claude")).unwrap();
     fs::remove_file(repo.join("AGENTS.md")).unwrap();
-    let readme = repo.join("README.md");
-    fs::write(&readme, "See .itl/README.md").unwrap();
-    fs::OpenOptions::new().write(true).open(&readme).unwrap().set_len((1 << 20) + 1).unwrap();
-    assert!(init()[1].contains("regular instruction file up to 1 MiB"));
-    fs::write(&readme, "App").unwrap();
-    fs::write(repo.join("CLAUDE.md"), "Rules\n").unwrap();
+    // Two names for one file in the project count once, by the name of the file itself.
+    let rules = repo.join("docs/rules.md");
+    fs::create_dir(repo.join("docs")).unwrap();
+    fs::write(&rules, "Rules\n").unwrap();
+    symlink("docs/rules.md", repo.join("CLAUDE.md")).unwrap();
+    symlink("CLAUDE.md", repo.join("GEMINI.md")).unwrap();
     fs::write(repo.join("AGENTS.md"), "Rules\n").unwrap();
     let left = init();
     let (record, link) = ("Record a quick check, one that passes in seconds:", "Link the check to the commit it supports:");
-    assert_eq!(left[1], "1. Point others to the guide. Add a line like this to AGENTS.md or CLAUDE.md:");
-    let setup = "Commit only the setup changes to .itl/README.md and .itl/project.toml";
-    assert_eq!(left[3..7], [&format!("2. {setup}, plus that line. This checkout uses Git, on branch main."), &format!("3. {record}"),
+    assert_eq!(left[1], "1. Point others to the guide. Add a line like this to AGENTS.md or docs/rules.md:");
+    let setup = "Commit only .itl/README.md, .itl/project.toml and";
+    assert_eq!(left[3..7], [&format!("2. {setup} that line. This checkout uses Git, on branch main."), &format!("3. {record}"),
                             "itl run --label \"NAME\" -- COMMAND", &format!("4. {link}")]);
 
     // Follow the list. Only Git keeps a branch checked out in a checkout set up for both.
-    fs::write(repo.join("CLAUDE.md"), format!("Rules\n{}\n", left[2])).unwrap();
-    let commit = |tool| format!("1. {setup}, plus the line in CLAUDE.md. This checkout uses {tool}.");
+    fs::write(&rules, format!("Rules\n{}\n", left[2])).unwrap();
+    let commit = |tool| format!("1. {setup} the line in docs/rules.md. This checkout uses {tool}.");
     assert_eq!(init()[1], commit("Git, on branch main"));
     git(&repo, &["checkout", "-q", "--detach"]);
     assert_eq!(init()[1], commit("Git, with no branch checked out"));
@@ -1441,12 +1441,18 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
         git(&repo, &[&["add"], files].concat());
         git(&repo, &[&["-c", "user.name=A", "-c", "user.email=a@example.invalid", "commit", "-qm", "setup", "--"], files].concat());
     };
-    save(&[".itl/README.md", "CLAUDE.md"]);
+    save(&[".itl/README.md", "CLAUDE.md", "docs"]);
     assert_eq!(init()[1], commit("Git, on branch main"));
-    // A passing run before the setup commit cannot be suggested for the new HEAD.
-    read(&repo, &["run", "--label", "old check", "--", "true"]);
+    // A check from just before a commit counts for that commit, but not for the ones after it.
+    let check = |label| { read(&repo, &["run", "--label", label, "--", "true"]); };
+    check("first");
+    assert_eq!(init()[2], "2. Link \"first\" to the commit it supports:");
+    save(&["README.md"]);
     assert_eq!(init()[2], format!("2. {record}"));
+    check("second");
     save(&[".itl"]);
+    assert_eq!(init()[1], "1. Link \"second\" to the commit it supports:");
+    save(&["AGENTS.md"]);
     assert_eq!(init()[1], format!("1. {record}"));
 
     // A check that fails is recorded, but there is nothing to link yet.
@@ -1459,7 +1465,7 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     let head = git(&repo, &["rev-parse", "--short=12", "HEAD"]);
     assert_eq!(init(), [format!("Ready. \"type check\" passed and is linked to commit {}.", head.trim())]);
     // Moving the pointer locally must not hide the one in HEAD.
-    fs::write(repo.join("CLAUDE.md"), "Rules\n").unwrap();
+    fs::write(&rules, "Rules\n").unwrap();
     fs::write(repo.join("README.md"), "See .itl/README.md").unwrap();
     assert_eq!(init(), [format!("Ready. \"type check\" passed and is linked to commit {}.", head.trim())]);
     let dir = PathBuf::from(read(&repo, &["path"]).trim());

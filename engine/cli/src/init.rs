@@ -3,7 +3,7 @@
 use crate::{capture, catalog, report, sessions::Details, Result};
 use itl_adapters::git;
 use itl_local::Store;
-use itl_standard::{Invocation, Oid, Outcome};
+use itl_standard::{Invocation, Outcome};
 use std::{collections::HashMap, env, ffi::OsString, fs, io::{ErrorKind, Write}, os::unix::fs::MetadataExt, path::Path};
 
 const GUIDE: &str = ".itl/README.md";
@@ -18,8 +18,7 @@ const INSTRUCTIONS: [&str; 5] = ["AGENTS.md", "CLAUDE.md", ".claude/CLAUDE.md", 
 const HELP: &str = "usage: itl init [--history]
 
 Set up this Git project. Adds a short guide and settings under .itl/ if they are missing,
-then lists what is left to do. Existing files must be regular, unshared files.
-It changes no other file. Run it again to check.
+then lists what is left to do. It changes no other file. Run it again to check.
 
   --history  also add shared questions about recorded runs and picks";
 
@@ -48,13 +47,12 @@ fn add(root: &Path) -> Result<()> {
     }
     // Following a link could write outside the project.
     if !folder.symlink_metadata()?.is_dir() { return Err(".itl is not a folder".into()); }
-    // The catalog requires unshared regular files. Check both destinations
-    // before adding a missing sibling. Creation still has to be exclusive.
+    // itl reads its settings only from an ordinary file. Look at both before adding either.
     let mut missing = Vec::new();
     for (name, text) in FILES {
         match root.join(name).symlink_metadata() {
-            Ok(m) if m.is_file() && m.nlink() == 1 => println!("Kept {name}"),
-            Ok(_) => return Err(format!("expected an unshared regular file at {name}").into()),
+            Ok(file) if file.is_file() && file.nlink() == 1 => println!("Kept {name}"),
+            Ok(_) => return Err(format!("{name} must be an ordinary file, not a folder or a link").into()),
             Err(e) if e.kind() == ErrorKind::NotFound => missing.push((name, text)),
             Err(e) => return Err(format!("cannot check {name} ({e})").into()),
         }
@@ -70,58 +68,46 @@ fn add(root: &Path) -> Result<()> {
 fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
     let mut steps = Vec::new();
     let path = env::var_os("PATH").unwrap_or_default();
-    if !env::split_paths(&path).any(|dir| dir.join("itl").metadata().is_ok_and(|m| m.is_file() && m.mode() & 0o111 != 0)) {
+    let program = |file: fs::Metadata| file.is_file() && file.mode() & 0o111 != 0;
+    if !env::split_paths(&path).any(|dir| dir.join("itl").metadata().is_ok_and(program)) {
         steps.push(format!("Put itl on your PATH, so the commands below work. It is at {}", env::current_exe()?.display()));
     }
 
+    // One of these is often a link to another file. Name that file, if it belongs to the project.
+    let project = root.canonicalize()?;
+    let mut present: Vec<String> = Vec::new();
+    for name in INSTRUCTIONS {
+        let Ok(file) = root.join(name).canonicalize() else { continue };
+        let Some(name) = file.strip_prefix(&project).ok().and_then(Path::to_str) else { continue };
+        if file.is_file() && !present.iter().any(|seen| seen == name) { present.push(name.into()); }
+    }
     let mentions = |text: Vec<u8>| text.windows(GUIDE.len()).any(|part| part == GUIDE.as_bytes());
-    // Match the committed-file size limit. Do not read or suggest editing
-    // instructions through a symlink, including a linked .claude directory.
-    let mut present: Vec<_> = INSTRUCTIONS.into_iter().filter(|name| {
-        if name.starts_with(".claude/") && !root.join(".claude").symlink_metadata().is_ok_and(|m| m.is_dir()) {
-            return false;
-        }
-        root.join(name).symlink_metadata().is_ok_and(|m| m.is_file() && m.len() <= capture::LIMIT)
-    }).collect();
-    let pointer = present.iter().find(|name| capture::read_file(&root.join(name)).is_ok_and(mentions)).copied();
+    let pointer = present.iter().find(|name| capture::read_file(&root.join(name)).is_ok_and(mentions)).cloned();
     if pointer.is_none() {
-        if present.len() > 1 { present.retain(|name| *name != "README.md"); }
-        let place = if !present.is_empty() {
-            present.join(" or ")
-        } else if root.join("README.md").symlink_metadata().is_err_and(|e| e.kind() == ErrorKind::NotFound) {
-            "a new README.md".into()
-        } else {
-            "a regular instruction file up to 1 MiB (such as AGENTS.md or CLAUDE.md)".into()
-        };
+        if present.len() > 1 { present.retain(|name| name != "README.md"); }
+        let place = if present.is_empty() { "a new README.md".into() } else { present.join(" or ") };
         steps.push(format!("Point others to the guide. Add a line like this to {place}:\n     \
                             Use itl to record checks worth finding again. See {GUIDE}."));
     }
 
+    // A checkout can be set up for both. Only Git keeps a branch checked out.
+    let branch = git::branch(root)?;
+    let jj = branch.is_none() && root.join(".jj").is_dir();
     let head = git::resolve(root, "HEAD").ok();
     let committed = |name: &str| head.as_ref().and_then(|head| git::file(root, &head.id, name, capture::LIMIT).ok());
-    // Each lookup starts Git. Try the worktree's pointer first, then the
-    // other files in case the pointer moved since the last commit.
-    let instructions = pointer.into_iter().chain(INSTRUCTIONS.into_iter().filter(|name| Some(*name) != pointer));
-    let needs_commit = FILES.iter().any(|(name, _)| committed(name).is_none())
-        || !instructions.filter_map(committed).any(mentions);
-
-    // Only Git keeps a branch checked out. After setup the distinction
-    // matters only in a checkout that might use jj.
-    let has_jj = root.join(".jj").is_dir();
-    let branch = if needs_commit || has_jj { git::branch(root)? } else { None };
-    let jj = branch.is_none() && has_jj;
-    if needs_commit {
+    // The committed line can be in a file that the checkout no longer has.
+    let mut places = present.iter().map(String::as_str).chain(INSTRUCTIONS).filter_map(committed);
+    let unsaved = FILES.iter().any(|(name, _)| committed(name).is_none()) || !places.any(mentions);
+    if unsaved {
         let line = pointer.map_or("that line".into(), |name| format!("the line in {name}"));
         let tool = match branch {
             Some(branch) => format!("Git, on branch {branch}"),
             None if jj => "jj".into(),
             None => "Git, with no branch checked out".into(),
         };
-        steps.push(format!("Commit only the setup changes to {GUIDE} and {SETTINGS}, plus {line}. This checkout uses {tool}."));
+        steps.push(format!("Commit only {GUIDE}, {SETTINGS} and {line}. This checkout uses {tool}."));
     }
 
-    // Existing links still count after HEAD moves. For a new link to HEAD,
-    // suggest only a check started there, after the setup commit.
     let details = Details::display(store, out)?;
     let view = store.view();
     let name = |row: &Invocation| details.label(row.id).map_or_else(|| row.id.to_string(), |text| format!("{text:?}"));
@@ -130,16 +116,18 @@ fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
         .map(|c| (c.session, &c.commit)).collect();
     let links: HashMap<_, _> = details.links.values().filter(|l| l.withdrawn_by.is_none())
         .map(|l| (l.invocation, &l.commit)).collect();
-    let linked = if links.is_empty() && sessions.is_empty() { None } else {
-        passed().find_map(|row| links.get(&row.id).or_else(|| sessions.get(&row.session)).map(|commit| (row, commit)))
-    };
+    let linked = passed().find_map(|row| links.get(&row.id).or_else(|| sessions.get(&row.session)).map(|commit| (row, commit)));
     if linked.is_none() {
-        let target = head.filter(|_| !needs_commit).map(|head| Oid::try_from(head.id)).transpose()?;
-        let latest = target.and_then(|id| passed().find(|row| row.base.as_ref() == Some(&id) && details.complete_for(row.id)));
-        if latest.is_none() {
+        // Many projects check first and then commit, so a check can start one commit earlier.
+        // Older checks say nothing about HEAD, and link refuses one with missing details.
+        let mut near = head.map_or(vec![], |head| [vec![head.id], head.parents].concat());
+        if unsaved { near.truncate(1); }
+        let check = passed().find(|row| details.complete_for(row.id)
+            && row.base.as_ref().is_some_and(|base| near.contains(&base.to_string())));
+        if check.is_none() {
             steps.push("Record a quick check, one that passes in seconds:\n     itl run --label \"NAME\" -- COMMAND".into());
         }
-        let (check, id) = latest.map_or(("the check".into(), "INVOCATION".into()), |row| (name(row), row.id.to_string()));
+        let (check, id) = check.map_or(("the check".into(), "INVOCATION".into()), |row| (name(row), row.id.to_string()));
         let note = if jj { ", where HEAD is jj's @-" } else { "" };
         steps.push(format!("Link {check} to the commit it supports{note}:\n     itl link --invocation {id} HEAD"));
     }
