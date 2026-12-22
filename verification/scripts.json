@@ -5367,6 +5367,7 @@
    "code": [
     "verification/experiments/proof-follow-ups/stripe_arm.py",
     "verification/experiments/proof-follow-ups/witness.py",
+    "verification/experiments/registered-schedule-checks/cold_factory_after.py",
     "verification/experiments/registered-schedule-checks/cold_factory_before.py"
    ],
    "pages": [
@@ -5724,6 +5725,26 @@
   },
   {
    "script": "verification/experiments/registered-schedule-checks/cli_443.py",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "owner": "experiments",
+   "jobs": 1,
+   "lastJob": "20261222-143200-registered-schedule-cli-443-79eba79d",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [],
+   "pagesCount": 0,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/registered-schedule-checks/cold_factory_after.py",
    "class": "orphan candidate",
    "why": "no caller of any kind was found",
    "owner": "experiments",
@@ -5744,11 +5765,11 @@
   },
   {
    "script": "verification/experiments/registered-schedule-checks/cold_factory_before.py",
-   "class": "orphan candidate",
-   "why": "no caller of any kind was found",
+   "class": "historical-only tool",
+   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
    "owner": "experiments",
-   "jobs": 0,
-   "lastJob": null,
+   "jobs": 1,
+   "lastJob": "20261222-143200-registered-schedule-cold-factory-before-eab34a4a",
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
@@ -11687,14 +11708,14 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 427,
+  "of": 428,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 11,
    "supported campaign replay": 287,
-   "historical-only tool": 93,
-   "orphan candidate": 33
+   "historical-only tool": 95,
+   "orphan candidate": 32
   }
  }
 }

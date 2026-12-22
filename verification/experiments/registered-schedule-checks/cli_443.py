@@ -108,13 +108,14 @@ def run(work, report):
     )
     subprocess.run([sys.executable, BUILD, work / "deploy", work], env=env, check=True)
     src = work / "Output.java"
-    src.write_text("""import java.io.PrintWriter;
+    src.write_text("""import java.io.IOException;
+import java.io.PrintWriter;
 import java.io.StringWriter;
 
 public class Output {
     public static boolean write(int n) { System.out.print(n); return true; }
     public static boolean observed(int n) { write(n); return !System.out.checkError(); }
-    public static boolean suppliedWriterPreserved(int n) {
+    public static boolean suppliedWriterPreserved(int n) throws IOException {
         System.out.print(n);
         StringWriter buf = new StringWriter();
         PrintWriter out = new PrintWriter(buf);
@@ -122,7 +123,7 @@ public class Output {
         out.flush();
         return buf.toString().equals("v=" + n);
     }
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         int n = Integer.parseInt(args[0]);
         if (!observed(n) || !suppliedWriterPreserved(n)) throw new AssertionError();
     }

@@ -4515,19 +4515,7 @@ impl<'a> Engine<'a> {
                 if let Some(step) = self.initialise(path, &declaring) {
                     return step;
                 }
-                // A lemma reads no static field a caller can write ([`Engine::reads`]): a final one is written
-                // by its class's initializer alone, and the claim's class has only the tool's own (the measure
-                // of the call under proof). Nor does an initializer the lemma's proof runs, but for the fields of
-                // a class being initialized, which no caller can have written before its initializer began.
-                if declaring != crate::harness::expr::CLAIM_CLASS && self.cp.checker_statics(&declaring) && !self.final_field(&declaring, &member.name, &member.descriptor) && path.classes.get(&declaring) != Some(&ClassState::InProgress) {
-                    self.reads(path, || format!("reads the static field {}.{}", declaring.replace('/', "."), member.name))?;
-                }
-                // An effect contract reads no final static either but a constant: its initializer ran before the
-                // call, in whatever state a caller left (`static final boolean LOCKED = Config.locked`), and the
-                // proof's was the harness's fresh one ([`Engine::in_closed_frame`]).
-                if self.in_closed_frame(path) && declaring != crate::harness::expr::CLAIM_CLASS && self.cp.checker_statics(&declaring) && !self.constant_field(&declaring, &member.name) {
-                    self.reads(path, || format!("reads the static field {}.{}, which its class's initializer computed in the state it ran in (it is no constant)", declaring.replace('/', "."), member.name))?;
-                }
+                self.check_static_field_read(path, &declaring, &member.name, &member.descriptor)?;
                 let value = match self.application_static(path, &declaring, &member.name, &member.descriptor) {
                     Some(v) => v,
                     None => self.get_static(&member.owner, &member.name, &member.descriptor),
@@ -5248,10 +5236,35 @@ impl<'a> Engine<'a> {
         self.assumed.insert(text);
     }
 
+    /// Purity and closed-frame checks before reading `declaring.name` (`getstatic` or `Field.get(null)`).
+    pub(super) fn check_static_field_read(&self, path: &Path, declaring: &str, name: &str, descriptor: &str) -> Result<(), Stop> {
+        if declaring != crate::harness::expr::CLAIM_CLASS
+            && self.cp.checker_statics(declaring)
+            && !self.final_field(declaring, name, descriptor)
+            && path.classes.get(declaring) != Some(&ClassState::InProgress)
+        {
+            self.reads(path, || format!("reads the static field {}.{}", declaring.replace('/', "."), name))?;
+        }
+        if self.in_closed_frame(path)
+            && declaring != crate::harness::expr::CLAIM_CLASS
+            && self.cp.checker_statics(declaring)
+            && !self.constant_field(declaring, name)
+        {
+            self.reads(path, || {
+                format!(
+                    "reads the static field {}.{}, which its class's initializer computed in the state it ran in (it is no constant)",
+                    declaring.replace('/', "."),
+                    name
+                )
+            })?;
+        }
+        Ok(())
+    }
+
     /// The value of the static field `name` that `declaring`, an application class, declares, once the class is
     /// initialized: what the path wrote, else its `ConstantValue`, else zero or null. `None` for a JDK class, read
     /// by [`Engine::get_static`]. A class taken to be initialized has only its constants.
-    fn application_static(&mut self, path: &mut Path, declaring: &str, name: &str, descriptor: &str) -> Option<Result<Val, Stop>> {
+    pub(super) fn application_static(&mut self, path: &mut Path, declaring: &str, name: &str, descriptor: &str) -> Option<Result<Val, Stop>> {
         if !self.cp.checker_statics(declaring) {
             return None;
         }
@@ -6242,6 +6255,7 @@ impl<'a> Engine<'a> {
                     }
                 }
                 if let Some(step) = self.generic_interface_call(path, o, member, &args) { return step; }
+                if let Some(step) = self.loader_method(path, o, &member.owner, &member.name, &member.descriptor, &args) { return step; }
                 if let Some(step) = self.reflection_method(path, o, member, &args) { return step; }
             }
             if let Some(step) = self.class_method(path, o, &member.owner, &member.name, &member.descriptor) {

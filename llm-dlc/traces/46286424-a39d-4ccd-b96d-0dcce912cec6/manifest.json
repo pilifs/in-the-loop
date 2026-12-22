@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-22T14:36:34Z",
-  "duration_seconds": 643965,
+  "ended": "2026-12-22T15:04:25Z",
+  "duration_seconds": 645636,
   "stats": {
     "turns": 13,
-    "api_calls": 1517,
-    "tool_calls": 2245,
-    "tool_errors": 95,
+    "api_calls": 1594,
+    "tool_calls": 2342,
+    "tool_errors": 96,
     "compactions": 13,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 10214005,
-      "output_tokens": 1370457,
-      "cache_read_input_tokens": 432190735,
+      "input_tokens": 10498310,
+      "output_tokens": 1437182,
+      "cache_read_input_tokens": 458055034,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 1063,
-    "Bash": 680,
+    "Read": 1093,
+    "Bash": 717,
     "manage_task": 298,
-    "Edit": 166,
-    "Write": 38
+    "Edit": 192,
+    "Write": 42
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -57,16 +57,20 @@
     "lib/src/bmc/bits.rs",
     "lib/src/bmc/finite_words.rs",
     "lib/src/bmc/mod.rs",
+    "lib/src/bmc/reflection.rs",
     "lib/src/bmc/regex.rs",
+    "lib/src/bmc/runtime.rs",
     "lib/src/bmc/sat.rs",
     "lib/src/bmc/string_buffer.rs",
     "lib/src/bmc/strings.rs",
     "lib/src/bmc/transcript.rs",
+    "lib/src/closure.rs",
     "lib/src/interp/natives.rs",
     "lib/src/jvm_witness.rs",
     "lib/src/main.rs",
     "lib/src/proof_wire.rs",
     "lib/tests/appendable_and_linebreaks.rs",
+    "lib/tests/cold_factory_lookup.rs",
     "lib/tests/predicate_replay.rs",
     "llm-dlc/loops/14-transfer-10-round-3-handoff-results.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent-results.md",
@@ -94,6 +98,7 @@
     "verification/experiments/finite-words-and-schedule-checks/threeten.manifest.json",
     "verification/experiments/finite-words-and-schedule-checks/threeten_bitwuzla.manifest.json",
     "verification/experiments/registered-schedule-checks/cli_443.py",
+    "verification/experiments/registered-schedule-checks/cold_factory_after.py",
     "verification/experiments/registered-schedule-checks/cold_factory_before.py",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/evidence-notes.md",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/public/adapter/review_idle_place_schedules.py",
@@ -121,7 +126,8 @@
     "~/.cache/in-the-loop/lean-probe/stage/prepare_murmur_v2.py",
     "~/.cache/in-the-loop/lean-probe/stage/prepare_wave1.py",
     "~/.cache/in-the-loop/lean-probe/stage/write_results_page.py",
-    "~/.cache/in-the-loop/tmp/registered-schedule-checks-5a-manifest.json"
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-5a-manifest.json",
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-5b-manifest.json"
   ],
   "context_windows": [
     {
@@ -309,24 +315,24 @@
     {
       "index": 13,
       "started": "2026-12-22T14:21:42Z",
-      "ended": "2026-12-22T14:36:34Z",
+      "ended": "2026-12-22T15:04:25Z",
       "turns": 0,
-      "api_calls": 52,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 285963,
-        "output_tokens": 36036,
-        "cache_read_input_tokens": 7003695,
+        "input_tokens": 570268,
+        "output_tokens": 102761,
+        "cache_read_input_tokens": 32867994,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 247222
+      "peak_context_tokens": 450205
     }
   ],
   "log": {
-    "sha256": "a1c5554a800a98ce24732bd3453147ed14fc2fc5e09c08c084b7ed5bd97aa7ae",
-    "bytes": 19499208,
-    "lines": 3931,
+    "sha256": "0765ed2d0af7e3e64d939b17cc249056a6680638827bcbad360f798587e5c7fd",
+    "bytes": 19997701,
+    "lines": 4116,
     "gzip_bytes": null,
-    "cutId": "5402d4f1528c5146cc5f6e1aeda79bcb611c8781bc01cb76325d2c2b720164cf",
+    "cutId": "09de4c524ee5b95e78a55e4105c0a5fbf454ec09562f3fc25d8346dcffdd5f89",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -523,6 +529,14 @@
       "summary": "Model exact Appendable.append dispatch and split(\\R) (verification pending)",
       "body": "Preserve text written through Appendable.append across StringBuilder (including Appendable and AbstractStringBuilder bridges, CharSequence/StringBuffer arguments, self-aliases, and null), StringBuffer (symbolic UTF-16 and Latin-1 backing byte arrays on qualified JDK 21, range checks, and String.valueOf), StringWriter, PrintWriter, and custom throwing Appendable implementations while keeping opaque Appendable receivers and observable System.out/checkError() boundaries refused. Add qualified concrete and SAT-pruned bounded symbolic String.split(\"\\\\R\") support in native BMC and the witness replay interpreter.\n\nVerified with python3 lib/tools/test_costs.py run --changed (run c4edf6126f064e59ad8544554e3a89f3, 91 targets / 1,374 tests clean-pass including appendable_and_linebreaks). Queued batch registered-schedule-checks-5a: 20261222-143200-registered-schedule-cli-443-79eba79d (Commons CLI 443) and 20261222-143200-registered-schedule-cold-factory-before-eab34a4a (VF-118 cold-factory before-change baseline).",
       "log_sha256": "a1c5554a800a98ce24732bd3453147ed14fc2fc5e09c08c084b7ed5bd97aa7ae"
+    },
+    {
+      "change_id": "ktyzzotkstnzspqsomuvmvznwsmoxvmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve cold application-loader lookups and static reads (verification pending)",
+      "body": "Model ClassLoader.loadClass(String) on the exact application loader literal without initializing the target class, Class.getField(String) across application superinterfaces and superclasses with sibling field-type checks, and Field.get(Object) on accessible public static reference fields with declaring-class initialization, failure propagation (ExceptionInInitializerError / NoClassDefFoundError), and cross-package IllegalAccessException checks. Extend closure::Walk::bind_lookup so dynamic class and field lookups bind ordered classpath providers and target bytes, invalidating cached proof reuse on JAR reordering or dynamic target changes. Also declare throws IOException on Output.suppliedWriterPreserved in cli_443.py.\n\nVerified with python3 lib/tools/test_costs.py run --changed (run d5af281436e34ea882ddb88d5b324d2e, 91 targets / 1,370 tests clean-pass including cold_factory_lookup and closure unit tests). Queued batch registered-schedule-checks-5b: 20261222-145200-registered-schedule-cli-443-79eba79d and 20261222-145200-registered-schedule-cold-factory-after-56f5a03c.",
+      "log_sha256": "0765ed2d0af7e3e64d939b17cc249056a6680638827bcbad360f798587e5c7fd"
     }
   ],
   "logs": {
@@ -721,6 +735,15 @@
       "lines": 3931,
       "gzip_bytes": null,
       "cutId": "5402d4f1528c5146cc5f6e1aeda79bcb611c8781bc01cb76325d2c2b720164cf",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "0765ed2d0af7e3e64d939b17cc249056a6680638827bcbad360f798587e5c7fd": {
+      "url": null,
+      "bytes": 19997701,
+      "lines": 4116,
+      "gzip_bytes": null,
+      "cutId": "09de4c524ee5b95e78a55e4105c0a5fbf454ec09562f3fc25d8346dcffdd5f89",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
