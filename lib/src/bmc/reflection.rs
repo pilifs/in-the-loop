@@ -1,5 +1,6 @@
 //! A lookup on a class literal reads the loaded application class file. The selected JDK
-//! returns a fresh reflective copy. Only the metadata of that copy is available to the caller.
+//! returns a fresh reflective copy. The checker exposes metadata and can read a static
+//! reference through an accessible field, initializing its declaring class on that read.
 use super::*;
 use crate::classfile::{flags, ClassFile, MemberRef};
 use std::collections::BTreeSet;

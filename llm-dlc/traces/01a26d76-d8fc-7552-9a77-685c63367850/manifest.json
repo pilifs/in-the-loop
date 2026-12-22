@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-22T17:29:31.704Z",
-  "duration_seconds": 827736,
+  "ended": "2026-12-22T17:32:13.927Z",
+  "duration_seconds": 827898,
   "stats": {
     "turns": 13,
-    "api_calls": 948,
-    "tool_calls": 1800,
-    "tool_errors": 37,
+    "api_calls": 967,
+    "tool_calls": 1839,
+    "tool_errors": 39,
     "compactions": 7,
     "peak_context_tokens": 366745,
     "usage": {
-      "input_tokens": 2346569,
-      "output_tokens": 316814,
-      "cache_read_input_tokens": 193191955,
+      "input_tokens": 2380981,
+      "output_tokens": 322331,
+      "cache_read_input_tokens": 198357443,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 922,
-    "Bash": 794,
-    "apply_patch": 77,
+    "exec": 941,
+    "Bash": 812,
+    "apply_patch": 79,
     "wait": 7
   },
   "files_touched": [
@@ -47,9 +47,12 @@
     "lib/python/schedule_cover.py",
     "lib/src/batch.rs",
     "lib/src/bmc/finite_words.rs",
+    "lib/src/bmc/reflection.rs",
+    "lib/src/bmc/runtime.rs",
     "lib/src/bmc/string_buffer.rs",
     "lib/src/jvm_witness.rs",
     "lib/tests/appendable_and_linebreaks.rs",
+    "lib/tests/cold_factory_lookup.rs",
     "llm-dlc/durable-briefs.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent.md",
     "llm-dlc/loops/16-durable-brief-records.md",
@@ -175,24 +178,24 @@
     {
       "index": 7,
       "started": "2026-12-21T11:30:50.196Z",
-      "ended": "2026-12-22T17:29:31.704Z",
+      "ended": "2026-12-22T17:32:13.927Z",
       "turns": 2,
-      "api_calls": 67,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 288085,
-        "output_tokens": 19547,
-        "cache_read_input_tokens": 11031725,
+        "input_tokens": 322497,
+        "output_tokens": 25064,
+        "cache_read_input_tokens": 16197213,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 252589
+      "peak_context_tokens": 286814
     }
   ],
   "log": {
-    "sha256": "df126eac7741208247d01f045495ae83dde454fdc99d670af483a3bfe1e1efb2",
-    "bytes": 17438047,
-    "lines": 7436,
+    "sha256": "ed3df158f3fcd7e8a8b29d22404377092d1dba765bc91dabc6eb0e5c1662b1dc",
+    "bytes": 17730244,
+    "lines": 7588,
     "gzip_bytes": null,
-    "cutId": "bb30f078bde177abd9a38f5235e366480a6c474fb8a0904521f10c2e5537f94d",
+    "cutId": "632b26d2e56ba1e0f080744df901efa70258fd7df15e6f3024ab3ad62638496e",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -493,6 +496,14 @@
       "summary": "Check live checksum bindings and preserve open Lean results",
       "body": "Resolve asChecksum on the actual safe receiver and verify the declared member, mask and final backing field. Check the receiver after each read and check both loaders and every additional archive in the matrix. Import the adapter only for its own recipe and keep a refused side open. The original Lean recipe and collected results are unchanged.\n\nAll five checksum tests and 21 Lean review tests passed. The tool test compared seed-zero readbacks on both pinned release JVM deployments. Cost estimate, tagging and lint passed. Reopened both staged reviews and reproduced their Markdown and five wrapper bindings. The separate PR preservation question has no registered side and remains open.",
       "log_sha256": "df126eac7741208247d01f045495ae83dde454fdc99d670af483a3bfe1e1efb2"
+    },
+    {
+      "change_id": "urxvzquxkswnqszszoturksyyrsronlt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse malformed and misnamed dynamic class providers",
+      "body": "A broken provider shadowing a valid JAR allowed a false proof that loading the class could not fail linkage. Distinguish a read error from an absent provider and check the selected internal name. Clarify the reflection module description.\n\nReproduced the false verification before the change. The cold_factory_lookup tool suite passed with both malformed and misnamed providers, JVM linkage controls, genuine misses and cache invalidation. Inventory lint passed.",
+      "log_sha256": "ed3df158f3fcd7e8a8b29d22404377092d1dba765bc91dabc6eb0e5c1662b1dc"
     }
   ],
   "logs": {
@@ -778,6 +789,15 @@
       "lines": 7436,
       "gzip_bytes": null,
       "cutId": "bb30f078bde177abd9a38f5235e366480a6c474fb8a0904521f10c2e5537f94d",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "ed3df158f3fcd7e8a8b29d22404377092d1dba765bc91dabc6eb0e5c1662b1dc": {
+      "url": null,
+      "bytes": 17730244,
+      "lines": 7588,
+      "gzip_bytes": null,
+      "cutId": "632b26d2e56ba1e0f080744df901efa70258fd7df15e6f3024ab3ad62638496e",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }

@@ -941,10 +941,14 @@ impl Engine<'_> {
             self.cp.previous.as_deref().or(self.previous.as_deref()),
             previous_loader,
         )?;
-        if !found && self.cp.jdk().is_none() && crate::classpath::is_jdk_name(&internal) {
-            return None;
-        }
-        if found && (!self.cp.is_application(&internal) || !self.cp.loads(&internal)) {
+        // The existence check folds a class-file read error into a miss. A malformed
+        // or misnamed provider can throw a LinkageError instead of ClassNotFoundException.
+        if found {
+            let class = self.cp.application(&internal).ok()??;
+            if class.name != internal || !self.cp.loads(&internal) {
+                return None;
+            }
+        } else if self.cp.load(&internal).is_err() || (self.cp.jdk().is_none() && crate::classpath::is_jdk_name(&internal)) {
             return None;
         }
         self.assumed.insert(CLASS_PATH_ASSUMPTION.to_string());

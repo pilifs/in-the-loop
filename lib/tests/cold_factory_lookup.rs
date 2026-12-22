@@ -249,7 +249,22 @@ public final class CrossPackageCaller {
         }
     }
 
+    public static boolean noLinkageFailure() {
+        try {
+            CrossPackageCaller.class.getClassLoader().loadClass("provider.Selected");
+            return true;
+        } catch (ClassNotFoundException absent) {
+            return true;
+        } catch (LinkageError broken) {
+            return false;
+        }
+    }
+
     public static void main(String[] args) throws Exception {
+        if (args.length > 0) {
+            if (noLinkageFailure()) throw new AssertionError("expected broken provider");
+            return;
+        }
         if (!factory.ColdSuite.coldInitializationAndAliases()
             || !factory.ColdSuite.hierarchyAndMissingMembers()
             || !factory.ColdSuite.failingInitializerPropagates()
@@ -364,6 +379,19 @@ public final class CrossPackageCaller {
     assert_eq!(order_ok["verdict"], "verified", "{order_ok}");
     let order_shadowed = prove("other.CrossPackageCaller#selectProviderTag", Some(&cp_second_first), &["--assert", "result"]);
     assert_eq!(order_shadowed["verdict"], "violation", "{order_shadowed}");
+
+    // A malformed first entry and a class filed under another name both fail linkage on the JVM.
+    let broken = dir.join("broken");
+    std::fs::create_dir_all(broken.join("provider")).unwrap();
+    for bytes in [vec![0], std::fs::read(classes.join("factory/InitLog.class")).unwrap()] {
+        std::fs::write(broken.join("provider/Selected.class"), bytes).unwrap();
+        let cp = std::env::join_paths([&classes, &broken, &first_jar]).unwrap();
+        assert!(Command::new(&java).arg("-cp").arg(cp).args(["other.CrossPackageCaller", "broken"])
+            .status().unwrap().success());
+        let path = std::env::join_paths([&broken, &first_jar]).unwrap();
+        let row = prove("other.CrossPackageCaller#noLinkageFailure", path.to_str(), &["--assert", "result"]);
+        assert_eq!(row["verdict"], "unverifiable", "{row}");
+    }
 
     // End-to-end proof-cache reuse and invalidation in-process (sharing ToolIdentity across calls).
     let cache_dir = dir.join("proof-cache");
