@@ -3014,6 +3014,14 @@
       "summary": "Accept a private setup handoff",
       "body": "The watcher accepted prep-boot-v01-v10-organic-7e07bfde013f for its brief's ordinary turn.",
       "log_sha256": "00ab2925d424a98b213f145d3473c8e4f97d6b65ee8d0bff14056feeb28655e4"
+    },
+    {
+      "change_id": "qmsyomnzlypulywmmkovukvwupqytwro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct what a queue hold does to a running brief",
+      "body": "VF-139 said that a plain hold lets the running brief go on to its review, final pass and landing. It does not: the queue stops at review-start, and the code stops the final pass the same way. The finding now says so, records the steps that started the review of registered-schedule-checks on 2026-12-22, and adds two refusals met on the way: holdAfter after the domain's handover, and accepting a finished early setup under a hold that was set again.\n\nChecked against brief_queue.py, writer_runs.py and the queue's own answers. Guide links pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "00ab2925d424a98b213f145d3473c8e4f97d6b65ee8d0bff14056feeb28655e4"
     }
   ],
   "logs": {

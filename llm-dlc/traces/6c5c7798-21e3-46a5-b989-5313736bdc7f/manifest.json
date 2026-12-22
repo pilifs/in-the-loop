@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-22T17:21:35.304Z",
-  "duration_seconds": 3196449,
+  "ended": "2026-12-22T17:23:47.521Z",
+  "duration_seconds": 3196581,
   "stats": {
     "turns": 4714,
-    "api_calls": 22056,
-    "tool_calls": 19766,
+    "api_calls": 22060,
+    "tool_calls": 19774,
     "tool_errors": 202,
     "compactions": 58,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 54046,
-      "output_tokens": 9696689,
-      "cache_read_input_tokens": 6854315145,
-      "cache_creation_input_tokens": 35819531
+      "input_tokens": 54054,
+      "output_tokens": 9703158,
+      "cache_read_input_tokens": 6855195399,
+      "cache_creation_input_tokens": 35843566
     }
   },
   "tools": {
-    "Bash": 19020,
+    "Bash": 19028,
     "SendMessage": 310,
     "Edit": 117,
     "Read": 63,
@@ -948,24 +948,24 @@
     {
       "index": 58,
       "started": "2026-12-22T17:16:00.572Z",
-      "ended": "2026-12-22T17:21:35.304Z",
+      "ended": "2026-12-22T17:23:47.521Z",
       "turns": 1,
-      "api_calls": 13,
+      "api_calls": 17,
       "usage": {
-        "input_tokens": 30,
-        "output_tokens": 22439,
-        "cache_read_input_tokens": 2278584,
-        "cache_creation_input_tokens": 193819
+        "input_tokens": 38,
+        "output_tokens": 28908,
+        "cache_read_input_tokens": 3158838,
+        "cache_creation_input_tokens": 217854
       },
-      "peak_context_tokens": 207873
+      "peak_context_tokens": 231906
     }
   ],
   "log": {
-    "sha256": "364c12ad04504cf38c06b73391d09a67c624739454a2ba02740f91b062736b72",
-    "bytes": 87800941,
-    "lines": 112461,
+    "sha256": "ea171a3fb3106955baf7e7da9e228e178f0fde6054ad5fc8db9699f0f39ebe4a",
+    "bytes": 87848058,
+    "lines": 112511,
     "gzip_bytes": null,
-    "cutId": "17b6e44c944adf99187d49667f2870615290aa87efdba93d1ae3d92971a5c309",
+    "cutId": "9aefe9da41650da8f67ebaf1aea6ee4fad679d691e5ef9c9949c38af7b07ca98",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -57136,6 +57136,14 @@
       "summary": "Accept a private setup handoff",
       "body": "The watcher accepted prep-boot-v01-v10-organic-7e07bfde013f for its brief's ordinary turn.",
       "log_sha256": "364c12ad04504cf38c06b73391d09a67c624739454a2ba02740f91b062736b72"
+    },
+    {
+      "change_id": "qmsyomnzlypulywmmkovukvwupqytwro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct what a queue hold does to a running brief",
+      "body": "VF-139 said that a plain hold lets the running brief go on to its review, final pass and landing. It does not: the queue stops at review-start, and the code stops the final pass the same way. The finding now says so, records the steps that started the review of registered-schedule-checks on 2026-12-22, and adds two refusals met on the way: holdAfter after the domain's handover, and accepting a finished early setup under a hold that was set again.\n\nChecked against brief_queue.py, writer_runs.py and the queue's own answers. Guide links pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ea171a3fb3106955baf7e7da9e228e178f0fde6054ad5fc8db9699f0f39ebe4a"
     }
   ],
   "logs": {
@@ -80755,6 +80763,15 @@
       "lines": 112461,
       "gzip_bytes": null,
       "cutId": "17b6e44c944adf99187d49667f2870615290aa87efdba93d1ae3d92971a5c309",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "ea171a3fb3106955baf7e7da9e228e178f0fde6054ad5fc8db9699f0f39ebe4a": {
+      "url": null,
+      "bytes": 87848058,
+      "lines": 112511,
+      "gzip_bytes": null,
+      "cutId": "9aefe9da41650da8f67ebaf1aea6ee4fad679d691e5ef9c9949c38af7b07ca98",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
