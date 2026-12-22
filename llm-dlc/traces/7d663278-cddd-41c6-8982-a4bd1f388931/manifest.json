@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-22T19:01:01.655Z",
-  "duration_seconds": 76232,
+  "ended": "2026-12-22T19:12:03.985Z",
+  "duration_seconds": 76895,
   "stats": {
     "turns": 20,
-    "api_calls": 868,
-    "tool_calls": 1451,
+    "api_calls": 883,
+    "tool_calls": 1472,
     "tool_errors": 13,
     "compactions": 16,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 1772,
-      "output_tokens": 1506430,
-      "cache_read_input_tokens": 255890203,
-      "cache_creation_input_tokens": 7421226
+      "input_tokens": 1806,
+      "output_tokens": 1523699,
+      "cache_read_input_tokens": 261695693,
+      "cache_creation_input_tokens": 7456302
     }
   },
   "tools": {
-    "Bash": 1416,
+    "Bash": 1435,
     "Read": 15,
+    "SendMessage": 4,
     "Write": 4,
     "Agent": 3,
     "ListAgents": 3,
-    "SendMessage": 3,
+    "TaskStop": 3,
     "ToolSearch": 3,
-    "TaskStop": 2,
     "AskUserQuestion": 1,
     "Skill": 1
   },
@@ -274,24 +274,24 @@
     {
       "index": 16,
       "started": "2026-12-22T17:42:44.376Z",
-      "ended": "2026-12-22T19:01:01.655Z",
+      "ended": "2026-12-22T19:12:03.985Z",
       "turns": 5,
-      "api_calls": 82,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 178,
-        "output_tokens": 124205,
-        "cache_read_input_tokens": 20444467,
-        "cache_creation_input_tokens": 346682
+        "input_tokens": 212,
+        "output_tokens": 141474,
+        "cache_read_input_tokens": 26249957,
+        "cache_creation_input_tokens": 381758
       },
-      "peak_context_tokens": 371869
+      "peak_context_tokens": 406945
     }
   ],
   "log": {
-    "sha256": "f67ae923a46a55bb08222e247cff6b51515b27960525bb4db87e5f8356dd0246",
-    "bytes": 17432053,
-    "lines": 10001,
+    "sha256": "d7ee1ee96f8592299c0e98faec561dc1135337e51e4dbf89c73b0382fcb64a54",
+    "bytes": 17552056,
+    "lines": 10138,
     "gzip_bytes": null,
-    "cutId": "b73274561f2a92c01dd3050aa64898ad1a95d87d9cfd622f54952ebddfeb8699",
+    "cutId": "845582cd3b209d4ee84a030aae057bed5c32d4f6d405b046cbdb51c15255e6bb",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -320,7 +320,7 @@
         "bytes": 1788099,
         "lines": 819,
         "gzip_bytes": null,
-        "cutId": "84ed36decfe5b69e64dec7343822b8af18e6c7a6c01ed9c5ee14efbcdc2483d5",
+        "cutId": "af12c470ee6f16aaa71ca1d4aeb9eae832649a64a4d64ba84f00bd29469ff4b7",
         "generation": 1,
         "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-a32f0e016c1bb55cd"
       }
@@ -349,7 +349,7 @@
         "bytes": 1466801,
         "lines": 804,
         "gzip_bytes": null,
-        "cutId": "835832bcd5e271bca6010e5ac3a374f6f8656e35d7db838993efa8cf6fd58fb6",
+        "cutId": "a358bb57ade3bcc457774900b8969ee0897b4bbfd4671deee2227e601ce93732",
         "generation": 1,
         "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-aa7e33f23747d4b8d"
       }
@@ -378,7 +378,7 @@
         "bytes": 2047904,
         "lines": 769,
         "gzip_bytes": null,
-        "cutId": "6989e27f145b3c625797d009aeff533fdc9ac0e19c0899aa5e8d5ed12cbba19d",
+        "cutId": "bb360395c5e01f77ebbbcea5a5ac81d7e0f9f78c430b2d5eede0101e29e96513",
         "generation": 1,
         "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-abbabf9c076aa132e"
       }
@@ -736,6 +736,14 @@
       "summary": "Take apache-kafka-30-pr-project-affinity off the brief queue",
       "body": "apache-kafka-30-pr-project-affinity is taken off the brief queue (llm-dlc/tools/brief_queue.py remove). Its records and whatever of it landed stay as they are.",
       "log_sha256": "f67ae923a46a55bb08222e247cff6b51515b27960525bb4db87e5f8356dd0246"
+    },
+    {
+      "change_id": "pyrtkzzsxsoxlzonlkuuvnxnslplnunv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give finished briefs no next step in the queue's list",
+      "body": "`brief_queue.py list` computed the next step of every brief from the phases its settings would name today. A finished brief that ran before a phase existed got one that way. The old code did it for 73 finished briefs. The removal of the generation phase raised that to 148, mostly `setup-start` for old generation entries. The queue acts only on unfinished briefs, so nothing was started by it, but the list was misleading.\n\nVerified with a test that fails without the change, the 26 test files that use the changed files directly, and a read-only look at the live queue: none of its 279 finished briefs has a next step now, and the two waiting ones keep theirs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d7ee1ee96f8592299c0e98faec561dc1135337e51e4dbf89c73b0382fcb64a54"
     }
   ],
   "logs": {
@@ -988,6 +996,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "b73274561f2a92c01dd3050aa64898ad1a95d87d9cfd622f54952ebddfeb8699",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "d7ee1ee96f8592299c0e98faec561dc1135337e51e4dbf89c73b0382fcb64a54": {
+      "url": null,
+      "bytes": 17552056,
+      "lines": 10138,
+      "gzip_bytes": null,
+      "cutId": "845582cd3b209d4ee84a030aae057bed5c32d4f6d405b046cbdb51c15255e6bb",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

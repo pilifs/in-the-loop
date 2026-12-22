@@ -127,6 +127,16 @@ class World(unittest.TestCase):
         return [json.loads(line) for line in brief_queue.queue_state.journal_bytes(self.root).decode().splitlines()]
 
 
+class TheList(World):
+    def test_a_finished_brief_has_no_next_step(self):
+        self.add("tool-brief.md")
+        self.add("other-brief.md")
+        with brief_queue.locked(self.root) as data:  # it ran before today's steps existed
+            data["entries"][0].update(state="done", done=["domain-start"])
+        rows = self.queue("list", "--json")[1]["queue"]
+        self.assertEqual([(row["state"], row["nextStep"]) for row in rows], [("done", None), ("queued", "domain-start")])
+
+
 class TheWorldHasNoJobs(World):
     def test_the_queue_view_is_the_worlds_own_and_the_checkouts_pipeline_is_never_run(self):
         import project_evidence
