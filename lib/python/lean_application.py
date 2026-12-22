@@ -527,6 +527,16 @@ def application_key(fact):
                 "binding":binding,"evidence":evidence})
 
 
+def checksum_binding(root, side, recipe):
+    # Only this application needs the historical stripe machine. Its refusals
+    # leave this side open so the worker can still qualify the other side.
+    import checksum_view
+    try:
+        return checksum_view.checksum_view_binding(root, side, recipe)
+    except (checksum_view.Refuse, zipfile.BadZipFile) as exc:
+        raise ValueError(str(exc)) from exc
+
+
 def apply(root, recipe, model, side):
     fact = {"schema": "lean-java-application/v2", "modelId": model.get("modelId"), "side": side["side"],
             "revision": side["revision"], "claim": side["claim"], "domain": side["domain"],
@@ -551,6 +561,7 @@ def apply(root, recipe, model, side):
                 "lucene-wire-frame/v1": wire_frame_binding,
                 "codec-seed-128/v1": codec_seed_binding,
                 "stripe-stream-transitions/v1": stripe_stream_binding,
+                "xxh32-checksum-view/v1": checksum_binding,
             }.get(recipe.get("application"))
             require(binder is not None, "a registered Java correspondence procedure is required")
             fact["evidence"] = binder(root, side, recipe)

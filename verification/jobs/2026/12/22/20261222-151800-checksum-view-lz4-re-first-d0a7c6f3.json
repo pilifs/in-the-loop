@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-151800-checksum-view-lz4-re-first-d0a7c6f3",
+  "title": "Live Checksum view (asChecksum) over StreamingXXHash32JavaSafe on lz4-java 1.7.1 and 1.8.0: 28-bit getValue() mask, live delegation, and four negative bytecode controls",
+  "description": "StreamingXXHash32.asChecksum() wraps the live StreamingXXHash32JavaSafe receiver in StreamingXXHash32$1 without copying state, delegates single-byte and slice updates and resets in both directions without mutating inputs or reads, and masks getValue() with 0x0fffffffL (clearing the top nibble whenever h >>> 28 != 0, reading 0f65b03e for stream cf65b03e at seed 0 byte 00 and 002e0d32 on both at byte 07). Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ],
+    "proof-case": [
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases"
+    ]
+  },
+  "case": "checksum-view-lz4-releases",
+  "batch": {
+    "id": "checksum-view-lz4-releases",
+    "row": "first",
+    "work": "d0a7c6f354a207ccfb561f9aabcca0dca255672a9ea4817cde07983c4bfbdbc4"
+  },
+  "submitted": {
+    "at": "2026-12-22T15:18:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4"
+    }
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "memoryLimit": "4G",
+    "duration": "3m",
+    "timeout": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the registered model and original deployments",
+      "phase": "proof",
+      "run": "python3 jobs/lean.py worker verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/plan.json efbea0fb8b0be231a254ec81176d3d07ed2cbff112068a3840494ba07e04d18f first"
+    }
+  ],
+  "outputs": [
+    "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs"
+  ]
+}

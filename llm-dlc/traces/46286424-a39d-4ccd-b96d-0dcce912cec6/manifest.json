@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T11:53:05Z",
-  "duration_seconds": 547756,
+  "ended": "2026-12-22T16:40:59Z",
+  "duration_seconds": 651430,
   "stats": {
-    "turns": 11,
-    "api_calls": 1281,
-    "tool_calls": 1891,
-    "tool_errors": 86,
-    "compactions": 11,
+    "turns": 13,
+    "api_calls": 1769,
+    "tool_calls": 2549,
+    "tool_errors": 110,
+    "compactions": 14,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 8755940,
-      "output_tokens": 1186100,
-      "cache_read_input_tokens": 367266389,
+      "input_tokens": 11229320,
+      "output_tokens": 1602342,
+      "cache_read_input_tokens": 511954064,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 885,
-    "Bash": 559,
-    "manage_task": 278,
-    "Edit": 136,
-    "Write": 33
+    "Read": 1174,
+    "Bash": 811,
+    "manage_task": 300,
+    "Edit": 211,
+    "Write": 53
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -49,25 +49,38 @@
     "jobs/project_inputs.py",
     "jobs/schema/job-format.json",
     "lib/README.md",
+    "lib/benchmark/stripe-stream/ChecksumView.lean",
+    "lib/python/checksum_view.py",
     "lib/python/jvmcontract_io.py",
     "lib/python/lean_application.py",
     "lib/python/schedule_cover.py",
+    "lib/python/test_checksum_view.py",
     "lib/python/test_jvmcontract_io.py",
     "lib/src/batch.rs",
     "lib/src/bmc/bits.rs",
     "lib/src/bmc/finite_words.rs",
     "lib/src/bmc/mod.rs",
+    "lib/src/bmc/reflection.rs",
+    "lib/src/bmc/regex.rs",
+    "lib/src/bmc/runtime.rs",
     "lib/src/bmc/sat.rs",
+    "lib/src/bmc/string_buffer.rs",
+    "lib/src/bmc/strings.rs",
     "lib/src/bmc/transcript.rs",
+    "lib/src/closure.rs",
+    "lib/src/interp/natives.rs",
     "lib/src/jvm_witness.rs",
     "lib/src/main.rs",
     "lib/src/proof_wire.rs",
+    "lib/tests/appendable_and_linebreaks.rs",
+    "lib/tests/cold_factory_lookup.rs",
     "lib/tests/predicate_replay.rs",
     "llm-dlc/loops/14-transfer-10-round-3-handoff-results.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent-results.md",
     "llm-dlc/loops/boolean-predicates-and-word-lemmas-results.md",
     "llm-dlc/loops/finite-words-and-schedule-checks-results.md",
     "llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md",
+    "llm-dlc/loops/registered-schedule-checks-results.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/attempt_events.py",
     "llm-dlc/tools/project_assessment.py",
@@ -88,6 +101,10 @@
     "verification/experiments/finite-words-and-schedule-checks/schedule_cover_benchmark.manifest.json",
     "verification/experiments/finite-words-and-schedule-checks/threeten.manifest.json",
     "verification/experiments/finite-words-and-schedule-checks/threeten_bitwuzla.manifest.json",
+    "verification/experiments/registered-schedule-checks/cli_443.py",
+    "verification/experiments/registered-schedule-checks/cold_factory_after.py",
+    "verification/experiments/registered-schedule-checks/cold_factory_before.py",
+    "verification/experiments/registered-schedule-checks/view_transfer.py",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/evidence-notes.md",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/public/adapter/review_idle_place_schedules.py",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/repaired-attempt.json",
@@ -102,6 +119,8 @@
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/schedule-cover.json",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/comparison.json",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/plan.json",
+    "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/comparison.json",
+    "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/plan.json",
     "~/.cache/in-the-loop/lean-probe/WordLemmas.lean",
     "~/.cache/in-the-loop/lean-probe/probe_both.py",
     "~/.cache/in-the-loop/lean-probe/stage/check_links.py",
@@ -113,7 +132,14 @@
     "~/.cache/in-the-loop/lean-probe/stage/prepare_lucene_wave2.py",
     "~/.cache/in-the-loop/lean-probe/stage/prepare_murmur_v2.py",
     "~/.cache/in-the-loop/lean-probe/stage/prepare_wave1.py",
-    "~/.cache/in-the-loop/lean-probe/stage/write_results_page.py"
+    "~/.cache/in-the-loop/lean-probe/stage/write_results_page.py",
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-5a-manifest.json",
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-5a-v3-manifest.json",
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-5a-v4-manifest.json",
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-5b-manifest.json",
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-5b-v2-manifest.json",
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-6-manifest.json",
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-6-v2-manifest.json"
   ],
   "context_windows": [
     {
@@ -273,24 +299,66 @@
     {
       "index": 11,
       "started": "2026-12-21T11:34:12Z",
-      "ended": "2026-12-21T11:53:05Z",
-      "turns": 0,
-      "api_calls": 38,
+      "ended": "2026-12-22T13:37:31Z",
+      "turns": 2,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 245122,
-        "output_tokens": 26273,
-        "cache_read_input_tokens": 5583538,
+        "input_tokens": 795075,
+        "output_tokens": 54086,
+        "cache_read_input_tokens": 21454255,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 220638
+      "peak_context_tokens": 509130
+    },
+    {
+      "index": 12,
+      "started": "2026-12-22T13:37:31Z",
+      "ended": "2026-12-22T14:21:42Z",
+      "turns": 0,
+      "api_calls": 143,
+      "usage": {
+        "input_tokens": 622149,
+        "output_tokens": 120508,
+        "cache_read_input_tokens": 42049934,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 510491
+    },
+    {
+      "index": 13,
+      "started": "2026-12-22T14:21:42Z",
+      "ended": "2026-12-22T15:18:37Z",
+      "turns": 0,
+      "api_calls": 150,
+      "usage": {
+        "input_tokens": 651280,
+        "output_tokens": 150375,
+        "cache_read_input_tokens": 43018761,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 511055
+    },
+    {
+      "index": 14,
+      "started": "2026-12-22T15:18:37Z",
+      "ended": "2026-12-22T16:40:59Z",
+      "turns": 0,
+      "api_calls": 154,
+      "usage": {
+        "input_tokens": 649998,
+        "output_tokens": 117546,
+        "cache_read_input_tokens": 43748263,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 493600
     }
   ],
   "log": {
-    "sha256": "3355e71e5fb324336d3b520e6c87dd12a8b42dcc12637935ea4819e093cc20dd",
-    "bytes": 16637951,
-    "lines": 3318,
+    "sha256": "a2a31afae39da46563b0989b1675af94c2c588ddd5e3441c443453e34228ac69",
+    "bytes": 21439007,
+    "lines": 4531,
     "gzip_bytes": null,
-    "cutId": "139bf9cebb4ac4da4f0b315a9888b08937ebea47777233656ec4cc9583d1235a",
+    "cutId": "26bc78ce09d93b6f540ce4091bb0582218cb5496b02620ce606e6ffb9b06930d",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -479,6 +547,94 @@
       "summary": "Thread collector_case through worker schedule deployment readback",
       "body": "Forward collector_case into _verify_worker_classpath_and_sources in llm-dlc/tools/project_schedule_cover.py so retainedAttempt assessments over project-worker/v1 schedule executions resolve fresh-builds.json, runtime.json, and sourceCommit inputs under the original assessment path while still verifying the retaining directory's local copies.\n\nVerified with test_project_schedule_cover.py (15/15), test_costs.py lint, test_costs.py run --changed (204/206 clean; only the two pre-existing baseline errors outside this range), and byte-for-byte staged review readback on Commons Pool #452 and JUnit #6261.",
       "log_sha256": "3355e71e5fb324336d3b520e6c87dd12a8b42dcc12637935ea4819e093cc20dd"
+    },
+    {
+      "change_id": "ztzqkoopyzyksutplqoxylsvnnwvwkkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Model exact Appendable.append dispatch and split(\\R) (verification pending)",
+      "body": "Preserve text written through Appendable.append across StringBuilder (including Appendable and AbstractStringBuilder bridges, CharSequence/StringBuffer arguments, self-aliases, and null), StringBuffer (symbolic UTF-16 and Latin-1 backing byte arrays on qualified JDK 21, range checks, and String.valueOf), StringWriter, PrintWriter, and custom throwing Appendable implementations while keeping opaque Appendable receivers and observable System.out/checkError() boundaries refused. Add qualified concrete and SAT-pruned bounded symbolic String.split(\"\\\\R\") support in native BMC and the witness replay interpreter.\n\nVerified with python3 lib/tools/test_costs.py run --changed (run c4edf6126f064e59ad8544554e3a89f3, 91 targets / 1,374 tests clean-pass including appendable_and_linebreaks). Queued batch registered-schedule-checks-5a: 20261222-143200-registered-schedule-cli-443-79eba79d (Commons CLI 443) and 20261222-143200-registered-schedule-cold-factory-before-eab34a4a (VF-118 cold-factory before-change baseline).",
+      "log_sha256": "a1c5554a800a98ce24732bd3453147ed14fc2fc5e09c08c084b7ed5bd97aa7ae"
+    },
+    {
+      "change_id": "ktyzzotkstnzspqsomuvmvznwsmoxvmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve cold application-loader lookups and static reads (verification pending)",
+      "body": "Model ClassLoader.loadClass(String) on the exact application loader literal without initializing the target class, Class.getField(String) across application superinterfaces and superclasses with sibling field-type checks, and Field.get(Object) on accessible public static reference fields with declaring-class initialization, failure propagation (ExceptionInInitializerError / NoClassDefFoundError), and cross-package IllegalAccessException checks. Extend closure::Walk::bind_lookup so dynamic class and field lookups bind ordered classpath providers and target bytes, invalidating cached proof reuse on JAR reordering or dynamic target changes. Also declare throws IOException on Output.suppliedWriterPreserved in cli_443.py.\n\nVerified with python3 lib/tools/test_costs.py run --changed (run d5af281436e34ea882ddb88d5b324d2e, 91 targets / 1,370 tests clean-pass including cold_factory_lookup and closure unit tests). Queued batch registered-schedule-checks-5b: 20261222-145200-registered-schedule-cli-443-79eba79d and 20261222-145200-registered-schedule-cold-factory-after-56f5a03c.",
+      "log_sha256": "0765ed2d0af7e3e64d939b17cc249056a6680638827bcbad360f798587e5c7fd"
+    },
+    {
+      "change_id": "ostyozwunurmslrnrtzwvvysnuqnkkrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add live XXH32 Checksum view checker and Lean recipe frozen on releases",
+      "body": "Add lib/python/checksum_view.py and connect xxh32-checksum-view/v1 to lib/python/lean_application.py, reusing stream_machine, stripe_relation, and warm_premise without modifying sealed experiment files. Bind StreamingXXHash32.asChecksum() (StreamingXXHash32.thisbash), requalify XXHashFactory.safeInstance() per archive, check exact 28-bit (0x0fffffffL) versus 32-bit (0xffffffffL) getValue() masking, non-mutating reads, single-byte update(int) and slice update(byte[], int, int), live stream/view interleaving, bidirectional resets, seed-zero vectors (0f65b03e vs cf65b03e on byte 00; 002e0d32 on byte 07), four negative bytecode controls (stale wrapper bytes, signed widening, detached copy, wrong reset receiver), and the five-archive compatibility-matrix join (140 stream snapshots matching scalar, 42 view high-nibble losses).\n\nAdd lib/benchmark/stripe-stream/ChecksumView.lean and xxh32-checksum-view.lean-recipe.json proving view32_widening, low_sext32, mask28_widening, view32_digest, view28_digest, high_nibble_preserved_iff, update_int_low_byte, view_reset_digest, vector_seed0_byte00, and vector_seed0_byte07 under foundational-v1 (71/71 checked on Lean 4.36.0, false control rejected). Frozen on lz4-java 1.7.1 and 1.8.0 before unchanged transfer to PR #181 base, mask-only, and head. Verified with python3 lib/tools/test_costs.py run --changed (run 63b8c27e879f4a05ba359694b93eceb6, 5/5 passed).",
+      "log_sha256": "60889a72d1febf2af81a30626e14216b906d5fe6e9a33c5c053fc85c971b159c"
+    },
+    {
+      "change_id": "vmnrymyonsqwpmkyrzmuynorlsrlstru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Submit Priority 6 release Lean review and 5-archive transfer jobs (verification pending)",
+      "body": "Register checksum-view-lz4-releases (job 20261222-151800-checksum-view-lz4-re-first-d0a7c6f3) on the frozen xxh32-checksum-view.lean-recipe.json recipe across lz4-java 1.7.1 and 1.8.0, and submit 5-archive unchanged transfer evaluation view_transfer.py (job 20261222-151900-registered-schedule-five-archives-afacddfb) joining the 140/42 safe-factory matrix and verifying negative controls across releases and PR #181 archives without editing frozen lib/ files.\n\nVerified directly via test_costs.py run --changed (run 80c20c5ab631403bac25ac3b6606aa8b: 22 targets, 383 tests clean-pass).",
+      "log_sha256": "a0341b5d0e54c1a080f2db43d2aa151ff40f4d2304384dee0298dbbbb7ab1d42"
+    },
+    {
+      "change_id": "xnporwtsnlylktvkukpotzkywkqkltow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix Priority 5 evaluation script controls and resubmit batch 5b-v2 (verification pending)",
+      "body": "Keep Output.main single-invocation observedBytes readback separate from the suppliedWriterPreserved JVM check and split LF/CRLF line-separator branches in CompanionClaims (cli_443.py), and check non-application platform/foreign loader refusals alongside cross-package IllegalAccessException in cold_factory_after.py.\n\nSubmitted batch registered-schedule-checks-5b-v2 (jobs 20261222-153000-registered-schedule-cli-443-79eba79d and 20261222-153000-registered-schedule-cold-factory-after-56f5a03c) without touching lib/ (verified via test_costs.py run --changed run a4f2b1c3225f4b0e9e4c508174d214e7 and jobs/test_script_inventory.py).",
+      "log_sha256": "4d4c87b370bd70e66d9e3135c6faddc60beeaddb00f6dc1715cbc006f8107b47"
+    },
+    {
+      "change_id": "mwusllnqnnolwvzqqwxqlnoxntynnynk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Submit PR #181 reuseModel Lean review, 5-archive transfer v2, and guide updates (verification pending)",
+      "body": "Register second Lean consumer checksum-view-pr-181 (job 20261222-153500-checksum-view-pr-181-first-2c6e25a8) reusing the staged checksum-view-lz4-releases mathematical model (08cc8ae85307) with zero kernel executions across PR #181 base, mask-only, and head on the frozen xxh32-checksum-view.lean-recipe.json recipe and frozen lib/python/checksum_view.py.\n\nAdd five-archives-registration.json aligning archive paths with readiness a45c53fec010's mounted archived-inputs while preserving all SHA-256 digests, resubmit 5-archive transfer evaluation registered-schedule-checks-6-transfer-v2 (job 20261222-154600-registered-schedule-five-archives-afacddfb), and update lib/README.md and llm-dlc/project-proof.md with minimal usage examples.\n\nVerified directly via doc_links.py --changed (222 guides, 0 unresolved links) and test_costs.py run --changed (run 4ebe39148c624fe8a1962f55a3a46028: 10 targets, 226 tests clean-pass).",
+      "log_sha256": "f45389f61947628c05e9f1a782f9f10a73d64c094b7eff382de7a43d7703de68"
+    },
+    {
+      "change_id": "ynsymxsmnyyrsxpuntnmumtyzmkunpwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Strip custom pipe line separator from CLI 443 JVM readback and resubmit (verification pending)",
+      "body": "Strip the custom '|' trailing line separator produced by System.out.println under -Dline.separator=| in cli_443.py and submit registered-schedule-checks-5a-v3 (job 20261222-160000-registered-schedule-cli-443-79eba79d) without touching lib/ (test_costs.py run --changed run 015278add0d541ec8f7541027d163df9).",
+      "log_sha256": "3cf226f7bc6860a53da5c0f0f40e109c2ff2662965945c481137012704efef06"
+    },
+    {
+      "change_id": "swymxyrykmwrkztllusuwymlytosnuwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add pinned routing.json to checksum-view-pr-181 assessment for staged review",
+      "body": "Copy the pinned PR #181 routing.json (SHA-256 82471f429d43) into assessments/checksum-view-pr-181 so normal project-publish --stage review preparation and readback verify both JSON and Markdown outputs (test_costs.py run --changed run 91690ca5e1f64b568cb64b48ddd1261e: 3 targets, 29 tests clean-pass).",
+      "log_sha256": "e4071d9517d078e8e69f7bd0e1dc6af4138e8504f365c01009af05557cd7f4bc"
+    },
+    {
+      "change_id": "yvzuyuplopmtkqpvkxmomlnoxsokxxuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record CLI 443 next strict blocker and submit routed PR 181 reuseModel job (verification pending)",
+      "body": "Allow cli_443.py to record the next strict blocker beyond HelpFormatter.appendWrappedText (Collections.unmodifiableCollection at Options.getOptions:279 once the line separator is bound, and LINE_SEPARATOR on unguarded PublicCaller#aligned(int)) across parent and fix without aborting before fix (job 20261222-162200-registered-schedule-cli-443-17b0ea1c), and submit routed checksum-view-pr-181 reuseModel job 20261222-153500-checksum-view-pr-181-first-c28a6238.\n\nVerified via test_costs.py run --changed (3 targets, 29 tests clean-pass).",
+      "log_sha256": "920161cedd547a995b76a932b337db3fdae38a8c76156aee0f813d9db59ac864"
+    },
+    {
+      "change_id": "puwkozxrzrvkvvwklzswtyustvrlnrwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate checksum-view-pr-181-routed batch history for staged review (verification pending)",
+      "body": "Point checksum-view-pr-181/plan.json at fresh batch checksum-view-pr-181-routed so project-publish --stage validates only the routed plan's attempt without mixing the pre-routed history entry (test_costs.py run --changed: 3 targets, 29 tests clean-pass).",
+      "log_sha256": "bae36ae5dec9b641b8422d8e296e71623ae0474576ed090afff0e1ad4e46fbf7"
+    },
+    {
+      "change_id": "wpmzwlvoyxmvspzuvpnspltstwtyzpmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record results and script inventory for registered-schedule-checks",
+      "body": "Add llm-dlc/loops/registered-schedule-checks-results.md covering Priorities 5a, 5b, and 6 with matched before/after timings, collected canonical receipts, staged JSON/Markdown review readbacks for checksum-view-lz4-releases and checksum-view-pr-181 (reuseModel with zero kernel executions), remaining case-author code footprint, unchanged second consumers, and first remaining blockers, and refresh verification/scripts.{json,md}.\n\nVerified via doc_links.py --changed (222 guides, 0 unresolved links), doc_links.py --result briefs/accepted/registered-schedule-checks.md, test_costs.py lint, retired.py check, sync.py scan (0 errors), and test_costs.py run --changed (run 8b2fa97704fe4d1487b0d01ea3882cdc: 19 targets, 354 tests clean-pass).",
+      "log_sha256": "a2a31afae39da46563b0989b1675af94c2c588ddd5e3441c443453e34228ac69"
     }
   ],
   "logs": {
@@ -668,6 +824,105 @@
       "lines": 3318,
       "gzip_bytes": null,
       "cutId": "139bf9cebb4ac4da4f0b315a9888b08937ebea47777233656ec4cc9583d1235a",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "a1c5554a800a98ce24732bd3453147ed14fc2fc5e09c08c084b7ed5bd97aa7ae": {
+      "url": null,
+      "bytes": 19499208,
+      "lines": 3931,
+      "gzip_bytes": null,
+      "cutId": "5402d4f1528c5146cc5f6e1aeda79bcb611c8781bc01cb76325d2c2b720164cf",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "0765ed2d0af7e3e64d939b17cc249056a6680638827bcbad360f798587e5c7fd": {
+      "url": null,
+      "bytes": 19997701,
+      "lines": 4116,
+      "gzip_bytes": null,
+      "cutId": "09de4c524ee5b95e78a55e4105c0a5fbf454ec09562f3fc25d8346dcffdd5f89",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "60889a72d1febf2af81a30626e14216b906d5fe6e9a33c5c053fc85c971b159c": {
+      "url": null,
+      "bytes": 20128941,
+      "lines": 4157,
+      "gzip_bytes": null,
+      "cutId": "13991780d30f0f8c9b30b95494dffde12ffe2c43dca28ff0347ec500892a05d0",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "a0341b5d0e54c1a080f2db43d2aa151ff40f4d2304384dee0298dbbbb7ab1d42": {
+      "url": null,
+      "bytes": 20491402,
+      "lines": 4232,
+      "gzip_bytes": null,
+      "cutId": "f2a93b3feda374c948ab03bbee7517ea9d64e703983b3068a8116545cb51358d",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "4d4c87b370bd70e66d9e3135c6faddc60beeaddb00f6dc1715cbc006f8107b47": {
+      "url": null,
+      "bytes": 20770455,
+      "lines": 4300,
+      "gzip_bytes": null,
+      "cutId": "58500f720aff21454933611dee041f93b8475c26268b06836ee08944970e9ca9",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "f45389f61947628c05e9f1a782f9f10a73d64c094b7eff382de7a43d7703de68": {
+      "url": null,
+      "bytes": 21032745,
+      "lines": 4378,
+      "gzip_bytes": null,
+      "cutId": "8c5675f1f56440563f7fa52577a566835eaf4f635211c7329363ab26ab9243ed",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "3cf226f7bc6860a53da5c0f0f40e109c2ff2662965945c481137012704efef06": {
+      "url": null,
+      "bytes": 21078322,
+      "lines": 4397,
+      "gzip_bytes": null,
+      "cutId": "18b296a432b5e9c5d7785e0cc6e28d5174b59148696eb1222cff88a77ab0871e",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "e4071d9517d078e8e69f7bd0e1dc6af4138e8504f365c01009af05557cd7f4bc": {
+      "url": null,
+      "bytes": 21168292,
+      "lines": 4430,
+      "gzip_bytes": null,
+      "cutId": "b0a842ed870267bbc8a37519da6a56137db6ff72704678683e2b41c7cac89b69",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "920161cedd547a995b76a932b337db3fdae38a8c76156aee0f813d9db59ac864": {
+      "url": null,
+      "bytes": 21306370,
+      "lines": 4492,
+      "gzip_bytes": null,
+      "cutId": "565418530dff6be55a23e0f1fb5117b5242084f4701f1864046c7a69c607aa25",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "bae36ae5dec9b641b8422d8e296e71623ae0474576ed090afff0e1ad4e46fbf7": {
+      "url": null,
+      "bytes": 21338549,
+      "lines": 4505,
+      "gzip_bytes": null,
+      "cutId": "0857c736af614e875c52d384315eb4ef49ab55959fd04445c9f70828d1ad09f8",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "a2a31afae39da46563b0989b1675af94c2c588ddd5e3441c443453e34228ac69": {
+      "url": null,
+      "bytes": 21439007,
+      "lines": 4531,
+      "gzip_bytes": null,
+      "cutId": "26bc78ce09d93b6f540ce4091bb0582218cb5496b02620ce606e6ffb9b06930d",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

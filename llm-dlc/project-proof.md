@@ -580,7 +580,37 @@ For an algebraic subproblem search `python3 jobs/lean.py find --algorithm ALGORI
 }
 ```
 
-Two original Java bindings may share a model. Their deployment evidence and qualification remain separate. [Commands, controls and trust profiles](../jobs/lean.md)
+Two Java deployments can share a mathematical model. Each needs its own evidence and qualification.
+For a live XXH32 `Checksum` view use [`xxh32-checksum-view/v1`](../lib/benchmark/stripe-stream/xxh32-checksum-view.lean-recipe.json)
+as both the recipe ID and application. The [binder](../lib/python/checksum_view.py) checks the safe
+factory, the live wrapper, the 28-bit or 32-bit read mask, low-byte and slice updates and resets in both directions.
+
+The [PR #181 plan](../verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/plan.json) shows the complete `route.lean` registration, including the
+member, archive, JDK lock, matrix, domain and required declarations for each side. To reuse a staged
+model, insert the complete `reuseModel` selection returned by `brief_queue.py project-publish ... --stage`
+under `route.lean`. The selection has this shape.
+
+```json
+{
+  "reuseModel": {
+    "case": "verification/projects/lz4/lz4-java/releases/<before>-<after>/assessments/checksum-view-lz4-releases",
+    "reviewSha256": "<64 hex>",
+    "job": "<prior job id>",
+    "collectorSha256": "<64 hex>",
+    "modelReceiptSha256": "<64 hex>",
+    "stage": {
+      "prepared": "<40 hex>",
+      "canonicalCommit": "<40 hex>",
+      "sourceCommit": "<40 hex>",
+      "owner": "<64 hex>"
+    }
+  }
+}
+```
+
+A staged review is private. For a new registration using a published review, omit `stage` and pin its canonical
+receipts. The worker rechecks the retained model without running Lean again. A question with no assigned
+side remains open even if both deployments qualified for another question. [Commands, controls and trust profiles](../jobs/lean.md)
 
 ## Whole-brief phase ownership
 

@@ -1001,17 +1001,17 @@ pub fn invoke_native_virtual(m: &mut Machine, r: Ref, _owner: &str, name: &str, 
                 }
                 return Ok(None);
             }
-            let value = string_method(m, &s, name, descriptor, &args)?;
+            let value = string_method(m, r, &s, name, descriptor, &args)?;
             // The JDK returns the String itself where a substring is its whole range or nothing is lowered, and
             // the literal "" for any other empty substring: `==` sees which.
-            if let (true, Value::Ref(made)) = (matches!(name, "substring" | "toLowerCase" | "concat" | "trim"), value) {
+            if let (true, Value::Ref(made)) = (matches!(name, "substring" | "subSequence" | "toLowerCase" | "concat" | "trim"), value) {
                 let content = match m.heap.get(made) {
                     Object::Native(Native::String(t)) => Some(t.units().to_vec()),
                     _ => None,
                 };
                 match content {
                     Some(units) if units == s.units() => return Ok(Some(Value::Ref(r))),
-                    Some(units) if units.is_empty() && name == "substring" => return Ok(Some(m.intern_units(&[]))),
+                    Some(units) if units.is_empty() && matches!(name, "substring" | "subSequence") => return Ok(Some(m.intern_units(&[]))),
                     Some(_) if name == "trim" => { m.trimmed.insert(made); }
                     _ => {}
                 }
@@ -1194,7 +1194,7 @@ pub fn invoke_native_virtual(m: &mut Machine, r: Ref, _owner: &str, name: &str, 
     }
 }
 
-fn string_method(m: &mut Machine, s: &JStr, name: &str, descriptor: &str, args: &[Value]) -> Exec<Value> {
+fn string_method(m: &mut Machine, r: Ref, s: &JStr, name: &str, descriptor: &str, args: &[Value]) -> Exec<Value> {
     let units = s.units();
     let len = units.len() as i32;
     Ok(match (name, descriptor) {
@@ -1402,7 +1402,53 @@ fn string_method(m: &mut Machine, s: &JStr, name: &str, descriptor: &str, args: 
         }
         ("isLatin1", _) => Value::bool(units.iter().all(|u| *u < 256)),
         ("format" | "formatted", _) => return unsupported("String.format depends on the default locale"),
-        ("split" | "matches" | "replaceAll" | "replaceFirst", _) => return unsupported(format!("String.{name} uses regular expressions, which are not modelled")),
+        ("split", "(Ljava/lang/String;)[Ljava/lang/String;" | "(Ljava/lang/String;I)[Ljava/lang/String;") => {
+            if args[0] == Value::Null {
+                return Err(m.npe());
+            }
+            let Some(pattern) = m.units_of(args[0]) else {
+                return unsupported("String.split of a non-String pattern");
+            };
+            let limit = if args.len() == 2 { args[1].as_int() } else { 0 };
+            let ranges = if limit == 0 {
+                let Some(parts) = crate::bmc::regex::concrete_split(units, pattern.units()) else {
+                    return unsupported("String.split at limit zero uses an unsupported regular expression");
+                };
+                parts
+            } else if limit < 0 && crate::bmc::regex::is_unicode_linebreak_pattern(pattern.units()) {
+                crate::bmc::regex::concrete_linebreak_split(units, false)
+            } else if limit < 0 {
+                let Some(delim) = crate::bmc::regex::split_character(pattern.units()) else {
+                    return unsupported("String.split uses an unsupported regular expression");
+                };
+                let mut parts = Vec::new();
+                let mut after = 0;
+                for (i, &u) in units.iter().enumerate() {
+                    if u == delim {
+                        parts.push(after..i);
+                        after = i + 1;
+                    }
+                }
+                parts.push(after..units.len());
+                parts
+            } else {
+                return unsupported("String.split with a positive limit is not modelled");
+            };
+            let elements: Vec<Value> = ranges
+                .into_iter()
+                .map(|range| {
+                    if range == (0..units.len()) {
+                        Value::Ref(r)
+                    } else if range.is_empty() {
+                        m.intern_units(&[])
+                    } else {
+                        m.new_string(JStr::from_units(units[range].to_vec()))
+                    }
+                })
+                .collect();
+            m.new_array_of(Type::Object("java/lang/String".into()), elements)
+        }
+        ("matches" | "replaceAll" | "replaceFirst", _) => return unsupported(format!("String.{name} uses regular expressions, which are not modelled")),
         _ => return unsupported(format!("String.{name}{descriptor}")),
     })
 }
@@ -1431,11 +1477,14 @@ fn checked_code_point(m: &mut Machine, point: i32) -> Exec<JStr> {
 fn string_builder_method(m: &mut Machine, r: Ref, s: JStr, name: &str, descriptor: &str, args: &[Value]) -> Exec<Option<Value>> {
     let mut text = s;
     let result = match (name, descriptor) {
-        ("appendCodePoint", "(I)Ljava/lang/StringBuilder;" | "(I)Ljava/lang/StringBuffer;") => {
+        ("appendCodePoint", "(I)Ljava/lang/StringBuilder;" | "(I)Ljava/lang/StringBuffer;" | "(I)Ljava/lang/AbstractStringBuilder;") => {
             text.push(&checked_code_point(m, args[0].as_int())?);
             Some(Value::Ref(r))
         }
-        ("append", "(Ljava/lang/CharSequence;II)Ljava/lang/StringBuilder;") => {
+        ("append", "(Ljava/lang/CharSequence;II)Ljava/lang/StringBuilder;"
+            | "(Ljava/lang/CharSequence;II)Ljava/lang/StringBuffer;"
+            | "(Ljava/lang/CharSequence;II)Ljava/lang/AbstractStringBuilder;"
+            | "(Ljava/lang/CharSequence;II)Ljava/lang/Appendable;") => {
             let source = if args[0] == Value::Null { JStr::from("null") } else {
                 m.units_of(args[0]).ok_or_else(|| Fault::Unsupported("append slice of an unqualified CharSequence".into()))?
             };
@@ -1460,6 +1509,13 @@ fn string_builder_method(m: &mut Machine, r: Ref, s: JStr, name: &str, descripto
             };
             text.push(&piece);
             Some(Value::Ref(r))
+        }
+        ("substring", "(II)Ljava/lang/String;") | ("subSequence", "(II)Ljava/lang/CharSequence;") => {
+            let (begin, end) = (args[0].as_int(), args[1].as_int());
+            if begin < 0 || begin > end || end as usize > text.len() {
+                return Err(m.throw("java/lang/StringIndexOutOfBoundsException", Some(&format!("begin {begin}, end {end}, length {}", text.len()))));
+            }
+            Some(m.new_string(JStr::from_units(text.units()[begin as usize..end as usize].to_vec())))
         }
         ("toString", _) => Some(m.new_string(text.clone())),
         ("length", _) => Some(Value::Int(text.len() as i32)),

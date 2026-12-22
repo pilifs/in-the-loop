@@ -573,8 +573,46 @@ fn split_class_run(pattern: &[u16]) -> Option<Vec<(u16, u16)>> {
     }
 }
 
+/// Whether `units` is the exact Unicode linebreak pattern `\R`.
+pub fn is_unicode_linebreak_pattern(units: &[u16]) -> bool {
+    units == [u16::from(b'\\'), u16::from(b'R')]
+}
+
+/// Concrete UTF-16 split ranges for `\R` (`\u000D\u000A|[\u000A\u000B\u000C\u000D\u0085\u2028\u2029]`).
+pub fn concrete_linebreak_split(text: &[u16], trim_trailing_empty: bool) -> Vec<std::ops::Range<usize>> {
+    let mut parts = Vec::new();
+    let mut after = 0;
+    let mut pos = 0;
+    while pos < text.len() {
+        if text[pos] == 0x000D && text.get(pos + 1) == Some(&0x000A) {
+            parts.push(after..pos);
+            pos += 2;
+            after = pos;
+        } else if matches!(text[pos], 0x000A..=0x000D | 0x0085 | 0x2028 | 0x2029) {
+            parts.push(after..pos);
+            pos += 1;
+            after = pos;
+        } else {
+            pos += 1;
+        }
+    }
+    if parts.is_empty() {
+        return vec![0..text.len()];
+    }
+    parts.push(after..text.len());
+    if trim_trailing_empty {
+        while parts.last().is_some_and(std::ops::Range::is_empty) {
+            parts.pop();
+        }
+    }
+    parts
+}
+
 /// Ranges for positive-width matches at limit zero. Regex \s without a Unicode flag has six ASCII members.
-fn concrete_split(text: &[u16], pattern: &[u16]) -> Option<Vec<std::ops::Range<usize>>> {
+pub fn concrete_split(text: &[u16], pattern: &[u16]) -> Option<Vec<std::ops::Range<usize>>> {
+    if is_unicode_linebreak_pattern(pattern) {
+        return Some(concrete_linebreak_split(text, true));
+    }
     let whitespace = |u: u16| matches!(u, 0x09..=0x0d | 0x20);
     let mut parts = Vec::new();
     let mut after = 0;
@@ -659,25 +697,35 @@ impl Engine<'_> {
             _ => return unsupported(format!("String.split with arguments {args:?}")),
         };
         let Some(regex) = *regex else { return self.raise(path, "java/lang/NullPointerException") };
-        if self.b.constant_value(limit) == Some(0) {
-            let parts = self.constant_units(path, o).zip(self.constant_units(path, regex))
-                .and_then(|(text, pattern)| concrete_split(&text, &pattern));
-            let Some(parts) = parts else { return unsupported("String.split at limit zero requires concrete text and a supported positive-width delimiter"); };
-            let length = self.b.constant(parts.len() as i64, 32);
-            self.new_array_cells(path, &length)?;
-            let refs = parts.into_iter().map(|r| {
-                let begin = self.b.constant(r.start as i64, 32);
-                let end = self.b.constant(r.end as i64, 32);
-                self.range(path, s, &begin, &end, Some(o))
-            }).collect();
-            let array = Array { element: Type::Object(STRING.to_owned()), length, cells: Vec::new(), refs };
-            path.objects.push(Obj { array: Some(array), ..Obj::new("[Ljava/lang/String;") });
-            self.push(path, Val::R(Some(path.objects.len() - 1)));
-            self.advance(path);
-            return Ok(None);
+        let limit_const = self.b.constant_value(limit);
+        let pattern_units = self.constant_units(path, regex);
+        if limit_const == Some(0) {
+            if let Some(parts) = self.constant_units(path, o).zip(pattern_units.as_deref())
+                .and_then(|(text, pattern)| concrete_split(&text, pattern))
+            {
+                let length = self.b.constant(parts.len() as i64, 32);
+                self.new_array_cells(path, &length)?;
+                let refs = parts.into_iter().map(|r| {
+                    let begin = self.b.constant(r.start as i64, 32);
+                    let end = self.b.constant(r.end as i64, 32);
+                    self.range(path, s, &begin, &end, Some(o))
+                }).collect();
+                let array = Array { element: Type::Object(STRING.to_owned()), length, cells: Vec::new(), refs };
+                path.objects.push(Obj { array: Some(array), ..Obj::new("[Ljava/lang/String;") });
+                self.push(path, Val::R(Some(path.objects.len() - 1)));
+                self.advance(path);
+                return Ok(None);
+            }
+            if pattern_units.as_deref().is_some_and(is_unicode_linebreak_pattern) {
+                return self.split_linebreaks(path, o, s, true);
+            }
+            return unsupported("String.split at limit zero requires concrete text and a supported positive-width delimiter");
         }
-        let delimiter = self.constant_units(path, regex).and_then(|units| split_character(&units));
-        let every_part = self.b.constant_value(limit).is_some_and(|l| l < 0);
+        if limit_const.is_some_and(|l| l < 0) && pattern_units.as_deref().is_some_and(is_unicode_linebreak_pattern) {
+            return self.split_linebreaks(path, o, s, false);
+        }
+        let delimiter = pattern_units.and_then(|units| split_character(&units));
+        let every_part = limit_const.is_some_and(|l| l < 0);
         let (Some(delimiter), true) = (delimiter, every_part) else {
             return unsupported("String.split with a regex that is not a constant of one character that stands for itself, or a limit that is not a negative constant");
         };
@@ -742,6 +790,126 @@ impl Engine<'_> {
             }
             refs.push(part);
         }
+        let element = Type::Object(STRING.to_string());
+        path.objects.push(Obj { array: Some(Array { element, length, cells: Vec::new(), refs }), ..Obj::new("[Ljava/lang/String;") });
+        let array = path.objects.len() - 1;
+        self.push(path, Val::R(Some(array)));
+        self.advance(path);
+        Ok(None)
+    }
+
+    /// Bounded symbolic `String.split("\\R", limit)` for `limit <= 0`. Greedy `\r\n` consumes two
+    /// UTF-16 code units as a single linebreak; at `limit == 0`, trailing empty strings after one
+    /// or more matches are dropped while a miss returns `[this]`.
+    fn split_linebreaks(&mut self, path: &mut Path, o: usize, s: &Array, trim_trailing: bool) -> Step {
+        let n = s.cells.len();
+        let zero = self.b.constant(0, 32);
+        let one = self.b.constant(1, 32);
+        let cr = self.b.constant(0x000D, 16);
+        let lf = self.b.constant(0x000A, 16);
+        let others: [Bits; 5] = [0x000B, 0x000C, 0x0085, 0x2028, 0x2029].map(|u| self.b.constant(u, 16));
+        let mut skip = FALSE;
+        let mut before = vec![TRUE];
+        let mut b_starts: Vec<Bits> = Vec::new();
+        let mut b_afters: Vec<Bits> = Vec::new();
+        let mut found: Vec<Lit> = Vec::new();
+        for j in 0..n {
+            let here = self.b.constant(j as i64, 32);
+            let inside = self.b.slt(&here, &s.length);
+            let cell = &s.cells[j];
+            let is_cr = self.b.eq(cell, &cr);
+            let is_lf = self.b.eq(cell, &lf);
+            let mut is_other = FALSE;
+            for other in &others {
+                let eq_other = self.b.eq(cell, other);
+                is_other = self.b.or(is_other, eq_other);
+            }
+            let next_lf = if j + 1 < n {
+                let next_here = self.b.constant((j + 1) as i64, 32);
+                let next_in = self.b.slt(&next_here, &s.length);
+                let eq_lf = self.b.eq(&s.cells[j + 1], &lf);
+                self.b.and(next_in, eq_lf)
+            } else {
+                FALSE
+            };
+            let active = self.b.and(inside, -skip);
+            let cr_and_lf = self.b.and(is_cr, next_lf);
+            let crlf = self.b.and(active, cr_and_lf);
+            let lf_or_other = self.b.or(is_lf, is_other);
+            let any_single = self.b.or(is_cr, lf_or_other);
+            let non_crlf_single = self.b.and(-crlf, any_single);
+            let single = self.b.and(active, non_crlf_single);
+            let is_break = self.b.or(crlf, single);
+            skip = crlf;
+            if is_break == FALSE {
+                continue;
+            }
+            let plus_one = self.b.constant((j + 1) as i64, 32);
+            let plus_two = self.b.constant((j + 2) as i64, 32);
+            let after_pos = self.b.ite_bits(crlf, &plus_two, &plus_one);
+            b_starts.push(s.length.clone());
+            b_afters.push(s.length.clone());
+            found.push(FALSE);
+            let mut next = vec![FALSE; before.len() + 1];
+            for (i, &so_far) in before.iter().enumerate() {
+                let hit = self.b.and(so_far, is_break);
+                if hit != FALSE {
+                    b_starts[i] = self.b.ite_bits(hit, &here, &b_starts[i]);
+                    b_afters[i] = self.b.ite_bits(hit, &after_pos, &b_afters[i]);
+                    found[i] = self.b.or(found[i], hit);
+                }
+                let stays = self.b.and(so_far, -is_break);
+                next[i] = self.b.or(next[i], stays);
+                next[i + 1] = hit;
+            }
+            before = next;
+        }
+        let max_k = found.len();
+        let mut feasible_k = 0;
+        while feasible_k < max_k {
+            let mut query = path.cond.clone();
+            query.push(found[feasible_k]);
+            if !self.solve(&query)? {
+                break;
+            }
+            feasible_k += 1;
+        }
+        let mut refs = Vec::with_capacity(feasible_k + 1);
+        let mut nonempty = Vec::with_capacity(feasible_k + 1);
+        for i in 0..=feasible_k {
+            let exists = if i == 0 { TRUE } else { found[i - 1] };
+            let begin = if i == 0 {
+                zero.clone()
+            } else {
+                self.b.ite_bits(found[i - 1], &b_afters[i - 1], &s.length)
+            };
+            let end = if i < max_k {
+                self.b.ite_bits(found[i], &b_starts[i], &s.length)
+            } else {
+                s.length.clone()
+            };
+            let has_units = self.b.slt(&begin, &end);
+            nonempty.push(self.b.and(exists, has_units));
+            refs.push(self.range(path, s, &begin, &end, (i == 0).then_some(o)));
+        }
+        let length = if !trim_trailing {
+            let mut count = zero;
+            for (i, &exactly) in before.iter().enumerate().skip(1).take(feasible_k) {
+                let this = self.b.constant(i as i64, 32);
+                count = self.b.ite_bits(exactly, &this, &count);
+            }
+            self.b.add(&count, &one)
+        } else if feasible_k == 0 {
+            one
+        } else {
+            let mut trimmed = zero;
+            for (i, &ne) in nonempty.iter().enumerate() {
+                let len = self.b.constant((i + 1) as i64, 32);
+                trimmed = self.b.ite_bits(ne, &len, &trimmed);
+            }
+            self.b.ite_bits(found[0], &trimmed, &one)
+        };
+        self.new_array_cells(path, &length)?;
         let element = Type::Object(STRING.to_string());
         path.objects.push(Obj { array: Some(Array { element, length, cells: Vec::new(), refs }), ..Obj::new("[Ljava/lang/String;") });
         let array = path.objects.len() - 1;
@@ -1292,5 +1460,36 @@ impl Engine<'_> {
                 self.b.or(flags.dotall, -terminator)
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn u16s(s: &str) -> Vec<u16> {
+        s.encode_utf16().collect()
+    }
+
+    fn pieces(s: &str, trim_trailing: bool) -> Vec<String> {
+        let units = u16s(s);
+        concrete_linebreak_split(&units, trim_trailing)
+            .into_iter()
+            .map(|r| String::from_utf16(&units[r]).unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn unicode_linebreak_split_handles_crlf_adjacent_breaks_and_trailing_empties() {
+        assert!(is_unicode_linebreak_pattern(&u16s("\\R")));
+        assert!(!is_unicode_linebreak_pattern(&u16s("\\r")));
+        assert_eq!(pieces("", true), vec![""]);
+        assert_eq!(pieces("plain", true), vec!["plain"]);
+        assert_eq!(pieces("\n", true), Vec::<String>::new());
+        assert_eq!(pieces("\r\n\n\r", true), Vec::<String>::new());
+        assert_eq!(pieces("a\r\nb\r\n", true), vec!["a", "b"]);
+        assert_eq!(pieces("a\r\n\r\nb\u{0085}c\u{2028}\u{2029}d\u{000b}\u{000c}e\r\r\n", true), vec!["", "a", "", "b", "c", "", "d", "", "e"][1..]);
+        assert_eq!(pieces("\r\na\r\n\r\n", true), vec!["", "a"]);
+        assert_eq!(pieces("a\r\n\r\n", false), vec!["a", "", ""]);
     }
 }

@@ -286,6 +286,7 @@ pub fn models_instance(owner: &str, name: &str, descriptor: &str) -> bool {
             | (CLASS, "cast", "(Ljava/lang/Object;)Ljava/lang/Object;")
             | ("java/lang/Object", "getClass", "()Ljava/lang/Class;")
             | (THREAD, "getContextClassLoader", "()Ljava/lang/ClassLoader;")
+            | (LOADER, "loadClass", FOR_NAME)
     )
 }
 
@@ -909,6 +910,53 @@ impl Engine<'_> {
             _ => return None,
         };
         self.push(path, Val::R(Some(value)));
+        self.advance(path);
+        Some(Ok(None))
+    }
+
+    /// `ClassLoader.loadClass(name)` on the application loader literal `o`: resolves concrete binary names on the
+    /// pinned classpath in provider order without initializing the target class. Other loaders, symbolic names, and
+    /// non-application classes stay the JDK call.
+    pub(super) fn loader_method(&mut self, path: &mut Path, o: usize, owner: &str, name: &str, descriptor: &str, args: &[Val]) -> Option<Step> {
+        if (owner, name, descriptor) != (LOADER, "loadClass", FOR_NAME) {
+            return None;
+        }
+        let previous_loader = [false, true]
+            .into_iter()
+            .find(|&previous| path.literals.get(&Literal::Loader { previous }) == Some(&o))?;
+        let [Val::R(named)] = args else { return None };
+        let Some(named) = *named else {
+            return Some(self.raise(path, "java/lang/NullPointerException"));
+        };
+        let text = String::from_utf16(&self.constant_units(path, named)?).ok()?;
+        if text.contains('/') {
+            return None;
+        }
+        if text.starts_with('[') {
+            self.assumed.insert(CLASS_PATH_ASSUMPTION.to_string());
+            return Some(self.raise(path, "java/lang/ClassNotFoundException"));
+        }
+        let (internal, found) = self.cp.named_class_for_loader(
+            &text,
+            self.cp.previous.as_deref().or(self.previous.as_deref()),
+            previous_loader,
+        )?;
+        // The existence check folds a class-file read error into a miss. A malformed
+        // or misnamed provider can throw a LinkageError instead of ClassNotFoundException.
+        if found {
+            let class = self.cp.application(&internal).ok()??;
+            if class.name != internal || !self.cp.loads(&internal) {
+                return None;
+            }
+        } else if self.cp.load(&internal).is_err() || (self.cp.jdk().is_none() && crate::classpath::is_jdk_name(&internal)) {
+            return None;
+        }
+        self.assumed.insert(CLASS_PATH_ASSUMPTION.to_string());
+        if !found {
+            return Some(self.raise(path, "java/lang/ClassNotFoundException"));
+        }
+        let cls = self.literal(path, Literal::Class(internal), CLASS);
+        self.push(path, Val::R(Some(cls)));
         self.advance(path);
         Some(Ok(None))
     }

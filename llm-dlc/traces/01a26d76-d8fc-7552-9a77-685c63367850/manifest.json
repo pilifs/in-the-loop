@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-21T11:28:41.693Z",
-  "duration_seconds": 719686,
+  "ended": "2026-12-22T17:48:53.565Z",
+  "duration_seconds": 828898,
   "stats": {
-    "turns": 11,
-    "api_calls": 878,
-    "tool_calls": 1669,
-    "tool_errors": 29,
-    "compactions": 6,
+    "turns": 13,
+    "api_calls": 1019,
+    "tool_calls": 1938,
+    "tool_errors": 40,
+    "compactions": 7,
     "peak_context_tokens": 366745,
     "usage": {
-      "input_tokens": 2057605,
-      "output_tokens": 291963,
-      "cache_read_input_tokens": 181333364,
+      "input_tokens": 2426347,
+      "output_tokens": 336202,
+      "cache_read_input_tokens": 214626230,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 855,
-    "Bash": 733,
-    "apply_patch": 74,
+    "exec": 993,
+    "Bash": 856,
+    "apply_patch": 82,
     "wait": 7
   },
   "files_touched": [
@@ -47,7 +47,12 @@
     "lib/python/schedule_cover.py",
     "lib/src/batch.rs",
     "lib/src/bmc/finite_words.rs",
+    "lib/src/bmc/reflection.rs",
+    "lib/src/bmc/runtime.rs",
+    "lib/src/bmc/string_buffer.rs",
     "lib/src/jvm_witness.rs",
+    "lib/tests/appendable_and_linebreaks.rs",
+    "lib/tests/cold_factory_lookup.rs",
     "llm-dlc/durable-briefs.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent.md",
     "llm-dlc/loops/16-durable-brief-records.md",
@@ -69,7 +74,9 @@
     "verification/experiments/finite-words-and-schedule-checks/measure_310.py",
     "verification/experiments/lean-live-hardening-5/h1_h2_controls.py",
     "verification/experiments/lean-live-hardening-5/h5_jvm_replay.py",
-    "verification/experiments/lean-live-hardening-5/readback.py"
+    "verification/experiments/lean-live-hardening-5/readback.py",
+    "verification/experiments/registered-schedule-checks/cli_443.py",
+    "verification/experiments/registered-schedule-checks/cold_factory_after.py"
   ],
   "context_windows": [
     {
@@ -159,24 +166,38 @@
     {
       "index": 6,
       "started": "2026-12-21T11:09:54.630Z",
-      "ended": "2026-12-21T11:28:41.693Z",
+      "ended": "2026-12-21T11:30:50.189Z",
       "turns": 1,
-      "api_calls": 93,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 266493,
-        "output_tokens": 28699,
-        "cache_read_input_tokens": 18128854,
+        "input_tokens": 267372,
+        "output_tokens": 34003,
+        "cache_read_input_tokens": 18955720,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 275296
+      "peak_context_tokens": 276166
+    },
+    {
+      "index": 7,
+      "started": "2026-12-21T11:30:50.196Z",
+      "ended": "2026-12-22T17:48:53.565Z",
+      "turns": 2,
+      "api_calls": 138,
+      "usage": {
+        "input_tokens": 367863,
+        "output_tokens": 38935,
+        "cache_read_input_tokens": 32466000,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 331682
     }
   ],
   "log": {
-    "sha256": "ecd291cf595d1eef2a8543fcdbed9dddc5d5ec386e4751a8b77b7f9de0aad1f4",
-    "bytes": 15579955,
-    "lines": 6886,
+    "sha256": "56d39585319010e28e5049077e47b046ab847b0aa0ff106a3c2039f909b9ede2",
+    "bytes": 18147063,
+    "lines": 7995,
     "gzip_bytes": null,
-    "cutId": "bb6a57b4270dae7ca282b64a0664e7b747f5a6d33a22a0b6591961742fc193f2",
+    "cutId": "a0a728fefe27dd2c0fb8ff1df954e52d96aba5f6a66c6947f9060a83e6c5e054",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -461,6 +482,54 @@
       "summary": "Record the final finite words and schedule checks review",
       "body": "Append the cumulative review section through the durable brief command. Record both additional fixes, the unchanged Pool and JUnit conclusions, the empty finite subset case, the queued project jobs and two test errors reproduced on the base revision.\n\nAll 24 durable brief tests passed. Replaying the review annotations from 8d6e964f6429 gave the exact saved file. The definition, settings and authored text still match the frozen revision 2 input.",
       "log_sha256": "ecd291cf595d1eef2a8543fcdbed9dddc5d5ec386e4751a8b77b7f9de0aad1f4"
+    },
+    {
+      "change_id": "mqvorqrlznurrxotwqvpxxmkvpqzrrul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve StringBuffer capacity when appending wide characters",
+      "body": "Growing the backing array in bytes could turn 257 characters in a 512-character buffer into an unsupported 1,026-character allocation. Grow in characters and widen the storage separately. The regression failed before this fix and the appendable_and_linebreaks tool suite passed afterward, including a symbolic slice and a throwing implementation called through Appendable. Cost inventory lint passed.",
+      "log_sha256": "25233c722a5a4bf67dcd4e4ffcd2624b096f80e564913c7eb82beeca916f2d75"
+    },
+    {
+      "change_id": "yxzxrwtuwxpwzzwtvyrkkozrqrqookky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check live checksum bindings and preserve open Lean results",
+      "body": "Resolve asChecksum on the actual safe receiver and verify the declared member, mask and final backing field. Check the receiver after each read and check both loaders and every additional archive in the matrix. Import the adapter only for its own recipe and keep a refused side open. The original Lean recipe and collected results are unchanged.\n\nAll five checksum tests and 21 Lean review tests passed. The tool test compared seed-zero readbacks on both pinned release JVM deployments. Cost estimate, tagging and lint passed. Reopened both staged reviews and reproduced their Markdown and five wrapper bindings. The separate PR preservation question has no registered side and remains open.",
+      "log_sha256": "df126eac7741208247d01f045495ae83dde454fdc99d670af483a3bfe1e1efb2"
+    },
+    {
+      "change_id": "urxvzquxkswnqszszoturksyyrsronlt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse malformed and misnamed dynamic class providers",
+      "body": "A broken provider shadowing a valid JAR allowed a false proof that loading the class could not fail linkage. Distinguish a read error from an absent provider and check the selected internal name. Clarify the reflection module description.\n\nReproduced the false verification before the change. The cold_factory_lookup tool suite passed with both malformed and misnamed providers, JVM linkage controls, genuine misses and cache invalidation. Inventory lint passed.",
+      "log_sha256": "ed3df158f3fcd7e8a8b29d22404377092d1dba765bc91dabc6eb0e5c1662b1dc"
+    },
+    {
+      "change_id": "tsmwzxspvpytzuuxzutpqqtypzupwqwu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Validate cold-factory proof evidence and CLI replay controls",
+      "body": "Reject incomplete or vacuous positive evidence, mismatched exits and missing JVM replay on cold-factory violations. Validate the CLI outcome format and require the expected normal result for the false control at padding five.\n\nStand-in checker responses built from all 22 collected cold-factory fact sets passed. Altered exits, targets, proof premises and replay evidence were rejected, as were eight CLI controls with malformed responses or mismatched replays. The changed-test selector found no direct suite. Original job outputs and scoped bounds are unchanged.",
+      "log_sha256": "8c4ee8e6ca2c4590af345e6ba1c6326ace3c8380e78b21662ec6fe54d8231454"
+    },
+    {
+      "change_id": "yrmuysrkwrytszkuumomlvmrrvppnzlk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Align the schedule results and Lean guide with collected evidence",
+      "body": "Correct the CLI timings, scope, test names, cold baseline digest, cache entry and table formatting. Separate interpreter vectors from JVM evidence and describe the PR preservation question that has no registered side. Show the complete staged reuse selection and link the versioned recipe and working plan.\n\nChecked six collector receipts, all 30 CLI stops and four controls, the frozen artifact hashes, the five-archive totals, both staged JSON and Markdown reviews and the guide fields. All 197 direct tests passed. The guide link check found zero unresolved links and zero prompt errors.",
+      "log_sha256": "a8c0e92836dfe9ab585f363b2f7d09ac8096e664514aad5402526d299618a390"
+    },
+    {
+      "change_id": "suxokyzrqnvprynvzzvxuuzotkzxlxxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the registered schedule checks pre-landing review",
+      "body": "Record five prepared fixes, evidence checks, the unassigned PR preservation question and remaining strict blockers. The single indirect run 9772ce4a994144a4a30158e0b93ce748 passed all 281 targets with 4,478 tests executed and 19 skipped.\n\nAll 26 durable brief tests and the guide link check passed. Replaying the one annotation reproduced the exact file, preserved the frozen revision 5 text and settings and confirmed every change and commit ID.",
+      "log_sha256": "56d39585319010e28e5049077e47b046ab847b0aa0ff106a3c2039f909b9ede2"
     }
   ],
   "logs": {
@@ -728,6 +797,60 @@
       "lines": 6886,
       "gzip_bytes": null,
       "cutId": "bb6a57b4270dae7ca282b64a0664e7b747f5a6d33a22a0b6591961742fc193f2",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "25233c722a5a4bf67dcd4e4ffcd2624b096f80e564913c7eb82beeca916f2d75": {
+      "url": null,
+      "bytes": 17004988,
+      "lines": 7232,
+      "gzip_bytes": null,
+      "cutId": "7c8d7af2a7565e21bf7ee421a7f6d75c747cf26f6885694e7551098038ab34f4",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "df126eac7741208247d01f045495ae83dde454fdc99d670af483a3bfe1e1efb2": {
+      "url": null,
+      "bytes": 17438047,
+      "lines": 7436,
+      "gzip_bytes": null,
+      "cutId": "bb30f078bde177abd9a38f5235e366480a6c474fb8a0904521f10c2e5537f94d",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "ed3df158f3fcd7e8a8b29d22404377092d1dba765bc91dabc6eb0e5c1662b1dc": {
+      "url": null,
+      "bytes": 17730244,
+      "lines": 7588,
+      "gzip_bytes": null,
+      "cutId": "632b26d2e56ba1e0f080744df901efa70258fd7df15e6f3024ab3ad62638496e",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "8c4ee8e6ca2c4590af345e6ba1c6326ace3c8380e78b21662ec6fe54d8231454": {
+      "url": null,
+      "bytes": 17820636,
+      "lines": 7668,
+      "gzip_bytes": null,
+      "cutId": "75033f07a2417c051e28addb8651b77c185c18ac3ddfd2fdb1cf8904a75c06f8",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "a8c0e92836dfe9ab585f363b2f7d09ac8096e664514aad5402526d299618a390": {
+      "url": null,
+      "bytes": 17942130,
+      "lines": 7763,
+      "gzip_bytes": null,
+      "cutId": "da433aaed3e01d410b42dad411ab7ba3ca12a5cf76ee00de139af82bafd871b5",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "56d39585319010e28e5049077e47b046ab847b0aa0ff106a3c2039f909b9ede2": {
+      "url": null,
+      "bytes": 18147063,
+      "lines": 7995,
+      "gzip_bytes": null,
+      "cutId": "a0a728fefe27dd2c0fb8ff1df954e52d96aba5f6a66c6947f9060a83e6c5e054",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }
