@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Whose turn it is on the brief queue (queue_order.py), and the commands that change it: `move`, `hold NAME`,
 `release`, `archive`, `remove`. The queue files are made up, a commit is recorded and not made, and no run starts.
+One test replays the queue's recorded log.
 Run: python3 llm-dlc/tools/test_queue_order.py"""
 from __future__ import annotations
 
 import contextlib
 import io
+import itertools
 import json
 import os
 import tempfile
@@ -54,6 +56,77 @@ class Turns(unittest.TestCase):
             self.assertFalse(queue_order.suspended(entry, {**run, **changed}), changed)
         for changed in ({"parked": {"at": "then"}}, {"done": ["review-start"]}, {"runs": {"review": "r"}}, {"state": "review"}):
             self.assertFalse(queue_order.suspended({**entry, **changed}, run), changed)
+
+
+class TheRecordedStarts(unittest.TestCase):
+    """The queue's own log from the last case of the old assembly line (2026-12-12) to 2026-12-22, replayed against the
+    order of today. The queue still worked in families then (llm-dlc/retired.md). A family's park counts as `hold NAME`
+    of its briefs, and its end as `release NAME`."""
+
+    SINCE, UNTIL = "2026-12-12T01", "2026-12-22T17"
+    # One waited for the user's word all that time. The other was a blocked case of the old line, archived on 12-14.
+    OUT_OF_TURN = {"apache-kafka-30-pr-project-affinity", "pr-json-java-1078-88baa33522f2-brief"}
+
+    def rows(self):
+        loops = queue.REPO / "llm-dlc/loops"
+        rows = [json.loads(line) for line in (loops / "queue.jsonl").read_text().splitlines()]
+        rows += [json.loads(path.read_text()) for path in sorted((loops / "queue-journal").rglob("*.json"))]
+        # One save writes a row for each brief it changed: what ended counts before what started.
+        saves = itertools.groupby((row for row in rows if row["time"] < self.UNTIL), key=lambda row: str(row.get("id") or id(row)).split("/")[0])
+        return [row for _, save in saves for row in sorted(save, key=lambda row: self.started(row) is not None)]
+
+    @staticmethod
+    def started(row):
+        """The phase a row starts, or None. A brief of that time could also start by being written, which is gone."""
+        steps = row["operations"] if row["action"] == "transition" and row["name"] else ()
+        return next((step["args"]["phase"] for step in steps if step["event"] == "phase-start"), None)
+
+    def test_the_order_of_today_picks_every_brief_that_was_started_but_in_one_episode(self):
+        rows = self.rows()
+        # The log of the first weeks does not say how every brief ended. One that nothing touched in this time had.
+        acted = {row.get("name") for row in rows if row["time"] >= self.SINCE and row["action"] in ("add", "move", "start", "transition")}
+        family = {row["name"]: row["family"] for row in rows if row["action"] == "start" and row.get("family")}
+        entries, by, parks, same, other = [], {}, {}, 0, []
+
+        def place(entry, position, beside):
+            if entry in entries:
+                entries.remove(entry)
+            at = 0 if position == "first" else entries.index(by[beside]) + (position == "after") if by.get(beside) in entries else len(entries)
+            entries.insert(at, entry)
+
+        for row in rows:
+            action, name, after = row["action"], row.get("name"), row.get("after")
+            if action == "add" and name in acted - self.OUT_OF_TURN:
+                by[name] = brief(name)
+                place(by[name], row.get("position"), row.get("other"))
+            elif action == "family-parked":
+                parks[row["family"]] = (row.get("until") or {}).get("landed")
+            elif action == "family-unparked":
+                parks.pop(row["family"], None)
+            if not (entry := by.get(name)):
+                continue
+            if action == "move":
+                place(entry, row["position"], row.get("other"))
+            elif action in ("done", "remove", "dead-letter", "archive-dead-letter"):
+                entry.update(state="done", aside=action == "dead-letter")
+            elif action == "release" and entry.pop("aside", None):
+                entry["state"] = "queued"
+            elif action == "transition":
+                if row["time"] >= self.SINCE and (phase := self.started(row)) not in (None, "generate"):
+                    parks = {key: until for key, until in parks.items() if by.get(until, {}).get("state") != "done"}
+                    now = queue_order.current({"entries": [e for e in entries if family.get(e["name"], e["name"]) not in parks]})
+                    same += now is entry
+                    other += [] if now is entry else [(row["time"][:16], name, phase, now["name"])]
+                entry.update({key: after[key] for key in ("done", "runs") if key in after})
+                if "state" in after and not entry.get("aside"):
+                    entry["state"] = after["state"]
+        # One episode of 2026-12-15: families passed over briefs that carried stale start problems and started two others
+        # out of the user's order, until the watcher put it right by hand. Today the brief whose turn it is keeps it.
+        self.assertEqual(other, [("2026-12-15T17:28", "boot-u06-u10-json-conversion", "setup", "proof-backlog-stages-2-3"),
+                                 ("2026-12-15T17:31", "boot-u11-u15-messages", "setup", "boot-u06-u10-json-conversion"),
+                                 ("2026-12-15T17:32", "boot-u11-u15-messages", "domain", "boot-u06-u10-json-conversion"),
+                                 ("2026-12-15T18:03", "maintenance-operations", "domain", "boot-u06-u10-json-conversion")])
+        self.assertEqual(same, 84)
 
 
 class QueueFile(unittest.TestCase):
