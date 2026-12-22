@@ -1,0 +1,384 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261222-045808-boot-u31-u35-actuato-pin-57577d10",
+  "title": "Pin the inputs of the setup boot-u31-u35-actuator",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.6s, peak 565.1 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/22/20261222-045808-boot-u31-u35-actuato-pin-57577d10.json",
+    "sha256": "87fe013754d0a006000378366b88b09ab35f442a2f98593fb7df8e118d5909ab",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261222-045808-boot-u31-u35-actuato-pin-57577d10",
+      "title": "Pin the inputs of the setup boot-u31-u35-actuator",
+      "description": "The pin job of the setup request verification/setups/boot-u31-u35-actuator/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "boot-u31-u35-actuator"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "boot-u31-u35-actuator-pin",
+        "row": "pin",
+        "work": "57577d10bd63fc6f6dd28530ce58a1ddb729ca4092ecedf51c1a1617cd3c3c0a"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/boot-u31-u35-actuator.md (Claude Opus 5.6), following the /run-setup skill's steps",
+        "at": "2026-12-22T04:58:08+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py pin verification/setups/boot-u31-u35-actuator/request.json --run --out verification/setups/boot-u31-u35-actuator/pins.json --inputs e581287e3efe2d51170ca763b3cd7fdee63bd201c32813b15fd65ed4b3a302a5"
+        }
+      ],
+      "outputs": [
+        "verification/setups/boot-u31-u35-actuator/pins.json",
+        "verification/setups/boot-u31-u35-actuator/pin-snapshots/e581287e3efe2d51170ca763b3cd7fdee63bd201c32813b15fd65ed4b3a302a5"
+      ]
+    }
+  },
+  "sourceCommit": "a3c167f9a99d95d18a3423288ea5cf8747ba21f1",
+  "runnerRoles": {
+    "source": "a3c167f9a99d95d18a3423288ea5cf8747ba21f1",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "842ccda88afcb3d93ed9282476c3cdb014b0d642",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "842ccda88afcb3d93ed9282476c3cdb014b0d642",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-22T05:01:20+00:00",
+  "finishedAt": "2026-12-22T05:01:39+00:00",
+  "wallSeconds": 19.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1516108,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "fe2e4428e1654d3e9e1ad9b8c2790f09",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 84457369600
+        }
+      ]
+    },
+    "code": {
+      "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+      "commit": "842ccda88afcb3d93ed9282476c3cdb014b0d642",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 592580608,
+    "wallSeconds": 1.6,
+    "cpuSeconds": 1.5,
+    "memoryOfEstimate": 0.28,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/boot-u31-u35-actuator/request.json --run --out verification/setups/boot-u31-u35-actuator/pins.json --inputs e581287e3efe2d51170ca763b3cd7fdee63bd201c32813b15fd65ed4b3a302a5",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 1.4034984488971531,
+        "truncated": false
+      },
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 1.604,
+      "cpuSeconds": 1.488,
+      "cpuThrottledSeconds": 0.105,
+      "peakMemoryBytes": 592580608,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "f5b76b623a235b693423b17a3f75f9103519426be1741197599df2458c90571c",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 16 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/boot-u31-u35-actuator/pins.json",
+      "change": "added",
+      "bytes": 10466,
+      "sha256": "04c316daefb904fcda3cdc748b5178af42a14d4b831fa94c6d273ab7c1e203ce",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/boot-u31-u35-actuator/pin-snapshots/e581287e3efe2d51170ca763b3cd7fdee63bd201c32813b15fd65ed4b3a302a5/pins-20261222-045808-boot-u31-u35-actuato-pin-57577d10.json",
+      "change": "added",
+      "bytes": 10466,
+      "sha256": "04c316daefb904fcda3cdc748b5178af42a14d4b831fa94c6d273ab7c1e203ce",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-22T05:02:32+00:00",
+    "applied": [
+      "verification/setups/boot-u31-u35-actuator/pins.json",
+      "verification/setups/boot-u31-u35-actuator/pin-snapshots/e581287e3efe2d51170ca763b3cd7fdee63bd201c32813b15fd65ed4b3a302a5/pins-20261222-045808-boot-u31-u35-actuato-pin-57577d10.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "8b0de28c2337bc47dd5d8b5cd37a295f898ff9061e63e05dd6777eb859bf6d97",
+    "disk": {
+      "resultBytes": 49152,
+      "retainedBytes": 3916120064
+    }
+  },
+  "attempt": {
+    "id": "20261222-045808-boot-u31-u35-actuato-pin-57577d10.001.5eec7f",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261222-045808-boot-u31-u35-actuato-pin-57577d10/001-5eec7f",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 16.3,
+  "declared": [
+    {
+      "path": "verification/setups/boot-u31-u35-actuator/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261222-045808-boot-u31-u35-actuato-pin-57577d10.001.5eec7f"
+    },
+    {
+      "path": "verification/setups/boot-u31-u35-actuator/pin-snapshots/e581287e3efe2d51170ca763b3cd7fdee63bd201c32813b15fd65ed4b3a302a5",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261222-045808-boot-u31-u35-actuato-pin-57577d10.001.5eec7f"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 192.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 19.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 16.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 1.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-22T04:58:31+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-22T05:01:19+00:00",
+      "admittedAt": "2026-12-22T05:01:20+00:00",
+      "startedAt": "2026-12-22T05:01:20+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 169.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261222T050139Z-0494890618157c6d",
+      "outputs": "20261222T050139Z-070450f628afb70f",
+      "diff": "20261222T050139Z-088251a2da24a90f"
+    }
+  },
+  "storage": {
+    "allocation": "20261222-045808-boot-u31-u35-actuato-pin-57577d10.001.5eec7f",
+    "generation": "57e3d887757203033b12c53483f21a12",
+    "access": "ordinary",
+    "review": {
+      "members": 35,
+      "bytes": 22661,
+      "allocation": "cc676f82f164a3603503a7d00ac74d0d",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 330190336000,
+    "peakBytes": 3916107776,
+    "endBytes": 3916107776,
+    "retainedBytes": 3916107776,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3916087296,
+        "bytes": 3916087296,
+        "inodes": 145881
+      }
+    }
+  }
+}
