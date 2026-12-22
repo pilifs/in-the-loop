@@ -12,27 +12,27 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-22T16:24:02Z",
-  "duration_seconds": 650413,
+  "ended": "2026-12-22T16:29:12Z",
+  "duration_seconds": 650723,
   "stats": {
     "turns": 13,
-    "api_calls": 1752,
-    "tool_calls": 2532,
-    "tool_errors": 109,
+    "api_calls": 1757,
+    "tool_calls": 2538,
+    "tool_errors": 110,
     "compactions": 14,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 11155243,
-      "output_tokens": 1575107,
-      "cache_read_input_tokens": 504131924,
+      "input_tokens": 11171106,
+      "output_tokens": 1580661,
+      "cache_read_input_tokens": 506314999,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 1171,
-    "Bash": 800,
+    "Bash": 805,
     "manage_task": 300,
-    "Edit": 209,
+    "Edit": 210,
     "Write": 52
   },
   "files_touched": [
@@ -340,24 +340,24 @@
     {
       "index": 14,
       "started": "2026-12-22T15:18:37Z",
-      "ended": "2026-12-22T16:24:02Z",
+      "ended": "2026-12-22T16:29:12Z",
       "turns": 0,
-      "api_calls": 137,
+      "api_calls": 142,
       "usage": {
-        "input_tokens": 575921,
-        "output_tokens": 90311,
-        "cache_read_input_tokens": 35926123,
+        "input_tokens": 591784,
+        "output_tokens": 95865,
+        "cache_read_input_tokens": 38109198,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 434223
+      "peak_context_tokens": 444722
     }
   ],
   "log": {
-    "sha256": "920161cedd547a995b76a932b337db3fdae38a8c76156aee0f813d9db59ac864",
-    "bytes": 21306370,
-    "lines": 4492,
+    "sha256": "bae36ae5dec9b641b8422d8e296e71623ae0474576ed090afff0e1ad4e46fbf7",
+    "bytes": 21338549,
+    "lines": 4505,
     "gzip_bytes": null,
-    "cutId": "565418530dff6be55a23e0f1fb5117b5242084f4701f1864046c7a69c607aa25",
+    "cutId": "0857c736af614e875c52d384315eb4ef49ab55959fd04445c9f70828d1ad09f8",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -618,6 +618,14 @@
       "summary": "Record CLI 443 next strict blocker and submit routed PR 181 reuseModel job (verification pending)",
       "body": "Allow cli_443.py to record the next strict blocker beyond HelpFormatter.appendWrappedText (Collections.unmodifiableCollection at Options.getOptions:279 once the line separator is bound, and LINE_SEPARATOR on unguarded PublicCaller#aligned(int)) across parent and fix without aborting before fix (job 20261222-162200-registered-schedule-cli-443-17b0ea1c), and submit routed checksum-view-pr-181 reuseModel job 20261222-153500-checksum-view-pr-181-first-c28a6238.\n\nVerified via test_costs.py run --changed (3 targets, 29 tests clean-pass).",
       "log_sha256": "920161cedd547a995b76a932b337db3fdae38a8c76156aee0f813d9db59ac864"
+    },
+    {
+      "change_id": "puwkozxrzrvkvvwklzswtyustvrlnrwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate checksum-view-pr-181-routed batch history for staged review (verification pending)",
+      "body": "Point checksum-view-pr-181/plan.json at fresh batch checksum-view-pr-181-routed so project-publish --stage validates only the routed plan's attempt without mixing the pre-routed history entry (test_costs.py run --changed: 3 targets, 29 tests clean-pass).",
+      "log_sha256": "bae36ae5dec9b641b8422d8e296e71623ae0474576ed090afff0e1ad4e46fbf7"
     }
   ],
   "logs": {
@@ -888,6 +896,15 @@
       "lines": 4492,
       "gzip_bytes": null,
       "cutId": "565418530dff6be55a23e0f1fb5117b5242084f4701f1864046c7a69c607aa25",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "bae36ae5dec9b641b8422d8e296e71623ae0474576ed090afff0e1ad4e46fbf7": {
+      "url": null,
+      "bytes": 21338549,
+      "lines": 4505,
+      "gzip_bytes": null,
+      "cutId": "0857c736af614e875c52d384315eb4ef49ab55959fd04445c9f70828d1ad09f8",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
