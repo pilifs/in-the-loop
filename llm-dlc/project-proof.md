@@ -580,36 +580,37 @@ For an algebraic subproblem search `python3 jobs/lean.py find --algorithm ALGORI
 }
 ```
 
-Two original Java bindings may share a model. Their deployment evidence and qualification remain separate. For the XXH32 live `java.util.zip.Checksum` view (`asChecksum()`), `"application": "xxh32-checksum-view/v1"` ([`xxh32-checksum-view.lean-recipe.json`](../lib/benchmark/stripe-stream/xxh32-checksum-view.lean-recipe.json), [`lib/python/checksum_view.py`](../lib/python/checksum_view.py)) reuses `StripeStream` and `StripeWords` alongside `ChecksumView` to bind the wrapper class and live `this$0` receiver, requalify warm initialization per archive, and check 28-bit vs 32-bit `getValue()` masking, single-byte unsigned widening, slice updates and bidirectional resets. When a second comparison reuses the validated mathematical model from a staged (`brief_queue.py project-publish ... --stage`, prepared under `verification/.state/staged-reviews/<reviewSha256>/` rather than published on the public branch) or published review, set `route.lean.reuseModel` so the worker verifies the retained receipt with zero Lean compiler executions (`"kernelExecutions": 0`):
+Two Java deployments can share a mathematical model. Each needs its own evidence and qualification.
+For a live XXH32 `Checksum` view use [`xxh32-checksum-view/v1`](../lib/benchmark/stripe-stream/xxh32-checksum-view.lean-recipe.json)
+as both the recipe ID and application. The [binder](../lib/python/checksum_view.py) checks the safe
+factory, the live wrapper, the 28-bit or 32-bit read mask, low-byte and slice updates and resets in both directions.
+
+The [PR #181 plan](../verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/plan.json) shows the complete `route.lean` registration, including the
+member, archive, JDK lock, matrix, domain and required declarations for each side. To reuse a staged
+model, insert the complete `reuseModel` selection returned by `brief_queue.py project-publish ... --stage`
+under `route.lean`. The selection has this shape.
 
 ```json
 {
-  "route": {
-    "kind": "lean-kernel",
-    "lean": {
-      "recipe": "lib/benchmark/stripe-stream/xxh32-checksum-view.lean-recipe.json",
-      "recipeId": "xxh32-checksum-view",
-      "recipeSha256": "<64 hex>",
-      "algorithm": "xxh32",
-      "readiness": "<readiness key>",
-      "reuseModel": {
-        "case": "verification/projects/lz4/lz4-java/releases/<before>-<after>/assessments/checksum-view-lz4-releases",
-        "reviewSha256": "<64 hex>",
-        "job": "<prior job id>",
-        "collectorSha256": "<64 hex>",
-        "modelReceiptSha256": "<64 hex>",
-        "stage": {"canonicalCommit": "<40 hex>", "sourceCommit": "<40 hex>"}
-      },
-      "sides": {
-        "parent": {"side": "parent", "revision": "<40 hex>", "claim": "view-mask", "domain": "...", "archiveKey": "lz4-base", "jarSha256": "<64 hex>", "expectedMask": "mask28"},
-        "fix": {"side": "fix", "revision": "<40 hex>", "claim": "view-mask", "domain": "...", "archiveKey": "lz4-head", "jarSha256": "<64 hex>", "expectedMask": "mask32"}
-      }
+  "reuseModel": {
+    "case": "verification/projects/lz4/lz4-java/releases/<before>-<after>/assessments/checksum-view-lz4-releases",
+    "reviewSha256": "<64 hex>",
+    "job": "<prior job id>",
+    "collectorSha256": "<64 hex>",
+    "modelReceiptSha256": "<64 hex>",
+    "stage": {
+      "prepared": "<40 hex>",
+      "canonicalCommit": "<40 hex>",
+      "sourceCommit": "<40 hex>",
+      "owner": "<64 hex>"
     }
   }
 }
 ```
 
-Omit `"stage"` once the referenced review is published on the canonical branch. [Commands, controls and trust profiles](../jobs/lean.md)
+A staged review is private. For a new registration using a published review, omit `stage` and pin its canonical
+receipts. The worker rechecks the retained model without running Lean again. A question with no assigned
+side remains open even if both deployments qualified for another question. [Commands, controls and trust profiles](../jobs/lean.md)
 
 ## Whole-brief phase ownership
 
