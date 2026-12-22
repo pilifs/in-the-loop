@@ -1,0 +1,976 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52509",
+  "kind": "landed",
+  "summary": "Spring Boot #52509 · Distinguish monitor waits from parking in Actuator text dumps",
+  "revisions": {
+    "parent": "5ee8f7edb16522881c9b37ae06bdda3d7ddd173b",
+    "fix": "fc1dc39b342644ada72cc43f39ad7abde976ac67"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b...fc1dc39b342644ada72cc43f39ad7abde976ac67",
+  "submittedHead": "cd2b0fb19db5d6504e9684dfdf0bc6c03bc0becf",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U25.1",
+      "role": "Intent",
+      "basis": "The worker explicitly entered a monitor wait. Compare with `Integer.toHexString(System.identityHashCode(monitor))` and the independent management snapshot.",
+      "deployment": "runtime",
+      "control": "U25.3",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+        "org.springframework.boot.actuate.management.PlainTextThreadDumpFormatter"
+      ],
+      "domain": "Read the lock line below the worker's `Object.wait0` frame.",
+      "statement": "Parent says `parking to wait for` → merge says `waiting on`, followed by the monitor's hexadecimal identity and `java.lang.Object`.",
+      "falsifier": "The merged block retains the park label, misses the line or names another object.",
+      "observerChallenge": {
+        "alternative": "The merged block retains the park label, misses the line or names another object.",
+        "observation": "Read the lock line below the worker's `Object.wait0` frame. Parent says `parking to wait for` → merge says `waiting on`, followed by the monitor's hexadecimal identity and `java.lang.Object`.",
+        "independentControl": "U25.3 — A parked worker really is waiting via `LockSupport`. Its blocker is supplied by the caller."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U25.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U25.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U25.2",
+      "role": "Variation",
+      "basis": "A timeout changes the thread state while the wait still releases the same monitor.",
+      "deployment": "runtime",
+      "control": "U25.3",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=TIMED_WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: TIMED_WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=TIMED_WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: TIMED_WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+        "org.springframework.boot.actuate.management.PlainTextThreadDumpFormatter"
+      ],
+      "domain": "Change only the `wait` timeout from 0 to 60,000 milliseconds. Require `TIMED_WAITING` with the same top method before sampling.",
+      "statement": "Parent still says `parking to wait for` → merge reports `waiting on` for this monitor immediately below the frame.",
+      "falsifier": "The merge fixes only indefinite waits or prints the wrong state.",
+      "observerChallenge": {
+        "alternative": "The merge fixes only indefinite waits or prints the wrong state.",
+        "observation": "Change only the `wait` timeout from 0 to 60,000 milliseconds. Require `TIMED_WAITING` with the same top method before sampling. Parent still says `parking to wait for` → merge reports `waiting on` for this monitor immediately below the frame.",
+        "independentControl": "U25.3 — A parked worker really is waiting via `LockSupport`. Its blocker is supplied by the caller."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U25.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fixture: state=TIMED_WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: TIMED_WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U25.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fixture: state=TIMED_WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: TIMED_WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U25.3",
+      "role": "Control",
+      "basis": "A parked worker really is waiting via `LockSupport`. Its blocker is supplied by the caller.",
+      "deployment": "runtime",
+      "control": "U25.3",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=WAITING top=jdk.internal.misc.Unsafe.park lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=jdk.internal.misc.Unsafe.park line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=WAITING top=jdk.internal.misc.Unsafe.park lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=jdk.internal.misc.Unsafe.park line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+        "org.springframework.boot.actuate.management.PlainTextThreadDumpFormatter"
+      ],
+      "domain": "Use `LockSupport.park(blocker)` with a plain object and verify the worker has no lock owner and the expected blocker. Unpark during cleanup.",
+      "statement": "Both describe `parking to wait for` with the blocker's identity.",
+      "falsifier": "Either calls this an object monitor wait or reports another blocker.",
+      "observerChallenge": {
+        "alternative": "Either calls this an object monitor wait or reports another blocker.",
+        "observation": "Use `LockSupport.park(blocker)` with a plain object and verify the worker has no lock owner and the expected blocker. Unpark during cleanup. Both describe `parking to wait for` with the blocker's identity.",
+        "independentControl": "A parked worker really is waiting via `LockSupport`. Its blocker is supplied by the caller."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U25.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fixture: state=WAITING top=jdk.internal.misc.Unsafe.park lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=jdk.internal.misc.Unsafe.park line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U25.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fixture: state=WAITING top=jdk.internal.misc.Unsafe.park lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=jdk.internal.misc.Unsafe.park line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U25.4",
+      "role": "Challenge",
+      "basis": "The structured endpoint exposes JVM `ThreadInfo` independently of text formatting.",
+      "deployment": "runtime",
+      "control": "U25.3",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / structured: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / structured: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+        "org.springframework.boot.actuate.management.PlainTextThreadDumpFormatter"
+      ],
+      "domain": "While the original wait is stable, match the text against `threadDump().getThreads()` by ID on the same endpoint.",
+      "statement": "Both structured snapshots show `WAITING`, `Object.wait0` and the same `LockInfo` identity. Only the merged text should describe this as a monitor wait.",
+      "falsifier": "The text uses a different identity, or structured data for the stable worker loses the monitor.",
+      "observerChallenge": {
+        "alternative": "The text could be built from another snapshot or another thread than the structured dump, and a `waiting on` line somewhere in the dump would still be found. Only the block with the worker’s own id, beside the structured record of the same id, shows whose line it is.",
+        "observation": "First bring the worker to a state that the JDK’s own management bean reports three times in a row: its thread state, its top frame, the object it waits for and who owns that object. Only then read the endpoint, find the worker’s block by its name and id, and record its state line, its top frame and the line below that frame. Ask the bean again after the dump.",
+        "independentControl": "U25.3 — A parked worker really is waiting via `LockSupport`. Its blocker is supplied by the caller."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U25.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / structured: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U25.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / structured: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U25.5",
+      "role": "Control",
+      "basis": "A thread that has not entered the monitor is contending for it. Its top frame is no `Object` method, so the changed test does not apply.",
+      "deployment": "runtime",
+      "control": "U25.5",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=BLOCKED top=ThreadFixture.enterMonitor lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=ThreadFixture.enterMonitor line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=BLOCKED top=ThreadFixture.enterMonitor lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=ThreadFixture.enterMonitor line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+        "org.springframework.boot.actuate.management.PlainTextThreadDumpFormatter"
+      ],
+      "domain": "Hold a plain monitor in the calling thread and start a worker that tries to enter it. Verify the worker is `BLOCKED` on that monitor, owned by the caller, with its own method on top.",
+      "statement": "Both describe `waiting to lock` with the monitor’s identity, `java.lang.Object` and the owning thread’s name and id.",
+      "falsifier": "Either revision calls this a monitor wait or parking, or names another owner.",
+      "observerChallenge": {
+        "alternative": "Either revision calls this a monitor wait or parking, or names another owner.",
+        "observation": "Hold a plain monitor in the calling thread and start a worker that tries to enter it. Verify the worker is `BLOCKED` on that monitor, owned by the caller, with its own method on top. Both describe `waiting to lock` with the monitor’s identity, `java.lang.Object` and the owning thread’s name and id.",
+        "independentControl": "A thread that has not entered the monitor is contending for it. Its top frame is no `Object` method, so the changed test does not apply."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U25.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fixture: state=BLOCKED top=ThreadFixture.enterMonitor lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=ThreadFixture.enterMonitor line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U25.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fixture: state=BLOCKED top=ThreadFixture.enterMonitor lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=ThreadFixture.enterMonitor line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U25.6",
+      "role": "Remaining defect",
+      "basis": "A notified thread stays in `wait0` until it gets its monitor back, and the JDK reports it as blocked by the thread that holds the monitor. The merged test looks at the top frame alone.",
+      "deployment": "runtime",
+      "control": "U25.3",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+        "org.springframework.boot.actuate.management.PlainTextThreadDumpFormatter"
+      ],
+      "domain": "Let the worker reach `Object.wait()`. In the calling thread enter the monitor, call `notifyAll()` and keep the monitor. Verify the worker is `BLOCKED` with `Object.wait0` on top and the caller as owner, then read the dump before leaving the monitor.",
+      "statement": "Parent says `waiting to lock`, with the monitor and the owning thread → merge says `waiting on` with the monitor and names no owner. The state line says `BLOCKED` on both.",
+      "falsifier": "The merge still names the owner for the blocked worker, or the parent already says `waiting on`.",
+      "observerChallenge": {
+        "alternative": "The merge could look at the thread state before it calls a frame a monitor wait. A thread blocked on getting its monitor back would then keep the line that names who holds it.",
+        "observation": "Let the worker reach `Object.wait()`. In the calling thread enter the monitor, call `notifyAll()` and keep the monitor. Verify the worker is `BLOCKED` with `Object.wait0` on top and the caller as owner, then read the dump before leaving the monitor. Parent says `waiting to lock`, with the monitor and the owning thread → merge says `waiting on` with the monitor and names no owner. The state line says `BLOCKED` on both.",
+        "independentControl": "U25.3 — A parked worker really is waiting via `LockSupport`. Its blocker is supplied by the caller."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U25.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U25.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U25.7",
+      "role": "Variation",
+      "basis": "The JDK reports the owner of the monitor a waiting thread waits on whenever some thread holds it. The parent takes its `parking` branch only when there is no owner.",
+      "deployment": "runtime",
+      "control": "U25.3",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+        "org.springframework.boot.actuate.management.PlainTextThreadDumpFormatter"
+      ],
+      "domain": "Let the worker reach `Object.wait()` and enter its monitor in the calling thread without notifying. Verify the worker is still `WAITING` with the caller reported as the monitor’s owner, then read the dump.",
+      "statement": "Parent says `waiting to lock`, with the monitor and the owning thread → merge says `waiting on` with the monitor.",
+      "falsifier": "The parent says `parking to wait for` here, or the merge does not say `waiting on`.",
+      "observerChallenge": {
+        "alternative": "The parent’s wrong line could always be the `parking` one. With an owner it is the contention line, and a reader of the parent’s dump would look for a thread that waits to enter the monitor.",
+        "observation": "Let the worker reach `Object.wait()` and enter its monitor in the calling thread without notifying. Verify the worker is still `WAITING` with the caller reported as the monitor’s owner, then read the dump. Parent says `waiting to lock`, with the monitor and the owning thread → merge says `waiting on` with the monitor.",
+        "independentControl": "U25.3 — A parked worker really is waiting via `LockSupport`. Its blocker is supplied by the caller."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U25.7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U25.7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261222-020556-boot-u21-u25-diagnos-u25-528d68ce",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "68d1f575a5d0f23d60d90955af68813d666ac699",
+      "finishedAt": "2026-12-22T02:35:49+00:00",
+      "receiptSha256": "58a0ac2651c35535ec7143293b449de7041df2fa4510a45bf39ff10a95293dac",
+      "specification": "../../../../../jobs/2026/12/22/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce.json",
+      "wallSeconds": 4.2,
+      "evidence": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-u21-u25-diagnostics/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/6533b53bc0456ca0809eed310d5bd6f669f24c49be71feafe103ba353f410cb0.json",
+        "job": "20261222-011715-boot-u21-u25-diagnos-u25-landed-tests-338d4dd5",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U25.3",
+      "U25.5"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 14
+    },
+    "timeToFirstUsefulSeconds": 1793.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "The brief found no earlier thread dump fixture, and this run reuses none. ThreadFixture.java is new in this registration and uses the JDK alone. Its six fixture states were checked on Temurin 25.0.5+8 with no Spring Boot class on the class path, before registration. Recorder.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52179/686fa06c0e1d285a87dc13c8669f04b1fb7716f3-a6332d94a1f07bbe302db96c7e03022f95f238c9/public/caller/Recorder.java (registered at 94c1a335194c, SHA-256 b68e670b1c15): it writes every character outside printable ASCII as its code unit. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "planSha256": "7365b4faca7d30dc9e239d4c6542b31172403739e57d539c498eeba541333bb8",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "4e1597157bc70469d318eb58216a6174edf387c1429f1df7a146e534ef95f6e9"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52509",
+    "revisions": {
+      "parent": "5ee8f7edb16522881c9b37ae06bdda3d7ddd173b",
+      "fix": "fc1dc39b342644ada72cc43f39ad7abde976ac67"
+    },
+    "trees": {
+      "parent": "16ab3646c3e4050d9c96d602e257e69ffbda12c5",
+      "fix": "df544fda20a122d1b5a0b994bfb96c4d3252da8e"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "module/spring-boot-actuator/src/main/java/org/springframework/boot/actuate/management/PlainTextThreadDumpFormatter.java",
+            "blob": "71e0baec5a273063340fd18112170b45afe4e4f7",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-actuator/src/main/java/org/springframework/boot/actuate/management/PlainTextThreadDumpFormatter.java",
+            "blob": "c1f77337bdeb712a80f338a13fa7883f3b5db59b",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "module/spring-boot-actuator/src/test/java/org/springframework/boot/actuate/management/ThreadDumpEndpointTests.java",
+            "blob": "473238fb60489fe01178014d0733e71583176cd5",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "module/spring-boot-actuator/src/test/java/org/springframework/boot/actuate/management/ThreadDumpEndpointTests.java",
+            "blob": "1659b965641b9ab3d6ead60e1ce7a2dceaf08f98",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U25.1",
+      "domain": "Read the lock line below the worker's `Object.wait0` frame.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent says `parking to wait for` → merge says `waiting on`, followed by the monitor's hexadecimal identity and `java.lang.Object`.",
+      "basis": "The worker explicitly entered a monitor wait. Compare with `Integer.toHexString(System.identityHashCode(monitor))` and the independent management snapshot.",
+      "falsifier": "The merged block retains the park label, misses the line or names another object.",
+      "control": "U25.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "observed": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "observed": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U25.2",
+      "domain": "Change only the `wait` timeout from 0 to 60,000 milliseconds. Require `TIMED_WAITING` with the same top method before sampling.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent still says `parking to wait for` → merge reports `waiting on` for this monitor immediately below the frame.",
+      "basis": "A timeout changes the thread state while the wait still releases the same monitor.",
+      "falsifier": "The merge fixes only indefinite waits or prints the wrong state.",
+      "control": "U25.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=TIMED_WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: TIMED_WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=TIMED_WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: TIMED_WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "observed": {
+            "return": "fixture: state=TIMED_WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: TIMED_WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "observed": {
+            "return": "fixture: state=TIMED_WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: TIMED_WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U25.3",
+      "domain": "Use `LockSupport.park(blocker)` with a plain object and verify the worker has no lock owner and the expected blocker. Unpark during cleanup.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both describe `parking to wait for` with the blocker's identity.",
+      "basis": "A parked worker really is waiting via `LockSupport`. Its blocker is supplied by the caller.",
+      "falsifier": "Either calls this an object monitor wait or reports another blocker.",
+      "control": "U25.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=WAITING top=jdk.internal.misc.Unsafe.park lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=jdk.internal.misc.Unsafe.park line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=WAITING top=jdk.internal.misc.Unsafe.park lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=jdk.internal.misc.Unsafe.park line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "observed": {
+            "return": "fixture: state=WAITING top=jdk.internal.misc.Unsafe.park lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=jdk.internal.misc.Unsafe.park line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "observed": {
+            "return": "fixture: state=WAITING top=jdk.internal.misc.Unsafe.park lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=jdk.internal.misc.Unsafe.park line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U25.4",
+      "domain": "While the original wait is stable, match the text against `threadDump().getThreads()` by ID on the same endpoint.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both structured snapshots show `WAITING`, `Object.wait0` and the same `LockInfo` identity. Only the merged text should describe this as a monitor wait.",
+      "basis": "The structured endpoint exposes JVM `ThreadInfo` independently of text formatting.",
+      "falsifier": "The text uses a different identity, or structured data for the stable worker loses the monitor.",
+      "control": "U25.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / structured: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / structured: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "observed": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / structured: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "observed": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / structured: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U25.5",
+      "domain": "Hold a plain monitor in the calling thread and start a worker that tries to enter it. Verify the worker is `BLOCKED` on that monitor, owned by the caller, with its own method on top.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both describe `waiting to lock` with the monitor’s identity, `java.lang.Object` and the owning thread’s name and id.",
+      "basis": "A thread that has not entered the monitor is contending for it. Its top frame is no `Object` method, so the changed test does not apply.",
+      "falsifier": "Either revision calls this a monitor wait or parking, or names another owner.",
+      "control": "U25.5",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=BLOCKED top=ThreadFixture.enterMonitor lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=ThreadFixture.enterMonitor line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=BLOCKED top=ThreadFixture.enterMonitor lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=ThreadFixture.enterMonitor line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "observed": {
+            "return": "fixture: state=BLOCKED top=ThreadFixture.enterMonitor lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=ThreadFixture.enterMonitor line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "observed": {
+            "return": "fixture: state=BLOCKED top=ThreadFixture.enterMonitor lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=ThreadFixture.enterMonitor line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U25.6",
+      "domain": "Let the worker reach `Object.wait()`. In the calling thread enter the monitor, call `notifyAll()` and keep the monitor. Verify the worker is `BLOCKED` with `Object.wait0` on top and the caller as owner, then read the dump before leaving the monitor.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "Parent says `waiting to lock`, with the monitor and the owning thread → merge says `waiting on` with the monitor and names no owner. The state line says `BLOCKED` on both.",
+      "basis": "A notified thread stays in `wait0` until it gets its monitor back, and the JDK reports it as blocked by the thread that holds the monitor. The merged test looks at the top frame alone.",
+      "falsifier": "The merge still names the owner for the blocked worker, or the parent already says `waiting on`.",
+      "control": "U25.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "observed": {
+            "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "observed": {
+            "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U25.7",
+      "domain": "Let the worker reach `Object.wait()` and enter its monitor in the calling thread without notifying. Verify the worker is still `WAITING` with the caller reported as the monitor’s owner, then read the dump.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent says `waiting to lock`, with the monitor and the owning thread → merge says `waiting on` with the monitor.",
+      "basis": "The JDK reports the owner of the monitor a waiting thread waits on whenever some thread holds it. The parent takes its `parking` branch only when there is no owner.",
+      "falsifier": "The parent says `parking to wait for` here, or the merge does not say `waiting on`.",
+      "control": "U25.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "observed": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+          "observed": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 7
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U25.1",
+      "U25.2",
+      "U25.3",
+      "U25.4",
+      "U25.5",
+      "U25.6",
+      "U25.7"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "6533b53bc0456ca0809eed310d5bd6f669f24c49be71feafe103ba353f410cb0",
+        "jobReceiptSha256": "2a60676dc28ed5bda1798d48c10a8c0a2b1efb454479b0332974de789f08dccb",
+        "revisions": {
+          "parent": "5ee8f7edb16522881c9b37ae06bdda3d7ddd173b",
+          "fix": "fc1dc39b342644ada72cc43f39ad7abde976ac67"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "6533b53bc0456ca0809eed310d5bd6f669f24c49be71feafe103ba353f410cb0",
+        "jobReceiptSha256": "2a60676dc28ed5bda1798d48c10a8c0a2b1efb454479b0332974de789f08dccb",
+        "revisions": {
+          "parent": "5ee8f7edb16522881c9b37ae06bdda3d7ddd173b",
+          "fix": "fc1dc39b342644ada72cc43f39ad7abde976ac67"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U25.1 to U25.4 are the brief’s. Rows U25.5 to U25.7 were added by this run and registered with them, before any measurement. The observations are of ThreadDumpEndpoint called directly on the two pinned module/spring-boot-actuator archives (4.0.10-SNAPSHOT) and Temurin 25.0.5+8 on Linux, for platform threads. On that JDK a thread in `Object.wait` has `Object.wait0` as its top frame, and each row checks this before it reads a dump. A JDK whose top frame is `Object.wait`, virtual threads, an HTTP request to the endpoint and the JSON form of the dump are outside them. A row whose fixture state is not reached says so and reads no dump. Both builds resolved released Spring Framework 7.0.10 jars.",
+  "findings": [
+    {
+      "id": "RC-19e660450e",
+      "kind": "remaining-defect",
+      "shape": "changed",
+      "claim": "U25.6",
+      "role": "Remaining defect",
+      "statement": "Parent says `waiting to lock`, with the monitor and the owning thread → merge says `waiting on` with the monitor and names no owner. The state line says `BLOCKED` on both.",
+      "domain": "Let the worker reach `Object.wait()`. In the calling thread enter the monitor, call `notifyAll()` and keep the monitor. Verify the worker is `BLOCKED` with `Object.wait0` on top and the caller as owner, then read the dump before leaving the monitor.",
+      "observed": {
+        "parent": {
+          "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+        "fix": "runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json"
+      },
+      "observedSha256": "05d3ce1b9b4c0561f297ac371a4ee7cac114c58580ecd359b5af2650920c6436",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      }
+    }
+  ]
+}
