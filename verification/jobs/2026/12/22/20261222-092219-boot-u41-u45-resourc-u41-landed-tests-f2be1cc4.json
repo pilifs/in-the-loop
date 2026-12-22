@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-092219-boot-u41-u45-resourc-u41-landed-tests-f2be1cc4",
+  "title": "U41: landed-tests on the prepared inputs",
+  "description": "A task of the setup boot-u41-u45-resources (request verification/setups/boot-u41-u45-resources/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7818e99f67b7a9d808a6a9b4e37c0cc640029d7ea8585b99e50d9f389a069426.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "boot-u41-u45-resources"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "U41",
+  "batch": {
+    "id": "boot-u41-u45-resources",
+    "row": "U41-landed-tests",
+    "work": "f2be1cc47a46ab6ddf533aa27e68315f10e26c0d5a227738cdac303471f0106f"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u41-u45-resources.md (Claude Opus 5.6), following the /run-setup skill's steps",
+    "at": "2026-12-22T09:22:19+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "7818e99f67b7a9d808a6a9b4e37c0cc640029d7ea8585b99e50d9f389a069426"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u41-u45-resources/cases/U41.json fix verification/setups/boot-u41-u45-resources/out/U41/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/boot-u41-u45-resources/out/U41/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u41-u45-resources/cases/U41.json parent verification/setups/boot-u41-u45-resources/out/U41/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u41-u45-resources/cases/U41.json transplant verification/setups/boot-u41-u45-resources/out/U41/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/boot-u41-u45-resources/out/U41/landed-tests/tests-fix.json",
+    "verification/setups/boot-u41-u45-resources/out/U41/landed-tests/artifacts-fix.json",
+    "verification/setups/boot-u41-u45-resources/out/U41/landed-tests/tests-parent.json",
+    "verification/setups/boot-u41-u45-resources/out/U41/landed-tests/artifacts-parent.json",
+    "verification/setups/boot-u41-u45-resources/out/U41/landed-tests/tests-transplant.json"
+  ]
+}
