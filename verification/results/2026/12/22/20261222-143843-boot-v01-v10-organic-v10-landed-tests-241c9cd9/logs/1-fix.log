@@ -1,0 +1,223 @@
+case=V10 step=fix revision=a0d427d4b53e22dacc61b99efcdedc5243b19366 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: module/spring-boot-webmvc; landed test classes at this pin: org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfigurationTests
+profile setting skip-buildsrc-tests: applied
+build: /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9.001.ca3789/work/verification/setups/boot-v01-v10-organic/out/V10/landed-tests/.build-V10-fix-cy2owanl/gradle-dist-9.9.2-bin/gradle-9.9.2/bin/gradle -I /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9.001.ca3789/readiness/70852c13b0624912/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9.001.ca3789/work/verification/setups/boot-v01-v10-organic/out/V10/landed-tests/.build-V10-fix-cy2owanl/preload.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9.001.ca3789/work/verification/setups/boot-v01-v10-organic/out/V10/landed-tests/.build-V10-fix-cy2owanl/runtime.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9.001.ca3789/work/verification/setups/boot-v01-v10-organic/out/V10/landed-tests/.build-V10-fix-cy2owanl/inspect.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9.001.ca3789/work/verification/setups/boot-v01-v10-organic/out/V10/landed-tests/.build-V10-fix-cy2owanl/mavenlocal-empty -x :buildSrc:test --continue :module:spring-boot-webmvc:test --tests org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfigurationTests :module:spring-boot-webmvc:itlInspect0 :module:spring-boot-webmvc:jar :module:spring-boot-webmvc:itlRuntimeClasspath
+
+Welcome to Gradle 9.9.2!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9.001.ca3789/work/verification/setups/boot-v01-v10-organic/out/V10/landed-tests/.build-V10-fix-cy2owanl/tree/buildSrc/src/test/java/org/springframework/boot/build/architecture/resources/noloads/ResourceUtilsWithoutLoading.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-autoconfigure:processResources
+> Task :module:spring-boot-actuator:processResources
+> Task :core:spring-boot-test:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :module:spring-boot-web-server:processResources
+> Task :module:spring-boot-actuator-autoconfigure:processResources
+> Task :core:spring-boot:syncJavaTemplates
+> Task :module:spring-boot-health:processResources
+> Task :module:spring-boot-gson:processResources
+> Task :module:spring-boot-http-converter:processResources
+> Task :module:spring-boot-jackson:processResources
+> Task :module:spring-boot-jackson2:processResources
+> Task :module:spring-boot-kotlinx-serialization-json:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :module:spring-boot-kotlinx-serialization-json:processResources
+> Task :core:spring-boot-docker-compose:processResources
+> Task :core:spring-boot-testcontainers:processResources
+> Task :module:spring-boot-micrometer-metrics:processResources
+> Task :module:spring-boot-micrometer-observation:processResources
+> Task :module:spring-boot-opentelemetry:processResources
+> Task :module:spring-boot-servlet:processResources
+> Task :module:spring-boot-tomcat:processResources
+> Task :module:spring-boot-validation:processResources
+> Task :module:spring-boot-webmvc:processResources
+> Task :module:spring-boot-webmvc:extractLegalResources
+> Task :module:spring-boot-webmvc:processTestFixturesResources
+> Task :core:spring-boot-autoconfigure:extractLegalResources
+> Task :core:spring-boot-test:processResources
+> Task :core:spring-boot-test:extractLegalResources
+> Task :module:spring-boot-actuator:extractLegalResources
+> Task :module:spring-boot-actuator:processTestFixturesResources NO-SOURCE
+> Task :module:spring-boot-actuator-autoconfigure:extractLegalResources
+> Task :core:spring-boot-autoconfigure-processor:compileJava
+> Task :core:spring-boot-autoconfigure-processor:processResources
+> Task :core:spring-boot-autoconfigure-processor:classes
+> Task :core:spring-boot-autoconfigure-processor:extractLegalResources
+> Task :core:spring-boot-autoconfigure-processor:jar
+> Task :module:spring-boot-actuator-autoconfigure:processTestFixturesResources NO-SOURCE
+> Task :module:spring-boot-health:extractLegalResources
+> Task :module:spring-boot-http-client:processResources
+> Task :module:spring-boot-netty:processResources
+> Task :module:spring-boot-reactor-netty:processResources
+> Task :module:spring-boot-http-client:extractLegalResources
+> Task :module:spring-boot-http-converter:extractLegalResources
+> Task :module:spring-boot-jackson:extractLegalResources
+> Task :module:spring-boot-micrometer-metrics:extractLegalResources
+> Task :module:spring-boot-micrometer-observation:extractLegalResources
+> Task :module:spring-boot-restclient:processResources
+> Task :module:spring-boot-restclient:extractLegalResources
+> Task :module:spring-boot-resttestclient:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :module:spring-boot-resttestclient:processResources
+> Task :module:spring-boot-resttestclient:extractLegalResources
+> Task :module:spring-boot-servlet:extractLegalResources
+> Task :module:spring-boot-tomcat:extractLegalResources
+> Task :module:spring-boot-validation:extractLegalResources
+> Task :module:spring-boot-web-server:extractLegalResources
+> Task :module:spring-boot-web-server:processTestFixturesResources
+> Task :module:spring-boot-webmvc:processTestResources
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 12 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 13 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot-test:compileKotlin NO-SOURCE
+> Task :core:spring-boot:jar
+> Task :core:spring-boot-autoconfigure:compileJava
+> Task :module:spring-boot-kotlinx-serialization-json:compileKotlin NO-SOURCE
+> Task :core:spring-boot-docker-compose:compileJava
+> Task :core:spring-boot-test:compileJava
+> Task :module:spring-boot-micrometer-observation:compileJava
+> Task :module:spring-boot-kotlinx-serialization-json:compileJava
+> Task :core:spring-boot-testcontainers:compileJava
+> Task :core:spring-boot-test-autoconfigure:compileJava
+> Task :module:spring-boot-validation:compileJava
+> Task :module:spring-boot-gson:compileJava
+> Task :module:spring-boot-opentelemetry:compileJava
+> Task :core:spring-boot-autoconfigure:classes
+> Task :core:spring-boot-autoconfigure:jar
+> Task :core:spring-boot-test:classes
+> Task :core:spring-boot-test:jar
+> Task :module:spring-boot-jsonb:compileJava
+> Task :module:spring-boot-micrometer-observation:classes
+> Task :module:spring-boot-micrometer-observation:jar
+> Task :module:spring-boot-validation:classes
+> Task :module:spring-boot-validation:jar
+> Task :module:spring-boot-netty:compileJava
+> Task :module:spring-boot-jackson:compileJava
+> Task :module:spring-boot-jackson:classes
+> Task :module:spring-boot-jackson:jar
+> Task :module:spring-boot-web-server:compileJava
+> Task :module:spring-boot-web-server:classes
+> Task :module:spring-boot-web-server:jar
+> Task :module:spring-boot-web-server-test:compileJava
+> Task :module:spring-boot-jackson2:compileJava
+> Task :module:spring-boot-http-converter:compileJava
+> Task :module:spring-boot-http-converter:classes
+> Task :module:spring-boot-http-converter:jar
+> Task :module:spring-boot-web-server:compileTestFixturesJava
+> Task :module:spring-boot-web-server:testFixturesClasses
+> Task :module:spring-boot-web-server:testFixturesJar
+> Task :module:spring-boot-actuator:compileJava
+> Task :module:spring-boot-actuator:compileTestFixturesJava
+> Task :module:spring-boot-actuator:classes
+> Task :module:spring-boot-actuator:jar
+> Task :module:spring-boot-actuator:testFixturesClasses
+> Task :module:spring-boot-actuator-autoconfigure:compileJava
+> Task :module:spring-boot-actuator:testFixturesJar
+> Task :module:spring-boot-actuator-autoconfigure:classes
+> Task :module:spring-boot-actuator-autoconfigure:jar
+> Task :module:spring-boot-actuator-autoconfigure:compileTestFixturesJava
+> Task :module:spring-boot-actuator-autoconfigure:testFixturesClasses
+> Task :module:spring-boot-actuator-autoconfigure:testFixturesJar
+> Task :module:spring-boot-servlet:compileJava
+> Task :module:spring-boot-servlet:classes
+> Task :module:spring-boot-servlet:jar
+> Task :module:spring-boot-reactor-netty:compileJava
+> Task :module:spring-boot-health:compileJava
+> Task :module:spring-boot-health:classes
+> Task :module:spring-boot-health:jar
+> Task :module:spring-boot-micrometer-metrics:compileJava
+> Task :module:spring-boot-micrometer-metrics:classes
+> Task :module:spring-boot-micrometer-metrics:jar
+> Task :module:spring-boot-tomcat:compileJava
+> Task :module:spring-boot-tomcat:classes
+> Task :module:spring-boot-tomcat:jar
+> Task :module:spring-boot-http-client:compileJava
+> Task :module:spring-boot-http-client:classes
+> Task :module:spring-boot-http-client:jar
+> Task :module:spring-boot-restclient:compileJava
+> Task :module:spring-boot-restclient:classes
+> Task :module:spring-boot-restclient:jar
+> Task :module:spring-boot-webmvc:compileJava
+> Task :module:spring-boot-webmvc:classes
+> Task :module:spring-boot-webmvc:jar
+> Task :module:spring-boot-webmvc:compileTestFixturesJava
+> Task :module:spring-boot-webmvc:testFixturesClasses
+> Task :module:spring-boot-webmvc:testFixturesJar
+> Task :module:spring-boot-webmvc:itlRuntimeClasspath
+> Task :module:spring-boot-resttestclient:compileKotlin
+> Task :module:spring-boot-resttestclient:compileJava
+> Task :module:spring-boot-resttestclient:classes
+> Task :module:spring-boot-resttestclient:jar
+> Task :module:spring-boot-webmvc:compileTestJava
+> Task :module:spring-boot-webmvc:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :module:spring-boot-webmvc:test
+> Task :module:spring-boot-webmvc:itlInspect0
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9.001.ca3789/work/verification/setups/boot-v01-v10-organic/out/V10/landed-tests/.build-V10-fix-cy2owanl/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 16s
+135 actionable tasks: 135 executed
+build-exit=0
+{"buildExit": 0, "case": "V10", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.18.17.jar", "sha256": "4d72f491b272f461d9476018aada019fa366ddb07a6feece9340bb5b5ab64bdd"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}], "runtime": {"module/spring-boot-webmvc": {"entries": 40, "siblings": ["spring-boot-4.2.1-SNAPSHOT.jar", "spring-boot-actuator-4.2.1-SNAPSHOT.jar", "spring-boot-actuator-autoconfigure-4.2.1-SNAPSHOT.jar", "spring-boot-autoconfigure-4.2.1-SNAPSHOT.jar", "spring-boot-health-4.2.1-SNAPSHOT.jar", "spring-boot-http-converter-4.2.1-SNAPSHOT.jar", "spring-boot-jackson-4.2.1-SNAPSHOT.jar", "spring-boot-micrometer-metrics-4.2.1-SNAPSHOT.jar", "spring-boot-micrometer-observation-4.2.1-SNAPSHOT.jar", "spring-boot-servlet-4.2.1-SNAPSHOT.jar", "spring-boot-tomcat-4.2.1-SNAPSHOT.jar", "spring-boot-validation-4.2.1-SNAPSHOT.jar", "spring-boot-web-server-4.2.1-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfigurationTests"], "reports": 1, "revision": "a0d427d4b53e22dacc61b99efcdedc5243b19366", "skipped": 0, "step": "fix", "tests": 93}
+binding control on spring-boot-webmvc-4.2.1-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration$EnableWebMvcConfiguration.class changed it is not bound
+23 jar(s) kept; changed classes found: 8
