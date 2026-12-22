@@ -12,30 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T23:10:00.035Z",
-  "duration_seconds": 96598,
+  "ended": "2026-12-22T17:28:41.704Z",
+  "duration_seconds": 162519,
   "stats": {
-    "turns": 62,
-    "api_calls": 3074,
-    "tool_calls": 5520,
-    "tool_errors": 78,
-    "compactions": 10,
+    "turns": 63,
+    "api_calls": 3489,
+    "tool_calls": 6305,
+    "tool_errors": 84,
+    "compactions": 11,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 6211451,
-      "output_tokens": 1241384,
-      "cache_read_input_tokens": 888766270,
+      "input_tokens": 7063703,
+      "output_tokens": 1342606,
+      "cache_read_input_tokens": 1018889250,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2670,
-    "exec": 2669,
+    "exec": 3061,
+    "Bash": 3041,
     "followup_task": 65,
     "send_message": 42,
     "spawn_agent": 41,
+    "sleep": 33,
     "request_user_input_async": 12,
-    "sleep": 11,
     "list_agents": 6,
     "apply_patch": 2,
     "send_message_to_user_async": 2
@@ -192,24 +192,38 @@
     {
       "index": 10,
       "started": "2026-12-21T20:09:15.123Z",
-      "ended": "2026-12-21T23:10:00.035Z",
+      "ended": "2026-12-22T15:16:53.124Z",
       "turns": 7,
-      "api_calls": 240,
+      "api_calls": 241,
       "usage": {
-        "input_tokens": 598998,
-        "output_tokens": 82324,
-        "cache_read_input_tokens": 60686856,
+        "input_tokens": 968046,
+        "output_tokens": 84199,
+        "cache_read_input_tokens": 60696328,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 378340
+      "peak_context_tokens": 378520
+    },
+    {
+      "index": 11,
+      "started": "2026-12-22T15:16:53.141Z",
+      "ended": "2026-12-22T17:28:41.704Z",
+      "turns": 1,
+      "api_calls": 414,
+      "usage": {
+        "input_tokens": 483204,
+        "output_tokens": 99347,
+        "cache_read_input_tokens": 130113508,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 490449
     }
   ],
   "log": {
-    "sha256": "7a4ce21253a6344881e1df12faf3e178af72b679cf7d928d32081811e26f3c04",
-    "bytes": 46161083,
-    "lines": 24604,
+    "sha256": "24eabc67e79d0b7996d0eaba7b6cd5000b2675571f99dc72f5689c31d9384bb8",
+    "bytes": 50469815,
+    "lines": 27716,
     "gzip_bytes": null,
-    "cutId": "5f570efce6eba7aef2c27c3bff662b2e4562659f0e12b4caa13a3dfc1916270f",
+    "cutId": "b7c1940dcd3b3844a70e929cd79b515e9a757a61f92dc073cee632478db66986",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1302,6 +1316,14 @@
       "summary": "Record the reviewed brief boot-v01-v10-organic",
       "body": "Admit revision 8 of boot-v01-v10-organic with its frozen plan and queue decision.",
       "log_sha256": "7a4ce21253a6344881e1df12faf3e178af72b679cf7d928d32081811e26f3c04"
+    },
+    {
+      "change_id": "myuppmmqnqywyoryomnukrnonzkmznmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep retired jobs from promoting a paused setup resolver",
+      "body": "Compute foreground priority only for consumers with valid label maps that are outside the retired assembly workflow. A paused resolver previously became eligible before the runner rejected its only foreground requester. Keep the exact reviewed runner scope for this priority filter. No resource charge or timeout clock changed. All 760 tests in the 38 direct suites passed with no retries or skips.",
+      "log_sha256": "24eabc67e79d0b7996d0eaba7b6cd5000b2675571f99dc72f5689c31d9384bb8"
     }
   ],
   "logs": {
@@ -2445,6 +2467,15 @@
       "lines": 24604,
       "gzip_bytes": null,
       "cutId": "5f570efce6eba7aef2c27c3bff662b2e4562659f0e12b4caa13a3dfc1916270f",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "24eabc67e79d0b7996d0eaba7b6cd5000b2675571f99dc72f5689c31d9384bb8": {
+      "url": null,
+      "bytes": 50469815,
+      "lines": 27716,
+      "gzip_bytes": null,
+      "cutId": "b7c1940dcd3b3844a70e929cd79b515e9a757a61f92dc073cee632478db66986",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

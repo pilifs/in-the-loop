@@ -216,6 +216,8 @@ _CLOCK_SCOPES = {
     # The assembly line's jobs, with their own staging folder and core limits, are gone. Other jobs keep the same
     # admission and clocks.
     "823433e2eda8bc0d99b38da8faf5632ff0d2ed2a1521ba391a1ecab47430220e",
+    # Retired consumers cannot promote a paused setup's resolver. Resource charges and timeout clocks are unchanged.
+    "70375057ccf38fcfb5b6a7b8508791568192faa0b2068ec322498603d5a465a0",
 }
 
 

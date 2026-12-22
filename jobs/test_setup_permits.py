@@ -146,6 +146,12 @@ class AnEarlySetup(unittest.TestCase):
         self.assertEqual(self.p.setup_order(paused, queue)[2], {"resolver"})
         self.assertIsNotNone(setup_permits.held(paused, build))
         self.assertEqual(self.p.setup_order(None, queue)[2], set())
+        # Admission rejects retired assembly jobs. Such a consumer cannot wake a paused setup's resolver.
+        proof["labels"] = {"proof-line": ["old-case"]}
+        self.assertIn(self.p.RETIRED_LINE, self.p.project_problems(proof, "source"))
+        self.assertEqual(self.p.setup_order(paused, queue)[2], set())
+        proof["labels"] = True
+        self.assertEqual(self.p.setup_order(paused, queue)[2], set())
 
     def test_a_malformed_early_job_never_becomes_an_ordinary_one(self):
         need = [{"readiness": self.p.readiness.key({"task": {"name": "offline"}})}]
