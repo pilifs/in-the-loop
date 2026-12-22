@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T02:49:24.372Z",
-  "duration_seconds": 537962,
+  "ended": "2026-12-22T02:55:19.656Z",
+  "duration_seconds": 538317,
   "stats": {
     "turns": 11,
-    "api_calls": 547,
-    "tool_calls": 569,
+    "api_calls": 556,
+    "tool_calls": 578,
     "tool_errors": 10,
     "compactions": 4,
     "peak_context_tokens": 561656,
     "usage": {
-      "input_tokens": 1096,
-      "output_tokens": 800360,
-      "cache_read_input_tokens": 155525542,
-      "cache_creation_input_tokens": 2402939
+      "input_tokens": 1114,
+      "output_tokens": 830572,
+      "cache_read_input_tokens": 160201433,
+      "cache_creation_input_tokens": 2438130
     }
   },
   "tools": {
-    "Bash": 532,
+    "Bash": 540,
     "Read": 21,
-    "Write": 10,
+    "Write": 11,
     "Edit": 6
   },
   "files_touched": [
@@ -41,6 +41,7 @@
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/answers.py",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/notes/U24.evidence-notes.md",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/notes/U25.evidence-notes.md",
+    "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/page.template.md",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/plans.py",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/shared/EncodedEvent.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/shared/JsonPaths.java",
@@ -110,24 +111,24 @@
     {
       "index": 4,
       "started": "2026-12-22T00:49:33.208Z",
-      "ended": "2026-12-22T02:49:24.372Z",
+      "ended": "2026-12-22T02:55:19.656Z",
       "turns": 4,
-      "api_calls": 122,
+      "api_calls": 131,
       "usage": {
-        "input_tokens": 246,
-        "output_tokens": 213913,
-        "cache_read_input_tokens": 40196067,
-        "cache_creation_input_tokens": 555209
+        "input_tokens": 264,
+        "output_tokens": 244125,
+        "cache_read_input_tokens": 44871958,
+        "cache_creation_input_tokens": 590400
       },
-      "peak_context_tokens": 504991
+      "peak_context_tokens": 540182
     }
   ],
   "log": {
-    "sha256": "8720479eb3880942ef0f6039b04e1e1b9a92c53b020bd2ad8db4082b79794abf",
-    "bytes": 5016694,
-    "lines": 3820,
+    "sha256": "3b86657bf1e694687679d9301071e27d0100c0849133b3e72034ec7d960c13be",
+    "bytes": 5107644,
+    "lines": 3885,
     "gzip_bytes": null,
-    "cutId": "13dfc8c350ca11770e05f64cc482f6141e57589e4a145bf04f8dc0db3bff3349",
+    "cutId": "2c5a91837e9658b2d089495aea17d5f6d16a263b408a752d93055b4b8b327b29",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -244,6 +245,14 @@
       "summary": "Record the investigation of two Spring Boot diagnostics findings",
       "body": "The five observation jobs of boot-u21-u25-diagnostics passed on their first attempt, and all 62 sides of the 31 registered histories returned the registered value. Two rows this run added were registered as predicted defects, matched, and are investigated here once each, on the recorded evidence. Each case gets an evidence-notes.md with the reproduction, the source lines at both pins, the readings for and against a defect, who can reach the behaviour and what was not run.\n\nU24.6 (RC-3f71ce296c), Spring Boot #52507: the merged GELF record carries the placeholder in short_message, and beside it full_message still begins with the text null for a null log message and _error_message is still a JSON null for an exception without a message, on both pins. The pull request states the first leftover itself. Read from the source of graylog2-server 7.2.1, its decoder skips a null additional field. No Graylog server was run.\n\nU25.6 (RC-19e660450e), Spring Boot #52509: for a thread that was notified and is BLOCKED until it gets its monitor back, the parent's text dump on Java 25 says waiting to lock and names the owning thread, and the landing says waiting on and names no owner. The pull request says the output matches Java 17 again, where both revisions already wrote that line. The JDK's own stack printer says waiting to re-lock in wait() for this state. U25.5 and U25.7 bound the row.\n\nUpstream main at 4f153f065644 has the same lines for both, and a search of the project's issues and pull requests on 2026-12-22 found no report of either. Neither is prepared for upstream. python3 lib/tools/test_costs.py run --changed and doc_links.py --changed passed.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "8720479eb3880942ef0f6039b04e1e1b9a92c53b020bd2ad8db4082b79794abf"
+    },
+    {
+      "change_id": "vxptlwtzqtzkxsquuxyqqsktlkzrrmsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report five Spring Boot diagnostics comparisons, all as predicted",
+      "body": "Add the results page of the brief boot-u21-u25-diagnostics, llm-dlc/loops/boot-u21-u25-diagnostics-results.md. All five merges (#49571, #50303, #52495, #52507, #52509) did what the brief predicted on every row: the callers ran 31 histories on both pinned revisions, the brief's 20 and 11 added before measurement, and all 62 observations equal the registered values. Nineteen histories changed, 12 stayed the same and nothing differed unexpectedly. Every result is a finite original-JVM observation. No bounded proof was attempted, by judgment, and the page says why.\n\nTwo added rows matched the prediction of a problem, and each is investigated once and held. After #52509 a thread that was notified and is blocked until it gets its monitor back reads as waiting on in the text thread dump, where the parent on Java 25 named the thread that holds the monitor (U25.6, RC-19e660450e). #52507 leaves the text null at the start of the GELF full_message and a JSON null at _error_message, as its own description partly says (U24.6, RC-3f71ce296c). Nothing is prepared for upstream. Both assessments previewed without error, and their frozen requests are in the private cache for the watcher to record after landing.\n\nThe page gives for each case its table, its control, what was reused and from which revision, and what stays outside the evidence. It also records one difference between the bytes setup recorded and the bytes that ran: the two 3.5.x archives of U22 are bound to setup's record entry by entry, all 1,269 members of each, and not by archive digest. The audit script compared the collected observations, the execution rows and the staged reviews with the plans, and the 828 launch entries with the bound deployments. Timing and peak memory come from the collected receipts in 2bdc77683238.\n\nChecked with doc_links.py --changed (0 unresolved links) and a link walk of the page: 16 links to reviews and run records resolve when this line lands with the collector's commit. The direct tests have nothing to run for a page.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "3b86657bf1e694687679d9301071e27d0100c0849133b3e72034ec7d960c13be"
     }
   ],
   "logs": {
@@ -370,6 +379,15 @@
       "lines": 3820,
       "gzip_bytes": null,
       "cutId": "13dfc8c350ca11770e05f64cc482f6141e57589e4a145bf04f8dc0db3bff3349",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "3b86657bf1e694687679d9301071e27d0100c0849133b3e72034ec7d960c13be": {
+      "url": null,
+      "bytes": 5107644,
+      "lines": 3885,
+      "gzip_bytes": null,
+      "cutId": "2c5a91837e9658b2d089495aea17d5f6d16a263b408a752d93055b4b8b327b29",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
