@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-u36-u40-loading-tests-rerun
-revision: 1
-definitionSha256: 8cce4edec7eb5d4f7bd2d5012564f305871ca435b9e7654c243c452d2423a1fc
-predecessor: null
+revision: 2
+definitionSha256: 8f18055d5dbe75bb084e0e39ada61f7c4ef3fccd437b7d9e07258e3e6954f009
+predecessor: 8cce4edec7eb5d4f7bd2d5012564f305871ca435b9e7654c243c452d2423a1fc
 recordKind: runnable
 ---
 
@@ -27,9 +27,53 @@ Every expected outcome is a prediction for the stated inputs. Record each side s
 
 ## Earlier attempt
 
-The [first run of this brief](../../llm-dlc/loops/boot-u36-u40-loading-tests-results.md) stopped before registration on 22 December 2026 because the comparison index held a wrong digest for U37. This copy corrects that one value. Nothing was measured, so no result carries over.
+**A wrong digest in the brief was the only thing that stopped the first run.** On 22 December 2026 registration refused the batch because the comparison index held the digest of a decision with the wrong file mode for U37. This brief has the right digest. A read-only check the same day accepted all five cases with the first run's setup. Nothing was registered or measured, so none of the 21 rows has a result. The [first results page](../../llm-dlc/loops/boot-u36-u40-loading-tests-results.md) gives the details.
 
-Its [setup](../../llm-dlc/loops/boot-u36-u40-loading-tests-setup.md) made all five cases ready at `tests-run`. Ask for the same pins and operations so that the finished receipts can be reused. Its scratch allocation `979e7b276c8c0e25de7a022992879f13`, in `/srv/in-the-loop/proof-data/scratch/boot-u36-u40-loading-tests/`, holds five compiled callers and 32 rows with predictions, the 21 of this brief and 11 more. They are drafts and not evidence. Check each against the pinned sources before registering it, and record what was reused.
+Setup is finished, and the callers and predictions are drafted. Reuse both.
+
+### For the setup agent
+
+Use the first run's request and do not write a new one. A receipt's key includes the setup folder's name, so a new request would rebuild all five cases. It could also pick up newer dependency snapshots than the drafts were written for. Write this brief's setup page from the [existing request](../../verification/setups/boot-u36-u40-loading-tests/request.json) and its receipts:
+
+```sh
+python3 jobs/setup.py record verification/setups/boot-u36-u40-loading-tests/request.json \
+  --case U36 --case U37 --case U38 --case U39 --case U40 \
+  --into llm-dlc/loops/boot-u36-u40-loading-tests-rerun-setup.md
+```
+
+The `--case` options leave the first run's own record unchanged. If the page shows all five cases ready, commit it and finish. No pin, build or test job is needed. If a case is not ready, prepare that case alone and say why on the page.
+
+### For the domain agent
+
+Register the first run's request:
+
+```sh
+python3 llm-dlc/tools/brief_queue.py project-register verification/setups/boot-u36-u40-loading-tests/request.json --json
+```
+
+If this is refused, report the check it names. Do not change the index or the check to get past it.
+
+The drafts are in `/srv/in-the-loop/proof-data/scratch/boot-u36-u40-loading-tests/979e7b276c8c0e25de7a022992879f13/`. Start with `RESUME.md`, which lists the remaining steps in order. Work on a copy in your own scratch allocation. Leave the original in place and do not release it.
+
+| Draft | State | Before using it |
+|---|---|---|
+| `U36/` to `U40/`, `shared/` | Five callers and their helpers. They compile against both sides and have never been run | Read each caller against its rows and the pinned sources |
+| `answers.py`, `plans.py` | Predictions for 32 rows on both sides, and the script that writes the plans | Confirm every prediction from the pinned sources. The script has never run on a registered comparison |
+| `common.py` | Names and paths the other scripts share | It names the first brief. Set `name`, `admitted` and `copy` for this one. Keep `setup` on the first run's folder |
+| `laid.json`, `*.cp.json` | Class paths by digest. All their files were present on 22 December | They hold as long as the first run's receipts are used |
+| `manifest.py` | Joins the five job manifests | Correct the title, which describes another batch |
+| `audit.py`, `timing.py`, `setuptable.py` | Checks for after the jobs, taken from an earlier batch | Never run on these cases. Check their first output by hand |
+| `page.py` | Still written for U31 to U35 | **Do not run it.** It writes over the results page of `boot-u31-u35-actuator` |
+
+The brief's 21 rows are required. The 11 added rows are two each for U36, U37, U39 and U40 and three for U38. Keep the ones that still tell two explanations apart. The drafts are not evidence: commit the plans and predictions before any job measures them, as for new work.
+
+State these in the results:
+
+- **U37.** The added row U37.5 needs a class path without `spring-web`. The first setup's judgment J6 says how to make one and record the reason.
+- **U38.** U38.5 and the added U38.7 predict defects that both revisions share. Assess them as findings if they are observed.
+- **U39.** Both sides use Spring Framework `7.1.0-20261113.124602-603`, built 57 days after the fix, and the observed code calls it.
+- **U40.** It is built and observed on JDK 17. Unchanged sibling JARs differ in bytes between the sides, so compare them by entries.
+- **Reuse.** Name what came from the first run and what you changed.
 
 ## Setup and shared fixtures
 
@@ -223,11 +267,11 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
     "family": null,
     "intent": "pull-requests",
     "lineage": {
-      "kind": "commissioned"
+      "kind": "amendment"
     },
-    "predecessor": null,
+    "predecessor": "8cce4edec7eb5d4f7bd2d5012564f305871ca435b9e7654c243c452d2423a1fc",
     "queueName": "boot-u36-u40-loading-tests-rerun",
-    "revision": 1
+    "revision": 2
   },
   "members": {},
   "prompts": {
@@ -477,8 +521,8 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-u36-u40-loading-tests-rerun` · **Revision:** `1` · **Record kind:** `runnable`
-- **Definition SHA-256:** `8cce4edec7eb5d4f7bd2d5012564f305871ca435b9e7654c243c452d2423a1fc`
+- **Brief ID:** `boot-u36-u40-loading-tests-rerun` · **Revision:** `2` · **Record kind:** `runnable`
+- **Definition SHA-256:** `8f18055d5dbe75bb084e0e39ada61f7c4ef3fccd437b7d9e07258e3e6954f009` · **Predecessor:** `8cce4edec7eb5d4f7bd2d5012564f305871ca435b9e7654c243c452d2423a1fc`
 
 ### Runs and Results
 
@@ -500,6 +544,7 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-22T14:19:51Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Rerun of boot-u36-u40-loading-tests with U37's comparison digest corrected; it continues the domain session of boot-v01-v10-organic |
+| 2026-12-22T14:24:58Z | 1 → 2 | settings-change | Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962 | body, identity.lineage.kind | Say how to reuse the first run's finished setup and drafts, and what to correct in them |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -511,6 +556,10 @@ Not yet executed.
     "ev-5bbe90a261f1cc79": {
       "at": "2026-12-22T14:19:51Z",
       "kind": "created"
+    },
+    "ev-ad14802b876d4e6c": {
+      "at": "2026-12-22T14:24:58Z",
+      "kind": "settings-change"
     }
   },
   "briefId": "boot-u36-u40-loading-tests-rerun",
@@ -531,9 +580,93 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "Rerun of boot-u36-u40-loading-tests with U37's comparison digest corrected; it continues the domain session of boot-v01-v10-organic"
+    },
+    {
+      "actor": "Claude Code session e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "affected": [
+        "body",
+        "identity.lineage.kind"
+      ],
+      "at": "2026-12-22T14:24:58Z",
+      "bodyDiff": [
+        "--- rev-1",
+        "+++ rev-2",
+        "@@ -18,9 +18,53 @@",
+        " ",
+        " ## Earlier attempt",
+        " ",
+        "-The [first run of this brief](../../llm-dlc/loops/boot-u36-u40-loading-tests-results.md) stopped before registration on 22 December 2026 because the comparison index held a wrong digest for U37. This copy corrects that one value. Nothing was measured, so no result carries over.",
+        "-",
+        "-Its [setup](../../llm-dlc/loops/boot-u36-u40-loading-tests-setup.md) made all five cases ready at `tests-run`. Ask for the same pins and operations so that the finished receipts can be reused. Its scratch allocation `979e7b276c8c0e25de7a022992879f13`, in `/srv/in-the-loop/proof-data/scratch/boot-u36-u40-loading-tests/`, holds five compiled callers and 32 rows with predictions, the 21 of this brief and 11 more. They are drafts and not evidence. Check each against the pinned sources before registering it, and record what was reused.",
+        "+**A wrong digest in the brief was the only thing that stopped the first run.** On 22 December 2026 registration refused the batch because the comparison index held the digest of a decision with the wrong file mode for U37. This brief has the right digest. A read-only check the same day accepted all five cases with the first run's setup. Nothing was registered or measured, so none of the 21 rows has a result. The [first results page](../../llm-dlc/loops/boot-u36-u40-loading-tests-results.md) gives the details.",
+        "+",
+        "+Setup is finished, and the callers and predictions are drafted. Reuse both.",
+        "+",
+        "+### For the setup agent",
+        "+",
+        "+Use the first run's request and do not write a new one. A receipt's key includes the setup folder's name, so a new request would rebuild all five cases. It could also pick up newer dependency snapshots than the drafts were written for. Write this brief's setup page from the [existing request](../../verification/setups/boot-u36-u40-loading-tests/request.json) and its receipts:",
+        "+",
+        "+```sh",
+        "+python3 jobs/setup.py record verification/setups/boot-u36-u40-loading-tests/request.json \\",
+        "+  --case U36 --case U37 --case U38 --case U39 --case U40 \\",
+        "+  --into llm-dlc/loops/boot-u36-u40-loading-tests-rerun-setup.md",
+        "+```",
+        "+",
+        "+The `--case` options leave the first run's own record unchanged. If the page shows all five cases ready, commit it and finish. No pin, build or test job is needed. If a case is not ready, prepare that case alone and say why on the page.",
+        "+",
+        "+### For the domain agent",
+        "+",
+        "+Register the first run's request:",
+        "+",
+        "+```sh",
+        "+python3 llm-dlc/tools/brief_queue.py project-register verification/setups/boot-u36-u40-loading-tests/request.json --json",
+        "+```",
+        "+",
+        "+If this is refused, report the check it names. Do not change the index or the check to get past it.",
+        "+",
+        "+The drafts are in `/srv/in-the-loop/proof-data/scratch/boot-u36-u40-loading-tests/979e7b276c8c0e25de7a022992879f13/`. Start with `RESUME.md`, which lists the remaining steps in order. Work on a copy in your own scratch allocation. Leave the original in place and do not release it.",
+        "+",
+        "+| Draft | State | Before using it |",
+        "+|---|---|---|",
+        "+| `U36/` to `U40/`, `shared/` | Five callers and their helpers. They compile against both sides and have never been run | Read each caller against its rows and the pinned sources |",
+        "+| `answers.py`, `plans.py` | Predictions for 32 rows on both sides, and the script that writes the plans | Confirm every prediction from the pinned sources. The script has never run on a registered comparison |",
+        "+| `common.py` | Names and paths the other scripts share | It names the first brief. Set `name`, `admitted` and `copy` for this one. Keep `setup` on the first run's folder |",
+        "+| `laid.json`, `*.cp.json` | Class paths by digest. All their files were present on 22 December | They hold as long as the first run's receipts are used |",
+        "+| `manifest.py` | Joins the five job manifests | Correct the title, which describes another batch |",
+        "+| `audit.py`, `timing.py`, `setuptable.py` | Checks for after the jobs, taken from an earlier batch | Never run on these cases. Check their first output by hand |",
+        "+| `page.py` | Still written for U31 to U35 | **Do not run it.** It writes over the results page of `boot-u31-u35-actuator` |",
+        "+",
+        "+The brief's 21 rows are required. The 11 added rows are two each for U36, U37, U39 and U40 and three for U38. Keep the ones that still tell two explanations apart. The drafts are not evidence: commit the plans and predictions before any job measures them, as for new work.",
+        "+",
+        "+State these in the results:",
+        "+",
+        "+- **U37.** The added row U37.5 needs a class path without `spring-web`. The first setup's judgment J6 says how to make one and record the reason.",
+        "+- **U38.** U38.5 and the added U38.7 predict defects that both revisions share. Assess them as findings if they are observed.",
+        "+- **U39.** Both sides use Spring Framework `7.1.0-20261113.124602-603`, built 57 days after the fix, and the observed code calls it.",
+        "+- **U40.** It is built and observed on JDK 17. Unchanged sibling JARs differ in bytes between the sides, so compare them by entries.",
+        "+- **Reuse.** Name what came from the first run and what you changed.",
+        " ",
+        " ## Setup and shared fixtures",
+        " "
+      ],
+      "changes": [
+        {
+          "after": "amendment",
+          "before": "commissioned",
+          "field": "identity.lineage.kind"
+        }
+      ],
+      "eventId": "ev-ad14802b876d4e6c",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "8f18055d5dbe75bb084e0e39ada61f7c4ef3fccd437b7d9e07258e3e6954f009",
+      "newRevision": 2,
+      "priorDefinitionSha256": "8cce4edec7eb5d4f7bd2d5012564f305871ca435b9e7654c243c452d2423a1fc",
+      "priorRevision": 1,
+      "reason": "Say how to reuse the first run's finished setup and drafts, and what to correct in them"
     }
   ],
-  "definitionSha256": "8cce4edec7eb5d4f7bd2d5012564f305871ca435b9e7654c243c452d2423a1fc",
+  "definitionSha256": "8f18055d5dbe75bb084e0e39ada61f7c4ef3fccd437b7d9e07258e3e6954f009",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
