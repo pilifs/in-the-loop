@@ -354,7 +354,11 @@ def scoped_runtime(root, runtime, task, jars, result=None, *, dependencies=None,
     left out a jar the sealed bundle held, and Caffeine #2010's list lacked its sibling module (2026-12-02, -03).
     A jar the task built is named by the digest of the task's own inventory, as a hand-written list names it; the
     receipt's record of the same archive must be that build, by its bytes or its entries. The worker can
-    request the dependency rows as well, since the bundle path and the launch filename can differ."""
+    request the dependency rows as well, since the bundle path and the launch filename can differ.
+    `"scope": NAME` takes another scope the task kept in place of the runtime one, such as a Gradle module's
+    `testRuntimeClasspath`: Spring Boot's modules have the context runner in their test scope alone, and that
+    scope is one resolution by the build, where a runtime scope joined with a test module's is none
+    (boot-u31-u35-actuator, 2026-12-22)."""
     asked = {name: d["classpath"]["receipt"] for name, d in ((runtime or {}).get("deployments") or {}).items()
              if isinstance(d.get("classpath"), dict) and "receipt" in d["classpath"]}
     if not asked:
@@ -366,7 +370,8 @@ def scoped_runtime(root, runtime, task, jars, result=None, *, dependencies=None,
         receipt = task_receipt(root, task, worker=worker)
         for name, spec in asked.items():
             document = scopes.written(receipt, spec.get("modules") or spec["module"], without=[tuple(x) for x in spec.get("without") or []],
-                                      replace=[tuple(x) for x in spec.get("replace") or []], extra=[tuple(x) for x in spec.get("extra") or []])
+                                      replace=[tuple(x) for x in spec.get("replace") or []], extra=[tuple(x) for x in spec.get("extra") or []],
+                                      scope_name=spec.get("scope") or "runtime")
             for side, rows in document["sides"].items():
                 products = {row["name"]: row for row in jars[side]}
                 for row in rows:
@@ -384,7 +389,8 @@ def scoped_runtime(root, runtime, task, jars, result=None, *, dependencies=None,
             runtime["deployments"][name]["classpath"] = document["classpath"]
             if result is not None:
                 result.setdefault("classpathFrom", {})[name] = {"receipt": document["receipt"], "module": document["module"],
-                                                                **({"modules": document["modules"]} if document.get("modules") else {}), "exceptions": document["exceptions"]}
+                                                                **({"modules": document["modules"]} if document.get("modules") else {}),
+                                                                **({"scope": document["scope"]} if document.get("scope") else {}), "exceptions": document["exceptions"]}
     except scopes.Problem as e:
         raise project_pr.Problem(str(e)) from None
     return runtime

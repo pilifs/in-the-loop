@@ -115,6 +115,56 @@ class ACallersRuntime(unittest.TestCase):
         with self.assertRaisesRegex(project_worker.Problem, "an exception says why"):
             project_worker.scoped({"sha256": {}, "deployments": {"pins": {"classpath": {"receipt": {"module": "jcache", "without": [[":caffeine", ""]]}}}}}, self.task, self.jars)
 
+    def test_a_deployment_can_name_another_scope_the_task_kept(self):
+        """Spring Boot's modules have the context runner in their test scope alone, and setup kept each module's
+        testRuntimeClasspath beside its runtime scope (boot-u31-u35-actuator, 2026-12-22). A deployment names it
+        with "scope". The isolated worker's inventory lists the bundle files of the runtime scope only, and it
+        still finds a dependency of the other scope by its coordinates and digest."""
+        import readiness
+        path = self.root / self.task["receipt"]
+        full = json.loads(path.read_bytes())
+        assertj = {"kind": "module", "coordinates": "org.assertj:assertj-core:3.27.7", "file": "assertj-core-3.27.7.jar", "sha256": sha(b"assertj")}
+        full["bundle"]["files"].append({"path": "m2/org/assertj/assertj-core/3.27.7/assertj-core-3.27.7.jar", "sha256": sha(b"assertj"), "bytes": 7})
+        for output in full["offline"]["outputs"]:
+            scope = output["runtime"]["jcache"]
+            scope["scopes"] = {"testRuntimeClasspath": {"own": scope["own"], "entries": [assertj, *scope["entries"]]}}
+        operation = {"level": "builds", "task": {"steps": []}}
+        full.update(operation=operation, key=readiness.key(operation), level="builds", rounds=[{"result": "passed"}])
+        path.write_text(json.dumps(full))
+        task = {**self.task, "receiptKey": full["key"]}
+        runtime = {"sha256": {}, "deployments": {"pins": {"classpath": {"receipt": {"module": "jcache"}}},
+                                                 "tests": {"classpath": {"receipt": {"module": "jcache", "scope": "testRuntimeClasspath"}}}}}
+        result, dependencies = {}, {}
+        written = project_worker.scoped(runtime, task, self.jars, result, dependencies=dependencies)
+        name = "dependencies/assertj-core-3.27.7.jar"
+        for side in ("fix", "parent"):
+            self.assertEqual(written["deployments"]["pins"]["classpath"][side], [f"{side}/jcache.jar", f"{side}/caffeine.jar", "dependencies/cache-api-1.1.1.jar"])
+            self.assertEqual(written["deployments"]["tests"]["classpath"][side], [f"{side}/jcache.jar", name, f"{side}/caffeine.jar", "dependencies/cache-api-1.1.1.jar"])
+        self.assertEqual(written["sha256"][name], sha(b"assertj"))
+        self.assertNotIn("scope", result["classpathFrom"]["pins"])
+        self.assertEqual(result["classpathFrom"]["tests"]["scope"], "testRuntimeClasspath")
+        self.assertEqual(dependencies["tests", "fix", name]["bundle"], "m2/org/assertj/assertj-core/3.27.7/assertj-core-3.27.7.jar")
+        with self.assertRaisesRegex(project_worker.Problem, "no compileClasspath classpath of jcache at fix"):
+            project_worker.scoped({"sha256": {}, "deployments": {"pins": {"classpath": {"receipt": {"module": "jcache", "scope": "compileClasspath"}}}}}, task, self.jars)
+
+        raw = json.dumps(full).encode()
+        summary = {"key": full["key"], "level": "builds", "state": "ready", "bundle": {"digest": full["bundle"]["digest"]},
+                   "metadata": {"receiptDigest": sha(raw), "access": "ordinary", "key": sha(b"metadata")}}
+        path.write_text(json.dumps(summary))
+        isolated = {**task, "workerReceipt": project_evidence.worker_receipt(summary, full)}
+        self.assertEqual([f["path"] for f in isolated["workerReceipt"]["bundle"]["files"]], ["m2/javax/cache/cache-api/1.1.1/cache-api-1.1.1.jar"])
+        found = {}
+        with unittest.mock.patch("storage.configured", side_effect=AssertionError("isolated job accessed private storage")):
+            self.assertEqual(project_worker.scoped(runtime, isolated, self.jars, dependencies=found), written)
+        entry = found["tests", "fix", name]
+        self.assertIsNone(entry["bundle"])
+        jar = self.root / "m2/org/assertj/assertj-core/3.27.7/assertj-core-3.27.7.jar"
+        jar.parent.mkdir(parents=True)
+        jar.write_bytes(b"assertj")
+        self.assertEqual(project_worker.scopes.dependency(entry, self.root / "fix", self.root / "m2"), jar)
+        jar.write_bytes(b"another build")
+        self.assertIsNone(project_worker.scopes.dependency(entry, self.root / "fix", self.root / "m2"))
+
     def test_held_trees_reads_rebuilt_input_roots_from_the_task_operation(self):
         op = self.root / "verification/readiness/op.json"
         op.parent.mkdir(parents=True, exist_ok=True)

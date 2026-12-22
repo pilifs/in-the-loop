@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T05:49:43.335Z",
-  "duration_seconds": 548781,
+  "ended": "2026-12-22T06:30:28.295Z",
+  "duration_seconds": 551226,
   "stats": {
     "turns": 19,
-    "api_calls": 682,
-    "tool_calls": 730,
+    "api_calls": 758,
+    "tool_calls": 813,
     "tool_errors": 12,
     "compactions": 6,
     "peak_context_tokens": 561656,
     "usage": {
-      "input_tokens": 1370,
-      "output_tokens": 1099404,
-      "cache_read_input_tokens": 203007425,
-      "cache_creation_input_tokens": 3109380
+      "input_tokens": 1522,
+      "output_tokens": 1316110,
+      "cache_read_input_tokens": 231034350,
+      "cache_creation_input_tokens": 3511602
     }
   },
   "tools": {
-    "Bash": 686,
+    "Bash": 762,
     "Read": 25,
-    "Write": 13,
+    "Write": 20,
     "Edit": 6
   },
   "files_touched": [
@@ -46,6 +46,13 @@
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/shared/EncodedEvent.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/shared/JsonPaths.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u26-u30-transactions/73bbf4a59ca14315ae8e7b4ad18f0442/page.template.md",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/U31/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/U32/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/U33/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/U34/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/U35/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/answers.py",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/plans.py",
     "llm-dlc/loops/boot-u06-u10-json-conversion-results.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/project_register.py",
@@ -141,24 +148,24 @@
     {
       "index": 6,
       "started": "2026-12-22T04:47:42.752Z",
-      "ended": "2026-12-22T05:49:43.335Z",
+      "ended": "2026-12-22T06:30:28.295Z",
       "turns": 4,
-      "api_calls": 13,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 12715,
-        "cache_read_input_tokens": 1348975,
-        "cache_creation_input_tokens": 134235
+        "input_tokens": 180,
+        "output_tokens": 229421,
+        "cache_read_input_tokens": 29375900,
+        "cache_creation_input_tokens": 536457
       },
-      "peak_context_tokens": 149611
+      "peak_context_tokens": 551833
     }
   ],
   "log": {
-    "sha256": "5a03ad6c83d43f4999d00ae0b0b9f0d4843304e0519433f5d1d35391c5f883e5",
-    "bytes": 6535908,
-    "lines": 4958,
+    "sha256": "0796624ec6c72fb27a1267b322f7b948553093c3196b2dc53cfe36df1b1070fa",
+    "bytes": 7389131,
+    "lines": 5537,
     "gzip_bytes": null,
-    "cutId": "5fa4ab64f984d05467157335c20817d676f228c714b60d32d1656213d7d27584",
+    "cutId": "88a86e73bc04bdd8954ef07efb40325faff44c590fac8268fb74df4dfadde1c8",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -339,6 +346,14 @@
       "summary": "Pin five Spring Boot actuator and health comparisons",
       "body": "The brief boot-u31-u35-actuator names five merged Spring Boot pull requests: #50373 (parent links in the mappings report), #49942 (a malformed environment filter), #50273 (configuration properties behind a class-based proxy), #51441 (LDAP health without a protocol version) and #50799 (gRPC health with overall health disabled). This commit registers each as a pinned comparison of the revision before the merge with the merge itself, with the routing decision that says which changed files concern callers of the shipped runtime.\n\nRegistration ran with brief_queue.py project-register on the setup request of the brief. It exited 0, each routing digest equals the one in the brief's comparison index, each parent is the first parent of its landing in the local mirror, and the changed implementation blobs equal those the brief names. The direct tests passed (12 suites, 240 tests) and the link check found no unresolved link. No plan, job or measurement is part of this commit.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "5a03ad6c83d43f4999d00ae0b0b9f0d4843304e0519433f5d1d35391c5f883e5"
+    },
+    {
+      "change_id": "prnrvzqvokuqnplxtultsxmkvkvqpkzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a caller's deployment name a kept class path scope",
+      "body": "A deployment in a caller's runtime.json takes its class path from the readiness receipt of its setup task. Until now it could take the runtime scope only. Setup of boot-u31-u35-actuator kept each Spring Boot module's testRuntimeClasspath beside its runtime scope, because those modules have the context runner in their test scope alone and that scope is one resolution by the build, where the runtime scope joined with a test module's (as in boot-u26-u30) is none. The proof stage could not use what setup had kept.\n\nproject_evidence.scoped_runtime now passes a deployment's \"scope\" to jobs/classpath.py (default: the runtime scope, as before) and records the scope in classpathFrom. Nothing else changes: the worker's trimmed receipt lists bundle files of the runtime scope only, and a dependency of another scope is found there by its coordinates and digest, which classpath.dependency already did.\n\nA new unit test covers the host and the isolated worker reading the same class path for a named scope, the refusal of a scope the task did not keep, and finding a test-only dependency without a bundle path. The seven tests of test_project_classpath.py pass in 0.02 s, the direct tests pass (36 suites, 807 tests), the test lint agrees with the inventory and the link check finds no unresolved link. jobs/README.md names the option where it describes a deployment's receipt class path.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "0796624ec6c72fb27a1267b322f7b948553093c3196b2dc53cfe36df1b1070fa"
     }
   ],
   "logs": {
@@ -537,6 +552,15 @@
       "lines": 4958,
       "gzip_bytes": null,
       "cutId": "5fa4ab64f984d05467157335c20817d676f228c714b60d32d1656213d7d27584",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "0796624ec6c72fb27a1267b322f7b948553093c3196b2dc53cfe36df1b1070fa": {
+      "url": null,
+      "bytes": 7389131,
+      "lines": 5537,
+      "gzip_bytes": null,
+      "cutId": "88a86e73bc04bdd8954ef07efb40325faff44c590fac8268fb74df4dfadde1c8",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
