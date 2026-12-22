@@ -235,7 +235,7 @@ pub fn run(args: &[OsString]) -> Result<i32> {
     let mut optional = false;
     let mut tools = None;
     let mut iter = args.iter();
-    let usage = "expected itl run [OPTIONS] -- PROGRAM [ARGS...], see itl help";
+    let usage = "expected itl run [OPTIONS] -- PROGRAM [ARGS...], see itl run --help";
     loop {
         let key = iter.next().ok_or(usage)?;
         if key == "--" { break; }

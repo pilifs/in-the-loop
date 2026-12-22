@@ -246,7 +246,7 @@ fn stdin() -> Result<Request> {
 
 pub fn run(args: &[&str]) -> Result<()> {
     let (command, rest) = match args { [] | ["--help" | "-h" | "help", ..] => ("", &[][..]), [command, rest @ ..] => (*command, rest) };
-    if command.is_empty() || rest.contains(&"--help") {
+    if command.is_empty() || rest.contains(&"--help") || rest.first() == Some(&"-h") {
         return Ok(writeln!(io::stdout(), "{HELP}")?);
     }
     let parse = |valued: &[&str], switches: &[&str]| Args::parse(rest, valued, switches);

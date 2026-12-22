@@ -1,6 +1,6 @@
 //! An ordinary project outside this checkout. No live agents or user Git config.
 use std::{
-    collections::BTreeMap, fs, io::{BufRead, BufReader, Write},
+    collections::{BTreeMap, BTreeSet}, fs, io::{BufRead, BufReader, Write},
     os::unix::{fs::{symlink, DirBuilderExt, PermissionsExt}, process::ExitStatusExt},
     path::{Path, PathBuf}, process::{Command, Output, Stdio},
 };
@@ -1345,6 +1345,36 @@ fn version_names_the_build_outside_a_project() {
     assert_eq!(version, concat!("itl ", env!("CARGO_PKG_VERSION"), " (", env!("ITL_SOURCE"), ")\n"));
     assert_eq!(read(tmp.path(), &["version"]), version);
     assert_eq!(read(tmp.path(), &["-V"]), version);
+}
+
+#[test]
+fn every_command_explains_itself_without_running() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    // Outside a project, because some commands create the folder they are given.
+    let tmp = tempfile::tempdir().unwrap();
+    let here = tmp.path().join("here");
+    fs::create_dir(&here).unwrap();
+    let all = read(&here, &["help"]);
+    assert_eq!((read(&here, &["--help"]), read(&here, &[])), (all.clone(), all.clone()));
+    let commands: BTreeSet<_> = all.lines().filter_map(|line| line.strip_prefix("  itl ")?.split(' ').next())
+        .filter(|name| *name != "COMMAND").collect();
+    assert!(commands.len() > 20 && commands.contains("demo") && commands.contains("run"), "{commands:?}");
+    for name in commands {
+        let text = read(&here, &[name, "--help"]);
+        assert!(text.contains(&format!("itl {name}")) && text.lines().count() < all.lines().count() / 2, "{text}");
+        assert_eq!((read(&here, &["help", name]), read(&here, &[name, "-h"])), (text.clone(), text));
+    }
+    assert!(snapshot(&here).is_empty());
+
+    let link = read(&here, &["link", "--help"]);
+    assert!(link.starts_with("  itl link --invocation ID") && link.ends_with("in a colocated checkout.\n"), "{link}");
+    let append = read(&here, &["events", "append", "-h"]);
+    assert!(append.starts_with("  itl events append") && append.lines().count() == 3, "{append}");
+    assert!(read(&here, &["run", "--help"]).contains("--label TEXT"));
+    assert_eq!(read(&here, &["show", "3", "--help"]), read(&here, &["show", "--help"]));
+    assert_eq!(itl(&here, &["nonsense", "--help"]).output().unwrap().status.code(), Some(2));
+    // The program's own flag stays with the program.
+    assert_eq!(read(&here, &["run", "--", "sh", "-c", "echo $1", "sh", "--help"]), "--help\n");
 }
 
 #[test]

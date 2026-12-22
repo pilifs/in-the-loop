@@ -56,4 +56,4 @@ The history is in `~/.local/state/itl`, outside the project. Never commit, uploa
 - **`skipped launch`**: your command did not run. With `--tools`, a command only starts if it can be recorded.
 - **`no readable Git worktree`**: you are outside the project.
 
-For everything else, run `itl help`.
+For everything else, run `itl help`, or `itl COMMAND --help` for one command.

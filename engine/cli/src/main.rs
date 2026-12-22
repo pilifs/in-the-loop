@@ -17,9 +17,9 @@ use itl_local::{fresh, Store};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-fn help() {
-    println!("itl  ·  local agent history
+const HELP: &str = "itl  ·  local agent history
 
+  itl COMMAND --help               Show only the lines about one command
   itl version                       Show which source this program was built from
   itl demo DIRECTORY                Try an offline review in a new folder, no project needed
   itl init                         Set up this Git project and list what is left to do
@@ -148,11 +148,29 @@ fn help() {
   itl why COMMIT [--tools] [--json] [--at HEAD] [--offline DIR]  Inspect a full commit ID in recorded history
   itl replay [DIRECTORY]            Verify and rebuild history without running commands
   itl snapshot DIRECTORY [--at HEAD]  Copy the full current history for private replay
-  itl path                          Locate this worktree's private history");
-    #[cfg(feature = "jj")]
-    println!("  Use jj:@- or jj:ID for a saved revision in a colocated checkout.");
-    #[cfg(feature = "swarm")]
-    println!("  itl swarm [AGENTS [PARTITIONS]]   Simulate workers and verify restart locally");
+  itl path                          Locate this worktree's private history
+";
+const JJ: &str = if cfg!(feature = "jj") {
+    "  Use jj:@- or jj:ID for a saved revision in a colocated checkout.\n"
+} else { "" };
+const SWARM: &str = if cfg!(feature = "swarm") {
+    "  itl swarm [AGENTS [PARTITIONS]]   Simulate workers and verify restart locally\n"
+} else { "" };
+
+/// The whole help text, or the entries about one command. An entry starts with two
+/// spaces, and the lines that belong to it have more. Empty if there is no such command.
+fn help(command: &[&str]) -> String {
+    let text = [HELP, JJ, SWARM].concat();
+    if command.is_empty() { return text; }
+    let mut wanted = false;
+    let mut entries: String = text.split_inclusive('\n').filter(|line| {
+        if !line.starts_with("   ") {
+            wanted = line.split_whitespace().skip(1).take(command.len()).eq(command.iter().copied());
+        }
+        wanted
+    }).collect();
+    if entries.contains("REV") { entries += JJ; }
+    entries
 }
 
 fn observed(store: &Store, rows: &mut Vec<Record>, value: Commit, source: Source) -> Result<Oid> {
@@ -218,6 +236,24 @@ fn withdraw(root: &Path, assertion: Id) -> Result<()> {
 }
 
 fn dispatch(args: &[OsString]) -> Result<i32> {
+    // Answer a request for help before anything runs. A folder can be named --help, but nobody means that.
+    let words: Vec<_> = args.iter().map_while(|arg| arg.to_str().filter(|word| !word.starts_with('-'))).collect();
+    let asked = args.get(words.len()).is_some_and(|arg| arg == "--help" || arg == "-h");
+    let text = match words.as_slice() {
+        ["help", _, ..] => return dispatch(&[&args[1..], &["--help".into()]].concat()),
+        ["help"] => help(&[]),
+        [] if asked || args.is_empty() => help(&[]),
+        // These have a help text of their own.
+        ["init" | "ask" | "questions" | "work", ..] => String::new(),
+        command if asked => (1..=command.len()).rev().map(|n| help(&command[..n]))
+            .find(|text| !text.is_empty()).unwrap_or_default(),
+        _ => String::new(),
+    };
+    if !text.is_empty() {
+        // A reader such as head can stop early.
+        let _ = std::io::Write::write_all(&mut std::io::stdout(), text.as_bytes());
+        return Ok(0);
+    }
     if args.first().is_some_and(|a| a == "run") { return capture::run(&args[1..]); }
     if args.first().is_some_and(|a| a == "init") { return init::run(args); }
     if args.first().is_some_and(|a| a == "questions" || a == "ask") {
@@ -269,7 +305,6 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
     let words = args.iter().map(|s| s.to_str().ok_or("expected a UTF-8 command or identifier"))
         .collect::<std::result::Result<Vec<_>, _>>()?;
     match words.as_slice() {
-        [] | ["help" | "--help" | "-h"] => help(),
         ["version" | "--version" | "-V"] => println!("itl {} ({})", env!("CARGO_PKG_VERSION"), env!("ITL_SOURCE")),
         #[cfg(feature = "swarm")]
         ["swarm", params @ ..] if params.len() <= 2 => {
