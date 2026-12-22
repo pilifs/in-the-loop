@@ -1,0 +1,229 @@
+transplanted module/spring-boot-http-client/src/test/java/org/springframework/boot/http/client/AbstractClientHttpRequestFactoryBuilderTests.java
+transplanted module/spring-boot-http-client/src/test/java/org/springframework/boot/http/client/reactive/AbstractClientHttpConnectorBuilderTests.java
+case=U48 step=transplant revision=fea4844b1a9893e164568957db2063460d3d3f03 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: module/spring-boot-http-client; landed test classes at this pin: org.springframework.boot.http.client.ReactorClientHttpRequestFactoryBuilderTests org.springframework.boot.http.client.JdkClientHttpRequestFactoryBuilderTests org.springframework.boot.http.client.ReflectiveComponentsClientHttpRequestFactoryBuilderTests org.springframework.boot.http.client.HttpComponentsClientHttpRequestFactoryBuilderTests org.springframework.boot.http.client.JettyClientHttpRequestFactoryBuilderTests org.springframework.boot.http.client.SimpleClientHttpRequestFactoryBuilderTests org.springframework.boot.http.client.reactive.JettyClientHttpConnectorBuilderTests org.springframework.boot.http.client.reactive.JdkClientHttpConnectorBuilderTests org.springframework.boot.http.client.reactive.HttpComponentsClientHttpConnectorBuilderTests org.springframework.boot.http.client.reactive.ReactorClientHttpConnectorBuilderTests
+profile setting skip-buildsrc-tests: applied
+build: /srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370.001.fa9fe7/work/verification/setups/boot-u46-u50-customization/out/U48/landed-tests/.build-U48-transplant-g2t514u8/gradle-dist-9.7.0-bin/gradle-9.7.0/bin/gradle -I /srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370.001.fa9fe7/readiness/b6292c3b197ad250/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370.001.fa9fe7/work/verification/setups/boot-u46-u50-customization/out/U48/landed-tests/.build-U48-transplant-g2t514u8/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370.001.fa9fe7/work/verification/setups/boot-u46-u50-customization/out/U48/landed-tests/.build-U48-transplant-g2t514u8/mavenlocal-empty -x :buildSrc:test --continue :module:spring-boot-http-client:test --tests org.springframework.boot.http.client.HttpComponentsClientHttpRequestFactoryBuilderTests --tests org.springframework.boot.http.client.JdkClientHttpRequestFactoryBuilderTests --tests org.springframework.boot.http.client.JettyClientHttpRequestFactoryBuilderTests --tests org.springframework.boot.http.client.ReactorClientHttpRequestFactoryBuilderTests --tests org.springframework.boot.http.client.ReflectiveComponentsClientHttpRequestFactoryBuilderTests --tests org.springframework.boot.http.client.SimpleClientHttpRequestFactoryBuilderTests --tests org.springframework.boot.http.client.reactive.HttpComponentsClientHttpConnectorBuilderTests --tests org.springframework.boot.http.client.reactive.JdkClientHttpConnectorBuilderTests --tests org.springframework.boot.http.client.reactive.JettyClientHttpConnectorBuilderTests --tests org.springframework.boot.http.client.reactive.ReactorClientHttpConnectorBuilderTests
+
+Welcome to Gradle 9.7.0!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.0/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: /srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370.001.fa9fe7/work/verification/setups/boot-u46-u50-customization/out/U48/landed-tests/.build-U48-transplant-g2t514u8/tree/buildSrc/src/test/java/org/springframework/boot/build/architecture/resources/noloads/ResourceUtilsWithoutLoading.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-autoconfigure:processResources
+> Task :core:spring-boot-autoconfigure:extractLegalResources
+> Task :core:spring-boot-test:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-test:processResources
+> Task :core:spring-boot-test:extractLegalResources
+> Task :module:spring-boot-http-client:processResources
+> Task :core:spring-boot:syncJavaTemplates
+> Task :module:spring-boot-gson:processResources
+> Task :module:spring-boot-http-converter:processResources
+> Task :module:spring-boot-jackson:processResources
+> Task :module:spring-boot-jackson2:processResources
+> Task :module:spring-boot-kotlinx-serialization-json:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :module:spring-boot-kotlinx-serialization-json:processResources
+> Task :core:spring-boot-docker-compose:processResources
+> Task :core:spring-boot-testcontainers:processResources
+> Task :module:spring-boot-actuator:processResources
+> Task :module:spring-boot-web-server:processResources
+> Task :module:spring-boot-actuator-autoconfigure:processResources
+> Task :module:spring-boot-micrometer-metrics:processResources
+> Task :module:spring-boot-micrometer-observation:processResources
+> Task :module:spring-boot-opentelemetry:processResources
+> Task :module:spring-boot-netty:processResources
+> Task :module:spring-boot-reactor-netty:processResources
+> Task :module:spring-boot-tomcat:processResources
+> Task :core:spring-boot-autoconfigure-processor:compileJava
+> Task :core:spring-boot-autoconfigure-processor:processResources
+> Task :core:spring-boot-autoconfigure-processor:classes
+> Task :core:spring-boot-autoconfigure-processor:extractLegalResources
+> Task :core:spring-boot-autoconfigure-processor:jar
+> Task :module:spring-boot-http-client:processTestResources
+> Task :module:spring-boot-http-converter:extractLegalResources
+> Task :module:spring-boot-micrometer-metrics:extractLegalResources
+> Task :module:spring-boot-micrometer-observation:extractLegalResources
+> Task :module:spring-boot-netty:extractLegalResources
+> Task :module:spring-boot-reactor-netty:extractLegalResources
+> Task :module:spring-boot-tomcat:extractLegalResources
+> Task :module:spring-boot-web-server:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 10 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 12 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot-test:compileKotlin NO-SOURCE
+> Task :core:spring-boot:jar
+> Task :core:spring-boot-autoconfigure:compileJava
+> Task :core:spring-boot-autoconfigure:classes
+> Task :module:spring-boot-kotlinx-serialization-json:compileKotlin NO-SOURCE
+> Task :core:spring-boot-autoconfigure:jar
+> Task :core:spring-boot-docker-compose:compileJava
+> Task :module:spring-boot-micrometer-observation:compileJava
+> Task :core:spring-boot-test:compileJava
+> Task :core:spring-boot-test:classes
+> Task :core:spring-boot-test:jar
+> Task :module:spring-boot-kotlinx-serialization-json:compileJava
+> Task :module:spring-boot-netty:compileJava
+> Task :module:spring-boot-micrometer-observation:classes
+> Task :module:spring-boot-micrometer-observation:jar
+> Task :module:spring-boot-netty:classes
+> Task :module:spring-boot-netty:jar
+> Task :core:spring-boot-testcontainers:compileJava
+> Task :module:spring-boot-opentelemetry:compileJava
+> Task :core:spring-boot-test-autoconfigure:compileJava
+> Task :module:spring-boot-web-server:compileJava
+> Task :module:spring-boot-gson:compileJava
+> Task :module:spring-boot-web-server:classes
+> Task :module:spring-boot-web-server:jar
+> Task :module:spring-boot-jsonb:compileJava
+> Task :module:spring-boot-jackson:compileJava
+> Task :module:spring-boot-jackson2:compileJava
+> Task :module:spring-boot-http-converter:compileJava
+> Task :module:spring-boot-http-converter:classes
+> Task :module:spring-boot-http-converter:jar
+> Task :module:spring-boot-actuator:compileJava
+> Task :module:spring-boot-actuator-autoconfigure:compileJava
+> Task :module:spring-boot-reactor-netty:compileJava
+> Task :module:spring-boot-reactor-netty:classes
+> Task :module:spring-boot-reactor-netty:jar
+> Task :module:spring-boot-micrometer-metrics:compileJava
+> Task :module:spring-boot-micrometer-metrics:classes
+> Task :module:spring-boot-micrometer-metrics:jar
+> Task :module:spring-boot-tomcat:compileJava
+> Task :module:spring-boot-tomcat:classes
+> Task :module:spring-boot-tomcat:jar
+> Task :module:spring-boot-http-client:compileJava
+> Task :module:spring-boot-http-client:classes
+> Task :module:spring-boot-http-client:compileTestJava
+> Task :module:spring-boot-http-client:testClasses
+
+> Task :module:spring-boot-http-client:test
+
+HttpComponentsClientHttpRequestFactoryBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException() FAILED
+    java.lang.AssertionError at AbstractClientHttpRequestFactoryBuilderTests.java:83
+
+JdkClientHttpRequestFactoryBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException() FAILED
+    java.lang.AssertionError at AbstractClientHttpRequestFactoryBuilderTests.java:83
+
+JettyClientHttpRequestFactoryBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException() FAILED
+    java.lang.AssertionError at AbstractClientHttpRequestFactoryBuilderTests.java:83
+
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by io.netty.util.internal.NativeLibraryUtil in an unnamed module (file:/srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370.001.fa9fe7/work/verification/setups/boot-u46-u50-customization/out/U48/landed-tests/.build-U48-transplant-g2t514u8/gradle-home-U48-transplant/caches/modules-2/files-2.1/io.netty/netty-common/4.2.17.Final/57fa9e9af0bf70530e2fe1c8c8d6138f9167cf7a/netty-common-4.2.17.Final.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :module:spring-boot-http-client:test
+
+ReactorClientHttpRequestFactoryBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException() FAILED
+    java.lang.AssertionError at AbstractClientHttpRequestFactoryBuilderTests.java:83
+
+ReflectiveComponentsClientHttpRequestFactoryBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException() FAILED
+    java.lang.AssertionError at AbstractClientHttpRequestFactoryBuilderTests.java:83
+
+SimpleClientHttpRequestFactoryBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException() FAILED
+    java.lang.AssertionError at AbstractClientHttpRequestFactoryBuilderTests.java:83
+
+HttpComponentsClientHttpConnectorBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException() FAILED
+    java.lang.AssertionError at AbstractClientHttpConnectorBuilderTests.java:84
+
+JdkClientHttpConnectorBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException() FAILED
+    java.lang.AssertionError at AbstractClientHttpConnectorBuilderTests.java:84
+
+JettyClientHttpConnectorBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException() FAILED
+    java.lang.AssertionError at AbstractClientHttpConnectorBuilderTests.java:84
+
+ReactorClientHttpConnectorBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException() FAILED
+    java.lang.AssertionError at AbstractClientHttpConnectorBuilderTests.java:84
+
+247 tests completed, 10 failed
+
+> Task :module:spring-boot-http-client:test FAILED
+
+Found test failures in 1 test task:
+
+:module:spring-boot-http-client:test
+    org.springframework.boot.http.client.HttpComponentsClientHttpRequestFactoryBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException()
+    org.springframework.boot.http.client.JdkClientHttpRequestFactoryBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException()
+    org.springframework.boot.http.client.JettyClientHttpRequestFactoryBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException()
+    org.springframework.boot.http.client.ReactorClientHttpRequestFactoryBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException()
+    org.springframework.boot.http.client.ReflectiveComponentsClientHttpRequestFactoryBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException()
+    org.springframework.boot.http.client.SimpleClientHttpRequestFactoryBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException()
+    org.springframework.boot.http.client.reactive.HttpComponentsClientHttpConnectorBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException()
+    org.springframework.boot.http.client.reactive.JdkClientHttpConnectorBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException()
+    org.springframework.boot.http.client.reactive.JettyClientHttpConnectorBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException()
+    org.springframework.boot.http.client.reactive.ReactorClientHttpConnectorBuilderTests > withCustomizerWhenCustomizerIsNullThrowsException()
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370.001.fa9fe7/work/verification/setups/boot-u46-u50-customization/out/U48/landed-tests/.build-U48-transplant-g2t514u8/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':module:spring-boot-http-client:test'.
+> There were failing tests. See the report at: file:///srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370/20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370.001.fa9fe7/work/verification/setups/boot-u46-u50-customization/out/U48/landed-tests/.build-U48-transplant-g2t514u8/tree/module/spring-boot-http-client/build/reports/tests/test/index.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 2m 34s
+93 actionable tasks: 93 executed
+build-exit=1
+{"buildExit": 1, "case": "U48", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.8.jar", "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}]}, "errors": 0, "failing": ["org.springframework.boot.http.client.HttpComponentsClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()", "org.springframework.boot.http.client.JdkClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()", "org.springframework.boot.http.client.JettyClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()", "org.springframework.boot.http.client.ReactorClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()", "org.springframework.boot.http.client.ReflectiveComponentsClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()", "org.springframework.boot.http.client.SimpleClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()", "org.springframework.boot.http.client.reactive.HttpComponentsClientHttpConnectorBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()", "org.springframework.boot.http.client.reactive.JdkClientHttpConnectorBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()", "org.springframework.boot.http.client.reactive.JettyClientHttpConnectorBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()", "org.springframework.boot.http.client.reactive.ReactorClientHttpConnectorBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()"], "failures": 10, "landedClasses": ["org.springframework.boot.http.client.ReactorClientHttpRequestFactoryBuilderTests", "org.springframework.boot.http.client.JdkClientHttpRequestFactoryBuilderTests", "org.springframework.boot.http.client.ReflectiveComponentsClientHttpRequestFactoryBuilderTests", "org.springframework.boot.http.client.HttpComponentsClientHttpRequestFactoryBuilderTests", "org.springframework.boot.http.client.JettyClientHttpRequestFactoryBuilderTests", "org.springframework.boot.http.client.SimpleClientHttpRequestFactoryBuilderTests", "org.springframework.boot.http.client.reactive.JettyClientHttpConnectorBuilderTests", "org.springframework.boot.http.client.reactive.JdkClientHttpConnectorBuilderTests", "org.springframework.boot.http.client.reactive.HttpComponentsClientHttpConnectorBuilderTests", "org.springframework.boot.http.client.reactive.ReactorClientHttpConnectorBuilderTests"], "reports": 10, "revision": "fea4844b1a9893e164568957db2063460d3d3f03", "skipped": 0, "step": "transplant", "tests": 247, "verdict": "fails"}

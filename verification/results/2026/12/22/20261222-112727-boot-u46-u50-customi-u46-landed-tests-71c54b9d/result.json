@@ -1,0 +1,853 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d",
+  "title": "U46: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 3 passed step(s) in 8m40s, peak 6.7 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+  "attention": [
+    "step 1 (fix) was held back by its 4-CPU quota. The cgroup recorded 2m41s of throttling across CPUs in 2m59s elapsed. Potential time savings are unknown.",
+    "step 2 (parent) was held back by its 4-CPU quota. The cgroup recorded 2m28s of throttling across CPUs in 2m55s elapsed. Potential time savings are unknown.",
+    "step 3 (transplant) was held back by its 4-CPU quota. The cgroup recorded 2m47s of throttling across CPUs in 2m44s elapsed. Potential time savings are unknown."
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/22/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.json",
+    "sha256": "f873c74de38421d458d31fc37c25fc4013c34e2502cd7c32984ea33c8330e627",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d",
+      "title": "U46: landed-tests on the prepared inputs",
+      "description": "A task of the setup boot-u46-u50-customization (request verification/setups/boot-u46-u50-customization/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/042f81c298991e975a581d4202ab49fb8d7e8dbd796586d44326ca3389adda78.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "test",
+      "labels": {
+        "setup": [
+          "boot-u46-u50-customization"
+        ]
+      },
+      "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+      "case": "U46",
+      "batch": {
+        "id": "boot-u46-u50-customization",
+        "row": "U46-landed-tests",
+        "work": "71c54b9d2b1e20d2fc177086dae1446bff99dd0019b81d0eefc8a7591a7923eb"
+      },
+      "submitted": {
+        "by": "the setup agent of llm-dlc/loops/boot-u46-u50-customization.md (Claude Opus 5.6), following the /run-setup skill's steps",
+        "at": "2026-12-22T11:27:27+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "042f81c298991e975a581d4202ab49fb8d7e8dbd796586d44326ca3389adda78"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "fix",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u46-u50-customization/cases/U46.json fix verification/setups/boot-u46-u50-customization/out/U46/landed-tests",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1,
+              "reports": [
+                "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/reports/fix/**/TEST-*.xml"
+              ]
+            }
+          }
+        },
+        {
+          "name": "parent",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u46-u50-customization/cases/U46.json parent verification/setups/boot-u46-u50-customization/out/U46/landed-tests",
+          "phase": "test"
+        },
+        {
+          "name": "transplant",
+          "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u46-u50-customization/cases/U46.json transplant verification/setups/boot-u46-u50-customization/out/U46/landed-tests",
+          "phase": "test"
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-fix.json",
+        "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/artifacts-fix.json",
+        "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-parent.json",
+        "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/artifacts-parent.json",
+        "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-transplant.json"
+      ]
+    }
+  },
+  "sourceCommit": "b1eb5b02197199f743c697298ef94d78a0e623b9",
+  "runnerRoles": {
+    "source": "b1eb5b02197199f743c697298ef94d78a0e623b9",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "6e009abef01ac57f944b2687c0f2b9b4cf245f5b",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "042f81c298991e975a581d4202ab49fb8d7e8dbd796586d44326ca3389adda78",
+          "bundleDigest": "c64095f811bdaaa50ac1cda895142d20b5101c5a962dbc97811a51ed9812f78f",
+          "resolvedBy": {
+            "job": "20261222-113728-resolve-042f81c29899-u46-build-the-jars",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "6e009abef01ac57f944b2687c0f2b9b4cf245f5b",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-22T11:55:37+00:00",
+  "finishedAt": "2026-12-22T12:04:53+00:00",
+  "wallSeconds": 556.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 400712,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "49622911ab22430bb74b5bf74ca3159b",
+      "sequence": 8,
+      "active": [
+        2,
+        4,
+        6,
+        7
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 2,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 4,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 6,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 7,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 4.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 78468272128
+        }
+      ]
+    },
+    "code": {
+      "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+      "commit": "6e009abef01ac57f944b2687c0f2b9b4cf245f5b",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 4800.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 1200.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 7217328128,
+    "wallSeconds": 520.6,
+    "cpuSeconds": 1449.0,
+    "memoryOfEstimate": 1.12,
+    "durationOfEstimate": 0.43
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u46-u50-customization/cases/U46.json fix verification/setups/boot-u46-u50-customization/out/U46/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 179.6197638909798,
+        "truncated": false
+      },
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 179.82,
+      "cpuSeconds": 499.213,
+      "cpuThrottledSeconds": 161.259,
+      "peakMemoryBytes": 7106359296,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-fix.log",
+        "lines": 211,
+        "bytes": 15477,
+        "sha256": "2512432e29b4dcce367b7ed9decc30520a04f2828d5cfedcda70c79056f778b0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :module:spring-boot-rsocket:compileJava",
+        "> Task :module:spring-boot-rsocket:classes",
+        "> Task :module:spring-boot-rsocket:jar",
+        "> Task :module:spring-boot-micrometer-metrics:compileJava",
+        "> Task :module:spring-boot-webflux:compileJava",
+        "> Task :module:spring-boot-webflux:classes",
+        "> Task :module:spring-boot-webflux:jar",
+        "> Task :module:spring-boot-tomcat:compileJava",
+        "> Task :module:spring-boot-jersey:compileJava",
+        "> Task :module:spring-boot-webmvc:compileJava",
+        "> Task :module:spring-boot-webmvc:classes",
+        "> Task :module:spring-boot-webmvc:jar",
+        "> Task :module:spring-boot-webmvc-test:compileJava",
+        "> Task :module:spring-boot-security:compileJava",
+        "> Task :module:spring-boot-security:classes",
+        "> Task :module:spring-boot-security:jar",
+        "> Task :module:spring-boot-graphql:compileJava",
+        "> Task :module:spring-boot-graphql:classes",
+        "> Task :module:spring-boot-graphql:jar",
+        "> Task :module:spring-boot-graphql:compileTestJava",
+        "> Task :module:spring-boot-graphql:testClasses",
+        "OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended",
+        "> Task :module:spring-boot-graphql:test",
+        "> Task :module:spring-boot-graphql:itlInspect0",
+        "> Task :module:spring-boot-graphql:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1/work/verification/setups/boot-u46-u50-customization/out/U46/landed-tests/.bui",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.5.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 54s",
+        "132 actionable tasks: 132 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"U46\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.8.jar\", \"sha256\": \"5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the ",
+        "binding control on spring-boot-graphql-4.0.8-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/boot/graphql/autoconfigure/servlet/GraphQlWebMvcAutoConfiguration$GraphQlEndpointCorsConfiguration.class changed it is not bound",
+        "18 jar(s) kept; changed classes found: 4"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      },
+      "evidence": [
+        {
+          "source": "junit-xml",
+          "reports": 1,
+          "suites": [
+            "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfigurationTests"
+          ],
+          "executed": 18,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u46-u50-customization/cases/U46.json parent verification/setups/boot-u46-u50-customization/out/U46/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 175.6363284040708,
+        "truncated": false
+      },
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 175.838,
+      "cpuSeconds": 484.449,
+      "cpuThrottledSeconds": 148.914,
+      "peakMemoryBytes": 7217328128,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-parent.log",
+        "lines": 210,
+        "bytes": 15418,
+        "sha256": "3f0c530997b7e75831b72e9aabfc0c3f775d3e586d9a9bc9fff483dd11354885",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :module:spring-boot-health:compileJava",
+        "> Task :module:spring-boot-rsocket:compileJava",
+        "> Task :module:spring-boot-rsocket:classes",
+        "> Task :module:spring-boot-rsocket:jar",
+        "> Task :module:spring-boot-micrometer-metrics:compileJava",
+        "> Task :module:spring-boot-webflux:compileJava",
+        "> Task :module:spring-boot-webflux:classes",
+        "> Task :module:spring-boot-webflux:jar",
+        "> Task :module:spring-boot-tomcat:compileJava",
+        "> Task :module:spring-boot-jersey:compileJava",
+        "> Task :module:spring-boot-webmvc:compileJava",
+        "> Task :module:spring-boot-webmvc:classes",
+        "> Task :module:spring-boot-webmvc:jar",
+        "> Task :module:spring-boot-webmvc-test:compileJava",
+        "> Task :module:spring-boot-security:compileJava",
+        "> Task :module:spring-boot-security:classes",
+        "> Task :module:spring-boot-security:jar",
+        "> Task :module:spring-boot-graphql:compileJava",
+        "> Task :module:spring-boot-graphql:classes",
+        "> Task :module:spring-boot-graphql:jar",
+        "> Task :module:spring-boot-graphql:compileTestJava",
+        "> Task :module:spring-boot-graphql:testClasses",
+        "> Task :module:spring-boot-graphql:test",
+        "> Task :module:spring-boot-graphql:itlInspect0",
+        "> Task :module:spring-boot-graphql:itlRuntimeClasspath",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1/work/verification/setups/boot-u46-u50-customization/out/U46/landed-tests/.bui",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.5.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD SUCCESSFUL in 2m 50s",
+        "132 actionable tasks: 132 executed",
+        "build-exit=0",
+        "{\"buildExit\": 0, \"case\": \"U46\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.8.jar\", \"sha256\": \"5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the ",
+        "binding control on spring-boot-graphql-4.0.8-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/boot/graphql/autoconfigure/servlet/GraphQlWebMvcAutoConfiguration$GraphQlEndpointCorsConfiguration.class changed it is not bound",
+        "18 jar(s) kept; changed classes found: 4"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 3,
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u46-u50-customization/cases/U46.json transplant verification/setups/boot-u46-u50-customization/out/U46/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 164.73364763497375,
+        "truncated": false
+      },
+      "timeoutSeconds": 4800.0,
+      "cancelled": false,
+      "wallSeconds": 164.934,
+      "cpuSeconds": 465.298,
+      "cpuThrottledSeconds": 167.484,
+      "peakMemoryBytes": 6996090880,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-transplant.log",
+        "lines": 225,
+        "bytes": 14975,
+        "sha256": "6168bc5d6dca6efa11c1c35fedb3314bdeb67d934d10d2ac4f7c4537d1d5bae9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "> Task :module:spring-boot-security:classes",
+        "> Task :module:spring-boot-security:jar",
+        "> Task :module:spring-boot-graphql:compileJava",
+        "> Task :module:spring-boot-graphql:classes",
+        "> Task :module:spring-boot-graphql:compileTestJava",
+        "> Task :module:spring-boot-graphql:testClasses",
+        "OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended",
+        "",
+        "> Task :module:spring-boot-graphql:test",
+        "",
+        "GraphQlWebMvcAutoConfigurationTests > shouldApplyJsonCustomizersInOrderB() FAILED",
+        "    org.mockito.exceptions.verification.VerificationInOrderFailure at GraphQlWebMvcAutoConfigurationTests.java:260",
+        "",
+        "18 tests completed, 1 failed",
+        "",
+        "> Task :module:spring-boot-graphql:test FAILED",
+        "",
+        "Found test failures in 1 test task:",
+        "",
+        ":module:spring-boot-graphql:test",
+        "    org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfigurationTests > shouldApplyJsonCustomizersInOrderB()",
+        "",
+        "[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1/work/verification/setups/boot-u46-u50-customization/out/U46/landed-tests/.bui",
+        "",
+        "FAILURE: Build failed with an exception.",
+        "",
+        "* What went wrong:",
+        "Execution failed for task ':module:spring-boot-graphql:test'.",
+        "> There were failing tests. See the report at: file:///srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1/work/verification/setups/boot-u46-u50-customization/out/U46/landed-tests/.bu",
+        "",
+        "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.",
+        "",
+        "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.",
+        "",
+        "For more on this, please refer to https://docs.gradle.org/9.5.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.",
+        "",
+        "BUILD FAILED in 2m 39s",
+        "128 actionable tasks: 128 executed",
+        "build-exit=1",
+        "{\"buildExit\": 1, \"case\": \"U46\", \"decisions\": {\"agentPreload\": {\"agents\": [{\"jar\": \"byte-buddy-agent-1.17.8.jar\", \"sha256\": \"5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f\"}], \"asked\": true, \"jvms\": 1}, \"buildOn\": \"jdk-25.0.5-8-LTS\", \"checkout\": \"each pin fetched by its id from the "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 1519,
+      "sha256": "c9f0ca9b89c1b7abb787fa3eab3777b7c4672d102feb979e980c4244cc5faa48",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 456547,
+      "sha256": "3966a8a6fc16c6fc87a8f684e5f111889082d7497823d047a6f450b5eb68b6bf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 1566,
+      "sha256": "87e4b36ac4bb7a0611481f432f5ca0754af4e00b64ad7bed164320551b8d779c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 456550,
+      "sha256": "74c18ad740d6f020bf259294473fd9a7028c965653e7dd854dc45f85002b3a82",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1028,
+      "sha256": "ad5ea8ace4dc7369ff76e5a92ee355a6c7e6c9375965d20c1a215f533922241e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-22T12:08:11+00:00",
+    "applied": [
+      "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-fix.json",
+      "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/artifacts-fix.json",
+      "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-parent.json",
+      "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/artifacts-parent.json",
+      "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-transplant.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "f059b3439f0d9f3c0b1ce464d5d04f94ee09c9ce189a282a7d2293ee10ec9e47",
+    "disk": {
+      "resultBytes": 1024000,
+      "retainedBytes": 4018249728
+    }
+  },
+  "attempt": {
+    "id": "20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d/001-318ef1",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "042f81c298991e975a581d4202ab49fb8d7e8dbd796586d44326ca3389adda78",
+      "view": "/srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1/readiness/042f81c298991e97",
+      "env": "BOOTU46_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1/readiness/042f81c298991e97/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1/readiness/042f81c298991e97/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d/20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1/readiness/042f81c298991e97/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/1f58db026bed5ce804ca29be53f49aaa2212baa103bba997b546165afd79dbf3",
+        "ITL_RETAINED_JARS_DIGEST": "1f58db026bed5ce804ca29be53f49aaa2212baa103bba997b546165afd79dbf3"
+      },
+      "bundleDigest": "c64095f811bdaaa50ac1cda895142d20b5101c5a962dbc97811a51ed9812f78f",
+      "receiptAt": "2026-12-22T11:50:46+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261222-113728-resolve-042f81c29899-u46-build-the-jars",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0.01,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 34.6,
+  "declared": [
+    {
+      "path": "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1"
+    },
+    {
+      "path": "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1"
+    },
+    {
+      "path": "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1"
+    },
+    {
+      "path": "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1"
+    },
+    {
+      "path": "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 3,
+      "preparation": 0,
+      "ran": 3,
+      "asExpected": 3,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1690.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 556.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 34.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 520.6,
+      "state": "measured",
+      "ran": 3,
+      "planned": 3
+    },
+    "cpuSeconds": 1449.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 520.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-22T11:33:34+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-22T11:38:03+00:00",
+      "admittedAt": "2026-12-22T11:55:37+00:00",
+      "startedAt": "2026-12-22T11:55:37+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1054.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1323.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "resolution job 20261222-113728-resolve-042f81c29899-u46-build-the-jars for readiness 042f81c29899 has not finished",
+          "at": "2026-12-22T11:38:08+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261222T120453Z-594091e84b0b824e",
+      "outputs": "20261222T120453Z-681831dae54c818d",
+      "diff": "20261222T120453Z-748094e6dbd5a9b2"
+    }
+  },
+  "storage": {
+    "allocation": "20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d.001.318ef1",
+    "generation": "b954fc5017e28f5e5f85063091fd91ef",
+    "access": "ordinary",
+    "review": {
+      "members": 43,
+      "bytes": 1019067,
+      "allocation": "cd05dcfbc68d918ca15e122978e1a216",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 324760788992,
+    "peakBytes": 5549318144,
+    "endBytes": 4018216960,
+    "retainedBytes": 4018216960,
+    "samples": 18,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 5549297664,
+        "bytes": 4018196480,
+        "inodes": 156167
+      }
+    }
+  }
+}
