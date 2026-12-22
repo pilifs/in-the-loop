@@ -8,6 +8,8 @@ This is an early version for Linux. You build it from source, and it changes oft
 
 You need this once per machine, with Git 2.43, [Rust](https://rustup.rs) 1.89 and a C compiler, or later versions.
 
+If you are an agent and something is missing, ask the user before you install or update it, or change their shell's settings. Say what that changes. The Rust installer, for example, also edits the shell's startup files. Offer both ways: you do it for them, or they do it themselves and then ask you to start this page again.
+
 ```sh
 git clone --depth 1 --filter=blob:none --sparse --branch develop https://github.com/pilifs/in-the-loop ~/.cache/itl-source
 cd ~/.cache/itl-source

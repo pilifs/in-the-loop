@@ -138,6 +138,6 @@ fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
     }
     writeln!(out, "\nLeft to do:")?;
     for (number, step) in steps.iter().enumerate() { writeln!(out, "  {}. {step}", number + 1)?; }
-    writeln!(out, "Skip what the user doesn't want. Run itl init again to see what is left.")?;
+    writeln!(out, "Ask the user if you aren't sure they want a step. Run itl init again to see what is left.")?;
     Ok(())
 }

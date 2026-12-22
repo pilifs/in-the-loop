@@ -656,6 +656,14 @@
       "summary": "Explain every itl command with --help",
       "body": "Agents that set up itl ran itl run --help and itl link --help and got an error. It was not only those two. Of 24 commands, 18 answered --help with an error, and two did real work: itl demo --help created a folder named --help with a sample review in it, and itl python --help wrote a file into such a folder.\n\nitl COMMAND --help, itl COMMAND -h and itl help COMMAND now print the part of the help text about that command, before anything runs. There is still one help text, so a new command explains itself as soon as it is listed there. The commands with a longer text of their own, init, ask, questions and work, keep it. A flag after -- still belongs to the recorded program.\n\nOne test asks every command in the help text, outside a project, and checks that nothing is written. The 1,209 tests selected for landing the whole series pass.\n\nFirst committed as 1976d63c2fb2.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
+    },
+    {
+      "change_id": "zmutxlmuvwtvywyxkxkyxruvswkuxmqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask before setup changes the user's machine",
+      "body": "The install page did not say what an agent should do if Rust is missing. Agents installed it on their own, and its installer also edits the shell's startup files. The project owner decided that an agent asks first, says what will change, and offers to do it or to let the user do it and start again. The list that itl init prints now also tells agents to ask when they are not sure the user wants a step.\n\nSix fresh agents without advance permission all asked first and had changed nothing by then. Two of those conversations went on to the end, one where the user let the agent install Rust and one where the user installed it. Both setups passed every check of the release test.\n\nThe release test itself is unchanged. Its case that starts from nothing has no one to answer, so it now fails when the agent asks. It passes only if the agent takes the test's general permission to install things as the answer. What to do about that is the project owner's decision.\n\nFirst committed as 8f0d2913f10e.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
     }
   ],
   "logs": {
