@@ -187,6 +187,64 @@ class UpgradeReviewTest(unittest.TestCase):
                                  [(side, {"return": answer}, "matched") for side in ("parent", "fix")])
 
     @cost("tool")
+    def test_a_deployment_names_the_environment_variables_its_histories_start_with(self):
+        jdk_home = runtime_jdk.home("21") or runtime_jdk.home("8")
+        if not jdk_home:
+            self.skipTest("requires JDK 8 or 21")
+        jdk = Path(jdk_home)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            methods = """
+                public static String call(String names) {
+                    StringBuilder seen = new StringBuilder();
+                    for (String name : names.split(",")) {
+                        seen.append(name).append('=').append(System.getenv(name)).append(';');
+                    }
+                    return seen.toString();
+                }
+            """
+            self.prepared_pair(root, jdk, "", {"fixture": methods})
+            jar = "fixture/Number.jar"
+            (root / "caller").mkdir()
+            (root / "caller/PublicCaller.java").write_text("public class PublicCaller {"
+                " public static String observe(String[] args) { return dep.Number.call(args[0]); } }")
+            # FIXTURE_MACHINE is set on the machine alone: no history sees it, with or without the option.
+            answers = {"plain": "FIXTURE_LIMIT=null;FIXTURE_NOTE=null;FIXTURE_MACHINE=null;",
+                       "set": "FIXTURE_LIMIT=0;FIXTURE_NOTE=two words;FIXTURE_MACHINE=null;"}
+            questions = [{"id": name, "args": ["FIXTURE_LIMIT,FIXTURE_NOTE,FIXTURE_MACHINE"], "basis": "what the JVM reads from its environment",
+                          "deployment": name, "expected": {side: {"return": answer} for side in ("parent", "fix")}}
+                         for name, answer in answers.items()]
+            (root / "comparison.json").write_text(json.dumps({"schema": "public-comparison/v1",
+                "revisions": {"parent": "old", "fix": "new"}, "questions": questions}))
+            deployment = {"classpath": {"parent": [jar], "fix": [jar]}, "providers": {"dep.Number": 0}}
+
+            def register(variables):
+                (root / "runtime.json").write_text(json.dumps({"cache": "fixture", "jdk": jdk.name,
+                    "jdkReleaseSha256": upgrade_replay.sha(jdk / "release"), "sha256": {jar: upgrade_replay.sha(root / jar)},
+                    "deployments": {"plain": deployment, "set": {**deployment, "environment": variables}}}))
+            for refused in ({"JAVA_TOOL_OPTIONS": "-Xmx9g"}, {"PATH": "/elsewhere"}, {"LD_PRELOAD": "x.so"}, {"LC_ALL": "C"},
+                            {"PUBLIC_COMPARISON_PG_PORT": "1"}, {"TWO WORDS": "x"}, {"1ST": "x"}, {"": "x"}):
+                register(refused)
+                with self.assertRaisesRegex(ValueError, "cannot set"):
+                    public_comparison.comparison_plan(root)
+            for refused in ({"FIXTURE_LIMIT": 0}, {"FIXTURE_LIMIT": None}, {"FIXTURE_LIMIT": "a" + chr(0) + "b"}):
+                register(refused)
+                with self.assertRaisesRegex(ValueError, "one text value"):
+                    public_comparison.comparison_plan(root)
+            for refused in ({}, ["FIXTURE_LIMIT=0"], "FIXTURE_LIMIT=0"):
+                register(refused)
+                with self.assertRaisesRegex(ValueError, "at least one variable"):
+                    public_comparison.comparison_plan(root)
+            register({"FIXTURE_LIMIT": "0", "FIXTURE_NOTE": "two words"})
+            with patch.dict(os.environ, PUBLIC_COMPARISON_CACHE=str(root), PUBLIC_COMPARISON_JDK=str(jdk),
+                            FIXTURE_MACHINE="set outside the launcher"):
+                receipt = public_comparison.replay(root, record=True)
+            for name, answer in answers.items():
+                rows = receipt["deployments"][name]["observations"]
+                self.assertEqual([(r["side"], r["outcome"], r["prediction"]) for r in rows],
+                                 [(side, {"return": answer}, "matched") for side in ("parent", "fix")])
+
+    @cost("tool")
     def test_loading_a_caller_and_referencing_an_unexecuted_call_cannot_qualify_an_input(self):
         jdk = runtime_jdk.home("21")
         if not jdk:
