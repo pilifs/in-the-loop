@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T04:28:44.331Z",
-  "duration_seconds": 543922,
+  "ended": "2026-12-22T04:40:29.248Z",
+  "duration_seconds": 544627,
   "stats": {
     "turns": 15,
-    "api_calls": 616,
-    "tool_calls": 654,
-    "tool_errors": 11,
+    "api_calls": 656,
+    "tool_calls": 696,
+    "tool_errors": 12,
     "compactions": 5,
     "peak_context_tokens": 561656,
     "usage": {
-      "input_tokens": 1236,
-      "output_tokens": 1013069,
-      "cache_read_input_tokens": 175964116,
-      "cache_creation_input_tokens": 2840381
+      "input_tokens": 1316,
+      "output_tokens": 1070417,
+      "cache_read_input_tokens": 194660596,
+      "cache_creation_input_tokens": 2948574
     }
   },
   "tools": {
-    "Bash": 615,
-    "Read": 22,
-    "Write": 11,
+    "Bash": 654,
+    "Read": 23,
+    "Write": 13,
     "Edit": 6
   },
   "files_touched": [
@@ -45,10 +45,12 @@
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/plans.py",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/shared/EncodedEvent.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/shared/JsonPaths.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u26-u30-transactions/73bbf4a59ca14315ae8e7b4ad18f0442/page.template.md",
     "llm-dlc/loops/boot-u06-u10-json-conversion-results.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/project_register.py",
     "llm-dlc/tools/test_project_routing.py",
+    "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/evidence-notes.md",
     "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/evidence-notes.md"
   ],
   "context_windows": [
@@ -125,24 +127,24 @@
     {
       "index": 5,
       "started": "2026-12-22T03:00:13.183Z",
-      "ended": "2026-12-22T04:28:44.331Z",
+      "ended": "2026-12-22T04:40:29.248Z",
       "turns": 4,
-      "api_calls": 57,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 116,
-        "output_tokens": 179457,
-        "cache_read_input_tokens": 14138614,
-        "cache_creation_input_tokens": 399011
+        "input_tokens": 196,
+        "output_tokens": 236805,
+        "cache_read_input_tokens": 32835094,
+        "cache_creation_input_tokens": 507204
       },
-      "peak_context_tokens": 414387
+      "peak_context_tokens": 522580
     }
   ],
   "log": {
-    "sha256": "05112eccd9b5e27e16ad6effd9b925c02b4485edcea60d7560556de50740386b",
-    "bytes": 5886791,
-    "lines": 4426,
+    "sha256": "3994c169d0c2119a63c55ce81782e3cc097a5e646d88b5f560793e9d9d59a51b",
+    "bytes": 6213568,
+    "lines": 4697,
     "gzip_bytes": null,
-    "cutId": "f697a19c120065b7d8e22b93b1a4dbcc13eae51d7a065039ef27a369a7fc2bb8",
+    "cutId": "95742362bbaa015b123123f647284cc281a253af74b6d426335f5a15587bdd29",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -291,6 +293,14 @@
       "summary": "Register 33 Spring Boot transaction histories (verification pending)",
       "body": "Freezes the plans of the five comparisons of the brief boot-u26-u30-transactions before any measurement: for each of spring-projects/spring-boot #52524 (U26), #52592 (U27), #52562 (U28), #52399 (U29) and #50432 (U30) the setup handoff, plan.json with its predictions, the caller sources under public/caller, the deployment (the changed module's runtime scope followed by core/spring-boot-test's, 138, 141, 128, 149 and 138 entries, as setup's receipts record them) and the job manifest. The 33 rows are the brief's 20 and 13 added by this run: an application-supplied manager for Kafka and JDBC, the timeout property on the Kafka manager, one transaction through the Kafka and the Pulsar manager on provider doubles, the Pulsar manager with transactions not enabled and with both transaction defaults, the timeout property and customizers of other types on the manager Batch builds, the old exception-translation key alone, and three rows on what Boot's Kafka Streams configurer assigns when the leave-group property is omitted.\n\nThe providers are hand-written doubles (JDK dynamic proxies) in place of Mockito mocks, so that no agent runs in the observation JVM. Predictions were derived from the pinned Boot sources and from the tagged sources of Spring Framework 7.0.10, Spring for Apache Kafka 4.0.8 and 4.1.0, Spring for Apache Pulsar 2.0.8, Spring Data MongoDB 5.1.2 and Spring Batch 6.0.6. No caller was run: the five callers compile against the fix and the parent class paths on Temurin 25.0.5+8 without warnings, the doubles passed 13 checks on the JDK alone, project_plan.py check exits 0 for all five (7, 7, 6, 6 and 7 questions, no first blocker), and the direct tests passed (12 suites, 240 tests).\n\nJobs of batch boot-u26-u30-transactions-observations, one per comparison: 20261222-040059-boot-u26-u30-transac-u26-2152527c, 20261222-040059-boot-u26-u30-transac-u27-5d83ec34, 20261222-040059-boot-u26-u30-transac-u28-94a03e4b, 20261222-040059-boot-u26-u30-transac-u29-d7cf1e60 and 20261222-040059-boot-u26-u30-transac-u30-26a6a8d5.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "05112eccd9b5e27e16ad6effd9b925c02b4485edcea60d7560556de50740386b"
+    },
+    {
+      "change_id": "qtmulqqprwvyynzylytomwrwoxxrlsvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the investigation of a Spring Boot Kafka Streams finding",
+      "body": "Adds evidence-notes.md to the comparison of spring-projects/spring-boot #50432 (U30 of the brief boot-u26-u30-transactions). The five observation jobs of batch boot-u26-u30-transactions-observations passed on their first attempt and were collected in 34f3adc8f762: all 66 observations of the 33 registered histories equal their registered predictions (24 histories changed, 9 stayed the same, 8 of them controls), and all 1,388 launch entries have the digests setup recorded.\n\nOne history was registered as a predicted problem and matched (RC-7573bff741, row U30.5): with spring.kafka.streams.leave-group-on-close not set, the merged configurer assigns false to a Kafka Streams factory, so a factory an application had already set to leave its group is reset, where the parent's configurer assigns nothing. Rows U30.6 and U30.7 bound the reach: an application configurer with the default order runs after Boot's and still decides, and only one at the highest precedence, which runs before Boot's, is overridden. The pull request's description says nothing changes unless the property is set; the configurer treats its other settings the same way on both revisions. Upstream main (4f153f065644) has the same lines, the change shipped in 4.2.0, and a search of issues, pull requests and release notes found no report.\n\nIt was investigated once on the recorded evidence and is held as ambiguous: an extension point, impact plausible and not shown, introduced by the change, no upstream match. The assessment previewed against the prepared case (review_candidates.py preview, exit 0) and is not recorded; that is the watcher's to do after landing. The direct tests passed (12 suites, 240 tests) and the link check found 0 unresolved links.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "3994c169d0c2119a63c55ce81782e3cc097a5e646d88b5f560793e9d9d59a51b"
     }
   ],
   "logs": {
@@ -453,6 +463,15 @@
       "lines": 4426,
       "gzip_bytes": null,
       "cutId": "f697a19c120065b7d8e22b93b1a4dbcc13eae51d7a065039ef27a369a7fc2bb8",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "3994c169d0c2119a63c55ce81782e3cc097a5e646d88b5f560793e9d9d59a51b": {
+      "url": null,
+      "bytes": 6213568,
+      "lines": 4697,
+      "gzip_bytes": null,
+      "cutId": "95742362bbaa015b123123f647284cc281a253af74b6d426335f5a15587bdd29",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
