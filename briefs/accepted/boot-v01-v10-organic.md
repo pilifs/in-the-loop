@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-v01-v10-organic
-revision: 9
-definitionSha256: 7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec
-predecessor: f30d07c62d1ff63be6aab8ccabb97bcca60ffa3f0b334e53c11280b632dca0f2
+revision: 10
+definitionSha256: 224f4042af65e6c6a685f6d358807345b5e01223b4f2c80dfe4a8b22f3acbfd4
+predecessor: 7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec
 recordKind: runnable
 ---
 
@@ -448,9 +448,9 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
       "copyPath": "llm-dlc/loops/boot-v01-v10-organic.md",
       "kind": "legacy-import"
     },
-    "predecessor": "f30d07c62d1ff63be6aab8ccabb97bcca60ffa3f0b334e53c11280b632dca0f2",
+    "predecessor": "7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec",
     "queueName": "boot-v01-v10-organic",
-    "revision": 9
+    "revision": 10
   },
   "members": {},
   "prompts": {
@@ -522,12 +522,12 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
         },
         "session": {
           "bindingPoint": "phase-start",
-          "rule": "previous",
+          "rule": "new",
           "scope": {
-            "client": "agy",
+            "client": "claude",
             "kind": "pull-requests"
           },
-          "value": "previous"
+          "value": "new"
         }
       },
       "generate": {
@@ -557,7 +557,7 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
           "bindingPoint": "phase-start",
           "rule": "previous",
           "scope": {
-            "reviewClient": "codex"
+            "reviewClient": "agy"
           },
           "value": "previous"
         }
@@ -631,7 +631,7 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
       "reviewFirst": "amended",
       "reviewHandover": "built-in",
       "reviewSession": "built-in",
-      "session": "kind pull-requests",
+      "session": "amended",
       "setup": "amended",
       "setupClient": "built-in",
       "setupContinue": "built-in",
@@ -641,15 +641,15 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
     },
     "phases": {
       "domain": {
-        "client": "agy",
-        "effort": "high",
+        "client": "claude",
+        "effort": "xhigh",
         "enabled": true,
         "handover": "compact",
         "handoverCompactAt": "450k",
-        "model": "gemini-4-carbon",
+        "model": "claude-opus-5-6",
         "prompt": "aspirational",
         "proofMode": "as-briefed",
-        "session": "previous"
+        "session": "new"
       },
       "generate": {
         "client": "codex",
@@ -662,17 +662,17 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
         "session": "previous"
       },
       "review": {
-        "client": "codex",
+        "client": "agy",
         "compactAt": "450k",
         "cycles": "1",
-        "effort": "max",
+        "effort": "high",
         "enabled": true,
         "handover": "compact",
-        "model": "gpt-6.3-astra",
+        "model": "gemini-4-neon",
         "raw": {
-          "client": "codex",
-          "effort": "max",
-          "model": "gpt-6.3-astra"
+          "client": "agy",
+          "effort": "high",
+          "model": "gemini-4-neon"
         },
         "session": "previous"
       },
@@ -699,8 +699,8 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-v01-v10-organic` · **Revision:** `9` · **Record kind:** `runnable`
-- **Definition SHA-256:** `7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec` · **Predecessor:** `f30d07c62d1ff63be6aab8ccabb97bcca60ffa3f0b334e53c11280b632dca0f2`
+- **Brief ID:** `boot-v01-v10-organic` · **Revision:** `10` · **Record kind:** `runnable`
+- **Definition SHA-256:** `224f4042af65e6c6a685f6d358807345b5e01223b4f2c80dfe4a8b22f3acbfd4` · **Predecessor:** `7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec`
 
 ### Runs and Results
 
@@ -730,6 +730,7 @@ Not yet executed.
 | 2026-12-21T22:21:49Z | 6 → 7 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 | 2026-12-21T23:18:49Z | 7 → 8 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
 | 2026-12-22T14:14:57Z | 8 → 9 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | body | Correct V05's comparison digest: the changed file is mode 100755 in both pinned trees |
+| 2026-12-22T14:18:01Z | 9 → 10 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.rule, runtimeRules.phases.domain.session.scope.client, runtimeRules.phases.domain.session.value, runtimeR… | User's choice: Opus 5.6 xhigh in a new session for the domain, Gemini Neon high for the review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -748,6 +749,10 @@ Not yet executed.
     },
     "ev-1d63e84265cace43": {
       "at": "2026-12-21T23:18:49Z",
+      "kind": "settings-change"
+    },
+    "ev-312ed3b89f2ce5a1": {
+      "at": "2026-12-22T14:18:01Z",
       "kind": "settings-change"
     },
     "ev-71b04206b0da1518": {
@@ -1259,9 +1264,115 @@ Not yet executed.
       "priorDefinitionSha256": "f30d07c62d1ff63be6aab8ccabb97bcca60ffa3f0b334e53c11280b632dca0f2",
       "priorRevision": 8,
       "reason": "Correct V05's comparison digest: the changed file is mode 100755 in both pinned trees"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "runtimeRules.phases.domain.session.rule",
+        "runtimeRules.phases.domain.session.scope.client",
+        "runtimeRules.phases.domain.session.value",
+        "runtimeRules.phases.review.session.scope.reviewClient",
+        "settings.origins.session",
+        "settings.phases.domain.client",
+        "settings.phases.domain.effort",
+        "settings.phases.domain.model",
+        "settings.phases.domain.session",
+        "settings.phases.review.client",
+        "settings.phases.review.effort",
+        "settings.phases.review.model",
+        "settings.phases.review.raw.client",
+        "settings.phases.review.raw.effort",
+        "settings.phases.review.raw.model"
+      ],
+      "at": "2026-12-22T14:18:01Z",
+      "changes": [
+        {
+          "after": "new",
+          "before": "previous",
+          "field": "runtimeRules.phases.domain.session.rule"
+        },
+        {
+          "after": "claude",
+          "before": "agy",
+          "field": "runtimeRules.phases.domain.session.scope.client"
+        },
+        {
+          "after": "new",
+          "before": "previous",
+          "field": "runtimeRules.phases.domain.session.value"
+        },
+        {
+          "after": "agy",
+          "before": "codex",
+          "field": "runtimeRules.phases.review.session.scope.reviewClient"
+        },
+        {
+          "after": "amended",
+          "before": "kind pull-requests",
+          "field": "settings.origins.session"
+        },
+        {
+          "after": "claude",
+          "before": "agy",
+          "field": "settings.phases.domain.client"
+        },
+        {
+          "after": "xhigh",
+          "before": "high",
+          "field": "settings.phases.domain.effort"
+        },
+        {
+          "after": "claude-opus-5-6",
+          "before": "gemini-4-carbon",
+          "field": "settings.phases.domain.model"
+        },
+        {
+          "after": "new",
+          "before": "previous",
+          "field": "settings.phases.domain.session"
+        },
+        {
+          "after": "agy",
+          "before": "codex",
+          "field": "settings.phases.review.client"
+        },
+        {
+          "after": "high",
+          "before": "max",
+          "field": "settings.phases.review.effort"
+        },
+        {
+          "after": "gemini-4-neon",
+          "before": "gpt-6.3-astra",
+          "field": "settings.phases.review.model"
+        },
+        {
+          "after": "agy",
+          "before": "codex",
+          "field": "settings.phases.review.raw.client"
+        },
+        {
+          "after": "high",
+          "before": "max",
+          "field": "settings.phases.review.raw.effort"
+        },
+        {
+          "after": "gemini-4-neon",
+          "before": "gpt-6.3-astra",
+          "field": "settings.phases.review.raw.model"
+        }
+      ],
+      "eventId": "ev-312ed3b89f2ce5a1",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "224f4042af65e6c6a685f6d358807345b5e01223b4f2c80dfe4a8b22f3acbfd4",
+      "newRevision": 10,
+      "priorDefinitionSha256": "7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec",
+      "priorRevision": 9,
+      "reason": "User's choice: Opus 5.6 xhigh in a new session for the domain, Gemini Neon high for the review"
     }
   ],
-  "definitionSha256": "7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec",
+  "definitionSha256": "224f4042af65e6c6a685f6d358807345b5e01223b4f2c80dfe4a8b22f3acbfd4",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
