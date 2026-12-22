@@ -821,7 +821,6 @@ def reserve(authority, run, command, folder=None):
             elif parents != [expected]:
                 raise WriterError("prepared workspace parent changed at launch authorization")
         payload = current["payload"]
-        data = queue_state.read(run.root)
         if payload.get("entry") and payload.get("brief"):
             selected = ledger.selected("brief/" + payload["entry"])
             approval = ledger.command(selected["command"])

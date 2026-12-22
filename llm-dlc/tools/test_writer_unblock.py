@@ -167,7 +167,9 @@ class WriterUnblock(unittest.TestCase):
             prompt="Run setup",
         )
         cmd = writer_runs.register(host.authority, sync.services(), run, args)
-        self.assertTrue(writer_runs.reserve(host.authority, run, cmd))
+        with mock.patch.object(queue_state, "read", wraps=queue_state.read) as read:
+            self.assertTrue(writer_runs.reserve(host.authority, run, cmd))
+            read.assert_called_once_with(run.root)
         self.assertIn("brief-a-setup", assembly_capacity.read(state)["controllers"])
 
         # Completing the leg immediately releases the host-budget controller slot.

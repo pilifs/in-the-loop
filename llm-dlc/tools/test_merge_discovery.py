@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from urllib.parse import quote
 
 import merge_discovery as collector
@@ -175,7 +176,27 @@ class MergeDiscovery(unittest.TestCase):
             bundle=root/"export"
             m=collector.export(events,collector.view(events,START,END,AT),bundle,"a"*40,None,{})
             other=collector.Journal(root/"b.sqlite",True); self.addCleanup(other.close)
-            self.assertEqual(collector.restore(other,bundle,m["snapshotDigest"])["restored"],1)
+            # Replace the file after the verified read. This restore must use exactly the bytes it checked.
+            raw = (bundle/"journal.json").read_bytes()
+            changed = json.loads(raw)
+            changed["operations"][0]["config"]["cadenceSeconds"] = 123
+            read = Path.read_bytes
+
+            def replaced(path):
+                content = read(path)
+                if path.name == "journal.json":
+                    path.write_text(json.dumps(changed))
+                return content
+
+            with patch.object(Path, "read_bytes", replaced):
+                self.assertEqual(collector.restore(other,bundle,m["snapshotDigest"])["restored"],1)
+            self.assertEqual(other.events(4), events)
+            with self.assertRaisesRegex(ValueError, "digest"):
+                collector.restore(other,bundle,m["snapshotDigest"])
+            (bundle/"journal.json").write_bytes(raw)
+            (bundle/"catalog.json").write_text("{}")
+            _, catalog = collector.restore_with_catalog(other, bundle, m["snapshotDigest"])
+            self.assertIsNone(catalog, "a catalog outside the manifest is not part of this snapshot")
             self.assertEqual(collector.restore(other,bundle,m["snapshotDigest"])["restored"],0)
             self.assertEqual(other.events(4),events)
             (bundle/"roster.json").write_text("{}\n")

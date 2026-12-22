@@ -99,7 +99,7 @@ def evidence(host, folder, head, line, prep, view, job):
                 jobSha256=digest(raw), operationSha256=digest(operation), recordSha256=digest(record))
 
 
-def current(root, folder, head, p, budget, jobs):
+def current(root, folder, head, p, view, jobs):
     """Remove only identical, acknowledged blockers from the handoff wait, never from the queue."""
     decisions = p.get("withheldDecisions") or {}
     if not decisions:
@@ -111,7 +111,7 @@ def current(root, folder, head, p, budget, jobs):
     for job, decision in decisions.items():
         record = decision["evidence"]
         require(decision.get("reason") and decision.get("by") and decision.get("at")
-                and record == evidence(host, folder, head, line, p, budget.observed_view(), job),
+                and record == evidence(host, folder, head, line, p, view, job),
                 "withheld evidence changed. Review and revoke the stale decision")
         label = f"{job} (blocked)"
         require(label in remaining, "withheld job no longer matches the handoff. Review the decision")
