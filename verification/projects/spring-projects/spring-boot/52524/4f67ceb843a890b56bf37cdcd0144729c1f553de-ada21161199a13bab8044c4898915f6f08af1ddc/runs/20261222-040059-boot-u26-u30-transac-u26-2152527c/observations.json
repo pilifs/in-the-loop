@@ -1,0 +1,146 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "90580311807db0dedcf3f0471c282a82e0131347b1147af2ec9265f4260561b5",
+  "runtimeSha256": "f4c7c058c6f13996e8d05b996e3d1bed9c43b49ecee6e5f2deb1488a0e10614e",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/Callbacks.java": "2a8fdc6978b5fbeb318c694bfc991f842128b36c58eb895686ecf1fafcb25719",
+    "caller/Doubles.java": "21e5ab0b9b708a11c26b24072ff50b35f30dc33040018f1f29fa5120bc39cbb3",
+    "caller/KafkaContexts.java": "9608ec05b472b48977ea314df39b4ed68234f368c7e0c9a1f4c5e8143ebefd3c",
+    "caller/PublicCaller.java": "645cb708c5ab176c12bd6cfecd2e5af28d478465acec54be3dc8910c546b78d0",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+    "caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "Callbacks$Listener.class": "30bc561e65f7c22c2dfb5b603f51a4cc6888ada3c3351e6ccbf849ebbbeb6d1b",
+        "Callbacks.class": "17771a8a147172a3d1d91daca1d55de9ad70d3190dde010ba1edbfdfc198b634",
+        "Doubles$Behaviour.class": "eb3644553bab3cba396eccdf30873d083dcc5e84fdb85a361122580839b06901",
+        "Doubles.class": "6962fb8591660903b95b8e3ef96f08a84a148cd1741a661b17a436bbc8bae22f",
+        "KafkaContexts.class": "7a04deafdd01d1d67927a2fb8a5d6d75440d969f2c4b8a59128555dc9f3a0c5c",
+        "PublicCaller$OwnManager.class": "5a13c34b910b4e3adaca494dcdf71c9ce5d5996520f603ed640c280e9b3a2c9f",
+        "PublicCaller$OwnProducerFactory.class": "2c5a9165f87ca156d5274ffd45f1601a3718de8a80eab3223b7cce9a77ca3dd1",
+        "PublicCaller$RecordingProducerFactory.class": "1d2400cbf96b76a41bf6f0cdb62a0bdfeb50a6d5d3dcaca6d1262d5c69a82136",
+        "PublicCaller.class": "0373109deaccfab1b2efdd1818b581be7421e4aebede8d0874e50c282d45e346",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "Starts.class": "ae1b7a00ef1b6828e86c786737b60caea21101264eae5ef83b2f0f83731168ac",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U26.1",
+          "outcome": {
+            "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U26.2",
+          "outcome": {
+            "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U26.3",
+          "outcome": {
+            "return": "listener beans=2 / KafkaTransactionManager beans=0 [] / TransactionManager beans of any kind=0 / container factory manager=none"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U26.4",
+          "outcome": {
+            "return": "container factory=org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory / its manager=the KafkaTransactionManager bean / timeout=-1 / listeners=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U26.5",
+          "outcome": {
+            "return": "KafkaTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / timeout=43 / listeners=[] / container factory manager=the KafkaTransactionManager bean"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U26.6",
+          "outcome": {
+            "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U26.7",
+          "outcome": {
+            "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / producer factory=the application's / one transaction: factory.createProducer(null), producer.beginTransaction, body, producer.commitTransaction, producer.close / completed=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U26.1",
+          "outcome": {
+            "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[A, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U26.2",
+          "outcome": {
+            "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[B, A]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U26.3",
+          "outcome": {
+            "return": "listener beans=2 / KafkaTransactionManager beans=0 [] / TransactionManager beans of any kind=0 / container factory manager=none"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U26.4",
+          "outcome": {
+            "return": "container factory=org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory / its manager=the KafkaTransactionManager bean / timeout=-1 / listeners=[A, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U26.5",
+          "outcome": {
+            "return": "KafkaTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / timeout=43 / listeners=[] / container factory manager=the KafkaTransactionManager bean"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U26.6",
+          "outcome": {
+            "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=17 / listeners=[A, B]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U26.7",
+          "outcome": {
+            "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / producer factory=the application's / one transaction: A.beforeBegin, B.beforeBegin, factory.createProducer(null), producer.beginTransaction, A.afterBegin, B.afterBegin, body, A.beforeCommit, B.beforeCommit, producer.commitTransaction, A.afterCommit, B.afterCommit, producer.close / completed=true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

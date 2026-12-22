@@ -1,0 +1,142 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "e262312e23b389df9003756b3c7894bebc77563a1080cbc74acae862b80ca67b",
+  "runtimeSha256": "c0b74b10711a9b12cf67edb61605a4497e4fdd4554c515ec10d6e5c81c895719",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/KafkaContexts.java": "9608ec05b472b48977ea314df39b4ed68234f368c7e0c9a1f4c5e8143ebefd3c",
+    "caller/PublicCaller.java": "091ed513f8c27d7a4f3d02719f731e6b6a953b0e00054715a5409044992616e5",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+    "caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "KafkaContexts.class": "7a04deafdd01d1d67927a2fb8a5d6d75440d969f2c4b8a59128555dc9f3a0c5c",
+        "PublicCaller$DefaultOrder.class": "ed785c4991776f29e52a9ac227856cc7560127f77a9af2799280d99897e222c3",
+        "PublicCaller$FirstOrder.class": "b792fd36c74cdf881db3681c6e39894592393005cbed02141814cbc46c38d7fe",
+        "PublicCaller$OwnConfigurer.class": "bdbfe099cbdfcb577764131244cc1cbea7384f8c345d61c6e91a504bd15b7d66",
+        "PublicCaller$Recipient.class": "c68c2699fa040ba62a3032c00145b000828bc6bd64d0c4192d0ce0d3a079bccc",
+        "PublicCaller$Streams.class": "6556ebc8b13d6961e587c041073a26712e2f908d42db137c9a06255a4e23f07f",
+        "PublicCaller.class": "e72db6f6511829d4f610fd318c13c104c7bfbe661b885377d95bae11da28774a",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "Starts.class": "ae1b7a00ef1b6828e86c786737b60caea21101264eae5ef83b2f0f83731168ac",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U30.1",
+          "outcome": {
+            "return": "leave-group calls=[] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U30.2",
+          "outcome": {
+            "return": "leave-group calls=[] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U30.3",
+          "outcome": {
+            "return": "leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U30.4",
+          "outcome": {
+            "return": "first: leaveGroupOnClose=false / autoStartup=false / second: leaveGroupOnClose=false / autoStartup=false / first after the second: leaveGroupOnClose=false / autoStartup=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U30.5",
+          "outcome": {
+            "return": "set to true by the application, then configured: configurer's leave-group calls=[] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U30.6",
+          "outcome": {
+            "return": "configurers in the order Spring applies them=[Boot's, the application's] / leave-group calls=[true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U30.7",
+          "outcome": {
+            "return": "configurers in the order Spring applies them=[the application's, Boot's] / leave-group calls=[true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U30.1",
+          "outcome": {
+            "return": "leave-group calls=[true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U30.2",
+          "outcome": {
+            "return": "leave-group calls=[false] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U30.3",
+          "outcome": {
+            "return": "leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U30.4",
+          "outcome": {
+            "return": "first: leaveGroupOnClose=true / autoStartup=false / second: leaveGroupOnClose=true / autoStartup=false / first after the second: leaveGroupOnClose=true / autoStartup=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U30.5",
+          "outcome": {
+            "return": "set to true by the application, then configured: configurer's leave-group calls=[false] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U30.6",
+          "outcome": {
+            "return": "configurers in the order Spring applies them=[Boot's, the application's] / leave-group calls=[false, true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U30.7",
+          "outcome": {
+            "return": "configurers in the order Spring applies them=[the application's, Boot's] / leave-group calls=[true, false] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

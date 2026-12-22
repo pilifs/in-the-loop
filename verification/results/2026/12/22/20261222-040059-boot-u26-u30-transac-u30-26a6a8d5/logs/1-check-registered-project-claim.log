@@ -1,0 +1,14 @@
+runtime parent U30.1 {'return': 'leave-group calls=[] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]'}
+runtime parent U30.2 {'return': 'leave-group calls=[] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]'}
+runtime parent U30.3 {'return': 'leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]'}
+runtime parent U30.4 {'return': 'first: leaveGroupOnClose=false / autoStartup=false / second: leaveGroupOnClose=false / autoStartup=false / first after the second: leaveGroupOnClose=false / autoStartup=false'}
+runtime parent U30.5 {'return': "set to true by the application, then configured: configurer's leave-group calls=[] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"}
+runtime parent U30.6 {'return': "configurers in the order Spring applies them=[Boot's, the application's] / leave-group calls=[true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"}
+runtime parent U30.7 {'return': "configurers in the order Spring applies them=[the application's, Boot's] / leave-group calls=[true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"}
+runtime fix U30.1 {'return': 'leave-group calls=[true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]'}
+runtime fix U30.2 {'return': 'leave-group calls=[false] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]'}
+runtime fix U30.3 {'return': 'leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]'}
+runtime fix U30.4 {'return': 'first: leaveGroupOnClose=true / autoStartup=false / second: leaveGroupOnClose=true / autoStartup=false / first after the second: leaveGroupOnClose=true / autoStartup=false'}
+runtime fix U30.5 {'return': "set to true by the application, then configured: configurer's leave-group calls=[false] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"}
+runtime fix U30.6 {'return': "configurers in the order Spring applies them=[Boot's, the application's] / leave-group calls=[false, true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"}
+runtime fix U30.7 {'return': "configurers in the order Spring applies them=[the application's, Boot's] / leave-group calls=[true, false] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"}

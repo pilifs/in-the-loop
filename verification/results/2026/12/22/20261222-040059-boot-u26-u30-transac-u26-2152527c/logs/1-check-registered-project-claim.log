@@ -1,0 +1,14 @@
+runtime parent U26.1 {'return': 'KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[]'}
+runtime parent U26.2 {'return': 'KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[]'}
+runtime parent U26.3 {'return': 'listener beans=2 / KafkaTransactionManager beans=0 [] / TransactionManager beans of any kind=0 / container factory manager=none'}
+runtime parent U26.4 {'return': 'container factory=org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory / its manager=the KafkaTransactionManager bean / timeout=-1 / listeners=[]'}
+runtime parent U26.5 {'return': "KafkaTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / timeout=43 / listeners=[] / container factory manager=the KafkaTransactionManager bean"}
+runtime parent U26.6 {'return': 'KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[]'}
+runtime parent U26.7 {'return': "KafkaTransactionManager beans=1 [kafkaTransactionManager] / producer factory=the application's / one transaction: factory.createProducer(null), producer.beginTransaction, body, producer.commitTransaction, producer.close / completed=true"}
+runtime fix U26.1 {'return': 'KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[A, B]'}
+runtime fix U26.2 {'return': 'KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[B, A]'}
+runtime fix U26.3 {'return': 'listener beans=2 / KafkaTransactionManager beans=0 [] / TransactionManager beans of any kind=0 / container factory manager=none'}
+runtime fix U26.4 {'return': 'container factory=org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory / its manager=the KafkaTransactionManager bean / timeout=-1 / listeners=[A, B]'}
+runtime fix U26.5 {'return': "KafkaTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / timeout=43 / listeners=[] / container factory manager=the KafkaTransactionManager bean"}
+runtime fix U26.6 {'return': 'KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=17 / listeners=[A, B]'}
+runtime fix U26.7 {'return': "KafkaTransactionManager beans=1 [kafkaTransactionManager] / producer factory=the application's / one transaction: A.beforeBegin, B.beforeBegin, factory.createProducer(null), producer.beginTransaction, A.afterBegin, B.afterBegin, body, A.beforeCommit, B.beforeCommit, producer.commitTransaction, A.afterCommit, B.afterCommit, producer.close / completed=true"}

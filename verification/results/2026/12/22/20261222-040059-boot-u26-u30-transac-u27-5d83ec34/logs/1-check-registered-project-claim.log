@@ -1,0 +1,14 @@
+runtime parent U27.1 {'return': 'PulsarAwareTransactionManager beans=1 [pulsarTransactionManager] / type=org.springframework.pulsar.transaction.PulsarTransactionManager / client=C / timeout=-1 / listeners=[] / a manager made directly from C: timeout=-1 / listeners=[]'}
+runtime parent U27.2 {'return': 'PulsarAwareTransactionManager beans=1 [pulsarTransactionManager] / type=org.springframework.pulsar.transaction.PulsarTransactionManager / client=C / timeout=-1 / listeners=[] / a manager made directly from C: timeout=-1 / listeners=[]'}
+runtime parent U27.3 {'return': "PulsarAwareTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / client=C / timeout=43 / listeners=[] / container factory manager=the PulsarTransactionManager bean"}
+runtime parent U27.4 {'return': 'container factory transactions enabled=true / its manager=the PulsarTransactionManager bean / timeout=-1 / listeners=[]'}
+runtime parent U27.5 {'return': 'PulsarAwareTransactionManager beans=0 [] / container factory transactions enabled=false / its manager=none'}
+runtime parent U27.6 {'return': 'client=C / one transaction: client.newTransaction, builder.build, body, transaction.commit / completed=true'}
+runtime parent U27.7 {'return': 'timeout=-1 / rollbackOnCommitFailure=false / listeners=[]'}
+runtime fix U27.1 {'return': 'PulsarAwareTransactionManager beans=1 [pulsarTransactionManager] / type=org.springframework.pulsar.transaction.PulsarTransactionManager / client=C / timeout=17 / listeners=[L] / a manager made directly from C: timeout=-1 / listeners=[]'}
+runtime fix U27.2 {'return': 'PulsarAwareTransactionManager beans=1 [pulsarTransactionManager] / type=org.springframework.pulsar.transaction.PulsarTransactionManager / client=C / timeout=120 / listeners=[L] / a manager made directly from C: timeout=-1 / listeners=[]'}
+runtime fix U27.3 {'return': "PulsarAwareTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / client=C / timeout=43 / listeners=[] / container factory manager=the PulsarTransactionManager bean"}
+runtime fix U27.4 {'return': 'container factory transactions enabled=true / its manager=the PulsarTransactionManager bean / timeout=17 / listeners=[L]'}
+runtime fix U27.5 {'return': 'PulsarAwareTransactionManager beans=0 [] / container factory transactions enabled=false / its manager=none'}
+runtime fix U27.6 {'return': 'client=C / one transaction: L.beforeBegin, client.newTransaction, builder.withTransactionTimeout(18 SECONDS), builder.build, L.afterBegin, body, L.beforeCommit, transaction.commit, L.afterCommit / completed=true'}
+runtime fix U27.7 {'return': 'timeout=17 / rollbackOnCommitFailure=true / listeners=[L]'}

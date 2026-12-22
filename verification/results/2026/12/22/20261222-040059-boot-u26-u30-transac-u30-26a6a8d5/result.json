@@ -1,0 +1,526 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261222-040059-boot-u26-u30-transac-u30-26a6a8d5",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/50432 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 17.4s, peak 405.5 MiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/22/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5.json",
+    "sha256": "1fb1aae8e0006961a72375304af207750b1dd956f537ea88c3cdcde788b88331",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261222-040059-boot-u26-u30-transac-u30-26a6a8d5",
+      "title": "Review https://github.com/spring-projects/spring-boot/pull/50432 on the pinned landed change",
+      "description": "Spring Boot #50432 · Pass the configured leave-group option to Kafka Streams",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-spring-boot-50432-f3ed7245c196",
+      "batch": {
+        "id": "boot-u26-u30-transactions-observations",
+        "row": "u30",
+        "work": "26a6a8d5b735f78061396aae73725ecb896b4a48e8dccdd208fdeb5373464c9f"
+      },
+      "submitted": {
+        "run": "single-boot-u26-u30-transactions",
+        "phase": "domain",
+        "at": "2026-12-22T04:00:59Z"
+      },
+      "needs": [
+        {
+          "readiness": "7d9880359683064cfec57d9cef7ca2bbbe86fa4d7415f2c2181da02ba3db1cff"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4 3b758b3d17e2e939c250ef111e9de8bd66512508250aea052b43621c5ff73de9",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4",
+        "key": "3b758b3d17e2e939c250ef111e9de8bd66512508250aea052b43621c5ff73de9",
+        "inputs": {
+          "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/comparison.json": "88a417a39299ae6b052e34cbb086a381de9730374fb88c3071ccac3a3ad99193",
+          "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/plan.json": "f7f8e1085d777ab0f898312478441548fb32be8a09125b7845cc3d928b3b8515",
+          "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/handoff.json": "2908b2c392329de23efbf9f1d59ec9d44369197c287ea2ec81f43c440ccf05f6",
+          "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+          "llm-dlc/tools/project_evidence.py": "b1346b84d4f8b8d27b0862eb571e95e80cbfc0f1b1fc35650b4953d6518a134d",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+          "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/comparison.json": "e262312e23b389df9003756b3c7894bebc77563a1080cbc74acae862b80ca67b",
+          "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/runtime.json": "adb14b28565fbd554a870d6c9e9185ca7b3fb929d51a2b79dadd9b8bc2d3382e",
+          "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/caller/KafkaContexts.java": "9608ec05b472b48977ea314df39b4ed68234f368c7e0c9a1f4c5e8143ebefd3c",
+          "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/caller/PublicCaller.java": "091ed513f8c27d7a4f3d02719f731e6b6a953b0e00054715a5409044992616e5",
+          "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+          "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "47c473de4db485ed98c8ee94fd3b8f9acb3818df",
+  "runnerRoles": {
+    "source": "47c473de4db485ed98c8ee94fd3b8f9acb3818df",
+    "requiredLevel": 6,
+    "capabilities": [
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "8f89d5b1afebf9873b95993eec89cbebcd9b5954",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "7d9880359683064cfec57d9cef7ca2bbbe86fa4d7415f2c2181da02ba3db1cff",
+          "bundleDigest": "0c78f426aa3865d2a67fab696b5a4395c990a300dfe4daaca4737f1079902f34",
+          "resolvedBy": {
+            "job": "20261222-031926-resolve-7d9880359683-u30-build-the-jars",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "8f89d5b1afebf9873b95993eec89cbebcd9b5954",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-22T04:29:28+00:00",
+  "finishedAt": "2026-12-22T04:30:33+00:00",
+  "wallSeconds": 65.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1020920,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "bee0756499904e579f7f07534ba336b3",
+      "sequence": 5,
+      "active": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 2,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 3,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 4,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 3.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 83909525504
+        }
+      ]
+    },
+    "code": {
+      "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+      "commit": "8f89d5b1afebf9873b95993eec89cbebcd9b5954",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 425226240,
+    "wallSeconds": 17.4,
+    "cpuSeconds": 31.4,
+    "memoryOfEstimate": 0.07,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4 3b758b3d17e2e939c250ef111e9de8bd66512508250aea052b43621c5ff73de9",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 17.21568331704475,
+        "truncated": false
+      },
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 17.416,
+      "cpuSeconds": 31.444,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 425226240,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 14,
+        "bytes": 2385,
+        "sha256": "8d192bc6fbd84c324dfb616f6a393316bb52482c933f4a25179fd74c6528a93a",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "runtime parent U30.1 {'return': 'leave-group calls=[] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]'}",
+        "runtime parent U30.2 {'return': 'leave-group calls=[] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]'}",
+        "runtime parent U30.3 {'return': 'leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]'}",
+        "runtime parent U30.4 {'return': 'first: leaveGroupOnClose=false / autoStartup=false / second: leaveGroupOnClose=false / autoStartup=false / first after the second: leaveGroupOnClose=false / autoStartup=false'}",
+        "runtime parent U30.5 {'return': \"set to true by the application, then configured: configurer's leave-group calls=[] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]\"}",
+        "runtime parent U30.6 {'return': \"configurers in the order Spring applies them=[Boot's, the application's] / leave-group calls=[true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]\"}",
+        "runtime parent U30.7 {'return': \"configurers in the order Spring applies them=[the application's, Boot's] / leave-group calls=[true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]\"}",
+        "runtime fix U30.1 {'return': 'leave-group calls=[true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]'}",
+        "runtime fix U30.2 {'return': 'leave-group calls=[false] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]'}",
+        "runtime fix U30.3 {'return': 'leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]'}",
+        "runtime fix U30.4 {'return': 'first: leaveGroupOnClose=true / autoStartup=false / second: leaveGroupOnClose=true / autoStartup=false / first after the second: leaveGroupOnClose=true / autoStartup=false'}",
+        "runtime fix U30.5 {'return': \"set to true by the application, then configured: configurer's leave-group calls=[false] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]\"}",
+        "runtime fix U30.6 {'return': \"configurers in the order Spring applies them=[Boot's, the application's] / leave-group calls=[false, true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]\"}",
+        "runtime fix U30.7 {'return': \"configurers in the order Spring applies them=[the application's, Boot's] / leave-group calls=[true, false] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]\"}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/execution.json",
+      "change": "added",
+      "bytes": 55382,
+      "sha256": "56354deb9ddc321f2c22295cc85a0f299b4c9bef623d036a46a45837cf35a23e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/observations.json",
+      "change": "added",
+      "bytes": 6106,
+      "sha256": "11a8c174f08fa72ca506bd69c53738ea01b9d97e8dc519ae4a9136fb61ca1688",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/runtime.json",
+      "change": "added",
+      "bytes": 33682,
+      "sha256": "c0b74b10711a9b12cf67edb61605a4497e4fdd4554c515ec10d6e5c81c895719",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-22T04:35:25+00:00",
+    "applied": [
+      "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/execution.json",
+      "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/observations.json",
+      "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "cb2e2e0a655938330f72a57c3c82d2a40e2b9b6c7af63ca2ad1e5d827bdd18de",
+    "disk": {
+      "resultBytes": 135168,
+      "retainedBytes": 3955552256
+    }
+  },
+  "attempt": {
+    "id": "20261222-040059-boot-u26-u30-transac-u30-26a6a8d5.001.21cf5d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/001-21cf5d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "7d9880359683064cfec57d9cef7ca2bbbe86fa4d7415f2c2181da02ba3db1cff",
+      "view": "/srv/in-the-loop/proof-data/work/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5.001.21cf5d/readiness/7d9880359683064c",
+      "env": "BOOTU26_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5.001.21cf5d/readiness/7d9880359683064c/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5.001.21cf5d/readiness/7d9880359683064c/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5.001.21cf5d/readiness/7d9880359683064c/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/f0d694064895b1279fe27c0dfef4c34bdb54278489df5531ac00fbc7e971e051",
+        "ITL_RETAINED_JARS_DIGEST": "f0d694064895b1279fe27c0dfef4c34bdb54278489df5531ac00fbc7e971e051"
+      },
+      "bundleDigest": "0c78f426aa3865d2a67fab696b5a4395c990a300dfe4daaca4737f1079902f34",
+      "receiptAt": "2026-12-22T03:32:19+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261222-031926-resolve-7d9880359683-u30-build-the-jars",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0.006,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 47.2,
+  "declared": [
+    {
+      "path": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261222-040059-boot-u26-u30-transac-u30-26a6a8d5.001.21cf5d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1709.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 65.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 47.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 17.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 31.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 17.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-22T04:27:24+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-22T04:29:25+00:00",
+      "admittedAt": "2026-12-22T04:29:28+00:00",
+      "startedAt": "2026-12-22T04:29:28+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 3.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 124.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261222T043033Z-6426419d3b2d4f2f",
+      "outputs": "20261222T043033Z-783866bfee0ba3b9",
+      "diff": "20261222T043033Z-843084874001ee40"
+    }
+  },
+  "storage": {
+    "allocation": "20261222-040059-boot-u26-u30-transac-u30-26a6a8d5.001.21cf5d",
+    "generation": "c145388fa90cb3f51b4894e6d7d575e8",
+    "access": "ordinary",
+    "review": {
+      "members": 86,
+      "bytes": 2754561,
+      "allocation": "e9537037743b54d2048657011baa9d0c",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 330462609408,
+    "peakBytes": 3955527680,
+    "endBytes": 3955527680,
+    "retainedBytes": 3955527680,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3955507200,
+        "bytes": 3955507200,
+        "inodes": 155110
+      }
+    }
+  }
+}

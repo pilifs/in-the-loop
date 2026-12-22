@@ -1,0 +1,518 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261222-040059-boot-u26-u30-transac-u29-d7cf1e60",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/52399 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 10.0s, peak 349.8 MiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/22/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60.json",
+    "sha256": "77ea1e529230984ded365a2fd3e7b4915622a982a51bef02f7b7396787aacebc",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261222-040059-boot-u26-u30-transac-u29-d7cf1e60",
+      "title": "Review https://github.com/spring-projects/spring-boot/pull/52399 on the pinned landed change",
+      "description": "Spring Boot #52399 · Honor the persistence setting when a JDBC commit fails",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-spring-boot-52399-734d492549c9",
+      "batch": {
+        "id": "boot-u26-u30-transactions-observations",
+        "row": "u29",
+        "work": "d7cf1e601d882d651e438ed1407dfde75c561e1e797b32d1a88acbfb26382971"
+      },
+      "submitted": {
+        "run": "single-boot-u26-u30-transactions",
+        "phase": "domain",
+        "at": "2026-12-22T04:00:59Z"
+      },
+      "needs": [
+        {
+          "readiness": "7fcf1438a24ce590bf01464582ef89c1f3ce80583fded56c51f18c38a9a2f923"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa 965d7855c1c8eafb1551d61c76b237d04ce309548e715caea193eb72df8ad597",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa",
+        "key": "965d7855c1c8eafb1551d61c76b237d04ce309548e715caea193eb72df8ad597",
+        "inputs": {
+          "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/comparison.json": "814bd30c7cb2673b9fdbfcc44f050ab7c91a99066bc0e1301812f410e4aac577",
+          "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/plan.json": "8dc158d8b839dd1c459cfd006d6cec57c40a3726572226618b403060546832c0",
+          "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/handoff.json": "6522092d411f52dec418a46bfd43b0223700913012aeafd7f964fec147cdf544",
+          "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+          "llm-dlc/tools/project_evidence.py": "b1346b84d4f8b8d27b0862eb571e95e80cbfc0f1b1fc35650b4953d6518a134d",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+          "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/public/comparison.json": "3467ed479cad18848acedcdddd52b1b9b015d595469a181560ce68ae263ff87e",
+          "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/public/runtime.json": "fb787be04182fcaf89291a6a361dd1af40a7b822ac05241f1c99a8e548f0913d",
+          "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/public/caller/Doubles.java": "21e5ab0b9b708a11c26b24072ff50b35f30dc33040018f1f29fa5120bc39cbb3",
+          "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/public/caller/PublicCaller.java": "f523208279aa54e7e056c6a776bc9331f3ef6efe96c9c059e91c295d54a5e674",
+          "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+          "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/public/caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "47c473de4db485ed98c8ee94fd3b8f9acb3818df",
+  "runnerRoles": {
+    "source": "47c473de4db485ed98c8ee94fd3b8f9acb3818df",
+    "requiredLevel": 6,
+    "capabilities": [
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "8f89d5b1afebf9873b95993eec89cbebcd9b5954",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "7fcf1438a24ce590bf01464582ef89c1f3ce80583fded56c51f18c38a9a2f923",
+          "bundleDigest": "0f20e035ceb7277e3126d51393009a15340139d063f0f2bd0226278fe072eacc",
+          "resolvedBy": {
+            "job": "20261222-031926-resolve-7fcf1438a24c-u29-build-the-jars",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "8f89d5b1afebf9873b95993eec89cbebcd9b5954",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-22T04:29:28+00:00",
+  "finishedAt": "2026-12-22T04:30:26+00:00",
+  "wallSeconds": 58.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1020920,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "bee0756499904e579f7f07534ba336b3",
+      "sequence": 4,
+      "active": [
+        1,
+        2,
+        3
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 2,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 3,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 3.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 84606570496
+        }
+      ]
+    },
+    "code": {
+      "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+      "commit": "8f89d5b1afebf9873b95993eec89cbebcd9b5954",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 366829568,
+    "wallSeconds": 10.0,
+    "cpuSeconds": 18.5,
+    "memoryOfEstimate": 0.06,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa 965d7855c1c8eafb1551d61c76b237d04ce309548e715caea193eb72df8ad597",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 9.844292243011296,
+        "truncated": false
+      },
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 10.045,
+      "cpuSeconds": 18.463,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 366829568,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 12,
+        "bytes": 4172,
+        "sha256": "8eb0b9dde7ca41f8e6987dcb82f6346203879dbe55fbb7349af280cf34714980",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "runtime parent U29.1 {'return': 'PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.support.JdbcTransactionManager / commit threw org.springframework.dao.QueryTimeoutException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, ro",
+        "runtime parent U29.2 {'return': 'PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.support.JdbcTransactionManager / commit threw org.springframework.dao.QueryTimeoutException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, ro",
+        "runtime parent U29.3 {'return': 'PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.support.JdbcTransactionManager / commit threw org.springframework.dao.QueryTimeoutException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, ro",
+        "runtime parent U29.4 {'return': 'PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.datasource.DataSourceTransactionManager / commit threw org.springframework.transaction.TransactionSystemException / cause=E / status completed=true / connection calls: setAutoCom",
+        "runtime parent U29.5 {'return': 'PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.datasource.DataSourceTransactionManager / commit threw org.springframework.transaction.TransactionSystemException / cause=E / status completed=true / connection calls: setAutoCom",
+        "runtime parent U29.6 {'return': \"PlatformTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / class=org.springframework.jdbc.datasource.DataSourceTransactionManager / commit threw org.springframework.transaction.TransactionSystemException / cause=E / status co",
+        "runtime fix U29.1 {'return': 'PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.datasource.DataSourceTransactionManager / commit threw org.springframework.transaction.TransactionSystemException / cause=E / status completed=true / connection calls: setAutoCommit",
+        "runtime fix U29.2 {'return': 'PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.support.JdbcTransactionManager / commit threw org.springframework.dao.QueryTimeoutException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, rollb",
+        "runtime fix U29.3 {'return': 'PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.support.JdbcTransactionManager / commit threw org.springframework.dao.QueryTimeoutException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, rollb",
+        "runtime fix U29.4 {'return': 'PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.support.JdbcTransactionManager / commit threw org.springframework.dao.QueryTimeoutException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, rollb",
+        "runtime fix U29.5 {'return': 'PlatformTransactionManager beans=1 [transactionManager] / class=org.springframework.jdbc.support.JdbcTransactionManager / commit threw org.springframework.dao.QueryTimeoutException / cause=E / status completed=true / connection calls: setAutoCommit(false), commit, rollb",
+        "runtime fix U29.6 {'return': \"PlatformTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / class=org.springframework.jdbc.datasource.DataSourceTransactionManager / commit threw org.springframework.transaction.TransactionSystemException / cause=E / status compl"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/runs/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60/execution.json",
+      "change": "added",
+      "bytes": 60703,
+      "sha256": "4f650176183655f020de2aa4972ad047ef1b671d43108683786997f1969365b5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/runs/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60/observations.json",
+      "change": "added",
+      "bytes": 7172,
+      "sha256": "2f5cbdf7ce1b7ebc5f9ad17032e9053b37a498de2b91a64bc2b2b28fe39024d7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/runs/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60/runtime.json",
+      "change": "added",
+      "bytes": 36486,
+      "sha256": "1453bb84219c2143fc61ff4a9cde67d409bb67ad06e9b0b25050ed0618aa4720",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-22T04:35:25+00:00",
+    "applied": [
+      "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/runs/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60/execution.json",
+      "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/runs/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60/observations.json",
+      "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/runs/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "6bd22183f6bc4a25cf3bfdcde0c302bd67c0c200aea8308d923b3313a1d2dbad",
+    "disk": {
+      "resultBytes": 151552,
+      "retainedBytes": 3957886976
+    }
+  },
+  "attempt": {
+    "id": "20261222-040059-boot-u26-u30-transac-u29-d7cf1e60.001.e6d6a8",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60/001-e6d6a8",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "7fcf1438a24ce590bf01464582ef89c1f3ce80583fded56c51f18c38a9a2f923",
+      "view": "/srv/in-the-loop/proof-data/work/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60.001.e6d6a8/readiness/7fcf1438a24ce590",
+      "env": "BOOTU26_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60.001.e6d6a8/readiness/7fcf1438a24ce590/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60.001.e6d6a8/readiness/7fcf1438a24ce590/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60/20261222-040059-boot-u26-u30-transac-u29-d7cf1e60.001.e6d6a8/readiness/7fcf1438a24ce590/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/b36975d0b539614167e756e7517926b3038b9e71a571188982fbada6fbe11464",
+        "ITL_RETAINED_JARS_DIGEST": "b36975d0b539614167e756e7517926b3038b9e71a571188982fbada6fbe11464"
+      },
+      "bundleDigest": "0f20e035ceb7277e3126d51393009a15340139d063f0f2bd0226278fe072eacc",
+      "receiptAt": "2026-12-22T03:32:23+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261222-031926-resolve-7fcf1438a24c-u29-build-the-jars",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 48.1,
+  "declared": [
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52399/e63f2055a04f825b70778a12e1cf967a7882bfe8-512a4f742eda1891fcba1f2f7a900e9adb1b45aa/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261222-040059-boot-u26-u30-transac-u29-d7cf1e60.001.e6d6a8"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1709.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 58.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 48.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 10.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 18.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 10.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-22T04:27:24+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-22T04:29:25+00:00",
+      "admittedAt": "2026-12-22T04:29:28+00:00",
+      "startedAt": "2026-12-22T04:29:28+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 3.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 124.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261222T043026Z-73459249f717ef5b",
+      "outputs": "20261222T043026Z-789380aed59bc6ad",
+      "diff": "20261222T043026Z-84160672a4e26ebb"
+    }
+  },
+  "storage": {
+    "allocation": "20261222-040059-boot-u26-u30-transac-u29-d7cf1e60.001.e6d6a8",
+    "generation": "5a81c488c6ffb8725b97dedbe09eb092",
+    "access": "ordinary",
+    "review": {
+      "members": 86,
+      "bytes": 2763752,
+      "allocation": "3b64086a3ca290c67341854786ce1ab2",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 330462646272,
+    "peakBytes": 3957862400,
+    "endBytes": 3957862400,
+    "retainedBytes": 3957862400,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 3957841920,
+        "bytes": 3957841920,
+        "inodes": 155674
+      }
+    }
+  }
+}
