@@ -6,9 +6,9 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**155 candidates** from 88 reviews of 80 pull requests: 38 regression candidate(s) on a merged revision, 87 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
+**158 candidates** from 91 reviews of 83 pull requests: 39 regression candidate(s) on a merged revision, 88 more to classify, 8 classified, 17 in the register, 4 registered prediction(s) that nothing observed.
 
-**Confirmation coverage** · 2 of 126 eligible candidates reviewed · 1 confirmed external findings from 1 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
+**Confirmation coverage** · 2 of 129 eligible candidates reviewed · 1 confirmed external findings from 1 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
 
 ## Assessed candidates
 
@@ -29,7 +29,7 @@ Each decision names its scope. A review may leave impact open.
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (38)
+### Changed by the merge, not yet classified (39)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -163,6 +163,10 @@ The merge changed each of these. One classified a regression is ready to be conf
   Parent should give once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true. Landed should give once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true.
   Parent `158b64c235ec` returned `once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true`. Merge `cec580d01b3f` returned `once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true`.
   [Review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/review.md#remaining-defect--q7) · [Evidence](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/observations.json) · not revisited, not in the [newest review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/assessments/first-evidence-v1/review.md) of this pair of revisions
+- <a id="rc-f5d62f2bdb"></a>**`RC-f5d62f2bdb`** · [spring-projects/spring-boot #52228](https://github.com/spring-projects/spring-boot/pull/52228) · `U20.5` (Remaining defect) · registered as a defect; the two revisions differ
+  `[S(1;31), S(33)]` → `[S(1;31), S(1;31)]` predicted. The second start can retain stale styles.
+  Parent `43dfe6bb61d2` returned `[\u001B[1;31min\u001B[0;39m, \u001B[33min\u001B[0;39m]`. Merge `4b6d48b07c61` returned `[\u001B[1;31min\u001B[0;39m, \u001B[1;31min\u001B[0;39m]`.
+  [Review](projects/spring-projects/spring-boot/52228/43dfe6bb61d28ef0a4fae559d3984d77166b5757-4b6d48b07c615da0d0cd6a029ffc80307cda6531/review.md#remaining-defect--u205) · [Evidence](projects/spring-projects/spring-boot/52228/43dfe6bb61d28ef0a4fae559d3984d77166b5757-4b6d48b07c615da0d0cd6a029ffc80307cda6531/runs/20261221-233646-boot-u16-u20-logging-u20-3473cc72/observations.json)
 - <a id="rc-7fec332c3a"></a>**`RC-7fec332c3a`** · [spring-projects/spring-boot #52282](https://github.com/spring-projects/spring-boot/pull/52282) · `B08.5` (Remaining defect) · registered as a defect; the two revisions differ
   The lazy owner changes from text/html to text/x-demo. Expect the view to return null then text/x-demo on the parent, and text/html twice on the landing. Under live view semantics each revision misses one read.
   Parent `6e3602f4a3d2` returned `view=null -> text/x-demo / owner=text/html -> text/x-demo / previous=text/html original=text/html`. Merge `aaca41eb4262` returned `view=text/html -> text/html / owner=text/html -> text/x-demo / previous=text/html original=text/html`.
@@ -188,7 +192,7 @@ The merge changed each of these. One classified a regression is ready to be conf
 
 Nobody has decided what these are.
 
-### The same on both revisions (54)
+### The same on both revisions (55)
 
 - <a id="rc-c7fd1b8a57"></a>**`RC-c7fd1b8a57`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · `B16.10` (Remaining defect) · registered as a defect; the same on both revisions
   Distinct one-byte values lack a lossless String representation through this codec on both revisions for the binary symbols in T.
@@ -366,6 +370,10 @@ Nobody has decided what these are.
   Predict that both revisions close m1 a second time after the failed reopen. No second manager is acquired. The second open must report e as its cause.
   Parent `c15bfcea7356` returned `[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]`. Merge `2c02bb783ae8` returned `[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]`.
   [Review](projects/spring-projects/spring-batch/5540/c15bfcea73563f46fa030e1e978c50666b422019-2c02bb783ae8461c697ce47c1966a8da01ef2278/review.md#remaining-defect--j075) · [Evidence](projects/spring-projects/spring-batch/5540/c15bfcea73563f46fa030e1e978c50666b422019-2c02bb783ae8461c697ce47c1966a8da01ef2278/runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json)
+- <a id="rc-6c3b5df6bd"></a>**`RC-6c3b5df6bd`** · [spring-projects/spring-boot #50779](https://github.com/spring-projects/spring-boot/pull/50779) · `U16.5` (Remaining defect) · registered as a defect; the same on both revisions
+  Both revisions are predicted to remove the replacement, losing the application’s sole bridge.
+  Parent `2eedeabe9ac1` returned `empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]`. Merge `b75932f259cc` returned `empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]`.
+  [Review](projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/review.md#remaining-defect--u165) · [Evidence](projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json)
 - <a id="rc-26a122a30d"></a>**`RC-26a122a30d`** · [spring-projects/spring-framework #37192](https://github.com/spring-projects/spring-framework/pull/37192) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both are predicted to emit text/plain;q=0.1234 unchanged. RFC 9110 permits a sender at most three digits after the decimal point.
   Parent `ee19b96ee9a6` returned `text/plain;q=0.1234`. Merge `2028eb3694ba` returned `text/plain;q=0.1234`.
@@ -670,6 +678,11 @@ VF-065 holds these already.
   Parent `35e7b45f1a98` returned `[title.raw ASC]`. Merge `42383624eadc` returned `[title ASC]`.
   [Review](projects/spring-projects/spring-data-elasticsearch/3074/35e7b45f1a988133c7b70a968ca673fc7ac233b0-42383624eadc79cdee0f564ad30c89d3eb486ae2/review.md#remaining-defect--d055) · [Evidence](projects/spring-projects/spring-data-elasticsearch/3074/35e7b45f1a988133c7b70a968ca673fc7ac233b0-42383624eadc79cdee0f564ad30c89d3eb486ae2/runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json)
   In the register: [VF-065](findings.md), entry 37.
+- <a id="rc-096bb4d998"></a>**`RC-096bb4d998`** · [spring-projects/spring-boot #52826](https://github.com/spring-projects/spring-boot/pull/52826) · `U17.8` (Remaining defect) · registered as a defect; the two revisions differ
+  Parent returns the list both times, with `(brief.transient, null, DEBUG)` in it. Merge: the first call is predicted to throw `NullPointerException`, and the second to return a list without the name.
+  Parent `15845e127061` returned `reclaimed=true nameListed=true / list returned (brief.transient, null, DEBUG) / again returned (brief.transient, null, DEBUG)`. Merge `5367599f12c1` returned `reclaimed=true nameListed=true / list threw java.lang.NullPointerException cause=null / again returned entries:0`.
+  [Review](projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/review.md#remaining-defect--u178) · [Evidence](projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/runs/20261221-233646-boot-u16-u20-logging-u17-7c1b4447/observations.json)
+  In the register: [VF-065](findings.md), entry 38.
 
 ## Registered predictions that nothing observed
 
