@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T10:53:43.490Z",
-  "duration_seconds": 567021,
+  "ended": "2026-12-22T11:03:22.229Z",
+  "duration_seconds": 567600,
   "stats": {
     "turns": 31,
-    "api_calls": 1099,
-    "tool_calls": 1174,
+    "api_calls": 1126,
+    "tool_calls": 1202,
     "tool_errors": 13,
-    "compactions": 10,
-    "peak_context_tokens": 563357,
+    "compactions": 11,
+    "peak_context_tokens": 563857,
     "usage": {
-      "input_tokens": 2206,
-      "output_tokens": 1877751,
-      "cache_read_input_tokens": 322842472,
-      "cache_creation_input_tokens": 5158028
+      "input_tokens": 2260,
+      "output_tokens": 1913632,
+      "cache_read_input_tokens": 327284930,
+      "cache_creation_input_tokens": 5272249
     }
   },
   "tools": {
-    "Bash": 1096,
-    "Read": 34,
-    "Write": 31,
+    "Bash": 1121,
+    "Read": 36,
+    "Write": 32,
     "Edit": 13
   },
   "files_touched": [
@@ -62,6 +62,7 @@
     "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/answers.py",
     "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/page.py",
     "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/page.template.md",
+    "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/texts.py",
     "examples/tools/targets/test_upgrade_review.py",
     "llm-dlc/loops/boot-u06-u10-json-conversion-results.md",
     "llm-dlc/loops/boot-u36-u40-loading-tests-results.md",
@@ -217,24 +218,38 @@
     {
       "index": 10,
       "started": "2026-12-22T09:03:56.952Z",
-      "ended": "2026-12-22T10:53:43.490Z",
+      "ended": "2026-12-22T10:57:38.749Z",
       "turns": 4,
-      "api_calls": 126,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 254,
-        "output_tokens": 214802,
-        "cache_read_input_tokens": 43243810,
-        "cache_creation_input_tokens": 600144
+        "input_tokens": 262,
+        "output_tokens": 233086,
+        "cache_read_input_tokens": 45452817,
+        "cache_creation_input_tokens": 614523
       },
-      "peak_context_tokens": 549478
+      "peak_context_tokens": 563857
+    },
+    {
+      "index": 11,
+      "started": "2026-12-22T11:00:11.977Z",
+      "ended": "2026-12-22T11:03:22.229Z",
+      "turns": 0,
+      "api_calls": 23,
+      "usage": {
+        "input_tokens": 46,
+        "output_tokens": 17597,
+        "cache_read_input_tokens": 2233451,
+        "cache_creation_input_tokens": 99842
+      },
+      "peak_context_tokens": 115218
     }
   ],
   "log": {
-    "sha256": "f6e09073c7497effeeced88593f355a7e4ec31e24de75e233de7f27c5699d6c9",
-    "bytes": 10757249,
-    "lines": 8143,
+    "sha256": "1a8305f33f17bbe1bf444c4d18ce456ef4c0e657994fb57fc1dfa9d0c5e0c7ec",
+    "bytes": 10970606,
+    "lines": 8353,
     "gzip_bytes": null,
-    "cutId": "a9ed10b62f2989430808d8ba867c9cd8b3ae690e48a64e207dea3de35a6027fb",
+    "cutId": "0ea749be0b799cad812a575add214b681444d7c30f5a0778e42cf52572ecb779",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -503,6 +518,14 @@
       "summary": "Note why a buildpack JSON projection never answers toString",
       "body": "Row U44.5 of boot-u41-u45-resources, added by the domain run and registered before measurement, matched on both pinned revisions of Spring Boot #53002: toString, hashCode and equals on a MappedObject projection return no value. The jobs of batch boot-u41-u45-resources-observations passed and the watcher collected them in 8d76e93815b8; all 64 observations of the five comparisons equal their registered predictions.\n\nThe notes beside the plan give the minimal reproduction, the observed error on each pin, the three lines of the invocation handler that both revisions share (a method of Object is invoked on the proxy again), since when they exist, the reading for and against a defect, who can reach it and the upstream search of 2026-12-22, which found no report. The pull request does not touch this branch, and the notes say so.\n\nVerified against the staged review of the case: the table's values are read from the collected observations by script. The candidate RC-6c3e89a91f was assessed once on the recorded evidence; its preview validated against the prepared case and waits in the private cache for the watcher.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "f6e09073c7497effeeced88593f355a7e4ec31e24de75e233de7f27c5699d6c9"
+    },
+    {
+      "change_id": "plolzulqynkrlyxmkpzwsytrlttnntqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report five Spring Boot input comparisons, all 32 rows as predicted",
+      "body": "Adds the results page of the brief boot-u41-u45-resources and two outcome notes. The page accounts for the five comparisons (#52508, #50382, #52828, #53002, #53040) and for 32 registered histories: the brief's 20 rows and 12 added before measurement. All 64 observations on the two pinned revisions of each pair equal their registered predictions. Twenty-two histories changed and ten stayed the same, five of them controls. Nothing differed unexpectedly, and no bounded proof was tried, which the page explains.\n\nOne added row, U44.5, shows a defect on both revisions of #53002: toString(), hashCode() and equals on a buildpack JSON projection never return. It is assessed once in a frozen request the watcher can record after landing, with a report recommended for the user to decide on. U41.4 ran through the public NestedJarFile constructor, since the one the brief names is package-private at both pins. U45.6 records that a config tree written in ISO-8859-1 changes its text without an error after #53040.\n\nVerified by a script that compares every stated count with the audit of the staged reviews, the receipts' timing and the setup record. The five staged review digests, plan digests and receipt digests on the page equal the staged manifests of prepared revision 458d274dccb0. Local links were checked by existence: 32 resolve, and the 15 that do not are the five review pages and ten run records, which arrive with collector commit 8d76e93815b8 and publication. doc_links.py --changed reports 0 unresolved links and test_costs.py run --changed has nothing to run. The five jobs 20261222-101238-boot-u41-u45-resourc-u41-8f947c20, -u42-b05e78c7, -u43-946abdcd, -u44-466b6a9e and -u45-bf26f113 all passed, so nothing is pending.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "1a8305f33f17bbe1bf444c4d18ce456ef4c0e657994fb57fc1dfa9d0c5e0c7ec"
     }
   ],
   "logs": {
@@ -800,6 +823,15 @@
       "lines": 8143,
       "gzip_bytes": null,
       "cutId": "a9ed10b62f2989430808d8ba867c9cd8b3ae690e48a64e207dea3de35a6027fb",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "1a8305f33f17bbe1bf444c4d18ce456ef4c0e657994fb57fc1dfa9d0c5e0c7ec": {
+      "url": null,
+      "bytes": 10970606,
+      "lines": 8353,
+      "gzip_bytes": null,
+      "cutId": "0ea749be0b799cad812a575add214b681444d7c30f5a0778e42cf52572ecb779",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
