@@ -808,6 +808,173 @@
     }
    ]
   },
+  "RC-7573bff741": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+     "at": "2026-12-22T04:39:22.870824+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "hold",
+      "assessor": "Claude Fable 5.2, domain session of boot-u26-u30-transactions, review of recorded evidence",
+      "basis": "The pull request's description says the default is false, the same as the factory's own, so there should be no change in behaviour unless the property is explicitly set. That is the reading for a defect: here the property is not set and the resulting flag changes. The strongest reading against one is the convention of this configurer. On both builds it assigns auto-startup and the cleanup settings from their properties whether or not they were set, at the highest precedence, so that later configurers override it. The reference documentation says configurer beans can be registered for more advanced customizations and says nothing about their order.",
+      "checks": [
+       {
+        "detail": "With the property omitted, Boot's configurer assigns nothing to a recipient the application had set to true, and the flag stays true.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/observations.json",
+        "result": "absent",
+        "target": "Parent 42e725db10c0"
+       },
+       {
+        "detail": "With the property omitted, Boot's configurer assigns false to that recipient, and the flag is false.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/observations.json",
+        "result": "reproduced",
+        "target": "Merge 66b7a98edcdd"
+       },
+       {
+        "detail": "The flag is false on both builds, and auto-startup is set to false once.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/observations.json",
+        "result": "absent",
+        "target": "A fresh recipient with the property omitted, U30.3"
+       },
+       {
+        "detail": "Boot's configurer runs first on both builds and the flag ends true on both. The merge adds an assignment of false before the application's true.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/observations.json",
+        "result": "absent",
+        "target": "An application configurer with the default order, U30.6"
+       },
+       {
+        "detail": "The application's configurer runs first on both builds. The parent ends with the flag true, and the merge assigns false after it.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/observations.json",
+        "result": "reproduced",
+        "target": "An application configurer at the highest precedence, U30.7"
+       },
+       {
+        "detail": "The configurer passes a primitive boolean property to the factory on every use. It cannot tell an omitted property from one set to false.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/module/spring-boot-kafka/src/main/java/org/springframework/boot/kafka/autoconfigure/KafkaStreamsAnnotationDrivenConfiguration.java#L99-L105",
+        "result": "source-only",
+        "target": "The added assignment at the merge"
+       },
+       {
+        "detail": "It creates the factory and applies every configurer bean in order. A configurer has order 0 unless it says otherwise.",
+        "evidence": "https://github.com/spring-projects/spring-kafka/blob/v4.1.0/spring-kafka/src/main/java/org/springframework/kafka/annotation/KafkaStreamsDefaultConfiguration.java#L71-L72",
+        "result": "source-only",
+        "target": "How Spring for Apache Kafka 4.1.0 applies configurers"
+       },
+       {
+        "detail": "The description says there should be no change in behaviour unless the property is explicitly set.",
+        "evidence": "https://github.com/spring-projects/spring-boot/pull/50432",
+        "result": "source-only",
+        "target": "Intent stated by the pull request"
+       },
+       {
+        "detail": "No broker took part and nothing was started. What the factory does with the flag on stop is read from source.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/plan.json",
+        "result": "not-run",
+        "target": "A Kafka Streams instance closed at a broker"
+       }
+      ],
+      "control": "U30.3 applies the configurer to a fresh recipient with the property omitted: the flag is false on both builds. U30.6 adds an application configurer with the default order that sets true: Boot's runs first on both builds and the flag ends true on both. U30.7 puts that configurer at the highest precedence: it runs first on both builds, the parent ends true and the landing false. U30.1 and U30.2 show the property itself arriving as true and as an explicit false.",
+      "date": "2026-12-22",
+      "fixes": [],
+      "id": "RC-7573bff741",
+      "impact": "plausible",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/plan.json",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/original-deployment.json",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/comparison.json",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/caller/KafkaContexts.java",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/caller/Starts.java",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/caller/Recorder.java",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/evidence-notes.md"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-22",
+      "limits": "One history with a control and two variations on Temurin 25.0.5+8 and the two reconstructed 4.2.0-SNAPSHOT archives. No released artifact, broker or running Kafka Streams instance took part. That the factory closes with leave-group or remain-in-group according to the flag is read from the source of Spring for Apache Kafka 4.1.0. An explicit false property on a flag that starts true was not run.",
+      "obligation": "Does an omitted leave-group property leave alone a flag the application has already set on the factory?",
+      "origin": "introduced",
+      "prediction": "Registered before any run as a defect this change would introduce: the parent keeps the flag true and the landing resets it to false. Both observations matched.",
+      "public": true,
+      "rationale": "The change of behaviour is real and new with this landing, and it contradicts the description's own sentence for the histories shown. It needs a configurer ahead of Boot's, which is unusual, the common way to set the option keeps working, and it follows how the same configurer already treats its other settings. No application was shown to be affected. Hold without a report.",
+      "reach": "The configurer interface is the public extension point for this factory, and a configurer bean was the way to set the option before this change. With the default order such a bean keeps working. The reset needs a factory whose flag is already true when Boot's configurer runs: a configurer at the same highest precedence, registered by the application, or code that applies the context's configurers to a factory it configured itself. No application with a configurer ahead of Boot's was looked for. The Kafka Streams binder of Spring Cloud Stream, read on its main branch, applies the configurers to factories whose flag it has not set. The rows read a recording subclass, because the factory has no getter for the flag, and no Kafka Streams instance was started or closed.",
+      "review": "reviewed",
+      "revisit": "Reopen on a maintainer statement about whether an omitted property should leave the factory's flag alone, or on an application that sets the option ahead of Boot's configurer.",
+      "scope": "The Kafka Streams configurer that Spring Boot contributes on the two #50432 builds, with Spring for Apache Kafka 4.1.0, applied to a factory whose leave-group flag an application has already set to true while the property spring.kafka.streams.leave-group-on-close is not set.",
+      "search": "Searched open and closed issues and pull requests of spring-projects/spring-boot on 2026-12-22 for leaveGroupOnClose, leave-group-on-close, setLeaveGroupOnClose and StreamsBuilderFactoryBeanConfigurer, and the release notes from 4.2.0-M1 to 4.2.0. No report of this. Related and distinct: #50432 (this change, listed in the notes of 4.2.0-M1), #46675 (the move to Spring Kafka's configurer interface) and spring-projects/spring-kafka #3168 (the option itself). The main branch on that day has the same lines.",
+      "subject": "spring-projects/spring-boot #50432 · U30.5 · RC-7573bff741 · original · 42e725db10c0 → 66b7a98edcdd",
+      "summary": "With the property omitted, the parent's configurer assigns nothing and the flag stays true. The landing's configurer assigns false and the flag is false. In a context this reaches only a configurer that runs before Boot's: one with the default order runs after it and keeps the flag true on both builds, and one at the highest precedence runs first and is overridden after the merge.",
+      "surface": "extension",
+      "title": "Boot assigns false to a Kafka Streams factory when the leave-group property is not set",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-7573bff741",
+      "revisions": {
+       "parent": "42e725db10c06054db8960b587e891fea0add6ae",
+       "fix": "66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/50432",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/review.json",
+      "claim": "U30.5",
+      "kind": "remaining-defect",
+      "statement": "The configurer assigns nothing and the flag stays true → the configurer assigns false and the flag is false.",
+      "question": null,
+      "domain": "Omit the leave-group property. On a fresh recipient call `setLeaveGroupOnClose(true)` as an application would, clear the log and apply Boot’s configurer.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "set to true by the application, then configured: configurer's leave-group calls=[] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"
+       },
+       "fix": {
+        "return": "set to true by the application, then configured: configurer's leave-group calls=[false] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "60cad0c804d88d00dd608fdfddf134d4504b23b899c6d0f1557dfda1f396b0f7",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "81048cc5c120a4c47ab46aec2f89af9cb64c70884b0072fdd425a5df692be744",
+      "controlHeld": true,
+      "controls": "7d42ce7315696b618c3a5b9f01320688b755bd21be4753d2aee03cb020d78758",
+      "deployment": "f8d130eb99397d8ea4d5a41480b28c431356cb8430a59b1d8654bf01b57f0bc1",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/evidence-notes.md": "9f0bf9e04cb0cfc21dabba1f29f9e6157ad2a30131d03aa57febf477e5e545a1",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/original-deployment.json": "7a6b5fdb4797d08c6dd33a6c0998162aa979fe09679fc096d44ae20ec5444efd",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/plan.json": "f7f8e1085d777ab0f898312478441548fb32be8a09125b7845cc3d928b3b8515",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/caller/KafkaContexts.java": "9608ec05b472b48977ea314df39b4ed68234f368c7e0c9a1f4c5e8143ebefd3c",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/caller/PublicCaller.java": "091ed513f8c27d7a4f3d02719f731e6b6a953b0e00054715a5409044992616e5",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/comparison.json": "e262312e23b389df9003756b3c7894bebc77563a1080cbc74acae862b80ca67b",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/public/runtime.json": "adb14b28565fbd554a870d6c9e9185ca7b3fb929d51a2b79dadd9b8bc2d3382e",
+       "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/observations.json": "11a8c174f08fa72ca506bd69c53738ea01b9d97e8dc519ae4a9136fb61ca1688"
+      }
+     },
+     "evidenceSha256": "554e4eca8d7e73d4f5ecb0a2cb5e97bc6914c5147a8892c09aded2fa364fe696",
+     "revision": "93062e523595157ac726e1c476aff37d800ff105f24ad0f451b02772a1073573"
+    }
+   ]
+  },
   "RC-7b7aa07c58": {
    "classification": "regression",
    "why": "Entry 31 of VF-065 lists it with the regression on the merge 05ad83b681e6: when the recycler's release throws a distinct R, the merge exposes R and W is not among its suppressed exceptions. The entry asks to check first whether a throwing release is a supported configuration.",
