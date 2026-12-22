@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-22T22:57:27.357Z",
-  "duration_seconds": 89474,
+  "ended": "2026-12-22T23:05:56.585Z",
+  "duration_seconds": 89984,
   "stats": {
     "turns": 3,
-    "api_calls": 454,
-    "tool_calls": 886,
-    "tool_errors": 11,
+    "api_calls": 497,
+    "tool_calls": 981,
+    "tool_errors": 13,
     "compactions": 1,
     "peak_context_tokens": 334072,
     "usage": {
-      "input_tokens": 931893,
-      "output_tokens": 133003,
-      "cache_read_input_tokens": 84086243,
+      "input_tokens": 976907,
+      "output_tokens": 151588,
+      "cache_read_input_tokens": 97436505,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 443,
-    "Bash": 386,
-    "apply_patch": 49,
+    "exec": 486,
+    "Bash": 432,
+    "apply_patch": 55,
     "sleep": 7,
     "send_message_to_user_async": 1
   },
@@ -68,6 +68,11 @@
     "~/.cache/in-the-loop/main4-python-review/storage/engine/tests/event_engine.rs",
     "~/.cache/in-the-loop/main4-python-review/storage/engine/work/src/rules.rs",
     "~/.cache/in-the-loop/main4-python-review/storage/engine/work/src/view.rs",
+    "~/.cache/in-the-loop/main4-writer-review/probe/test_commit_writer.py",
+    "~/.cache/in-the-loop/main4-writer-review/probe/test_writer_merges.py",
+    "~/.cache/in-the-loop/main4-writer-review/probe/trace_publication.py",
+    "~/.cache/in-the-loop/main4-writer-review/probe/writer_checks.py",
+    "~/.cache/in-the-loop/main4-writer-review/probe/writer_workspace.py",
     "~/code/in-the-loop-itl-prealpha-review/engine/cli/README.md",
     "~/code/in-the-loop-itl-prealpha-review/engine/cli/build.rs",
     "~/code/in-the-loop-itl-prealpha-review/engine/cli/src/init.rs",
@@ -76,8 +81,10 @@
     "~/code/in-the-loop-itl-prealpha-review/engine/install.md",
     "~/code/in-the-loop-itl-prealpha-review/engine/python/itl_catalog.py",
     "~/code/in-the-loop-itl-prealpha-review/engine/python/test_catalog.py",
+    "~/code/in-the-loop-main4-writer-review/llm-dlc/specification.md",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/test_capture_store.py",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/test_commit_writer.py",
+    "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/test_writer_merges.py",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/writer_checks.py"
   ],
   "context_windows": [
@@ -98,24 +105,24 @@
     {
       "index": 1,
       "started": "2026-12-22T16:26:13.451Z",
-      "ended": "2026-12-22T22:57:27.357Z",
+      "ended": "2026-12-22T23:05:56.585Z",
       "turns": 2,
-      "api_calls": 170,
+      "api_calls": 213,
       "usage": {
-        "input_tokens": 281043,
-        "output_tokens": 53854,
-        "cache_read_input_tokens": 26410384,
+        "input_tokens": 326057,
+        "output_tokens": 72439,
+        "cache_read_input_tokens": 39760646,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 288894
+      "peak_context_tokens": 333490
     }
   ],
   "log": {
-    "sha256": "cea395eb57cf8a5dec23fe6a7b5cfa243a270000aa3c5e4af971f6df22e37aef",
-    "bytes": 5154024,
-    "lines": 3655,
+    "sha256": "e8b29185836916719bcd02de0e4435401fd1c0f5239711839d6e51aac551bd07",
+    "bytes": 5513752,
+    "lines": 4036,
     "gzip_bytes": null,
-    "cutId": "11c34ba49e716b102e935ed2f08de2c3535d238b90e00569afe05df4f6819f13",
+    "cutId": "4e280c7267e40aa7d7f2c57db702343a0582344d01566bb2facd1d748c355caa",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -208,6 +215,14 @@
       "summary": "Check writer path scope by directory component",
       "body": "Admission compared each changed path with the entire submission, including the common case that names every changed file. Index the scope once and test the path and its enclosing directories. A directory still cannot authorize a sibling sharing just its prefix.\n\nAll 62 selected tests passed. The new lookup agreed with the previous predicate on 10,000 synthetic cases. Checking 8,000 explicitly named files in an isolated scope probe fell from 1.27 seconds to under a millisecond.",
       "log_sha256": "cea395eb57cf8a5dec23fe6a7b5cfa243a270000aa3c5e4af971f6df22e37aef"
+    },
+    {
+      "change_id": "vvynuwuzsqnrsqwwzsvzxywrqxpqxsuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck writer ownership and the selected head after a preview",
+      "body": "Combine the completed writer changes with streaming custody and scope checks. A preview could succeed while the intake barrier was paused or after ownership or the selected producer changed. Check these conditions again at the end of the scan. Retry a moving canonical line within the same three attempts as a landing and discard the disposable merge on every path.\n\nThe paused and changed-producer cases failed on the previous revision. The new cases include advancing the line during preview. All 596 tests across 29 directly selected suites passed and the guide check found no errors.",
+      "log_sha256": "e8b29185836916719bcd02de0e4435401fd1c0f5239711839d6e51aac551bd07"
     }
   ],
   "logs": {
@@ -307,6 +322,15 @@
       "lines": 3655,
       "gzip_bytes": null,
       "cutId": "11c34ba49e716b102e935ed2f08de2c3535d238b90e00569afe05df4f6819f13",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "e8b29185836916719bcd02de0e4435401fd1c0f5239711839d6e51aac551bd07": {
+      "url": null,
+      "bytes": 5513752,
+      "lines": 4036,
+      "gzip_bytes": null,
+      "cutId": "4e280c7267e40aa7d7f2c57db702343a0582344d01566bb2facd1d748c355caa",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

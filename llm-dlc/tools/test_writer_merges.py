@@ -48,6 +48,19 @@ class Merges(unittest.TestCase):
             other["logs"][next(iter(two["logs"]))][field] = "different"
             self.assertIsNone(trace_publication.union(one, other))
 
+        # The line settles which cut stands for bytes that both sides sealed. Nothing else may differ.
+        digest = next(iter(two["logs"]))
+        again = json.loads(json.dumps(two))
+        again["logs"][digest].update(cutId="again", generation=2)
+        cut = lambda side: [side["logs"][digest][field] for field in trace_publication.CUT_FACTS]
+        for bound, stands in ((one["logs"], one), (again["logs"], again), ({}, again)):
+            for sides in ((one, again), (again, one)):
+                self.assertEqual(cut(trace_publication.union(*sides, bound=bound)), cut(stands))
+        for field in ("stream", "bytes"):
+            other = json.loads(json.dumps(again))
+            other["logs"][digest][field] = "different"
+            self.assertIsNone(trace_publication.union(one, other, bound=one["logs"]))
+
         # A stored cut can be rendered by a second workspace. Only its own
         # exact prefix can explain a difference in the derived file list.
         checker = mock.Mock(producer_root=Path("/project-side"))
@@ -84,12 +97,34 @@ class Merges(unittest.TestCase):
         incoming = f.commit("Producer merge", {"three": "joined"})
         f.jj("new", f.base)
         earlier = f.commit("Earlier line", {"earlier": "line"})
+        advanced = f.commit("Advance during preview", {"other": "update"})
         projection = f.commit("Projection", {"metrics": "update"})
         f.jj("new", earlier)
         f.send("earlier", earlier)
-        before = f.authority.call("show-ref")
-        self.assertEqual(f.cli("land-candidate", incoming, "--dry-run")["state"], "planned")
-        self.assertEqual(f.authority.call("show-ref"), before)
+        state = lambda: (f.authority.call("for-each-ref", "refs/itl"), f.jj("log", "--no-graph", "-r", "visible_heads()", "-T", "commit_id"))
+        before = state()
+        preview = f.cli("land-candidate", incoming, "--dry-run")
+        self.assertEqual((preview["state"], preview["integrity"]["errors"]), ("planned", 0))
+        self.assertEqual(state(), before)
+        f.authority.set_mode("paused")
+        with self.assertRaisesRegex(commit_writer.WriterError, "paused"):
+            writer_workspace.land_candidate(sync.services(), f.authority, incoming, dry_run=True)
+        f.authority.set_mode("active")
+        rehearse = writer_workspace._rehearse
+        checked = []
+
+        def move(services, authority, old, candidate, folder):
+            integrity = rehearse(services, authority, old, candidate, folder)
+            checked.append(old)
+            if len(checked) == 1:
+                f.send("advance", advanced, expected=earlier)
+            return integrity
+
+        with mock.patch.object(writer_workspace, "_rehearse", move):
+            preview = f.cli("land-candidate", incoming, "--dry-run")
+        self.assertEqual(checked, [earlier, advanced])
+        self.assertEqual(preview["before"], advanced)
+        self.assertIsNone(f.authority.receipt(preview["submission"]))
         original = writer.Evidence.evaluate
         seen = []
 
@@ -97,7 +132,7 @@ class Merges(unittest.TestCase):
             if request["submission"].startswith("land-candidate/"):
                 seen.append(request)
                 if len(seen) == 1:
-                    f.send("projection", projection, expected=earlier)
+                    f.send("projection", projection, expected=advanced)
             return original(check, request, satisfied)
 
         with mock.patch.object(writer.Evidence, "evaluate", race):
@@ -220,8 +255,15 @@ class Merges(unittest.TestCase):
         bad = f.commit("Conflict", {page: "### VF-001\nElse\n"})
         f.jj("new", f.base)
         f.send("one", first)
-        with self.assertRaisesRegex(commit_writer.WriterError, "competing edits"):
-            writer_workspace.land_candidate(sync.services(), f.authority, bad)
+        raw = f.commit("Private file", {"bad/.env": "synthetic"})
+        f.jj("new", first)
+        heads = f.jj("log", "--no-graph", "-r", "visible_heads()", "-T", "commit_id")
+        # The preview refuses what the landing would refuse, at the merge and at admission.
+        for candidate, dry_run, reason in ((bad, False, "competing edits"), (bad, True, "competing edits"),
+                                           (raw, True, "environment file")):
+            with self.assertRaisesRegex(commit_writer.WriterError, reason):
+                writer_workspace.land_candidate(sync.services(), f.authority, candidate, dry_run=dry_run)
+        self.assertEqual(f.jj("log", "--no-graph", "-r", "visible_heads()", "-T", "commit_id"), heads)
         self.assertEqual(f.authority.ref(commit_writer.LINE), first)
         self.assertEqual(f.jj("log", "--no-graph", "-r", bad, "-T", "commit_id"), bad)
         result = f.cli("land-candidate", second)
@@ -267,6 +309,8 @@ class Merges(unittest.TestCase):
             return original(check, request, satisfied)
 
         with mock.patch.object(writer.Evidence, "evaluate", change):
+            with self.assertRaisesRegex(commit_writer.WriterError, "head"):
+                writer_workspace.land_candidate(sync.services(), f.authority, "producer", dry_run=True)
             blocked = f.cli("land-candidate", "producer", status=1)
         self.assertEqual(blocked["state"], "blocked")
         self.assertIn("head", blocked["reason"])
@@ -283,11 +327,12 @@ class Merges(unittest.TestCase):
         f = self.set_writer()
         path = "llm-dlc/traces/worker_1/manifest.json"
         source = f.root.parent / "fixture"
-        policy = redactor.Redactor(([], "fixtureuser"), {}, (bytes(range(32)).hex(), [], []))
+        policy, changed = (redactor.Redactor(([], name), {}, (bytes(range(32)).hex(), [], []))
+                           for name in ("fixtureuser", "anotheruser"))
         digests = []
 
-        def manifest(n):
-            logs = {}
+        def manifest(n, logs=()):
+            logs = dict(logs)
             for offset in range(2):
                 with source.open("a") as out:
                     out.write(json.dumps({"type": "user", "message": {"role": "user", "content": str(n + offset)}}) + "\n")
@@ -305,8 +350,14 @@ Path('llm-dlc/index.json').write_text(json.dumps(sorted(json.loads(p.read_text()
 """
         left = f.commit("Left", {path: manifest(1), "llm-dlc/index.json": "[]", "llm-dlc/tools/sync.py": tool,
                                  "lib/a.txt": "line"})
+        # A new scanner seals the last log again. The bytes are the same and the cut ID is not.
+        _, again = CaptureStore().snapshot(source, "worker_1", "worker_1", changed)
+        self.assertEqual(again.pop("sha256"), digests[-1])
+        shared, admitted = digests[-1], json.loads((f.root / path).read_text())["logs"][digests[-1]]
+        self.assertNotEqual(again["cutId"], admitted["cutId"])
         f.jj("new", f.base)
-        right = f.commit("Right", {path: manifest(3), "llm-dlc/index.json": "{}", "llm-dlc/tools/sync.py": tool})
+        right = f.commit("Right", {path: manifest(3, {shared: {**again, "url": None}}), "llm-dlc/index.json": "{}",
+                                   "llm-dlc/tools/sync.py": tool})
         mixed = f.commit("Source overlap", {"lib/a.txt": "work"})
         f.jj("new", f.base)
         f.send("left", left)
@@ -317,5 +368,6 @@ Path('llm-dlc/index.json').write_text(json.dumps(sorted(json.loads(p.read_text()
         self.assertEqual(f.authority.ref(commit_writer.LINE), left)
         result = f.cli("land-candidate", right)
         self.assertEqual(result["evidence"]["integrity"]["errors"], 0)
-        self.assertEqual(sorted(json.loads((f.root / path).read_text())["logs"]), sorted(digests))
+        landed = json.loads((f.root / path).read_text())["logs"]
+        self.assertEqual((sorted(landed), landed[shared]), (sorted(digests), admitted))
         self.assertEqual(json.loads((f.root / "llm-dlc/index.json").read_text()), sorted(digests))

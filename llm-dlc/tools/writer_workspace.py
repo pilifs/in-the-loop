@@ -426,8 +426,22 @@ def _retire_resolution(authority, name, folder, incoming, receipt):
         return {**receipt, "resolutionWorkspace": "retained"}
 
 
+def _rehearse(services, authority, old, candidate, producer_root):
+    """Run admission's own checks on a candidate that nobody submits. A log from before cuts is archived as usual."""
+    from writer_checks import Evidence
+
+    check = Evidence(authority, services, producer_root=producer_root)
+    tree = authority.call("show", "-s", "--format=%T", candidate).decode().strip()
+    request = {"before": old, "candidate": candidate, "tree": tree, "paths": authority.changes(old, candidate),
+               "policy": check.policy(candidate)}
+    return check.evaluate(request, authority.ancestor(candidate, old))["integrity"]
+
+
 def land_candidate(services, authority, target, message=None, *, dry_run=False, prepare_on_conflict=False):
-    """Admit one immutable producer head, rebuilding only the merge on a lost race."""
+    """Admit one immutable producer head, rebuilding only the merge on a lost race.
+
+    A dry run takes the same path and is refused for the same reasons. It stops before the submission and drops its merge.
+    """
     import early_setup
     import queue_state
     from sync_commands.writer import attributed, check_owners, submit
@@ -460,19 +474,24 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
         return prior if dry_run else _retire_resolution(authority, target, folder, incoming, prior)
     old = authority.ref(LINE)
     check_owners(authority, old, incoming)
-    if dry_run:
-        return {"state": "planned", "before": old, "incoming": incoming, "submission": submission}
     if (prepare_on_conflict and RESOLUTION_PREFIX + incoming in workspaces
             and not authority.ancestor(incoming, old)):
         return _resolution(authority, old, incoming)
     mode = authority.mode()
+    if dry_run and mode["mode"] != "active":
+        raise WriterError("writer intake is paused at the cutover barrier")
     selection = {"incoming": incoming, "mode": mode}
     if folder:
         selection.update(workspace=target, folder=str(folder))
+
+    def fence(_request=None):
+        if resolve() != incoming or authority.mode() != mode:
+            return "producer head or writer generation changed"
+
     previous = None
     for _ in range(3):
-        if resolve() != incoming or authority.mode() != mode:
-            raise WriterError("producer head or writer generation changed")
+        if reason := fence():
+            raise WriterError(reason)
         old = authority.ref(LINE)
         candidate = incoming
         if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
@@ -486,10 +505,23 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
                     raise WriterError(reason)
                 check_owners(authority, old, incoming)
                 return _resolution(authority, old, incoming, updates=conflict.updates)
-
-        def fence(request):
-            if resolve() != incoming or authority.mode() != mode:
-                return "producer head or writer generation changed"
+        if dry_run:
+            try:
+                integrity = _rehearse(services, authority, old, candidate, folder)
+                # A scan can outlast the selected head, owner or generation.
+                # Recheck before reporting success and retry a moving line.
+                check_owners(authority, old, candidate)
+                if reason := fence():
+                    raise WriterError(reason)
+                current = authority.ref(LINE)
+                if current != old:
+                    result = {"state": "stale", "incoming": incoming, "expected": old, "observed": current}
+                    continue
+                return {"state": "planned", "before": old, "incoming": incoming, "submission": submission,
+                        "integrity": integrity}
+            finally:
+                if candidate != incoming:
+                    abandon_candidate(root, candidate)
 
         result = submit(services, authority, submission, old, candidate, producer_root=folder,
                         producer=attributed(services, incoming), fence=fence, predecessor=previous, selection=selection)
