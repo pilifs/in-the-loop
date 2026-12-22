@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-22T03:08:39.286Z",
-  "ended": "2026-12-22T03:56:25.709Z",
-  "duration_seconds": 2866,
+  "ended": "2026-12-22T03:58:27.435Z",
+  "duration_seconds": 2988,
   "stats": {
-    "turns": 5,
-    "api_calls": 31,
-    "tool_calls": 57,
+    "turns": 8,
+    "api_calls": 35,
+    "tool_calls": 64,
     "tool_errors": 2,
-    "compactions": 1,
-    "peak_context_tokens": 166188,
+    "compactions": 2,
+    "peak_context_tokens": 167396,
     "usage": {
-      "input_tokens": 64,
-      "output_tokens": 31281,
-      "cache_read_input_tokens": 3339849,
-      "cache_creation_input_tokens": 297367
+      "input_tokens": 72,
+      "output_tokens": 36346,
+      "cache_read_input_tokens": 3629576,
+      "cache_creation_input_tokens": 352781
     }
   },
   "tools": {
-    "Bash": 57
+    "Bash": 64
   },
   "files_touched": [],
   "context_windows": [
@@ -50,24 +50,38 @@
     {
       "index": 1,
       "started": "2026-12-22T03:22:46.811Z",
-      "ended": "2026-12-22T03:56:25.709Z",
+      "ended": "2026-12-22T03:57:03.009Z",
       "turns": 4,
-      "api_calls": 15,
+      "api_calls": 16,
       "usage": {
-        "input_tokens": 32,
-        "output_tokens": 17371,
-        "cache_read_input_tokens": 1586149,
-        "cache_creation_input_tokens": 152071
+        "input_tokens": 34,
+        "output_tokens": 18449,
+        "cache_read_input_tokens": 1752335,
+        "cache_creation_input_tokens": 153279
       },
-      "peak_context_tokens": 166188
+      "peak_context_tokens": 167396
+    },
+    {
+      "index": 2,
+      "started": "2026-12-22T03:57:30.038Z",
+      "ended": "2026-12-22T03:58:27.435Z",
+      "turns": 3,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 3987,
+        "cache_read_input_tokens": 123541,
+        "cache_creation_input_tokens": 54206
+      },
+      "peak_context_tokens": 68323
     }
   ],
   "log": {
-    "sha256": "b5d5bc6e2944c44671a0090cfcd5d6c778f28c986434e369ecdb9847d014aa80",
-    "bytes": 681221,
-    "lines": 366,
+    "sha256": "d801e17590e91ccab90423d7dd3a962c063dfb519eb4f407e06e8302aaf12098",
+    "bytes": 758173,
+    "lines": 445,
     "gzip_bytes": null,
-    "cutId": "7c827b8515141bc6a5a5e90222af426425a41df2fce7f1d33848bc281eb0e493",
+    "cutId": "4fd86a39f4226d698245540cd27cc69f0619a8fec2a3d89efcc431762c36362a",
     "generation": 1,
     "stream": "1fdad778-5390-44fc-ad06-37c6f0a3db69"
   },
@@ -96,6 +110,14 @@
       "summary": "Setup record for boot-u26-u30-transactions: all five cases ready",
       "body": "All five task jobs passed at their first attempt. Each built both pins and ran its landed tests offline: U26 105 tests, U27 149, U28 27, U29 20 and U30 107. On the parent's code exactly one landed test fails in each case, the one for the change. Nothing was withheld.\n\nThree judgment calls are new. tests-run is enough, and only the changed module's jar differs between the two sides' class paths. U27 uses SNAPSHOT dependencies, whose Spring Framework build predates its pins. The class path joined from the changed module and spring-boot-test holds two versions of a few libraries outside U28, so the changed module goes first.\n\nThe direct tests passed (58 of 58 files), and so did the link check and setup.py check. The receipts are on the integration line at 2ebf075e40b5.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b5d5bc6e2944c44671a0090cfcd5d6c778f28c986434e369ecdb9847d014aa80"
+    },
+    {
+      "change_id": "yvqrszktvsvtmzwqswwyqxksqwyryzsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin five Spring Boot transaction-manager comparisons",
+      "body": "Registers the five merged pull requests of the brief boot-u26-u30-transactions as pinned comparisons, with brief_queue.py project-register on the setup request verification/setups/boot-u26-u30-transactions/request.json: spring-projects/spring-boot #52524 (U26, Kafka transaction listeners), #52592 (U27, Pulsar transaction defaults), #52562 (U28, the MongoDB manager Batch builds), #52399 (U29, the JDBC manager and the persistence exception setting) and #50432 (U30, Kafka Streams leave-group-on-close). Each case gets comparison.json and routing.json, and the submission is recorded under verification/project-submissions/.\n\nChecked before committing: registration exited 0; the five routing decisions equal the Decision SHA-256 values in the brief's comparison index; in the local mirror each parent is the first parent of its landing, the changed-file counts are 2, 2, 2, 2 and 3 as the brief says, and the implementation blobs equal the ones the brief names. The direct tests passed (12 suites, 240 tests). No plan, caller or measurement exists yet.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "d801e17590e91ccab90423d7dd3a962c063dfb519eb4f407e06e8302aaf12098"
     }
   ],
   "logs": {
@@ -123,6 +145,15 @@
       "lines": 366,
       "gzip_bytes": null,
       "cutId": "7c827b8515141bc6a5a5e90222af426425a41df2fce7f1d33848bc281eb0e493",
+      "stream": "1fdad778-5390-44fc-ad06-37c6f0a3db69",
+      "generation": 1
+    },
+    "d801e17590e91ccab90423d7dd3a962c063dfb519eb4f407e06e8302aaf12098": {
+      "url": null,
+      "bytes": 758173,
+      "lines": 445,
+      "gzip_bytes": null,
+      "cutId": "4fd86a39f4226d698245540cd27cc69f0619a8fec2a3d89efcc431762c36362a",
       "stream": "1fdad778-5390-44fc-ad06-37c6f0a3db69",
       "generation": 1
     }

@@ -1,0 +1,185 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52562",
+  "revisions": {
+    "parent": "5d159c7acd57ea5ee9caf4a7be7274c6d5cd8153",
+    "fix": "ab3e42a3ea45fa3b8291325e181c980ac8aea789"
+  },
+  "entry": "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfiguration",
+  "questions": [
+    {
+      "id": "U28.1",
+      "role": "Intent",
+      "basis": "The customizers target the fallback manager. The last setter determines the observable timeout.",
+      "deployment": "runtime",
+      "control": "U28.3",
+      "expected": {
+        "parent": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=none / no receiver"
+        },
+        "fix": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=A, B / receivers=one object / receiver is the application's own instance=no / type=org.springframework.data.mongodb.MongoTransactionManager / database factory=F / timeout=29 / listeners=[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.data.mongodb.MongoTransactionManager",
+        "org.springframework.batch.core.repository.JobRepository",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "ordered"
+      ],
+      "history": "Supply no transaction manager bean. Start the Batch context and read the callback trace.",
+      "prediction": "Both expose one job repository and zero manager beans. No calls → `[A, B]` on one manager backed by F with final timeout 29.",
+      "refutation": "A manager becomes a bean, the callbacks see different instances, or 29 is missing after the merge."
+    },
+    {
+      "id": "U28.2",
+      "role": "Variation",
+      "basis": "Only callback order changed. A now writes the last value.",
+      "deployment": "runtime",
+      "control": "U28.3",
+      "expected": {
+        "parent": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=none / no receiver"
+        },
+        "fix": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=B, A / receivers=one object / receiver is the application's own instance=no / type=org.springframework.data.mongodb.MongoTransactionManager / database factory=F / timeout=11 / listeners=[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.data.mongodb.MongoTransactionManager",
+        "org.springframework.batch.core.repository.JobRepository",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "reversed"
+      ],
+      "history": "Reverse only the priorities by changing B’s order to 5.",
+      "prediction": "No calls → `[B, A]` on one manager backed by F with final timeout 11. Bean counts stay one repository and zero managers.",
+      "refutation": "The merge fixes the original order or leaves the timeout at 29."
+    },
+    {
+      "id": "U28.3",
+      "role": "Control",
+      "basis": "The supplied manager satisfies Batch’s need without constructing the fallback.",
+      "deployment": "runtime",
+      "control": "U28.3",
+      "expected": {
+        "parent": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / timeout=47 / listeners=[] / customizer calls=none / no receiver"
+        },
+        "fix": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / timeout=47 / listeners=[] / customizer calls=none / no receiver"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.data.mongodb.MongoTransactionManager",
+        "org.springframework.batch.core.repository.JobRepository",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "own-manager"
+      ],
+      "history": "Provide a single user `MongoTransactionManager(F)` with timeout 47 alongside both customizers.",
+      "prediction": "Both have one repository, that one manager bean at 47 and an empty trace.",
+      "refutation": "A customizer runs on either a hidden second manager or the user instance."
+    },
+    {
+      "id": "U28.4",
+      "role": "Challenge",
+      "basis": "Listener installation is independent of the two user callbacks. It should reach the same privately constructed object.",
+      "deployment": "runtime",
+      "control": "U28.3",
+      "expected": {
+        "parent": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=none / no receiver"
+        },
+        "fix": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=A, B / receivers=one object / receiver is the application's own instance=no / type=org.springframework.data.mongodb.MongoTransactionManager / database factory=F / timeout=29 / listeners=[L]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.data.mongodb.MongoTransactionManager",
+        "org.springframework.batch.core.repository.JobRepository",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "listener"
+      ],
+      "history": "With no manager bean, add one `TransactionExecutionListener` L to the original context. Read `getTransactionExecutionListeners()` on A’s recorded receiver after startup.",
+      "prediction": "Before, no receiver is recorded. After, `[A, B]` still yields 29 and the same receiver contains exactly `[L]`. Neither publishes a manager bean.",
+      "refutation": "A and B run but the merged receiver lacks L, contains duplicates or escapes as a bean."
+    },
+    {
+      "id": "U28.5",
+      "role": "Challenge",
+      "basis": "Boot’s transaction properties are themselves a customizer without a declared order, so they are applied after customizers that declare one. The last setter decides the timeout.",
+      "deployment": "runtime",
+      "control": "U28.3",
+      "expected": {
+        "parent": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=none / no receiver"
+        },
+        "fix": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=A, B / receivers=one object / receiver is the application's own instance=no / type=org.springframework.data.mongodb.MongoTransactionManager / database factory=F / timeout=17 / listeners=[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.data.mongodb.MongoTransactionManager",
+        "org.springframework.batch.core.repository.JobRepository",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "property"
+      ],
+      "history": "Keep A at 10 and B at 20 and add `spring.transaction.default-timeout=17s`.",
+      "prediction": "No calls → `[A, B]` on one manager backed by F with final timeout 17.",
+      "refutation": "The merged timeout is 29 or 11, or the property changes the order of A and B."
+    },
+    {
+      "id": "U28.6",
+      "role": "Variation",
+      "basis": "Boot calls a customizer only with a manager of the type it declares. A MongoDB manager is an `AbstractPlatformTransactionManager` and is no `JdbcTransactionManager`.",
+      "deployment": "runtime",
+      "control": "U28.3",
+      "expected": {
+        "parent": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=none / no receiver"
+        },
+        "fix": {
+          "return": "JobRepository beans=1 / MongoTransactionManager beans=0 [] / customizer calls=A, B, D / receivers=one object / receiver is the application's own instance=no / type=org.springframework.data.mongodb.MongoTransactionManager / database factory=F / timeout=29 / listeners=[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.data.mongodb.MongoTransactionManager",
+        "org.springframework.batch.core.repository.JobRepository",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "types"
+      ],
+      "history": "Add customizer C for `JdbcTransactionManager` at order 1 and customizer D for `AbstractPlatformTransactionManager` at order 30. Neither sets a timeout.",
+      "prediction": "No calls → `[A, B, D]` on one manager with final timeout 29. C is never called.",
+      "refutation": "C is called, D is skipped, or the calls reach different objects."
+    }
+  ]
+}

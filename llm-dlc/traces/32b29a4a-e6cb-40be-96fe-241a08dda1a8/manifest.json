@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T03:02:52.849Z",
-  "duration_seconds": 538770,
+  "ended": "2026-12-22T04:49:55.282Z",
+  "duration_seconds": 545193,
   "stats": {
-    "turns": 14,
-    "api_calls": 565,
-    "tool_calls": 588,
-    "tool_errors": 10,
-    "compactions": 5,
+    "turns": 18,
+    "api_calls": 673,
+    "tool_calls": 715,
+    "tool_errors": 12,
+    "compactions": 6,
     "peak_context_tokens": 561656,
     "usage": {
-      "input_tokens": 1132,
-      "output_tokens": 843648,
-      "cache_read_input_tokens": 162199268,
-      "cache_creation_input_tokens": 2504589
+      "input_tokens": 1350,
+      "output_tokens": 1092834,
+      "cache_read_input_tokens": 201887866,
+      "cache_creation_input_tokens": 3041736
     }
   },
   "tools": {
-    "Bash": 550,
-    "Read": 21,
-    "Write": 11,
+    "Bash": 672,
+    "Read": 24,
+    "Write": 13,
     "Edit": 6
   },
   "files_touched": [
@@ -45,10 +45,12 @@
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/plans.py",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/shared/EncodedEvent.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/shared/JsonPaths.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u26-u30-transactions/73bbf4a59ca14315ae8e7b4ad18f0442/page.template.md",
     "llm-dlc/loops/boot-u06-u10-json-conversion-results.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/project_register.py",
     "llm-dlc/tools/test_project_routing.py",
+    "verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/evidence-notes.md",
     "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/evidence-notes.md"
   ],
   "context_windows": [
@@ -125,24 +127,38 @@
     {
       "index": 5,
       "started": "2026-12-22T03:00:13.183Z",
-      "ended": "2026-12-22T03:02:52.849Z",
-      "turns": 3,
-      "api_calls": 6,
+      "ended": "2026-12-22T04:45:26.283Z",
+      "turns": 4,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 12,
-        "output_tokens": 10036,
-        "cache_read_input_tokens": 373766,
-        "cache_creation_input_tokens": 63219
+        "input_tokens": 222,
+        "output_tokens": 253077,
+        "cache_read_input_tokens": 39832948,
+        "cache_creation_input_tokens": 533775
       },
-      "peak_context_tokens": 78595
+      "peak_context_tokens": 549151
+    },
+    {
+      "index": 6,
+      "started": "2026-12-22T04:47:42.752Z",
+      "ended": "2026-12-22T04:49:55.282Z",
+      "turns": 3,
+      "api_calls": 4,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 6145,
+        "cache_read_input_tokens": 229416,
+        "cache_creation_input_tokens": 66591
+      },
+      "peak_context_tokens": 81967
     }
   ],
   "log": {
-    "sha256": "fa3ea626d1f75eb27e6cbef8e2db161f3b04423bca6b9371386c7abdf67e060d",
-    "bytes": 5194811,
-    "lines": 3998,
+    "sha256": "f1711b07adaeff5ffffeff260e5bdc8fc06cd858f2b1aca6d08b2433ac3bafa5",
+    "bytes": 6373393,
+    "lines": 4870,
     "gzip_bytes": null,
-    "cutId": "d35e983d4b065e27bae101eb0e7c3369a922e604a5a3d10d74d9c35fd32adec9",
+    "cutId": "dcc76f478446e0cc28a9add40aa4b37b661ae3112f218d8fd8bc64d2897a726b",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -275,6 +291,46 @@
       "summary": "Record pre-landing review notes for boot-u21-u25-diagnostics",
       "body": "Audited commits 0a45ac899dcc..b49cbbae20cb (yvtxnkwl..vxptlwtz, 4 commits, 69 files) against briefs/accepted/boot-u21-u25-diagnostics.md and attached the pre-landing Review & Fixer Notes annotation via brief_records.py review-notes. No fixes were required. Verified: indirect and direct tests from 0a45ac899dcc (12/12 suites, 240 tests, clean pass), test_costs.py lint, doc_links.py --from 0a45ac899dcc (222 guides, 0 errors), full local Markdown link scan (0 broken links), all 5 project_plan.py checks, all 62 JVM observations, all 828 launch classpath entries, all 4,366 archive members (13 changed) and U22's 1,269-entry fresh-builds.json binding, all plan/routing/receipt/staged-review/confirmation-request SHA-256 digests, shared helper byte-identity, jobs/test_script_inventory.py, retired.py check, and finding_numbers.py check.",
       "log_sha256": "fa3ea626d1f75eb27e6cbef8e2db161f3b04423bca6b9371386c7abdf67e060d"
+    },
+    {
+      "change_id": "yvqrszktvsvtmzwqswwyqxksqwyryzsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin five Spring Boot transaction-manager comparisons",
+      "body": "Registers the five merged pull requests of the brief boot-u26-u30-transactions as pinned comparisons, with brief_queue.py project-register on the setup request verification/setups/boot-u26-u30-transactions/request.json: spring-projects/spring-boot #52524 (U26, Kafka transaction listeners), #52592 (U27, Pulsar transaction defaults), #52562 (U28, the MongoDB manager Batch builds), #52399 (U29, the JDBC manager and the persistence exception setting) and #50432 (U30, Kafka Streams leave-group-on-close). Each case gets comparison.json and routing.json, and the submission is recorded under verification/project-submissions/.\n\nChecked before committing: registration exited 0; the five routing decisions equal the Decision SHA-256 values in the brief's comparison index; in the local mirror each parent is the first parent of its landing, the changed-file counts are 2, 2, 2, 2 and 3 as the brief says, and the implementation blobs equal the ones the brief names. The direct tests passed (12 suites, 240 tests). No plan, caller or measurement exists yet.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "74da5957793273bca3beb0c989a3a72cbc1afd9563bb4becca395a9d062becac"
+    },
+    {
+      "change_id": "wuwsuuoovqxwymqkswpwyrzmrqvrxkox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 33 Spring Boot transaction histories (verification pending)",
+      "body": "Freezes the plans of the five comparisons of the brief boot-u26-u30-transactions before any measurement: for each of spring-projects/spring-boot #52524 (U26), #52592 (U27), #52562 (U28), #52399 (U29) and #50432 (U30) the setup handoff, plan.json with its predictions, the caller sources under public/caller, the deployment (the changed module's runtime scope followed by core/spring-boot-test's, 138, 141, 128, 149 and 138 entries, as setup's receipts record them) and the job manifest. The 33 rows are the brief's 20 and 13 added by this run: an application-supplied manager for Kafka and JDBC, the timeout property on the Kafka manager, one transaction through the Kafka and the Pulsar manager on provider doubles, the Pulsar manager with transactions not enabled and with both transaction defaults, the timeout property and customizers of other types on the manager Batch builds, the old exception-translation key alone, and three rows on what Boot's Kafka Streams configurer assigns when the leave-group property is omitted.\n\nThe providers are hand-written doubles (JDK dynamic proxies) in place of Mockito mocks, so that no agent runs in the observation JVM. Predictions were derived from the pinned Boot sources and from the tagged sources of Spring Framework 7.0.10, Spring for Apache Kafka 4.0.8 and 4.1.0, Spring for Apache Pulsar 2.0.8, Spring Data MongoDB 5.1.2 and Spring Batch 6.0.6. No caller was run: the five callers compile against the fix and the parent class paths on Temurin 25.0.5+8 without warnings, the doubles passed 13 checks on the JDK alone, project_plan.py check exits 0 for all five (7, 7, 6, 6 and 7 questions, no first blocker), and the direct tests passed (12 suites, 240 tests).\n\nJobs of batch boot-u26-u30-transactions-observations, one per comparison: 20261222-040059-boot-u26-u30-transac-u26-2152527c, 20261222-040059-boot-u26-u30-transac-u27-5d83ec34, 20261222-040059-boot-u26-u30-transac-u28-94a03e4b, 20261222-040059-boot-u26-u30-transac-u29-d7cf1e60 and 20261222-040059-boot-u26-u30-transac-u30-26a6a8d5.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "05112eccd9b5e27e16ad6effd9b925c02b4485edcea60d7560556de50740386b"
+    },
+    {
+      "change_id": "qtmulqqprwvyynzylytomwrwoxxrlsvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the investigation of a Spring Boot Kafka Streams finding",
+      "body": "Adds evidence-notes.md to the comparison of spring-projects/spring-boot #50432 (U30 of the brief boot-u26-u30-transactions). The five observation jobs of batch boot-u26-u30-transactions-observations passed on their first attempt and were collected in 34f3adc8f762: all 66 observations of the 33 registered histories equal their registered predictions (24 histories changed, 9 stayed the same, 8 of them controls), and all 1,388 launch entries have the digests setup recorded.\n\nOne history was registered as a predicted problem and matched (RC-7573bff741, row U30.5): with spring.kafka.streams.leave-group-on-close not set, the merged configurer assigns false to a Kafka Streams factory, so a factory an application had already set to leave its group is reset, where the parent's configurer assigns nothing. Rows U30.6 and U30.7 bound the reach: an application configurer with the default order runs after Boot's and still decides, and only one at the highest precedence, which runs before Boot's, is overridden. The pull request's description says nothing changes unless the property is set; the configurer treats its other settings the same way on both revisions. Upstream main (4f153f065644) has the same lines, the change shipped in 4.2.0, and a search of issues, pull requests and release notes found no report.\n\nIt was investigated once on the recorded evidence and is held as ambiguous: an extension point, impact plausible and not shown, introduced by the change, no upstream match. The assessment previewed against the prepared case (review_candidates.py preview, exit 0) and is not recorded; that is the watcher's to do after landing. The direct tests passed (12 suites, 240 tests) and the link check found 0 unresolved links.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "3994c169d0c2119a63c55ce81782e3cc097a5e646d88b5f560793e9d9d59a51b"
+    },
+    {
+      "change_id": "puylmytyyvwltppnknxtnxustlolnrxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report five Spring Boot transaction comparisons, all as predicted",
+      "body": "Adds llm-dlc/loops/boot-u26-u30-transactions-results.md, the results page of the brief boot-u26-u30-transactions: spring-projects/spring-boot #52524 (U26), #52592 (U27), #52562 (U28), #52399 (U29) and #50432 (U30), each observed on its parent and its landing. All 66 observations of the 33 registered histories (the brief's 20 rows and 13 added before measurement) equal their registered predictions: 24 histories changed, 9 stayed the same, 8 of them controls, and nothing differed unexpectedly. Every result is a finite original-JVM observation; no bounded proof was attempted.\n\nWhat the page reports beyond the brief's rows: a transaction through the configured Kafka manager calls the listeners in order around the producer's calls (U26.7); after #52592 the Pulsar client's transaction builder is given the application timeout plus one second (U27.6); spring.transaction.default-timeout is applied after ordered customizers on the manager Batch builds (U28.5); the translating JDBC manager rolls back after a failed commit and the plain one does not, and the old property key alone no longer selects the plain manager (U29); and with the leave-group property omitted the merged Kafka Streams configurer assigns false (U30.5, RC-7573bff741, held as ambiguous), which a configurer with the default order still overrides (U30.6) and one at the highest precedence does not (U30.7).\n\nChecked before committing: the audit of the second staging found 66 of 66 sides equal on three readings each, all five reviews in state reported, and all 1,388 launch entries with the digests setup recorded; the page's times and receipt digests are read from the collected receipts in 34f3adc8f762; no relative link is missing apart from the 15 review and run files that arrive at landing, and the link check found 0 unresolved links. There was no test to run for a page.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "bcd520e4e0ed85f29c860595a4c2aad087af0fadbe47653c350c7ef94339cf1f"
+    },
+    {
+      "change_id": "qtstuzrnklswxyqtkmmqmuzuupsrzkkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for boot-u26-u30-transactions",
+      "body": "Audited commits c84b5b62e270..5af79e2dd75b (yvqrszkt..puylmyty, 4 commits, 78 files) against briefs/accepted/boot-u26-u30-transactions.md and attached the pre-landing Review & Fixer Notes annotation via brief_records.py review-notes. No fixes were required. Verified: indirect and direct tests from c84b5b62e270 (12/12 suites, 240 tests, clean pass), test_costs.py lint, doc_links.py --from c84b5b62e270 (222 guides, 0 errors), full local Markdown link scan (0 broken links), all 5 project_plan.py checks, all 66 JVM observations, all 1,388 launch classpath entries, all 374 archive members (23 changed, 22 .class), all plan/routing/receipt/staged-review/confirmation-request SHA-256 digests, shared helper byte-identity across all 5 helpers, jobs/test_script_inventory.py, retired.py check, finding_numbers.py check, and sync.py check (0 errors, 0 warnings).",
+      "log_sha256": "f1711b07adaeff5ffffeff260e5bdc8fc06cd858f2b1aca6d08b2433ac3bafa5"
     }
   ],
   "logs": {
@@ -419,6 +475,51 @@
       "lines": 3998,
       "gzip_bytes": null,
       "cutId": "d35e983d4b065e27bae101eb0e7c3369a922e604a5a3d10d74d9c35fd32adec9",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "74da5957793273bca3beb0c989a3a72cbc1afd9563bb4becca395a9d062becac": {
+      "url": null,
+      "bytes": 5426541,
+      "lines": 4111,
+      "gzip_bytes": null,
+      "cutId": "630b125b0cfbeef87263a91f4a27b5e0efd40ee51aebc9660d5f4c8559176eec",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "05112eccd9b5e27e16ad6effd9b925c02b4485edcea60d7560556de50740386b": {
+      "url": null,
+      "bytes": 5886791,
+      "lines": 4426,
+      "gzip_bytes": null,
+      "cutId": "f697a19c120065b7d8e22b93b1a4dbcc13eae51d7a065039ef27a369a7fc2bb8",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "3994c169d0c2119a63c55ce81782e3cc097a5e646d88b5f560793e9d9d59a51b": {
+      "url": null,
+      "bytes": 6213568,
+      "lines": 4697,
+      "gzip_bytes": null,
+      "cutId": "95742362bbaa015b123123f647284cc281a253af74b6d426335f5a15587bdd29",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "bcd520e4e0ed85f29c860595a4c2aad087af0fadbe47653c350c7ef94339cf1f": {
+      "url": null,
+      "bytes": 6276757,
+      "lines": 4754,
+      "gzip_bytes": null,
+      "cutId": "4b4eb38136db43e7695b69e87c046c9dfb3e5781e376d9d95ce74b4e8a7d3641",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "f1711b07adaeff5ffffeff260e5bdc8fc06cd858f2b1aca6d08b2433ac3bafa5": {
+      "url": null,
+      "bytes": 6373393,
+      "lines": 4870,
+      "gzip_bytes": null,
+      "cutId": "dcc76f478446e0cc28a9add40aa4b37b661ae3112f218d8fd8bc64d2897a726b",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }

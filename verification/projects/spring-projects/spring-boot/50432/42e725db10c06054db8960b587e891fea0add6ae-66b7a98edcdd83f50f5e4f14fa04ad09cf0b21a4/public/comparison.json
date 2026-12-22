@@ -1,0 +1,210 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/50432",
+  "revisions": {
+    "parent": "42e725db10c06054db8960b587e891fea0add6ae",
+    "fix": "66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4"
+  },
+  "entry": "org.springframework.boot.kafka.autoconfigure.KafkaProperties",
+  "questions": [
+    {
+      "id": "U30.1",
+      "role": "Intent",
+      "basis": "The deployment flag asks for the same choice as the caller’s explicit `setLeaveGroupOnClose(true)`.",
+      "deployment": "runtime",
+      "control": "U30.3",
+      "expected": {
+        "parent": {
+          "return": "leave-group calls=[] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+        },
+        "fix": {
+          "return": "leave-group calls=[true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+        "org.springframework.boot.kafka.autoconfigure.KafkaProperties",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.kafka.config.StreamsBuilderFactoryBean",
+        "org.springframework.kafka.config.StreamsBuilderFactoryBeanConfigurer"
+      ],
+      "args": [
+        "property",
+        "true"
+      ],
+      "history": "Set `spring.kafka.streams.leave-group-on-close=true`.",
+      "prediction": "No leave-group assignment and effective false → assignment of true and effective true. Auto-start remains false.",
+      "refutation": "The property binds but no true value reaches the public recipient, or startup is re-enabled."
+    },
+    {
+      "id": "U30.2",
+      "role": "Variation",
+      "basis": "A false setting should produce the opposite choice to true. A recorded call distinguishes application of the setting from the initial value.",
+      "deployment": "runtime",
+      "control": "U30.3",
+      "expected": {
+        "parent": {
+          "return": "leave-group calls=[] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+        },
+        "fix": {
+          "return": "leave-group calls=[false] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+        "org.springframework.boot.kafka.autoconfigure.KafkaProperties",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.kafka.config.StreamsBuilderFactoryBean",
+        "org.springframework.kafka.config.StreamsBuilderFactoryBeanConfigurer"
+      ],
+      "args": [
+        "property",
+        "false"
+      ],
+      "history": "Change only that property to `false`.",
+      "prediction": "No assignment → explicit false. The effective flag is false on both.",
+      "refutation": "The merged configuration forces true or never passes the explicit false value."
+    },
+    {
+      "id": "U30.3",
+      "role": "Control",
+      "basis": "The PR identifies false as the pre-existing factory default. The separate startup property still applies.",
+      "deployment": "runtime",
+      "control": "U30.3",
+      "expected": {
+        "parent": {
+          "return": "leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+        },
+        "fix": {
+          "return": "leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+        "org.springframework.boot.kafka.autoconfigure.KafkaProperties",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.kafka.config.StreamsBuilderFactoryBean",
+        "org.springframework.kafka.config.StreamsBuilderFactoryBeanConfigurer"
+      ],
+      "args": [
+        "omitted"
+      ],
+      "history": "Omit the leave-group property.",
+      "prediction": "Both retain effective false and configure auto-start to false.",
+      "refutation": "The option opts in by default or the neighboring startup setting changes."
+    },
+    {
+      "id": "U30.4",
+      "role": "Challenge",
+      "basis": "A configuration object describes the application settings for each recipient. Its effect must survive a second use.",
+      "deployment": "runtime",
+      "control": "U30.3",
+      "expected": {
+        "parent": {
+          "return": "first: leaveGroupOnClose=false / autoStartup=false / second: leaveGroupOnClose=false / autoStartup=false / first after the second: leaveGroupOnClose=false / autoStartup=false"
+        },
+        "fix": {
+          "return": "first: leaveGroupOnClose=true / autoStartup=false / second: leaveGroupOnClose=true / autoStartup=false / first after the second: leaveGroupOnClose=true / autoStartup=false"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+        "org.springframework.boot.kafka.autoconfigure.KafkaProperties",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.kafka.config.StreamsBuilderFactoryBean",
+        "org.springframework.kafka.config.StreamsBuilderFactoryBeanConfigurer"
+      ],
+      "args": [
+        "twice",
+        "true"
+      ],
+      "history": "Keep the true setting and apply the same configurer to two independent recipients initially set to false, clearing their setup logs first.",
+      "prediction": "Effective flags are `[false, false]` → `[true, true]`, with auto-start disabled on each.",
+      "refutation": "One recipient retains false on the merge, or configuring the second undoes the first."
+    },
+    {
+      "id": "U30.5",
+      "role": "Remaining defect",
+      "basis": "The merged property is a primitive boolean that is false when nothing is set, and the configurer passes it on every use. It cannot tell an omitted property from one set to false.",
+      "deployment": "runtime",
+      "control": "U30.3",
+      "expected": {
+        "parent": {
+          "return": "set to true by the application, then configured: configurer's leave-group calls=[] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"
+        },
+        "fix": {
+          "return": "set to true by the application, then configured: configurer's leave-group calls=[false] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+        "org.springframework.boot.kafka.autoconfigure.KafkaProperties",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.kafka.config.StreamsBuilderFactoryBean",
+        "org.springframework.kafka.config.StreamsBuilderFactoryBeanConfigurer"
+      ],
+      "args": [
+        "preset"
+      ],
+      "history": "Omit the leave-group property. On a fresh recipient call `setLeaveGroupOnClose(true)` as an application would, clear the log and apply Boot’s configurer.",
+      "prediction": "The configurer assigns nothing and the flag stays true → the configurer assigns false and the flag is false.",
+      "refutation": "The merged configurer leaves the true flag alone when the property is omitted, or the parent already resets it."
+    },
+    {
+      "id": "U30.6",
+      "role": "Variation",
+      "basis": "Boot’s configurer has the highest precedence, and an application’s configurer has order 0 unless it says otherwise. The application’s assignment therefore comes last.",
+      "deployment": "runtime",
+      "control": "U30.3",
+      "expected": {
+        "parent": {
+          "return": "configurers in the order Spring applies them=[Boot's, the application's] / leave-group calls=[true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"
+        },
+        "fix": {
+          "return": "configurers in the order Spring applies them=[Boot's, the application's] / leave-group calls=[false, true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+        "org.springframework.boot.kafka.autoconfigure.KafkaProperties",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.kafka.config.StreamsBuilderFactoryBean",
+        "org.springframework.kafka.config.StreamsBuilderFactoryBeanConfigurer"
+      ],
+      "args": [
+        "own-default"
+      ],
+      "history": "Omit the property and add a `StreamsBuilderFactoryBeanConfigurer` bean of the application’s own, with the default order, that calls `setLeaveGroupOnClose(true)`. Apply the context’s configurers to a fresh recipient in the order Spring gives them.",
+      "prediction": "Boot’s configurer runs first on both, and the flag ends true on both. The recorded assignments are `[true]` → `[false, true]`.",
+      "refutation": "The flag ends false on either revision, or the application’s configurer runs first."
+    },
+    {
+      "id": "U30.7",
+      "role": "Challenge",
+      "basis": "Two configurers of equal order are applied in the order their beans were registered, and an application’s beans are registered before Boot’s. The merged configurer then assigns false last.",
+      "deployment": "runtime",
+      "control": "U30.3",
+      "expected": {
+        "parent": {
+          "return": "configurers in the order Spring applies them=[the application's, Boot's] / leave-group calls=[true] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]"
+        },
+        "fix": {
+          "return": "configurers in the order Spring applies them=[the application's, Boot's] / leave-group calls=[true, false] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+        "org.springframework.boot.kafka.autoconfigure.KafkaProperties",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.kafka.config.StreamsBuilderFactoryBean",
+        "org.springframework.kafka.config.StreamsBuilderFactoryBeanConfigurer"
+      ],
+      "args": [
+        "own-first"
+      ],
+      "history": "As U30.6, with the application’s configurer at `Ordered.HIGHEST_PRECEDENCE`, the order Boot’s own configurer has.",
+      "prediction": "The application’s configurer runs first on both. The flag ends true → false, and the recorded assignments are `[true]` → `[true, false]`.",
+      "refutation": "The merged flag ends true, or Boot’s configurer runs first."
+    }
+  ]
+}

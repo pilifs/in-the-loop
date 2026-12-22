@@ -1,0 +1,207 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52524",
+  "revisions": {
+    "parent": "4f67ceb843a890b56bf37cdcd0144729c1f553de",
+    "fix": "ada21161199a13bab8044c4898915f6f08af1ddc"
+  },
+  "entry": "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+  "questions": [
+    {
+      "id": "U26.1",
+      "role": "Intent",
+      "basis": "Boot collects ordered listeners. Lower order values take precedence over registration order.",
+      "deployment": "runtime",
+      "control": "U26.3",
+      "expected": {
+        "parent": {
+          "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[]"
+        },
+        "fix": {
+          "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[A, B]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.kafka.transaction.KafkaTransactionManager",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "ordered"
+      ],
+      "history": "Start with both listeners and a transactional producer prefix.",
+      "prediction": "`[]` → `[A, B]` exactly once each.",
+      "refutation": "The merge reports no listeners, duplicates or `[B, A]`."
+    },
+    {
+      "id": "U26.2",
+      "role": "Variation",
+      "basis": "The priority reversal places B ahead of A without moving either bean definition.",
+      "deployment": "runtime",
+      "control": "U26.3",
+      "expected": {
+        "parent": {
+          "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[]"
+        },
+        "fix": {
+          "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[B, A]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.kafka.transaction.KafkaTransactionManager",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "reversed"
+      ],
+      "history": "Reverse only the declared priority by changing B’s order from 20 to 5.",
+      "prediction": "`[]` → `[B, A]`.",
+      "refutation": "The merged order remains `[A, B]` or one identity is missing."
+    },
+    {
+      "id": "U26.3",
+      "role": "Control",
+      "basis": "Listener beans do not independently enable transactional producers.",
+      "deployment": "runtime",
+      "control": "U26.3",
+      "expected": {
+        "parent": {
+          "return": "listener beans=2 / KafkaTransactionManager beans=0 [] / TransactionManager beans of any kind=0 / container factory manager=none"
+        },
+        "fix": {
+          "return": "listener beans=2 / KafkaTransactionManager beans=0 [] / TransactionManager beans of any kind=0 / container factory manager=none"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.kafka.transaction.KafkaTransactionManager",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "no-prefix"
+      ],
+      "history": "Keep the two listeners but omit the transaction ID prefix.",
+      "prediction": "Both contexts have zero `KafkaTransactionManager` beans.",
+      "refutation": "A manager appears without the enabling property."
+    },
+    {
+      "id": "U26.4",
+      "role": "Challenge",
+      "basis": "The container factory should receive the unique Kafka transaction manager with all its registrations intact.",
+      "deployment": "runtime",
+      "control": "U26.3",
+      "expected": {
+        "parent": {
+          "return": "container factory=org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory / its manager=the KafkaTransactionManager bean / timeout=-1 / listeners=[]"
+        },
+        "fix": {
+          "return": "container factory=org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory / its manager=the KafkaTransactionManager bean / timeout=-1 / listeners=[A, B]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.kafka.transaction.KafkaTransactionManager",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "container"
+      ],
+      "history": "Use the original priorities and retrieve `ConcurrentKafkaListenerContainerFactory`. Follow `getContainerProperties().getKafkaAwareTransactionManager()` and inspect its listener list.",
+      "prediction": "On both, this is the same manager as the bean. Its listeners go from `[]` to `[A, B]`.",
+      "refutation": "The factory has no manager, uses a separate instance or loses the ordered registrations."
+    },
+    {
+      "id": "U26.5",
+      "role": "Control",
+      "basis": "Boot declares its manager for the case that the application has none. Customizers are applied where Boot builds a manager, and a manager the application supplies is not Boot’s to change.",
+      "deployment": "runtime",
+      "control": "U26.5",
+      "expected": {
+        "parent": {
+          "return": "KafkaTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / timeout=43 / listeners=[] / container factory manager=the KafkaTransactionManager bean"
+        },
+        "fix": {
+          "return": "KafkaTransactionManager beans=1 [ordersTransactionManager] / the application's own instance=yes / timeout=43 / listeners=[] / container factory manager=the KafkaTransactionManager bean"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.kafka.transaction.KafkaTransactionManager",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "own-manager"
+      ],
+      "history": "Add a `KafkaTransactionManager` bean of the application’s own, built on the auto-configured producer factory with `setDefaultTimeout(43)`. Keep the prefix and both listeners, and set `spring.transaction.default-timeout=17s`.",
+      "prediction": "Both contexts have that one manager bean, the application’s own instance, with timeout 43 and no listeners. The container factory holds the same object.",
+      "refutation": "Either revision adds a second manager, rewrites 43 or installs a listener on the supplied instance."
+    },
+    {
+      "id": "U26.6",
+      "role": "Variation",
+      "basis": "The listeners reach the manager through Boot’s transaction manager customizers, and the transaction properties are one of those customizers. A manager that is customized receives both.",
+      "deployment": "runtime",
+      "control": "U26.3",
+      "expected": {
+        "parent": {
+          "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=-1 / listeners=[]"
+        },
+        "fix": {
+          "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / type=org.springframework.kafka.transaction.KafkaTransactionManager / timeout=17 / listeners=[A, B]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.kafka.transaction.KafkaTransactionManager",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "timeout"
+      ],
+      "history": "Keep the original listeners and add `spring.transaction.default-timeout=17s`.",
+      "prediction": "Timeout -1 and `[]` → timeout 17 and `[A, B]`.",
+      "refutation": "The merge installs the listeners and leaves the timeout at -1, or the parent sets the timeout."
+    },
+    {
+      "id": "U26.7",
+      "role": "Challenge",
+      "basis": "Spring’s transaction manager base class calls its registered listeners around the begin and the commit of each transaction, in list order. A manager without registrations calls none.",
+      "deployment": "runtime",
+      "control": "U26.3",
+      "expected": {
+        "parent": {
+          "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / producer factory=the application's / one transaction: factory.createProducer(null), producer.beginTransaction, body, producer.commitTransaction, producer.close / completed=true"
+        },
+        "fix": {
+          "return": "KafkaTransactionManager beans=1 [kafkaTransactionManager] / producer factory=the application's / one transaction: A.beforeBegin, B.beforeBegin, factory.createProducer(null), producer.beginTransaction, A.afterBegin, B.afterBegin, body, A.beforeCommit, B.beforeCommit, producer.commitTransaction, A.afterCommit, B.afterCommit, producer.close / completed=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration",
+        "org.springframework.kafka.transaction.KafkaTransactionManager",
+        "org.springframework.transaction.support.AbstractPlatformTransactionManager"
+      ],
+      "args": [
+        "deliver"
+      ],
+      "history": "Supply a `ProducerFactory` of the application’s own that supports transactions and hands out a recording producer double. With the original listeners, begin one transaction on the auto-configured manager, record `body` and commit.",
+      "prediction": "The producer is asked to begin, commit and close, and no listener is called → the same producer calls, with A then B called before and after the begin and before and after the commit.",
+      "refutation": "The merged manager begins and commits without calling A and B, calls B first, or the parent calls a listener."
+    }
+  ]
+}
