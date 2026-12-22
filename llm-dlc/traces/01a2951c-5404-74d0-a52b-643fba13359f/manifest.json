@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-22T15:25:53.895Z",
-  "duration_seconds": 155151,
+  "ended": "2026-12-22T15:29:32.971Z",
+  "duration_seconds": 155371,
   "stats": {
     "turns": 63,
-    "api_calls": 3126,
-    "tool_calls": 5612,
+    "api_calls": 3155,
+    "tool_calls": 5667,
     "tool_errors": 84,
     "compactions": 11,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 6717085,
-      "output_tokens": 1258227,
-      "cache_read_input_tokens": 894020150,
+      "input_tokens": 6761185,
+      "output_tokens": 1264628,
+      "cache_read_input_tokens": 898871944,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2720,
-    "Bash": 2711,
+    "exec": 2749,
+    "Bash": 2737,
     "followup_task": 65,
     "send_message": 42,
     "spawn_agent": 41,
@@ -206,24 +206,24 @@
     {
       "index": 11,
       "started": "2026-12-22T15:16:53.141Z",
-      "ended": "2026-12-22T15:25:53.895Z",
+      "ended": "2026-12-22T15:29:32.971Z",
       "turns": 1,
-      "api_calls": 51,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 136586,
-        "output_tokens": 14968,
-        "cache_read_input_tokens": 5244408,
+        "input_tokens": 180686,
+        "output_tokens": 21369,
+        "cache_read_input_tokens": 10096202,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 145726
+      "peak_context_tokens": 189675
     }
   ],
   "log": {
-    "sha256": "78b2d15f42d21c102295071ae5d21596c3ee80e46116bbf447cb42cf2ba17dc3",
-    "bytes": 47096700,
-    "lines": 24975,
+    "sha256": "d6f45cf42dc459c1b069d5da9b6fe52c71b5337acfc18853f2ac18e9d3c00e7f",
+    "bytes": 47494731,
+    "lines": 25195,
     "gzip_bytes": null,
-    "cutId": "fcfb7974e806b677a10b1bcc8b74a237954099892b6525bd618cbef4f2159c30",
+    "cutId": "d03fe4cacb501638a2239d7a2798f9790ae02185a96d0b1bb41d6af475d6a0ac",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1324,6 +1324,14 @@
       "summary": "Check every setup workspace parent and pin the observed job view",
       "body": "Read every parent in one jj listing. Reject failed and malformed job reads and retry when a committed parent is missing. A later setup in the same poll can refresh the shared view, so keep the original evidence alongside each run that has a withheld decision.\n\nReproduced the missing evidence and cross-run failures, then passed all 24 early setup tests without retries. Eleven paired workspace lookups returned the same parents and took a median 39 ms instead of 78 ms.",
       "log_sha256": "78b2d15f42d21c102295071ae5d21596c3ee80e46116bbf447cb42cf2ba17dc3"
+    },
+    {
+      "change_id": "zovsykrnmqzqxwmsppmqolmkmsylmmyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Skip the unused queue read during launch reservation",
+      "body": "The launch gate already checks the queue under the writer lock. With machine limits now read from the runner, the later read no longer supplies any decision. The writer reservation test saw two reads before the change and one afterward. All 196 tests in the 11 directly affected suites passed without retries.",
+      "log_sha256": "d6f45cf42dc459c1b069d5da9b6fe52c71b5337acfc18853f2ac18e9d3c00e7f"
     }
   ],
   "logs": {
@@ -2476,6 +2484,15 @@
       "lines": 24975,
       "gzip_bytes": null,
       "cutId": "fcfb7974e806b677a10b1bcc8b74a237954099892b6525bd618cbef4f2159c30",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "d6f45cf42dc459c1b069d5da9b6fe52c71b5337acfc18853f2ac18e9d3c00e7f": {
+      "url": null,
+      "bytes": 47494731,
+      "lines": 25195,
+      "gzip_bytes": null,
+      "cutId": "d03fe4cacb501638a2239d7a2798f9790ae02185a96d0b1bb41d6af475d6a0ac",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
