@@ -492,6 +492,167 @@
     "entry": 32
    }
   },
+  "RC-3f71ce296c": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+     "at": "2026-12-22T02:51:25.565758+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "hold",
+      "assessor": "Claude Fable 5.2, domain session of boot-u21-u25-diagnostics, review of recorded evidence",
+      "basis": "The pull request states the first leftover itself: full_message is unchanged and still starts with null when there is a stack trace. It repairs the field that Graylog rejects. That is the strongest reading against a defect. The reading for one is the GELF payload specification, which gives an additional field the type string or number, and a reader of the full message who sees the word null where the application logged nothing.",
+      "checks": [
+       {
+        "detail": "full_message begins with null for the null log message, and _error_message is a JSON null for the exception without a message. short_message is a JSON null for the null log message.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+        "result": "reproduced",
+        "target": "Parent ada21161199a"
+       },
+       {
+        "detail": "full_message begins with null for the null log message, and _error_message is a JSON null for the exception without a message. short_message is the placeholder.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+        "result": "reproduced",
+        "target": "Merge 0b8c2a7ef227"
+       },
+       {
+        "detail": "A null log message with an exception without a message gives both on the parent and on the merge.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+        "result": "reproduced",
+        "target": "Both leftovers on one event, U24.4"
+       },
+       {
+        "detail": "Both builds keep the JSON string null in short_message.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+        "result": "absent",
+        "target": "The letters null logged as a message, U24.3"
+       },
+       {
+        "detail": "short_message reads the message inside the placeholder method. full_message joins the formatted message to the stack trace as text, and _error_message adapts the throwable with an adapter that is not called for null.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/core/spring-boot/src/main/java/org/springframework/boot/logging/logback/GraylogExtendedLogFormatStructuredLogFormatter.java#L78-L119",
+        "result": "source-only",
+        "target": "Members of the record at the merge"
+       },
+       {
+        "detail": "The description says full_message is unchanged and still starts with null when there is a stack trace.",
+        "evidence": "https://github.com/spring-projects/spring-boot/pull/52507",
+        "result": "source-only",
+        "target": "Scope stated by the pull request"
+       },
+       {
+        "detail": "A null additional field is skipped with a debug message, and a short_message that is not text is rejected.",
+        "evidence": "https://github.com/Graylog2/graylog2-server/blob/7.2.1/graylog2-server/src/main/java/org/graylog2/inputs/codecs/GelfDecoder.java#L176-L215",
+        "result": "source-only",
+        "target": "The decoder of graylog2-server 7.2.1"
+       },
+       {
+        "detail": "No server was started.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/plan.json",
+        "result": "not-run",
+        "target": "A Graylog server reading the record"
+       }
+      ],
+      "control": "U24.3 logs the four letters null as a message: both pins keep them as a JSON string. U24.2 and U24.5 log blank strings: both pins write the placeholder. The two events of U24.6 separate the causes: the word null in full_message follows the missing log message, and the JSON null at _error_message follows the missing exception message. The reader is a strict Jackson reader that takes no part in writing the record.",
+      "date": "2026-12-22",
+      "fixes": [],
+      "id": "RC-3f71ce296c",
+      "impact": "not-demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/plan.json",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/original-deployment.json",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/public/comparison.json",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/public/caller/EncodedEvent.java",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/public/caller/JsonPaths.java",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/public/caller/Recorder.java",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/evidence-notes.md"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-22",
+      "limits": "Two events on Temurin 25.0.5+8, Logback 1.5.38 and the two reconstructed 4.0.10-SNAPSHOT archives. No released artifact and no Graylog server was run. The Log4j2 formatter is outside the row.",
+      "obligation": "Does a GELF record written for an event without a message carry a null in any field, as a JSON null or as the text null?",
+      "origin": "pre-existing",
+      "prediction": "Registered before any run as a defect the change leaves in place: on both pins full_message begins with null and _error_message is a JSON null, and only short_message changes. Both observations matched.",
+      "public": true,
+      "rationale": "Both leftovers are real, older than the pull request and unchanged by it. The pull request names one of them as out of its scope, and the consumer it was written for accepts the record. No consumer was found that rejects or mis-shows either field. Hold without a report.",
+      "reach": "An application that logs through Logback with the GELF format and logs an exception with its own message as the log message produces both at once when that message is null. The receipt is of the public encoder called directly. The pull request reports that the merged output of that call is accepted by the decoder of graylog2-server 7.2.1, and by source reading that decoder skips a null additional field. No Graylog server was run.",
+      "review": "reviewed",
+      "revisit": "Reopen on a GELF consumer that rejects or mis-shows a null additional field or a full message that begins with null.",
+      "scope": "Spring Boot's Logback structured encoder with the GELF format on the two #52507 builds, called directly, for an event with an exception attached whose log message is null or whose exception has no message.",
+      "search": "Searched open and closed issues and pull requests of spring-projects/spring-boot on 2026-12-22 for GELF with null, full_message and short_message. No report of either leftover. Related and distinct: #52507 (this change), its forward ports #52546 and #52547, and #42158 (the pull request that added the format). The main branch on that day has the same lines. Release notes were not searched.",
+      "subject": "spring-projects/spring-boot #52507 · U24.6 · RC-3f71ce296c · original · ada21161199a → 0b8c2a7ef227",
+      "summary": "On the landing short_message carries the placeholder for a null log message. On both builds full_message still begins with the text null for that event, and _error_message is a JSON null for an exception without a message.",
+      "surface": "public-api",
+      "title": "The Logback GELF record keeps the text null in full_message and a JSON null in _error_message beside the repaired short_message",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-3f71ce296c",
+      "revisions": {
+       "parent": "ada21161199a13bab8044c4898915f6f08af1ddc",
+       "fix": "0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/52507",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/review.json",
+      "claim": "U24.6",
+      "kind": "remaining-defect",
+      "statement": "First event: `short_message` is null → `(blank)`, and on both `full_message` begins with the text `null` before the exception line. Second event: on both `_error_message` is present with JSON null.",
+      "question": null,
+      "domain": "Encode an event with a null message and `new RuntimeException(\"boom\")`, then one with message `hold` and a message-less `RuntimeException`.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+       },
+       "fix": {
+        "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "75793b7fea5476755191210036d3dd9b52d68200cb5de3603e9d016556c3eb8c",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "de440eab6fda5b8b1d8730d88b72544f20647b45a0ea98e5ea9db09784372b9f",
+      "controlHeld": true,
+      "controls": "57eca9cf126136ac7e8fb6c0f431749b5270e57f2f206316a98d5b66cf9eab16",
+      "deployment": "e03222b1e01630cf1c53f4b706d3512aa1e8797e8d6aa44f8586f7f6e852ac6c",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/evidence-notes.md": "86130d3071f54dc96c7f5e32066bdd42bf6d14ae69b8b2206d0632f5c3193757",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/original-deployment.json": "87742cd820bde83749357700216e4eab76e61d14e6cacfa7c98bdeef0e028041",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/plan.json": "d21a124d200d7fb323c6009a001b5ee993a0a5596ae85374c49b83680eba5c98",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/public/caller/EncodedEvent.java": "cdc63ad09799b8fa4190f648cf39cfb90df277468ce8d877472c56dd92149679",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/public/caller/JsonPaths.java": "bdfb22f667416a7c2cf65a82746034155bdda5b63b2603d1a44e429f69488b50",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/public/caller/PublicCaller.java": "5280f7e964058b32118e63d00fac11183ee0158b841a5699779a27ed5adeac52",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/public/comparison.json": "59fc19ed4b383c2e6ab1c5d60d412382b2875079c9e856891e14a919d45908c3",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/public/runtime.json": "26c630a5a5f55381400d9317385be9278a20ca17a5f07d358ab27efa4e09f61f",
+       "verification/projects/spring-projects/spring-boot/52507/ada21161199a13bab8044c4898915f6f08af1ddc-0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7/runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json": "0aac9b5a792b66c8049438df574c424ff443bbb87a870316a6ba56dd3a25a25b"
+      }
+     },
+     "evidenceSha256": "7ed7ba11aeca725471bfaee1677169f50a3cfc5611b7743a0eeccc218416d5fc",
+     "revision": "6c7461f73a29e3bdb7090036e09a619bbb6908f97fc7d6e6661a7a67f7e02252"
+    }
+   ]
+  },
   "RC-54dc3ee1c3": {
    "classification": "artefact",
    "why": "All three claims of the first assessment, the control among them, threw RuntimeException on both revisions. The later assessment processor-path-1 registers that failure as a missing-dependency control (the processor path without org.jspecify's annotations: RuntimeException caused by NoClassDefFoundError) and observes it on both revisions, while with the path complete the same histories return their values. The failure was the deployment's, not the change's. The first run kept no cause chain, so this rests on the later assessment reproducing it.",
