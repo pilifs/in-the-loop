@@ -12,35 +12,37 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-22T17:36:36.323Z",
-  "duration_seconds": 71167,
+  "ended": "2026-12-22T18:14:53.546Z",
+  "duration_seconds": 73464,
   "stats": {
-    "turns": 15,
-    "api_calls": 760,
-    "tool_calls": 1309,
-    "tool_errors": 10,
-    "compactions": 15,
+    "turns": 18,
+    "api_calls": 832,
+    "tool_calls": 1401,
+    "tool_errors": 12,
+    "compactions": 16,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 1542,
-      "output_tokens": 1350648,
-      "cache_read_input_tokens": 224347596,
-      "cache_creation_input_tokens": 6995002
+      "input_tokens": 1692,
+      "output_tokens": 1446693,
+      "cache_read_input_tokens": 244317577,
+      "cache_creation_input_tokens": 7303541
     }
   },
   "tools": {
-    "Bash": 1286,
-    "Read": 10,
+    "Bash": 1371,
+    "Read": 15,
+    "Write": 4,
     "Agent": 3,
     "ListAgents": 2,
     "SendMessage": 2,
     "ToolSearch": 2,
-    "Write": 2,
     "Skill": 1,
     "TaskStop": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/reports/multi-brief-cleanup-plan-2026-12-22.md",
+    "~/.cache/in-the-loop/reports/multi-brief-streams-plan-2026-12-22.md",
+    "~/.cache/in-the-loop/reports/queue-cleanup-landing-2026-12-22.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/multi-brief-orchestration.md"
   ],
   "context_windows": [
@@ -257,24 +259,38 @@
     {
       "index": 15,
       "started": "2026-12-22T17:17:43.929Z",
-      "ended": "2026-12-22T17:36:36.323Z",
+      "ended": "2026-12-22T17:42:43.110Z",
       "turns": 0,
-      "api_calls": 75,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 150,
-        "output_tokens": 90930,
-        "cache_read_input_tokens": 17905966,
-        "cache_creation_input_tokens": 364654
+        "input_tokens": 202,
+        "output_tokens": 122507,
+        "cache_read_input_tokens": 29004106,
+        "cache_creation_input_tokens": 444196
       },
-      "peak_context_tokens": 386205
+      "peak_context_tokens": 465747
+    },
+    {
+      "index": 16,
+      "started": "2026-12-22T17:42:44.376Z",
+      "ended": "2026-12-22T18:14:53.546Z",
+      "turns": 3,
+      "api_calls": 46,
+      "usage": {
+        "input_tokens": 98,
+        "output_tokens": 64468,
+        "cache_read_input_tokens": 8871841,
+        "cache_creation_input_tokens": 228997
+      },
+      "peak_context_tokens": 254184
     }
   ],
   "log": {
-    "sha256": "351eaf3ac571e7a90746ac71b9bd92eb50b683698312c6a1f94a936ae01942c6",
-    "bytes": 16391702,
-    "lines": 8981,
+    "sha256": "7049e2597135f7731d78a2c9bd48f0ed1d6548fc132abbbefe0caadc0a654a60",
+    "bytes": 17082721,
+    "lines": 9640,
     "gzip_bytes": null,
-    "cutId": "1e78cf16439730819b9df943f60c564394099ab029b9d60a72ce37770b0fb7f9",
+    "cutId": "852afe38d2f6f4f308e90ac02f91bf228ff796ff07e6da4f06448037dd11abe7",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -303,7 +319,7 @@
         "bytes": 1788099,
         "lines": 819,
         "gzip_bytes": null,
-        "cutId": "8f4d07b7f2a960a15654e24b259a66c676cd9a50cc76ea448b4e37a1aceac470",
+        "cutId": "84ed36decfe5b69e64dec7343822b8af18e6c7a6c01ed9c5ee14efbcdc2483d5",
         "generation": 1,
         "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-a32f0e016c1bb55cd"
       }
@@ -332,7 +348,7 @@
         "bytes": 1466801,
         "lines": 804,
         "gzip_bytes": null,
-        "cutId": "b4a3f86306cb6a66baecf5bcd1544b9e7b676a715f6d35faf38747445afe7151",
+        "cutId": "835832bcd5e271bca6010e5ac3a374f6f8656e35d7db838993efa8cf6fd58fb6",
         "generation": 1,
         "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-aa7e33f23747d4b8d"
       }
@@ -361,7 +377,7 @@
         "bytes": 2047904,
         "lines": 769,
         "gzip_bytes": null,
-        "cutId": "f67ff66fc0fa747570c9bd2537d4d10accb96bfcc5abbab862240651b2af843d",
+        "cutId": "6989e27f145b3c625797d009aeff533fdc9ac0e19c0899aa5e8d5ed12cbba19d",
         "generation": 1,
         "stream": "7d663278-cddd-41c6-8982-a4bd1f388931/agent-abbabf9c076aa132e"
       }
@@ -679,6 +695,14 @@
       "summary": "Replay the queue's recorded starts against its new order",
       "body": "A new test replays the queue's own log from 2026-12-12 to 2026-12-22 and asks, at each recorded start of a phase, whose turn it would be today. It is the same brief for 84 of 88 starts. The other four belong to one episode of 2026-12-15, in which families passed over briefs with stale start problems and started two others out of the user's order. The test takes a tenth of a second.\n\nIt corrects a figure. The message of the commit that retired the old workflows in the guides speaks of 102 of 103 starts. That count asked after each brief had already begun, so it showed little. This one asks at the moment of the decision, and it fails with an order that ignores which brief has begun.\n\nThe change note records the retirement and names this test as its evidence.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "351eaf3ac571e7a90746ac71b9bd92eb50b683698312c6a1f94a936ae01942c6"
+    },
+    {
+      "change_id": "vwznozywsyvozovylzukvwytlylnxmxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the last removed queue command in the register",
+      "body": "`brief_queue.py rules` counted what a written brief shows of the four case rules. It went with the generation phase, but the register of retired workflows did not name it, so nothing pointed a reader of the old pages to its entry. The register names it now, and its tool added the dated line to the three generation pages that mention the command. A comparison of every subcommand before and after the cleanup found no other missing name.\n\nVerified with the three test files that use the changed files, the check of retired names and the links of all 216 guides. Before this change, every test that the whole series can reach passed on the reviewed merge `c5a9f54fb43e`: 339 targets with 4,328 tests, no second attempts.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7049e2597135f7731d78a2c9bd48f0ed1d6548fc132abbbefe0caadc0a654a60"
     }
   ],
   "logs": {
@@ -895,6 +919,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d7c3c6f4416ed28abe07f6c5b649027f197885f938a8d3949d1c96f448b7131f",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "7049e2597135f7731d78a2c9bd48f0ed1d6548fc132abbbefe0caadc0a654a60": {
+      "url": null,
+      "bytes": 17082721,
+      "lines": 9640,
+      "gzip_bytes": null,
+      "cutId": "852afe38d2f6f4f308e90ac02f91bf228ff796ff07e6da4f06448037dd11abe7",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

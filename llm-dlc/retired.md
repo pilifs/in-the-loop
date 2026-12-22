@@ -235,8 +235,8 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   planning handoff. The queue then admitted that brief by itself.
 - **Replaced by:** a brief that is written before it is queued. `/intake-brief` reviews it with the user. `add` refuses
   a bare list of links.
-- **Names:** `single_run.py generate`, `brief-generation-template.md`, `brief-generation-handoff.md`,
-  `product-planning-template.md`, `product-planning-handoff.md`
+- **Names:** `single_run.py generate`, `brief_queue.py rules`, `brief-generation-template.md`,
+  `brief-generation-handoff.md`, `product-planning-template.md`, `product-planning-handoff.md`
 - **Files:** `.claude/skills/orchestrate-run/generation.md`, `llm-dlc/loops/brief-generation-template.md`,
   `llm-dlc/loops/brief-generation-handoff.md`, `llm-dlc/loops/product-planning-template.md`,
   `llm-dlc/loops/product-planning-handoff.md`

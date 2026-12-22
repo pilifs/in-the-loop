@@ -1,3 +1,5 @@
+> **Retired (2026-12-22, change `zqpnmsmw`):** this page names `brief_queue.py rules`, which is no longer in the repository. See [`llm-dlc/retired.md#generation-phase`](../retired.md#generation-phase) for what replaced it and the last commit that has it.
+
 # Kafka #24425 — brief generation record
 
 **State on 2026-12-05.** Written, 1 of 1. The list contains one PR, with the default case ID `apache/kafka#24425`. The [brief](pr-kafka-24425-8bb0dfe85a66-brief.md) and [plan](../../verification/projects/apache/kafka/24425/9c86d95c9cb64e0da63f5b6298ea841b0e15ee6f-23d53d245fbabf46a820258f6c0245e5a047c08d/assessments/callback-ownership-1/plan.json) register seven histories for `callback-ownership-1`.
