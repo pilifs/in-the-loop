@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T09:00:17.301Z",
-  "duration_seconds": 560215,
+  "ended": "2026-12-22T10:12:46.245Z",
+  "duration_seconds": 564564,
   "stats": {
-    "turns": 27,
-    "api_calls": 971,
-    "tool_calls": 1040,
+    "turns": 31,
+    "api_calls": 982,
+    "tool_calls": 1055,
     "tool_errors": 12,
-    "compactions": 9,
+    "compactions": 10,
     "peak_context_tokens": 563357,
     "usage": {
-      "input_tokens": 1948,
-      "output_tokens": 1661459,
-      "cache_read_input_tokens": 278632845,
-      "cache_creation_input_tokens": 4556081
+      "input_tokens": 1972,
+      "output_tokens": 1672085,
+      "cache_read_input_tokens": 280242467,
+      "cache_creation_input_tokens": 4738028
     }
   },
   "tools": {
-    "Bash": 972,
-    "Read": 31,
+    "Bash": 986,
+    "Read": 32,
     "Write": 25,
     "Edit": 12
   },
@@ -196,24 +196,38 @@
     {
       "index": 9,
       "started": "2026-12-22T07:33:20.106Z",
-      "ended": "2026-12-22T09:00:17.301Z",
+      "ended": "2026-12-22T09:01:24.366Z",
       "turns": 4,
-      "api_calls": 94,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 188,
-        "output_tokens": 199124,
-        "cache_read_input_tokens": 25497373,
-        "cache_creation_input_tokens": 524229
+        "input_tokens": 192,
+        "output_tokens": 200614,
+        "cache_read_input_tokens": 26463190,
+        "cache_creation_input_tokens": 526032
       },
-      "peak_context_tokens": 482274
+      "peak_context_tokens": 484077
+    },
+    {
+      "index": 10,
+      "started": "2026-12-22T09:03:56.952Z",
+      "ended": "2026-12-22T10:12:46.245Z",
+      "turns": 4,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 20,
+        "output_tokens": 9136,
+        "cache_read_input_tokens": 643805,
+        "cache_creation_input_tokens": 180144
+      },
+      "peak_context_tokens": 129478
     }
   ],
   "log": {
-    "sha256": "9ad82c2ba8ed3330886fd5bcd60fe10325c70fd649da0f6044fae437361f67a9",
-    "bytes": 9494449,
-    "lines": 7196,
+    "sha256": "58eab22928c5e51ffb965b57686eac5e9f659a21d8056d0a56ba7b7446c2f12c",
+    "bytes": 9681713,
+    "lines": 7331,
     "gzip_bytes": null,
-    "cutId": "27c11c6207faffdaf173c1301e8b771a7e5d8fd8d4048b1da3a663098e07ea50",
+    "cutId": "a1c4afe3850b0c473adf558fee87b7ca59d060dfa89acb0b2c6ff775905fb48d",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -450,6 +464,14 @@
       "summary": "Report where the five Spring Boot loading comparisons stop",
       "body": "The results page of boot-u36-u40-loading-tests says that nothing is measured yet and why. Registration of the five comparisons (Spring Boot #52284, #51708, #51841, #51489 and #50456) is refused for the whole batch, because the brief's index digest for #51708 does not describe the pinned trees: it is the digest of the routing decision with Git mode 100644 on DevToolsPropertyDefaultsPostProcessor.java, and both pinned trees hold that file with mode 100755. The pinned trees give fb28e2e877f10872811a9a212b4f6328673b2aeee2d922e310b6b3059d83dabc. The other four decisions equal the index. No comparison has a plan, a job or an observation, and none of the brief's 21 rows has a result.\n\nThe page names what makes a retry useful: a revision of the brief whose index carries that digest for U37, which only the brief's owner can make. It also names the one other entry of the Boot queue that needs the same correction, V05 (#52994) of boot-v01-v10-organic, whose pinned trees give 7c6ffab86f0f95f2f6018bd6e81ca600316839c3550fa1d0683c9e9907b02a5b. It lists each comparison with its setup receipt and first unmet prerequisite, how the difference was established, and what is prepared in the run's scratch allocation and is no evidence: five callers that compile against both sides and 32 histories with their predictions.\n\nVerified: all 60 index entries of the eleven Boot briefs were reproduced from the local mirror with the classifier as it is, and 58 equal. Every Git object from each of the two commits down to the file was hashed, and GitHub's record of both directory trees gives mode 100755 as well. All 10 local links of the page resolve to files, every digest and revision on it was found in a record, doc_links.py --result resolves the brief to the page, and doc_links.py --changed finds no unresolved link. No test names the page.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "9ad82c2ba8ed3330886fd5bcd60fe10325c70fd649da0f6044fae437361f67a9"
+    },
+    {
+      "change_id": "unzwzmovmywxvswwltrvnmtukupurotm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register five Spring Boot input comparisons from the brief's index",
+      "body": "The domain run of boot-u41-u45-resources registers its five merged pull requests (U41 #52508, U42 #50382, U43 #52828, U44 #53002, U45 #53040) with brief_queue.py project-register on the setup request verification/setups/boot-u41-u45-resources/request.json. Each comparison holds the pinned parent and landing, and its routing decision reproduces the digest the admitted brief's comparison index names. Setup's sixth case U45-latin1 has U45's pins and stays test evidence in the setup record. No plan, job or measurement exists yet.\n\nVerified by the command itself (exit 0, five entries in state submitted, submission batch e8ec25f4bc4a) and by test_costs.py run --changed.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "58eab22928c5e51ffb965b57686eac5e9f659a21d8056d0a56ba7b7446c2f12c"
     }
   ],
   "logs": {
@@ -711,6 +733,15 @@
       "lines": 7196,
       "gzip_bytes": null,
       "cutId": "27c11c6207faffdaf173c1301e8b771a7e5d8fd8d4048b1da3a663098e07ea50",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "58eab22928c5e51ffb965b57686eac5e9f659a21d8056d0a56ba7b7446c2f12c": {
+      "url": null,
+      "bytes": 9681713,
+      "lines": 7331,
+      "gzip_bytes": null,
+      "cutId": "a1c4afe3850b0c473adf558fee87b7ca59d060dfa89acb0b2c6ff775905fb48d",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
