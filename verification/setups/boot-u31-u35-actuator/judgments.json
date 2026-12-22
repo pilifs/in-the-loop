@@ -1,0 +1,53 @@
+[
+  {
+    "by": "setup agent of boot-u31-u35-actuator (Claude Opus 5.6)",
+    "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels U31-U35",
+    "why": "The brief is a durable-brief/v1 entry of kind pull-requests (lineage legacy-import, generate disabled), not a Proof Workflow brief, and it has no .routing.json sibling. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares pins and tasks by case label, as the Boot U batches before this one did.",
+    "at": "2026-12-22T04:58:29+00:00"
+  },
+  {
+    "by": "setup agent of boot-u31-u35-actuator (Claude Opus 5.6)",
+    "what": "Every case uses the task template landed-tests at tests-run and keeps the runtime closure of its changed module. U31, U33, U34 and U35 also keep that module's testRuntimeClasspath, for the context runner and mocks",
+    "why": "The changed modules take spring-boot-test and Mockito for their tests only, so their runtime closure has no ApplicationContextRunner. The Boot U26-U30 setup joined that closure with core/spring-boot-test's own, which gave a class path no build ran, with two versions of some libraries. The module's testRuntimeClasspath is one resolution by the build itself. U32's caller needs only the actuator and Spring Core, so it keeps the runtime closure alone.",
+    "at": "2026-12-22T04:58:30+00:00"
+  },
+  {
+    "by": "setup agent of boot-u31-u35-actuator (Claude Opus 5.6)",
+    "what": "U31 names the existing MappingsEndpointTests of spring-boot-project/spring-boot-actuator as its test, not the landed file",
+    "why": "The landing added its test as module/spring-boot-actuator/src/test/java/.../MappingsEndpointTests.java. settings.gradle at the fix includes spring-boot-project:spring-boot-actuator and no project under module/, so the pinned build never compiles that file, and the template would have asked Gradle for a project that does not exist. The existing class has the same full name, is unchanged by the landing and exercises the same endpoint. Laying the landed file over it would change the pinned tree, which setup does not do.",
+    "case": "U31",
+    "at": "2026-12-22T04:58:30+00:00"
+  },
+  {
+    "by": "setup agent of boot-u31-u35-actuator (Claude Opus 5.6)",
+    "what": "U31, U32 and U33 build and run their tests on JDK 17 (17.0.21+9), not on the build profile's JDK 25",
+    "why": "Their pins are on the 3.5.x line, whose wrapper names Gradle 8.14.4, which does not run on Java 25. The .sdkmanrc at U31's fix names java=17.0.18-librca. U22 of boot-u21-u25-diagnostics, on the same line, was made ready this way. A caller for these cases belongs on 17 as well, or its different runtime is to be stated.",
+    "at": "2026-12-22T04:58:30+00:00"
+  },
+  {
+    "by": "setup agent of boot-u31-u35-actuator (Claude Opus 5.6)",
+    "what": "tests-run is enough for setup on all five cases, and no further task is needed: each side's original jar and class paths are kept, and only the changed module's contents differ between parent and fix",
+    "why": "Each task built both pins and ran its tests offline with none failing, at the first attempt: U31 8, U32 33, U33 27, U34 5, U35 96. On the parent's code the landed tests fail where the change is: EnvironmentEndpointTests.responseWhenPatternIsInvalidThrowsInvalidEndpointRequestException (U32), the three aopProxy tests of ConfigurationPropertiesReportEndpointSerializationTests (U33), LdapHealthIndicatorTests.ldapIsUpWhenVersionIsUnavailable (U34), and getServerWhenIncludeOverallHealthIsFalseReturnsNull and whenIncludeOverallHealthIsFalseDoesNotReportOverallHealth (U35). jobs/classpath.py writes every kept class path with the same names in the same order on both sides, and no library is there at two versions. The testRuntimeClasspath of U31, U33, U34 and U35 (written with --scope testRuntimeClasspath) holds spring-boot-test, AssertJ, Mockito and JUnit. U34's and U35's runtime closures hold spring-boot-health, and U35's grpc-services 1.81.0 and spring-grpc-core 1.1.0. No source outside the machine's list was asked.",
+    "at": "2026-12-22T05:40:23+00:00"
+  },
+  {
+    "by": "setup agent of boot-u31-u35-actuator (Claude Opus 5.6)",
+    "what": "U31's tests say nothing about the parent link: the class that ran is the module's existing one, and the landed test was not run by any task",
+    "why": "The four existing tests pass on the parent and on the fix, by design. The transplant laid the landed file at its own path under module/, which the 3.5.x build ignores, so its verdict of passes is about the existing class and is no evidence against the fix. The landed file can be read at the fix, and U31's testRuntimeClasspath has the context runner, AssertJ and the JUnit engine it needs, so the domain agent can compile it outside the pinned tree. U31.1 to U31.4 rest on the domain agent's own observation.",
+    "case": "U31",
+    "rely": "may-not",
+    "at": "2026-12-22T05:40:23+00:00"
+  },
+  {
+    "by": "setup agent of boot-u31-u35-actuator (Claude Opus 5.6)",
+    "what": "U31 and U33 stay on the Spring GraphQL 1.4.6-SNAPSHOT that repo.spring.io served, a build four weeks newer than the pins",
+    "why": "spring-boot-dependencies names 1.4.6-SNAPSHOT at these pins, so there is no exact upstream to pin. The file is spring-graphql-1.4.6-20260610.073048-13, 28 days after the fixes. The same file is on both sides, and the endpoints the brief observes (MappingsEndpoint with no mapping provider, ConfigurationPropertiesReportEndpoint) do not use it. U32's pin names the release 1.4.5. The domain agent should report the version if a caller loads it.",
+    "at": "2026-12-22T05:40:23+00:00"
+  },
+  {
+    "by": "setup agent of boot-u31-u35-actuator (Claude Opus 5.6)",
+    "what": "In U31, U32 and U33 the unchanged sibling jars (spring-boot and, in U31 and U33, spring-boot-autoconfigure, spring-boot-test and spring-boot-test-support) differ in bytes between parent and fix, but not in their entries",
+    "why": "The receipts' inventories give each of these jars the same digest over its entries on both sides, and a different digest of the file. Only the changed actuator jar has different entries. In U34 and U35, on Gradle 9, the unchanged jars are equal byte for byte. Compare the 3.5.x siblings by entries: a comparison by file digest would report a difference that is only packaging.",
+    "at": "2026-12-22T05:40:24+00:00"
+  }
+]

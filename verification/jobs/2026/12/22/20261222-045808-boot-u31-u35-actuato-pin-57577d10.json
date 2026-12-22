@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-045808-boot-u31-u35-actuato-pin-57577d10",
+  "title": "Pin the inputs of the setup boot-u31-u35-actuator",
+  "description": "The pin job of the setup request verification/setups/boot-u31-u35-actuator/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+  "purpose": "resolve",
+  "labels": {
+    "setup": [
+      "boot-u31-u35-actuator"
+    ]
+  },
+  "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+  "case": "pin",
+  "batch": {
+    "id": "boot-u31-u35-actuator-pin",
+    "row": "pin",
+    "work": "57577d10bd63fc6f6dd28530ce58a1ddb729ca4092ecedf51c1a1617cd3c3c0a"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u31-u35-actuator.md (Claude Opus 5.6), following the /run-setup skill's steps",
+    "at": "2026-12-22T04:58:08+00:00"
+  },
+  "requires": [
+    "git"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "pin",
+      "phase": "prepare",
+      "run": "python3 jobs/setup.py pin verification/setups/boot-u31-u35-actuator/request.json --run --out verification/setups/boot-u31-u35-actuator/pins.json --inputs e581287e3efe2d51170ca763b3cd7fdee63bd201c32813b15fd65ed4b3a302a5"
+    }
+  ],
+  "outputs": [
+    "verification/setups/boot-u31-u35-actuator/pins.json",
+    "verification/setups/boot-u31-u35-actuator/pin-snapshots/e581287e3efe2d51170ca763b3cd7fdee63bd201c32813b15fd65ed4b3a302a5"
+  ]
+}
