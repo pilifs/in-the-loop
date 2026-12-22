@@ -483,6 +483,7 @@ Not yet executed.
 |---|---|---|---|---|---|---|---|
 | setup | 1 | original | running | claude / claude-opus-5-6 (high) | `1fdad778-539` | unknown | `knmwmvmvttuy` |
 | setup | 2 | original | established | ? / ? (?) | `—` | $4.56 | `8cd5378e4fcb` |
+| domain | 1 | original | running | claude / claude-fable-5-2 (xhigh) | `32b29a4a-e6c` | unknown | `txomwlqvkyzw` |
 
 ### Runtime Bindings
 
@@ -491,7 +492,7 @@ Not yet executed.
 | generate | inactive | disabled | admission | `—` | — |
 | setup | running | new | phase-start | `1fdad778-5390-44fc-ad06-37c6f0a3db69` | — |
 | setup | completed | — | — | `—` | — |
-| domain | deferred | previous | phase-start | `previous` | — |
+| domain | running | previous | phase-start | `32b29a4a-e6cb-40be-96fe-241a08dda1a8` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -582,12 +583,30 @@ Not yet executed.
       ],
       "kind": "runtime-binding"
     },
+    "launch-bind-d75b6311076168": {
+      "at": "2026-12-22T03:59:14Z",
+      "causalOrder": [
+        "2026-12-22T03:59:14Z",
+        "0-launch",
+        "d75b6311076168"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-run-32a1003c45edc0": {
       "at": "2026-12-22T03:08:37Z",
       "causalOrder": [
         "2026-12-22T03:08:37Z",
         "0-launch",
         "32a1003c45edc0"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-run-d75b6311076168": {
+      "at": "2026-12-22T03:59:14Z",
+      "causalOrder": [
+        "2026-12-22T03:59:14Z",
+        "0-launch",
+        "d75b6311076168"
       ],
       "kind": "run-recorded"
     },
@@ -1078,6 +1097,29 @@ Not yet executed.
         "unknownTurns": 0,
         "usd": 4.5625
       }
+    },
+    {
+      "at": "2026-12-22T03:59:14Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "txomwlqvkyzwpywwxmotvlntpvvoszlw",
+      "briefRevision": 7,
+      "causalOrder": [
+        "2026-12-22T03:59:14Z",
+        "0-launch",
+        "d75b6311076168"
+      ],
+      "client": "claude",
+      "definitionSha256": "ced7f0572fd6c58c45e073239aa089d62e15aa6c906c2eb450d8dc3f5778136e",
+      "effort": "xhigh",
+      "eventId": "launch-run-d75b6311076168",
+      "model": "claude-fable-5-2",
+      "phase": "domain",
+      "runId": "boot-u26-u30-transactions",
+      "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "startedAt": "2026-12-22T03:59:14Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "runtimeBindings": [
@@ -1143,14 +1185,53 @@ Not yet executed.
       "state": "completed"
     },
     {
+      "at": "2026-12-22T03:59:14Z",
+      "attempt": 1,
+      "baseRevision": "txomwlqvkyzwpywwxmotvlntpvvoszlw",
       "bindingPoint": "phase-start",
-      "client": "codex",
-      "effort": "max",
-      "model": "gpt-6.3-astra",
+      "causalOrder": [
+        "2026-12-22T03:59:14Z",
+        "0-launch",
+        "d75b6311076168"
+      ],
+      "client": "claude",
+      "definitionSha256": "ced7f0572fd6c58c45e073239aa089d62e15aa6c906c2eb450d8dc3f5778136e",
+      "effort": "xhigh",
+      "eventId": "launch-bind-d75b6311076168",
+      "handover": {
+        "basis": "the usage of its last model call",
+        "compactedSince": false,
+        "contextTokens": 84240,
+        "did": "nothing",
+        "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+        "setting": "compact",
+        "threshold": 450000,
+        "why": "84,240 tokens of context, under the 450,000-token threshold at launch"
+      },
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
+      "model": "claude-fable-5-2",
       "phase": "domain",
       "requestedSession": "previous",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "client": "claude",
+        "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
+      },
+      "revision": 7,
+      "run": "boot-u26-u30-transactions",
       "selectionRule": "previous",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     },
     {
       "bindingPoint": "admission",
