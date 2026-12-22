@@ -995,8 +995,15 @@ class AsBriefed(unittest.TestCase):
 
     def test_wrong_final_pin_or_existing_owner_refuses_the_entire_batch(self):
         self.lock["entries"][-1]["tree"] = "0" * 40
-        self.assertIn("trees", self.cli())
+        self.assertIn("the input lock pins other trees", self.cli())
         self.lock["entries"][-1]["tree"] = "2" * 40
+        # An index entry made from another reading of the same trees names both decisions and registers no case.
+        admitted = self.index["body"]
+        named = admitted.split("| P3 |")[1].split("`")[1]
+        self.index["body"] = admitted.replace(named, "d" * 64)
+        self.assertIn(f"/pull/3: the pinned revisions, trees or executable routing differ from the comparison index: "
+                      f"the pinned trees give decision {named} and the index names {'d' * 64}", self.cli())
+        self.index["body"] = admitted
         self.index["body"] = self.index["body"].replace("| P5 |", "| P6 |")
         self.assertIn("in order", self.cli())
         self.index["body"] = self.index["body"].replace("| P6 |", "| P5 |")
