@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T00:36:49.476Z",
-  "duration_seconds": 530007,
+  "ended": "2026-12-22T00:41:33.407Z",
+  "duration_seconds": 530291,
   "stats": {
     "turns": 7,
-    "api_calls": 401,
-    "tool_calls": 412,
+    "api_calls": 418,
+    "tool_calls": 429,
     "tool_errors": 8,
     "compactions": 3,
     "peak_context_tokens": 561656,
     "usage": {
-      "input_tokens": 802,
-      "output_tokens": 555063,
-      "cache_read_input_tokens": 108056748,
-      "cache_creation_input_tokens": 1789458
+      "input_tokens": 836,
+      "output_tokens": 581789,
+      "cache_read_input_tokens": 113060408,
+      "cache_creation_input_tokens": 1838961
     }
   },
   "tools": {
-    "Bash": 394,
+    "Bash": 411,
     "Read": 12,
     "Edit": 5,
     "Write": 1
@@ -87,24 +87,24 @@
     {
       "index": 3,
       "started": "2026-12-22T00:20:53.089Z",
-      "ended": "2026-12-22T00:36:49.476Z",
+      "ended": "2026-12-22T00:41:33.407Z",
       "turns": 0,
-      "api_calls": 74,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 148,
-        "output_tokens": 77989,
-        "cache_read_input_tokens": 12090758,
-        "cache_creation_input_tokens": 258777
+        "input_tokens": 182,
+        "output_tokens": 104715,
+        "cache_read_input_tokens": 17094418,
+        "cache_creation_input_tokens": 308280
       },
-      "peak_context_tokens": 270680
+      "peak_context_tokens": 320183
     }
   ],
   "log": {
-    "sha256": "e89eb1dffa370eeabd34382fce3ab959e3fedd65c1687ed7670cb4aac4e18008",
-    "bytes": 3731407,
-    "lines": 2712,
+    "sha256": "c95b64b693373ee8ee260345cdfb4178baf899f6da8f667043827ae083397b6f",
+    "bytes": 3864010,
+    "lines": 2830,
     "gzip_bytes": null,
-    "cutId": "8b30c6e6bb7203b1f2dac1b74e1642c45bbd2c6c37ae0e32ab27aed3af0fb499",
+    "cutId": "424c43ca53c124dd3cc1195e7e188ac0174aba35215db1c30622aedfc1074f7c",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -189,6 +189,14 @@
       "summary": "Record the investigation of three Spring Boot logging findings",
       "body": "All five observation jobs of the batch boot-u16-u20-logging-observations passed on their first attempt, and all 72 sides of the 36 registered histories match their predictions. Three rows registered as remaining defects triggered an investigation, each made once on the recorded evidence.\n\nU17.8 (RC-096bb4d998): on the landing of spring-boot #52826, JavaLoggingSystem.getLoggerConfigurations throws NullPointerException once when the JDK still lists the name of a logger it has reclaimed. The parent returns the list. By source reading on 2026-12-22 the 4.0.11, 4.1.4 and 4.2.1 tags carry the same code, and no upstream report was found. It is entry 38 of VF-065, for the user to report or dismiss. No released archive and no Actuator endpoint was run.\n\nU16.5 (RC-6c3b5df6bd): both builds of #50779 remove a JUL bridge the application installed in place of Boot's. U20.5 (RC-f5d62f2bdb): on the landing of #52228 a colour converter started again without options keeps its first style, which a pattern layout does not produce. Both are held: no supported caller was found for either history.\n\nEach case's evidence-notes.md gives the reproduction, the source lines at the pins, the competing reading, the upstream search and the limits. One outcome note records the U17.8 finding. Verified with test_costs.py run --changed (12 suites, 240 tests, clean pass) and doc_links.py --changed (no unresolved link). The three proposals validated in a trial preview against the prepared cases.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "e89eb1dffa370eeabd34382fce3ab959e3fedd65c1687ed7670cb4aac4e18008"
+    },
+    {
+      "change_id": "kxonrpkwplruuyktlvnqzpvwzwnuxtyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report five Spring Boot logging comparisons, all as predicted",
+      "body": "The results page of the brief boot-u16-u20-logging accounts for all five comparisons and all 22 rows of the brief, with the 14 rows this run added before measurement. The five observation jobs passed on their first attempt, and all 72 sides match their registered predictions: 21 histories changed, 15 stayed the same, six of them controls, and nothing differed unexpectedly. Every result is a finite original-JVM observation on both pinned revisions. No bounded proof was tried, and the page says why.\n\nThree rows matched a predicted problem and each was investigated once. U17.8 shows that the landing of spring-boot #52826 makes JavaLoggingSystem.getLoggerConfigurations throw once after a logger is garbage collected, which three release tags carry by source reading. U16.5 and U20.5 are held. The frozen requests for the three assessments are in the private cache named on the page, for the watcher to record after landing.\n\nThe page reports each job's requested step, preparation and total attempt time from its receipt, what each case reused from earlier fixtures and at which revision, the checks on the evidence, and what waits for the watcher or the user. A script compared the collected observations, the execution rows and the staged reviews with the plans, and the 356 launch entries with the setup handoff. Staging the reviews again after the notes commit changed only the three reviews that gained a link to their notes. Verified with test_costs.py run --changed (nothing to run for a page) and doc_links.py --changed (no unresolved link).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "c95b64b693373ee8ee260345cdfb4178baf899f6da8f667043827ae083397b6f"
     }
   ],
   "logs": {
@@ -279,6 +287,15 @@
       "lines": 2712,
       "gzip_bytes": null,
       "cutId": "8b30c6e6bb7203b1f2dac1b74e1642c45bbd2c6c37ae0e32ab27aed3af0fb499",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "c95b64b693373ee8ee260345cdfb4178baf899f6da8f667043827ae083397b6f": {
+      "url": null,
+      "bytes": 3864010,
+      "lines": 2830,
+      "gzip_bytes": null,
+      "cutId": "424c43ca53c124dd3cc1195e7e188ac0174aba35215db1c30622aedfc1074f7c",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
