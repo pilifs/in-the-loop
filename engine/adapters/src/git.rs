@@ -40,14 +40,18 @@ pub(crate) fn reader(tool: &str, cwd: &Path) -> Command {
 
 fn git(cwd: &Path) -> Command {
     let mut cmd = reader("git", cwd);
+    // The option --no-lazy-fetch needs Git 2.45. GIT_NO_LAZY_FETCH does the
+    // same, but an older Git may ignore it and start a fetch for a missing
+    // object. The empty protocol list refuses that fetch, though only after
+    // Git has read a configured bundle address. Clear that address too.
     cmd.args([
         "--no-pager",
-        "--no-lazy-fetch",
         "--no-optional-locks",
         "--no-replace-objects",
         "-c", "core.hooksPath=/dev/null",
         "-c", "core.fsmonitor=false",
         "-c", "log.showSignature=false",
+        "-c", "fetch.bundleURI=",
     ]);
     cmd
 }

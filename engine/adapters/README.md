@@ -7,7 +7,7 @@ enables all three by default.
 
 | Feature | Interface | Runtime |
 | --- | --- | --- |
-| `git` | `git::root`, `git::resolve`, `git::log`, `git::file`, `git::changed_files` | Unix and Git with `--no-lazy-fetch` |
+| `git` | `git::root`, `git::resolve`, `git::log`, `git::file`, `git::changed_files` | Unix and Git 2.43 or later |
 | `jj` | `jj::resolve` | Includes `git` and requires an existing colocated jj repository |
 | `harness` | `harness::kind`, `harness::run`, `harness::run_with_env`, `harness::run_with_stdout` | Single-threaded Linux process, `libc` |
 
@@ -32,9 +32,14 @@ Each path retains its parent ID and its original bytes. Oversized files have
 no fingerprint. A missing object or exceeded aggregate limit fails the lookup.
 
 The reader calls fixed Git plumbing commands. It disables lazy fetches,
-transports, optional locks, hooks, the filesystem monitor, pagers, replacement
-objects and grafts. It discards inherited Git overrides and subprocess
-diagnostics. A caller supplies trusted tools through absolute PATH entries.
+transports, bundle addresses, optional locks, hooks, the filesystem monitor,
+pagers, replacement objects and grafts. It discards inherited Git overrides
+and subprocess diagnostics. A caller supplies trusted tools through absolute
+PATH entries.
+
+A Git without `GIT_NO_LAZY_FETCH`, such as 2.43.0, starts a fetch when a partial
+clone lacks an object. The closed transports refuse it before it contacts anything
+or changes a file. The lookup fails just as it does on a newer Git.
 
 For jj use `@`, `@-` or a unique lowercase commit or change ID prefix of at
 least four characters. The reader requires one saved revision in a registered

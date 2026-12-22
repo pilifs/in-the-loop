@@ -1334,6 +1334,35 @@ fn one_inert_catalog_per_git_worktree_including_nested_and_linked_projects() {
 }
 
 #[test]
+fn a_git_that_cannot_disable_lazy_fetches_still_records_and_fetches_nothing() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    // Git 2.43.0 rejects the option and ignores the variable.
+    let bin = tmp.path().join("bin");
+    fs::create_dir(&bin).unwrap();
+    script(&bin.join("git"), "case \" $* \" in *' --no-lazy-fetch '*) exit 129;; esac\nunset GIT_NO_LAZY_FETCH\nexec /usr/bin/git \"$@\"");
+    let old = |dir: &Path, args: &[&str]| {
+        itl(dir, args).env("PATH", format!("{}:/usr/bin:/bin", bin.display())).output().unwrap()
+    };
+    session(&old(&repo, &["run", "--", "true"]));
+
+    // The clone lacks the file. Its remote and its bundle address both offer it.
+    let part = tmp.path().join("part");
+    let bundle = tmp.path().join("bundle");
+    git(&repo, &["config", "uploadpack.allowFilter", "true"]);
+    git(&repo, &["bundle", "create", "-q", bundle.to_str().unwrap(), "--all"]);
+    git(tmp.path(), &["clone", "-q", "--no-checkout", "--filter=blob:none",
+                      &format!("file://{}", repo.display()), "part"]);
+    git(&part, &["config", "fetch.bundleURI", bundle.to_str().unwrap()]);
+    let lookup = ["why", "--file", "tracked"];
+    let before = snapshot(&part);
+    assert!(!old(&part, &lookup).status.success());
+    assert!(snapshot(&part) == before);
+    git(&part, &["cat-file", "-e", "HEAD:tracked"]);
+    good(old(&part, &lookup));
+}
+
+#[test]
 fn inference_offers_a_first_capture_and_only_reports_the_one_observed_start() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (_tmp, repo) = dirty();

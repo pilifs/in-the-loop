@@ -12,27 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-21T23:24:51.678Z",
-  "duration_seconds": 9908,
+  "ended": "2026-12-22T14:43:03.263Z",
+  "duration_seconds": 65000,
   "stats": {
-    "turns": 14,
-    "api_calls": 168,
-    "tool_calls": 326,
-    "tool_errors": 4,
-    "compactions": 3,
+    "turns": 15,
+    "api_calls": 188,
+    "tool_calls": 382,
+    "tool_errors": 6,
+    "compactions": 4,
     "peak_context_tokens": 565225,
     "usage": {
-      "input_tokens": 344,
-      "output_tokens": 606746,
-      "cache_read_input_tokens": 55031103,
-      "cache_creation_input_tokens": 1941427
+      "input_tokens": 386,
+      "output_tokens": 676312,
+      "cache_read_input_tokens": 57828031,
+      "cache_creation_input_tokens": 2137600
     }
   },
   "tools": {
-    "Bash": 311,
+    "Bash": 364,
     "Read": 12,
+    "ToolSearch": 2,
     "SendMessage": 1,
-    "ToolSearch": 1,
+    "TaskStop": 1,
+    "WebSearch": 1,
     "Write": 1
   },
   "files_touched": [
@@ -94,14 +96,28 @@
         "cache_creation_input_tokens": 379373
       },
       "peak_context_tokens": 400924
+    },
+    {
+      "index": 4,
+      "started": "2026-12-22T00:19:53.006Z",
+      "ended": "2026-12-22T14:43:03.263Z",
+      "turns": 1,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 42,
+        "output_tokens": 69566,
+        "cache_read_input_tokens": 2796928,
+        "cache_creation_input_tokens": 196173
+      },
+      "peak_context_tokens": 215194
     }
   ],
   "log": {
-    "sha256": "829508e05f10ae4c4f73b8e5b9e39cda21e522000cc7afc68d341540d39169e3",
-    "bytes": 3874696,
-    "lines": 2259,
+    "sha256": "251bcf02e98dfa3f46d8550ad31e34d4bfa98c05ff589e27688838da74ca1a2d",
+    "bytes": 4261985,
+    "lines": 2659,
     "gzip_bytes": null,
-    "cutId": "18b2378dc33703c0ae2edbebf6a2ddc39231c443c8a982145083af99d87ef906",
+    "cutId": "4885629a208b30fdd3707bcdf015a7121de169497b88b7bdbe09e076e0d90a56",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -218,6 +234,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
       "log_sha256": "829508e05f10ae4c4f73b8e5b9e39cda21e522000cc7afc68d341540d39169e3"
+    },
+    {
+      "change_id": "urrxltwysqowtmroxlupvlvlpslxktqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read repositories with Git 2.43",
+      "body": "Ubuntu 24.04 ships Git 2.43.0. The reader passed --no-lazy-fetch, an option that arrived in Git 2.45, so Git stopped with \"unknown option\". Every itl command that reads a repository then said \"no readable Git worktree\". itl run launched its command, exited normally and recorded nothing.\n\nThe option is gone. GIT_NO_LAZY_FETCH, which the reader already set, turns on the same switch in every Git that has the option. The original 2.43.0 ignores the variable and starts a fetch when a partial clone lacks an object. The empty protocol list refuses that fetch, but Git reads a configured fetch.bundleURI first. On the real 2.43.0 that contacted a web server and changed files in the clone, so the reader now clears the address as well.\n\nVerified with Ubuntu's own packages of 2.43.0, the original and the one with security fixes. All 57 command tests pass on both and on the installed 2.53.0. 116 commands in ordinary, linked, shallow, partial and jj checkouts give the same output, exit code and message on all of them, and the same as the old program on 2.53.0. No request reached the web server and no clone changed. On 2.53.0 the old and new settings agree for 140 Git commands in 10 repositories, and the speed is unchanged. The new test uses a stand-in for an old Git. It fails if the option returns, or if the bundle setting or the protocol list is taken out. The engine tests pass, 309 of 309.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "251bcf02e98dfa3f46d8550ad31e34d4bfa98c05ff589e27688838da74ca1a2d"
     }
   ],
   "logs": {
@@ -299,6 +323,15 @@
       "lines": 2259,
       "gzip_bytes": null,
       "cutId": "18b2378dc33703c0ae2edbebf6a2ddc39231c443c8a982145083af99d87ef906",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "251bcf02e98dfa3f46d8550ad31e34d4bfa98c05ff589e27688838da74ca1a2d": {
+      "url": null,
+      "bytes": 4261985,
+      "lines": 2659,
+      "gzip_bytes": null,
+      "cutId": "4885629a208b30fdd3707bcdf015a7121de169497b88b7bdbe09e076e0d90a56",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
