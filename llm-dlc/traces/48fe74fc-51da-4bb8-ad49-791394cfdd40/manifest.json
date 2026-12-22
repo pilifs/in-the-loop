@@ -1,0 +1,85 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "48fe74fc-51da-4bb8-ad49-791394cfdd40",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `briefs/accepted/boot-u21-u25-diagnostics.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`, wh",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.354"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-22T01:15:50.878Z",
+  "ended": "2026-12-22T01:17:45.122Z",
+  "duration_seconds": 114,
+  "stats": {
+    "turns": 1,
+    "api_calls": 10,
+    "tool_calls": 19,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 153145,
+    "usage": {
+      "input_tokens": 20,
+      "output_tokens": 11705,
+      "cache_read_input_tokens": 937333,
+      "cache_creation_input_tokens": 141359
+    }
+  },
+  "tools": {
+    "Bash": 19
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-22T01:15:50.878Z",
+      "ended": "2026-12-22T01:17:45.122Z",
+      "turns": 1,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 20,
+        "output_tokens": 11705,
+        "cache_read_input_tokens": 937333,
+        "cache_creation_input_tokens": 141359
+      },
+      "peak_context_tokens": 153145
+    }
+  ],
+  "log": {
+    "sha256": "db06e3099bfcf3871f930555b627d584260e43ae7ed47128419fb7c0a1e3c952",
+    "bytes": 313609,
+    "lines": 121,
+    "gzip_bytes": null,
+    "cutId": "3712a7220d012e82fe7aba6d3a2183a1074775470f9182564e0a62bc3197acb2",
+    "generation": 1,
+    "stream": "48fe74fc-51da-4bb8-ad49-791394cfdd40"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wnpuvrtzopyzlnmxzzqzuonvsrnzqklv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Setup request and pin job for boot-u21-u25-diagnostics (verification pending)",
+      "body": "One request for both pins of five merged Spring Boot pull requests to console and diagnostic output, cases U21 to U25 of the brief. Each case uses the task template at tests-run and keeps the runtime closure of its changed module. U21 names the existing AnsiOutputTests, because its landing changed no test. U22 is on the 3.5 line with Gradle 8.14.4 and builds on JDK 17. The others build on JDK 25.\n\nNothing was fetched or built in the session. setup.py check and expand passed. The pin job checks the ten commits, two JDKs and three Gradle distributions: 20261222-011715-boot-u21-u25-diagnos-pin-974b832a\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "db06e3099bfcf3871f930555b627d584260e43ae7ed47128419fb7c0a1e3c952"
+    }
+  ],
+  "logs": {
+    "db06e3099bfcf3871f930555b627d584260e43ae7ed47128419fb7c0a1e3c952": {
+      "url": null,
+      "bytes": 313609,
+      "lines": 121,
+      "gzip_bytes": null,
+      "cutId": "3712a7220d012e82fe7aba6d3a2183a1074775470f9182564e0a62bc3197acb2",
+      "stream": "48fe74fc-51da-4bb8-ad49-791394cfdd40",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
