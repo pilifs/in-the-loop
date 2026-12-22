@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-21T11:53:05Z",
-  "duration_seconds": 547756,
+  "ended": "2026-12-22T14:36:34Z",
+  "duration_seconds": 643965,
   "stats": {
-    "turns": 11,
-    "api_calls": 1281,
-    "tool_calls": 1891,
-    "tool_errors": 86,
-    "compactions": 11,
+    "turns": 13,
+    "api_calls": 1517,
+    "tool_calls": 2245,
+    "tool_errors": 95,
+    "compactions": 13,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 8755940,
-      "output_tokens": 1186100,
-      "cache_read_input_tokens": 367266389,
+      "input_tokens": 10214005,
+      "output_tokens": 1370457,
+      "cache_read_input_tokens": 432190735,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 885,
-    "Bash": 559,
-    "manage_task": 278,
-    "Edit": 136,
-    "Write": 33
+    "Read": 1063,
+    "Bash": 680,
+    "manage_task": 298,
+    "Edit": 166,
+    "Write": 38
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -57,11 +57,16 @@
     "lib/src/bmc/bits.rs",
     "lib/src/bmc/finite_words.rs",
     "lib/src/bmc/mod.rs",
+    "lib/src/bmc/regex.rs",
     "lib/src/bmc/sat.rs",
+    "lib/src/bmc/string_buffer.rs",
+    "lib/src/bmc/strings.rs",
     "lib/src/bmc/transcript.rs",
+    "lib/src/interp/natives.rs",
     "lib/src/jvm_witness.rs",
     "lib/src/main.rs",
     "lib/src/proof_wire.rs",
+    "lib/tests/appendable_and_linebreaks.rs",
     "lib/tests/predicate_replay.rs",
     "llm-dlc/loops/14-transfer-10-round-3-handoff-results.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent-results.md",
@@ -88,6 +93,8 @@
     "verification/experiments/finite-words-and-schedule-checks/schedule_cover_benchmark.manifest.json",
     "verification/experiments/finite-words-and-schedule-checks/threeten.manifest.json",
     "verification/experiments/finite-words-and-schedule-checks/threeten_bitwuzla.manifest.json",
+    "verification/experiments/registered-schedule-checks/cli_443.py",
+    "verification/experiments/registered-schedule-checks/cold_factory_before.py",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/evidence-notes.md",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/public/adapter/review_idle_place_schedules.py",
     "verification/projects/apache/commons-pool/452/baa9891e9d05664481684c91ca087142c71bfa62-e2c3d1f7eefb972c554138867b69e7b43295ae97/assessments/schedule-cover-2/repaired-attempt.json",
@@ -113,7 +120,8 @@
     "~/.cache/in-the-loop/lean-probe/stage/prepare_lucene_wave2.py",
     "~/.cache/in-the-loop/lean-probe/stage/prepare_murmur_v2.py",
     "~/.cache/in-the-loop/lean-probe/stage/prepare_wave1.py",
-    "~/.cache/in-the-loop/lean-probe/stage/write_results_page.py"
+    "~/.cache/in-the-loop/lean-probe/stage/write_results_page.py",
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-5a-manifest.json"
   ],
   "context_windows": [
     {
@@ -273,24 +281,52 @@
     {
       "index": 11,
       "started": "2026-12-21T11:34:12Z",
-      "ended": "2026-12-21T11:53:05Z",
-      "turns": 0,
-      "api_calls": 38,
+      "ended": "2026-12-22T13:37:31Z",
+      "turns": 2,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 245122,
-        "output_tokens": 26273,
-        "cache_read_input_tokens": 5583538,
+        "input_tokens": 795075,
+        "output_tokens": 54086,
+        "cache_read_input_tokens": 21454255,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 220638
+      "peak_context_tokens": 509130
+    },
+    {
+      "index": 12,
+      "started": "2026-12-22T13:37:31Z",
+      "ended": "2026-12-22T14:21:42Z",
+      "turns": 0,
+      "api_calls": 143,
+      "usage": {
+        "input_tokens": 622149,
+        "output_tokens": 120508,
+        "cache_read_input_tokens": 42049934,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 510491
+    },
+    {
+      "index": 13,
+      "started": "2026-12-22T14:21:42Z",
+      "ended": "2026-12-22T14:36:34Z",
+      "turns": 0,
+      "api_calls": 52,
+      "usage": {
+        "input_tokens": 285963,
+        "output_tokens": 36036,
+        "cache_read_input_tokens": 7003695,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 247222
     }
   ],
   "log": {
-    "sha256": "3355e71e5fb324336d3b520e6c87dd12a8b42dcc12637935ea4819e093cc20dd",
-    "bytes": 16637951,
-    "lines": 3318,
+    "sha256": "a1c5554a800a98ce24732bd3453147ed14fc2fc5e09c08c084b7ed5bd97aa7ae",
+    "bytes": 19499208,
+    "lines": 3931,
     "gzip_bytes": null,
-    "cutId": "139bf9cebb4ac4da4f0b315a9888b08937ebea47777233656ec4cc9583d1235a",
+    "cutId": "5402d4f1528c5146cc5f6e1aeda79bcb611c8781bc01cb76325d2c2b720164cf",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -479,6 +515,14 @@
       "summary": "Thread collector_case through worker schedule deployment readback",
       "body": "Forward collector_case into _verify_worker_classpath_and_sources in llm-dlc/tools/project_schedule_cover.py so retainedAttempt assessments over project-worker/v1 schedule executions resolve fresh-builds.json, runtime.json, and sourceCommit inputs under the original assessment path while still verifying the retaining directory's local copies.\n\nVerified with test_project_schedule_cover.py (15/15), test_costs.py lint, test_costs.py run --changed (204/206 clean; only the two pre-existing baseline errors outside this range), and byte-for-byte staged review readback on Commons Pool #452 and JUnit #6261.",
       "log_sha256": "3355e71e5fb324336d3b520e6c87dd12a8b42dcc12637935ea4819e093cc20dd"
+    },
+    {
+      "change_id": "ztzqkoopyzyksutplqoxylsvnnwvwkkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Model exact Appendable.append dispatch and split(\\R) (verification pending)",
+      "body": "Preserve text written through Appendable.append across StringBuilder (including Appendable and AbstractStringBuilder bridges, CharSequence/StringBuffer arguments, self-aliases, and null), StringBuffer (symbolic UTF-16 and Latin-1 backing byte arrays on qualified JDK 21, range checks, and String.valueOf), StringWriter, PrintWriter, and custom throwing Appendable implementations while keeping opaque Appendable receivers and observable System.out/checkError() boundaries refused. Add qualified concrete and SAT-pruned bounded symbolic String.split(\"\\\\R\") support in native BMC and the witness replay interpreter.\n\nVerified with python3 lib/tools/test_costs.py run --changed (run c4edf6126f064e59ad8544554e3a89f3, 91 targets / 1,374 tests clean-pass including appendable_and_linebreaks). Queued batch registered-schedule-checks-5a: 20261222-143200-registered-schedule-cli-443-79eba79d (Commons CLI 443) and 20261222-143200-registered-schedule-cold-factory-before-eab34a4a (VF-118 cold-factory before-change baseline).",
+      "log_sha256": "a1c5554a800a98ce24732bd3453147ed14fc2fc5e09c08c084b7ed5bd97aa7ae"
     }
   ],
   "logs": {
@@ -668,6 +712,15 @@
       "lines": 3318,
       "gzip_bytes": null,
       "cutId": "139bf9cebb4ac4da4f0b315a9888b08937ebea47777233656ec4cc9583d1235a",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "a1c5554a800a98ce24732bd3453147ed14fc2fc5e09c08c084b7ed5bd97aa7ae": {
+      "url": null,
+      "bytes": 19499208,
+      "lines": 3931,
+      "gzip_bytes": null,
+      "cutId": "5402d4f1528c5146cc5f6e1aeda79bcb611c8781bc01cb76325d2c2b720164cf",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

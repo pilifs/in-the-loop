@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-143200-registered-schedule-cold-factory-before-eab34a4a",
+  "title": "VF-118 cold-factory baseline with current checker before Priority 5b",
+  "description": "Reproduce the strict ClassLoader.loadClass(String) stop on streams.Partitions#history(int) for lz4-java 1.7.1 (:164) and 1.8.0 (:166) with the job's current checker alongside the historical 8bdee8ee5809 baseline binary under matched single-CPU pinned conditions.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "registered-schedule-checks",
+  "batch": {
+    "id": "registered-schedule-checks-5a",
+    "row": "cold-factory-before",
+    "work": "eab34a4a2e67d08dcdbf8ccac795c894630692fa7de7499151c71abc4e3b979c"
+  },
+  "submitted": {
+    "by": "domain agent",
+    "run": "single-registered-schedule-checks",
+    "at": "2026-12-22T14:32:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4"
+    }
+  ],
+  "requires": [
+    "git",
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "4G",
+    "duration": "5m",
+    "timeout": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Reproduce VF-118 ClassLoader.loadClass stop before Priority 5b",
+      "run": "python3 verification/experiments/registered-schedule-checks/cold_factory_before.py",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/registered-schedule-checks/cold-factory-before.json"
+  ]
+}

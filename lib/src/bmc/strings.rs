@@ -79,7 +79,7 @@ pub fn models_static(owner: &str, name: &str, descriptor: &str) -> bool {
     owner == CHARACTER && matches!((name, descriptor), ("isLetter" | "isLetterOrDigit" | "isWhitespace", "(C)Z") | ("toChars", "(I)[C"))
 }
 
-/// Whether the engine models `StringBuilder.name(descriptor)`, its two constructors included.
+/// Whether the engine unconditionally models `StringBuilder.name(descriptor)` for static gap scanning.
 pub fn models_builder(owner: &str, name: &str, descriptor: &str) -> bool {
     owner == BUILDER
         && matches!(
@@ -87,6 +87,28 @@ pub fn models_builder(owner: &str, name: &str, descriptor: &str) -> bool {
             ("<init>", "()V" | "(I)V" | "(Ljava/lang/String;)V") | ("length", "()I") | ("charAt", "(I)C") | ("setCharAt", "(IC)V") | ("setLength", "(I)V")
                 | ("append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;" | "(Ljava/lang/Object;)Ljava/lang/StringBuilder;" | "([CII)Ljava/lang/StringBuilder;" | "(Ljava/lang/CharSequence;II)Ljava/lang/StringBuilder;" | "(C)Ljava/lang/StringBuilder;" | "(I)Ljava/lang/StringBuilder;" | "(J)Ljava/lang/StringBuilder;")
                 | ("appendCodePoint", "(I)Ljava/lang/StringBuilder;") | ("indexOf", "(Ljava/lang/String;)I" | "(Ljava/lang/String;I)I") | ("substring", "(II)Ljava/lang/String;") | ("delete", "(II)Ljava/lang/StringBuilder;") | ("toString", "()Ljava/lang/String;")
+        )
+}
+
+/// Whether `Engine::builder_method` dispatches `name(descriptor)` on an actual `StringBuilder` receiver,
+/// including `Appendable` / `AbstractStringBuilder` bridge signatures and runtime-qualified `CharSequence` /
+/// `StringBuffer` arguments.
+fn builder_dispatches(name: &str, descriptor: &str) -> bool {
+    models_builder(BUILDER, name, descriptor)
+        || matches!(
+            (name, descriptor),
+            ("append", "(Ljava/lang/String;)Ljava/lang/AbstractStringBuilder;"
+                | "(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;" | "(Ljava/lang/CharSequence;)Ljava/lang/AbstractStringBuilder;" | "(Ljava/lang/CharSequence;)Ljava/lang/Appendable;"
+                | "(Ljava/lang/StringBuffer;)Ljava/lang/StringBuilder;" | "(Ljava/lang/StringBuffer;)Ljava/lang/AbstractStringBuilder;"
+                | "(Ljava/lang/Object;)Ljava/lang/AbstractStringBuilder;"
+                | "([CII)Ljava/lang/AbstractStringBuilder;"
+                | "(Ljava/lang/CharSequence;II)Ljava/lang/AbstractStringBuilder;" | "(Ljava/lang/CharSequence;II)Ljava/lang/Appendable;"
+                | "(C)Ljava/lang/AbstractStringBuilder;" | "(C)Ljava/lang/Appendable;"
+                | "(I)Ljava/lang/AbstractStringBuilder;"
+                | "(J)Ljava/lang/AbstractStringBuilder;")
+                | ("appendCodePoint", "(I)Ljava/lang/AbstractStringBuilder;")
+                | ("subSequence", "(II)Ljava/lang/CharSequence;")
+                | ("delete", "(II)Ljava/lang/AbstractStringBuilder;")
         )
 }
 
@@ -190,7 +212,7 @@ impl Engine<'_> {
     }
 
     /// The unit of `s` at the index `at`: a choice among its cells, zero for an index it has no cell for.
-    fn unit_at(&mut self, s: &Array, at: &Bits) -> Bits {
+    pub(super) fn unit_at(&mut self, s: &Array, at: &Bits) -> Bits {
         if let Some(index) = self.b.constant_value(at) {
             return usize::try_from(index).ok().and_then(|i| s.cells.get(i)).cloned()
                 .unwrap_or_else(|| self.b.constant(0, 16));
@@ -279,7 +301,7 @@ impl Engine<'_> {
         Val::R(Some(made))
     }
 
-    fn sliced_units(&mut self, s: &Array, begin: &Bits, end: &Bits) -> Array {
+    pub(super) fn sliced_units(&mut self, s: &Array, begin: &Bits, end: &Bits) -> Array {
         // A begin that is a constant leaves the cells after it; any other, every cell.
         let skipped = self.b.constant_value(begin).and_then(|b| usize::try_from(b).ok()).unwrap_or(0).min(s.cells.len());
         let most = match self.b.constant_value(end).and_then(|e| usize::try_from(e).ok()) {
@@ -293,7 +315,7 @@ impl Engine<'_> {
     }
 
     /// Whether `begin..end` is no range of a sequence of `length` units: the JDK's `checkBoundsBeginEnd`.
-    fn bad_range(&mut self, begin: &Bits, end: &Bits, length: &Bits) -> Lit {
+    pub(super) fn bad_range(&mut self, begin: &Bits, end: &Bits, length: &Bits) -> Lit {
         let zero = self.b.constant(0, 32);
         let below = self.b.slt(begin, &zero);
         let crossed = self.b.slt(end, begin);
@@ -471,6 +493,7 @@ impl Engine<'_> {
     /// step that ends the call (the exception, or a String with no content, whose call stays the JDK's).
     pub(super) fn string_argument(&mut self, path: &mut Path, r: Option<usize>, gap: (&str, &str, &str)) -> Result<Array, Step> {
         let Some(p) = r else { return Err(self.raise(path, "java/lang/NullPointerException")) };
+        if let Err(stop) = self.resolve_separator(path, p) { return Err(Err(stop)); }
         match path.objects[p].content().cloned() {
             Some(t) => Ok(t),
             None => match path.objects[p].limit.clone() {
@@ -840,13 +863,38 @@ impl Engine<'_> {
         }
     }
 
+    /// Extract UTF-16 code units from a `CharSequence` (`null`, `String`, `StringBuilder`, or `StringBuffer`)
+    /// without invoking unmodeled user callbacks; returns `None` when the argument stays a JDK call / gap.
+    pub(super) fn char_sequence_units(&mut self, path: &mut Path, arg: Option<usize>, call: (&str, &str, &str)) -> Option<Result<Array, Step>> {
+        match arg {
+            None => Some(Ok(Array {
+                element: Type::Char,
+                length: self.b.constant(4, 32),
+                cells: "null".encode_utf16().map(|u| self.b.constant(i64::from(u), 16)).collect(),
+                refs: Vec::new(),
+            })),
+            Some(id) if path.objects[id].class == STRING => Some(self.string_argument(path, Some(id), call)),
+            Some(id) if path.objects[id].class == BUILDER && !path.objects[id].assumed && !path.objects[id].unknown => {
+                if path.objects[id].given {
+                    if let Err(stop) = self.reads(path, || format!("reads a StringBuilder argument ({})", call.1)) {
+                        return Some(Err(Err(stop)));
+                    }
+                }
+                let arr = path.objects[id].array.clone()?;
+                Some(Ok(arr))
+            }
+            Some(id) if path.objects[id].class == "java/lang/StringBuffer" => self.string_buffer_units(path, id),
+            Some(_) => None,
+        }
+    }
+
     /// A `StringBuilder`'s constructor or method on the builder `o`: see the module's notes. `None` for a call
     /// the module doesn't model, which stays the JDK call it was.
-    pub(super) fn builder_method(&mut self, path: &mut Path, o: usize, name: &str, descriptor: &str, args: &[Val]) -> Option<Step> {
-        if path.objects[o].class != BUILDER || !models_builder(BUILDER, name, descriptor) {
+    pub(super) fn builder_method(&mut self, path: &mut Path, o: usize, special: bool, owner: &str, name: &str, descriptor: &str, args: &[Val]) -> Option<Step> {
+        if path.objects[o].class != BUILDER || (special && owner != BUILDER) || !self.cp.is_subtype(BUILDER, owner) || !builder_dispatches(name, descriptor) {
             return None;
         }
-        if !matches!(name, "length" | "charAt" | "indexOf" | "substring" | "toString") {
+        if !matches!(name, "length" | "charAt" | "indexOf" | "substring" | "subSequence" | "toString") {
             if let Err(stop) = self.keeps(path, Some(o), "changes a StringBuilder made before it was called") {
                 return Some(Err(stop));
             }
@@ -888,13 +936,11 @@ impl Engine<'_> {
             }
             return Some(unsupported(format!("StringBuilder.{name} on a builder made or changed by a call the engine does not model")));
         };
-        if name == "append" && descriptor == "(Ljava/lang/CharSequence;II)Ljava/lang/StringBuilder;" {
+        if name == "append" && descriptor.starts_with("(Ljava/lang/CharSequence;II)") {
             let [Val::R(from), Val::I(begin), Val::I(end)] = args else { return None };
-            let text = match from {
-                None => Array { element: Type::Char, length: self.b.constant(4, 32),
-                    cells: "null".encode_utf16().map(|u| self.b.constant(i64::from(u),16)).collect(), refs: Vec::new() },
-                Some(id) if path.objects[*id].class == STRING => path.objects[*id].content()?.clone(),
-                _ => return None, // another CharSequence may run arbitrary length() and charAt() callbacks
+            let text = match self.char_sequence_units(path, *from, (BUILDER, name, descriptor))? {
+                Ok(t) => t,
+                Err(step) => return Some(step),
             };
             let invalid = self.bad_range(begin, end, &text.length);
             if invalid == TRUE { return Some(self.raise(path,"java/lang/IndexOutOfBoundsException")); }
@@ -906,7 +952,7 @@ impl Engine<'_> {
                 engine.advance(p);
             }));
         }
-        if name == "append" && descriptor == "([CII)Ljava/lang/StringBuilder;" {
+        if name == "append" && descriptor.starts_with("([CII)") {
             let [Val::R(Some(chars)), Val::I(start), Val::I(count)] = args else { return None };
             let array = path.objects[*chars].as_array()?;
             let start = usize::try_from(self.b.constant_value(start)?).ok()?;
@@ -996,15 +1042,21 @@ impl Engine<'_> {
                 })
             }
             ("append", [appended]) => {
-                if descriptor == "(Ljava/lang/Object;)Ljava/lang/StringBuilder;" {
+                if descriptor.starts_with("(Ljava/lang/Object;)") {
                     if let Val::R(Some(arg)) = appended {
-                        if self.application_string_callback(path, *arg) {
+                        if self.application_string_callback(path, *arg)
+                            || (!path.objects[*arg].assumed && !path.objects[*arg].unknown
+                                && (path.objects[*arg].class == BUILDER
+                                    || (self.cp.state_image_class(&path.objects[*arg].class).is_some()
+                                        && self.cp.checker_method(&path.objects[*arg].class, "toString", "()Ljava/lang/String;")
+                                            .is_some_and(|(cf, m)| self.cp.checker_runs(&cf.name) && m.code.is_some()))))
+                        {
                             let (cf, method) = self.cp.builder_append_object()?;
                             return Some(self.enter_method(path, BUILDER, cf, method, vec![Val::R(Some(o)), appended.clone()]));
                         }
                     }
                 }
-                // What is appended: a String's units (`null` for null), a char, or an int's decimal digits.
+                // What is appended: a String's units (`null` for null), a CharSequence/builder/buffer, a char, or an int's decimal digits.
                 let t = match appended {
                     Val::R(None) => Array { element: Type::Char, length: self.b.constant(4, 32), cells: "null".encode_utf16().map(|u| self.b.constant(i64::from(u), 16)).collect(), refs: Vec::new() },
                     Val::R(Some(r)) if descriptor.starts_with("(Ljava/lang/Object;)")
@@ -1026,6 +1078,12 @@ impl Engine<'_> {
                         Ok(super::throwables::Text::Joined(t)) => t,
                         Err(step) => return Some(step),
                     },
+                    Val::R(other) if descriptor.starts_with("(Ljava/lang/CharSequence;)") || descriptor.starts_with("(Ljava/lang/StringBuffer;)") => {
+                        match self.char_sequence_units(path, *other, (BUILDER, name, descriptor))? {
+                            Ok(t) => t,
+                            Err(step) => return Some(step),
+                        }
+                    }
                     Val::R(other) => match self.string_argument(path, *other, (BUILDER, name, descriptor)) {
                         Ok(t) => t,
                         Err(step) => return Some(step),
@@ -1059,7 +1117,7 @@ impl Engine<'_> {
                 self.advance(path);
                 Ok(None)
             }
-            ("substring", [Val::I(begin), Val::I(end)]) => {
+            ("substring" | "subSequence", [Val::I(begin), Val::I(end)]) => {
                 let bad = self.bad_range(begin, end, &s.length);
                 let value = self.range(path, &s, begin, end, None);
                 self.branch_throw(path, bad, "java/lang/StringIndexOutOfBoundsException", value)

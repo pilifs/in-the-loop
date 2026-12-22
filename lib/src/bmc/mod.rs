@@ -144,7 +144,7 @@ pub mod locale;
 mod loops;
 pub use loops::{covering_unwind, exhausted_text, Exhausted};
 mod observed;
-mod regex;
+pub(crate) mod regex;
 pub(crate) use regex::compiles_constant;
 mod reflection;
 mod thread_locals;
@@ -5677,7 +5677,12 @@ impl<'a> Engine<'a> {
             if let [Val::R(object)] = args.as_slice() {
                 let value = match *object {
                     Some(o) if path.objects[o].class == STRING => Some(o),
-                    Some(o) if self.application_string_callback(path, o) => {
+                    Some(o) if self.application_string_callback(path, o)
+                        || (self.gap_mode == GapMode::Strict && !path.objects[o].assumed && !path.objects[o].unknown
+                            && (path.objects[o].class == strings::BUILDER
+                                || (self.cp.state_image_class(&path.objects[o].class).is_some()
+                                    && self.cp.checker_method(&path.objects[o].class, "toString", "()Ljava/lang/String;")
+                                        .is_some_and(|(cf, m)| self.cp.checker_runs(&cf.name) && m.code.is_some())))) => {
                         if let Some((cf, m)) = self.cp.library_image_method(STRING, "valueOf", &member.descriptor) {
                             return self.enter_method(path, STRING, cf, m, args);
                         }
@@ -6216,7 +6221,7 @@ impl<'a> Engine<'a> {
                 return self.call(path, &member.owner, &member.name, &member.descriptor, full);
             }
             // A StringBuilder's constructors and methods on the content it holds ([`strings`]).
-            if let Some(step) = self.builder_method(path, o, &member.name, &member.descriptor, &args) {
+            if let Some(step) = self.builder_method(path, o, special, &member.owner, &member.name, &member.descriptor, &args) {
                 return step;
             }
             // A class literal's name and loader ([`runtime`]).
@@ -6226,6 +6231,14 @@ impl<'a> Engine<'a> {
                         let mut full = vec![Val::R(Some(o))];
                         full.extend(args);
                         return self.enter_method(path, STRING, cf, method, full);
+                    }
+                }
+                if path.objects[o].class == STRING
+                    && matches!(caller, "java/io/Writer" | "java/io/StringWriter" | "java/io/PrintWriter")
+                    && (member.name.as_str(), member.descriptor.as_str()) == ("subSequence", "(II)Ljava/lang/CharSequence;")
+                {
+                    if let Some(s) = path.objects[o].content().cloned() {
+                        return self.string_method_on_content(path, o, &s, "substring", "(II)Ljava/lang/String;", &args);
                     }
                 }
                 if let Some(step) = self.generic_interface_call(path, o, member, &args) { return step; }
