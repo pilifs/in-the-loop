@@ -118,14 +118,15 @@ class Writer(Sandbox):
 
     @cost("tool")
     def test_candidate_scope_size_refusal_and_unrelated_dirty_change(self):
-        a = self.commit("Scoped candidate", {"one": "allowed"})
+        a = self.commit("Scoped candidate", {"one": "allowed", "folder/sub/file": "inside"})
         (self.root / "unrelated").write_text("an uncommitted edit")
         self.assertIn("outside submitted scope", self.send("scope", a, scope=["two"], status=1)["reason"])
+        self.assertIn("folder/sub/file", self.send("prefix", a, scope=["one", "fold"], status=1)["reason"])
         import checkpoint
         with mock.patch.object(checkpoint, "MAX_BLOB", len("allowed") - 1):
             self.assertIn("over the", self.send("size", a, status=1)["reason"])
         with mock.patch.object(checkpoint, "MAX_BLOB", len("allowed")):
-            self.assertEqual(self.send("size", a, scope=["one"])["after"], a)
+            self.assertEqual(self.send("size", a, scope=["one", "folder"])["after"], a)
         self.assertEqual((self.root / "unrelated").read_text(), "an uncommitted edit")
         self.assertNotIn("unrelated", self.authority.changes(self.base, a))
         b = self.commit("Private environment file", {"bad/.env": "synthetic"})

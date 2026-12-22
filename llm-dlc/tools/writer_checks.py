@@ -19,6 +19,15 @@ from trace_publication import MANIFEST, CUT_FACTS
 SHA = re.compile(r"[0-9a-f]{64}")
 
 
+def _in_scope(path, scope):
+    """Match a whole path or a parent directory, never a partial component."""
+    while path:
+        if path in scope:
+            return True
+        path = path.rpartition("/")[0]
+    return False
+
+
 class Evidence:
     def __init__(self, authority, services, *, producer_root=None):
         self.authority, self.s = authority, services
@@ -199,7 +208,9 @@ class Evidence:
         if issues:
             raise WriterError("altered repository view: " + ", ".join(issues))
         changed = self.authority.changes(old, new)
-        outside = [p for p in changed if not any(p == q or p.startswith(q + "/") for q in request["paths"])]
+        # A full submission names every changed file. Avoid a pairwise scan.
+        scope = set(request["paths"])
+        outside = [p for p in changed if not _in_scope(p, scope)]
         if outside:
             raise WriterError("outside submitted scope: " + ", ".join(outside[:8]))
         commits, blobs = checkpoint.outgoing(self.s, new, [old])
