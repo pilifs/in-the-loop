@@ -1,0 +1,1355 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "boot-u26-u30-transactions",
+  "request": "verification/setups/boot-u26-u30-transactions/request.json",
+  "folder": "verification/setups/boot-u26-u30-transactions",
+  "askedBy": "the setup agent of llm-dlc/loops/boot-u26-u30-transactions.md (Claude Opus 5.6), following the /run-setup skill's steps",
+  "lock": {
+    "path": "verification/setups/boot-u26-u30-transactions/input-lock.json",
+    "state": "pinned",
+    "entries": 15
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "asked": [
+    {
+      "case": "U26",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52524",
+      "revisions": {
+        "parent": "4f67ceb843a890b56bf37cdcd0144729c1f553de",
+        "fix": "ada21161199a13bab8044c4898915f6f08af1ddc"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U27",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52592",
+      "revisions": {
+        "parent": "979ccd4e9ff5d5a34f2552ff5973a2254dcebc4f",
+        "fix": "efc07db70d8b74118a0509f3dee6719133d34065"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U28",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52562",
+      "revisions": {
+        "parent": "5d159c7acd57ea5ee9caf4a7be7274c6d5cd8153",
+        "fix": "ab3e42a3ea45fa3b8291325e181c980ac8aea789"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U29",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52399",
+      "revisions": {
+        "parent": "e63f2055a04f825b70778a12e1cf967a7882bfe8",
+        "fix": "512a4f742eda1891fcba1f2f7a900e9adb1b45aa"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U30",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/50432",
+      "revisions": {
+        "parent": "42e725db10c06054db8960b587e891fea0add6ae",
+        "fix": "66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [
+    {
+      "case": "U26",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "cefac63ae2493c3e63604d5820025708f3cb816f1f1eb721c1dc275f10446eeb",
+      "operation": "verification/readiness/cefac63ae2493c3e63604d5820025708f3cb816f1f1eb721c1dc275f10446eeb.json",
+      "job": {
+        "id": "20261222-030954-boot-u26-u30-transac-u26-landed-tests-cccd301e",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/cefac63ae2493c3e63604d5820025708f3cb816f1f1eb721c1dc275f10446eeb.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1489,
+        "bytes": 695045080,
+        "seconds": 13.752,
+        "reused": 1459,
+        "reusedBytes": 691759887,
+        "outside": {
+          "files": 25,
+          "bytes": 1270094
+        },
+        "doorAsked": {
+          "questions": 1580,
+          "outside": 25,
+          "cachedAbsent": 18
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0.007
+      },
+      "testsExecuted": 105,
+      "lock": [
+        "revision:spring-boot@4f67ceb843a890b56bf37cdcd0144729c1f553de",
+        "revision:spring-boot@ada21161199a13bab8044c4898915f6f08af1ddc",
+        "tool:gradle-9.8.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "23f0026996567b7ef58257090a49acaceda479ff5db079af10b71762307d0317",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot-test": {
+              "entries": 107,
+              "siblings": [
+                "spring-boot-4.0.10-SNAPSHOT.jar"
+              ]
+            },
+            "module/spring-boot-kafka": {
+              "entries": 45,
+              "siblings": [
+                "spring-boot-4.0.10-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.0.10-SNAPSHOT.jar",
+                "spring-boot-micrometer-metrics-4.0.10-SNAPSHOT.jar",
+                "spring-boot-micrometer-observation-4.0.10-SNAPSHOT.jar",
+                "spring-boot-persistence-4.0.10-SNAPSHOT.jar",
+                "spring-boot-testcontainers-4.0.10-SNAPSHOT.jar",
+                "spring-boot-transaction-4.0.10-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 9,
+            "levels": {
+              "archive": 9,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-kafka-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/kafka/autoconfigure/KafkaAutoConfiguration$KafkaRuntimeHints.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 52
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot-test": {
+              "entries": 107,
+              "siblings": [
+                "spring-boot-4.0.10-SNAPSHOT.jar"
+              ]
+            },
+            "module/spring-boot-kafka": {
+              "entries": 45,
+              "siblings": [
+                "spring-boot-4.0.10-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.0.10-SNAPSHOT.jar",
+                "spring-boot-micrometer-metrics-4.0.10-SNAPSHOT.jar",
+                "spring-boot-micrometer-observation-4.0.10-SNAPSHOT.jar",
+                "spring-boot-persistence-4.0.10-SNAPSHOT.jar",
+                "spring-boot-testcontainers-4.0.10-SNAPSHOT.jar",
+                "spring-boot-transaction-4.0.10-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 9,
+            "levels": {
+              "archive": 9,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-kafka-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/kafka/autoconfigure/KafkaAutoConfiguration$KafkaRuntimeHints.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 53,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfigurationTests.transactionManagerWithTransactionExecutionListenersIsConfigured()"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 53,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfigurationTests.transactionManagerWithTransactionExecutionListenersIsConfigured()"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "e86295c7771b30896e216f3b7423d9e210b02e78c8664788135373028ec9f7a4",
+        "files": 18,
+        "bytes": 4835127,
+        "kept": "~/.cache/in-the-loop/readiness/produced/e86295c7771b30896e216f3b7423d9e210b02e78c8664788135373028ec9f7a4"
+      }
+    },
+    {
+      "case": "U27",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "b97b2fbb2263cdda922cc4672c171142098a84dec7cfd7e058065bab0a799a36",
+      "operation": "verification/readiness/b97b2fbb2263cdda922cc4672c171142098a84dec7cfd7e058065bab0a799a36.json",
+      "job": {
+        "id": "20261222-030954-boot-u26-u30-transac-u27-landed-tests-06ce4d47",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/b97b2fbb2263cdda922cc4672c171142098a84dec7cfd7e058065bab0a799a36.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1216,
+        "bytes": 560989376,
+        "seconds": 58.817,
+        "reused": 1053,
+        "reusedBytes": 486976121,
+        "outside": {
+          "files": 161,
+          "bytes": 74005703
+        },
+        "doorAsked": {
+          "questions": 1426,
+          "outside": 161,
+          "cachedAbsent": 18
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-context/7.0.11-SNAPSHOT/spring-context-7.0.11-20261112.162258-46.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/36/36a0bf9939a21e5af887df5f9daf78edaddb1e36?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-web/7.0.11-SNAPSHOT/spring-web-7.0.11-20261112.162258-46.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/4a/4a5b013fc68f2de8afa70179fae214e244254387?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-aop/7.0.11-SNAPSHOT/spring-aop-7.0.11-20261112.162258-46.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/23/23b71e13085176d5c26733c8ecd9e9234b563118?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-beans/7.0.11-SNAPSHOT/spring-beans-7.0.11-20261112.162258-46.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/70/70b7bd68d9bb2cbc5a0e3ec5c8e257ecb73c04b3?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-expression/7.0.11-SNAPSHOT/spring-expression-7.0.11-20261112.162258-46.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/b0/b0ba11c469c49c43317fda64b241fb81b03db8ff?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-core/7.0.11-SNAPSHOT/spring-core-7.0.11-20261112.162258-46.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/47/478cb00a87413c38e9fc30cd15c4bede7e11810b?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-test/7.0.11-SNAPSHOT/spring-test-7.0.11-20261112.162258-46.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/f3/f3c18483618e76b9619b44a67ebceb833c2e0837?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/io/projectreactor/reactor-core/3.8.9-SNAPSHOT/reactor-core-3.8.9-20261110.081734-21.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/d0/d0ce491c97a5c5d66c3ba1052577895f3f63b546?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-redis/4.0.9-SNAPSHOT/spring-data-redis-4.0.9-20261113.094856-8.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/a6/a6884819973db485e101e08d2dd14e559463905c?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-tx/7.0.11-SNAPSHOT/spring-tx-7.0.11-20261112.162258-46.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/35/35bbf81214bdb4f11038211d74f03687ade028ed?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-commons/4.0.9-SNAPSHOT/spring-data-commons-4.0.9-20261113.094844-11.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/df/dfa904ab247bd7d36fa03c549367f63023268fe9?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/io/projectreactor/netty/reactor-netty-http/1.3.9-SNAPSHOT/reactor-netty-http-1.3.9-20261113.130042-44.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/05/05338a0b5e4b165cfa98320655085dd274732916?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/io/projectreactor/netty/reactor-netty-core/1.3.9-SNAPSHOT/reactor-netty-core-1.3.9-20261113.130042-44.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/27/277c00dfd1cfb348dec1e255fc874a14ada4891c?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-mongodb/5.0.9-SNAPSHOT/spring-data-mongodb-5.0.9-20261113.094908-6.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/cf/cf6a56984db4883c09c6edfdbd1d4b0fb962e961?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/data/spring-data-neo4j/8.0.9-SNAPSHOT/spring-data-neo4j-8.0.9-20261113.094844-7.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/c6/c6a73351b1173ce7138572407e02cbb48bc5b420?…",
+            "code": 302
+          },
+          {
+            "from": "https://repo.spring.io/snapshot/org/springframework/spring-messaging/7.0.11-SNAPSHOT/spring-messaging-7.0.11-20261112.162258-46.jar",
+            "to": "https://jfrog-prod-use1-shared-virginia-main.s3.amazonaws.com/aol-springsource/filestore/2d/2d45b8ceb804331c8b2c72b31c12f2caac06fb1b?…",
+            "code": 302
+          }
+        ],
+        "downloadWaitSeconds": 0.022
+      },
+      "testsExecuted": 149,
+      "lock": [
+        "revision:spring-boot@979ccd4e9ff5d5a34f2552ff5973a2254dcebc4f",
+        "revision:spring-boot@efc07db70d8b74118a0509f3dee6719133d34065",
+        "tool:gradle-9.9.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "98e24a206636d2571f04344e583f7903ddf1e01b1245c71078524208314af31e",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot-test": {
+              "entries": 107,
+              "siblings": [
+                "spring-boot-4.0.10-SNAPSHOT.jar"
+              ]
+            },
+            "module/spring-boot-pulsar": {
+              "entries": 55,
+              "siblings": [
+                "spring-boot-4.0.10-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.0.10-SNAPSHOT.jar",
+                "spring-boot-docker-compose-4.0.10-SNAPSHOT.jar",
+                "spring-boot-persistence-4.0.10-SNAPSHOT.jar",
+                "spring-boot-testcontainers-4.0.10-SNAPSHOT.jar",
+                "spring-boot-transaction-4.0.10-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 8,
+            "levels": {
+              "archive": 8,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-pulsar-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/pulsar/autoconfigure/PulsarAutoConfiguration$EnablePulsarConfiguration.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 74
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot-test": {
+              "entries": 107,
+              "siblings": [
+                "spring-boot-4.0.10-SNAPSHOT.jar"
+              ]
+            },
+            "module/spring-boot-pulsar": {
+              "entries": 55,
+              "siblings": [
+                "spring-boot-4.0.10-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.0.10-SNAPSHOT.jar",
+                "spring-boot-docker-compose-4.0.10-SNAPSHOT.jar",
+                "spring-boot-persistence-4.0.10-SNAPSHOT.jar",
+                "spring-boot-testcontainers-4.0.10-SNAPSHOT.jar",
+                "spring-boot-transaction-4.0.10-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 8,
+            "levels": {
+              "archive": 8,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-pulsar-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/pulsar/autoconfigure/PulsarAutoConfiguration$EnablePulsarConfiguration.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 77,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 2,
+          "failing": [
+            "org.springframework.boot.pulsar.autoconfigure.PulsarAutoConfigurationTests.pulsarTransactionManagerWithTransactionExecutionListenersIsConfigured()"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 77,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 2,
+        "failing": [
+          "org.springframework.boot.pulsar.autoconfigure.PulsarAutoConfigurationTests.pulsarTransactionManagerWithTransactionExecutionListenersIsConfigured()"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "b60f8a51bb6ec1d19364ca5812d84ae737d36d2169019d79281795b2db9555ba",
+        "files": 16,
+        "bytes": 4525234,
+        "kept": "~/.cache/in-the-loop/readiness/produced/b60f8a51bb6ec1d19364ca5812d84ae737d36d2169019d79281795b2db9555ba"
+      },
+      "snapshotDrift": {
+        "count": 37,
+        "earliest": "2026-11-10T07:48:23+00:00",
+        "latest": "2026-11-20T08:04:57+00:00",
+        "modules": [
+          {
+            "module": "m2/io/micrometer/micrometer-bom/1.16.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T01:09:50+00:00",
+            "driftDays": 0.1
+          },
+          {
+            "module": "m2/io/micrometer/micrometer-commons/1.16.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T01:09:50+00:00",
+            "driftDays": 0.1
+          },
+          {
+            "module": "m2/io/micrometer/micrometer-observation/1.16.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T01:09:50+00:00",
+            "driftDays": 0.1
+          },
+          {
+            "module": "m2/io/micrometer/micrometer-tracing-bom/1.6.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T01:06:00+00:00",
+            "driftDays": 0.1
+          },
+          {
+            "module": "m2/io/projectreactor/netty/reactor-netty-core/1.3.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T13:00:42+00:00",
+            "driftDays": 0.6
+          },
+          {
+            "module": "m2/io/projectreactor/netty/reactor-netty-http/1.3.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T13:00:42+00:00",
+            "driftDays": 0.6
+          },
+          {
+            "module": "m2/io/projectreactor/reactor-bom/2025.0.9-SNAPSHOT",
+            "snapshotTime": "2026-11-10T07:48:23+00:00",
+            "driftDays": -2.6
+          },
+          {
+            "module": "m2/io/projectreactor/reactor-core/3.8.9-SNAPSHOT",
+            "snapshotTime": "2026-11-10T08:17:34+00:00",
+            "driftDays": -2.6
+          },
+          {
+            "module": "m2/org/springframework/amqp/spring-amqp-bom/4.0.7-SNAPSHOT",
+            "snapshotTime": "2026-11-12T17:50:40+00:00",
+            "driftDays": -0.2
+          },
+          {
+            "module": "m2/org/springframework/data/build/spring-data-build/4.0.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T09:48:48+00:00",
+            "driftDays": 0.5
+          },
+          {
+            "module": "m2/org/springframework/data/build/spring-data-parent/4.0.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T09:48:48+00:00",
+            "driftDays": 0.5
+          },
+          {
+            "module": "m2/org/springframework/data/spring-data-bom/2025.1.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T09:49:09+00:00",
+            "driftDays": 0.5
+          },
+          {
+            "module": "m2/org/springframework/data/spring-data-commons/4.0.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T09:48:44+00:00",
+            "driftDays": 0.5
+          },
+          {
+            "module": "m2/org/springframework/data/spring-data-keyvalue/4.0.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T09:48:49+00:00",
+            "driftDays": 0.5
+          },
+          {
+            "module": "m2/org/springframework/data/spring-data-mongodb-parent/5.0.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T09:49:08+00:00",
+            "driftDays": 0.5
+          },
+          {
+            "module": "m2/org/springframework/data/spring-data-mongodb/5.0.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T09:49:08+00:00",
+            "driftDays": 0.5
+          },
+          {
+            "module": "m2/org/springframework/data/spring-data-neo4j/8.0.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T09:48:44+00:00",
+            "driftDays": 0.5
+          },
+          {
+            "module": "m2/org/springframework/data/spring-data-redis/4.0.9-SNAPSHOT",
+            "snapshotTime": "2026-11-13T09:48:56+00:00",
+            "driftDays": 0.5
+          },
+          {
+            "module": "m2/org/springframework/integration/spring-integration-bom/7.0.8-SNAPSHOT",
+            "snapshotTime": "2026-11-13T21:18:08+00:00",
+            "driftDays": 0.9
+          },
+          {
+            "module": "m2/org/springframework/restdocs/spring-restdocs-bom/4.0.3-SNAPSHOT",
+            "snapshotTime": "2026-11-13T09:22:47+00:00",
+            "driftDays": 0.4
+          }
+        ],
+        "maxDriftDays": 7.4
+      }
+    },
+    {
+      "case": "U28",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "ca5e62b5dc0d3b510e107c6c273748fbf426024574acc108419e338f7a61bab1",
+      "operation": "verification/readiness/ca5e62b5dc0d3b510e107c6c273748fbf426024574acc108419e338f7a61bab1.json",
+      "job": {
+        "id": "20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/ca5e62b5dc0d3b510e107c6c273748fbf426024574acc108419e338f7a61bab1.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1440,
+        "bytes": 681083817,
+        "seconds": 26.124,
+        "reused": 1321,
+        "reusedBytes": 631609354,
+        "outside": {
+          "files": 113,
+          "bytes": 46950019
+        },
+        "doorAsked": {
+          "questions": 1581,
+          "outside": 116,
+          "cachedAbsent": 15
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0.007
+      },
+      "testsExecuted": 27,
+      "lock": [
+        "revision:spring-boot@5d159c7acd57ea5ee9caf4a7be7274c6d5cd8153",
+        "revision:spring-boot@ab3e42a3ea45fa3b8291325e181c980ac8aea789",
+        "tool:gradle-9.8.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "a7ea53609da7a332f16133808ee1c4203f0fa4866a43ebd0cf007a04e1bef46f",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.15.jar",
+                "sha256": "9744e23dfbed9ca95f576fdd699409b76dc975a93a332022aeda6de0daf0c5b5"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot-test": {
+              "entries": 106,
+              "siblings": [
+                "spring-boot-4.1.3-SNAPSHOT.jar"
+              ]
+            },
+            "module/spring-boot-batch-data-mongodb": {
+              "entries": 31,
+              "siblings": [
+                "spring-boot-4.1.3-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.1.3-SNAPSHOT.jar",
+                "spring-boot-batch-4.1.3-SNAPSHOT.jar",
+                "spring-boot-data-commons-4.1.3-SNAPSHOT.jar",
+                "spring-boot-data-mongodb-4.1.3-SNAPSHOT.jar",
+                "spring-boot-mongodb-4.1.3-SNAPSHOT.jar",
+                "spring-boot-persistence-4.1.3-SNAPSHOT.jar",
+                "spring-boot-transaction-4.1.3-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 10,
+            "levels": {
+              "archive": 10,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-batch-data-mongodb-4.1.3-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/batch/mongodb/autoconfigure/BatchDataMongoAutoConfiguration$BatchMongoDatabaseInitializerConfiguration.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 13
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.15.jar",
+                "sha256": "9744e23dfbed9ca95f576fdd699409b76dc975a93a332022aeda6de0daf0c5b5"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot-test": {
+              "entries": 106,
+              "siblings": [
+                "spring-boot-4.1.3-SNAPSHOT.jar"
+              ]
+            },
+            "module/spring-boot-batch-data-mongodb": {
+              "entries": 31,
+              "siblings": [
+                "spring-boot-4.1.3-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.1.3-SNAPSHOT.jar",
+                "spring-boot-batch-4.1.3-SNAPSHOT.jar",
+                "spring-boot-data-commons-4.1.3-SNAPSHOT.jar",
+                "spring-boot-data-mongodb-4.1.3-SNAPSHOT.jar",
+                "spring-boot-mongodb-4.1.3-SNAPSHOT.jar",
+                "spring-boot-persistence-4.1.3-SNAPSHOT.jar",
+                "spring-boot-transaction-4.1.3-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 10,
+            "levels": {
+              "archive": 10,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-batch-data-mongodb-4.1.3-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/batch/mongodb/autoconfigure/BatchDataMongoAutoConfiguration$BatchMongoDatabaseInitializerConfiguration.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 14,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfigurationTests.mongoTransactionManagerWithTransactionExecutionListenersIsConfigured()"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 14,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.springframework.boot.batch.mongodb.autoconfigure.BatchDataMongoAutoConfigurationTests.mongoTransactionManagerWithTransactionExecutionListenersIsConfigured()"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "292c2d199daca2c66b48c05f21acf56a91c82e4cbd6ef0b813aa5201d8926a89",
+        "files": 20,
+        "bytes": 4323247,
+        "kept": "~/.cache/in-the-loop/readiness/produced/292c2d199daca2c66b48c05f21acf56a91c82e4cbd6ef0b813aa5201d8926a89"
+      }
+    },
+    {
+      "case": "U29",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "7fcf1438a24ce590bf01464582ef89c1f3ce80583fded56c51f18c38a9a2f923",
+      "operation": "verification/readiness/7fcf1438a24ce590bf01464582ef89c1f3ce80583fded56c51f18c38a9a2f923.json",
+      "job": {
+        "id": "20261222-030954-boot-u26-u30-transac-u29-landed-tests-1ced54a7",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/7fcf1438a24ce590bf01464582ef89c1f3ce80583fded56c51f18c38a9a2f923.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1564,
+        "bytes": 731194754,
+        "seconds": 6.076,
+        "reused": 1559,
+        "reusedBytes": 728298908,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1590,
+          "outside": 0,
+          "cachedAbsent": 18
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 20,
+      "lock": [
+        "revision:spring-boot@512a4f742eda1891fcba1f2f7a900e9adb1b45aa",
+        "revision:spring-boot@e63f2055a04f825b70778a12e1cf967a7882bfe8",
+        "tool:gradle-9.8.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "0f20e035ceb7277e3126d51393009a15340139d063f0f2bd0226278fe072eacc",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot-test": {
+              "entries": 107,
+              "siblings": [
+                "spring-boot-4.0.10-SNAPSHOT.jar"
+              ]
+            },
+            "module/spring-boot-jdbc": {
+              "entries": 56,
+              "siblings": [
+                "spring-boot-4.0.10-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.0.10-SNAPSHOT.jar",
+                "spring-boot-docker-compose-4.0.10-SNAPSHOT.jar",
+                "spring-boot-health-4.0.10-SNAPSHOT.jar",
+                "spring-boot-micrometer-metrics-4.0.10-SNAPSHOT.jar",
+                "spring-boot-micrometer-observation-4.0.10-SNAPSHOT.jar",
+                "spring-boot-persistence-4.0.10-SNAPSHOT.jar",
+                "spring-boot-sql-4.0.10-SNAPSHOT.jar",
+                "spring-boot-testcontainers-4.0.10-SNAPSHOT.jar",
+                "spring-boot-transaction-4.0.10-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 12,
+            "levels": {
+              "archive": 12,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-jdbc-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/jdbc/autoconfigure/DataSourceTransactionManagerAutoConfiguration$JdbcTransactionManagerConfiguration.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 10
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot-test": {
+              "entries": 107,
+              "siblings": [
+                "spring-boot-4.0.10-SNAPSHOT.jar"
+              ]
+            },
+            "module/spring-boot-jdbc": {
+              "entries": 56,
+              "siblings": [
+                "spring-boot-4.0.10-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.0.10-SNAPSHOT.jar",
+                "spring-boot-docker-compose-4.0.10-SNAPSHOT.jar",
+                "spring-boot-health-4.0.10-SNAPSHOT.jar",
+                "spring-boot-micrometer-metrics-4.0.10-SNAPSHOT.jar",
+                "spring-boot-micrometer-observation-4.0.10-SNAPSHOT.jar",
+                "spring-boot-persistence-4.0.10-SNAPSHOT.jar",
+                "spring-boot-sql-4.0.10-SNAPSHOT.jar",
+                "spring-boot-testcontainers-4.0.10-SNAPSHOT.jar",
+                "spring-boot-transaction-4.0.10-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 12,
+            "levels": {
+              "archive": 12,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-jdbc-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/jdbc/autoconfigure/DataSourceTransactionManagerAutoConfiguration$JdbcTransactionManagerConfiguration.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 10,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfigurationTests.transactionManagerWithPersistenceExceptionTranslationDisabled()"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 10,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfigurationTests.transactionManagerWithPersistenceExceptionTranslationDisabled()"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "b36975d0b539614167e756e7517926b3038b9e71a571188982fbada6fbe11464",
+        "files": 24,
+        "bytes": 5710333,
+        "kept": "~/.cache/in-the-loop/readiness/produced/b36975d0b539614167e756e7517926b3038b9e71a571188982fbada6fbe11464"
+      }
+    },
+    {
+      "case": "U30",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "7d9880359683064cfec57d9cef7ca2bbbe86fa4d7415f2c2181da02ba3db1cff",
+      "operation": "verification/readiness/7d9880359683064cfec57d9cef7ca2bbbe86fa4d7415f2c2181da02ba3db1cff.json",
+      "job": {
+        "id": "20261222-030954-boot-u26-u30-transac-u30-landed-tests-13c0b0e2",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/7d9880359683064cfec57d9cef7ca2bbbe86fa4d7415f2c2181da02ba3db1cff.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1477,
+        "bytes": 688125399,
+        "seconds": 29.836,
+        "reused": 1316,
+        "reusedBytes": 624016093,
+        "outside": {
+          "files": 126,
+          "bytes": 44768059
+        },
+        "doorAsked": {
+          "questions": 1653,
+          "outside": 132,
+          "cachedAbsent": 12
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0.006
+      },
+      "testsExecuted": 107,
+      "lock": [
+        "revision:spring-boot@42e725db10c06054db8960b587e891fea0add6ae",
+        "revision:spring-boot@66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4",
+        "tool:gradle-9.6.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "0c78f426aa3865d2a67fab696b5a4395c990a300dfe4daaca4737f1079902f34",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.10.jar",
+                "sha256": "9cfa3c71c8f07bfb5f4c3c68db7715940d792801eba82d346fc343f7bd7c2401"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot-test": {
+              "entries": 106,
+              "siblings": [
+                "spring-boot-4.2.0-SNAPSHOT.jar"
+              ]
+            },
+            "module/spring-boot-kafka": {
+              "entries": 46,
+              "siblings": [
+                "spring-boot-4.2.0-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.2.0-SNAPSHOT.jar",
+                "spring-boot-micrometer-metrics-4.2.0-SNAPSHOT.jar",
+                "spring-boot-micrometer-observation-4.2.0-SNAPSHOT.jar",
+                "spring-boot-persistence-4.2.0-SNAPSHOT.jar",
+                "spring-boot-testcontainers-4.2.0-SNAPSHOT.jar",
+                "spring-boot-transaction-4.2.0-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 9,
+            "levels": {
+              "archive": 9,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-kafka-4.2.0-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/kafka/autoconfigure/KafkaProperties$Admin.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 53
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.10.jar",
+                "sha256": "9cfa3c71c8f07bfb5f4c3c68db7715940d792801eba82d346fc343f7bd7c2401"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot-test": {
+              "entries": 106,
+              "siblings": [
+                "spring-boot-4.2.0-SNAPSHOT.jar"
+              ]
+            },
+            "module/spring-boot-kafka": {
+              "entries": 46,
+              "siblings": [
+                "spring-boot-4.2.0-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.2.0-SNAPSHOT.jar",
+                "spring-boot-micrometer-metrics-4.2.0-SNAPSHOT.jar",
+                "spring-boot-micrometer-observation-4.2.0-SNAPSHOT.jar",
+                "spring-boot-persistence-4.2.0-SNAPSHOT.jar",
+                "spring-boot-testcontainers-4.2.0-SNAPSHOT.jar",
+                "spring-boot-transaction-4.2.0-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 9,
+            "levels": {
+              "archive": 9,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-kafka-4.2.0-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/kafka/autoconfigure/KafkaProperties$Admin.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 54,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfigurationTests.streamsWithLeaveGroupOnClose()"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 54,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfigurationTests.streamsWithLeaveGroupOnClose()"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "f0d694064895b1279fe27c0dfef4c34bdb54278489df5531ac00fbc7e971e051",
+        "files": 18,
+        "bytes": 4888245,
+        "kept": "~/.cache/in-the-loop/readiness/produced/f0d694064895b1279fe27c0dfef4c34bdb54278489df5531ac00fbc7e971e051"
+      }
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "setup agent of boot-u26-u30-transactions (Claude Opus 5.6)",
+      "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels U26-U30",
+      "why": "The brief is a durable-brief/v1 entry of kind pull-requests (lineage legacy-import, generate disabled), not a Proof Workflow brief. It has no .routing.json sibling, and its five decision digests appear in no JSON record under verification, briefs or llm-dlc/loops, only in the brief's own text. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares pins and tasks by case label, as the Boot U batches before this one did.",
+      "at": "2026-12-22T03:10:10+00:00",
+      "n": 1
+    },
+    {
+      "by": "setup agent of boot-u26-u30-transactions (Claude Opus 5.6)",
+      "what": "Every case uses the task template landed-tests at tests-run and keeps two runtime closures: the changed module's (module/spring-boot-kafka for U26 and U30, spring-boot-pulsar for U27, spring-boot-batch-data-mongodb for U28, spring-boot-jdbc for U29) and core/spring-boot-test's",
+      "why": "The brief's rows are caller observations through ApplicationContextRunner, with mocks for the client, factory, data source and connection. The changed modules take spring-boot-test as testImplementation only, so their own runtime scope lacks the runner and Mockito; spring-boot-test's scope at the same pin holds both (mockito-core and assertj-core are optional there, which this build keeps on the runtime class path). The modules' own build files give the rest: spring-boot-transaction, and as optional spring-boot-autoconfigure, kafka-streams (U30) and mongodb-driver-sync (U28).",
+      "at": "2026-12-22T03:10:10+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent of boot-u26-u30-transactions (Claude Opus 5.6)",
+      "what": "tests-run is enough for setup on all five cases, and no further task is needed: each side's original jar and both runtime closures are kept, and on the class path made from them only the changed module's jar differs between parent and fix",
+      "why": "Each task built both pins and ran its landed tests offline with none failing, at the first attempt: U26 105, U27 149, U28 27, U29 20, U30 107. Transplanted onto the parent's code, exactly one landed test fails in each case, and it is the one for the change: transactionManagerWithTransactionExecutionListenersIsConfigured (U26), pulsarTransactionManagerWithTransactionExecutionListenersIsConfigured (U27), mongoTransactionManagerWithTransactionExecutionListenersIsConfigured (U28), transactionManagerWithPersistenceExceptionTranslationDisabled (U29), streamsWithLeaveGroupOnClose (U30). jobs/classpath.py writes one class path from the changed module and core/spring-boot-test for every case, with the same entries in the same order on both sides. It holds spring-boot-autoconfigure, spring-boot-transaction, spring-boot-test, Mockito and AssertJ, and per case spring-kafka and kafka-streams (U26, U30), spring-pulsar 2.0.8 (U27), spring-batch-core, spring-data-mongodb and mongodb-driver-sync (U28), and spring-jdbc 7.0.10 (U29), the versions the brief names where it names one. No source outside the machine's list was asked. The brief's rows go beyond the landed tests (order and its reversal, timeouts, the container factories, commit failure, repeated configuration), so those rest on the domain agent's own observations.",
+      "rely": "may",
+      "at": "2026-12-22T03:52:36+00:00",
+      "n": 3
+    },
+    {
+      "by": "setup agent of boot-u26-u30-transactions (Claude Opus 5.6)",
+      "what": "U27 stays on the SNAPSHOT dependencies repo.spring.io served: Spring Framework 7.0.11-SNAPSHOT on its class path was built before both pins, and what is newer there is Micrometer and Reactor Netty",
+      "why": "Both pins declare SNAPSHOT versions, so no exact pinned upstream exists. The receipt lists 37 timestamped modules, up to 7.4 days after the fix (efc07db7, 2026-11-12T22:39Z). Of those, the kept class path holds nine Spring Framework jars (spring-tx, spring-context, spring-core, spring-beans, spring-test and others) at 7.0.11-20261112.162258-46, six hours before the parent (979ccd4e, 22:32Z), and reactor-core 3.8.9-20261110.081734-21. Only micrometer-commons and micrometer-observation 1.16.9-20261113.010950-9 and reactor-netty-core and -http 1.3.9-20261113.130042-44 postdate the pins. Spring Pulsar 2.0.8, which owns the manager and the container factory the claims read, is a release. Both sides resolve the same files, so the snapshots cannot make the difference between parent and fix. The domain agent should report these versions with its observations.",
+      "case": "U27",
+      "rely": "may",
+      "at": "2026-12-22T03:52:36+00:00",
+      "n": 4
+    },
+    {
+      "by": "setup agent of boot-u26-u30-transactions (Claude Opus 5.6)",
+      "what": "The class path made from the changed module and core/spring-boot-test is not one the build itself ran: outside U28 it holds two versions of a few libraries",
+      "why": "The two scopes were resolved separately, so a library can be there at both scopes' versions: commons-io 2.16.1 beside 2.20.0 (U26, U27, U29) or 2.21.0 (U30), and in U27 also guava, error_prone_annotations and j2objc-annotations. The entries of the module named first come first, so naming the changed module first lets its versions win, equally on both sides. No class the brief observes is in these libraries. Leaving an entry out is a declared exception (classpath.py --without, with a reason) and is the domain agent's to decide.",
+      "rely": "may-not",
+      "at": "2026-12-22T03:52:36+00:00",
+      "n": 5
+    }
+  ],
+  "rely": {
+    "may": [
+      "U26 landed-tests: ready at `tests-run` by receipt `cefac63ae249`: the task ran through with no network on the base and the bundle the receipt names, and 105 test(s) executed.",
+      "U26 landed-tests: at the fix, the runtime closure was kept: core/spring-boot-test: 107 entries, with the sibling jar(s) spring-boot-4.0.10-SNAPSHOT.jar; module/spring-boot-kafka: 45 entries, with the sibling jar(s) spring-boot-4.0.10-SNAPSHOT.jar, spring-boot-autoconfigure-4.0.10-SNAPSHOT.jar, spring-boot-micrometer-metrics-4.0.10-SNAPSHOT.jar, spring-boot-micrometer-observation-4.0.10-SNAPSHOT.jar, spring-boot-persistence-4.0.10-SNAPSHOT.jar, spring-boot-testcontainers-4.0.10-SNAPSHOT.jar, spring-boot-transaction-4.0.10-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write cefac63ae249 --module MODULE`), not by hand.",
+      "U26 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U26 landed-tests: the job's build of the fix is bound to the build its resolution proved: 9 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U26 landed-tests: at the parent, the runtime closure was kept: core/spring-boot-test: 107 entries, with the sibling jar(s) spring-boot-4.0.10-SNAPSHOT.jar; module/spring-boot-kafka: 45 entries, with the sibling jar(s) spring-boot-4.0.10-SNAPSHOT.jar, spring-boot-autoconfigure-4.0.10-SNAPSHOT.jar, spring-boot-micrometer-metrics-4.0.10-SNAPSHOT.jar, spring-boot-micrometer-observation-4.0.10-SNAPSHOT.jar, spring-boot-persistence-4.0.10-SNAPSHOT.jar, spring-boot-testcontainers-4.0.10-SNAPSHOT.jar, spring-boot-transaction-4.0.10-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write cefac63ae249 --module MODULE`), not by hand.",
+      "U26 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U26 landed-tests: the job's build of the parent is bound to the build its resolution proved: 9 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U26 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 53 test(s)): upstream test discrimination confirmed.",
+      "U26 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U27 landed-tests: ready at `tests-run` by receipt `b97b2fbb2263`: the task ran through with no network on the base and the bundle the receipt names, and 149 test(s) executed.",
+      "U27 landed-tests: at the fix, the runtime closure was kept: core/spring-boot-test: 107 entries, with the sibling jar(s) spring-boot-4.0.10-SNAPSHOT.jar; module/spring-boot-pulsar: 55 entries, with the sibling jar(s) spring-boot-4.0.10-SNAPSHOT.jar, spring-boot-autoconfigure-4.0.10-SNAPSHOT.jar, spring-boot-docker-compose-4.0.10-SNAPSHOT.jar, spring-boot-persistence-4.0.10-SNAPSHOT.jar, spring-boot-testcontainers-4.0.10-SNAPSHOT.jar, spring-boot-transaction-4.0.10-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write b97b2fbb2263 --module MODULE`), not by hand.",
+      "U27 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U27 landed-tests: the job's build of the fix is bound to the build its resolution proved: 8 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U27 landed-tests: at the parent, the runtime closure was kept: core/spring-boot-test: 107 entries, with the sibling jar(s) spring-boot-4.0.10-SNAPSHOT.jar; module/spring-boot-pulsar: 55 entries, with the sibling jar(s) spring-boot-4.0.10-SNAPSHOT.jar, spring-boot-autoconfigure-4.0.10-SNAPSHOT.jar, spring-boot-docker-compose-4.0.10-SNAPSHOT.jar, spring-boot-persistence-4.0.10-SNAPSHOT.jar, spring-boot-testcontainers-4.0.10-SNAPSHOT.jar, spring-boot-transaction-4.0.10-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write b97b2fbb2263 --module MODULE`), not by hand.",
+      "U27 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U27 landed-tests: the job's build of the parent is bound to the build its resolution proved: 8 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U27 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 77 test(s)): upstream test discrimination confirmed.",
+      "U27 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U28 landed-tests: ready at `tests-run` by receipt `ca5e62b5dc0d`: the task ran through with no network on the base and the bundle the receipt names, and 27 test(s) executed.",
+      "U28 landed-tests: at the fix, the runtime closure was kept: core/spring-boot-test: 106 entries, with the sibling jar(s) spring-boot-4.1.3-SNAPSHOT.jar; module/spring-boot-batch-data-mongodb: 31 entries, with the sibling jar(s) spring-boot-4.1.3-SNAPSHOT.jar, spring-boot-autoconfigure-4.1.3-SNAPSHOT.jar, spring-boot-batch-4.1.3-SNAPSHOT.jar, spring-boot-data-commons-4.1.3-SNAPSHOT.jar, spring-boot-data-mongodb-4.1.3-SNAPSHOT.jar, spring-boot-mongodb-4.1.3-SNAPSHOT.jar, spring-boot-persistence-4.1.3-SNAPSHOT.jar, spring-boot-transaction-4.1.3-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write ca5e62b5dc0d --module MODULE`), not by hand.",
+      "U28 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.15.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U28 landed-tests: the job's build of the fix is bound to the build its resolution proved: 10 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U28 landed-tests: at the parent, the runtime closure was kept: core/spring-boot-test: 106 entries, with the sibling jar(s) spring-boot-4.1.3-SNAPSHOT.jar; module/spring-boot-batch-data-mongodb: 31 entries, with the sibling jar(s) spring-boot-4.1.3-SNAPSHOT.jar, spring-boot-autoconfigure-4.1.3-SNAPSHOT.jar, spring-boot-batch-4.1.3-SNAPSHOT.jar, spring-boot-data-commons-4.1.3-SNAPSHOT.jar, spring-boot-data-mongodb-4.1.3-SNAPSHOT.jar, spring-boot-mongodb-4.1.3-SNAPSHOT.jar, spring-boot-persistence-4.1.3-SNAPSHOT.jar, spring-boot-transaction-4.1.3-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write ca5e62b5dc0d --module MODULE`), not by hand.",
+      "U28 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.15.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U28 landed-tests: the job's build of the parent is bound to the build its resolution proved: 10 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U28 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 14 test(s)): upstream test discrimination confirmed.",
+      "U28 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U29 landed-tests: ready at `tests-run` by receipt `7fcf1438a24c`: the task ran through with no network on the base and the bundle the receipt names, and 20 test(s) executed.",
+      "U29 landed-tests: at the fix, the runtime closure was kept: core/spring-boot-test: 107 entries, with the sibling jar(s) spring-boot-4.0.10-SNAPSHOT.jar; module/spring-boot-jdbc: 56 entries, with the sibling jar(s) spring-boot-4.0.10-SNAPSHOT.jar, spring-boot-autoconfigure-4.0.10-SNAPSHOT.jar, spring-boot-docker-compose-4.0.10-SNAPSHOT.jar, spring-boot-health-4.0.10-SNAPSHOT.jar, spring-boot-micrometer-metrics-4.0.10-SNAPSHOT.jar, spring-boot-micrometer-observation-4.0.10-SNAPSHOT.jar, spring-boot-persistence-4.0.10-SNAPSHOT.jar, spring-boot-sql-4.0.10-SNAPSHOT.jar, spring-boot-testcontainers-4.0.10-SNAPSHOT.jar, spring-boot-transaction-4.0.10-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 7fcf1438a24c --module MODULE`), not by hand.",
+      "U29 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U29 landed-tests: the job's build of the fix is bound to the build its resolution proved: 12 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U29 landed-tests: at the parent, the runtime closure was kept: core/spring-boot-test: 107 entries, with the sibling jar(s) spring-boot-4.0.10-SNAPSHOT.jar; module/spring-boot-jdbc: 56 entries, with the sibling jar(s) spring-boot-4.0.10-SNAPSHOT.jar, spring-boot-autoconfigure-4.0.10-SNAPSHOT.jar, spring-boot-docker-compose-4.0.10-SNAPSHOT.jar, spring-boot-health-4.0.10-SNAPSHOT.jar, spring-boot-micrometer-metrics-4.0.10-SNAPSHOT.jar, spring-boot-micrometer-observation-4.0.10-SNAPSHOT.jar, spring-boot-persistence-4.0.10-SNAPSHOT.jar, spring-boot-sql-4.0.10-SNAPSHOT.jar, spring-boot-testcontainers-4.0.10-SNAPSHOT.jar, spring-boot-transaction-4.0.10-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 7fcf1438a24c --module MODULE`), not by hand.",
+      "U29 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U29 landed-tests: the job's build of the parent is bound to the build its resolution proved: 12 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U29 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 10 test(s)): upstream test discrimination confirmed.",
+      "U29 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U30 landed-tests: ready at `tests-run` by receipt `7d9880359683`: the task ran through with no network on the base and the bundle the receipt names, and 107 test(s) executed.",
+      "U30 landed-tests: at the fix, the runtime closure was kept: core/spring-boot-test: 106 entries, with the sibling jar(s) spring-boot-4.2.0-SNAPSHOT.jar; module/spring-boot-kafka: 46 entries, with the sibling jar(s) spring-boot-4.2.0-SNAPSHOT.jar, spring-boot-autoconfigure-4.2.0-SNAPSHOT.jar, spring-boot-micrometer-metrics-4.2.0-SNAPSHOT.jar, spring-boot-micrometer-observation-4.2.0-SNAPSHOT.jar, spring-boot-persistence-4.2.0-SNAPSHOT.jar, spring-boot-testcontainers-4.2.0-SNAPSHOT.jar, spring-boot-transaction-4.2.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 7d9880359683 --module MODULE`), not by hand.",
+      "U30 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.10.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U30 landed-tests: the job's build of the fix is bound to the build its resolution proved: 9 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U30 landed-tests: at the parent, the runtime closure was kept: core/spring-boot-test: 106 entries, with the sibling jar(s) spring-boot-4.2.0-SNAPSHOT.jar; module/spring-boot-kafka: 46 entries, with the sibling jar(s) spring-boot-4.2.0-SNAPSHOT.jar, spring-boot-autoconfigure-4.2.0-SNAPSHOT.jar, spring-boot-micrometer-metrics-4.2.0-SNAPSHOT.jar, spring-boot-micrometer-observation-4.2.0-SNAPSHOT.jar, spring-boot-persistence-4.2.0-SNAPSHOT.jar, spring-boot-testcontainers-4.2.0-SNAPSHOT.jar, spring-boot-transaction-4.2.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 7d9880359683 --module MODULE`), not by hand.",
+      "U30 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.10.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U30 landed-tests: the job's build of the parent is bound to the build its resolution proved: 9 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U30 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 54 test(s)): upstream test discrimination confirmed.",
+      "U30 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "tests-run is enough for setup on all five cases, and no further task is needed: each side's original jar and both runtime closures are kept, and on the class path made from them only the changed module's jar differs between parent and fix (setup agent of boot-u26-u30-transactions (Claude Opus 5.6): Each task built both pins and ran its landed tests offline with none failing, at the first attempt: U26 105, U27 149, U28 27, U29 20, U30 107. Transplanted onto the parent's code, exactly one landed test fails in each case, and it is the one for the change: transactionManagerWithTransactionExecutionListenersIsConfigured (U26), pulsarTransactionManagerWithTransactionExecutionListenersIsConfigured (U27), mongoTransactionManagerWithTransactionExecutionListenersIsConfigured (U28), transactionManagerWithPersistenceExceptionTranslationDisabled (U29), streamsWithLeaveGroupOnClose (U30). jobs/classpath.py writes one class path from the changed module and core/spring-boot-test for every case, with the same entries in the same order on both sides. It holds spring-boot-autoconfigure, spring-boot-transaction, spring-boot-test, Mockito and AssertJ, and per case spring-kafka and kafka-streams (U26, U30), spring-pulsar 2.0.8 (U27), spring-batch-core, spring-data-mongodb and mongodb-driver-sync (U28), and spring-jdbc 7.0.10 (U29), the versions the brief names where it names one. No source outside the machine's list was asked. The brief's rows go beyond the landed tests (order and its reversal, timeouts, the container factories, commit failure, repeated configuration), so those rest on the domain agent's own observations.)",
+      "U27: U27 stays on the SNAPSHOT dependencies repo.spring.io served: Spring Framework 7.0.11-SNAPSHOT on its class path was built before both pins, and what is newer there is Micrometer and Reactor Netty (setup agent of boot-u26-u30-transactions (Claude Opus 5.6): Both pins declare SNAPSHOT versions, so no exact pinned upstream exists. The receipt lists 37 timestamped modules, up to 7.4 days after the fix (efc07db7, 2026-11-12T22:39Z). Of those, the kept class path holds nine Spring Framework jars (spring-tx, spring-context, spring-core, spring-beans, spring-test and others) at 7.0.11-20261112.162258-46, six hours before the parent (979ccd4e, 22:32Z), and reactor-core 3.8.9-20261110.081734-21. Only micrometer-commons and micrometer-observation 1.16.9-20261113.010950-9 and reactor-netty-core and -http 1.3.9-20261113.130042-44 postdate the pins. Spring Pulsar 2.0.8, which owns the manager and the container factory the claims read, is a release. Both sides resolve the same files, so the snapshots cannot make the difference between parent and fix. The domain agent should report these versions with its observations.)"
+    ],
+    "mayNot": [
+      "U27 landed-tests: resolved 37 timestamped -SNAPSHOT module(s) with up to +7.4 day(s) drift from the fix commit (latest 2026-11-20T08:04:57+00:00).",
+      "revision `4f67ceb843a890b56bf37cdcd0144729c1f553de` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `ada21161199a13bab8044c4898915f6f08af1ddc` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `979ccd4e9ff5d5a34f2552ff5973a2254dcebc4f` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `efc07db70d8b74118a0509f3dee6719133d34065` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `5d159c7acd57ea5ee9caf4a7be7274c6d5cd8153` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `ab3e42a3ea45fa3b8291325e181c980ac8aea789` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `e63f2055a04f825b70778a12e1cf967a7882bfe8` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `512a4f742eda1891fcba1f2f7a900e9adb1b45aa` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `42e725db10c06054db8960b587e891fea0add6ae` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "The class path made from the changed module and core/spring-boot-test is not one the build itself ran: outside U28 it holds two versions of a few libraries (setup agent of boot-u26-u30-transactions (Claude Opus 5.6): The two scopes were resolved separately, so a library can be there at both scopes' versions: commons-io 2.16.1 beside 2.20.0 (U26, U27, U29) or 2.21.0 (U30), and in U27 also guava, error_prone_annotations and j2objc-annotations. The entries of the module named first come first, so naming the changed module first lets its versions win, equally on both sides. No class the brief observes is in these libraries. Leaving an entry out is a declared exception (classpath.py --without, with a reason) and is the domain agent's to decide.)"
+    ]
+  }
+}

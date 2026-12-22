@@ -1,0 +1,303 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-u26-u30-transactions",
+  "title": "Setup for boot-u26-u30-transactions: both pins of five merged Spring Boot pull requests to transaction managers and Kafka Streams (Kafka, Pulsar and Batch MongoDB transaction manager customizers, the JDBC exception translation property, the Streams leave-group option), built with the runtime closures of the changed module and of spring-boot-test, and their landed tests run at the fix and at the parent",
+  "created": "2026-12-22T03:09:54+00:00",
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u26-u30-transactions.md (Claude Opus 5.6), following the /run-setup skill's steps"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "boot-u26-u30-transactions"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "U26-landed-tests",
+      "override": {
+        "title": "U26: landed-tests on the prepared inputs",
+        "case": "U26",
+        "description": "A task of the setup boot-u26-u30-transactions (request verification/setups/boot-u26-u30-transactions/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/cefac63ae2493c3e63604d5820025708f3cb816f1f1eb721c1dc275f10446eeb.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "cefac63ae2493c3e63604d5820025708f3cb816f1f1eb721c1dc275f10446eeb"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U26.json fix verification/setups/boot-u26-u30-transactions/out/U26/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u26-u30-transactions/out/U26/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U26.json parent verification/setups/boot-u26-u30-transactions/out/U26/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U26.json transplant verification/setups/boot-u26-u30-transactions/out/U26/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u26-u30-transactions/out/U26/landed-tests/tests-fix.json",
+          "verification/setups/boot-u26-u30-transactions/out/U26/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u26-u30-transactions/out/U26/landed-tests/tests-parent.json",
+          "verification/setups/boot-u26-u30-transactions/out/U26/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u26-u30-transactions/out/U26/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U27-landed-tests",
+      "override": {
+        "title": "U27: landed-tests on the prepared inputs",
+        "case": "U27",
+        "description": "A task of the setup boot-u26-u30-transactions (request verification/setups/boot-u26-u30-transactions/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b97b2fbb2263cdda922cc4672c171142098a84dec7cfd7e058065bab0a799a36.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "b97b2fbb2263cdda922cc4672c171142098a84dec7cfd7e058065bab0a799a36"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U27.json fix verification/setups/boot-u26-u30-transactions/out/U27/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u26-u30-transactions/out/U27/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U27.json parent verification/setups/boot-u26-u30-transactions/out/U27/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U27.json transplant verification/setups/boot-u26-u30-transactions/out/U27/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u26-u30-transactions/out/U27/landed-tests/tests-fix.json",
+          "verification/setups/boot-u26-u30-transactions/out/U27/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u26-u30-transactions/out/U27/landed-tests/tests-parent.json",
+          "verification/setups/boot-u26-u30-transactions/out/U27/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u26-u30-transactions/out/U27/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U28-landed-tests",
+      "override": {
+        "title": "U28: landed-tests on the prepared inputs",
+        "case": "U28",
+        "description": "A task of the setup boot-u26-u30-transactions (request verification/setups/boot-u26-u30-transactions/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ca5e62b5dc0d3b510e107c6c273748fbf426024574acc108419e338f7a61bab1.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "ca5e62b5dc0d3b510e107c6c273748fbf426024574acc108419e338f7a61bab1"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U28.json fix verification/setups/boot-u26-u30-transactions/out/U28/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u26-u30-transactions/out/U28/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U28.json parent verification/setups/boot-u26-u30-transactions/out/U28/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U28.json transplant verification/setups/boot-u26-u30-transactions/out/U28/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u26-u30-transactions/out/U28/landed-tests/tests-fix.json",
+          "verification/setups/boot-u26-u30-transactions/out/U28/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u26-u30-transactions/out/U28/landed-tests/tests-parent.json",
+          "verification/setups/boot-u26-u30-transactions/out/U28/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u26-u30-transactions/out/U28/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U29-landed-tests",
+      "override": {
+        "title": "U29: landed-tests on the prepared inputs",
+        "case": "U29",
+        "description": "A task of the setup boot-u26-u30-transactions (request verification/setups/boot-u26-u30-transactions/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7fcf1438a24ce590bf01464582ef89c1f3ce80583fded56c51f18c38a9a2f923.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "7fcf1438a24ce590bf01464582ef89c1f3ce80583fded56c51f18c38a9a2f923"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U29.json fix verification/setups/boot-u26-u30-transactions/out/U29/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u26-u30-transactions/out/U29/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U29.json parent verification/setups/boot-u26-u30-transactions/out/U29/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U29.json transplant verification/setups/boot-u26-u30-transactions/out/U29/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u26-u30-transactions/out/U29/landed-tests/tests-fix.json",
+          "verification/setups/boot-u26-u30-transactions/out/U29/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u26-u30-transactions/out/U29/landed-tests/tests-parent.json",
+          "verification/setups/boot-u26-u30-transactions/out/U29/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u26-u30-transactions/out/U29/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U30-landed-tests",
+      "override": {
+        "title": "U30: landed-tests on the prepared inputs",
+        "case": "U30",
+        "description": "A task of the setup boot-u26-u30-transactions (request verification/setups/boot-u26-u30-transactions/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7d9880359683064cfec57d9cef7ca2bbbe86fa4d7415f2c2181da02ba3db1cff.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "7d9880359683064cfec57d9cef7ca2bbbe86fa4d7415f2c2181da02ba3db1cff"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U30.json fix verification/setups/boot-u26-u30-transactions/out/U30/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u26-u30-transactions/out/U30/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U30.json parent verification/setups/boot-u26-u30-transactions/out/U30/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U30.json transplant verification/setups/boot-u26-u30-transactions/out/U30/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u26-u30-transactions/out/U30/landed-tests/tests-fix.json",
+          "verification/setups/boot-u26-u30-transactions/out/U30/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u26-u30-transactions/out/U30/landed-tests/tests-parent.json",
+          "verification/setups/boot-u26-u30-transactions/out/U30/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u26-u30-transactions/out/U30/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}

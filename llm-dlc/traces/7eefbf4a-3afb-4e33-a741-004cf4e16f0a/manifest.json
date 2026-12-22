@@ -12,24 +12,24 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-22T03:05:52Z",
-  "duration_seconds": 786211,
+  "ended": "2026-12-22T03:06:58Z",
+  "duration_seconds": 786277,
   "stats": {
-    "turns": 27,
-    "api_calls": 724,
-    "tool_calls": 1171,
+    "turns": 28,
+    "api_calls": 728,
+    "tool_calls": 1175,
     "tool_errors": 71,
     "compactions": 6,
     "peak_context_tokens": 510136,
     "usage": {
-      "input_tokens": 7827728,
-      "output_tokens": 760189,
-      "cache_read_input_tokens": 193944237,
+      "input_tokens": 7839738,
+      "output_tokens": 766427,
+      "cache_read_input_tokens": 195629943,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 548,
+    "Bash": 552,
     "Read": 453,
     "manage_task": 122,
     "Edit": 47,
@@ -167,24 +167,24 @@
     {
       "index": 6,
       "started": "2026-12-21T15:07:41Z",
-      "ended": "2026-12-22T03:05:52Z",
-      "turns": 4,
-      "api_calls": 78,
+      "ended": "2026-12-22T03:06:58Z",
+      "turns": 5,
+      "api_calls": 82,
       "usage": {
-        "input_tokens": 861888,
-        "output_tokens": 113337,
-        "cache_read_input_tokens": 17975391,
+        "input_tokens": 873898,
+        "output_tokens": 119575,
+        "cache_read_input_tokens": 19661097,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 421290
+      "peak_context_tokens": 428819
     }
   ],
   "log": {
-    "sha256": "cb83498d88884999c91e8dce8aa5e0e4d0515a425ed2ed274c3092bf5e3832b9",
-    "bytes": 9659708,
-    "lines": 2038,
+    "sha256": "e83c6d5d8b1e7c15a48da13a7453081bd690eeea14119ede5d696f206ec191f7",
+    "bytes": 9689501,
+    "lines": 2049,
     "gzip_bytes": null,
-    "cutId": "1574b5e53b39d100a78ff37546967041f972f2017bf84515641bf1fa6bbc0e4a",
+    "cutId": "afde90584c17c3f5ac0685550bcc18ba0c7c5ae1d5a00f04f07d9d0031a8e6b7",
     "generation": 1,
     "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
   },
@@ -397,6 +397,14 @@
       "summary": "Record pre-landing review notes for boot-u21-u25-diagnostics",
       "body": "Audited commits 0a45ac899dcc..b49cbbae20cb (yvtxnkwl..vxptlwtz, 4 commits, 69 files) against briefs/accepted/boot-u21-u25-diagnostics.md and attached the pre-landing Review & Fixer Notes annotation via brief_records.py review-notes. No fixes were required. Verified: indirect and direct tests from 0a45ac899dcc (12/12 suites, 240 tests, clean pass), test_costs.py lint, doc_links.py --from 0a45ac899dcc (222 guides, 0 errors), full local Markdown link scan (0 broken links), all 5 project_plan.py checks, all 62 JVM observations, all 828 launch classpath entries, all 4,366 archive members (13 changed) and U22's 1,269-entry fresh-builds.json binding, all plan/routing/receipt/staged-review/confirmation-request SHA-256 digests, shared helper byte-identity, jobs/test_script_inventory.py, retired.py check, and finding_numbers.py check.",
       "log_sha256": "cb83498d88884999c91e8dce8aa5e0e4d0515a425ed2ed274c3092bf5e3832b9"
+    },
+    {
+      "change_id": "nntxtlorylkopnrqsmswptrnlouyrymm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Setup request and pin job for boot-u26-u30-transactions (verification pending)",
+      "body": "One request for both pins of five merged Spring Boot pull requests to transaction managers and Kafka Streams, cases U26 to U30 of the brief. Each case uses the task template at tests-run and keeps the runtime closures of its changed module and of spring-boot-test, whose scope holds the context runner and Mockito that the brief's callers use. All five build on JDK 25.\n\nNothing was fetched or built in the session. setup.py check and expand passed, and so did the link check and the direct tests (51 of 51 files). The pin job checks the ten commits, the JDK and three Gradle distributions: 20261222-030954-boot-u26-u30-transac-pin-c4ded797\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e83c6d5d8b1e7c15a48da13a7453081bd690eeea14119ede5d696f206ec191f7"
     }
   ],
   "logs": {
@@ -589,6 +597,15 @@
       "lines": 2038,
       "gzip_bytes": null,
       "cutId": "1574b5e53b39d100a78ff37546967041f972f2017bf84515641bf1fa6bbc0e4a",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "e83c6d5d8b1e7c15a48da13a7453081bd690eeea14119ede5d696f206ec191f7": {
+      "url": null,
+      "bytes": 9689501,
+      "lines": 2049,
+      "gzip_bytes": null,
+      "cutId": "afde90584c17c3f5ac0685550bcc18ba0c7c5ae1d5a00f04f07d9d0031a8e6b7",
       "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
       "generation": 1
     }
