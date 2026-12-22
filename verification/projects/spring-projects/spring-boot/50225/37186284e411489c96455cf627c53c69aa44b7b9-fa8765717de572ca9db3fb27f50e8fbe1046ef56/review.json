@@ -1,0 +1,940 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/50225",
+  "kind": "landed",
+  "summary": "Spring Boot #50225 · Preserve milliseconds in scheduler shutdown limits",
+  "revisions": {
+    "parent": "37186284e411489c96455cf627c53c69aa44b7b9",
+    "fix": "fa8765717de572ca9db3fb27f50e8fbe1046ef56"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/37186284e411489c96455cf627c53c69aa44b7b9...fa8765717de572ca9db3fb27f50e8fbe1046ef56",
+  "submittedHead": "08c94440fd96bfaaa0a5cd8b50111cb4211e8a95",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U49.1",
+      "role": "Intent",
+      "basis": "Fifty milliseconds is a positive interval shorter than one whole second.",
+      "deployment": "runtime",
+      "control": "U49.3",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod 50 ms: the scheduler received 1 setter call(s), an effective limit of 0 ms; configure returned the supplied scheduler: true"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod 50 ms: the scheduler received 1 setter call(s), an effective limit of 50 ms; configure returned the supplied scheduler: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+        "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"
+      ],
+      "domain": "Configure `n = 50`.",
+      "statement": "The recorder receives `0` → `50` ms.",
+      "falsifier": "The merged call leaves the recorder unset or records zero.",
+      "observerChallenge": {
+        "alternative": "The merged call leaves the recorder unset or records zero.",
+        "observation": "Configure `n = 50`. The recorder receives `0` → `50` ms.",
+        "independentControl": "U49.3 — Two seconds is exactly representable through either unit."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U49.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "awaitTerminationPeriod 50 ms: the scheduler received 1 setter call(s), an effective limit of 0 ms; configure returned the supplied scheduler: true"
+          },
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U49.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "awaitTerminationPeriod 50 ms: the scheduler received 1 setter call(s), an effective limit of 50 ms; configure returned the supplied scheduler: true"
+          },
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U49.2",
+      "role": "Variation",
+      "basis": "The extra second contributes exactly 1000 ms and leaves the original 50 ms remainder.",
+      "deployment": "runtime",
+      "control": "U49.3",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod 1050 ms: the scheduler received 1 setter call(s), an effective limit of 1000 ms; configure returned the supplied scheduler: true"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod 1050 ms: the scheduler received 1 setter call(s), an effective limit of 1050 ms; configure returned the supplied scheduler: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+        "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"
+      ],
+      "domain": "Change only `n` to `1050`.",
+      "statement": "The effective limit is `1000` → `1050` ms.",
+      "falsifier": "The merge records `1000`, `50` or a seconds-scaled value.",
+      "observerChallenge": {
+        "alternative": "The merge records `1000`, `50` or a seconds-scaled value.",
+        "observation": "Change only `n` to `1050`. The effective limit is `1000` → `1050` ms.",
+        "independentControl": "U49.3 — Two seconds is exactly representable through either unit."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U49.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "awaitTerminationPeriod 1050 ms: the scheduler received 1 setter call(s), an effective limit of 1000 ms; configure returned the supplied scheduler: true"
+          },
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U49.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "awaitTerminationPeriod 1050 ms: the scheduler received 1 setter call(s), an effective limit of 1050 ms; configure returned the supplied scheduler: true"
+          },
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U49.3",
+      "role": "Control",
+      "basis": "Two seconds is exactly representable through either unit.",
+      "deployment": "runtime",
+      "control": "U49.3",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod 2000 ms: the scheduler received 1 setter call(s), an effective limit of 2000 ms; configure returned the supplied scheduler: true"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod 2000 ms: the scheduler received 1 setter call(s), an effective limit of 2000 ms; configure returned the supplied scheduler: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+        "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"
+      ],
+      "domain": "Use `n = 2000`.",
+      "statement": "Both record `2000` ms and return the supplied scheduler.",
+      "falsifier": "A changed whole-second limit or a replacement scheduler.",
+      "observerChallenge": {
+        "alternative": "A changed whole-second limit or a replacement scheduler.",
+        "observation": "Use `n = 2000`. Both record `2000` ms and return the supplied scheduler.",
+        "independentControl": "Two seconds is exactly representable through either unit."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U49.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "awaitTerminationPeriod 2000 ms: the scheduler received 1 setter call(s), an effective limit of 2000 ms; configure returned the supplied scheduler: true"
+          },
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U49.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "awaitTerminationPeriod 2000 ms: the scheduler received 1 setter call(s), an effective limit of 2000 ms; configure returned the supplied scheduler: true"
+          },
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U49.4",
+      "role": "Challenge",
+      "basis": "The builder returns a new configuration. Changing its period must leave the retained configuration usable.",
+      "deployment": "runtime",
+      "control": "U49.3",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod returned another builder: true; configured from the derived builder (2050 ms) and then from the kept one (50 ms): effective limits [2000 ms, 0 ms]"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod returned another builder: true; configured from the derived builder (2050 ms) and then from the kept one (50 ms): effective limits [2050 ms, 50 ms]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+        "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"
+      ],
+      "domain": "Keep the builder for `50`, derive a second with `awaitTerminationPeriod(Duration.ofMillis(2050))` and configure fresh recorders from the derived builder then the first.",
+      "statement": "The readbacks are `[2000, 0]` → `[2050, 50]` ms in call order.",
+      "falsifier": "The first builder takes on the derived setting, or only one merged configuration preserves its remainder.",
+      "observerChallenge": {
+        "alternative": "The merge could keep the period in state that the derived builder shares, so that the kept builder takes on 2050 ms, or could preserve the remainder on one of the two configurations alone. Two receivers configured in the stated order tell these apart.",
+        "observation": "Keep the builder made with `awaitTerminationPeriod(Duration.ofMillis(50))`, derive a second builder from it with 2050 ms, and configure a new recording scheduler from the derived builder and then another from the kept one. Read the effective limit each scheduler received, in milliseconds.",
+        "independentControl": "U49.3 — Two seconds is exactly representable through either unit."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U49.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "awaitTerminationPeriod returned another builder: true; configured from the derived builder (2050 ms) and then from the kept one (50 ms): effective limits [2000 ms, 0 ms]"
+          },
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U49.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "awaitTerminationPeriod returned another builder: true; configured from the derived builder (2050 ms) and then from the kept one (50 ms): effective limits [2050 ms, 50 ms]"
+          },
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U49.5",
+      "role": "Challenge",
+      "basis": "The scheduler waits on shutdown only when its limit is above zero, and then asks its executor for exactly that limit in milliseconds. A limit of zero means that it does not wait at all.",
+      "deployment": "runtime",
+      "control": "U49.3",
+      "expected": {
+        "parent": {
+          "return": "on shutdown, by configured period: 50 ms: the executor is not asked to wait | 1050 ms: the executor is asked [awaitTermination(1000, MILLISECONDS) = 1000 ms] | 2000 ms: the executor is asked [awaitTermination(2000, MILLISECONDS) = 2000 ms]"
+        },
+        "fix": {
+          "return": "on shutdown, by configured period: 50 ms: the executor is asked [awaitTermination(50, MILLISECONDS) = 50 ms] | 1050 ms: the executor is asked [awaitTermination(1050, MILLISECONDS) = 1050 ms] | 2000 ms: the executor is asked [awaitTermination(2000, MILLISECONDS) = 2000 ms]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+        "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"
+      ],
+      "domain": "Configure a recording scheduler for each of 50, 1050 and 2000 ms, start its executor and call `shutdown()` with no task submitted. Read what the executor’s `awaitTermination` is asked.",
+      "statement": "`[no wait, 1000 ms, 2000 ms]` → `[50 ms, 1050 ms, 2000 ms]`, each asked once in milliseconds.",
+      "falsifier": "The parent waits for the 50 ms period, the merge does not, or a wait is asked more than once.",
+      "observerChallenge": {
+        "alternative": "A limit that is recorded by a setter could be read differently where it is used. On the parent a period under one second does not become a shorter wait: it becomes no wait, because zero means not waiting.",
+        "observation": "Configure a recording scheduler for each of 50, 1050 and 2000 ms, start its executor and call `shutdown()` with no task submitted. Read what the executor’s `awaitTermination` is asked. `[no wait, 1000 ms, 2000 ms]` → `[50 ms, 1050 ms, 2000 ms]`, each asked once in milliseconds.",
+        "independentControl": "U49.3 — Two seconds is exactly representable through either unit."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U49.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "on shutdown, by configured period: 50 ms: the executor is not asked to wait | 1050 ms: the executor is asked [awaitTermination(1000, MILLISECONDS) = 1000 ms] | 2000 ms: the executor is asked [awaitTermination(2000, MILLISECONDS) = 2000 ms]"
+          },
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U49.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "on shutdown, by configured period: 50 ms: the executor is asked [awaitTermination(50, MILLISECONDS) = 50 ms] | 1050 ms: the executor is asked [awaitTermination(1050, MILLISECONDS) = 1050 ms] | 2000 ms: the executor is asked [awaitTermination(2000, MILLISECONDS) = 2000 ms]"
+          },
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U49.6",
+      "role": "Variation",
+      "basis": "The scheduler holds its limit in whole milliseconds. A period under one millisecond has zero of them, whichever unit the builder converts through.",
+      "deployment": "runtime",
+      "control": "U49.3",
+      "expected": {
+        "parent": {
+          "return": "a period of 999999 ns: the scheduler received 1 setter call(s), an effective limit of 0 ms; on shutdown the executor is not asked to wait"
+        },
+        "fix": {
+          "return": "a period of 999999 ns: the scheduler received 1 setter call(s), an effective limit of 0 ms; on shutdown the executor is not asked to wait"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+        "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"
+      ],
+      "domain": "Configure a period of 999,999 ns, one nanosecond under a millisecond, and shut the scheduler down as in U49.5.",
+      "statement": "Both record 0 ms and neither asks the executor to wait.",
+      "falsifier": "Either revision records a limit above zero, leaves the limit unset, or asks for a wait.",
+      "observerChallenge": {
+        "alternative": "The merge could be read as preserving any positive period. Below one millisecond the period is still lost, and the scheduler still does not wait.",
+        "observation": "Configure a period of 999,999 ns, one nanosecond under a millisecond, and shut the scheduler down as in U49.5. Both record 0 ms and neither asks the executor to wait.",
+        "independentControl": "U49.3 — Two seconds is exactly representable through either unit."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U49.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "a period of 999999 ns: the scheduler received 1 setter call(s), an effective limit of 0 ms; on shutdown the executor is not asked to wait"
+          },
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U49.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "a period of 999999 ns: the scheduler received 1 setter call(s), an effective limit of 0 ms; on shutdown the executor is not asked to wait"
+          },
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U49.7",
+      "role": "Variation",
+      "basis": "The executor builder of the same module already passed milliseconds at the parent. The pull request brings the scheduler builder in line with it.",
+      "deployment": "runtime",
+      "control": "U49.3",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod 50 ms on both builders: ThreadPoolTaskExecutorBuilder gave its executor 1 setter call(s), an effective limit of 50 ms; ThreadPoolTaskSchedulerBuilder gave its scheduler 1 setter call(s), an effective limit of 0 ms"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod 50 ms on both builders: ThreadPoolTaskExecutorBuilder gave its executor 1 setter call(s), an effective limit of 50 ms; ThreadPoolTaskSchedulerBuilder gave its scheduler 1 setter call(s), an effective limit of 50 ms"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilder",
+        "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler",
+        "org.springframework.boot.task.ThreadPoolTaskExecutorBuilder"
+      ],
+      "domain": "Give the same 50 ms period to `ThreadPoolTaskExecutorBuilder` and to `ThreadPoolTaskSchedulerBuilder`, each configuring a recording receiver.",
+      "statement": "The executor receives 50 ms on both. The scheduler receives `0` → `50` ms.",
+      "falsifier": "The executor builder truncates on either revision, or the two builders still disagree on the merge.",
+      "observerChallenge": {
+        "alternative": "The loss could have been in how Boot’s builders handle durations in general, and the merge could then have fixed one of several places. The neighbouring builder shows the parent was inconsistent with itself on this one input.",
+        "observation": "Give the same 50 ms period to `ThreadPoolTaskExecutorBuilder` and to `ThreadPoolTaskSchedulerBuilder`, each configuring a recording receiver. The executor receives 50 ms on both. The scheduler receives `0` → `50` ms.",
+        "independentControl": "U49.3 — Two seconds is exactly representable through either unit."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U49.7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "awaitTerminationPeriod 50 ms on both builders: ThreadPoolTaskExecutorBuilder gave its executor 1 setter call(s), an effective limit of 50 ms; ThreadPoolTaskSchedulerBuilder gave its scheduler 1 setter call(s), an effective limit of 0 ms"
+          },
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U49.7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "awaitTerminationPeriod 50 ms on both builders: ThreadPoolTaskExecutorBuilder gave its executor 1 setter call(s), an effective limit of 50 ms; ThreadPoolTaskSchedulerBuilder gave its scheduler 1 setter call(s), an effective limit of 50 ms"
+          },
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261222-121722-boot-u46-u50-customi-u49-675acc1b",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "e3be2a63befc4cf61b7c65dda544a187c2b442f6",
+      "finishedAt": "2026-12-22T12:49:20+00:00",
+      "receiptSha256": "eb5463763fcf1c06a5ea7ec1ecef16807cc002be8099f662c559ab5dd2349eca",
+      "specification": "../../../../../jobs/2026/12/22/20261222-121722-boot-u46-u50-customi-u49-675acc1b.json",
+      "wallSeconds": 9.5,
+      "evidence": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/fresh-builds.json": [
+      "fix spring-boot-3.5.15-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-boot-3.5.15-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/boot-u46-u50-customization/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-17.0.21-9",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/4df4919fa5675f82167840eeda93b451e336fbaf3b5b9bd4239b7ad59835c333.json",
+        "job": "20261222-112727-boot-u46-u50-customi-u49-landed-tests-e99b5da3",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U49.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 14
+    },
+    "timeToFirstUsefulSeconds": 1918.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "examples/639-boot-retry-policy-budget (as of c998f984f008), the fixture the brief names, holds the record of a comparison of a retry policy’s time budget and no caller source of its own. What is taken from it is the comparison of a duration at a boundary, read as a number at the receiver and not as elapsed time. The receiver here is a task scheduler, and the boundary is a whole second. No file, observation or verdict of it is reused. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the conditional buildSrc rule at setup.",
+  "planSha256": "b39db2ecc32375f1fc617033578e0de10589dfbdab0c1fe5b51194798bc61f69",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/50225",
+    "revisions": {
+      "parent": "37186284e411489c96455cf627c53c69aa44b7b9",
+      "fix": "fa8765717de572ca9db3fb27f50e8fbe1046ef56"
+    },
+    "trees": {
+      "parent": "1dfffec0dbc72f990a578506f390ccb3b12a4474",
+      "fix": "c959ffeff064c7440809c6ec24a4d92e2ee73378"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-boot-project/spring-boot/src/main/java/org/springframework/boot/task/ThreadPoolTaskSchedulerBuilder.java",
+            "blob": "8b7852ba79852044a1c0db5d0059072ee2344b8f",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-boot-project/spring-boot/src/main/java/org/springframework/boot/task/ThreadPoolTaskSchedulerBuilder.java",
+            "blob": "07e72d3cdc36930630979636492acd4eb11ce71c",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-boot-project/spring-boot/src/test/java/org/springframework/boot/task/ThreadPoolTaskSchedulerBuilderTests.java",
+            "blob": "35b5bf82a75ccb2426ec1dd4779802637f6a68ec",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-boot-project/spring-boot/src/test/java/org/springframework/boot/task/ThreadPoolTaskSchedulerBuilderTests.java",
+            "blob": "8a71b364ae3f758575df7c603828206d4d4a8869",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U49.1",
+      "domain": "Configure `n = 50`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "The recorder receives `0` → `50` ms.",
+      "basis": "Fifty milliseconds is a positive interval shorter than one whole second.",
+      "falsifier": "The merged call leaves the recorder unset or records zero.",
+      "control": "U49.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod 50 ms: the scheduler received 1 setter call(s), an effective limit of 0 ms; configure returned the supplied scheduler: true"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod 50 ms: the scheduler received 1 setter call(s), an effective limit of 50 ms; configure returned the supplied scheduler: true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "observed": {
+            "return": "awaitTerminationPeriod 50 ms: the scheduler received 1 setter call(s), an effective limit of 0 ms; configure returned the supplied scheduler: true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "observed": {
+            "return": "awaitTerminationPeriod 50 ms: the scheduler received 1 setter call(s), an effective limit of 50 ms; configure returned the supplied scheduler: true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U49.2",
+      "domain": "Change only `n` to `1050`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "The effective limit is `1000` → `1050` ms.",
+      "basis": "The extra second contributes exactly 1000 ms and leaves the original 50 ms remainder.",
+      "falsifier": "The merge records `1000`, `50` or a seconds-scaled value.",
+      "control": "U49.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod 1050 ms: the scheduler received 1 setter call(s), an effective limit of 1000 ms; configure returned the supplied scheduler: true"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod 1050 ms: the scheduler received 1 setter call(s), an effective limit of 1050 ms; configure returned the supplied scheduler: true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "observed": {
+            "return": "awaitTerminationPeriod 1050 ms: the scheduler received 1 setter call(s), an effective limit of 1000 ms; configure returned the supplied scheduler: true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "observed": {
+            "return": "awaitTerminationPeriod 1050 ms: the scheduler received 1 setter call(s), an effective limit of 1050 ms; configure returned the supplied scheduler: true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U49.3",
+      "domain": "Use `n = 2000`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both record `2000` ms and return the supplied scheduler.",
+      "basis": "Two seconds is exactly representable through either unit.",
+      "falsifier": "A changed whole-second limit or a replacement scheduler.",
+      "control": "U49.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod 2000 ms: the scheduler received 1 setter call(s), an effective limit of 2000 ms; configure returned the supplied scheduler: true"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod 2000 ms: the scheduler received 1 setter call(s), an effective limit of 2000 ms; configure returned the supplied scheduler: true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "observed": {
+            "return": "awaitTerminationPeriod 2000 ms: the scheduler received 1 setter call(s), an effective limit of 2000 ms; configure returned the supplied scheduler: true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "observed": {
+            "return": "awaitTerminationPeriod 2000 ms: the scheduler received 1 setter call(s), an effective limit of 2000 ms; configure returned the supplied scheduler: true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U49.4",
+      "domain": "Keep the builder for `50`, derive a second with `awaitTerminationPeriod(Duration.ofMillis(2050))` and configure fresh recorders from the derived builder then the first.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "The readbacks are `[2000, 0]` → `[2050, 50]` ms in call order.",
+      "basis": "The builder returns a new configuration. Changing its period must leave the retained configuration usable.",
+      "falsifier": "The first builder takes on the derived setting, or only one merged configuration preserves its remainder.",
+      "control": "U49.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod returned another builder: true; configured from the derived builder (2050 ms) and then from the kept one (50 ms): effective limits [2000 ms, 0 ms]"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod returned another builder: true; configured from the derived builder (2050 ms) and then from the kept one (50 ms): effective limits [2050 ms, 50 ms]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "observed": {
+            "return": "awaitTerminationPeriod returned another builder: true; configured from the derived builder (2050 ms) and then from the kept one (50 ms): effective limits [2000 ms, 0 ms]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "observed": {
+            "return": "awaitTerminationPeriod returned another builder: true; configured from the derived builder (2050 ms) and then from the kept one (50 ms): effective limits [2050 ms, 50 ms]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U49.5",
+      "domain": "Configure a recording scheduler for each of 50, 1050 and 2000 ms, start its executor and call `shutdown()` with no task submitted. Read what the executor’s `awaitTermination` is asked.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "`[no wait, 1000 ms, 2000 ms]` → `[50 ms, 1050 ms, 2000 ms]`, each asked once in milliseconds.",
+      "basis": "The scheduler waits on shutdown only when its limit is above zero, and then asks its executor for exactly that limit in milliseconds. A limit of zero means that it does not wait at all.",
+      "falsifier": "The parent waits for the 50 ms period, the merge does not, or a wait is asked more than once.",
+      "control": "U49.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "on shutdown, by configured period: 50 ms: the executor is not asked to wait | 1050 ms: the executor is asked [awaitTermination(1000, MILLISECONDS) = 1000 ms] | 2000 ms: the executor is asked [awaitTermination(2000, MILLISECONDS) = 2000 ms]"
+        },
+        "fix": {
+          "return": "on shutdown, by configured period: 50 ms: the executor is asked [awaitTermination(50, MILLISECONDS) = 50 ms] | 1050 ms: the executor is asked [awaitTermination(1050, MILLISECONDS) = 1050 ms] | 2000 ms: the executor is asked [awaitTermination(2000, MILLISECONDS) = 2000 ms]"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "observed": {
+            "return": "on shutdown, by configured period: 50 ms: the executor is not asked to wait | 1050 ms: the executor is asked [awaitTermination(1000, MILLISECONDS) = 1000 ms] | 2000 ms: the executor is asked [awaitTermination(2000, MILLISECONDS) = 2000 ms]"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "observed": {
+            "return": "on shutdown, by configured period: 50 ms: the executor is asked [awaitTermination(50, MILLISECONDS) = 50 ms] | 1050 ms: the executor is asked [awaitTermination(1050, MILLISECONDS) = 1050 ms] | 2000 ms: the executor is asked [awaitTermination(2000, MILLISECONDS) = 2000 ms]"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U49.6",
+      "domain": "Configure a period of 999,999 ns, one nanosecond under a millisecond, and shut the scheduler down as in U49.5.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both record 0 ms and neither asks the executor to wait.",
+      "basis": "The scheduler holds its limit in whole milliseconds. A period under one millisecond has zero of them, whichever unit the builder converts through.",
+      "falsifier": "Either revision records a limit above zero, leaves the limit unset, or asks for a wait.",
+      "control": "U49.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "a period of 999999 ns: the scheduler received 1 setter call(s), an effective limit of 0 ms; on shutdown the executor is not asked to wait"
+        },
+        "fix": {
+          "return": "a period of 999999 ns: the scheduler received 1 setter call(s), an effective limit of 0 ms; on shutdown the executor is not asked to wait"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "observed": {
+            "return": "a period of 999999 ns: the scheduler received 1 setter call(s), an effective limit of 0 ms; on shutdown the executor is not asked to wait"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "observed": {
+            "return": "a period of 999999 ns: the scheduler received 1 setter call(s), an effective limit of 0 ms; on shutdown the executor is not asked to wait"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U49.7",
+      "domain": "Give the same 50 ms period to `ThreadPoolTaskExecutorBuilder` and to `ThreadPoolTaskSchedulerBuilder`, each configuring a recording receiver.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "The executor receives 50 ms on both. The scheduler receives `0` → `50` ms.",
+      "basis": "The executor builder of the same module already passed milliseconds at the parent. The pull request brings the scheduler builder in line with it.",
+      "falsifier": "The executor builder truncates on either revision, or the two builders still disagree on the merge.",
+      "control": "U49.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "awaitTerminationPeriod 50 ms on both builders: ThreadPoolTaskExecutorBuilder gave its executor 1 setter call(s), an effective limit of 50 ms; ThreadPoolTaskSchedulerBuilder gave its scheduler 1 setter call(s), an effective limit of 0 ms"
+        },
+        "fix": {
+          "return": "awaitTerminationPeriod 50 ms on both builders: ThreadPoolTaskExecutorBuilder gave its executor 1 setter call(s), an effective limit of 50 ms; ThreadPoolTaskSchedulerBuilder gave its scheduler 1 setter call(s), an effective limit of 50 ms"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "observed": {
+            "return": "awaitTerminationPeriod 50 ms on both builders: ThreadPoolTaskExecutorBuilder gave its executor 1 setter call(s), an effective limit of 50 ms; ThreadPoolTaskSchedulerBuilder gave its scheduler 1 setter call(s), an effective limit of 0 ms"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-121722-boot-u46-u50-customi-u49-675acc1b/observations.json",
+          "observed": {
+            "return": "awaitTerminationPeriod 50 ms on both builders: ThreadPoolTaskExecutorBuilder gave its executor 1 setter call(s), an effective limit of 50 ms; ThreadPoolTaskSchedulerBuilder gave its scheduler 1 setter call(s), an effective limit of 50 ms"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 7
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U49.1",
+      "U49.2",
+      "U49.3",
+      "U49.4",
+      "U49.5",
+      "U49.6",
+      "U49.7"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "17.0.21+9",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "17.0.21+9",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+        },
+        "receiptKey": "4df4919fa5675f82167840eeda93b451e336fbaf3b5b9bd4239b7ad59835c333",
+        "jobReceiptSha256": "66c5bd6f7cb3fa8c7d8761e3df5d0ff08ac03dbdab08bbc64cd04e63dfad72a0",
+        "revisions": {
+          "parent": "37186284e411489c96455cf627c53c69aa44b7b9",
+          "fix": "fa8765717de572ca9db3fb27f50e8fbe1046ef56"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "17.0.21+9",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "17.0.21+9",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+        },
+        "receiptKey": "4df4919fa5675f82167840eeda93b451e336fbaf3b5b9bd4239b7ad59835c333",
+        "jobReceiptSha256": "66c5bd6f7cb3fa8c7d8761e3df5d0ff08ac03dbdab08bbc64cd04e63dfad72a0",
+        "revisions": {
+          "parent": "37186284e411489c96455cf627c53c69aa44b7b9",
+          "fix": "fa8765717de572ca9db3fb27f50e8fbe1046ef56"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U49.1 to U49.4 are the brief’s. Rows U49.5 to U49.7 were added by this run and registered with them, before any measurement. The observations are of `ThreadPoolTaskSchedulerBuilder` in the two pinned spring-boot-project/spring-boot archives (3.5.15-SNAPSHOT) with Spring Framework 6.2.18 on Temurin 17.0.21+9. The pins are on the 3.5.x line, whose Gradle 8.14.4 does not run on Java 25, so setup built and tested them on Temurin 17.0.21+9 (its J3), and the caller is compiled and run on that JDK too. The class path is the module’s runtime scope as setup recorded it. The receiver is a subclass of `ThreadPoolTaskScheduler` that overrides the two public setters, records what each is given and passes it on. An effective limit is the argument of the millisecond setter, or the argument of the second setter times 1000. A sentinel says that neither was called. U49.5 and U49.6 start the scheduler’s executor and shut the scheduler down with no task submitted. The executor then has no thread and terminates at once, so a wait that is asked for returns immediately, and nothing is timed. The executor comes from the scheduler’s own `createExecutor` hook and records `awaitTermination`. U49.7 gives the same period to `ThreadPoolTaskExecutorBuilder`, which already converted to milliseconds at the parent. That builder converts `keepAlive` to whole seconds at both pins, because the executor has a second setter alone: this is not a row. `SimpleAsyncTaskSchedulerBuilder`, the `spring.task.scheduling.shutdown.await-termination-period` property and a shutdown with running tasks are outside the rows.",
+  "findings": []
+}
