@@ -1,0 +1,205 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52828",
+  "revisions": {
+    "parent": "095685d86c7e268ba3d2175df1001b8f406b25e4",
+    "fix": "68f823ceabc77d1786ec0ff416bb128dc13ce93b"
+  },
+  "entry": "org.springframework.boot.buildpack.platform.docker.type.ImageReference",
+  "questions": [
+    {
+      "id": "U43.1",
+      "role": "Intent",
+      "basis": "The distribution grammar allows a nonempty run of hyphens between alphanumeric segments.",
+      "deployment": "runtime",
+      "control": "U43.3",
+      "expected": {
+        "parent": {
+          "return": "buildpack: throws java.lang.IllegalArgumentException; compose: throws java.lang.IllegalArgumentException"
+        },
+        "fix": {
+          "return": "buildpack: docker.io/team/my---app:1.0 (domain docker.io, name team/my---app, tag 1.0, digest null); compose: docker.io/team/my---app:1.0 (domain docker.io, name team/my---app, tag 1.0, digest null)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.docker.type.ImageReference",
+        "org.springframework.boot.buildpack.platform.docker.type.Regex",
+        "org.springframework.boot.docker.compose.core.ImageReference",
+        "org.springframework.boot.docker.compose.core.Regex"
+      ],
+      "args": [
+        "parse",
+        "team/my---app:1.0"
+      ],
+      "history": "Parse `team/my---app:1.0` with both parsers.",
+      "prediction": "Both go from `IllegalArgumentException` to the canonical form for `my---app`.",
+      "refutation": "Either parser rejects three hyphens on the merge or changes the repository name."
+    },
+    {
+      "id": "U43.2",
+      "role": "Variation",
+      "basis": "A dot must separate nonempty segments. Two consecutive dots leave one empty.",
+      "deployment": "runtime",
+      "control": "U43.3",
+      "expected": {
+        "parent": {
+          "return": "buildpack: docker.io/team/my..app:1.0 (domain docker.io, name team/my..app, tag 1.0, digest null); compose: docker.io/team/my..app:1.0 (domain docker.io, name team/my..app, tag 1.0, digest null)"
+        },
+        "fix": {
+          "return": "buildpack: throws java.lang.IllegalArgumentException; compose: throws java.lang.IllegalArgumentException"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.docker.type.ImageReference",
+        "org.springframework.boot.buildpack.platform.docker.type.Regex",
+        "org.springframework.boot.docker.compose.core.ImageReference",
+        "org.springframework.boot.docker.compose.core.Regex"
+      ],
+      "args": [
+        "parse",
+        "team/my..app:1.0"
+      ],
+      "history": "Change only the separator from `---` to `..`, giving `team/my..app:1.0`.",
+      "prediction": "Both go from the canonical form for `my..app` to `IllegalArgumentException`.",
+      "refutation": "Either merged parser accepts or silently normalizes the doubled dot."
+    },
+    {
+      "id": "U43.3",
+      "role": "Control",
+      "basis": "A double underscore is specifically allowed as one separator.",
+      "deployment": "runtime",
+      "control": "U43.3",
+      "expected": {
+        "parent": {
+          "return": "buildpack: docker.io/team/my__app:1.0 (domain docker.io, name team/my__app, tag 1.0, digest null); compose: docker.io/team/my__app:1.0 (domain docker.io, name team/my__app, tag 1.0, digest null)"
+        },
+        "fix": {
+          "return": "buildpack: docker.io/team/my__app:1.0 (domain docker.io, name team/my__app, tag 1.0, digest null); compose: docker.io/team/my__app:1.0 (domain docker.io, name team/my__app, tag 1.0, digest null)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.docker.type.ImageReference",
+        "org.springframework.boot.buildpack.platform.docker.type.Regex",
+        "org.springframework.boot.docker.compose.core.ImageReference",
+        "org.springframework.boot.docker.compose.core.Regex"
+      ],
+      "args": [
+        "parse",
+        "team/my__app:1.0"
+      ],
+      "history": "Parse `team/my__app:1.0`.",
+      "prediction": "Both revisions of both parsers return the canonical form for `my__app`.",
+      "refutation": "Rejection or collapse to a single underscore by either parser."
+    },
+    {
+      "id": "U43.4",
+      "role": "Challenge",
+      "basis": "The port belongs to the registry and the last colon introduces the tag. Neither changes the repository grammar.",
+      "deployment": "runtime",
+      "control": "U43.3",
+      "expected": {
+        "parent": {
+          "return": "buildpack: throws java.lang.IllegalArgumentException; compose: throws java.lang.IllegalArgumentException; compose reading the buildpack rendering: nothing to read; buildpack reading the compose rendering: nothing to read"
+        },
+        "fix": {
+          "return": "buildpack: registry.example:5000/team/my---app:1.0 (domain registry.example:5000, name team/my---app, tag 1.0, digest null); compose: registry.example:5000/team/my---app:1.0 (domain registry.example:5000, name team/my---app, tag 1.0, digest null); compose reading the buildpack rendering: registry.example:5000/team/my---app:1.0 (domain registry.example:5000, name team/my---app, tag 1.0, digest null); buildpack reading the compose rendering: registry.example:5000/team/my---app:1.0 (domain registry.example:5000, name team/my---app, tag 1.0, digest null)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.docker.type.ImageReference",
+        "org.springframework.boot.buildpack.platform.docker.type.Regex",
+        "org.springframework.boot.docker.compose.core.ImageReference",
+        "org.springframework.boot.docker.compose.core.Regex"
+      ],
+      "args": [
+        "round trip",
+        "registry.example:5000/team/my---app:1.0"
+      ],
+      "history": "Parse `registry.example:5000/team/my---app:1.0`. Feed each successful rendering to the other parser and read all fields again.",
+      "prediction": "Before, both initial parses throw `IllegalArgumentException`. After, both directions preserve the full input and `(registry.example:5000, team/my---app, 1.0, null)`.",
+      "refutation": "The port is lost, parsed as a tag, or the two parsers cannot consume each other’s output."
+    },
+    {
+      "id": "U43.5",
+      "role": "Variation",
+      "basis": "The distribution grammar takes one separator between two segments: a dot, one or two underscores, or a run of hyphens. A dot followed by an underscore is two separators with nothing between them.",
+      "deployment": "runtime",
+      "control": "U43.3",
+      "expected": {
+        "parent": {
+          "return": "buildpack: docker.io/team/my._app:1.0 (domain docker.io, name team/my._app, tag 1.0, digest null); compose: docker.io/team/my._app:1.0 (domain docker.io, name team/my._app, tag 1.0, digest null)"
+        },
+        "fix": {
+          "return": "buildpack: throws java.lang.IllegalArgumentException; compose: throws java.lang.IllegalArgumentException"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.docker.type.ImageReference",
+        "org.springframework.boot.buildpack.platform.docker.type.Regex",
+        "org.springframework.boot.docker.compose.core.ImageReference",
+        "org.springframework.boot.docker.compose.core.Regex"
+      ],
+      "args": [
+        "parse",
+        "team/my._app:1.0"
+      ],
+      "history": "Change only the separator to `._`, giving `team/my._app:1.0`.",
+      "prediction": "Both go from the canonical form for `my._app` → `IllegalArgumentException`.",
+      "refutation": "Either merged parser accepts the mixed pair, or the parent already refuses it."
+    },
+    {
+      "id": "U43.6",
+      "role": "Variation",
+      "basis": "Two hyphens are a run of hyphens, and the parent’s rule of one or two separator characters already admitted them. Its limit was a count, which three hyphens exceeded.",
+      "deployment": "runtime",
+      "control": "U43.3",
+      "expected": {
+        "parent": {
+          "return": "buildpack: docker.io/team/my--app:1.0 (domain docker.io, name team/my--app, tag 1.0, digest null); compose: docker.io/team/my--app:1.0 (domain docker.io, name team/my--app, tag 1.0, digest null)"
+        },
+        "fix": {
+          "return": "buildpack: docker.io/team/my--app:1.0 (domain docker.io, name team/my--app, tag 1.0, digest null); compose: docker.io/team/my--app:1.0 (domain docker.io, name team/my--app, tag 1.0, digest null)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.docker.type.ImageReference",
+        "org.springframework.boot.buildpack.platform.docker.type.Regex",
+        "org.springframework.boot.docker.compose.core.ImageReference",
+        "org.springframework.boot.docker.compose.core.Regex"
+      ],
+      "args": [
+        "parse",
+        "team/my--app:1.0"
+      ],
+      "history": "Change only the separator to two hyphens, giving `team/my--app:1.0`.",
+      "prediction": "Both revisions of both parsers return the canonical form for `my--app`.",
+      "refutation": "Either revision of either parser refuses two hyphens."
+    },
+    {
+      "id": "U43.7",
+      "role": "Variation",
+      "basis": "The method takes the name in front of the version from the file name and parses it with the same path grammar, through `ImageName.of`. A project named `my---app` reaches the parser this way without anyone writing an image name.",
+      "deployment": "runtime",
+      "control": "U43.3",
+      "expected": {
+        "parent": {
+          "return": "buildpack forJarFile: throws java.lang.IllegalArgumentException"
+        },
+        "fix": {
+          "return": "buildpack forJarFile: docker.io/library/my---app:1.0 (domain docker.io, name library/my---app, tag 1.0, digest null)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.docker.type.ImageReference",
+        "org.springframework.boot.buildpack.platform.docker.type.Regex"
+      ],
+      "args": [
+        "jar file",
+        "my---app-1.0.jar"
+      ],
+      "history": "Ask the buildpack module for the reference of a jar file named `my---app-1.0.jar` with `ImageReference.forJarFile`.",
+      "prediction": "`IllegalArgumentException` → `docker.io/library/my---app:1.0` with fields `(docker.io, library/my---app, 1.0, null)`.",
+      "refutation": "The merge refuses the file name, or the parent accepts it."
+    }
+  ]
+}

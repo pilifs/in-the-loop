@@ -1,0 +1,185 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/53002",
+  "revisions": {
+    "parent": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd",
+    "fix": "e27cc0d10a1d2ae929429e8c0b690a74c4229078"
+  },
+  "entry": "org.springframework.boot.buildpack.platform.json.MappedObject",
+  "questions": [
+    {
+      "id": "U44.1",
+      "role": "Intent",
+      "basis": "Removing the accessor prefix leaves no property. The upstream contract check identifies that invalid state and its diagnostic.",
+      "deployment": "runtime",
+      "control": "U44.3",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.json.MappedObject",
+        "org.springframework.boot.buildpack.platform.json.MappedObject$MappedInvocationHandler",
+        "tools.jackson.databind.JsonNode"
+      ],
+      "args": [
+        "get",
+        "{\"person\":{\"name\":\"Ada\"}}"
+      ],
+      "history": "Invoke `get()` on a fresh projection.",
+      "prediction": "Parent throws `StringIndexOutOfBoundsException` → merge throws `IllegalStateException` with message `Missing name`.",
+      "refutation": "The merge returns null, throws an indexing exception or fails at projection creation."
+    },
+    {
+      "id": "U44.2",
+      "role": "Variation",
+      "basis": "The second supported prefix also consumes the entire method name. The projection and return type are unchanged.",
+      "deployment": "runtime",
+      "control": "U44.3",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; is() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; is() throws java.lang.IllegalStateException(Missing name), no cause"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.json.MappedObject",
+        "org.springframework.boot.buildpack.platform.json.MappedObject$MappedInvocationHandler",
+        "tools.jackson.databind.JsonNode"
+      ],
+      "args": [
+        "is",
+        "{\"person\":{\"name\":\"Ada\"}}"
+      ],
+      "history": "Change only the invoked method to `is()`.",
+      "prediction": "Parent throws `StringIndexOutOfBoundsException` → merge throws `IllegalStateException` with `Missing name`.",
+      "refutation": "The second prefix leaks the indexing failure or produces a different diagnostic on the merge."
+    },
+    {
+      "id": "U44.3",
+      "role": "Control",
+      "basis": "The input explicitly supplies the key `name` at the chosen JSON pointer.",
+      "deployment": "runtime",
+      "control": "U44.3",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.json.MappedObject",
+        "org.springframework.boot.buildpack.platform.json.MappedObject$MappedInvocationHandler",
+        "tools.jackson.databind.JsonNode"
+      ],
+      "args": [
+        "getName",
+        "{\"person\":{\"name\":\"Ada\"}}"
+      ],
+      "history": "Call `getName()` first on an unused projection.",
+      "prediction": "Both return the string `Ada`.",
+      "refutation": "A valid accessor fails, returns null or reads a different property."
+    },
+    {
+      "id": "U44.4",
+      "role": "Challenge",
+      "basis": "A malformed accessor cannot change the selected JSON object. Compare with the same field read from an independent parse.",
+      "deployment": "runtime",
+      "control": "U44.3",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.json.MappedObject",
+        "org.springframework.boot.buildpack.platform.json.MappedObject$MappedInvocationHandler",
+        "tools.jackson.databind.JsonNode"
+      ],
+      "args": [
+        "get then getName twice",
+        "{\"person\":{\"name\":\"Ada\"}}"
+      ],
+      "history": "Catch the exception from `get()` and call `getName()` twice on that same proxy.",
+      "prediction": "Both reads return `Ada` on each revision, after the revision-specific exception.",
+      "refutation": "A later read fails or differs from the original name."
+    },
+    {
+      "id": "U44.5",
+      "role": "Remaining defect",
+      "basis": "The handler answers a method that `Object` declares by invoking that method on the proxy again, which comes back to the handler. The pull request changes the name check and leaves this branch as it is.",
+      "deployment": "runtime",
+      "control": "U44.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "projection created as a proxy: true",
+            "toString() does not return",
+            "hashCode() does not return",
+            "equals(itself) does not return",
+            "then getName() returns String(3)=Ada"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "projection created as a proxy: true",
+            "toString() does not return",
+            "hashCode() does not return",
+            "equals(itself) does not return",
+            "then getName() returns String(3)=Ada"
+          ]
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.json.MappedObject",
+        "org.springframework.boot.buildpack.platform.json.MappedObject$MappedInvocationHandler",
+        "tools.jackson.databind.JsonNode"
+      ],
+      "args": [
+        "Object methods",
+        "{\"person\":{\"name\":\"Ada\"}}"
+      ],
+      "history": "On a new projection call `toString()`, `hashCode()` and `equals` with the projection itself, each on a thread of its own with a small stack, and then call `getName()`.",
+      "prediction": "On both revisions none of the three calls returns a value: each ends in an error of the JVM. `getName()` then returns `Ada`.",
+      "refutation": "One of the three calls returns a value on either revision."
+    },
+    {
+      "id": "U44.6",
+      "role": "Variation",
+      "basis": "The second prefix is followed by a name here, and the input supplies the key `active`. The row is to `is()` what U44.3 is to `get()`.",
+      "deployment": "runtime",
+      "control": "U44.3",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.json.MappedObject",
+        "org.springframework.boot.buildpack.platform.json.MappedObject$MappedInvocationHandler",
+        "tools.jackson.databind.JsonNode"
+      ],
+      "args": [
+        "isActive",
+        "{\"person\":{\"name\":\"Ada\",\"active\":true}}"
+      ],
+      "history": "Add `\"active\":true` to the person and call `isActive()` on a projection of an interface that declares `boolean isActive()`.",
+      "prediction": "Both return `true`.",
+      "refutation": "A valid accessor with the second prefix fails or returns false."
+    }
+  ]
+}

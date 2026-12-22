@@ -356,7 +356,7 @@ def validate_worker_registration(root: Path, directory: Path, plan: dict) -> tup
         if dep not in deployments:
             raise Problem(f"{claim_id}: schedule deployment {dep!r} is not in runtime.json")
         deployment = (runtime or {}).get("deployments", {}).get(dep, {})
-        if any(deployment.get(field) for field in ("overlayPackages", "sourceSlice", "upstreamTestInputs", "openModules", "service")):
+        if any(deployment.get(field) for field in ("overlayPackages", "sourceSlice", "upstreamTestInputs", "openModules", "service", "fileEncoding")):
             raise Problem(f"{claim_id}: schedule exploration cannot reproduce this deployment's extra launch inputs")
         for side in entry["expected"]:
             key = (claim_id, side)

@@ -509,6 +509,7 @@ Not yet executed.
 | 2026-12-21T22:21:25Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 | 2026-12-21T23:17:58Z | 6 → 7 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
 | 2026-12-22T10:11:53Z | 7 → 7 | setup-handoff | boot-u41-u45-resources-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u41-u45-resources-setup.md |
+| 2026-12-22T11:23:38Z | 7 → 7 | review-notes | boot-u41-u45-resources-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-u41-u45-resources-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -527,6 +528,18 @@ Not yet executed.
       "kind": "setup-annotation",
       "record": "llm-dlc/loops/boot-u41-u45-resources-setup.md",
       "setupRun": "boot-u41-u45-resources-setup"
+    },
+    {
+      "at": "2026-12-22T11:23:38Z",
+      "causalOrder": [
+        "2026-12-22T11:23:38Z",
+        "review-notes-boot-u41-u45-resources-review-9ce0840372ee"
+      ],
+      "eventId": "review-notes-boot-u41-u45-resources-review-9ce0840372ee",
+      "kind": "review-notes",
+      "reviewRun": "boot-u41-u45-resources-review",
+      "sha256": "9ce0840372eef4452f40589068bacd3e31e34fcfbcdd362d7fc2f7e84730889d",
+      "text": "## Review & Fixer Notes\n\n- **Fixes applied:** None. Audited `6cc9e28a938a..0b312818e347` (`unzwzmov..plolzulq`, 5 commits, 71 files) against `briefs/accepted/boot-u41-u45-resources.md` and found no concrete bugs, regressions, copied defaults, lost constraints, misleading comments, unnecessary required reads, or inventory/doc drift.\n  - **Verification:** `python3 lib/tools/test_costs.py run --changed --from 6cc9e28a938a --indirect` (253/253 suites passed, 3,998 executed, 6 pre-existing host-capability skips in unrelated suites, clean-pass, run `c621f28749c544edb2e0c40941d44576`); `python3 examples/tools/targets/test_upgrade_review.py -v` (11/11 OK, 0 skipped); `python3 llm-dlc/tools/test_change_log.py -v` (6/6 OK); `python3 lib/tools/test_costs.py lint` (OK); `python3 llm-dlc/tools/doc_links.py --from 6cc9e28a938a` (222 guides, 0 errors); `python3 llm-dlc/tools/doc_links.py --result briefs/accepted/boot-u41-u45-resources.md` (resolves cleanly to `llm-dlc/loops/boot-u41-u45-resources-results.md`); full local Markdown link/anchor scan across `boot-u41-u45-resources-results.md` (47 links), U44 `evidence-notes.md` (5 links), and both `itl/changes/2026/12/*.md` notes (9 links) — 0 broken links; verified all 9 evidence SHA-256 digests in both `itl/changes/2026/12/*.md` entries; `project_plan.py check` across all 5 PRs (`#52508`, `#50382`, `#52828`, `#53002`, `#53040`, 5/5 OK); programmatic audit of all 64 collected JVM observations (32 histories × 2 sides; 22 changed, 10 unchanged, 5 controls; brief's 20 rows: 15 changed, 5 unchanged; 0 unexpected differences), 276 launch classpath entries across all 6 deployments (274 byte-exact, 2 entry-bound on U42), 1,804 archive members (17 changed class files, 0 added/removed), timing/peak-memory receipts, plan/routing/receipt/staged-review SHA-256 digests, `Recorder.java` byte-identity across all 5 cases vs `#52179`, all 8 bound files in `~/.cache/in-the-loop/u41-u45/confirmation/U44-RC-6c3e89a91f/request.json`, `jobs/test_script_inventory.py` (9/9 OK), `retired.py check`, `finding_numbers.py check`, `brief_queue.py routing-report`, and `sync.py check` (0 errors, 0 warnings).\n\n- **Notes / follow-ups:**\n  - **Launcher `fileEncoding` option (`examples/tools/targets/public_comparison.py`, `examples/tools/targets/test_upgrade_review.py`, `llm-dlc/tools/project_schedule_cover.py`, `llm-dlc/tools/project_reuse.py`, `llm-dlc/project-proof.md`):** Commit `kkvzzsnx` (`024a6d64`) is clean and well bounded: `CHARSET_NAME` validates single charset tokens, `UpgradeObservation.java` reads/writes explicit UTF-8 / base64 UTF-16BE independently of default charset, `project_reuse.py` hashes `runtime.json` and `public_comparison.py` in the reuse key, `verify_public_runtime` pins `deployments`, and `project_schedule_cover.py` refuses `fileEncoding` deployments. Minor future caveat: `test_upgrade_review.py:149` prefers JDK 21 (`runtime_jdk.home(\"21\") or runtime_jdk.home(\"8\")`) and asserts `-Dfile.encoding=ISO-8859-1`; while Temurin 21 honors it today, JEP 400 only documents `UTF-8` and `COMPAT` from JDK 18 onward (and `public_comparison.py:233` sets `LANG=C.UTF-8`), so a future JDK 21+ drop that stops honoring undocumented charset names would need the test to select JDK 17/8.\n  - **Post-landing publication, `runs/` joins, and candidate recording (`llm-dlc/loops/boot-u41-u45-resources-results.md`):** The 5 staged `review.md`/`review.json` files live in `verification/.state/staged-reviews/` and the 5 `runs/<job>/` trees live on collector commit `8d76e93815b8`; those relative links resolve after landing and maintenance publication. The frozen confirmation request (`~/.cache/in-the-loop/u41-u45/confirmation/U44-RC-6c3e89a91f/request.json`, all 8 bound files verified) is ready for `review_candidates.py record` from integration after landing.\n  - **U44.5 (`RC-6c3e89a91f`), U41.4 brief wording, & unrun checks (`verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/evidence-notes.md`, `llm-dlc/loops/boot-u41-u45-resources-results.md:229-232`):** U44.5 is recommended as a bug report for the user to decide on (no issue drafted before publication). U41.4 in the brief names the package-private `new NestedJarFile(file)` constructor and ran via the public `new NestedJarFile(File, String)` on identical stored bytes; rewording the brief row is optional for the brief owner. Unrun checks documented outside these five comparisons remain a `jar:nested:` URL connection (U41), a buildpack builder over a >2 GiB file (U42), a Compose file through Docker Compose support (U43), Boot's own builder metadata projections (U44), and a `configtree:` import in a started application (U45).\n  - **Reused `Recorder.java` header & documented setup limits (`verification/projects/spring-projects/spring-boot/*/public/caller/Recorder.java`, `llm-dlc/loops/boot-u41-u45-resources-results.md:160,173,233`):** Byte-for-byte reuse of `Recorder.java` from `#52179` retains its class Javadoc naming U06–U09 (kept untouched to preserve frozen digests); setup boundaries (Temurin 17 for 3.5.x U42 and U45 observation, U45 snapshot dependencies, unsigned Spring Boot commits, and unreleased scratch `d5c4eca45095978d38f78970b1f6137e`) are recorded in the results page."
     }
   ],
   "appliedEvents": {
@@ -629,6 +642,14 @@ Not yet executed.
         "f126bdd04a9646"
       ],
       "kind": "run-recorded"
+    },
+    "review-notes-boot-u41-u45-resources-review-9ce0840372ee": {
+      "at": "2026-12-22T11:23:38Z",
+      "causalOrder": [
+        "2026-12-22T11:23:38Z",
+        "review-notes-boot-u41-u45-resources-review-9ce0840372ee"
+      ],
+      "kind": "annotation"
     },
     "setup-ann-398ea6bf25b58eac": {
       "at": "2026-12-22T10:11:53Z",
@@ -1056,6 +1077,26 @@ Not yet executed.
       "priorDefinitionSha256": "3af4d8ae367d2beadb0ae28b5b6caab271b70a714702afda3bc8c6c5c9d2c1bf",
       "priorRevision": 7,
       "reason": "Attached setup record annotation from llm-dlc/loops/boot-u41-u45-resources-setup.md"
+    },
+    {
+      "actor": "boot-u41-u45-resources-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-22T11:23:38Z",
+      "causalOrder": [
+        "2026-12-22T11:23:38Z",
+        "review-notes-boot-u41-u45-resources-review-9ce0840372ee"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-u41-u45-resources-review-9ce0840372ee",
+      "eventRef": "boot-u41-u45-resources-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "3af4d8ae367d2beadb0ae28b5b6caab271b70a714702afda3bc8c6c5c9d2c1bf",
+      "newRevision": 7,
+      "priorDefinitionSha256": "3af4d8ae367d2beadb0ae28b5b6caab271b70a714702afda3bc8c6c5c9d2c1bf",
+      "priorRevision": 7,
+      "reason": "Recorded pre-landing review & fixer notes from boot-u41-u45-resources-review"
     }
   ],
   "definitionSha256": "3af4d8ae367d2beadb0ae28b5b6caab271b70a714702afda3bc8c6c5c9d2c1bf",

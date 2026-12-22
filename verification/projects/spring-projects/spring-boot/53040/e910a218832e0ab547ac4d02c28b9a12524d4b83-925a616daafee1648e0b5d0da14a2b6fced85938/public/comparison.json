@@ -1,0 +1,195 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/53040",
+  "revisions": {
+    "parent": "e910a218832e0ab547ac4d02c28b9a12524d4b83",
+    "fix": "925a616daafee1648e0b5d0da14a2b6fced85938"
+  },
+  "entry": "org.springframework.boot.env.ConfigTreePropertySource",
+  "questions": [
+    {
+      "id": "U45.1",
+      "role": "Intent",
+      "basis": "The two UTF-8 bytes for `é` decode separately as U+00C3 and U+00A9 under Latin-1. The source string fixes the intended text.",
+      "deployment": "latin-1",
+      "control": "U45.3",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.ConfigTreePropertySource",
+        "org.springframework.boot.env.ConfigTreePropertySource$PropertyFileContent"
+      ],
+      "args": [
+        "text",
+        "café"
+      ],
+      "history": "Read `toString()` on the value for `café`.",
+      "prediction": "Parent yields `cafÃ©` → merge yields `café`.",
+      "refutation": "The merge returns five characters, substitutes a character or drops the accent."
+    },
+    {
+      "id": "U45.2",
+      "role": "Variation",
+      "basis": "The UTF-8 encoding of the euro sign spans three bytes. Compare to the independently supplied one-character string.",
+      "deployment": "latin-1",
+      "control": "U45.3",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (3)=E2 82 AC; toString() gives String(3)=\\u00E2\\u0082\\u00AC code points U+00E2 U+0082 U+00AC; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (3)=E2 82 AC; toString() gives String(1)=\\u20AC code points U+20AC; getInputStream() equals the file: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.ConfigTreePropertySource",
+        "org.springframework.boot.env.ConfigTreePropertySource$PropertyFileContent"
+      ],
+      "args": [
+        "text",
+        "€"
+      ],
+      "history": "Change only the file text to `€`.",
+      "prediction": "Parent yields three characters matching the Latin-1 decoding of the file → merge yields just U+20AC.",
+      "refutation": "The merged string has any other length or code point."
+    },
+    {
+      "id": "U45.3",
+      "role": "Control",
+      "basis": "All four characters share the same encoding in both charsets.",
+      "deployment": "latin-1",
+      "control": "U45.3",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 65; toString() gives String(4)=cafe code points U+0063 U+0061 U+0066 U+0065; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 65; toString() gives String(4)=cafe code points U+0063 U+0061 U+0066 U+0065; getInputStream() equals the file: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.ConfigTreePropertySource",
+        "org.springframework.boot.env.ConfigTreePropertySource$PropertyFileContent"
+      ],
+      "args": [
+        "text",
+        "cafe"
+      ],
+      "history": "Store only ASCII `cafe`.",
+      "prediction": "Both return exactly `cafe`.",
+      "refutation": "Either revision changes the spelling or adds whitespace."
+    },
+    {
+      "id": "U45.4",
+      "role": "Challenge",
+      "basis": "A `CharSequence` must agree with its text. A separate UTF-8 reader over the original file distinguishes correct decoding from altered storage.",
+      "deployment": "latin-1",
+      "control": "U45.3",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; length() 5; charAt(3) U+00C3; getInputStream() reads (5)=63 61 66 C3 A9, equal to the file: true; a UTF-8 reader of the file gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; length() 4; charAt(3) U+00E9; getInputStream() reads (5)=63 61 66 C3 A9, equal to the file: true; a UTF-8 reader of the file gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.ConfigTreePropertySource",
+        "org.springframework.boot.env.ConfigTreePropertySource$PropertyFileContent"
+      ],
+      "args": [
+        "text then characters and stream",
+        "café"
+      ],
+      "history": "For `café`, follow the text read with `length()`, `charAt(3)` and a full read of `getInputStream()` on the same value.",
+      "prediction": "Parent reports 5 and U+00C3 → merge reports 4 and U+00E9. On both, the stream equals the original file byte for byte.",
+      "refutation": "Text looks correct but the character access disagrees, or reading the value changes the stream content."
+    },
+    {
+      "id": "U45.5",
+      "role": "Variation",
+      "basis": "Boot’s binder is where an application reads a config tree. It converts the value to text with `toString()` and to bytes from the stream, which is why the value offers both.",
+      "deployment": "latin-1",
+      "control": "U45.3",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; Binder binds label as String: String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; as byte[]: (5)=63 61 66 C3 A9, equal to the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; Binder binds label as String: String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; as byte[]: (5)=63 61 66 C3 A9, equal to the file: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.ConfigTreePropertySource",
+        "org.springframework.boot.env.ConfigTreePropertySource$PropertyFileContent",
+        "org.springframework.boot.context.properties.bind.Binder",
+        "org.springframework.core.env.StandardEnvironment"
+      ],
+      "args": [
+        "binder",
+        "café"
+      ],
+      "history": "Put the tree of U45.1 in front of the sources of a `StandardEnvironment` and bind `label` with `Binder`, once as `String` and once as `byte[]`.",
+      "prediction": "As `String` the parent binds `cafÃ©` → the merge binds `café`. As `byte[]` both bind the five bytes of the file.",
+      "refutation": "The bound text is right on the parent or wrong on the merge, or the bytes differ from the file."
+    },
+    {
+      "id": "U45.6",
+      "role": "Challenge",
+      "basis": "The parent decodes with the JVM’s default, which is the charset this file was written in. The merge decodes as UTF-8, where a lone `E9` is malformed, and Java replaces malformed input and does not fail.",
+      "deployment": "latin-1",
+      "control": "U45.3",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 E9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 E9; toString() gives String(4)=caf\\uFFFD code points U+0063 U+0061 U+0066 U+FFFD; getInputStream() equals the file: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.ConfigTreePropertySource",
+        "org.springframework.boot.env.ConfigTreePropertySource$PropertyFileContent"
+      ],
+      "args": [
+        "file in ISO-8859-1",
+        "café"
+      ],
+      "history": "Write `café` to the file in ISO-8859-1, four bytes ending in `E9`, and read `toString()`.",
+      "prediction": "Parent yields `café` → merge yields `caf` followed by U+FFFD. On both, the stream equals the file.",
+      "refutation": "The merge still returns `café`, or it throws."
+    },
+    {
+      "id": "U45.7",
+      "role": "Variation",
+      "basis": "UTF-8 bytes decoded with a UTF-8 default are the text that was written, whichever revision decodes them.",
+      "deployment": "utf-8",
+      "control": "U45.3",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset UTF-8; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset UTF-8; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.ConfigTreePropertySource",
+        "org.springframework.boot.env.ConfigTreePropertySource$PropertyFileContent"
+      ],
+      "args": [
+        "text on a UTF-8 JVM",
+        "café"
+      ],
+      "history": "Run the history of U45.1 in a JVM whose default charset is UTF-8, on the same class path.",
+      "prediction": "Both yield `café`, four characters.",
+      "refutation": "The parent differs from the merge under a UTF-8 default."
+    }
+  ]
+}

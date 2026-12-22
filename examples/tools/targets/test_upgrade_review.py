@@ -145,6 +145,48 @@ class UpgradeReviewTest(unittest.TestCase):
             self.assertEqual(public_comparison.observed_file(root, "link"), {"type": "symlink"})
 
     @cost("tool")
+    def test_a_deployment_names_the_default_charset_its_histories_start_with(self):
+        jdk_home = runtime_jdk.home("21") or runtime_jdk.home("8")
+        if not jdk_home:
+            self.skipTest("requires JDK 8 or 21")
+        jdk = Path(jdk_home)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # One character outside ASCII, written by code unit: its byte count under the default says which charset decoded.
+            methods = """
+                public static String call(String text) {
+                    return java.nio.charset.Charset.defaultCharset().name() + " " + text.getBytes().length + " " + text.length();
+                }
+            """
+            self.prepared_pair(root, jdk, "", {"fixture": methods})
+            jar = "fixture/Number.jar"
+            (root / "caller").mkdir()
+            (root / "caller/PublicCaller.java").write_text("public class PublicCaller {"
+                " public static String observe(String[] args) { return dep.Number.call(args[0]); } }")
+            answers = {"usual": "UTF-8 2 1", "latin": "ISO-8859-1 1 1"}
+            questions = [{"id": name, "args": ["\u00e9"], "basis": "the byte count of one character", "deployment": name,
+                          "expected": {side: {"return": answer} for side in ("parent", "fix")}} for name, answer in answers.items()]
+            (root / "comparison.json").write_text(json.dumps({"schema": "public-comparison/v1",
+                "revisions": {"parent": "old", "fix": "new"}, "questions": questions}))
+            deployment = {"classpath": {"parent": [jar], "fix": [jar]}, "providers": {"dep.Number": 0}}
+
+            def register(latin):
+                (root / "runtime.json").write_text(json.dumps({"cache": "fixture", "jdk": jdk.name,
+                    "jdkReleaseSha256": upgrade_replay.sha(jdk / "release"), "sha256": {jar: upgrade_replay.sha(root / jar)},
+                    "deployments": {"usual": deployment, "latin": {**deployment, "fileEncoding": latin}}}))
+            for refused in ("ISO-8859-1 -Xmx9g", "", "-Dfile.encoding=UTF-8", 1252):
+                register(refused)
+                with self.assertRaisesRegex(ValueError, "one charset name"):
+                    public_comparison.comparison_plan(root)
+            register("ISO-8859-1")
+            with patch.dict(os.environ, PUBLIC_COMPARISON_CACHE=str(root), PUBLIC_COMPARISON_JDK=str(jdk)):
+                receipt = public_comparison.replay(root, record=True)
+            for name, answer in answers.items():
+                rows = receipt["deployments"][name]["observations"]
+                self.assertEqual([(r["side"], r["outcome"], r["prediction"]) for r in rows],
+                                 [(side, {"return": answer}, "matched") for side in ("parent", "fix")])
+
+    @cost("tool")
     def test_loading_a_caller_and_referencing_an_unexecuted_call_cannot_qualify_an_input(self):
         jdk = runtime_jdk.home("21")
         if not jdk:

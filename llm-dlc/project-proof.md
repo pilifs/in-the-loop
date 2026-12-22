@@ -428,6 +428,13 @@ role that uses the alternate launcher needs its verified tree in that task's rea
 
 For a public comparison, set `route.runtimeSha256` to the SHA-256 of the registered `public/runtime.json` bytes. Commit those bytes at the route's asset path. Run `python3 llm-dlc/tools/project_plan.py check URL [--assessment KEY]` during generation to check the registration. The queue repeats the check before setup and identifies the missing path or invalid control references. The worker and publisher check the JDK, ordered classpaths, provider indices, launch options and dependency identities on both sides. A rebuilt project JAR needs an attestation from its registered setup digest to the executed digest on the same side. Every public caller requires its observation role, and every numbered target requires both the checker and observation roles, including when a claim lists fewer roles.
 
+Every history starts in a new JVM whose default charset is UTF-8, whatever the machine's locale is.
+For a claim about text that the product reads with the JVM's default, give the deployment `"fileEncoding": "ISO-8859-1"`
+or another single charset name. Its histories then start with that name in `file.encoding`. Register a second
+deployment on the same class path without the option when the UTF-8 default is the control.
+A JDK may ignore a name it does not support, and from JDK 18 only `UTF-8` and `COMPAT` are documented.
+The caller therefore returns `Charset.defaultCharset()` with its answer. Use a runner whose release honours the name.
+
 For a public comparison with an optional strict attempt, declare `requiresRoles` on the independent JVM questions.
 The strict claim always requires its checker role. When only the JVM questions are eligible, the manifest requests
 a test job with Java and javac. The review links both withheld sides to the recorded admission decision.

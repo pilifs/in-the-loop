@@ -1,0 +1,164 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/50382",
+  "revisions": {
+    "parent": "0ecdaa659e8ee465b30ec950f2ca59a8f75380e3",
+    "fix": "f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a"
+  },
+  "entry": "org.springframework.boot.buildpack.platform.io.Content",
+  "questions": [
+    {
+      "id": "U42.1",
+      "role": "Intent",
+      "basis": "One above the signed `int` maximum narrows to the most negative integer. The actual length is positive.",
+      "deployment": "runtime",
+      "control": "U42.3",
+      "expected": {
+        "parent": {
+          "return": "length() gives the long 2147483648, which narrows to the int -2147483648; Content.of(file) throws java.lang.IllegalArgumentException('size' must not be negative), no cause"
+        },
+        "fix": {
+          "return": "length() gives the long 2147483648, which narrows to the int -2147483648; Content.of(file) throws java.lang.IllegalStateException('file' is too large (2147483648 bytes) to be used as content), no cause"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.io.Content"
+      ],
+      "args": [
+        "declared length",
+        "2147483648"
+      ],
+      "history": "Report `2147483648L` bytes.",
+      "prediction": "`IllegalArgumentException` complaining that size is negative → `IllegalStateException` identifying an oversized file of `2147483648` bytes.",
+      "refutation": "The merge attributes the error to a negative size, drops the full count or returns content."
+    },
+    {
+      "id": "U42.2",
+      "role": "Variation",
+      "basis": "This value has 32 zero low bits, so a guard limited to negative narrowed values misses it.",
+      "deployment": "runtime",
+      "control": "U42.3",
+      "expected": {
+        "parent": {
+          "return": "length() gives the long 4294967296, which narrows to the int 0; Content.of(file) returns content, size() 0"
+        },
+        "fix": {
+          "return": "length() gives the long 4294967296, which narrows to the int 0; Content.of(file) throws java.lang.IllegalStateException('file' is too large (4294967296 bytes) to be used as content), no cause"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.io.Content"
+      ],
+      "args": [
+        "declared length",
+        "4294967296"
+      ],
+      "history": "Change only the reported length to `4294967296L`.",
+      "prediction": "Content reporting zero bytes → `IllegalStateException` naming `4294967296` bytes.",
+      "refutation": "A seemingly empty item is still accepted on the merge."
+    },
+    {
+      "id": "U42.3",
+      "role": "Control",
+      "basis": "The largest signed positive `int` remains representable.",
+      "deployment": "runtime",
+      "control": "U42.3",
+      "expected": {
+        "parent": {
+          "return": "length() gives the long 2147483647, which narrows to the int 2147483647; Content.of(file) returns content, size() 2147483647"
+        },
+        "fix": {
+          "return": "length() gives the long 2147483647, which narrows to the int 2147483647; Content.of(file) returns content, size() 2147483647"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.io.Content"
+      ],
+      "args": [
+        "declared length",
+        "2147483647"
+      ],
+      "history": "Report `2147483647L`.",
+      "prediction": "Both return content with `size() == 2147483647`.",
+      "refutation": "Either revision rejects the inclusive upper boundary or changes it."
+    },
+    {
+      "id": "U42.4",
+      "role": "Challenge",
+      "basis": "The lengths differ by exactly `2^32` and have identical low bits. A seven-byte inventory entry must represent only the small input.",
+      "deployment": "runtime",
+      "control": "U42.3",
+      "expected": {
+        "parent": {
+          "return": "first: length() gives the long 7, which narrows to the int 7; Content.of(file) returns content, size() 7; second: length() gives the long 4294967303, which narrows to the int 7; Content.of(file) returns content, size() 7; the consumer recorded [7, 7]"
+        },
+        "fix": {
+          "return": "first: length() gives the long 7, which narrows to the int 7; Content.of(file) returns content, size() 7; second: length() gives the long 4294967303, which narrows to the int 7; Content.of(file) throws java.lang.IllegalStateException('file' is too large (4294967303 bytes) to be used as content), no cause; the consumer recorded [7]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.io.Content"
+      ],
+      "args": [
+        "two declared lengths",
+        "7",
+        "4294967303"
+      ],
+      "history": "Compare two declared lengths, `7L` and `4294967303L`, by passing each successful result to a consumer that records `size()`.",
+      "prediction": "The consumer records `[7, 7]` → only `[7]`, with the second construction rejected as too large.",
+      "refutation": "The merge admits the second item under the same length, or the valid first item fails."
+    },
+    {
+      "id": "U42.5",
+      "role": "Challenge",
+      "basis": "A real file reports its length through the same `File.length()`. The tar entry is declared with `size()` before the stream is copied, and Commons Compress refuses data beyond the declared size.",
+      "deployment": "runtime",
+      "control": "U42.3",
+      "expected": {
+        "parent": {
+          "return": "Files.size gives 4294967303 for a plain java.io.File, which narrows to the int 7; Content.of(file) returns content, size() 7; TarArchive.writeTo throws java.io.IOException(Request to write '8192' bytes exceeds size in header of '7' bytes for entry 'payload'), no cause"
+        },
+        "fix": {
+          "return": "Files.size gives 4294967303 for a plain java.io.File, which narrows to the int 7; Content.of(file) throws java.lang.IllegalStateException('file' is too large (4294967303 bytes) to be used as content), no cause; no layout is written"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.io.Content"
+      ],
+      "args": [
+        "real file into a tar layout",
+        "4294967303"
+      ],
+      "history": "Make a real file of 4294967303 bytes, sparse, and pass a plain `java.io.File` for it to `Content.of`. Hand the content to the module’s own tar layout with `TarArchive.of(...).writeTo`.",
+      "prediction": "Content with `size() == 7`, and the tar writer throws `IOException` when the first 8192 bytes arrive for an entry declared as 7 → `IllegalStateException` naming `4294967303` bytes, and no layout is written.",
+      "refutation": "The merge returns content for the real file, or the parent’s archive is written without a failure."
+    },
+    {
+      "id": "U42.6",
+      "role": "Variation",
+      "basis": "A file within the range is the ordinary case, and it shows that the consumer of U42.5 works when the declared size is true.",
+      "deployment": "runtime",
+      "control": "U42.3",
+      "expected": {
+        "parent": {
+          "return": "Files.size gives 7 for a plain java.io.File, which narrows to the int 7; Content.of(file) returns content, size() 7; TarArchive.writeTo returns; the archive read back holds entry payload header size 7 data (7)=41 42 43 44 45 46 47"
+        },
+        "fix": {
+          "return": "Files.size gives 7 for a plain java.io.File, which narrows to the int 7; Content.of(file) returns content, size() 7; TarArchive.writeTo returns; the archive read back holds entry payload header size 7 data (7)=41 42 43 44 45 46 47"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.io.Content",
+        "org.springframework.boot.buildpack.platform.io.TarArchive",
+        "org.apache.commons.compress.archivers.tar.TarArchiveOutputStream"
+      ],
+      "args": [
+        "real file into a tar layout",
+        "7"
+      ],
+      "history": "Change only the real file’s length to 7 bytes, `41` to `47`, and write it through the same tar layout.",
+      "prediction": "Both return content with `size() == 7`, and the archive read back holds one entry `payload` of 7 bytes with those bytes.",
+      "refutation": "Either revision refuses the file, or the entry differs from the file."
+    }
+  ]
+}

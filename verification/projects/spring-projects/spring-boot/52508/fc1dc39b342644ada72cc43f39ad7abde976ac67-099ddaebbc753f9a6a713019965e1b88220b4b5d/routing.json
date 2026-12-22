@@ -1,0 +1,93 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52508",
+  "revisions": {
+    "parent": "fc1dc39b342644ada72cc43f39ad7abde976ac67",
+    "fix": "099ddaebbc753f9a6a713019965e1b88220b4b5d"
+  },
+  "trees": {
+    "parent": "df544fda20a122d1b5a0b994bfb96c4d3252da8e",
+    "fix": "bd15a0e2246553de2adf46f3acd1f67997a44d97"
+  },
+  "changedFiles": 3,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "loader/spring-boot-loader/src/main/java/org/springframework/boot/loader/zip/ZipContent.java",
+          "blob": "c6b65e6e0454826a88f33b4b8c527f882133b48e",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "loader/spring-boot-loader/src/main/java/org/springframework/boot/loader/zip/ZipContent.java",
+          "blob": "a0af8071d11055dc7f070b63458798c4cda63967",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/jar/NestedJarFileTests.java",
+          "blob": "fd8af30533c6058e5eab1b5b69e2aef9ea34d125",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/jar/NestedJarFileTests.java",
+          "blob": "660f4cab7799e5752a895eac377b99066bb4a1af",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/zip/ZipContentTests.java",
+          "blob": "e2506ac168a4db663115b71ec27ac8db5f5fa76f",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "loader/spring-boot-loader/src/test/java/org/springframework/boot/loader/zip/ZipContentTests.java",
+          "blob": "b2d4fe94df515751cd9b7e1924b344125de85670",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}
