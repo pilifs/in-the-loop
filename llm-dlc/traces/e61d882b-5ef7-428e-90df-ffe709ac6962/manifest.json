@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-22T17:11:49.218Z",
-  "duration_seconds": 3040446,
+  "ended": "2026-12-22T17:50:33.793Z",
+  "duration_seconds": 3042770,
   "stats": {
-    "turns": 1050,
-    "api_calls": 12499,
-    "tool_calls": 10989,
-    "tool_errors": 111,
+    "turns": 1052,
+    "api_calls": 12520,
+    "tool_calls": 11037,
+    "tool_errors": 112,
     "compactions": 51,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 129571,
-      "output_tokens": 9088938,
-      "cache_read_input_tokens": 3897261070,
-      "cache_creation_input_tokens": 25972385
+      "input_tokens": 129621,
+      "output_tokens": 9125728,
+      "cache_read_input_tokens": 3907738480,
+      "cache_creation_input_tokens": 26077905
     }
   },
   "tools": {
-    "Bash": 10021,
+    "Bash": 10061,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 127,
@@ -41,19 +41,19 @@
     "CronDelete": 25,
     "ListAgents": 23,
     "TaskStop": 23,
+    "mcp__claude_ai_Claude_Docs__update": 22,
     "Agent": 18,
-    "mcp__claude_ai_Claude_Docs__update": 16,
     "CronList": 14,
     "Monitor": 13,
     "Skill": 7,
     "mcp__claude_ai_Claude_Docs__read": 4,
+    "mcp__claude_ai_Claude_Docs__batch": 3,
     "PushNotification": 2,
     "ScheduleWakeup": 2,
-    "mcp__claude_ai_Claude_Docs__batch": 2,
+    "mcp__claude_ai_Claude_Docs__export": 2,
     "mcp__claude_ai_Claude_Docs__guide": 2,
     "WebFetch": 1,
-    "WebSearch": 1,
-    "mcp__claude_ai_Claude_Docs__export": 1
+    "WebSearch": 1
   },
   "files_touched": [
     "/tmp/claude-1001/-home-user-code-in-the-loop/e61d882b-5ef7-428e-90df-ffe709ac6962/scratchpad/chrome-for-testing.apparmor",
@@ -931,24 +931,24 @@
     {
       "index": 51,
       "started": "2026-12-22T16:19:33.588Z",
-      "ended": "2026-12-22T17:11:49.218Z",
-      "turns": 6,
-      "api_calls": 60,
+      "ended": "2026-12-22T17:50:33.793Z",
+      "turns": 8,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 140,
-        "output_tokens": 103898,
-        "cache_read_input_tokens": 18117401,
-        "cache_creation_input_tokens": 432549
+        "input_tokens": 190,
+        "output_tokens": 140688,
+        "cache_read_input_tokens": 28594811,
+        "cache_creation_input_tokens": 538069
       },
-      "peak_context_tokens": 455184
+      "peak_context_tokens": 560704
     }
   ],
   "log": {
-    "sha256": "3959dc8dae9efd533b559104dbe96b44e232b8b2ac7a33b5c55cca3a422b9d81",
-    "bytes": 62754888,
-    "lines": 60155,
+    "sha256": "cee02d49a8acf1411c924c918c17cfbeb5e94b4dd358008eaf71ccfd23a001b9",
+    "bytes": 63058693,
+    "lines": 60473,
     "gzip_bytes": null,
-    "cutId": "57dd459f64072f11b4ed31bdadf91536df551fc02057777dc9b20703e2e96e3a",
+    "cutId": "ed4edd15cde1bec1088444323adf1bfc6b5a99ac4e8f836a2cd5ebf86050714e",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -45850,6 +45850,14 @@
       "summary": "Accept a private setup handoff",
       "body": "The watcher accepted prep-boot-v01-v10-organic-7e07bfde013f for its brief's ordinary turn.",
       "log_sha256": "3959dc8dae9efd533b559104dbe96b44e232b8b2ac7a33b5c55cca3a422b9d81"
+    },
+    {
+      "change_id": "pupnxowppzuymoywvlxwrtsqoxlpvysp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "cee02d49a8acf1411c924c918c17cfbeb5e94b4dd358008eaf71ccfd23a001b9"
     }
   ],
   "logs": {
@@ -57619,6 +57627,15 @@
       "lines": 60155,
       "gzip_bytes": null,
       "cutId": "57dd459f64072f11b4ed31bdadf91536df551fc02057777dc9b20703e2e96e3a",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "cee02d49a8acf1411c924c918c17cfbeb5e94b4dd358008eaf71ccfd23a001b9": {
+      "url": null,
+      "bytes": 63058693,
+      "lines": 60473,
+      "gzip_bytes": null,
+      "cutId": "ed4edd15cde1bec1088444323adf1bfc6b5a99ac4e8f836a2cd5ebf86050714e",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
