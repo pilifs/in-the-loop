@@ -483,6 +483,7 @@ Not yet executed.
 |---|---|---|---|---|---|---|---|
 | setup | 1 | original | running | claude / claude-opus-5-6 (high) | `48fe74fc-51d` | unknown | `ynzzlulkwulu` |
 | setup | 2 | original | established | ? / ? (?) | `—` | $4.99 | `0f07cd6b62c2` |
+| domain | 1 | original | running | claude / claude-fable-5-2 (xhigh) | `32b29a4a-e6c` | unknown | `utnxqsynxotz` |
 
 ### Runtime Bindings
 
@@ -491,7 +492,7 @@ Not yet executed.
 | generate | inactive | disabled | admission | `—` | — |
 | setup | running | new | phase-start | `48fe74fc-51da-4bb8-ad49-791394cfdd40` | — |
 | setup | completed | — | — | `—` | — |
-| domain | deferred | previous | phase-start | `previous` | — |
+| domain | running | previous | phase-start | `32b29a4a-e6cb-40be-96fe-241a08dda1a8` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -582,12 +583,30 @@ Not yet executed.
       ],
       "kind": "runtime-binding"
     },
+    "launch-bind-a72c2f9a4674fe": {
+      "at": "2026-12-22T02:04:24Z",
+      "causalOrder": [
+        "2026-12-22T02:04:24Z",
+        "0-launch",
+        "a72c2f9a4674fe"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-run-366ac6d083f6f4": {
       "at": "2026-12-22T01:15:49Z",
       "causalOrder": [
         "2026-12-22T01:15:49Z",
         "0-launch",
         "366ac6d083f6f4"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-run-a72c2f9a4674fe": {
+      "at": "2026-12-22T02:04:24Z",
+      "causalOrder": [
+        "2026-12-22T02:04:24Z",
+        "0-launch",
+        "a72c2f9a4674fe"
       ],
       "kind": "run-recorded"
     },
@@ -1078,6 +1097,29 @@ Not yet executed.
         "unknownTurns": 0,
         "usd": 4.9874
       }
+    },
+    {
+      "at": "2026-12-22T02:04:24Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "utnxqsynxotzsuyumpzmrlvoolkuuntm",
+      "briefRevision": 7,
+      "causalOrder": [
+        "2026-12-22T02:04:24Z",
+        "0-launch",
+        "a72c2f9a4674fe"
+      ],
+      "client": "claude",
+      "definitionSha256": "438ede3db88e9931379cfc8af75e6ea2cb377e49fb633dec3938c48079c8a579",
+      "effort": "xhigh",
+      "eventId": "launch-run-a72c2f9a4674fe",
+      "model": "claude-fable-5-2",
+      "phase": "domain",
+      "runId": "boot-u21-u25-diagnostics",
+      "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "startedAt": "2026-12-22T02:04:24Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "runtimeBindings": [
@@ -1143,14 +1185,53 @@ Not yet executed.
       "state": "completed"
     },
     {
+      "at": "2026-12-22T02:04:24Z",
+      "attempt": 1,
+      "baseRevision": "utnxqsynxotzsuyumpzmrlvoolkuuntm",
       "bindingPoint": "phase-start",
-      "client": "codex",
-      "effort": "max",
-      "model": "gpt-6.3-astra",
+      "causalOrder": [
+        "2026-12-22T02:04:24Z",
+        "0-launch",
+        "a72c2f9a4674fe"
+      ],
+      "client": "claude",
+      "definitionSha256": "438ede3db88e9931379cfc8af75e6ea2cb377e49fb633dec3938c48079c8a579",
+      "effort": "xhigh",
+      "eventId": "launch-bind-a72c2f9a4674fe",
+      "handover": {
+        "basis": "the usage of its last model call",
+        "compactedSince": false,
+        "contextTokens": 80861,
+        "did": "nothing",
+        "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+        "setting": "compact",
+        "threshold": 450000,
+        "why": "80,861 tokens of context, under the 450,000-token threshold at launch"
+      },
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
+      "model": "claude-fable-5-2",
       "phase": "domain",
       "requestedSession": "previous",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "client": "claude",
+        "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
+      },
+      "revision": 7,
+      "run": "boot-u21-u25-diagnostics",
       "selectionRule": "previous",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     },
     {
       "bindingPoint": "admission",
