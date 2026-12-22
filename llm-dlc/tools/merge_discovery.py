@@ -20,8 +20,10 @@ from merge_provider import GitHub, Unavailable, digest, instant, save, utc
 from writer_ledger import Ledger
 
 ROOT = Path(__file__).resolve().parents[2]
+# Every enrollment keeps this record, and enrolling a repository again compares it. So `dispatch` stays as it was
+# written, although that command is gone (llm-dlc/retired.md): a person writes a brief for a merge worth verifying.
 POLICY = {"sources": "jobs/README.md#setup-a-running-case-asks-for", "spend": "llm-dlc/project-proof.md",
-          "dispatch": "briefs/README.md", "collectorConsumers": []}
+          "dispatch": "brief_queue.py prove", "collectorConsumers": []}
 
 
 def key(repo):

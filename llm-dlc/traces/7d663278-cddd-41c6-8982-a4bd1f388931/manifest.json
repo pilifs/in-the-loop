@@ -12,30 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-22T17:22:55.166Z",
-  "duration_seconds": 70346,
+  "ended": "2026-12-22T17:30:29.945Z",
+  "duration_seconds": 70801,
   "stats": {
     "turns": 15,
-    "api_calls": 708,
-    "tool_calls": 1238,
-    "tool_errors": 8,
+    "api_calls": 742,
+    "tool_calls": 1287,
+    "tool_errors": 10,
     "compactions": 15,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 1438,
-      "output_tokens": 1280211,
-      "cache_read_input_tokens": 209737420,
-      "cache_creation_input_tokens": 6779031
+      "input_tokens": 1506,
+      "output_tokens": 1318410,
+      "cache_read_input_tokens": 218192646,
+      "cache_creation_input_tokens": 6922164
     }
   },
   "tools": {
-    "Bash": 1217,
-    "Read": 9,
+    "Bash": 1264,
+    "Read": 10,
     "Agent": 3,
+    "ListAgents": 2,
     "SendMessage": 2,
     "ToolSearch": 2,
     "Write": 2,
-    "ListAgents": 1,
     "Skill": 1,
     "TaskStop": 1
   },
@@ -257,24 +257,24 @@
     {
       "index": 15,
       "started": "2026-12-22T17:17:43.929Z",
-      "ended": "2026-12-22T17:22:55.166Z",
+      "ended": "2026-12-22T17:30:29.945Z",
       "turns": 0,
-      "api_calls": 23,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 46,
-        "output_tokens": 20493,
-        "cache_read_input_tokens": 3295790,
-        "cache_creation_input_tokens": 148683
+        "input_tokens": 114,
+        "output_tokens": 58692,
+        "cache_read_input_tokens": 11751016,
+        "cache_creation_input_tokens": 291816
       },
-      "peak_context_tokens": 170234
+      "peak_context_tokens": 313367
     }
   ],
   "log": {
-    "sha256": "8bf37a212a0c6eb5f0b9c04f6a4813efe39c9d6cec09aaa80477e79905e4e01d",
-    "bytes": 15751938,
-    "lines": 8507,
+    "sha256": "d345cc70fbf465fe3b68a73434ae4b12c43ad7e9458c8b7de862614bcf0386a1",
+    "bytes": 16185458,
+    "lines": 8830,
     "gzip_bytes": null,
-    "cutId": "371e34b8da6000e449be51af975ae196087482c26906a56fbf7b7dba7616efe1",
+    "cutId": "de49d5070685c3dd39a279712afc1fe9da01467a913495468641fe25f7bbc9a6",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -663,6 +663,14 @@
       "summary": "Retire the old brief workflows in the guides and the replay",
       "body": "The guides, skills and CLAUDE.md now describe one brief with the turn at a time. Families, rounds, whole-brief mode, the assembly line, the merged-PR campaign and the generation phase have entries in the register of retired workflows, which says what replaced each and which change removed it. The register's tool added its dated line to 16 old results pages and 11 findings. The pages for whole-brief mode, fork records and generation are gone.\n\nThe workflow replay in verification/replay had broken when the assembly line went, because it loaded a deleted stand-in. It runs again on 24 cases. A staged round, an admission wave and its refused landing left the corpus with the code they exercised. The other cases keep every status, state, journal event and session. Entries and starts lose their family fields, and three messages have new wording, all reviewed one by one.\n\nSmall leftovers in live code went too: a removed command in the setup tool's help, a check in loops/check.sh that ran a deleted test, an ignore rule for a file nothing writes any more, and two website texts about families and the dispatcher.\n\nVerified with the 73 test files that use the changed files directly, the replay with its recovery cases and its pinned sources, the check of retired names, the links of all 216 guides, the test-cost lint and the runner's fingerprint, which is unchanged. In a replay of the recorded queue log, the new order picks the same brief in 102 of 103 starts since 2026-12-10. The other one is a start that families had put out of order.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8bf37a212a0c6eb5f0b9c04f6a4813efe39c9d6cec09aaa80477e79905e4e01d"
+    },
+    {
+      "change_id": "vsrnxlxlwqkznypytzxpvtkwvymnwkqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the recorded policy of merge enrollments",
+      "body": "Enrolling a repository again compares the policy text its enrollment has kept. The previous commit had replaced one entry of that text, the name of a removed command, so none of the five recorded enrollments could have been repeated. The old text is back, with a comment that says why it stays. An independent review of this series found it.\n\nA new test repeats all five recorded enrollments. It fails with the replaced text and passes with the recorded one. The direct tests of the changed files pass. The whole series before this commit passed all 339 test targets that its changes can reach.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d345cc70fbf465fe3b68a73434ae4b12c43ad7e9458c8b7de862614bcf0386a1"
     }
   ],
   "logs": {
@@ -861,6 +869,15 @@
       "lines": 8507,
       "gzip_bytes": null,
       "cutId": "371e34b8da6000e449be51af975ae196087482c26906a56fbf7b7dba7616efe1",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "d345cc70fbf465fe3b68a73434ae4b12c43ad7e9458c8b7de862614bcf0386a1": {
+      "url": null,
+      "bytes": 16185458,
+      "lines": 8830,
+      "gzip_bytes": null,
+      "cutId": "de49d5070685c3dd39a279712afc1fe9da01467a913495468641fe25f7bbc9a6",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

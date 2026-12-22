@@ -193,6 +193,20 @@ class MergeDiscovery(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"duplicate"):
             changes(disk+disk)
 
+    def test_every_recorded_enrollment_can_be_repeated(self):
+        records = sorted((collector.ROOT / "verification/experiments").glob("merge*/*/journal.json"))
+        self.assertGreaterEqual(len(records), 5)
+        for record in records:
+            first = next(e for e in json.loads(record.read_text())["operations"] if e["kind"] == "MergeEnrollment")
+            c, p = first["config"], packet()
+            put(p, f"/repos/{c['originalName'].lower()}", {"id": c["numericId"], "name": c["originalName"]})
+            put(p, f"/repositories/{c['numericId']}", {"id": c["numericId"], "name": c["originalName"]})
+            journal = collector.Journal(Path(":memory:"), True)
+            self.addCleanup(journal.close)
+            again = [collector.enroll(journal, p, c["originalName"], c["start"], c["mode"], c["cadenceSeconds"], c["overlapSeconds"])
+                     for _ in range(2)]
+            self.assertEqual([e["config"] for e in again], [c, c], record.parent.name)
+
     def test_an_older_capture_and_a_conflicting_enrollment_cannot_replace_current_state(self):
         with tempfile.TemporaryDirectory() as tmp:
             j=collector.Journal(Path(tmp)/"journal",True); self.addCleanup(j.close)
