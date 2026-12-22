@@ -482,14 +482,14 @@ Not yet executed.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
-| setup | 1 | original | running | claude / claude-opus-5-6 (high) | `b5a69108-372` | unknown | `vpklxxtwlolt` |
+| setup | 1 | original | established | claude / claude-opus-5-6 (high) | `b5a69108-372` | $3.62 | `7cf5bae1914f` |
 
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
-| setup | running | new | phase-start | `b5a69108-3720-466b-85b1-fca6e5cfed8d` | — |
+| setup | completed | new | phase-start | `b5a69108-3720-466b-85b1-fca6e5cfed8d` | — |
 | domain | deferred | previous | phase-start | `previous` | — |
 | review | inactive | disabled | admission | `—` | — |
 
@@ -504,13 +504,27 @@ Not yet executed.
 | 2026-12-21T13:10:12Z | 4 → 5 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle. |
 | 2026-12-21T22:21:14Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 | 2026-12-21T23:17:41Z | 6 → 7 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
+| 2026-12-22T08:25:55Z | 7 → 7 | setup-handoff | boot-u36-u40-loading-tests-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u36-u40-loading-tests-setup.md |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-22T08:25:55Z",
+      "causalOrder": [
+        "2026-12-22T08:25:55Z",
+        "setup-ann-b278edc21e1c06d0"
+      ],
+      "digest": "b278edc21e1c06d0d837b775bc6bed714a29bc1a2f5a692bdaecf37e04ee908c",
+      "eventId": "setup-ann-b278edc21e1c06d0",
+      "kind": "setup-annotation",
+      "record": "llm-dlc/loops/boot-u36-u40-loading-tests-setup.md",
+      "setupRun": "boot-u36-u40-loading-tests-setup"
+    }
+  ],
   "appliedEvents": {
     "ev-2d60b94bd80477f5": {
       "at": "2026-12-21T22:21:14Z",
@@ -540,6 +554,24 @@ Not yet executed.
       "at": "2026-12-21T13:10:12Z",
       "kind": "settings-change"
     },
+    "land-bind-ce4ab37d57034a": {
+      "at": "2026-12-22T08:25:55Z",
+      "causalOrder": [
+        "2026-12-22T08:25:55Z",
+        "1-land",
+        "ce4ab37d57034a"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-run-ce4ab37d57034a": {
+      "at": "2026-12-22T08:25:55Z",
+      "causalOrder": [
+        "2026-12-22T08:25:55Z",
+        "1-land",
+        "ce4ab37d57034a"
+      ],
+      "kind": "run-recorded"
+    },
     "launch-bind-ebec18b1eef851": {
       "at": "2026-12-22T07:36:05Z",
       "causalOrder": [
@@ -557,6 +589,14 @@ Not yet executed.
         "ebec18b1eef851"
       ],
       "kind": "run-recorded"
+    },
+    "setup-ann-b278edc21e1c06d0": {
+      "at": "2026-12-22T08:25:55Z",
+      "causalOrder": [
+        "2026-12-22T08:25:55Z",
+        "setup-ann-b278edc21e1c06d0"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-u36-u40-loading-tests",
@@ -956,6 +996,26 @@ Not yet executed.
       "priorDefinitionSha256": "9bfc3d3c4f4f1263445f1a2e154bf218fc851a40c74f667c9e6f69ce1fab2d8a",
       "priorRevision": 6,
       "reason": "Use the current reviewer instructions, which run the indirect tests once before a landing."
+    },
+    {
+      "actor": "boot-u36-u40-loading-tests-setup",
+      "affected": [
+        "annotations.setupRecord"
+      ],
+      "at": "2026-12-22T08:25:55Z",
+      "causalOrder": [
+        "2026-12-22T08:25:55Z",
+        "setup-ann-b278edc21e1c06d0"
+      ],
+      "changes": [],
+      "eventId": "setup-ann-b278edc21e1c06d0",
+      "eventRef": "b278edc21e1c06d0d837b775bc6bed714a29bc1a2f5a692bdaecf37e04ee908c",
+      "kind": "setup-handoff",
+      "newDefinitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
+      "newRevision": 7,
+      "priorDefinitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
+      "priorRevision": 7,
+      "reason": "Attached setup record annotation from llm-dlc/loops/boot-u36-u40-loading-tests-setup.md"
     }
   ],
   "definitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
@@ -974,26 +1034,33 @@ Not yet executed.
   },
   "runs": [
     {
-      "at": "2026-12-22T07:36:05Z",
+      "at": "2026-12-22T08:25:55Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "vpklxxtwloltksmzltwttpxupkxxsztr",
       "briefRevision": 7,
       "causalOrder": [
-        "2026-12-22T07:36:05Z",
-        "0-launch",
-        "ebec18b1eef851"
+        "2026-12-22T08:25:55Z",
+        "1-land",
+        "ce4ab37d57034a"
       ],
       "client": "claude",
       "definitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
       "effort": "high",
-      "eventId": "launch-run-ebec18b1eef851",
+      "endedAt": "2026-12-22T08:25:27Z",
+      "eventId": "land-run-ce4ab37d57034a",
+      "landedRevision": "7cf5bae1914fed578e2e4cb8de68c2b81e85d8d7",
       "model": "claude-opus-5-6",
       "phase": "setup",
       "runId": "boot-u36-u40-loading-tests-setup",
       "session": "b5a69108-3720-466b-85b1-fca6e5cfed8d",
       "startedAt": "2026-12-22T07:36:05Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-u36-u40-loading-tests-setup/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 3.6163
+      },
       "workspace": "foundation-domain-streams"
     }
   ],
@@ -1005,19 +1072,19 @@ Not yet executed.
       "state": "inactive"
     },
     {
-      "at": "2026-12-22T07:36:05Z",
+      "at": "2026-12-22T08:25:55Z",
       "attempt": 1,
       "baseRevision": "vpklxxtwloltksmzltwttpxupkxxsztr",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-22T07:36:05Z",
-        "0-launch",
-        "ebec18b1eef851"
+        "2026-12-22T08:25:55Z",
+        "1-land",
+        "ce4ab37d57034a"
       ],
       "client": "claude",
       "definitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
       "effort": "high",
-      "eventId": "launch-bind-ebec18b1eef851",
+      "eventId": "land-bind-ce4ab37d57034a",
       "hostAdmission": {
         "admitted": {
           "cycles": null,
@@ -1029,6 +1096,7 @@ Not yet executed.
           "memory": "20G"
         }
       },
+      "landedRevision": "7cf5bae1914fed578e2e4cb8de68c2b81e85d8d7",
       "model": "claude-opus-5-6",
       "phase": "setup",
       "requestedSession": "new",
@@ -1040,7 +1108,7 @@ Not yet executed.
       "revision": 7,
       "run": "boot-u36-u40-loading-tests-setup",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     },
     {
