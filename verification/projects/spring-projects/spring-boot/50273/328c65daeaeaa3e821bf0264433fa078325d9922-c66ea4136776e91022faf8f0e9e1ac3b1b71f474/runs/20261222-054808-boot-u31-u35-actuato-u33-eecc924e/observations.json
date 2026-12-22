@@ -1,0 +1,155 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "da930016f1c7a39192de4a682bc49f15ad2731b005e8517f90476de24e32c9cc",
+  "runtimeSha256": "2395b4122ad6ae1ba7686a5c58902e6c95c06d960746019a13066600004a2152",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "a7a60c55d06bc629a81363121014b5b69d666eb5538857b2afec2dcd7fe434d2",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+    "caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289",
+    "caller/sample/settings/Bar.java": "931e2c32f5448d74f290318d514a74d62a69aa60e0379ddc1264fc5b067b386f",
+    "caller/sample/settings/First.java": "100e6abe84327d3ddc9b0a342b427d46f803aa5f581c81f0d0abbf5be0bada70",
+    "caller/sample/settings/Foo.java": "98718d712a98165cd0858bbb0f02c7d646127b8b84a34718b5bd0337e679a6be",
+    "caller/sample/settings/Second.java": "b471ec70dec4436f560e22666f98495d3ccf078ba4b86a7ae51bea317a7ecc4b",
+    "caller/sample/settings/Swappable.java": "61a612fa6123682eb017f384c3ee53a4421a02baf2b91bdafa954dd858a76f01",
+    "caller/sample/settings/Third.java": "729fa4d88ed067961b311660f9b12f9f1a469d7c26ae08d997f6f61fbc94e17d",
+    "caller/sample/settings/Unresolvable.java": "6685f2fb453d09da5de1f9cfb671db12997cbb2b51b0840bdedb5301183a405f"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller$Enabled.class": "b33eada799d8523de088c375849af3650b7c14c80a0f6183fa9157519ed5acba",
+        "PublicCaller$NoTarget.class": "06b593a850d11d2e37ff1be17a953f47027da947574932d2c7caf36b19edbdeb",
+        "PublicCaller$OneProxy.class": "e773aca11fea515d604df6a6575fea83db158679a8861617d3769f931b8275c2",
+        "PublicCaller$Plain.class": "bde94407f1ef29c5f55fc9b2a546193cdd9f4cc139ef91789cb4f170528a8638",
+        "PublicCaller$SwappableTarget.class": "8cd93930ab4754c617a545b3f29760fade307887c943882af2157e2eb440d70d",
+        "PublicCaller$TwoProxies.class": "7ba54c4e4e43ca21b9b5a5e5ff3629d76f23423c963e91c161d6765895ffe89f",
+        "PublicCaller.class": "3cdb48ca6e1aa3b4cab1bdb3adc6701458e43291c6e7baafff56236bb9d3db5c",
+        "Recorder.class": "efaa64618669f6ade1d6d1e9ff048e01f26dba27a4d4e7e52c3158624c04ec7e",
+        "Starts.class": "e7235090638ba93dc16a8205742e919cc8b79376421c659eaf1d8b7841b33c89",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13",
+        "sample/settings/Bar.class": "5cff7ade9ed9ee36dca5ec36a63fe0ac75a7915074b3f59349bd25cf41caef28",
+        "sample/settings/First.class": "6a8ea62debf263a093d340d20aadc0483acbc0b477b1046d9973343d566c4959",
+        "sample/settings/Foo.class": "7794d6f5d9b3d3fbdd74d0631d1e90a92c7eb975a021ab9ff4f605fb8e8c357c",
+        "sample/settings/Second.class": "fc4815fe8f77995d45deead4a274b74dabdf1385416a56f01d36f68f749fb19e",
+        "sample/settings/Swappable.class": "5dcacad35056c41a2a363cb3c73828e89534d9621cfb175a4e3a9ebcf16999cd",
+        "sample/settings/Third.class": "68d7cbdddcbf954948ec68620c56f2cd0087aa726410270ab5f2ab4b97a83dfa",
+        "sample/settings/Unresolvable.class": "129bca99c1e267dc914cbb121ff6d33ff6211d03c0c20881ef6d3b94593e8901"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U33.1",
+          "outcome": {
+            "return": "foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"fern\"}}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U33.2",
+          "outcome": {
+            "return": "foo {bar={name=\"123456\"}, exposeProxy=false, name=\"elm\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"elm\"}}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U33.3",
+          "outcome": {
+            "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U33.4",
+          "outcome": {
+            "return": "two proxies: foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"fern\"}}}}}; AOP keys: targetSource present exposeProxy present preFiltered present | plain: foo {bar={name=\"123456\"}, name=\"fern\"} | the two maps are equal: false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U33.5",
+          "outcome": {
+            "return": "foo {exposeProxy=false, preFiltered=false, targetSource={}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U33.6",
+          "outcome": {
+            "return": "first read: foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={}} (obtained 4, released 4) | after the swap: foo {bar={name=\"654321\"}, exposeProxy=false, name=\"elm\", preFiltered=false, targetSource={}} (obtained 4, released 4)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U33.7",
+          "outcome": {
+            "return": "registered first, second, third; report keys in the report's order: [third, first, second]; first {name=\"first\"}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U33.1",
+          "outcome": {
+            "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U33.2",
+          "outcome": {
+            "return": "foo {bar={name=\"123456\"}, name=\"elm\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U33.3",
+          "outcome": {
+            "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U33.4",
+          "outcome": {
+            "return": "two proxies: foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent | plain: foo {bar={name=\"123456\"}, name=\"fern\"} | the two maps are equal: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U33.5",
+          "outcome": {
+            "return": "foo {error=\"Cannot serialize 'foo'\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U33.6",
+          "outcome": {
+            "return": "first read: foo {bar={name=\"123456\"}, name=\"fern\"} (obtained 1, released 1) | after the swap: foo {bar={name=\"654321\"}, name=\"elm\"} (obtained 1, released 1)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U33.7",
+          "outcome": {
+            "return": "registered first, second, third; report keys in the report's order: [first, second, third]; first {name=\"first\"}"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

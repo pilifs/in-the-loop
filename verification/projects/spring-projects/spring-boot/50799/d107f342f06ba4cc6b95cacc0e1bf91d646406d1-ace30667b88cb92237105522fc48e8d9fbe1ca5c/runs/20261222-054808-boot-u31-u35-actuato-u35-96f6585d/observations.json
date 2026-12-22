@@ -1,0 +1,105 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "40d48afefb868b8d05c7afa640699d81ef4cbf280b5cd63541839e65b577deb6",
+  "runtimeSha256": "75e86f958cc68a2b67175cdc14b7451f1e7e2a347bafd9454c457699ad043e4c",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "060a1fb76e81cea437292b66736eb6a19000013e2fcba23fd6582c22289fd46d",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+    "caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller$1.class": "992fc51e9d2137ead25163b7ebd0d25df0f4f6f6a6aa2b8ecb58e57f7344889a",
+        "PublicCaller$Counting.class": "9faad78b0728e17593058875e469e77d22585a84d42ed6ed7376ded174ea2d52",
+        "PublicCaller.class": "a61a0269bc9783370836f2efeff99c4e8a3d610d5299e37c6e03d2712570c243",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "Starts.class": "ae1b7a00ef1b6828e86c786737b60caea21101264eae5ef83b2f0f83731168ac",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U35.1",
+          "outcome": {
+            "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names []; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING)]; indicator calls during the update: orders 1, mail 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U35.2",
+          "outcome": {
+            "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names []; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING)]; indicator calls during the update: orders 1, mail 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U35.3",
+          "outcome": {
+            "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names []; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING)]; indicator calls during the update: orders 1, mail 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U35.4",
+          "outcome": {
+            "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names [checkout]; getService(\"checkout\") a component with isMember(orders) true and isMember(mail) false; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING), (\"checkout\", SERVING)]; indicator calls during the update: orders 1, mail 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U35.5",
+          "outcome": {
+            "return": "orders reports DOWN and mail UP; before any update: check(\"\") SERVING, check(\"checkout\") error NOT_FOUND (unknown service checkout); after one update: check(\"\") NOT_SERVING, check(\"checkout\") NOT_SERVING; indicator calls during the update: orders 1, mail 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U35.1",
+          "outcome": {
+            "return": "getServer() null; service names []; indicator calls before the update: orders 0, mail 0; updates []; indicator calls during the update: orders 0, mail 0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U35.2",
+          "outcome": {
+            "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names []; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING)]; indicator calls during the update: orders 1, mail 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U35.3",
+          "outcome": {
+            "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names []; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING)]; indicator calls during the update: orders 1, mail 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U35.4",
+          "outcome": {
+            "return": "getServer() null; service names [checkout]; getService(\"checkout\") a component with isMember(orders) true and isMember(mail) false; indicator calls before the update: orders 0, mail 0; updates [(\"checkout\", SERVING)]; indicator calls during the update: orders 1, mail 0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U35.5",
+          "outcome": {
+            "return": "orders reports DOWN and mail UP; before any update: check(\"\") SERVING, check(\"checkout\") error NOT_FOUND (unknown service checkout); after one update: check(\"\") SERVING, check(\"checkout\") NOT_SERVING; indicator calls during the update: orders 1, mail 0"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

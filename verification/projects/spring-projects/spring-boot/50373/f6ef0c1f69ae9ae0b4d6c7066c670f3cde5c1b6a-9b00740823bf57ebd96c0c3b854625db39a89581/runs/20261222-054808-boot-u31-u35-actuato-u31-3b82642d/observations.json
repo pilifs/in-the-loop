@@ -1,0 +1,120 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "0552d6845f06a3ecd543973bb5a8a610404da21e2082f066314c8ee65c921920",
+  "runtimeSha256": "6d2807b6ebc4a0f16bc89f88ddd0fecb4bdd03cc4b828a9287059b156350c473",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "7e9fead9f0ec97b1b2c3fbe8d16579afccf49f0b6d6fb9f9aa673bf7d006c3b4",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+    "caller/org/springframework/boot/actuate/web/mappings/MappingsEndpointTests.java": "affdfc70791653d73eeb80614d190e3e3720c5c399c71a83acdf499ca53b885b"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller.class": "b8deb098f5f45a4caeee69cde86a369c595d067ef9ae6cce2c1a073c5acfaec0",
+        "Recorder.class": "efaa64618669f6ade1d6d1e9ff048e01f26dba27a4d4e7e52c3158624c04ec7e",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13",
+        "org/springframework/boot/actuate/web/mappings/MappingsEndpointTests$EndpointConfiguration.class": "0312264178a9e184861bc5d1c065bc5517864122c0100ca2dc1f6e4575a8d6f4",
+        "org/springframework/boot/actuate/web/mappings/MappingsEndpointTests.class": "5c7022e6bfc317de079e2c6305b8917548de5321490aed7866203531147aa59a"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U31.1",
+          "outcome": {
+            "return": "asked on C; keys [C, P]; under C: parentId C; under P: parentId null; live: C -> P -> null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U31.2",
+          "outcome": {
+            "return": "asked on P; keys [C, P]; under P: parentId P; under C: parentId null; live: P -> C -> null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U31.3",
+          "outcome": {
+            "return": "asked on P; keys [P]; descriptors 1; under P: parentId null; live: P -> null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U31.4",
+          "outcome": {
+            "return": "mappings report asked on L; keys [C, L, P]; walk: L -> L (repeat); live: L -> C -> P -> null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U31.5",
+          "outcome": {
+            "return": "tests found 1, started 1, succeeded 0, failed 1, aborted 0, skipped 0; failure in mappingsParentIdMatchesParentContextId(): an AssertionError true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U31.6",
+          "outcome": {
+            "return": "both asked on L; mappings report keys [C, L, P]; beans report keys [C, L, P]; beans report walk: L -> C -> P -> null; live: L -> C -> P -> null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U31.1",
+          "outcome": {
+            "return": "asked on C; keys [C, P]; under C: parentId P; under P: parentId null; live: C -> P -> null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U31.2",
+          "outcome": {
+            "return": "asked on P; keys [C, P]; under P: parentId C; under C: parentId null; live: P -> C -> null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U31.3",
+          "outcome": {
+            "return": "asked on P; keys [P]; descriptors 1; under P: parentId null; live: P -> null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U31.4",
+          "outcome": {
+            "return": "mappings report asked on L; keys [C, L, P]; walk: L -> C -> P -> null; live: L -> C -> P -> null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U31.5",
+          "outcome": {
+            "return": "tests found 1, started 1, succeeded 1, failed 0, aborted 0, skipped 0"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U31.6",
+          "outcome": {
+            "return": "both asked on L; mappings report keys [C, L, P]; beans report keys [C, L, P]; beans report walk: L -> C -> P -> null; live: L -> C -> P -> null"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "e5a5a9ca17dd414fc7e7010e62d0a7d1f9edb9743d2e7a62eb50ee6885223ba4",
+  "runtimeSha256": "a7df80a0f3d873942467d6cde40404be3db2353e93272fda0a8f1bfc646b4281",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/Doubles.java": "21e5ab0b9b708a11c26b24072ff50b35f30dc33040018f1f29fa5120bc39cbb3",
+    "caller/PublicCaller.java": "875341b7b83675ca43cbcd47489b090ac6fd370c170f5869f1567cec34fa0870",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "Doubles$Behaviour.class": "b180578b1ba7fd3946b86e8f6a856e554f377386ff456b6c7c00e8fb20038bbf",
+        "Doubles.class": "6ba523254ae247e3113cb851cc90ec53bb83c12acf8fb342a7e19987973eb316",
+        "PublicCaller$Call.class": "4e1a239e2c9213113a3afd69a29f260f5e9bf63410fc047ebe7de30a0ce16dea",
+        "PublicCaller.class": "d7fe3f7a94b7b27a644bbc9e56540edd3d89893f45e16f5ab7214b7fead10113",
+        "Recorder.class": "efaa64618669f6ade1d6d1e9ff048e01f26dba27a4d4e7e52c3158624c04ec7e",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U32.1",
+          "outcome": {
+            "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U32.2",
+          "outcome": {
+            "return": "pattern (: throws java.util.regex.PatternSyntaxException with getPattern() (, description Unclosed group and index 1; cause none"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U32.3",
+          "outcome": {
+            "return": "pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U32.4",
+          "outcome": {
+            "return": "pattern ^demo[.]b$: returns sample {demo.b=String(4)=blue} | pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U32.5",
+          "outcome": {
+            "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U32.6",
+          "outcome": {
+            "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U32.1",
+          "outcome": {
+            "return": "pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U32.2",
+          "outcome": {
+            "return": "pattern (: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: ( and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() (, description Unclosed group and index 1; cause none"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U32.3",
+          "outcome": {
+            "return": "pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U32.4",
+          "outcome": {
+            "return": "pattern ^demo[.]b$: returns sample {demo.b=String(4)=blue} | pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U32.5",
+          "outcome": {
+            "return": "pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U32.6",
+          "outcome": {
+            "return": "pattern [: throws org.springframework.boot.actuate.endpoint.web.servlet.AbstractWebMvcEndpointHandlerMapping$InvalidEndpointBadRequestException (a ResponseStatusException) with status 400 BAD_REQUEST and reason Invalid regular expression; cause org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

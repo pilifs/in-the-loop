@@ -1,0 +1,14 @@
+runtime parent U33.1 {'return': 'foo {bar={name="123456"}, exposeProxy=false, name="fern", preFiltered=false, targetSource={target={bar={name="123456"}, name="fern"}}}; AOP keys: targetSource present exposeProxy present preFiltered present'}
+runtime parent U33.2 {'return': 'foo {bar={name="123456"}, exposeProxy=false, name="elm", preFiltered=false, targetSource={target={bar={name="123456"}, name="elm"}}}; AOP keys: targetSource present exposeProxy present preFiltered present'}
+runtime parent U33.3 {'return': 'foo {bar={name="123456"}, name="fern"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent'}
+runtime parent U33.4 {'return': 'two proxies: foo {bar={name="123456"}, exposeProxy=false, name="fern", preFiltered=false, targetSource={target={bar={name="123456"}, exposeProxy=false, name="fern", preFiltered=false, targetSource={target={bar={name="123456"}, name="fern"}}}}}; AOP keys: targetSource present exposeProxy present preFiltered present | plain: foo {bar={name="123456"}, name="fern"} | the two maps are equal: false'}
+runtime parent U33.5 {'return': 'foo {exposeProxy=false, preFiltered=false, targetSource={}}; AOP keys: targetSource present exposeProxy present preFiltered present'}
+runtime parent U33.6 {'return': 'first read: foo {bar={name="123456"}, exposeProxy=false, name="fern", preFiltered=false, targetSource={}} (obtained 4, released 4) | after the swap: foo {bar={name="654321"}, exposeProxy=false, name="elm", preFiltered=false, targetSource={}} (obtained 4, released 4)'}
+runtime parent U33.7 {'return': 'registered first, second, third; report keys in the report\'s order: [third, first, second]; first {name="first"}'}
+runtime fix U33.1 {'return': 'foo {bar={name="123456"}, name="fern"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent'}
+runtime fix U33.2 {'return': 'foo {bar={name="123456"}, name="elm"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent'}
+runtime fix U33.3 {'return': 'foo {bar={name="123456"}, name="fern"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent'}
+runtime fix U33.4 {'return': 'two proxies: foo {bar={name="123456"}, name="fern"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent | plain: foo {bar={name="123456"}, name="fern"} | the two maps are equal: true'}
+runtime fix U33.5 {'return': 'foo {error="Cannot serialize \'foo\'"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent'}
+runtime fix U33.6 {'return': 'first read: foo {bar={name="123456"}, name="fern"} (obtained 1, released 1) | after the swap: foo {bar={name="654321"}, name="elm"} (obtained 1, released 1)'}
+runtime fix U33.7 {'return': 'registered first, second, third; report keys in the report\'s order: [first, second, third]; first {name="first"}'}

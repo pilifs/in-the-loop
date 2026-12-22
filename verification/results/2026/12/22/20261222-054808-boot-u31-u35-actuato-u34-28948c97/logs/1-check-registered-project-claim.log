@@ -1,0 +1,12 @@
+runtime parent U34.1 {'return': 'status UNKNOWN; details {}; version key absent; provider calls [operations.executeReadOnly]'}
+runtime parent U34.2 {'return': 'status UP; details {version=String(1)=3}; version key present; provider calls [operations.executeReadOnly]'}
+runtime parent U34.3 {'return': 'status DOWN; details {error=String(66)=org.springframework.ldap.CommunicationException: Connection failed}; version key absent; provider calls [operations.executeReadOnly]'}
+runtime parent U34.4 {'return': 'first call: status UP; details {version=String(1)=3}; version key present; provider calls [operations.executeReadOnly, context.getEnvironment] | second call: status UNKNOWN; details {}; version key absent; provider calls [operations.executeReadOnly, context.getEnvironment]'}
+runtime parent U34.5 {'return': 'status UNKNOWN; details {}; version key absent; provider calls [source.getReadOnlyContext, context.getEnvironment, context.close]'}
+runtime parent U34.6 {'return': 'status DOWN; details {error=String(66)=org.springframework.ldap.CommunicationException: Connection failed}; version key absent; provider calls [source.getReadOnlyContext, context.getEnvironment, context.close]'}
+runtime fix U34.1 {'return': 'status UP; details {}; version key absent; provider calls [operations.executeReadOnly]'}
+runtime fix U34.2 {'return': 'status UP; details {version=String(1)=3}; version key present; provider calls [operations.executeReadOnly]'}
+runtime fix U34.3 {'return': 'status DOWN; details {error=String(66)=org.springframework.ldap.CommunicationException: Connection failed}; version key absent; provider calls [operations.executeReadOnly]'}
+runtime fix U34.4 {'return': 'first call: status UP; details {version=String(1)=3}; version key present; provider calls [operations.executeReadOnly, context.getEnvironment] | second call: status UP; details {}; version key absent; provider calls [operations.executeReadOnly, context.getEnvironment]'}
+runtime fix U34.5 {'return': 'status UP; details {}; version key absent; provider calls [source.getReadOnlyContext, context.getEnvironment, context.close]'}
+runtime fix U34.6 {'return': 'status DOWN; details {error=String(66)=org.springframework.ldap.CommunicationException: Connection failed}; version key absent; provider calls [source.getReadOnlyContext, context.getEnvironment, context.close]'}

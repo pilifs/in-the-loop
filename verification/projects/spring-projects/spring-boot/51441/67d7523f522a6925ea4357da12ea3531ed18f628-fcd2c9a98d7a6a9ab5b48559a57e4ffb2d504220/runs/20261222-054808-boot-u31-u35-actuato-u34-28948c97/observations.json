@@ -1,0 +1,121 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "a8c3b37225712b062ab332c6b6696eaddaa72ce9a3110e75e66e365d0fb3ff5e",
+  "runtimeSha256": "258be572a7e9062b3ac1a41b78197150cfca8135cb23a6b78a9fe8038bb3a7d4",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/Doubles.java": "21e5ab0b9b708a11c26b24072ff50b35f30dc33040018f1f29fa5120bc39cbb3",
+    "caller/PublicCaller.java": "8d3c154e8947ca0899a4f2234bad5ff8a5f60c0a3dfa22ab73478b1db1082ec7",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "Doubles$Behaviour.class": "eb3644553bab3cba396eccdf30873d083dcc5e84fdb85a361122580839b06901",
+        "Doubles.class": "6962fb8591660903b95b8e3ef96f08a84a148cd1741a661b17a436bbc8bae22f",
+        "PublicCaller$Read.class": "fd1f3105f702bc76c239267c3dcef667e7142fc49b0dae8e4927e4629ac34fb6",
+        "PublicCaller.class": "6f08ff55e7699f3fed82db026793de821cf1f314db30672c1d92d7223a84aab0",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U34.1",
+          "outcome": {
+            "return": "status UNKNOWN; details {}; version key absent; provider calls [operations.executeReadOnly]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U34.2",
+          "outcome": {
+            "return": "status UP; details {version=String(1)=3}; version key present; provider calls [operations.executeReadOnly]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U34.3",
+          "outcome": {
+            "return": "status DOWN; details {error=String(66)=org.springframework.ldap.CommunicationException: Connection failed}; version key absent; provider calls [operations.executeReadOnly]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U34.4",
+          "outcome": {
+            "return": "first call: status UP; details {version=String(1)=3}; version key present; provider calls [operations.executeReadOnly, context.getEnvironment] | second call: status UNKNOWN; details {}; version key absent; provider calls [operations.executeReadOnly, context.getEnvironment]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U34.5",
+          "outcome": {
+            "return": "status UNKNOWN; details {}; version key absent; provider calls [source.getReadOnlyContext, context.getEnvironment, context.close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U34.6",
+          "outcome": {
+            "return": "status DOWN; details {error=String(66)=org.springframework.ldap.CommunicationException: Connection failed}; version key absent; provider calls [source.getReadOnlyContext, context.getEnvironment, context.close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U34.1",
+          "outcome": {
+            "return": "status UP; details {}; version key absent; provider calls [operations.executeReadOnly]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U34.2",
+          "outcome": {
+            "return": "status UP; details {version=String(1)=3}; version key present; provider calls [operations.executeReadOnly]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U34.3",
+          "outcome": {
+            "return": "status DOWN; details {error=String(66)=org.springframework.ldap.CommunicationException: Connection failed}; version key absent; provider calls [operations.executeReadOnly]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U34.4",
+          "outcome": {
+            "return": "first call: status UP; details {version=String(1)=3}; version key present; provider calls [operations.executeReadOnly, context.getEnvironment] | second call: status UP; details {}; version key absent; provider calls [operations.executeReadOnly, context.getEnvironment]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U34.5",
+          "outcome": {
+            "return": "status UP; details {}; version key absent; provider calls [source.getReadOnlyContext, context.getEnvironment, context.close]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U34.6",
+          "outcome": {
+            "return": "status DOWN; details {error=String(66)=org.springframework.ldap.CommunicationException: Connection failed}; version key absent; provider calls [source.getReadOnlyContext, context.getEnvironment, context.close]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
