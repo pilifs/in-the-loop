@@ -1,0 +1,85 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "1fdad778-5390-44fc-ad06-37c6f0a3db69",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `briefs/accepted/boot-u26-u30-transactions.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`, w",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.354"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-22T03:08:39.286Z",
+  "ended": "2026-12-22T03:14:07.874Z",
+  "duration_seconds": 329,
+  "stats": {
+    "turns": 1,
+    "api_calls": 11,
+    "tool_calls": 19,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 142247,
+    "usage": {
+      "input_tokens": 22,
+      "output_tokens": 10105,
+      "cache_read_input_tokens": 1014442,
+      "cache_creation_input_tokens": 130461
+    }
+  },
+  "tools": {
+    "Bash": 19
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-22T03:08:39.286Z",
+      "ended": "2026-12-22T03:14:07.874Z",
+      "turns": 1,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 22,
+        "output_tokens": 10105,
+        "cache_read_input_tokens": 1014442,
+        "cache_creation_input_tokens": 130461
+      },
+      "peak_context_tokens": 142247
+    }
+  ],
+  "log": {
+    "sha256": "262e59bfbd449fa90c4a3541809f39dc9f0fb5c59f2e8220e1f26a9c4a668c47",
+    "bytes": 291529,
+    "lines": 117,
+    "gzip_bytes": null,
+    "cutId": "8e0269a4e319734b8456359f501ec31b441a17a4197b206305a3544f241b7112",
+    "generation": 1,
+    "stream": "1fdad778-5390-44fc-ad06-37c6f0a3db69"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "nntxtlorylkopnrqsmswptrnlouyrymm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Setup request and pin job for boot-u26-u30-transactions (verification pending)",
+      "body": "One request for both pins of five merged Spring Boot pull requests to transaction managers and Kafka Streams, cases U26 to U30 of the brief. Each case uses the task template at tests-run and keeps the runtime closures of its changed module and of spring-boot-test, whose scope holds the context runner and Mockito that the brief's callers use. All five build on JDK 25.\n\nNothing was fetched or built in the session. setup.py check and expand passed, and so did the link check and the direct tests (51 of 51 files). The pin job checks the ten commits, the JDK and three Gradle distributions: 20261222-030954-boot-u26-u30-transac-pin-c4ded797\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "262e59bfbd449fa90c4a3541809f39dc9f0fb5c59f2e8220e1f26a9c4a668c47"
+    }
+  ],
+  "logs": {
+    "262e59bfbd449fa90c4a3541809f39dc9f0fb5c59f2e8220e1f26a9c4a668c47": {
+      "url": null,
+      "bytes": 291529,
+      "lines": 117,
+      "gzip_bytes": null,
+      "cutId": "8e0269a4e319734b8456359f501ec31b441a17a4197b206305a3544f241b7112",
+      "stream": "1fdad778-5390-44fc-ad06-37c6f0a3db69",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}

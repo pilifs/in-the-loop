@@ -1,0 +1,14 @@
+[
+  {
+    "by": "setup agent of boot-u26-u30-transactions (Claude Opus 5.6)",
+    "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels U26-U30",
+    "why": "The brief is a durable-brief/v1 entry of kind pull-requests (lineage legacy-import, generate disabled), not a Proof Workflow brief. It has no .routing.json sibling, and its five decision digests appear in no JSON record under verification, briefs or llm-dlc/loops, only in the brief's own text. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares pins and tasks by case label, as the Boot U batches before this one did.",
+    "at": "2026-12-22T03:10:10+00:00"
+  },
+  {
+    "by": "setup agent of boot-u26-u30-transactions (Claude Opus 5.6)",
+    "what": "Every case uses the task template landed-tests at tests-run and keeps two runtime closures: the changed module's (module/spring-boot-kafka for U26 and U30, spring-boot-pulsar for U27, spring-boot-batch-data-mongodb for U28, spring-boot-jdbc for U29) and core/spring-boot-test's",
+    "why": "The brief's rows are caller observations through ApplicationContextRunner, with mocks for the client, factory, data source and connection. The changed modules take spring-boot-test as testImplementation only, so their own runtime scope lacks the runner and Mockito; spring-boot-test's scope at the same pin holds both (mockito-core and assertj-core are optional there, which this build keeps on the runtime class path). The modules' own build files give the rest: spring-boot-transaction, and as optional spring-boot-autoconfigure, kafka-streams (U30) and mongodb-driver-sync (U28).",
+    "at": "2026-12-22T03:10:10+00:00"
+  }
+]
