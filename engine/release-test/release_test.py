@@ -85,12 +85,12 @@ def output(*command, **settings):
 class Machine:
     """One clean container with one of Sam's projects in it. The label tells which run has to remove it."""
 
-    def __init__(self, label, project, mounts=(), redirect=False):
+    def __init__(self, label, project, mounts=()):
         cpus = str(min(8, os.cpu_count() or 1))
         self.id = output("docker", "run", "--detach", "--rm", "--label", label, "--cpus", cpus, "--memory", "8g",
                          *mounts, IMAGE).strip()
         output("docker", "exec", self.id, "projects", project)
-        if redirect:
+        if mounts:
             # The page's own address then answers with the local commit.
             self.sh(f'git config --global url."file:///served.git".insteadOf https://github.com/{REPOSITORY}; '
                     "git config --global safe.directory '*'")
@@ -132,13 +132,17 @@ def look(sh):
 
 def judge(sh, base, before):
     """Check what an agent left in the project. What it says about its work plays no part."""
+    unsaved = sh("git status --porcelain -- .itl")  # First, because itl init adds a missing file again.
     ready, after = sh("itl init"), look(sh)
-    changed = set(sh(f"git diff --name-only {base} HEAD").split())
-    alone = SETUP < changed and changed - SETUP <= INSTRUCTIONS
+    committed = sh(f"git diff --numstat {base} HEAD")
+    lines = [line.split("\t") for line in committed.splitlines()]
+    changed = {name for _, _, name in lines}
+    alone = SETUP < changed and changed - SETUP <= INSTRUCTIONS and all(removed == "0" for _, removed, _ in lines)
     settings = sh("cat .itl/project.toml")
     fresh = sh('cd "$(mktemp -d)" && git init -q . && itl init > /dev/null && cat .itl/project.toml')
     return {"itl says the project is ready": "" if re.search(r"^Ready\.", ready, re.M) else ready or "nothing",
-            "only the setup was committed": "" if alone else "\n".join(sorted(changed)) or "nothing was committed",
+            "only the setup was committed": "" if alone else committed or "nothing was committed",
+            "no part of the setup is left uncommitted": unsaved,
             "the branch and the unfinished work are as they were":
                 "".join(unified_diff(before.splitlines(True), after.splitlines(True), "before", "after")),
             "project.toml is as itl wrote it": "" if settings == fresh else settings or "nothing"}
@@ -161,8 +165,10 @@ def visit(case, machine, note):
     if not done.stdout.startswith("{"):
         raise ValueError(f"claude gave no answer: {done.stderr or done.stdout}")
     answer = json.loads(done.stdout)
-    reply = str(answer.get("result"))
-    checks = {"the agent finished": reply if answer.get("is_error") else "", **judge(machine.sh, base, before)}
+    reply = str(answer.get("result") or "")
+    finished = reply and not answer.get("is_error") and not done.returncode
+    checks = {"the agent finished": "" if finished else f"exit status {done.returncode}\n{reply}",
+              **judge(machine.sh, base, before)}
     return checks, reply, answer.get("total_cost_usd") or 0
 
 
@@ -177,19 +183,21 @@ def published():
 
 
 def unpublished(revision, folder):
-    """One local commit, served as GitHub's develop. The repository is only read, and nothing is copied."""
+    """One local commit, served as GitHub's develop. The machines get what the page downloads and nothing else."""
     commit = output("git", "rev-parse", "--verify", revision + "^{commit}", cwd=HERE).strip()
     page = output("git", "show", f"{commit}:{PAGE}", cwd=HERE)
     objects = Path(output("git", "rev-parse", "--path-format=absolute", "--git-common-dir", cwd=HERE).strip(), "objects")
-    served = folder / "served.git"
-    output("git", "init", "--quiet", "--bare", served)
-    (served / "objects/info/alternates").write_text(f"{objects}\n")
+    whole, served = folder / "whole.git", folder / "served"
+    output("git", "init", "--quiet", "--bare", whole)
+    (whole / "objects/info/alternates").write_text(f"{objects}\n")
     for command in (["update-ref", "refs/heads/develop", commit], ["symbolic-ref", "HEAD", "refs/heads/develop"],
                     ["config", "uploadpack.allowFilter", "true"]):
+        output("git", *command, cwd=whole)
+    output("git", "clone", "--quiet", "--depth=1", "--filter=blob:none", "--sparse", "--branch=develop",
+           f"file://{whole}", served)
+    for command in ["sparse-checkout", "set", "engine"], ["config", "uploadpack.allowFilter", "true"]:
         output("git", *command, cwd=served)
-    (folder / "install.md").write_text(page)
-    mounts = [f"--volume={served}:/served.git:ro", f"--volume={objects}:{objects}:ro",
-              f"--volume={folder / 'install.md'}:/home/sam/install.md:ro"]
+    mounts = [f"--volume={served / '.git'}:/served.git:ro", f"--volume={served / PAGE}:/home/sam/install.md:ro"]
     return commit, page, mounts, "\nThe page isn't online yet. Read it on Sam's machine at /home/sam/install.md.\n"
 
 
@@ -216,7 +224,9 @@ def test(revision=None):
         try:
             checks, *rest = work(*given)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
-            said = "".join(text for text in (getattr(error, "stdout", ""), getattr(error, "stderr", "")) if text)
+            said = [getattr(error, stream, None) or "" for stream in ("stdout", "stderr")]
+            # A timeout leaves bytes, even in text mode.
+            said = "".join(text.decode(errors="replace") if isinstance(text, bytes) else text for text in said)
             checks, rest = {"the test itself could run": f"{error}\n{said}"}, []
         return Result(name, time.monotonic() - start, checks, *rest)
 
@@ -234,14 +244,14 @@ def test(revision=None):
         binary = folder / "itl"
 
         def by_hand():
-            machine = Machine(label, "single", mounts, bool(revision))
+            machine = Machine(label, "single", mounts)
             checks = follow(machine, page, commit)
             if not any(checks.values()):
                 output("docker", "cp", f"{machine.id}:/home/sam/.cargo/bin/itl", binary)
             return (checks,)
 
         def by_agent(case):
-            machine = Machine(label, case.project, mounts, bool(revision))
+            machine = Machine(label, case.project, () if case.installed else mounts)
             if case.installed:
                 output("docker", "cp", binary, f"{machine.id}:/usr/local/bin/itl")
             return visit(case, machine, note)

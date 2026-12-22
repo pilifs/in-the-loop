@@ -25,7 +25,7 @@ It needs Docker, the network and a signed-in `claude`. It takes two to three min
    | A monorepo on a feature branch | `itl` installed |
    | A project worked on with jj | `itl` installed |
 
-4. It looks at each project itself. `itl` must call it ready, and only the setup may be committed. The branch, the unfinished work and `project.toml` must be as they were.
+4. It looks at each project itself. `itl` must call it ready. The setup, all of it and nothing else, must be committed. The branch, the unfinished work and `project.toml` must be as they were.
 
 An agent has one command, which leads to its machine. It doesn't see your settings, your instructions or this repository.
 
