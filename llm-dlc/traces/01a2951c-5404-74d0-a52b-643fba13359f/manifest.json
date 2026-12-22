@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-22T15:43:01.911Z",
-  "duration_seconds": 156179,
+  "ended": "2026-12-22T16:18:50.877Z",
+  "duration_seconds": 158328,
   "stats": {
     "turns": 63,
-    "api_calls": 3229,
-    "tool_calls": 5807,
+    "api_calls": 3273,
+    "tool_calls": 5892,
     "tool_errors": 84,
     "compactions": 11,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 6848531,
-      "output_tokens": 1284581,
-      "cache_read_input_tokens": 915917497,
+      "input_tokens": 6899167,
+      "output_tokens": 1293264,
+      "cache_read_input_tokens": 928864542,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2821,
-    "Bash": 2803,
+    "exec": 2858,
+    "Bash": 2844,
     "followup_task": 65,
     "send_message": 42,
     "spawn_agent": 41,
-    "sleep": 13,
+    "sleep": 20,
     "request_user_input_async": 12,
     "list_agents": 6,
     "apply_patch": 2,
@@ -206,24 +206,24 @@
     {
       "index": 11,
       "started": "2026-12-22T15:16:53.141Z",
-      "ended": "2026-12-22T15:43:01.911Z",
+      "ended": "2026-12-22T16:18:50.877Z",
       "turns": 1,
-      "api_calls": 154,
+      "api_calls": 198,
       "usage": {
-        "input_tokens": 268032,
-        "output_tokens": 41322,
-        "cache_read_input_tokens": 27141755,
+        "input_tokens": 318668,
+        "output_tokens": 50005,
+        "cache_read_input_tokens": 40088800,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 276475
+      "peak_context_tokens": 326806
     }
   ],
   "log": {
-    "sha256": "2ae7aff1f13b8cfa8769fe6c8c6d9f618f96fd2d3661a1cce1526d53d0e4751e",
-    "bytes": 48301075,
-    "lines": 25755,
+    "sha256": "7081ce1493efc1b91c9158c5f98f6b0b0ad03c8e4fa5a25beafc94f6b7bcd5ec",
+    "bytes": 48829541,
+    "lines": 26081,
     "gzip_bytes": null,
-    "cutId": "d5abfaaa7f1fad192d54187799fa90d0f20aa120ff50489135580be3a69a3cad",
+    "cutId": "f9915134627bdfcdde505645f9a39aa0051634028c27c577630061ce8865389a",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1324,6 +1324,14 @@
       "summary": "Replay historical merge rounds from the verified snapshot bytes",
       "body": "Parse the exact journal, merge observations, catalog and provider tape bytes checked against their receipts. Keep declaration paths inside the checkout and retain the registration check for all four integer allowances. A replacement during restore previously changed a verified value. All 66 direct tests passed and all seven recorded merge waves replayed to the same 271 events with 170 fewer file reads.",
       "log_sha256": "2ae7aff1f13b8cfa8769fe6c8c6d9f618f96fd2d3661a1cce1526d53d0e4751e"
+    },
+    {
+      "change_id": "lpsklnnsukptsnoltukywmlllnvsyyor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep armed writer polls on the queue’s nonblocking entry point",
+      "body": "The queue cleanup removes a wrapper still used by the default poll handler. Call cmd_next with wait=0 directly so an armed wake can advance the queue without waiting on the handover lock. Reproduced the lost wake on a disposable writer and passed all 25 tests across five direct suites without retries.",
+      "log_sha256": "7081ce1493efc1b91c9158c5f98f6b0b0ad03c8e4fa5a25beafc94f6b7bcd5ec"
     }
   ],
   "logs": {
@@ -2476,6 +2484,15 @@
       "lines": 25755,
       "gzip_bytes": null,
       "cutId": "d5abfaaa7f1fad192d54187799fa90d0f20aa120ff50489135580be3a69a3cad",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "7081ce1493efc1b91c9158c5f98f6b0b0ad03c8e4fa5a25beafc94f6b7bcd5ec": {
+      "url": null,
+      "bytes": 48829541,
+      "lines": 26081,
+      "gzip_bytes": null,
+      "cutId": "f9915134627bdfcdde505645f9a39aa0051634028c27c577630061ce8865389a",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

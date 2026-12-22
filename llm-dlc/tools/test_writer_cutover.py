@@ -64,6 +64,15 @@ class Cutover(unittest.TestCase):
         self.assertEqual(host.fixture.run_checkpoint("--rev", first["after"])[0], 0)
         self.assertEqual(host.fixture.remote_ref("develop"), first["after"])
 
+        # An armed wake uses the ordinary queue entry point without waiting for the handover lock.
+        writer_polls.configure(host.authority, "armed")
+        writer_polls.trigger(host.authority, None, None, "after-restart")
+        queue = SimpleNamespace(read=lambda root: {}, cmd_next=mock.Mock(return_value={"started": "next-leg"}))
+        with mock.patch.dict(sys.modules, brief_queue=queue):
+            work = writer_effects.work(host.authority, "poll", lambda e: writer_polls.deliver(host.authority, e))
+        queue.cmd_next.assert_called_once_with(host.root, False, wait=0)
+        self.assertEqual(work[0]["result"]["started"], ["next-leg"])
+
     @cost("tool")
     def test_watcher_wait_and_blocker_events_have_the_same_occurrence_keys_after_reopening(self):
         from test_run_operations import Operations
