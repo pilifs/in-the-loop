@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-22T09:19:05Z",
-  "duration_seconds": 808604,
+  "ended": "2026-12-22T11:23:40Z",
+  "duration_seconds": 816079,
   "stats": {
-    "turns": 34,
-    "api_calls": 808,
-    "tool_calls": 1312,
-    "tool_errors": 85,
+    "turns": 35,
+    "api_calls": 825,
+    "tool_calls": 1343,
+    "tool_errors": 86,
     "compactions": 7,
     "peak_context_tokens": 511783,
     "usage": {
-      "input_tokens": 9147456,
-      "output_tokens": 883785,
-      "cache_read_input_tokens": 215406718,
+      "input_tokens": 9650158,
+      "output_tokens": 898909,
+      "cache_read_input_tokens": 222814332,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 631,
-    "Read": 501,
-    "manage_task": 131,
+    "Bash": 643,
+    "Read": 517,
+    "manage_task": 134,
     "Edit": 48,
     "Write": 1
   },
@@ -182,24 +182,24 @@
     {
       "index": 7,
       "started": "2026-12-22T04:52:54Z",
-      "ended": "2026-12-22T09:19:05Z",
-      "turns": 5,
-      "api_calls": 71,
+      "ended": "2026-12-22T11:23:40Z",
+      "turns": 6,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 791828,
-        "output_tokens": 104740,
-        "cache_read_input_tokens": 15875794,
+        "input_tokens": 1294530,
+        "output_tokens": 119864,
+        "cache_read_input_tokens": 23283408,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 389282
+      "peak_context_tokens": 491094
     }
   ],
   "log": {
-    "sha256": "ca5f92bcf64fe5302cd7e5e82746de4203a87d9565daa3346e565321392b3c4c",
-    "bytes": 11073504,
-    "lines": 2291,
+    "sha256": "de3c9f0a04a6d2da49ea871c9d19efe984d9cb39129757ff85c3856903a3baa3",
+    "bytes": 11373599,
+    "lines": 2344,
     "gzip_bytes": null,
-    "cutId": "caf06a1ae0db92ba4a27cdd2f0e81eeba4d74f9a1113e7985eae21878fb49b7f",
+    "cutId": "212754f46cf2c61ae05bb5c1e7bf684a4818aeb03f303cec819d311a8d1a4966",
     "generation": 1,
     "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
   },
@@ -468,6 +468,14 @@
       "summary": "Ask for the setup of five Spring Boot input comparisons (verification pending)",
       "body": "One request covers U41 to U45 of the boot-u41-u45-resources brief: both pins of each pull request, built with the runtime closure of the changed modules, and the landed tests run at the fix and at the parent. U42 is on the 3.5 line, whose Gradle 8.14.4 needs JDK 17. U43 changes two modules and keeps both.\n\nU45 needs a JVM whose default charset is not UTF-8, so JDK 17 is pinned beside the build's JDK 25. A sixth case, U45-latin1, runs the same landed tests in ISO-8859-1 test JVMs, because the project's own UTF-8 test JVMs should hide the defect.\n\nThe profile proposal repeats JDK 17 for the 3.5 line and names U42. Accepting it is a product change. The 51 direct test files, the link check and setup.py check passed. One of them, jobs/test_setup.py, passed only once TMPDIR was set outside /tmp, as the project's instructions ask.\n\nJob: 20261222-092219-boot-u41-u45-resourc-pin-91dbbef1\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ca5f92bcf64fe5302cd7e5e82746de4203a87d9565daa3346e565321392b3c4c"
+    },
+    {
+      "change_id": "yxyylomuzlnmupuopktzykstryklxrzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for boot-u41-u45-resources",
+      "body": "Audited commits 6cc9e28a938a..0b312818e347 (unzwzmov..plolzulq, 5 commits, 71 files) against briefs/accepted/boot-u41-u45-resources.md and attached the pre-landing Review & Fixer Notes annotation via brief_records.py review-notes. No fixes were required. Verified: full indirect test suite from 6cc9e28a938a (253/253 suites, 3,998 executed, 6 pre-existing host skips, clean-pass, run c621f28749c544edb2e0c40941d44576), test_upgrade_review.py (11/11), test_change_log.py (6/6), test_costs.py lint, doc_links.py --from 6cc9e28a938a and --result, all 61 local Markdown links across 4 files, both itl/changes/2026/12/*.md evidence SHA-256 digests, all 5 project_plan.py checks, all 64 JVM observations, 276 launch classpath entries, 1,804 archive members (17 changed classes), all plan/routing/receipt/staged-review/confirmation-request SHA-256 digests, Recorder.java byte-identity, jobs/test_script_inventory.py, retired.py check, finding_numbers.py check, sync.py check (0 errors, 0 warnings), brief_records.py inspect (revision 7 intact), and test_costs.py run --changed (clean-pass).",
+      "log_sha256": "de3c9f0a04a6d2da49ea871c9d19efe984d9cb39129757ff85c3856903a3baa3"
     }
   ],
   "logs": {
@@ -723,6 +731,15 @@
       "lines": 2291,
       "gzip_bytes": null,
       "cutId": "caf06a1ae0db92ba4a27cdd2f0e81eeba4d74f9a1113e7985eae21878fb49b7f",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "de3c9f0a04a6d2da49ea871c9d19efe984d9cb39129757ff85c3856903a3baa3": {
+      "url": null,
+      "bytes": 11373599,
+      "lines": 2344,
+      "gzip_bytes": null,
+      "cutId": "212754f46cf2c61ae05bb5c1e7bf684a4818aeb03f303cec819d311a8d1a4966",
       "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
       "generation": 1
     }
