@@ -584,6 +584,14 @@
       "summary": "Isolate executable writes in the parallel adoption tests",
       "body": "A Git 2.43 stand-in returned Text file busy on its first launch during the engine tests. Have a child install the executable so a parallel test cannot inherit the open writer while forking. This also covers the provider stand-ins used to exercise the project guide.\n\nAll 312 changed tests passed, including the 50 CLI adoption tests, without a retry.\n\nFirst committed as 4100ad932387 by the agent that reviewed this work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
+    },
+    {
+      "change_id": "kzxxomqozztqwuoxvlkxouwpvzqokzru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check both itl setup paths before creating either file",
+      "body": "Apply the catalog file rules to existing setup destinations. A directory, a symlink or a shared hard link could count as a kept file even when questions could never use it. Keep exclusive creation and reject invalid destinations before adding their missing sibling. Bound local instruction reads to the same limit as Git and skip symlinks. Check for execute bits when looking for itl on PATH.\n\nReproduced invalid setup paths, an external instruction link and an inert itl on PATH in disposable projects. The new tests failed before the fix. All 332 selected tests, the cost inventory lint and 223 guide checks passed.\n\nFirst committed as 3789be9ab752 by the agent that reviewed this work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
     }
   ],
   "logs": {

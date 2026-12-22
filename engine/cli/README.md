@@ -34,6 +34,9 @@ It adds `.itl/README.md`, [a short guide](src/init/guide.md) to recording for th
 and `.itl/project.toml`. Then it lists what is left: point others to the guide, commit,
 record a quick check and link it to that commit. It names the branch, or jj if the checkout uses it.
 You decide which steps to take and what the files say. Existing files are kept, and nothing else is changed or committed.
+Both setup paths must be regular files if present. If either is a symlink, a shared hard link or a directory,
+setup stops before adding the other file. The guide pointer check looks in regular instruction files up to 1 MiB
+and skips symlinks.
 Run it again to see what is left. Python is not needed.
 
 A repository is one project by default, even a monorepo.

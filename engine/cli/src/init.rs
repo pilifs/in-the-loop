@@ -1,10 +1,10 @@
 //! Set up one Git project. Add the missing files, then list what only the people
 //! and agents working there can do. Each run looks again, so a repeat is the check.
-use crate::{catalog, report, sessions::Details, Result};
+use crate::{capture, catalog, report, sessions::Details, Result};
 use itl_adapters::git;
 use itl_local::Store;
 use itl_standard::{Invocation, Outcome};
-use std::{collections::HashMap, env, ffi::OsString, fs, io::{ErrorKind, Write}, path::Path};
+use std::{collections::HashMap, env, ffi::OsString, fs, io::{ErrorKind, Write}, os::unix::fs::MetadataExt, path::Path};
 
 const GUIDE: &str = ".itl/README.md";
 // The same for every repository. How to split one is its owner's choice.
@@ -17,7 +17,8 @@ const INSTRUCTIONS: [&str; 5] = ["AGENTS.md", "CLAUDE.md", ".claude/CLAUDE.md", 
 const HELP: &str = "usage: itl init [--history]
 
 Set up this Git project. Adds a short guide and settings under .itl/ if they are missing,
-then lists what is left to do. It changes no other file. Run it again to check.
+then lists what is left to do. Existing files must be regular, unshared files.
+It changes no other file. Run it again to check.
 
   --history  also add shared questions about recorded runs and picks";
 
@@ -46,12 +47,21 @@ fn add(root: &Path) -> Result<()> {
     }
     // Following a link could write outside the project.
     if !folder.symlink_metadata()?.is_dir() { return Err(".itl is not a folder".into()); }
+    // The catalog requires unshared regular files. Check both destinations
+    // before adding a missing sibling. Creation still has to be exclusive.
+    let mut missing = Vec::new();
     for (name, text) in FILES {
-        match fs::File::create_new(root.join(name)) {
-            Ok(mut file) => { file.write_all(text.as_bytes())?; println!("Added {name}"); }
-            Err(e) if e.kind() == ErrorKind::AlreadyExists => println!("Kept {name}"),
-            Err(e) => return Err(format!("cannot create {name} ({e})").into()),
+        match root.join(name).symlink_metadata() {
+            Ok(m) if m.is_file() && m.nlink() == 1 => println!("Kept {name}"),
+            Ok(_) => return Err(format!("expected an unshared regular file at {name}").into()),
+            Err(e) if e.kind() == ErrorKind::NotFound => missing.push((name, text)),
+            Err(e) => return Err(format!("cannot check {name} ({e})").into()),
         }
+    }
+    for (name, text) in missing {
+        fs::File::create_new(root.join(name)).and_then(|mut file| file.write_all(text.as_bytes()))
+            .map_err(|e| format!("cannot create {name} ({e})"))?;
+        println!("Added {name}");
     }
     Ok(())
 }
@@ -59,16 +69,29 @@ fn add(root: &Path) -> Result<()> {
 fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
     let mut steps = Vec::new();
     let path = env::var_os("PATH").unwrap_or_default();
-    if !env::split_paths(&path).any(|dir| dir.join("itl").is_file()) {
+    if !env::split_paths(&path).any(|dir| dir.join("itl").metadata().is_ok_and(|m| m.is_file() && m.mode() & 0o111 != 0)) {
         steps.push(format!("Put itl on your PATH, so the commands below work. It is at {}", env::current_exe()?.display()));
     }
 
     let mentions = |text: Vec<u8>| text.windows(GUIDE.len()).any(|part| part == GUIDE.as_bytes());
-    let mut present: Vec<_> = INSTRUCTIONS.into_iter().filter(|name| root.join(name).is_file()).collect();
-    let pointer = present.iter().find(|name| fs::read(root.join(name)).is_ok_and(mentions)).copied();
+    // Match the committed-file size limit. Do not read or suggest editing
+    // instructions through a symlink, including a linked .claude directory.
+    let mut present: Vec<_> = INSTRUCTIONS.into_iter().filter(|name| {
+        if name.starts_with(".claude/") && !root.join(".claude").symlink_metadata().is_ok_and(|m| m.is_dir()) {
+            return false;
+        }
+        root.join(name).symlink_metadata().is_ok_and(|m| m.is_file() && m.len() <= capture::LIMIT)
+    }).collect();
+    let pointer = present.iter().find(|name| capture::read_file(&root.join(name)).is_ok_and(mentions)).copied();
     if pointer.is_none() {
         if present.len() > 1 { present.retain(|name| *name != "README.md"); }
-        let place = if present.is_empty() { "a new README.md".into() } else { present.join(" or ") };
+        let place = if !present.is_empty() {
+            present.join(" or ")
+        } else if root.join("README.md").symlink_metadata().is_err_and(|e| e.kind() == ErrorKind::NotFound) {
+            "a new README.md".into()
+        } else {
+            "a regular instruction file up to 1 MiB (such as AGENTS.md or CLAUDE.md)".into()
+        };
         steps.push(format!("Point others to the guide. Add a line like this to {place}:\n     \
                             Use itl to record checks worth finding again. See {GUIDE}."));
     }
@@ -77,7 +100,7 @@ fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
     let branch = git::branch(root)?;
     let jj = branch.is_none() && root.join(".jj").is_dir();
     let head = git::resolve(root, "HEAD").ok();
-    let committed = |name: &str| head.as_ref().and_then(|head| git::file(root, &head.id, name, 1 << 20).ok());
+    let committed = |name: &str| head.as_ref().and_then(|head| git::file(root, &head.id, name, capture::LIMIT).ok());
     if FILES.iter().any(|(name, _)| committed(name).is_none())
         || !INSTRUCTIONS.into_iter().filter_map(committed).any(mentions)
     {

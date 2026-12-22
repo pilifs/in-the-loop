@@ -1347,6 +1347,33 @@ fn version_names_the_build_outside_a_project() {
 }
 
 #[test]
+fn init_checks_both_destinations_before_creating_either_file() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let folder = repo.join(".itl");
+    fs::create_dir(&folder).unwrap();
+    for (name, other) in [("project.toml", "README.md"), ("README.md", "project.toml")] {
+        let file = folder.join(name);
+        let rejected = || {
+            let out = itl(&repo, &["init"]).output().unwrap();
+            assert!(!out.status.success() && String::from_utf8_lossy(&out.stderr).contains(name), "{out:?}");
+            assert!(!folder.join(other).exists());
+        };
+        fs::create_dir(&file).unwrap();
+        rejected();
+        fs::remove_dir(&file).unwrap();
+        symlink(tmp.path().join("absent"), &file).unwrap();
+        rejected();
+        assert!(file.is_symlink() && !file.exists());
+        fs::remove_file(&file).unwrap();
+        fs::hard_link(repo.join("tracked"), &file).unwrap();
+        rejected();
+        fs::remove_file(&file).unwrap();
+    }
+    assert_eq!(fs::read(repo.join("tracked")).unwrap(), b"unstaged");
+}
+
+#[test]
 fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();
@@ -1360,8 +1387,13 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     assert_eq!(after, untouched);
     assert_eq!(fs::read(repo.join(".itl/README.md")).unwrap(), include_bytes!("../src/init/guide.md"));
 
-    symlink(env!("CARGO_BIN_EXE_itl"), tmp.path().join("itl")).unwrap();
     let path = format!("{}:/usr/bin:/bin", tmp.path().display());
+    let binary = tmp.path().join("itl");
+    fs::write(&binary, "not executable").unwrap();
+    let blocked = good(itl(&repo, &["init"]).env("PATH", &path).output().unwrap());
+    assert!(blocked.contains("Put itl on your PATH"));
+    fs::remove_file(&binary).unwrap();
+    symlink(env!("CARGO_BIN_EXE_itl"), &binary).unwrap();
     let init = || {
         let out = good(itl(&repo, &["init"]).env("PATH", &path).output().unwrap());
         assert!(out.starts_with("Kept .itl/README.md\nKept .itl/project.toml\n"), "{out}");
@@ -1371,6 +1403,20 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     assert!(init()[1].ends_with("to a new README.md:"));
     fs::write(repo.join("README.md"), "App").unwrap();
     assert!(init()[1].ends_with("to README.md:"));
+    // A pointer outside the checkout cannot stand in for a local instruction.
+    let outside = tmp.path().join("rules");
+    fs::create_dir(&outside).unwrap();
+    fs::write(outside.join("CLAUDE.md"), "See .itl/README.md").unwrap();
+    symlink(&outside, repo.join(".claude")).unwrap();
+    symlink(outside.join("CLAUDE.md"), repo.join("AGENTS.md")).unwrap();
+    assert!(init()[1].ends_with("to README.md:"));
+    fs::remove_file(repo.join(".claude")).unwrap();
+    fs::remove_file(repo.join("AGENTS.md")).unwrap();
+    let readme = repo.join("README.md");
+    fs::write(&readme, "See .itl/README.md").unwrap();
+    fs::OpenOptions::new().write(true).open(&readme).unwrap().set_len((1 << 20) + 1).unwrap();
+    assert!(init()[1].contains("regular instruction file up to 1 MiB"));
+    fs::write(&readme, "App").unwrap();
     fs::write(repo.join("CLAUDE.md"), "Rules\n").unwrap();
     fs::write(repo.join("AGENTS.md"), "Rules\n").unwrap();
     let left = init();
