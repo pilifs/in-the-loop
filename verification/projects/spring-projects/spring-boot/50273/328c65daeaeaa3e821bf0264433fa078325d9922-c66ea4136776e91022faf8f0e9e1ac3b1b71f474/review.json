@@ -1,0 +1,952 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/50273",
+  "kind": "landed",
+  "summary": "Spring Boot #50273 · Report the user’s settings through a class-based proxy",
+  "revisions": {
+    "parent": "328c65daeaeaa3e821bf0264433fa078325d9922",
+    "fix": "c66ea4136776e91022faf8f0e9e1ac3b1b71f474"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/328c65daeaeaa3e821bf0264433fa078325d9922...c66ea4136776e91022faf8f0e9e1ac3b1b71f474",
+  "submittedHead": "3762d39d1b05b432803d3b8ba6148d71a2582b2b",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U33.1",
+      "role": "Intent",
+      "basis": "The fixture declares two writable application properties. The proxy implements the management interface independently of that schema.",
+      "deployment": "runtime",
+      "control": "U33.3",
+      "expected": {
+        "parent": {
+          "return": "foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"fern\"}}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+        },
+        "fix": {
+          "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.aop.framework.ProxyFactory"
+      ],
+      "domain": "Bind `foo.name=fern` through one class-based proxy.",
+      "statement": "Expect extra AOP keys before → exactly `name=fern` and a `bar` map containing only `name=123456`. Check for `targetSource`, `exposeProxy` and `preFiltered` explicitly.",
+      "falsifier": "A management key survives on the merge, or the endpoint replaces a real setting with an error.",
+      "observerChallenge": {
+        "alternative": "A management key survives on the merge, or the endpoint replaces a real setting with an error.",
+        "observation": "Bind `foo.name=fern` through one class-based proxy. Expect extra AOP keys before → exactly `name=fern` and a `bar` map containing only `name=123456`. Check for `targetSource`, `exposeProxy` and `preFiltered` explicitly.",
+        "independentControl": "U33.3 — This direct instance supplies the reference schema and values without AOP."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U33.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"fern\"}}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U33.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U33.2",
+      "role": "Variation",
+      "basis": "Only one binding value changed. The nested default comes from the independent `Bar` instance.",
+      "deployment": "runtime",
+      "control": "U33.3",
+      "expected": {
+        "parent": {
+          "return": "foo {bar={name=\"123456\"}, exposeProxy=false, name=\"elm\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"elm\"}}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+        },
+        "fix": {
+          "return": "foo {bar={name=\"123456\"}, name=\"elm\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.aop.framework.ProxyFactory"
+      ],
+      "domain": "Change only `foo.name` to `elm`.",
+      "statement": "Expect proxy metadata alongside `elm` → the same two clean fields with `name=elm` and unchanged `bar.name`.",
+      "falsifier": "The merged response shows `fern`, loses the nested default or includes proxy metadata.",
+      "observerChallenge": {
+        "alternative": "The merged response shows `fern`, loses the nested default or includes proxy metadata.",
+        "observation": "Change only `foo.name` to `elm`. Expect proxy metadata alongside `elm` → the same two clean fields with `name=elm` and unchanged `bar.name`.",
+        "independentControl": "U33.3 — This direct instance supplies the reference schema and values without AOP."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U33.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "foo {bar={name=\"123456\"}, exposeProxy=false, name=\"elm\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"elm\"}}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U33.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "foo {bar={name=\"123456\"}, name=\"elm\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U33.3",
+      "role": "Control",
+      "basis": "This direct instance supplies the reference schema and values without AOP.",
+      "deployment": "runtime",
+      "control": "U33.3",
+      "expected": {
+        "parent": {
+          "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        },
+        "fix": {
+          "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner"
+      ],
+      "domain": "Return the plain `Foo` for `foo.name=fern`.",
+      "statement": "Both return just `name=fern` and `bar` with `name=123456`.",
+      "falsifier": "The unproxied report differs in keys or bound values.",
+      "observerChallenge": {
+        "alternative": "The unproxied report differs in keys or bound values.",
+        "observation": "Return the plain `Foo` for `foo.name=fern`. Both return just `name=fern` and `bar` with `name=123456`.",
+        "independentControl": "This direct instance supplies the reference schema and values without AOP."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U33.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U33.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U33.4",
+      "role": "Challenge",
+      "basis": "A second delegate layer adds no writable user setting. Equality against the plain result also catches missing nested data.",
+      "deployment": "runtime",
+      "control": "U33.3",
+      "expected": {
+        "parent": {
+          "return": "two proxies: foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"fern\"}}}}}; AOP keys: targetSource present exposeProxy present preFiltered present | plain: foo {bar={name=\"123456\"}, name=\"fern\"} | the two maps are equal: false"
+        },
+        "fix": {
+          "return": "two proxies: foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent | plain: foo {bar={name=\"123456\"}, name=\"fern\"} | the two maps are equal: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.aop.framework.ProxyFactory"
+      ],
+      "domain": "Wrap the original proxy in a second class-based proxy and compare the map with the plain control.",
+      "statement": "Expect extra AOP properties before → full map equality with the plain control on the merge.",
+      "falsifier": "The single wrapper passes but the double wrapper leaves an extra key, omits a value or produces an error descriptor.",
+      "observerChallenge": {
+        "alternative": "The merge could unwrap one proxy layer only. A single wrapper would then pass while the inner proxy’s management properties appear one level down, under the outer proxy’s target.",
+        "observation": "Wrap the proxy in a second class-based proxy and read the properties map of `foo`. Start a second context with the plain bean, read its map, and compare the two maps with `equals`.",
+        "independentControl": "U33.3 — This direct instance supplies the reference schema and values without AOP."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U33.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "two proxies: foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"fern\"}}}}}; AOP keys: targetSource present exposeProxy present preFiltered present | plain: foo {bar={name=\"123456\"}, name=\"fern\"} | the two maps are equal: false"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U33.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "two proxies: foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent | plain: foo {bar={name=\"123456\"}, name=\"fern\"} | the two maps are equal: true"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U33.5",
+      "role": "Challenge",
+      "basis": "The merge serializes the target that the proxy’s target source hands out. When none can be obtained there is no settings object to report, and the endpoint’s existing answer for a bean it cannot serialize is an error entry.",
+      "deployment": "runtime",
+      "control": "U33.3",
+      "expected": {
+        "parent": {
+          "return": "foo {exposeProxy=false, preFiltered=false, targetSource={}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+        },
+        "fix": {
+          "return": "foo {error=\"Cannot serialize 'foo'\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.aop.framework.ProxyFactory"
+      ],
+      "domain": "Return a class-based proxy whose target source knows the class `Foo` and throws `IllegalStateException` from `getTarget()`. Set no `foo` property.",
+      "statement": "Only `targetSource`, `exposeProxy` and `preFiltered`, with no setting → only `error`, with the text `Cannot serialize 'foo'`.",
+      "falsifier": "The merge still reports the proxy’s management properties, omits the bean, or the endpoint call fails.",
+      "observerChallenge": {
+        "alternative": "The merge could fall back to serializing the proxy when no target is available; its description speaks of falling back to the existing behaviour. The management properties would then return for exactly the beans whose target is missing.",
+        "observation": "Return a class-based proxy whose target source knows the class `Foo` and throws `IllegalStateException` from `getTarget()`. Set no `foo` property. Only `targetSource`, `exposeProxy` and `preFiltered`, with no setting → only `error`, with the text `Cannot serialize 'foo'`.",
+        "independentControl": "U33.3 — This direct instance supplies the reference schema and values without AOP."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U33.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "foo {exposeProxy=false, preFiltered=false, targetSource={}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U33.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "foo {error=\"Cannot serialize 'foo'\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U33.6",
+      "role": "Variation",
+      "basis": "A proxy with a replaceable target is what a refresh scope uses. The parent reads each setting through the proxy, twice per property, and every such call obtains and releases the target. The merge asks the target source once and hands the target back.",
+      "deployment": "runtime",
+      "control": "U33.3",
+      "expected": {
+        "parent": {
+          "return": "first read: foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={}} (obtained 4, released 4) | after the swap: foo {bar={name=\"654321\"}, exposeProxy=false, name=\"elm\", preFiltered=false, targetSource={}} (obtained 4, released 4)"
+        },
+        "fix": {
+          "return": "first read: foo {bar={name=\"123456\"}, name=\"fern\"} (obtained 1, released 1) | after the swap: foo {bar={name=\"654321\"}, name=\"elm\"} (obtained 1, released 1)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.aop.framework.ProxyFactory"
+      ],
+      "domain": "Return a class-based proxy on a target source of the application’s own that counts `getTarget()` and `releaseTarget()` and whose target can be replaced. Bind `foo.name=fern` and read the report. Replace the target by a `Foo` with `name=elm` and `bar.name=654321` and read again. Count per read.",
+      "statement": "Both reads follow the current target on both revisions. Each read shows the three AOP keys and obtains and releases a target four times → each read shows the two settings alone and obtains and releases a target once.",
+      "falsifier": "The merged report shows the first target after the swap, or obtains a target without releasing it.",
+      "observerChallenge": {
+        "alternative": "The merge could keep the first target it unwrapped, or take a target from the source and never hand it back. A proxy with a fixed target shows neither.",
+        "observation": "Return a class-based proxy on a target source of the application’s own that counts `getTarget()` and `releaseTarget()` and whose target can be replaced. Bind `foo.name=fern` and read the report. Replace the target by a `Foo` with `name=elm` and `bar.name=654321` and read again. Count per read. Both reads follow the current target on both revisions. Each read shows the three AOP keys and obtains and releases a target four times → each read shows the two settings alone and obtains and releases a target once.",
+        "independentControl": "U33.3 — This direct instance supplies the reference schema and values without AOP."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U33.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first read: foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={}} (obtained 4, released 4) | after the swap: foo {bar={name=\"654321\"}, exposeProxy=false, name=\"elm\", preFiltered=false, targetSource={}} (obtained 4, released 4)"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U33.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "first read: foo {bar={name=\"123456\"}, name=\"fern\"} (obtained 1, released 1) | after the swap: foo {bar={name=\"654321\"}, name=\"elm\"} (obtained 1, released 1)"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U33.7",
+      "role": "Variation",
+      "basis": "The same commit replaces the hash map the descriptors were collected into by an insertion-ordered one. The three names fall into buckets 14, 15 and 4 of a 16-bucket hash table, so the old order is third, first, second.",
+      "deployment": "runtime",
+      "control": "U33.3",
+      "expected": {
+        "parent": {
+          "return": "registered first, second, third; report keys in the report's order: [third, first, second]; first {name=\"first\"}"
+        },
+        "fix": {
+          "return": "registered first, second, third; report keys in the report's order: [first, second, third]; first {name=\"first\"}"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner"
+      ],
+      "domain": "Register three settings beans named `first`, `second` and `third` in that order, without a proxy, and read the keys of the report’s bean map in the order the map gives them.",
+      "statement": "`[third, first, second]` → `[first, second, third]`.",
+      "falsifier": "The key order is the same on both revisions.",
+      "observerChallenge": {
+        "alternative": "The change to how the descriptors are collected could be invisible to a consumer. The JSON report writes the beans in this map’s order, so the order is part of what a consumer receives.",
+        "observation": "Register three settings beans named `first`, `second` and `third` in that order, without a proxy, and read the keys of the report’s bean map in the order the map gives them. `[third, first, second]` → `[first, second, third]`.",
+        "independentControl": "U33.3 — This direct instance supplies the reference schema and values without AOP."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U33.7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "registered first, second, third; report keys in the report's order: [third, first, second]; first {name=\"first\"}"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U33.7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "registered first, second, third; report keys in the report's order: [first, second, third]; first {name=\"first\"}"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261222-054808-boot-u31-u35-actuato-u33-eecc924e",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "89e4e10e619532cf62dd8cf9801c1572d0c537bc",
+      "finishedAt": "2026-12-22T06:32:37+00:00",
+      "receiptSha256": "3887970dcb9cf600ced0cd54b3a30472cd6622c9d12ff6276ab81182fc063f04",
+      "specification": "../../../../../jobs/2026/12/22/20261222-054808-boot-u31-u35-actuato-u33-eecc924e.json",
+      "wallSeconds": 14.8,
+      "evidence": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/fresh-builds.json": [
+      "fix spring-boot-3.5.15-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "fix spring-boot-actuator-3.5.15-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "fix spring-boot-autoconfigure-3.5.15-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "fix spring-boot-test-3.5.15-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "fix spring-boot-test-support-3.5.15-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-boot-3.5.15-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-boot-actuator-3.5.15-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-boot-autoconfigure-3.5.15-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-boot-test-3.5.15-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-boot-test-support-3.5.15-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/boot-u31-u35-actuator/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-17.0.21-9",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/9ba0f0750b1f28dd256d132edb8775d83297f1a6b3a1d88b1b89ef45c24b824a.json",
+        "job": "20261222-045808-boot-u31-u35-actuato-u33-landed-tests-87298d97",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U33.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 14
+    },
+    "timeToFirstUsefulSeconds": 2669.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "examples/621-boot-jersey-management-json/caller/PublicCaller.java (as of 34da303ab808), the fixture the brief names, reads a management report and picks one entry out of it by name. What is kept is that reader, applied to configuration properties: the map of the bean named `foo` is printed with every nested key and the type of every value. Its HTTP transport, Jersey, Tomcat and beans are not used, and no observation or verdict of it is reused. The settings classes are written for this registration after `Foo` and `Bar` of the upstream test, in a named package of their own. Starts.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52524/4f67ceb843a890b56bf37cdcd0144729c1f553de-ada21161199a13bab8044c4898915f6f08af1ddc/public/caller/Starts.java (registered at 47c473de4db4, SHA-256 e8e2f75d597a): it reports a context that failed to start, which no row predicts. Recorder.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52179/686fa06c0e1d285a87dc13c8669f04b1fb7716f3-a6332d94a1f07bbe302db96c7e03022f95f238c9/public/caller/Recorder.java (registered at 94c1a335194c, SHA-256 b68e670b1c15): it writes a text with every character outside printable ASCII as its code unit, and a value with its class. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the conditional buildSrc rule at setup.",
+  "planSha256": "4d45dc8998eb02f8d3c18a31ce002aa464e9094096d1630b3f5eba7f74950ad2",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/50273",
+    "revisions": {
+      "parent": "328c65daeaeaa3e821bf0264433fa078325d9922",
+      "fix": "c66ea4136776e91022faf8f0e9e1ac3b1b71f474"
+    },
+    "trees": {
+      "parent": "800ece6f39dd970546ce4646b22fe09bb85e2e86",
+      "fix": "7e6d0b7053e3ae7c1dbe092ead2c0f5478eff2a0"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-boot-project/spring-boot-actuator/src/main/java/org/springframework/boot/actuate/context/properties/ConfigurationPropertiesReportEndpoint.java",
+            "blob": "f6b90d8498553c2ddc7e1ffc163445d75c665093",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-boot-project/spring-boot-actuator/src/main/java/org/springframework/boot/actuate/context/properties/ConfigurationPropertiesReportEndpoint.java",
+            "blob": "e0966be4a74eecc03d3ec19172576bf5c74fff30",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-boot-project/spring-boot-actuator/src/test/java/org/springframework/boot/actuate/context/properties/ConfigurationPropertiesReportEndpointSerializationTests.java",
+            "blob": "5e09952a8019f3b4d607c6552331bf8031e6f722",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-boot-project/spring-boot-actuator/src/test/java/org/springframework/boot/actuate/context/properties/ConfigurationPropertiesReportEndpointSerializationTests.java",
+            "blob": "72e0c99ed95f6c26128eb039d39ca80ff681d370",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U33.1",
+      "domain": "Bind `foo.name=fern` through one class-based proxy.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Expect extra AOP keys before → exactly `name=fern` and a `bar` map containing only `name=123456`. Check for `targetSource`, `exposeProxy` and `preFiltered` explicitly.",
+      "basis": "The fixture declares two writable application properties. The proxy implements the management interface independently of that schema.",
+      "falsifier": "A management key survives on the merge, or the endpoint replaces a real setting with an error.",
+      "control": "U33.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"fern\"}}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+        },
+        "fix": {
+          "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "observed": {
+            "return": "foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"fern\"}}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "observed": {
+            "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U33.2",
+      "domain": "Change only `foo.name` to `elm`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Expect proxy metadata alongside `elm` → the same two clean fields with `name=elm` and unchanged `bar.name`.",
+      "basis": "Only one binding value changed. The nested default comes from the independent `Bar` instance.",
+      "falsifier": "The merged response shows `fern`, loses the nested default or includes proxy metadata.",
+      "control": "U33.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "foo {bar={name=\"123456\"}, exposeProxy=false, name=\"elm\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"elm\"}}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+        },
+        "fix": {
+          "return": "foo {bar={name=\"123456\"}, name=\"elm\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "observed": {
+            "return": "foo {bar={name=\"123456\"}, exposeProxy=false, name=\"elm\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"elm\"}}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "observed": {
+            "return": "foo {bar={name=\"123456\"}, name=\"elm\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U33.3",
+      "domain": "Return the plain `Foo` for `foo.name=fern`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return just `name=fern` and `bar` with `name=123456`.",
+      "basis": "This direct instance supplies the reference schema and values without AOP.",
+      "falsifier": "The unproxied report differs in keys or bound values.",
+      "control": "U33.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        },
+        "fix": {
+          "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "observed": {
+            "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "observed": {
+            "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U33.4",
+      "domain": "Wrap the original proxy in a second class-based proxy and compare the map with the plain control.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Expect extra AOP properties before → full map equality with the plain control on the merge.",
+      "basis": "A second delegate layer adds no writable user setting. Equality against the plain result also catches missing nested data.",
+      "falsifier": "The single wrapper passes but the double wrapper leaves an extra key, omits a value or produces an error descriptor.",
+      "control": "U33.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "two proxies: foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"fern\"}}}}}; AOP keys: targetSource present exposeProxy present preFiltered present | plain: foo {bar={name=\"123456\"}, name=\"fern\"} | the two maps are equal: false"
+        },
+        "fix": {
+          "return": "two proxies: foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent | plain: foo {bar={name=\"123456\"}, name=\"fern\"} | the two maps are equal: true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "observed": {
+            "return": "two proxies: foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"fern\"}}}}}; AOP keys: targetSource present exposeProxy present preFiltered present | plain: foo {bar={name=\"123456\"}, name=\"fern\"} | the two maps are equal: false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "observed": {
+            "return": "two proxies: foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent | plain: foo {bar={name=\"123456\"}, name=\"fern\"} | the two maps are equal: true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U33.5",
+      "domain": "Return a class-based proxy whose target source knows the class `Foo` and throws `IllegalStateException` from `getTarget()`. Set no `foo` property.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Only `targetSource`, `exposeProxy` and `preFiltered`, with no setting → only `error`, with the text `Cannot serialize 'foo'`.",
+      "basis": "The merge serializes the target that the proxy’s target source hands out. When none can be obtained there is no settings object to report, and the endpoint’s existing answer for a bean it cannot serialize is an error entry.",
+      "falsifier": "The merge still reports the proxy’s management properties, omits the bean, or the endpoint call fails.",
+      "control": "U33.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "foo {exposeProxy=false, preFiltered=false, targetSource={}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+        },
+        "fix": {
+          "return": "foo {error=\"Cannot serialize 'foo'\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "observed": {
+            "return": "foo {exposeProxy=false, preFiltered=false, targetSource={}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "observed": {
+            "return": "foo {error=\"Cannot serialize 'foo'\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U33.6",
+      "domain": "Return a class-based proxy on a target source of the application’s own that counts `getTarget()` and `releaseTarget()` and whose target can be replaced. Bind `foo.name=fern` and read the report. Replace the target by a `Foo` with `name=elm` and `bar.name=654321` and read again. Count per read.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both reads follow the current target on both revisions. Each read shows the three AOP keys and obtains and releases a target four times → each read shows the two settings alone and obtains and releases a target once.",
+      "basis": "A proxy with a replaceable target is what a refresh scope uses. The parent reads each setting through the proxy, twice per property, and every such call obtains and releases the target. The merge asks the target source once and hands the target back.",
+      "falsifier": "The merged report shows the first target after the swap, or obtains a target without releasing it.",
+      "control": "U33.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "first read: foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={}} (obtained 4, released 4) | after the swap: foo {bar={name=\"654321\"}, exposeProxy=false, name=\"elm\", preFiltered=false, targetSource={}} (obtained 4, released 4)"
+        },
+        "fix": {
+          "return": "first read: foo {bar={name=\"123456\"}, name=\"fern\"} (obtained 1, released 1) | after the swap: foo {bar={name=\"654321\"}, name=\"elm\"} (obtained 1, released 1)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "observed": {
+            "return": "first read: foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={}} (obtained 4, released 4) | after the swap: foo {bar={name=\"654321\"}, exposeProxy=false, name=\"elm\", preFiltered=false, targetSource={}} (obtained 4, released 4)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "observed": {
+            "return": "first read: foo {bar={name=\"123456\"}, name=\"fern\"} (obtained 1, released 1) | after the swap: foo {bar={name=\"654321\"}, name=\"elm\"} (obtained 1, released 1)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U33.7",
+      "domain": "Register three settings beans named `first`, `second` and `third` in that order, without a proxy, and read the keys of the report’s bean map in the order the map gives them.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "`[third, first, second]` → `[first, second, third]`.",
+      "basis": "The same commit replaces the hash map the descriptors were collected into by an insertion-ordered one. The three names fall into buckets 14, 15 and 4 of a 16-bucket hash table, so the old order is third, first, second.",
+      "falsifier": "The key order is the same on both revisions.",
+      "control": "U33.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "registered first, second, third; report keys in the report's order: [third, first, second]; first {name=\"first\"}"
+        },
+        "fix": {
+          "return": "registered first, second, third; report keys in the report's order: [first, second, third]; first {name=\"first\"}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "observed": {
+            "return": "registered first, second, third; report keys in the report's order: [third, first, second]; first {name=\"first\"}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u33-eecc924e/observations.json",
+          "observed": {
+            "return": "registered first, second, third; report keys in the report's order: [first, second, third]; first {name=\"first\"}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 7
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U33.1",
+      "U33.2",
+      "U33.3",
+      "U33.4",
+      "U33.5",
+      "U33.6",
+      "U33.7"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "17.0.21+9",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "17.0.21+9",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+        },
+        "receiptKey": "9ba0f0750b1f28dd256d132edb8775d83297f1a6b3a1d88b1b89ef45c24b824a",
+        "jobReceiptSha256": "b60c82c308e47b1b999a44715d9821d616c42f35b23e5a07e67e5e9d2c626300",
+        "revisions": {
+          "parent": "328c65daeaeaa3e821bf0264433fa078325d9922",
+          "fix": "c66ea4136776e91022faf8f0e9e1ac3b1b71f474"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "17.0.21+9",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "17.0.21+9",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+        },
+        "receiptKey": "9ba0f0750b1f28dd256d132edb8775d83297f1a6b3a1d88b1b89ef45c24b824a",
+        "jobReceiptSha256": "b60c82c308e47b1b999a44715d9821d616c42f35b23e5a07e67e5e9d2c626300",
+        "revisions": {
+          "parent": "328c65daeaeaa3e821bf0264433fa078325d9922",
+          "fix": "c66ea4136776e91022faf8f0e9e1ac3b1b71f474"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U33.1 to U33.4 are the brief’s. Rows U33.5 to U33.7 were added by this run and registered with them, before any measurement. The observations are of `ConfigurationPropertiesReportEndpoint` in the two pinned spring-boot-actuator archives (3.5.15-SNAPSHOT) with Spring Framework 6.2.18 and Jackson 2.21.3 on Temurin 17.0.21+9. The pins are on the 3.5.x line, whose Gradle 8.14.4 does not run on Java 25, so setup built and tested them on Temurin 17.0.21+9 (its J4), and the caller is compiled and run on that JDK too. The proxies are made with `ProxyFactory` and `setProxyTargetClass(true)`, as in the upstream regression. A scoped proxy, which is how a refresh scope wraps such a bean and what the linked issue reports, is not among the rows: its target source holds the bean factory, and what the parent’s serializer makes of that was not predicted. An interface-based proxy, the `inputs` map, sanitizing and the JSON form of the report are outside the rows as well. The settings classes are in the package `sample.settings`. The endpoint reports a property without a setter when its type is in the bean’s own package, so in the unnamed package the parent would show further proxy properties of primitive type. U33.6 counts calls on a target source of the caller’s own; the count of four on the parent is two properties read twice each by this endpoint’s serializer. The class path is the module’s `testRuntimeClasspath` as setup recorded it (its J2 and J5): one resolution by the build itself, which brings the context runner and AssertJ. The sibling jars built from the same two pins differ between the sides in their bytes and not in their entries (setup’s J8); the changed module’s jar alone differs in what it holds. It holds jffi 1.3.9 as two files, the jar and its native classifier, and no library at two versions. It holds Spring GraphQL 1.4.6-SNAPSHOT as repo.spring.io served it on 2026-06-10, the same file on both sides (setup’s J7); the caller names no class of it.",
+  "findings": []
+}
