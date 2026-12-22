@@ -18,6 +18,25 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-setup-network-workarounds: setup agents work around tests that need the network, where stopping early and asking would be simpler
+
+- **Status**: open. For the owner of the setup instructions ([`/run-setup`](../.claude/skills/run-setup/SKILL.md), the watcher's [`setup.md`](../.claude/skills/orchestrate-run/setup.md)). The user asked for it to be recorded (2026-12-22). No instruction has been changed yet.
+- **Raised**: 2026-12-22 on `claude-vm` by the watcher (session `6c5c7798…`), from the early setup of `boot-v01-v10-organic` (run `prep-boot-v01-v10-organic-7e07bfde013f`, Claude Opus 5.6).
+- **The user's point**: when network access would probably solve the problem, an agent should not spend much on getting round it. A person or the watcher can supply the access later, before the brief runs, or requeue the case.
+- **Found**:
+  - **V03 (spring-boot #53003).** Resolution `20261222-145135-resolve-e274a021e3c4-v03-build-the-jars` failed at the fix and at the parent.
+    - One of the 18 tests in `PropertiesMongoConnectionDetailsTests` was the cause. `protocolCanBeConfigured()` parses a `mongodb+srv` address, the driver makes a DNS query, and the job has no network. The pull request did not touch that test.
+    - The agent's way round was to name the other 17 methods one by one and resubmit. It was cheap here, about three minutes of its time and a second resolution job. The brief's V03 claims do not depend on the missing test.
+  - **U16 and U18 cost more.** Their tests download libraries while they run. The setup went through a withheld task, a replacement task and a pin correction, and ended with jars alone ([VF-135](#vf-135-tests-that-download-their-own-dependencies-at-run-time-cannot-be-made-ready-so-their-cases-fall-back-to-jars-alone)).
+  - **The instructions do not single this out.** `/run-setup` allows two retries on any stuck case, whatever the cause. It has no outcome for "this needs the network while the test runs", and names nobody to ask for it.
+  - **The cause is hard to see.** V03's receipt and collected log say only "There were failing tests". They name neither the test nor the DNS error, so each agent has to dig for it.
+- **Needs**: a short rule in both pages, and a clearer receipt.
+  1. If a test fails for want of the network, at both revisions, the agent makes at most one cheap fallback, such as naming the tests that run offline or asking for the jars alone. It then records "needs network", with the test and the host, and goes on with the other cases.
+  2. The watcher puts such cases to the user before the brief starts. The choices are a run with the network on, the fallback as it stands, or a requeue.
+  3. A failed resolution names the failing tests and their root exception in its receipt.
+- **To decide (the user)**: whether a test run with the network on may count as evidence. VF-135 records the principle that tests run only on what setup prepared, and none of its options allows the network during a test. Such a run could be kept as a labelled check beside the offline evidence. Whether the network would have made V03's test pass has not been tried.
+- **Closes when**: the rule is in both pages, and a later setup that meets such a test stops after one fallback, reports "needs network" and leaves the choice to the user.
+
 ### VF-139: no single command says "hold the queue once this running brief is done", and each route to it has a trap
 
 - **Status**: open. For the owner of the brief queue (`brief_queue.py`, `brief_intake.py`, `early_setup.py`). The user asked for it to be recorded. The queue is held as they wanted, by the second route below.
