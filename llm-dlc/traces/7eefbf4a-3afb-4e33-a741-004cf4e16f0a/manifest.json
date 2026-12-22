@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-22T11:24:29Z",
-  "duration_seconds": 816128,
+  "ended": "2026-12-22T13:27:04Z",
+  "duration_seconds": 823483,
   "stats": {
-    "turns": 36,
-    "api_calls": 828,
-    "tool_calls": 1346,
-    "tool_errors": 86,
-    "compactions": 7,
+    "turns": 37,
+    "api_calls": 857,
+    "tool_calls": 1402,
+    "tool_errors": 90,
+    "compactions": 8,
     "peak_context_tokens": 511783,
     "usage": {
-      "input_tokens": 9658781,
-      "output_tokens": 905526,
-      "cache_read_input_tokens": 224290183,
+      "input_tokens": 10353024,
+      "output_tokens": 936457,
+      "cache_read_input_tokens": 227630670,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 646,
-    "Read": 517,
-    "manage_task": 134,
+    "Bash": 677,
+    "Read": 541,
+    "manage_task": 135,
     "Edit": 48,
     "Write": 1
   },
@@ -182,24 +182,38 @@
     {
       "index": 7,
       "started": "2026-12-22T04:52:54Z",
-      "ended": "2026-12-22T11:24:29Z",
-      "turns": 7,
-      "api_calls": 91,
+      "ended": "2026-12-22T13:09:55Z",
+      "turns": 8,
+      "api_calls": 92,
       "usage": {
-        "input_tokens": 1303153,
-        "output_tokens": 126481,
+        "input_tokens": 1805171,
+        "output_tokens": 127097,
         "cache_read_input_tokens": 24759259,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 497287
+      "peak_context_tokens": 502018
+    },
+    {
+      "index": 8,
+      "started": "2026-12-22T13:09:55Z",
+      "ended": "2026-12-22T13:27:04Z",
+      "turns": 0,
+      "api_calls": 28,
+      "usage": {
+        "input_tokens": 192225,
+        "output_tokens": 30315,
+        "cache_read_input_tokens": 3340487,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 177102
     }
   ],
   "log": {
-    "sha256": "fb63ab6b0ef909e60e40e010985ebe88a5490e78e38b989cfcb5394fe843826d",
-    "bytes": 11400198,
-    "lines": 2353,
+    "sha256": "41a149dc4d4ba25600039baf97deedd1d624f3b7b4f4cae82791e3627245029d",
+    "bytes": 11977325,
+    "lines": 2443,
     "gzip_bytes": null,
-    "cutId": "724a286b5f54ec0156ba85ecb7cb84181eb7b0111bc7e523b596abee1e56727d",
+    "cutId": "ef09dc3cc56ab9fca85ae0f68300cd69e6d2dda2e8acf56116772ade351779c8",
     "generation": 1,
     "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
   },
@@ -484,6 +498,14 @@
       "summary": "Ask for setup of five Boot customizer comparisons (verification pending)",
       "body": "One request covers U46 to U50 of the boot-u46-u50-customization brief: both pins of each pull request, built with the runtime closure of the changed module, and the landed tests run at the fix and at the parent. U46, U47, U48 and U50 also keep the module's test runtime class path, because their scenarios use Boot Test's context runners, Mockito or WebFlux.\n\nU49 is on the 3.5 line, whose Gradle 8.14.4 does not run on Java 25, so it builds on JDK 17. The profile proposal repeats that rule for the 3.5 line. Accepting it is a product change.\n\nVerified with setup.py check, the 51 direct test suites and the link check, all passing. The pin job has not run yet.\n\nJob: 20261222-112727-boot-u46-u50-customi-pin-89d693d3\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fb63ab6b0ef909e60e40e010985ebe88a5490e78e38b989cfcb5394fe843826d"
+    },
+    {
+      "change_id": "lkquruzqwvmokzxoqmyolmsswmzxtyuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for boot-u46-u50-customization",
+      "body": "Attaches ## Review & Fixer Notes to briefs/accepted/boot-u46-u50-customization.md via brief_records.py review-notes after auditing commits f61f38f50636..e2ae47984aee (ovukonus..mxqrkmsu). No code or report fixes were needed.\n\nVerified with test_costs.py run --changed --from c2f8d786294f --indirect (253/253 suites, 3,999 executed, 6 skipped, clean pass, run b16b2f0b061f4876ba51e53099618070), test_upgrade_review.py -v (12/12), test_project_schedule_cover.py -v (16/16), test_costs.py lint, project_plan.py check on all five PRs (#50908, #49730, #51509, #50225, #52878), test_change_log.py -v, doc_links.py (--from c2f8d786294f and --result), test_script_inventory.py, retired.py check, finding_numbers.py check, brief_queue.py routing-report, sync.py check (0 errors, 0 warnings), brief_records.py inspect (revision 7 / definitionSha256 intact), and test_costs.py run --changed (clean pass, run f813689421d84af7bbafb7e95b37aeab).",
+      "log_sha256": "41a149dc4d4ba25600039baf97deedd1d624f3b7b4f4cae82791e3627245029d"
     }
   ],
   "logs": {
@@ -757,6 +779,15 @@
       "lines": 2353,
       "gzip_bytes": null,
       "cutId": "724a286b5f54ec0156ba85ecb7cb84181eb7b0111bc7e523b596abee1e56727d",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "41a149dc4d4ba25600039baf97deedd1d624f3b7b4f4cae82791e3627245029d": {
+      "url": null,
+      "bytes": 11977325,
+      "lines": 2443,
+      "gzip_bytes": null,
+      "cutId": "ef09dc3cc56ab9fca85ae0f68300cd69e6d2dda2e8acf56116772ade351779c8",
       "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
       "generation": 1
     }

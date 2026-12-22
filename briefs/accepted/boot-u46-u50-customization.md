@@ -504,6 +504,7 @@ Not yet executed.
 | 2026-12-21T22:21:37Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 | 2026-12-21T23:18:15Z | 6 → 7 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
 | 2026-12-22T12:15:52Z | 7 → 7 | setup-handoff | boot-u46-u50-customization-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u46-u50-customization-setup.md |
+| 2026-12-22T13:26:55Z | 7 → 7 | review-notes | boot-u46-u50-customization-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-u46-u50-customization-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -522,6 +523,18 @@ Not yet executed.
       "kind": "setup-annotation",
       "record": "llm-dlc/loops/boot-u46-u50-customization-setup.md",
       "setupRun": "boot-u46-u50-customization-setup"
+    },
+    {
+      "at": "2026-12-22T13:26:55Z",
+      "causalOrder": [
+        "2026-12-22T13:26:55Z",
+        "review-notes-boot-u46-u50-customization-review-82ee86d1128b"
+      ],
+      "eventId": "review-notes-boot-u46-u50-customization-review-82ee86d1128b",
+      "kind": "review-notes",
+      "reviewRun": "boot-u46-u50-customization-review",
+      "sha256": "82ee86d1128b44e7791b8ad3ece04e440d3dea99685b3fa80a4cfd09902b9bc3",
+      "text": "## Review & Fixer Notes\n\n- **Fixes applied:** None. Reviewed all four commits `f61f38f50636..e2ae47984aee` (`ovukonus..mxqrkmsu`) against `briefs/accepted/boot-u46-u50-customization.md` and found no bugs, regressions, lost constraints, copied defaults, inventory drift, or broken links/digests:\n  - Audited the shared `\"environment\"` deployment option in `examples/tools/targets/public_comparison.py`, its test in `examples/tools/targets/test_upgrade_review.py`, `lib/tests/costs.json`, `llm-dlc/project-proof.md`, `llm-dlc/tools/project_schedule_cover.py`, and its change-log entry `itl/changes/2026/12/deployment-environment-variables-c03adcd10d0b34d5.md` (all 5 evidence SHA-256 digests and relative links verified; `verify_public_runtime` and `project_reuse.py` preserve/bind `\"environment\"` via `deployments` equality and `runtime.json` hashing).\n  - Read all five `PublicCaller.java` files (U46 `#50908`, U47 `#49730`, U48 `#51509`, U49 `#50225`, U50 `#52878`), verified byte-exact reuse of `Recorder.java` (`#52179` at `94c1a335194c`) and `Starts.java` (`#52562` at `47c473de4db4`), and programmatically reconciled `llm-dlc/loops/boot-u46-u50-customization-results.md` against the plans, twice-staged reviews in `verification/.state/staged-reviews/`, and collector commit `c71a9c83e1ef` (68/68 observations matched, 25 changed / 9 unchanged / 5 controls, 1,874 launch classpath entries with 2 entry-bound on U49, 1,602 archive members with 11 byte-changed class files, timings `54.3s` requestedSteps / `235.7s` preparation / `293.0s` elapsed, peak memory `293/268/249/386/278 MiB`, all 5 `plan.json` and staged `review.md` SHA-256s, and all 47 local/anchor/collector/unpublished-review links).\n  - Verification run:\n    - `python3 lib/tools/test_costs.py run --changed --from c2f8d786294f --indirect`: `253/253` suites passed (`3,999` executed, `6` skipped, `clean-pass`, run `b16b2f0b061f4876ba51e53099618070`).\n    - `python3 examples/tools/targets/test_upgrade_review.py -v` (`12/12` OK), `python3 -m unittest llm-dlc/tools/test_project_schedule_cover.py -v` (`16/16` OK), `python3 lib/tools/test_costs.py lint` (OK), `python3 llm-dlc/tools/project_plan.py check` for all five PRs (all OK), `python3 llm-dlc/tools/test_change_log.py -v` (OK), `python3 llm-dlc/tools/doc_links.py --from c2f8d786294f` and `--result briefs/accepted/boot-u46-u50-customization.md` (OK), `python3 jobs/test_script_inventory.py` (OK), `python3 llm-dlc/tools/retired.py check` (OK), `python3 llm-dlc/tools/finding_numbers.py check` (OK), `python3 llm-dlc/tools/brief_queue.py routing-report verification/project-submissions/d059e460876831ef94c0df0b57c3661bdad70cacec78d99425664f492d4b8343/914d3b97e21d56dac930dfaf5a620c227ba2fa0669c34d5eb6d98d9b8e1ea8ed.json` (OK), and `python3 llm-dlc/tools/sync.py check` (`0` errors, `0` warnings for a person to judge).\n- **Notes / follow-ups:**\n  - `examples/tools/targets/public_comparison.py` (`LAUNCH_ENVIRONMENT`, `LAUNCH_ENVIRONMENT_PREFIXES`) and `llm-dlc/tools/project_schedule_cover.py`: the per-deployment `\"environment\"` option cleanly guards HotSpot/Linux launch and service variables (`PATH`, `HOME`, `TMPDIR`, `TZ`, `LANG`, `LANGUAGE`, `CLASSPATH`, `_JAVA_OPTIONS`, `JAVA_*`, `JDK_*`, `LD_*`, `LC_*`, `PUBLIC_COMPARISON_*`) and is refused by schedule exploration. Minor non-blocking follow-ups if this option expands later: `llm-dlc/tools/test_project_schedule_cover.py` does not yet have a dedicated test asserting the `\"environment\"` refusal, and non-Linux/non-HotSpot loader variables (`DYLD_*`, `IBM_JAVA_OPTIONS`, `OPENJ9_JAVA_OPTIONS`) are outside the current denylist (not applicable on this Linux HotSpot/Temurin runner).\n  - `verification/projects/spring-projects/spring-boot/49730/d413cc93ec8c3885b7ab4a83782c4282bfc0635c-3898a88eeff3fb914bd9379e634b29c21412e766/public/caller/PublicCaller.java` and `llm-dlc/loops/boot-u46-u50-customization-results.md`: U47.4 used a hand-written `GrpcServerObservationConvention` stand-in instead of a mock so no mocking agent runs in the observation JVM; already flagged in the results page for the brief owner.\n  - `llm-dlc/loops/boot-u46-u50-customization-results.md`: the five canonical `review.md` links await post-landing publication by maintenance, the ten `runs/` links resolve in collector commit `c71a9c83e1ef` at landing, and the outside-the-rows `ThreadPoolTaskExecutorBuilder` sub-second `keepAlive` candidate was checked only with the JDK alone and awaits a successor Boot comparison before any upstream report."
     }
   ],
   "appliedEvents": {
@@ -588,6 +601,14 @@ Not yet executed.
         "b2f9ae9209f7ef"
       ],
       "kind": "run-recorded"
+    },
+    "review-notes-boot-u46-u50-customization-review-82ee86d1128b": {
+      "at": "2026-12-22T13:26:55Z",
+      "causalOrder": [
+        "2026-12-22T13:26:55Z",
+        "review-notes-boot-u46-u50-customization-review-82ee86d1128b"
+      ],
+      "kind": "annotation"
     },
     "setup-ann-4995e8207ed6cf96": {
       "at": "2026-12-22T12:15:52Z",
@@ -1015,6 +1036,26 @@ Not yet executed.
       "priorDefinitionSha256": "0a781805751446d15b9f1e9e4bc14ec5d129f57c0b42562f74bab673a7204589",
       "priorRevision": 7,
       "reason": "Attached setup record annotation from llm-dlc/loops/boot-u46-u50-customization-setup.md"
+    },
+    {
+      "actor": "boot-u46-u50-customization-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-22T13:26:55Z",
+      "causalOrder": [
+        "2026-12-22T13:26:55Z",
+        "review-notes-boot-u46-u50-customization-review-82ee86d1128b"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-u46-u50-customization-review-82ee86d1128b",
+      "eventRef": "boot-u46-u50-customization-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "0a781805751446d15b9f1e9e4bc14ec5d129f57c0b42562f74bab673a7204589",
+      "newRevision": 7,
+      "priorDefinitionSha256": "0a781805751446d15b9f1e9e4bc14ec5d129f57c0b42562f74bab673a7204589",
+      "priorRevision": 7,
+      "reason": "Recorded pre-landing review & fixer notes from boot-u46-u50-customization-review"
     }
   ],
   "definitionSha256": "0a781805751446d15b9f1e9e4bc14ec5d129f57c0b42562f74bab673a7204589",
