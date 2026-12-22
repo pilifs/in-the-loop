@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-054808-boot-u31-u35-actuato-u34-28948c97",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/51441 on the pinned landed change",
+  "description": "Spring Boot #51441 · LDAP health when the protocol version is absent",
+  "purpose": "test",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "public:jvm"
+    ]
+  },
+  "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+  "case": "pr-spring-boot-51441-29ba41b9a34e",
+  "batch": {
+    "id": "boot-u31-u35-actuator-observations",
+    "row": "u34",
+    "work": "28948c97c54badac2ea007143d1455d2f0edaa18d7c722d51753096359d34e04"
+  },
+  "submitted": {
+    "run": "single-boot-u31-u35-actuator",
+    "phase": "domain",
+    "at": "2026-12-22T05:48:08Z"
+  },
+  "needs": [
+    {
+      "readiness": "a36d82713b647a750431c5d05a1d59c49eeb208362b412860171676aa678deef"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 3,
+    "memory": "6G",
+    "duration": "10m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/51441/67d7523f522a6925ea4357da12ea3531ed18f628-fcd2c9a98d7a6a9ab5b48559a57e4ffb2d504220 2bc2cfb86cfc0f2340270eef6f4ffd68a25ff0fd9860ffdec14f64c66aea6f2d",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "verification/projects/spring-projects/spring-boot/51441/67d7523f522a6925ea4357da12ea3531ed18f628-fcd2c9a98d7a6a9ab5b48559a57e4ffb2d504220/runs"
+  ],
+  "projectWork": {
+    "directory": "verification/projects/spring-projects/spring-boot/51441/67d7523f522a6925ea4357da12ea3531ed18f628-fcd2c9a98d7a6a9ab5b48559a57e4ffb2d504220",
+    "key": "2bc2cfb86cfc0f2340270eef6f4ffd68a25ff0fd9860ffdec14f64c66aea6f2d",
+    "inputs": {
+      "verification/projects/spring-projects/spring-boot/51441/67d7523f522a6925ea4357da12ea3531ed18f628-fcd2c9a98d7a6a9ab5b48559a57e4ffb2d504220/comparison.json": "19dd7e3d35441e48435d2b47a91e1df90ae2ff54e54de601b3dc2687d9f851ac",
+      "verification/projects/spring-projects/spring-boot/51441/67d7523f522a6925ea4357da12ea3531ed18f628-fcd2c9a98d7a6a9ab5b48559a57e4ffb2d504220/plan.json": "c6c615ea515d0b3b75f63671319fdb02d8e7e68c90d83527b55d1bdeafaf15a7",
+      "verification/projects/spring-projects/spring-boot/51441/67d7523f522a6925ea4357da12ea3531ed18f628-fcd2c9a98d7a6a9ab5b48559a57e4ffb2d504220/handoff.json": "11eba3c9cefe2169403a726f4edcb90082f6b5e8f28c6ae6aae245b6f0aad459",
+      "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+      "llm-dlc/tools/project_evidence.py": "5cb68108d853fe9efd1cf866be1217d6ffdb1fa23d83a3a5f444c6096c540228",
+      "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+      "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+      "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+      "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+      "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+      "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+      "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+      "verification/projects/spring-projects/spring-boot/51441/67d7523f522a6925ea4357da12ea3531ed18f628-fcd2c9a98d7a6a9ab5b48559a57e4ffb2d504220/public/comparison.json": "a8c3b37225712b062ab332c6b6696eaddaa72ce9a3110e75e66e365d0fb3ff5e",
+      "verification/projects/spring-projects/spring-boot/51441/67d7523f522a6925ea4357da12ea3531ed18f628-fcd2c9a98d7a6a9ab5b48559a57e4ffb2d504220/public/runtime.json": "5110abbc56b8103bcfa02d5e2f89e8db148e5dbc4f9f8689675a713bd083fac6",
+      "verification/projects/spring-projects/spring-boot/51441/67d7523f522a6925ea4357da12ea3531ed18f628-fcd2c9a98d7a6a9ab5b48559a57e4ffb2d504220/public/caller/Doubles.java": "21e5ab0b9b708a11c26b24072ff50b35f30dc33040018f1f29fa5120bc39cbb3",
+      "verification/projects/spring-projects/spring-boot/51441/67d7523f522a6925ea4357da12ea3531ed18f628-fcd2c9a98d7a6a9ab5b48559a57e4ffb2d504220/public/caller/PublicCaller.java": "8d3c154e8947ca0899a4f2234bad5ff8a5f60c0a3dfa22ab73478b1db1082ec7",
+      "verification/projects/spring-projects/spring-boot/51441/67d7523f522a6925ea4357da12ea3531ed18f628-fcd2c9a98d7a6a9ab5b48559a57e4ffb2d504220/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+    }
+  },
+  "format": 6
+}

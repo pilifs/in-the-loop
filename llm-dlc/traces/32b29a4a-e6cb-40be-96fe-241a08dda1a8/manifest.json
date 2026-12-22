@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T06:30:28.295Z",
-  "duration_seconds": 551226,
+  "ended": "2026-12-22T06:30:44.790Z",
+  "duration_seconds": 551242,
   "stats": {
     "turns": 19,
-    "api_calls": 758,
-    "tool_calls": 813,
+    "api_calls": 759,
+    "tool_calls": 814,
     "tool_errors": 12,
     "compactions": 6,
     "peak_context_tokens": 561656,
     "usage": {
-      "input_tokens": 1522,
-      "output_tokens": 1316110,
-      "cache_read_input_tokens": 231034350,
-      "cache_creation_input_tokens": 3511602
+      "input_tokens": 1524,
+      "output_tokens": 1317297,
+      "cache_read_input_tokens": 231586181,
+      "cache_creation_input_tokens": 3513436
     }
   },
   "tools": {
-    "Bash": 762,
+    "Bash": 763,
     "Read": 25,
     "Write": 20,
     "Edit": 6
@@ -148,24 +148,24 @@
     {
       "index": 6,
       "started": "2026-12-22T04:47:42.752Z",
-      "ended": "2026-12-22T06:30:28.295Z",
+      "ended": "2026-12-22T06:30:44.790Z",
       "turns": 4,
-      "api_calls": 89,
+      "api_calls": 90,
       "usage": {
-        "input_tokens": 180,
-        "output_tokens": 229421,
-        "cache_read_input_tokens": 29375900,
-        "cache_creation_input_tokens": 536457
+        "input_tokens": 182,
+        "output_tokens": 230608,
+        "cache_read_input_tokens": 29927731,
+        "cache_creation_input_tokens": 538291
       },
-      "peak_context_tokens": 551833
+      "peak_context_tokens": 553667
     }
   ],
   "log": {
-    "sha256": "0796624ec6c72fb27a1267b322f7b948553093c3196b2dc53cfe36df1b1070fa",
-    "bytes": 7389131,
-    "lines": 5537,
+    "sha256": "6a62639c3d16dc61c888c1a20827a1d7ac5ae3550ff606b7485af699626ef40a",
+    "bytes": 7397098,
+    "lines": 5545,
     "gzip_bytes": null,
-    "cutId": "88a86e73bc04bdd8954ef07efb40325faff44c590fac8268fb74df4dfadde1c8",
+    "cutId": "6214127d3b6868ce26bafeb66a388f6d1c71508eb83c30390b0dfe6a118a3372",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -354,6 +354,14 @@
       "summary": "Let a caller's deployment name a kept class path scope",
       "body": "A deployment in a caller's runtime.json takes its class path from the readiness receipt of its setup task. Until now it could take the runtime scope only. Setup of boot-u31-u35-actuator kept each Spring Boot module's testRuntimeClasspath beside its runtime scope, because those modules have the context runner in their test scope alone and that scope is one resolution by the build, where the runtime scope joined with a test module's (as in boot-u26-u30) is none. The proof stage could not use what setup had kept.\n\nproject_evidence.scoped_runtime now passes a deployment's \"scope\" to jobs/classpath.py (default: the runtime scope, as before) and records the scope in classpathFrom. Nothing else changes: the worker's trimmed receipt lists bundle files of the runtime scope only, and a dependency of another scope is found there by its coordinates and digest, which classpath.dependency already did.\n\nA new unit test covers the host and the isolated worker reading the same class path for a named scope, the refusal of a scope the task did not keep, and finding a test-only dependency without a bundle path. The seven tests of test_project_classpath.py pass in 0.02 s, the direct tests pass (36 suites, 807 tests), the test lint agrees with the inventory and the link check finds no unresolved link. jobs/README.md names the option where it describes a deployment's receipt class path.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "0796624ec6c72fb27a1267b322f7b948553093c3196b2dc53cfe36df1b1070fa"
+    },
+    {
+      "change_id": "wpnpooxmrlvnwopqqomvmmoxustzownw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 30 Spring Boot actuator histories (verification pending)",
+      "body": "The brief boot-u31-u35-actuator asks what a caller observes before and after five merged Spring Boot pull requests: #50373 (parent links in the mappings report), #49942 (an invalid regular expression given to the env endpoint), #50273 (a configuration properties bean behind a class-based proxy), #51441 (LDAP health without a protocol version) and #50799 (gRPC health with overall health disabled). This commit registers the plan of each comparison before anything is measured: the caller sources, the class path each side runs on, and the predicted return of every history on both revisions.\n\nThere are 30 histories: the brief's 20 rows and 10 this run adds. The added rows run the landed regression test of #50373, which no setup task could run; call the env endpoint through its web extension and through Spring MVC's actuator handler; cover a proxy whose target cannot be obtained, one whose target is replaced, and the order of beans in the configprops report; use a real LdapTemplate; and ask the gRPC health service what a client is told once overall health is disabled. The last is registered as a remaining defect: the overall name keeps answering SERVING.\n\nThree cases (#50373, #50273, #50799) take their class path from the module's testRuntimeClasspath, which the preceding commit lets a deployment name; the other two use the runtime scope. The three 3.5.x cases compile and run on Temurin 17.0.21+9, as setup built them.\n\nChecked before registration: every caller compiles against both sides' class paths (compile only, no caller was run); project_plan.py check exits 0 with no first blocker for all five; the worker's reading of each class path equals the host's; the direct tests pass (36 suites, 807 tests).\n\nJobs of batch boot-u31-u35-actuator-observations: 20261222-054808-boot-u31-u35-actuato-u31-3b82642d, 20261222-054808-boot-u31-u35-actuato-u32-1644282a, 20261222-054808-boot-u31-u35-actuato-u33-eecc924e, 20261222-054808-boot-u31-u35-actuato-u34-28948c97 and 20261222-054808-boot-u31-u35-actuato-u35-96f6585d.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "6a62639c3d16dc61c888c1a20827a1d7ac5ae3550ff606b7485af699626ef40a"
     }
   ],
   "logs": {
@@ -561,6 +569,15 @@
       "lines": 5537,
       "gzip_bytes": null,
       "cutId": "88a86e73bc04bdd8954ef07efb40325faff44c590fac8268fb74df4dfadde1c8",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "6a62639c3d16dc61c888c1a20827a1d7ac5ae3550ff606b7485af699626ef40a": {
+      "url": null,
+      "bytes": 7397098,
+      "lines": 5545,
+      "gzip_bytes": null,
+      "cutId": "6214127d3b6868ce26bafeb66a388f6d1c71508eb83c30390b0dfe6a118a3372",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }

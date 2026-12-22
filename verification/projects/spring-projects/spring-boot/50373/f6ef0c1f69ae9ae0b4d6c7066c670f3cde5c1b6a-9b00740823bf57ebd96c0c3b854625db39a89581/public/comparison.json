@@ -1,0 +1,158 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/50373",
+  "revisions": {
+    "parent": "f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a",
+    "fix": "9b00740823bf57ebd96c0c3b854625db39a89581"
+  },
+  "entry": "org.springframework.boot.actuate.web.mappings.MappingsEndpoint",
+  "questions": [
+    {
+      "id": "U31.1",
+      "role": "Intent",
+      "basis": "The two instances have different IDs and `child.getParent().getId()` is `P`.",
+      "deployment": "runtime",
+      "control": "U31.3",
+      "expected": {
+        "parent": {
+          "return": "asked on C; keys [C, P]; under C: parentId C; under P: parentId null; live: C -> P -> null"
+        },
+        "fix": {
+          "return": "asked on C; keys [C, P]; under C: parentId P; under P: parentId null; live: C -> P -> null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.web.mappings.MappingsEndpoint"
+      ],
+      "args": [
+        "child"
+      ],
+      "history": "Read the descriptor keyed by `C` with the link `C → P`.",
+      "prediction": "The ID is `C` → `P`. Both keys must resolve.",
+      "refutation": "A missing descriptor, a null child link or a self-reference on the merge."
+    },
+    {
+      "id": "U31.2",
+      "role": "Variation",
+      "basis": "Reversing the single relationship exchanges the two roles while retaining the same names.",
+      "deployment": "runtime",
+      "control": "U31.3",
+      "expected": {
+        "parent": {
+          "return": "asked on P; keys [C, P]; under P: parentId P; under C: parentId null; live: P -> C -> null"
+        },
+        "fix": {
+          "return": "asked on P; keys [C, P]; under P: parentId C; under C: parentId null; live: P -> C -> null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.web.mappings.MappingsEndpoint"
+      ],
+      "args": [
+        "reversed"
+      ],
+      "history": "Reverse only the direction of the link, making `P` the reporting child of `C`.",
+      "prediction": "The ID under `P` is `P` → `C`.",
+      "refutation": "The merged link still points at `P` or disappears."
+    },
+    {
+      "id": "U31.3",
+      "role": "Control",
+      "basis": "The root has no outgoing edge.",
+      "deployment": "runtime",
+      "control": "U31.3",
+      "expected": {
+        "parent": {
+          "return": "asked on P; keys [P]; descriptors 1; under P: parentId null; live: P -> null"
+        },
+        "fix": {
+          "return": "asked on P; keys [P]; descriptors 1; under P: parentId null; live: P -> null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.web.mappings.MappingsEndpoint"
+      ],
+      "args": [
+        "root"
+      ],
+      "history": "Ask the endpoint on `P` alone with no parent.",
+      "prediction": "Both return one descriptor under `P` with a null parent ID.",
+      "refutation": "An invented ancestor or an absent root."
+    },
+    {
+      "id": "U31.4",
+      "role": "Challenge",
+      "basis": "Walking the independently built context references gives exactly two parent edges.",
+      "deployment": "runtime",
+      "control": "U31.3",
+      "expected": {
+        "parent": {
+          "return": "mappings report asked on L; keys [C, L, P]; walk: L -> L (repeat); live: L -> C -> P -> null"
+        },
+        "fix": {
+          "return": "mappings report asked on L; keys [C, L, P]; walk: L -> C -> P -> null; live: L -> C -> P -> null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.web.mappings.MappingsEndpoint"
+      ],
+      "args": [
+        "leaf walk"
+      ],
+      "history": "Add a leaf `L` under `C` in the original tree. Start at `L` and follow returned IDs, stopping at null or the first repeat.",
+      "prediction": "The walk repeats `L` immediately → visits `L`, `C`, `P` in that order and stops at null.",
+      "refutation": "A loop, a missing key or a direct jump from `L` to `P` on the merge."
+    },
+    {
+      "id": "U31.5",
+      "role": "Challenge",
+      "basis": "The upstream regression starts a parent and a child context with `ApplicationContextRunner` and asserts that the child’s descriptor names the parent’s ID. The pinned 3.5.x build does not compile files under `module/`, so no setup task ran it (setup’s J3 and J6).",
+      "deployment": "runtime",
+      "control": "U31.3",
+      "expected": {
+        "parent": {
+          "return": "tests found 1, started 1, succeeded 0, failed 1, aborted 0, skipped 0; failure in mappingsParentIdMatchesParentContextId(): an AssertionError true"
+        },
+        "fix": {
+          "return": "tests found 1, started 1, succeeded 1, failed 0, aborted 0, skipped 0"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.web.mappings.MappingsEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.junit.platform.launcher.core.LauncherFactory"
+      ],
+      "args": [
+        "landed test"
+      ],
+      "history": "Compile `MappingsEndpointTests.java` as the landed revision has it under `module/` (Git blob `1f1522e62ebe`) beside the caller, and run that class with the JUnit Platform launcher of the module’s own test class path.",
+      "prediction": "One test is found and it fails with an assertion error → the same test passes.",
+      "refutation": "The landed test passes on the parent, fails on the landing, or is not found."
+    },
+    {
+      "id": "U31.6",
+      "role": "Control",
+      "basis": "The beans endpoint of the same module reads `getParent().getId()` and is not changed by this pull request. It is an independent report of the same three contexts.",
+      "deployment": "runtime",
+      "control": "U31.6",
+      "expected": {
+        "parent": {
+          "return": "both asked on L; mappings report keys [C, L, P]; beans report keys [C, L, P]; beans report walk: L -> C -> P -> null; live: L -> C -> P -> null"
+        },
+        "fix": {
+          "return": "both asked on L; mappings report keys [C, L, P]; beans report keys [C, L, P]; beans report walk: L -> C -> P -> null; live: L -> C -> P -> null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.web.mappings.MappingsEndpoint",
+        "org.springframework.boot.actuate.beans.BeansEndpoint"
+      ],
+      "args": [
+        "beans walk"
+      ],
+      "history": "On the tree of U31.4, ask `new BeansEndpoint(L).beans()` as well and walk its parent IDs in the same way. Read the keys of the mappings report beside it.",
+      "prediction": "Both reports list `C`, `L` and `P` on both revisions, and the beans report’s walk is `L`, `C`, `P`, null on both.",
+      "refutation": "The beans report’s chain differs between the revisions, or differs from the contexts’ own chain."
+    }
+  ]
+}

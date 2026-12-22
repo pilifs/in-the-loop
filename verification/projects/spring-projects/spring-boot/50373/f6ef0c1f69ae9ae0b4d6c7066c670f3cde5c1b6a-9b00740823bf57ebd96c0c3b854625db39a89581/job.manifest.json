@@ -1,0 +1,80 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-u31-u35-actuator-observations",
+  "created": "2026-12-22T05:48:08Z",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/50373 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "u31",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-boot/pull/50373 on the pinned landed change",
+        "description": "Spring Boot #50373 · Follow the parent links in a mappings report",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-spring-boot-50373-c4bd3787f9a0",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "e7f65d53408c9cce5668b8c8b0d2584d3fc4bc1013134d76f608015e812d50d4"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/spring-projects/spring-boot/50373/f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a-9b00740823bf57ebd96c0c3b854625db39a89581",
+          "key": "12f1d0bc76d929dc7b13454345414bf248a13a7d390425ba2b4ec50935e6dd11",
+          "inputs": {
+            "verification/projects/spring-projects/spring-boot/50373/f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a-9b00740823bf57ebd96c0c3b854625db39a89581/comparison.json": "2a48a5fa987aa2574837828097f81f3215ff6423b60633aa2269436294fa57ad",
+            "verification/projects/spring-projects/spring-boot/50373/f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a-9b00740823bf57ebd96c0c3b854625db39a89581/plan.json": "8184676eb127a227fa53385d12da0bfaaeb989658852ed887268f6f1136225e1",
+            "verification/projects/spring-projects/spring-boot/50373/f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a-9b00740823bf57ebd96c0c3b854625db39a89581/handoff.json": "bf2040057a0cf34b198dfddd323c895881c936caecd69784d6b1118b307e0ea7",
+            "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+            "llm-dlc/tools/project_evidence.py": "5cb68108d853fe9efd1cf866be1217d6ffdb1fa23d83a3a5f444c6096c540228",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/spring-projects/spring-boot/50373/f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a-9b00740823bf57ebd96c0c3b854625db39a89581/public/comparison.json": "0552d6845f06a3ecd543973bb5a8a610404da21e2082f066314c8ee65c921920",
+            "verification/projects/spring-projects/spring-boot/50373/f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a-9b00740823bf57ebd96c0c3b854625db39a89581/public/runtime.json": "42acc13e453d517e51fa8ec3f0864018f8e88e23cbf954585b9c04a3e2fef708",
+            "verification/projects/spring-projects/spring-boot/50373/f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a-9b00740823bf57ebd96c0c3b854625db39a89581/public/caller/PublicCaller.java": "7e9fead9f0ec97b1b2c3fbe8d16579afccf49f0b6d6fb9f9aa673bf7d006c3b4",
+            "verification/projects/spring-projects/spring-boot/50373/f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a-9b00740823bf57ebd96c0c3b854625db39a89581/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+            "verification/projects/spring-projects/spring-boot/50373/f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a-9b00740823bf57ebd96c0c3b854625db39a89581/public/caller/org/springframework/boot/actuate/web/mappings/MappingsEndpointTests.java": "affdfc70791653d73eeb80614d190e3e3720c5c399c71a83acdf499ca53b885b"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/50373/f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a-9b00740823bf57ebd96c0c3b854625db39a89581 12f1d0bc76d929dc7b13454345414bf248a13a7d390425ba2b4ec50935e6dd11",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-boot/50373/f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a-9b00740823bf57ebd96c0c3b854625db39a89581/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      },
+      "projectParent": "boot-u31-u35-actuator"
+    }
+  ],
+  "submitted": {
+    "run": "single-boot-u31-u35-actuator",
+    "phase": "domain"
+  }
+}
