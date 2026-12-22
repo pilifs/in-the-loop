@@ -31,137 +31,6 @@ from itl_questions import (QuestionIndex, _add_sources, _case_readings, _case_se
 from itl_support import Study, impact_breakdown, impact_summary, profile
 from itl_workspace import LIMIT, Workspace, digest, directory, inventory, opened, read, slug, write
 
-GUIDE = b"""# Questions for this checkout
-
-Run `itl questions list` from anywhere in this Git worktree.
-`itl questions inspect` shows the active definitions, bindings and private paths.
-
-Use `itl questions private` to find this worktree's drafts and saved answers.
-Use `itl questions fields --answer NAME` to explore the original evidence.
-Run another question on that input with `itl ask SCOPE/NAME --answer NAME`.
-For a private draft add `--draft TRIAL`. Use `--save NEW` for a separate answer.
-To prepare a copy for review, run `itl questions verify NAME --export FILE`
-with a new path outside the worktree. Check the full answer for private data.
-Replay also requires separate access to the intact inventory, even for a withdrawal.
-For a received answer replace --answer NAME with --file ANSWER --pin SHA256 --inventory FILE.
-Use `itl questions verify NAME --case ID` for one case and its sources. A received
-answer uses the same three options in place of NAME.
-Use `--roster` on verify, compare or challenge to find cases by result or reason.
-Replace it with `--members N` to list all IDs in a numbered group.
-Use `itl questions resume NAME --draft TRIAL` to replay a saved study and
-edit its question again. Review the suggested command before asking on new data.
-
-## Ask about your own runs
-
-Run `itl init --history` once to add shared declarations. Review them under questions/.
-After recording commands with `itl run -- PROGRAM [ARGS...]`, try these from any subdirectory.
-
-    itl ask global/outcomes --local --save before
-    itl questions where ID --local
-    itl ask global/trace --local --id ID
-    itl ask global/references --local --id ID
-    itl ask global/outcomes --local --source ID
-
-Use an invocation ID from the first answer. The lookup shows which decisions
-listed it and which outcomes have a recorded dependency path from it.
-To inspect just the saved study at its original head, use
-`itl questions where ID --answer before`.
-For a project inventory try `itl questions where ID --project NAME --input default`.
-Exit zero is the starting expectation.
-An unfinished invocation is unresolved. No command arguments or model requests are captured.
-To accept exit 1 too, run `itl questions copy global/outcomes trial` and edit the
-printed private file. Set "expected" to [{"Exit": 0}, {"Exit": 1}] and revise assumptions.
-Use the saved reading to hold the journal head fixed.
-
-    itl questions challenge before --draft global/outcomes trial --save alternative
-    itl questions compare before alternative
-    itl questions diff global/outcomes trial --as accepted
-
-After another run, save a fresh answer with --save later and compare before later.
-Add --upstream to find cases with changed inputs. Add --case ID too for the paths and sources.
-If the rule changed too, use `itl questions compare before later --cross` to
-check each rule on both histories. Add --case ID to see all four readings.
-Use `itl questions verify before --show` to reopen the original. Each saved answer
-retains a private inventory outside Git. Keep the answer pin independently.
-Use `itl questions challenge before --template` for an editable question and
-`itl questions challenge before --with QUESTION.json` to try it on that same evidence.
-Use `itl questions verify before --local --pin SHA256` to check against the journal too.
-If you recorded selections with itl pick, try `itl ask global/picks --local`.
-It switches between the earliest success and list priority on the original candidates.
-
-## Use another inventory
-
-Name projects in project.toml. For a first portable input add a [projects.demo]
-table with title, fixture = "sample.jsonl" and sha256 set to its expected digest.
-Place that approved inference inventory under projects/demo/fixtures/.
-Keep private sources outside Git. Omit fixture and use `itl questions bind demo FILE`.
-
-With a checked input, try `itl questions fields --project demo`. This lists names
-and direct links. To print a first editable question for an expected exit of zero,
-add `--template command exit --expect 0`. Substitute your own kind, field and JSON
-expectation. Use `--same-as FIELD` to compare two fields on one observation
-or `--matches RELATION LABEL FIELD` for one linked field. Set question.where to
-filter cases and context and group_by to break counts down by other fields.
-To create a private draft before any
-question is in Git, use the following with your own field names.
-
-    itl questions fields --project demo --template command exit --expect 0 --draft results trial
-    itl ask demo/results --draft trial --save first
-    itl questions diff demo/results trial
-
-Review the proposed patch before adding a question to Git. For an approved
-fixture, add --check CASE for each example you want a fresh checkout to test.
-Include an example where the question should abstain. Review the proposed
-values and IDs against the source. After adoption run itl questions check demo/results.
-
-To see the values of one field, add --values KIND FIELD to questions fields.
-This can print private data. To compare two trials on the same tasks, try
-
-    itl questions fields --project demo --template check passed --by task --pair trial before after --draft change trial
-
-Repeat --by for a combination such as task and reader. Filter both trials
-with --where FIELD JSON. To keep both readings when the earlier trial
-used a cache, add --when before cached true. Add --also FIELD for a second measure.
-
-To count cases across inputs, use the same --by fields with --expect or --matches.
-For any number of runs per task, try --template job passed --by task --repeats.
-One disagreement settles a case. Agreement needs two or more records and no gaps.
-Save one answer per input with --input NAME --save LABEL. Run
-`itl questions compare LEFT RIGHT --cross` to see which expectations hold on both.
-
-To count observations, save this as questions/overview.json and run
-`itl ask global/overview --project demo`. Use --json for the checked result.
-
-    {"schema":"itl-question/v1","title":"What was recorded?","operation":"overview"}
-
-Project questions live in projects/<id>/questions/.
-To count outcomes against a plan, use an itl-frequency/v1 question like this.
-
-    {"schema":"itl-frequency/v1","operation":"frequency","title":"Did the checks pass?",
-     "input":"default","question":{"kind":"check","by":["task"],"where":{},"measure":"status"},
-     "expected":["passed"],"roster":["build","test"],"examples":["test"],
-     "assumptions":"Expect one recorded pass per scheduled task."}
-
-For evidence requirements, export the Python kit with `itl python --inference DIR`
-and `itl python --support DIR`. Use Projection to record evidence and cases.
-To inspect an existing plan, use `itl questions fields --project demo`
-and add --support GROUP for its values and gaps. Add --complete to
-require every value, --agreement N to require N named origins with no
-conflict or --threshold N YES NO to test for at least N YES votes.
-Use --draft NAME TRIAL to start privately, ask each with --save and
-compare the saved readings with `itl questions compare BEFORE AFTER`.
-After saving a hypothetical withdrawal, use `itl questions recovery NAME`
-to see which original records would restore each intact conclusion.
-Add --restore-each to see which single record would restore the most.
-Use `itl questions impact NAME` to test further losses one at a time.
-Add `--by-origin` to test losing a whole source, or `--case ID` to inspect one case.
-Add --id ID for one record and the cases that need it.
-Use `itl questions copy global/overview trial` to make an editable private copy.
-Try it with `itl ask global/overview --project demo --draft trial --save first`.
-Recheck it with `itl questions verify first`. Review a candidate change with
-`itl questions diff global/overview trial`. No command here runs project code.
-"""
-MANIFEST = b'schema = "itl-project/v1"\n'
 ERRORS = (OSError, ValueError, TypeError, IndexError, KeyError, OverflowError, RecursionError)
 
 
@@ -251,41 +120,25 @@ HISTORY_QUESTIONS = {
 }
 
 
-def initialize(ws, history=False):
-    # Check all destinations before filling in a missing file.
+def add_history_questions(ws):
+    """Fill in the missing questions about recorded runs. Check every destination first."""
+    settings(ws)
     missing = {}
-    files = {"project.toml": MANIFEST, "README.md": GUIDE}
-    if history:
-        for key, spec in HISTORY_QUESTIONS.items():
-            files[f"questions/{key}.json"] = (json.dumps(spec, indent=2) + "\n").encode()
-    for name, data in files.items():
-        path = ws.itl / name
+    for key, spec in HISTORY_QUESTIONS.items():
+        name = f".itl/questions/{key}.json"
         try:
-            raw = read(path)
-            if name == "project.toml":
-                projects, _ = manifest(raw)
-                for name, config in projects.items():
-                    check_source(config)
-                    for slot in config.get("inputs", {}):
-                        check_source(source_settings(name, config, slot))
-            elif name == "README.md":
-                raw.decode("utf-8")
-            else:
-                require(declaration(raw)["operation"] == HISTORY_QUESTIONS[path.stem]["operation"],
-                        "another operation already uses this question name")
+            require(declaration(read(ws.root / name))["operation"] == spec["operation"],
+                    "another operation already uses this question name")
         except FileNotFoundError:
-            missing[path] = data
+            missing[name] = (json.dumps(spec, indent=2) + "\n").encode()
         except ERRORS as exc:
-            raise ValueError(f"conflict at .itl/{name} · {diagnostic(exc)}") from None
-    for path, data in missing.items():
-        write(path, data)
-    if history:
-        for name in files:
-            print("Added" if ws.itl / name in missing else "Kept", ".itl/" + name)
-        print("Review the shared questions, then try itl ask global/outcomes --local")
-    else:
-        print("Created" if missing else "Kept", ".itl/README.md and .itl/project.toml")
-        print("Start with itl questions list or add questions about your runs with itl init --history")
+            raise ValueError(f"conflict at {name} · {diagnostic(exc)}") from None
+    for name, data in missing.items():
+        write(ws.root / name, data)
+    for key in HISTORY_QUESTIONS:
+        name = f".itl/questions/{key}.json"
+        print("Added" if name in missing else "Kept", name)
+    print("Review the shared questions, then try itl ask global/outcomes --local")
 
 
 def declaration(raw):
@@ -1841,9 +1694,10 @@ def parser(argv=None):
     unbuilt = _Unbuilt()
     cli = argparse.ArgumentParser(prog="itl", allow_abbrev=False)
     commands = cli.add_subparsers(dest="action", required=True, prog="itl")
-    init = commands.add_parser("init", help="create the guide and manifest", allow_abbrev=False)
-    init.add_argument("--history", action="store_true",
-                      help="also add shared outcomes, picks, trace and references questions for itl run")
+    # The program itself sets up a project. Only the shared questions are added here.
+    init = commands.add_parser("init", help="add shared questions about recorded runs", allow_abbrev=False)
+    init.add_argument("--history", action="store_true", required=True,
+                      help="add shared outcomes, picks, trace and references questions for itl run")
     catalog = commands.add_parser("questions", help="discover and customize project questions",
                                   description="Received an answer? Start with itl questions verify --file ANSWER "
                                               "--pin SHA256 --inventory FILE --show. Use the same files with "
@@ -2140,7 +1994,7 @@ REPLAYS = dict(verify=verify, challenge=challenge, recovery=recovery, impact=imp
 
 def run(ws, args, modules):
     if args.action == "init":
-        return initialize(ws, args.history)
+        return add_history_questions(ws)
     command = getattr(args, "command", None)  # ask has none
     if command == "private":
         return private_listing(ws, args.recent)

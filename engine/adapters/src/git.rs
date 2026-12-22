@@ -69,6 +69,16 @@ pub fn root(cwd: &Path) -> io::Result<PathBuf> {
     Ok(path)
 }
 
+/// Name the checked-out branch. None if HEAD is detached.
+pub fn branch(cwd: &Path) -> io::Result<Option<String>> {
+    let result = git(cwd).args(["symbolic-ref", "--quiet", "--short", "HEAD"]).output()?;
+    match result.status.code() {
+        Some(0) => Ok(Some(String::from_utf8_lossy(&result.stdout).trim_end().to_owned())),
+        Some(1) => Ok(None),
+        _ => Err(Error::new(ErrorKind::InvalidData, "unreadable Git HEAD")),
+    }
+}
+
 pub(crate) fn full_id(id: &str) -> bool {
     matches!(id.len(), 40 | 64) && id.bytes().all(|b| b.is_ascii_hexdigit())
 }

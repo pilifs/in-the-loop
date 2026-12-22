@@ -2105,8 +2105,8 @@ def show(report, *, root=None, replayed=False):
     if "catalog" in report:
         print("Find your drafts and saved answers with itl questions private.")
         if report["guide"]:
-            print("Start at", here(root, report["guide"]))
-        elif report["catalog"]:
+            print("This project's guide is", here(root, report["guide"]))
+        if report["catalog"]:
             print("Run itl ask SCOPE/NAME. For a shared question add --project PROJECT or --local.")
         for key, value in report.get("paths", {}).items():
             print(key, value or "unavailable")
@@ -2122,9 +2122,7 @@ def show(report, *, root=None, replayed=False):
                 target = " --project " + project if q["scope"] == "global" else ""
                 print("  Test examples with itl questions check", q["id"] + target)
         if not report["catalog"]:
-            print("No questions here yet.", f'Follow {here(root, report["guide"])} to add one.' if report["guide"]
-                  else "Run itl init to add a guide.")
-            print("For your recorded runs try itl init --history.")
+            print("No questions here yet. For your recorded runs try itl init --history.")
         elif any(q["id"] == "global/outcomes" for q in report["catalog"]):
             print("For your recorded runs try itl ask global/outcomes --local.")
             print("Have an invocation ID? Run itl questions where ID --local from here.")

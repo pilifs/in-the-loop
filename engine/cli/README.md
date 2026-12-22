@@ -22,6 +22,23 @@ creates a private folder with an HTML page and its sample data.
 The demo and recording commands work without project initialization. No hook, service, telemetry, network request, Git or agent configuration change is needed.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
 
+## Set up a project
+
+Run `itl init` in a Git project, or ask an agent working there to do it.
+
+```sh
+itl init
+```
+
+It adds `.itl/README.md`, [a short guide](src/init/guide.md) to recording for the people and agents who work there,
+and `.itl/project.toml`. Then it lists what is left: point others to the guide, commit,
+record a quick check and link it to that commit. It names the branch, or jj if the checkout uses it.
+You decide which steps to take and what the files say. Existing files are kept, and nothing else is changed or committed.
+Run it again to see what is left. Python is not needed.
+
+A repository is one project by default, even a monorepo.
+[List projects in `.itl/project.toml`](#set-up-one-git-worktree) only if you want to split it.
+
 ## Reopen a session
 
 In an ordinary Git checkout, prefix the command you already use with `itl run --`.
@@ -1397,8 +1414,7 @@ group because different streams can reuse IDs. For other analyses, use the
 
 ### Set up one Git worktree
 
-`itl init` creates only `.itl/README.md` and `.itl/project.toml` at the Git root.
-It preserves an existing guide and valid settings, reports conflicts and never stages changes.
+Questions need the `.itl/project.toml` that [`itl init`](#set-up-a-project) adds at the Git root.
 Listing and answering do not initialize anything. An ordinary nested directory uses the outer worktree.
 A submodule or nested repository has its own root.
 The catalog reads JSON declarations directly under `.itl/questions/` and `.itl/projects/<id>/questions/` for registered projects.
@@ -1406,7 +1422,7 @@ Both IDs and question basenames match `[a-z][a-z0-9-]*`. The project ID `global`
 The same question name can appear in different scopes. No scope shadows another.
 Malformed declarations are reported alongside the valid entries. Listing reads no evidence or drafts.
 
-This is a minimal private project manifest. Replace the placeholder with the expected inventory SHA-256 before binding.
+A question about a separate inventory needs a project to hold it. This is a minimal private project manifest. Replace the placeholder with the expected inventory SHA-256 before binding.
 
 ```toml
 schema = "itl-project/v1"

@@ -1299,7 +1299,7 @@ fn one_inert_catalog_per_git_worktree_including_nested_and_linked_projects() {
     assert_eq!(good(it(&a, &list)), catalog);
     assert_eq!(good(it(&b, &list)), catalog);
     let from_service = good(it(&a, &["questions", "list"]));
-    assert!(from_service.contains("Start at ../../.itl/README.md"));
+    assert!(from_service.contains("This project's guide is ../../.itl/README.md"));
     assert!(from_service.contains("../../.itl/questions/count.json"));
     assert_eq!(snapshot(&repo), before);
     assert!(!tmp.path().join("state").exists());
@@ -1331,6 +1331,126 @@ fn one_inert_catalog_per_git_worktree_including_nested_and_linked_projects() {
         assert_eq!(fs::read_to_string(saved.trim()).unwrap(), question);
         assert!(!it(dir, &["questions", "copy", "global/count", "local"]).status.success());
     }
+}
+
+#[test]
+fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let below = repo.join("src");
+    fs::create_dir(&below).unwrap();
+    let untouched = snapshot(&repo);
+    let bare = good(itl(&repo, &["init"]).current_dir(&below).output().unwrap());
+    assert!(bare.starts_with("Added .itl/README.md\nAdded .itl/project.toml\n") && bare.contains("  1. Put itl on your PATH"), "{bare}");
+    let mut after = snapshot(&repo);
+    after.retain(|path, _| !path.starts_with(repo.join(".itl")));
+    assert_eq!(after, untouched);
+    assert_eq!(fs::read(repo.join(".itl/README.md")).unwrap(), include_bytes!("../src/init/guide.md"));
+
+    symlink(env!("CARGO_BIN_EXE_itl"), tmp.path().join("itl")).unwrap();
+    let path = format!("{}:/usr/bin:/bin", tmp.path().display());
+    let init = || {
+        let out = good(itl(&repo, &["init"]).env("PATH", &path).output().unwrap());
+        assert!(out.starts_with("Kept .itl/README.md\nKept .itl/project.toml\n"), "{out}");
+        out.lines().skip(2).filter(|line| !line.is_empty()).map(|line| line.trim().to_owned()).collect::<Vec<_>>()
+    };
+    // Each file that agents read first replaces the project's introduction.
+    assert!(init()[1].ends_with("to a new README.md:"));
+    fs::write(repo.join("README.md"), "App").unwrap();
+    assert!(init()[1].ends_with("to README.md:"));
+    fs::write(repo.join("CLAUDE.md"), "Rules\n").unwrap();
+    fs::write(repo.join("AGENTS.md"), "Rules\n").unwrap();
+    let left = init();
+    let (record, link) = ("Record a quick check, one that passes in seconds:", "Link the check to the commit it supports:");
+    assert_eq!(left[1], "1. Point others to the guide. Add a line like this to AGENTS.md or CLAUDE.md:");
+    assert_eq!(left[3..7], ["2. Commit only .itl and that line. This checkout uses Git, on branch main.", &format!("3. {record}"),
+                            "itl run --label \"NAME\" -- COMMAND", &format!("4. {link}")]);
+
+    // Follow the list. Only Git keeps a branch checked out in a checkout set up for both.
+    fs::write(repo.join("CLAUDE.md"), format!("Rules\n{}\n", left[2])).unwrap();
+    let commit = |tool| format!("1. Commit only .itl and the line in CLAUDE.md. This checkout uses {tool}.");
+    assert_eq!(init()[1], commit("Git, on branch main"));
+    git(&repo, &["checkout", "-q", "--detach"]);
+    assert_eq!(init()[1], commit("Git, with no branch checked out"));
+    fs::create_dir(repo.join(".jj")).unwrap();
+    let left = init();
+    assert_eq!((&left[1], left[4].as_str()), (&commit("jj"), "3. Link the check to the commit it supports, where HEAD is jj's @-:"));
+    git(&repo, &["checkout", "-q", "main"]);
+    let save = |files: &[&str]| {
+        git(&repo, &[&["add"], files].concat());
+        git(&repo, &[&["-c", "user.name=A", "-c", "user.email=a@example.invalid", "commit", "-qm", "setup", "--"], files].concat());
+    };
+    save(&[".itl/README.md", "CLAUDE.md"]);
+    assert_eq!(init()[1], commit("Git, on branch main"));
+    save(&[".itl"]);
+    assert_eq!(init()[1], format!("1. {record}"));
+
+    // A check that fails is recorded, but there is nothing to link yet.
+    assert!(!itl(&repo, &["run", "--", "false"]).status().unwrap().success());
+    assert_eq!(init()[1], format!("1. {record}"));
+    good(itl(&repo, &["run", "--label", "type check", "--", "true"]).output().unwrap());
+    let left = init();
+    assert_eq!(left[1], "1. Link \"type check\" to the commit it supports:");
+    let assertion = read(&repo, &left[2].strip_prefix("itl ").unwrap().split(' ').collect::<Vec<_>>());
+    let head = git(&repo, &["rev-parse", "--short=12", "HEAD"]);
+    assert_eq!(init(), [format!("Ready. \"type check\" passed and is linked to commit {}.", head.trim())]);
+    read(&repo, &["withdraw", assertion.split_whitespace().nth(1).unwrap()]);
+    assert_eq!(init(), left);
+
+    // Nothing is written through a link that leaves the project.
+    fs::rename(repo.join(".itl"), tmp.path().join("outside")).unwrap();
+    symlink("../outside", repo.join(".itl")).unwrap();
+    fs::remove_file(tmp.path().join("outside/README.md")).unwrap();
+    assert!(!itl(&repo, &["init"]).status().unwrap().success());
+    assert!(!tmp.path().join("outside/README.md").exists());
+}
+
+#[test]
+fn every_command_in_the_project_guide_works_as_written() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    read(&repo, &["init"]);
+    let guide = fs::read_to_string(repo.join(".itl/README.md")).unwrap();
+    let (mut commands, mut block) = (Vec::new(), false);
+    for line in guide.lines() {
+        if line.starts_with("```") { block = !block; }
+        else if block { commands.push(line); }
+        else if line.starts_with("| ") { commands.extend(line.split('`').skip(1).step_by(2)); }
+    }
+    assert!(commands.len() > 12 && commands.iter().all(|c| c.contains("itl ")), "{commands:?}");
+
+    symlink(env!("CARGO_BIN_EXE_itl"), tmp.path().join("itl")).unwrap();
+    for (client, stream) in [
+        ("claude", r#"{"type":"system","subtype":"init","session_id":"a"}
+{"type":"result","session_id":"a","subtype":"success"}"#),
+        ("codex", r#"{"type":"turn.started"}
+{"type":"turn.completed"}"#),
+        ("agy", r#"{"event":"init","conversation_id":"a"}
+{"event":"result","result":{"conversation_id":"a","status":"SUCCESS"}}"#),
+    ] { script(&tmp.path().join(client), &format!("cat <<'END'\n{stream}\nEND")); }
+    let path = format!("{}:/usr/bin:/bin", tmp.path().display());
+    // The guide names its placeholders in capitals. Earlier commands print the IDs.
+    let mut names = vec![("COMMAND", "true".to_owned()), ("PROMPT", "hello".to_owned())];
+    for written in commands {
+        let line = names.iter().fold(written.to_owned(), |line, (name, value)| line.replace(name, value));
+        let out = command(&repo, "sh").args(["-c", &line]).env("PATH", &path).output().unwrap();
+        let notes = String::from_utf8_lossy(&out.stderr).into_owned();
+        assert!(out.status.success() && !notes.contains("capture"), "{line}\n{out:?}");
+        let printed = String::from_utf8(out.stdout).unwrap();
+        let words = |text: &str, at| text.split_whitespace().nth(at).unwrap().to_owned();
+        if written.contains("COMMAND") && names.len() == 2 {
+            names.extend([("SESSION", words(&notes, 2)), ("INVOCATION", words(&notes, 4)), ("ID", words(&notes, 4))]);
+        } else if written.starts_with("itl link") {
+            names.push(("ASSERTION", words(&printed, 1)));
+        } else if written.starts_with("itl why") {
+            assert!(printed.contains("unit tests"), "{printed}");
+        } else if written.starts_with("itl events --from") {
+            assert!(printed.contains("StartupMeasured"), "{printed}");
+        }
+    }
+    assert_eq!(names.len(), 6);
+    let runs = read(&repo, &["sessions"]);
+    for client in ["Claude", "Codex"] { assert!(runs.contains(client), "{runs}"); }
 }
 
 #[test]

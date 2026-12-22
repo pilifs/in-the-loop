@@ -2004,12 +2004,12 @@ class Catalog(unittest.TestCase):
         for raw in ('[projects.global]', '[projects.Bad]', 'other = true', 'schema="again"'):
             self.manifest.write_text('schema="itl-project/v1"\n' + raw)
             with self.assertRaises(ValueError):
-                self.ask("init")
-            self.assertFalse((self.root / "README.md").exists())
+                self.ask("init", "--history")
+            self.assertFalse((self.root / "questions/outcomes.json").exists())
         self.root.rename(self.root.parent / "outside")
         self.root.symlink_to("outside", target_is_directory=True)
         with self.assertRaises(ValueError):
-            self.ask("init")
+            self.ask("init", "--history")
 
     def test_failed_target_never_pools_or_discards_other_answers(self):
         cmd = ("ask", "global/count", "--all")

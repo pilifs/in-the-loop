@@ -1,0 +1,122 @@
+//! Set up one Git project. Add the missing files, then list what only the people
+//! and agents working there can do. Each run looks again, so a repeat is the check.
+use crate::{catalog, report, sessions::Details, Result};
+use itl_adapters::git;
+use itl_local::Store;
+use itl_standard::{Invocation, Outcome};
+use std::{collections::HashMap, env, ffi::OsString, fs, io::{ErrorKind, Write}, path::Path};
+
+const GUIDE: &str = ".itl/README.md";
+// The same for every repository. How to split one is its owner's choice.
+const FILES: [(&str, &str); 2] = [(GUIDE, include_str!("init/guide.md")), (".itl/project.toml", "\
+# One project by default, even in a monorepo. Add [projects.NAME] tables only if you want to split it.
+schema = \"itl-project/v1\"
+")];
+/// Where agents look first. The project's own introduction is the fallback.
+const INSTRUCTIONS: [&str; 5] = ["AGENTS.md", "CLAUDE.md", ".claude/CLAUDE.md", "GEMINI.md", "README.md"];
+const HELP: &str = "usage: itl init [--history]
+
+Set up this Git project. Adds a short guide and settings under .itl/ if they are missing,
+then lists what is left to do. It changes no other file. Run it again to check.
+
+  --history  also add shared questions about recorded runs and picks";
+
+pub fn run(args: &[OsString]) -> Result<i32> {
+    let history = match &args[1..] {
+        [] => false,
+        [flag] if flag == "--history" => true,
+        [flag] if flag == "--help" || flag == "-h" => { println!("{HELP}"); return Ok(0); }
+        _ => return Err("expected itl init [--history]".into()),
+    };
+    let root = git::root(&env::current_dir()?)?;
+    add(&root)?;
+    if history {
+        let status = catalog::run(args)?;
+        if status != 0 { return Ok(status); }
+    }
+    report::print(Store::read(&root)?, false, |store, _, out| remaining(&root, store, out))?;
+    Ok(0)
+}
+
+fn add(root: &Path) -> Result<()> {
+    let folder = root.join(".itl");
+    match fs::create_dir(&folder) {
+        Err(e) if e.kind() != ErrorKind::AlreadyExists => return Err(e.into()),
+        _ => {}
+    }
+    // Following a link could write outside the project.
+    if !folder.symlink_metadata()?.is_dir() { return Err(".itl is not a folder".into()); }
+    for (name, text) in FILES {
+        match fs::File::create_new(root.join(name)) {
+            Ok(mut file) => { file.write_all(text.as_bytes())?; println!("Added {name}"); }
+            Err(e) if e.kind() == ErrorKind::AlreadyExists => println!("Kept {name}"),
+            Err(e) => return Err(format!("cannot create {name} ({e})").into()),
+        }
+    }
+    Ok(())
+}
+
+fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
+    let mut steps = Vec::new();
+    let path = env::var_os("PATH").unwrap_or_default();
+    if !env::split_paths(&path).any(|dir| dir.join("itl").is_file()) {
+        steps.push(format!("Put itl on your PATH, so the commands below work. It is at {}", env::current_exe()?.display()));
+    }
+
+    let mentions = |text: Vec<u8>| text.windows(GUIDE.len()).any(|part| part == GUIDE.as_bytes());
+    let mut present: Vec<_> = INSTRUCTIONS.into_iter().filter(|name| root.join(name).is_file()).collect();
+    let pointer = present.iter().find(|name| fs::read(root.join(name)).is_ok_and(mentions)).copied();
+    if pointer.is_none() {
+        if present.len() > 1 { present.retain(|name| *name != "README.md"); }
+        let place = if present.is_empty() { "a new README.md".into() } else { present.join(" or ") };
+        steps.push(format!("Point others to the guide. Add a line like this to {place}:\n     \
+                            Use itl to record checks worth finding again. See {GUIDE}."));
+    }
+
+    // A checkout can be set up for both. Only Git keeps a branch checked out.
+    let branch = git::branch(root)?;
+    let jj = branch.is_none() && root.join(".jj").is_dir();
+    let head = git::resolve(root, "HEAD").ok();
+    let committed = |name: &str| head.as_ref().and_then(|head| git::file(root, &head.id, name, 1 << 20).ok());
+    if FILES.iter().any(|(name, _)| committed(name).is_none())
+        || !INSTRUCTIONS.into_iter().filter_map(committed).any(mentions)
+    {
+        let line = pointer.map_or("that line".into(), |name| format!("the line in {name}"));
+        let tool = match branch {
+            Some(branch) => format!("Git, on branch {branch}"),
+            None if jj => "jj".into(),
+            None => "Git, with no branch checked out".into(),
+        };
+        steps.push(format!("Commit only .itl and {line}. This checkout uses {tool}."));
+    }
+
+    // After the commit, so that the check starts from the commit it is linked to.
+    let details = Details::display(store, out)?;
+    let view = store.view();
+    let name = |row: &Invocation| details.label(row.id).map_or_else(|| row.id.to_string(), |text| format!("{text:?}"));
+    let passed = || view.invocations().rev().filter(|row| row.outcome == Some(Outcome::Exit(0)));
+    let latest = passed().next();
+    if latest.is_none() {
+        steps.push("Record a quick check, one that passes in seconds:\n     itl run --label \"NAME\" -- COMMAND".into());
+    }
+
+    let sessions: HashMap<_, _> = view.claims().filter(|c| c.withdrawn_by.is_none())
+        .map(|c| (c.session, &c.commit)).collect();
+    let links: HashMap<_, _> = details.links.values().filter(|l| l.withdrawn_by.is_none())
+        .map(|l| (l.invocation, &l.commit)).collect();
+    let linked = passed().find_map(|row| links.get(&row.id).or_else(|| sessions.get(&row.session)).map(|commit| (row, commit)));
+    if linked.is_none() {
+        let (check, id) = latest.map_or(("the check".into(), "INVOCATION".into()), |row| (name(row), row.id.to_string()));
+        let note = if jj { ", where HEAD is jj's @-" } else { "" };
+        steps.push(format!("Link {check} to the commit it supports{note}:\n     itl link --invocation {id} HEAD"));
+    }
+
+    if let (true, Some((row, commit))) = (steps.is_empty(), linked) {
+        writeln!(out, "Ready. {} passed and is linked to commit {}.", name(row), &commit.to_string()[..12])?;
+        return Ok(());
+    }
+    writeln!(out, "\nLeft to do:")?;
+    for (number, step) in steps.iter().enumerate() { writeln!(out, "  {}. {step}", number + 1)?; }
+    writeln!(out, "Skip what the user doesn't want. Run itl init again to see what is left.")?;
+    Ok(())
+}

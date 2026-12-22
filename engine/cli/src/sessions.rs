@@ -93,6 +93,8 @@ impl Details {
 
     pub fn complete(&self) -> bool { self.incomplete.is_empty() }
 
+    pub fn label(&self, invocation: Id) -> Option<&str> { self.labels.get(&invocation).map(String::as_str) }
+
     pub fn active<'a>(&'a self, commit: &'a Oid) -> impl Iterator<Item = (Id, Id)> + 'a {
         self.links.iter().filter(move |(_, l)| &l.commit == commit && l.withdrawn_by.is_none())
             .map(|(&id, link)| (id, link.invocation))

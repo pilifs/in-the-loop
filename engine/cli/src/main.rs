@@ -4,6 +4,7 @@ mod events;
 mod catalog;
 mod impact;
 mod inference;
+mod init;
 mod pick;
 mod report;
 mod sessions;
@@ -20,7 +21,7 @@ fn help() {
     println!("itl  ·  local agent history
 
   itl demo DIRECTORY                Try an offline review in a new folder, no project needed
-  itl init                         Create a guide and manifest in the Git root's .itl/
+  itl init                         Set up this Git project and list what is left to do
   itl init --history               Add shared questions about your recorded runs and picks
   itl ask global/outcomes --local  Count unexpected results in this worktree's journal
   itl questions list [--json]      Discover shared and project questions
@@ -217,7 +218,8 @@ fn withdraw(root: &Path, assertion: Id) -> Result<()> {
 
 fn dispatch(args: &[OsString]) -> Result<i32> {
     if args.first().is_some_and(|a| a == "run") { return capture::run(&args[1..]); }
-    if args.first().is_some_and(|a| a == "init" || a == "questions" || a == "ask") {
+    if args.first().is_some_and(|a| a == "init") { return init::run(args); }
+    if args.first().is_some_and(|a| a == "questions" || a == "ask") {
         return catalog::run(args);
     }
     if args.first().is_some_and(|a| a == "python") {
