@@ -1178,6 +1178,189 @@
     }
    ]
   },
+  "RC-d45a747ada": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+     "at": "2026-12-22T06:43:59.964769+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "hold",
+      "assessor": "Claude Fable 5.2, domain session of boot-u31-u35-actuator, review of recorded evidence",
+      "basis": "The reading for a defect: the property is described as whether to include the overall server health, and the reference documentation says that false disables the overall server status health for an application that only wants to provide service-specific health. The gRPC health checking protocol says a server should use the empty string as the key for its overall health status and answer NOT_FOUND for a name that is not registered. After the merge the overall name is still answered, and the answer is healthy while an indicator is down. The strongest reading against one: the pull request's stated purpose is that scheduled updates stop evaluating every contributor when overall reporting is disabled, and it achieves that. SERVING for the empty name is the documented first value of gRPC Java's status manager for any server that never sets a status. Neither the documentation nor the property's description says what a client that asks the overall name is then told.",
+      "checks": [
+       {
+        "detail": "With overall health disabled and one indicator DOWN, the overall name answers NOT_SERVING after one update. The property is ignored and both indicators are asked.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/runs/20261222-054808-boot-u31-u35-actuato-u35-96f6585d/observations.json",
+        "result": "absent",
+        "target": "Parent d107f342f06b"
+       },
+       {
+        "detail": "With the same settings the overall name answers SERVING after one update, and the named service answers NOT_SERVING. The indicator outside the named service is not asked.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/runs/20261222-054808-boot-u31-u35-actuato-u35-96f6585d/observations.json",
+        "result": "reproduced",
+        "target": "Merge ace30667b88c"
+       },
+       {
+        "detail": "Both builds have a server component, and one update sends a status for the overall name and asks both indicators.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/runs/20261222-054808-boot-u31-u35-actuato-u35-96f6585d/observations.json",
+        "result": "absent",
+        "target": "The property not set, U35.3"
+       },
+       {
+        "detail": "The landing has no server component, sends nothing for any name and asks no indicator. The parent sends the overall status.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/runs/20261222-054808-boot-u31-u35-actuato-u35-96f6585d/observations.json",
+        "result": "reproduced",
+        "target": "Overall health disabled with no named service, U35.1"
+       },
+       {
+        "detail": "The landing sends the named service's status alone. The parent sends the overall status as well.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/runs/20261222-054808-boot-u31-u35-actuato-u35-96f6585d/observations.json",
+        "result": "reproduced",
+        "target": "Overall health disabled with a named service, U35.4"
+       },
+       {
+        "detail": "The server component is created only when the property is true. The update, unchanged, sends a status for the overall name only when that component exists.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/ace30667b88cb92237105522fc48e8d9fbe1ca5c/module/spring-boot-grpc-server/src/main/java/org/springframework/boot/grpc/server/autoconfigure/health/AutoConfiguredHealthCheckedGrpcComponents.java#L71-L72",
+        "result": "source-only",
+        "target": "The changed statement at the merge"
+       },
+       {
+        "detail": "The service starts with the empty name set to SERVING and answers NOT_FOUND only for a name without an entry. Boot never clears that entry.",
+        "evidence": "https://github.com/grpc/grpc-java/blob/6951542f66c59f63cbf5348b38a2306a3964adda/services/src/main/java/io/grpc/protobuf/services/HealthServiceImpl.java#L63-L66",
+        "result": "source-only",
+        "target": "The first value of gRPC Java 1.81.0's health service"
+       },
+       {
+        "detail": "It says the property can be set to false to disable the overall server status health for an application that only wants to provide service-specific health.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/ace30667b88cb92237105522fc48e8d9fbe1ca5c/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/io/grpc.adoc#L413",
+        "result": "source-only",
+        "target": "The reference documentation of the landing"
+       },
+       {
+        "detail": "A server should use the empty string as the key for its overall health status, and a name that is not registered gets NOT_FOUND.",
+        "evidence": "https://github.com/grpc/grpc/blob/c71593104a1f22492fa44d3a66b217b9cfee9723/doc/health-checking.md",
+        "result": "source-only",
+        "target": "The gRPC health checking protocol"
+       },
+       {
+        "detail": "The description says scheduled updates still evaluated all health contributors when overall reporting was disabled, and that the change omits the server component then.",
+        "evidence": "https://github.com/spring-projects/spring-boot/pull/50799",
+        "result": "source-only",
+        "target": "Intent stated by the pull request"
+       },
+       {
+        "detail": "The service field of a Kubernetes gRPC probe is optional and defaults to the empty string.",
+        "evidence": "https://github.com/kubernetes/api/blob/26c10fb2002f819b9c5cc98848cfbfe14b343bdd/core/v1/types.go#L3004-L3010",
+        "result": "source-only",
+        "target": "A client that asks the empty name by default"
+       },
+       {
+        "detail": "No gRPC server, channel, scheduler or probe took part. The health service bean was asked in process.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/plan.json",
+        "result": "not-run",
+        "target": "A health check over a channel to a started server"
+       }
+      ],
+      "control": "U35.3 leaves the property unset: both builds have a server component, and one update sends SERVING for the overall name and asks both indicators. U35.2 sets it to true with the same result. U35.1 disables it with no named service: the landing has no server component, sends nothing and asks no indicator, where the parent sends the overall status. U35.4 adds a named service that includes one indicator: the landing sends that service's status alone and asks that one indicator. In those four rows every indicator reports UP.",
+      "date": "2026-12-22",
+      "fixes": [],
+      "id": "RC-d45a747ada",
+      "impact": "plausible",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/plan.json",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/original-deployment.json",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/public/comparison.json",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/public/caller/Starts.java",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/public/caller/Recorder.java",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/evidence-notes.md"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-22",
+      "limits": "One history with a control and bounding rows on Temurin 25.0.5+8 and the two reconstructed 4.1.1-SNAPSHOT archives. No released artifact, gRPC server, channel or scheduler took part, and the watch method was not called. That the scheduler calls the same update with the status manager at each period is read from source. Overall health disabled with no named service and an indicator down was not run. A status manager or a components bean of the application's own replaces what was read here.",
+      "obligation": "With overall health disabled, does a client that asks for the overall name still get an answer, and may that answer be SERVING while an indicator reports DOWN?",
+      "origin": "introduced",
+      "prediction": "Registered before any run as a defect that remains after this change: the parent answers NOT_SERVING for the overall name and the landing answers SERVING. Both observations matched.",
+      "public": true,
+      "rationale": "The observation is real and the answer for the overall name changes with this landing for an application that had the property set. Whether it is a defect depends on what disabling overall health is meant to tell a client: the documentation's wording and the protocol text favour no answer for that name, and the pull request's purpose and gRPC Java's own default favour the answer observed. The operator must have set a property that is off by default, and no deployment was shown to be affected. Hold without a report.",
+      "reach": "It needs an application that sets the property to false, which is not the default, and a client that asks for the empty name. A client that names no service asks for it, and a Kubernetes gRPC probe is one: its service field is optional and defaults to the empty string. On the parent the property had no effect, so such a deployment was answered from all its indicators, and with this change its answer becomes a constant. No application with that combination was looked for, and no client, channel or probe was run. The health service was asked in process on the bean the context registers.",
+      "review": "reviewed",
+      "revisit": "Reopen on a maintainer statement about what the overall name should answer when overall health is disabled, or on a deployment that probes the empty name with the property off.",
+      "scope": "The gRPC health service that Spring Boot auto-configures on the two #50799 builds, with gRPC Java 1.81.0, when spring.grpc.server.health.include-overall-health is false, one named service includes an indicator that reports DOWN, and a client asks for the overall name, the empty string.",
+      "search": "Searched open and closed issues and pull requests of spring-projects/spring-boot on 2026-12-22 for include-overall-health, includeOverallHealth, HealthStatusManager overall, grpc health overall SERVING and GrpcServerHealth clearStatus. No report of this. Related and distinct: #50799 (this change, in the release notes of 4.1.1), #51106 (its forward port to 4.2.0-M1) and #50791, still open, which asks for a way to keep an indicator from being invoked at all. The main branch on that day has the same statement and the same two documentation sentences, read and not run.",
+      "subject": "spring-projects/spring-boot #50799 · U35.5 · RC-d45a747ada · original · d107f342f06b → ace30667b88c",
+      "summary": "Before any update both builds answer SERVING for the overall name. After one update the parent, which ignores the property, answers NOT_SERVING, and the landing still answers SERVING, because it sends nothing for that name and the status manager keeps the value it started with. The named service answers NOT_SERVING on both. The landing no longer asks the indicator that no named service includes.",
+      "surface": "public-api",
+      "title": "With overall gRPC health disabled, the overall name always answers SERVING",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-d45a747ada",
+      "revisions": {
+       "parent": "d107f342f06ba4cc6b95cacc0e1bf91d646406d1",
+       "fix": "ace30667b88cb92237105522fc48e8d9fbe1ca5c"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/50799",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/review.json",
+      "claim": "U35.5",
+      "kind": "remaining-defect",
+      "statement": "Before the update both answer `SERVING` for `\"\"` and `NOT_FOUND` for `checkout`. After it `checkout` is `NOT_SERVING` on both, and `\"\"` is `NOT_SERVING` → `SERVING`.",
+      "question": null,
+      "domain": "Let `orders` report `DOWN` and `mail` `UP`. Disable overall health and set the `checkout` service to include `orders`. Ask the health service of the context’s `HealthStatusManager` for the names `\"\"` and `checkout`, call `GrpcServerHealth.update(manager)` once and ask again.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "orders reports DOWN and mail UP; before any update: check(\"\") SERVING, check(\"checkout\") error NOT_FOUND (unknown service checkout); after one update: check(\"\") NOT_SERVING, check(\"checkout\") NOT_SERVING; indicator calls during the update: orders 1, mail 1"
+       },
+       "fix": {
+        "return": "orders reports DOWN and mail UP; before any update: check(\"\") SERVING, check(\"checkout\") error NOT_FOUND (unknown service checkout); after one update: check(\"\") SERVING, check(\"checkout\") NOT_SERVING; indicator calls during the update: orders 1, mail 0"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "1a72e5aea19ec3408c102c1afbda272075c546f7daaf5e4f2a9a9e88aa398de3",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "c2b753891c5a5f6a487db27f8bbd8e11b69459e88a86a41ebbe67c36c5d9e46f",
+      "controlHeld": true,
+      "controls": "0a5da63da078efedfbdb6bf56c4fb78e27d923529635115e1bd31bc3c5160b29",
+      "deployment": "9b7e553ebccaf003364394e6a475608e964e9b39cf84ba8af982c323e4e94dcb",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/runs/20261222-054808-boot-u31-u35-actuato-u35-96f6585d/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/runs/20261222-054808-boot-u31-u35-actuato-u35-96f6585d/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/evidence-notes.md": "c6483e13da016e3dc93dade4e8bf903c15005db99fccacfb8e98ed4de6ffe936",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/original-deployment.json": "93ca58b83e0f9a12eec366c18daaf2738ccde060b20fa9c47188e4d9f75d613c",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/plan.json": "8fc5d5a2fbdf180babdddc5be4ab12d4afbed0856ce91b3d26b9e5d2fc120c96",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/public/caller/PublicCaller.java": "060a1fb76e81cea437292b66736eb6a19000013e2fcba23fd6582c22289fd46d",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/public/caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/public/comparison.json": "40d48afefb868b8d05c7afa640699d81ef4cbf280b5cd63541839e65b577deb6",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/public/runtime.json": "60cf7bc175b8cce840092c9d18bae2b43eefcdc6c246a4190cdc60bb9c6b6c41",
+       "verification/projects/spring-projects/spring-boot/50799/d107f342f06ba4cc6b95cacc0e1bf91d646406d1-ace30667b88cb92237105522fc48e8d9fbe1ca5c/runs/20261222-054808-boot-u31-u35-actuato-u35-96f6585d/observations.json": "a0e98171f755c7c080a3c6ae76f67633088b36c7947f42e10bbd0a038643dedb"
+      }
+     },
+     "evidenceSha256": "7e4297c5cd5594f1c0f730eb438f7e6028f0d6dc5c5a5136b01fbfa5003d19c2",
+     "revision": "31435d2e0dea54ad7401c0e966fd8d169669b5eda63cca4336eba02fb5a99421"
+    }
+   ]
+  },
   "RC-dbd43d3cf7": {
    "at": "2026-12-13",
    "by": "proof-follow-ups-2",
