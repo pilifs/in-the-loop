@@ -479,12 +479,18 @@ Account for all five comparisons and all 20 rows. For each, publish the stronges
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| setup | 1 | original | running | claude / claude-opus-5-6 (high) | `1fdad778-539` | unknown | `knmwmvmvttuy` |
+| setup | 2 | original | established | ? / ? (?) | `—` | $4.56 | `8cd5378e4fcb` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
-| setup | deferred | new | phase-start | `new` | — |
+| setup | running | new | phase-start | `1fdad778-5390-44fc-ad06-37c6f0a3db69` | — |
+| setup | completed | — | — | `—` | — |
 | domain | deferred | previous | phase-start | `previous` | — |
 | review | inactive | disabled | admission | `—` | — |
 
@@ -499,13 +505,27 @@ Not yet executed.
 | 2026-12-21T13:09:50Z | 4 → 5 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle. |
 | 2026-12-21T22:20:51Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 | 2026-12-21T23:17:02Z | 6 → 7 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
+| 2026-12-22T03:58:57Z | 7 → 7 | setup-handoff | boot-u26-u30-transactions-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u26-u30-transactions-setup.md |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-22T03:58:57Z",
+      "causalOrder": [
+        "2026-12-22T03:58:57Z",
+        "setup-ann-5837f1ae76a66e80"
+      ],
+      "digest": "5837f1ae76a66e807166134de6f2806f143e632ce5c5097ad166e5d2700833c2",
+      "eventId": "setup-ann-5837f1ae76a66e80",
+      "kind": "setup-annotation",
+      "record": "llm-dlc/loops/boot-u26-u30-transactions-setup.md",
+      "setupRun": "boot-u26-u30-transactions-setup"
+    }
+  ],
   "appliedEvents": {
     "ev-02d3eaf1ef66805a": {
       "at": "2026-12-15T17:58:05Z",
@@ -534,6 +554,50 @@ Not yet executed.
     "ev-c2ad20d818541cff": {
       "at": "2026-12-21T13:09:50Z",
       "kind": "settings-change"
+    },
+    "land-bind-7069a1d24266d1": {
+      "at": "2026-12-22T03:58:57Z",
+      "causalOrder": [
+        "2026-12-22T03:58:57Z",
+        "1-land",
+        "7069a1d24266d1"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-run-7069a1d24266d1": {
+      "at": "2026-12-22T03:58:57Z",
+      "causalOrder": [
+        "2026-12-22T03:58:57Z",
+        "1-land",
+        "7069a1d24266d1"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-bind-32a1003c45edc0": {
+      "at": "2026-12-22T03:08:37Z",
+      "causalOrder": [
+        "2026-12-22T03:08:37Z",
+        "0-launch",
+        "32a1003c45edc0"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-32a1003c45edc0": {
+      "at": "2026-12-22T03:08:37Z",
+      "causalOrder": [
+        "2026-12-22T03:08:37Z",
+        "0-launch",
+        "32a1003c45edc0"
+      ],
+      "kind": "run-recorded"
+    },
+    "setup-ann-5837f1ae76a66e80": {
+      "at": "2026-12-22T03:58:57Z",
+      "causalOrder": [
+        "2026-12-22T03:58:57Z",
+        "setup-ann-5837f1ae76a66e80"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-u26-u30-transactions",
@@ -933,6 +997,26 @@ Not yet executed.
       "priorDefinitionSha256": "b8cb662d912d737dd35e32203d79010873ad16f276223025078b6343eeb23857",
       "priorRevision": 6,
       "reason": "Use the current reviewer instructions, which run the indirect tests once before a landing."
+    },
+    {
+      "actor": "boot-u26-u30-transactions-setup",
+      "affected": [
+        "annotations.setupRecord"
+      ],
+      "at": "2026-12-22T03:58:57Z",
+      "causalOrder": [
+        "2026-12-22T03:58:57Z",
+        "setup-ann-5837f1ae76a66e80"
+      ],
+      "changes": [],
+      "eventId": "setup-ann-5837f1ae76a66e80",
+      "eventRef": "5837f1ae76a66e807166134de6f2806f143e632ce5c5097ad166e5d2700833c2",
+      "kind": "setup-handoff",
+      "newDefinitionSha256": "ced7f0572fd6c58c45e073239aa089d62e15aa6c906c2eb450d8dc3f5778136e",
+      "newRevision": 7,
+      "priorDefinitionSha256": "ced7f0572fd6c58c45e073239aa089d62e15aa6c906c2eb450d8dc3f5778136e",
+      "priorRevision": 7,
+      "reason": "Attached setup record annotation from llm-dlc/loops/boot-u26-u30-transactions-setup.md"
     }
   ],
   "definitionSha256": "ced7f0572fd6c58c45e073239aa089d62e15aa6c906c2eb450d8dc3f5778136e",
@@ -949,7 +1033,53 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-22T03:08:37Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "knmwmvmvttuyvrzynpkpmrqmorrqqnsx",
+      "briefRevision": 7,
+      "causalOrder": [
+        "2026-12-22T03:08:37Z",
+        "0-launch",
+        "32a1003c45edc0"
+      ],
+      "client": "claude",
+      "definitionSha256": "ced7f0572fd6c58c45e073239aa089d62e15aa6c906c2eb450d8dc3f5778136e",
+      "effort": "high",
+      "eventId": "launch-run-32a1003c45edc0",
+      "model": "claude-opus-5-6",
+      "phase": "setup",
+      "runId": "boot-u26-u30-transactions-setup",
+      "session": "1fdad778-5390-44fc-ad06-37c6f0a3db69",
+      "startedAt": "2026-12-22T03:08:37Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-22T03:58:57Z",
+      "attempt": 2,
+      "briefRevision": 7,
+      "causalOrder": [
+        "2026-12-22T03:58:57Z",
+        "1-land",
+        "7069a1d24266d1"
+      ],
+      "definitionSha256": "ced7f0572fd6c58c45e073239aa089d62e15aa6c906c2eb450d8dc3f5778136e",
+      "endedAt": "2026-12-22T03:58:28Z",
+      "eventId": "land-run-7069a1d24266d1",
+      "landedRevision": "8cd5378e4fcb015ded80dee320a8f72cf59d2da8",
+      "phase": "setup",
+      "runId": "boot-u26-u30-transactions-setup",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-u26-u30-transactions-setup/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 4.5625
+      }
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -958,14 +1088,59 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-22T03:08:37Z",
+      "attempt": 1,
+      "baseRevision": "knmwmvmvttuyvrzynpkpmrqmorrqqnsx",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-22T03:08:37Z",
+        "0-launch",
+        "32a1003c45edc0"
+      ],
       "client": "claude",
+      "definitionSha256": "ced7f0572fd6c58c45e073239aa089d62e15aa6c906c2eb450d8dc3f5778136e",
       "effort": "high",
-      "model": "claude-opus-5-5",
+      "eventId": "launch-bind-32a1003c45edc0",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
+      "model": "claude-opus-5-6",
       "phase": "setup",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "claude",
+        "session": "1fdad778-5390-44fc-ad06-37c6f0a3db69"
+      },
+      "revision": 7,
+      "run": "boot-u26-u30-transactions-setup",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-22T03:58:57Z",
+      "attempt": 2,
+      "causalOrder": [
+        "2026-12-22T03:58:57Z",
+        "1-land",
+        "7069a1d24266d1"
+      ],
+      "definitionSha256": "ced7f0572fd6c58c45e073239aa089d62e15aa6c906c2eb450d8dc3f5778136e",
+      "eventId": "land-bind-7069a1d24266d1",
+      "landedRevision": "8cd5378e4fcb015ded80dee320a8f72cf59d2da8",
+      "phase": "setup",
+      "revision": 7,
+      "run": "boot-u26-u30-transactions-setup",
+      "state": "completed"
     },
     {
       "bindingPoint": "phase-start",
