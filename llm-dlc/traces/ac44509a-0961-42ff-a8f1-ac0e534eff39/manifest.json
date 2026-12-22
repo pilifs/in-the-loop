@@ -12,48 +12,48 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-22T04:56:22.010Z",
-  "ended": "2026-12-22T05:06:07.658Z",
-  "duration_seconds": 586,
+  "ended": "2026-12-22T05:06:45.583Z",
+  "duration_seconds": 624,
   "stats": {
     "turns": 1,
-    "api_calls": 16,
-    "tool_calls": 33,
+    "api_calls": 19,
+    "tool_calls": 37,
     "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 177163,
+    "peak_context_tokens": 183885,
     "usage": {
-      "input_tokens": 32,
-      "output_tokens": 19928,
-      "cache_read_input_tokens": 1954258,
-      "cache_creation_input_tokens": 163046
+      "input_tokens": 38,
+      "output_tokens": 22308,
+      "cache_read_input_tokens": 2491701,
+      "cache_creation_input_tokens": 169768
     }
   },
   "tools": {
-    "Bash": 33
+    "Bash": 37
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-22T04:56:22.010Z",
-      "ended": "2026-12-22T05:06:07.658Z",
+      "ended": "2026-12-22T05:06:45.583Z",
       "turns": 1,
-      "api_calls": 16,
+      "api_calls": 19,
       "usage": {
-        "input_tokens": 32,
-        "output_tokens": 19928,
-        "cache_read_input_tokens": 1954258,
-        "cache_creation_input_tokens": 163046
+        "input_tokens": 38,
+        "output_tokens": 22308,
+        "cache_read_input_tokens": 2491701,
+        "cache_creation_input_tokens": 169768
       },
-      "peak_context_tokens": 177163
+      "peak_context_tokens": 183885
     }
   ],
   "log": {
-    "sha256": "84a6c6397ac9339418d806d02fb87146605411b2a6cee8c76e6a56d0db06ccd5",
-    "bytes": 399394,
-    "lines": 196,
+    "sha256": "c85694abbe8b15e71f5195f0b1ca20c5ceac2279adcf2b24ee525274f26c80e9",
+    "bytes": 421660,
+    "lines": 218,
     "gzip_bytes": null,
-    "cutId": "03d701e3dcf4a083ced0e4ae9a43a5a94b565687a65998ea60fa588a18ade803",
+    "cutId": "455a8076529e38efc9663e486fbb19fbaccb2f6da6cd7579329f56d708c14405",
     "generation": 1,
     "stream": "ac44509a-0961-42ff-a8f1-ac0e534eff39"
   },
@@ -74,6 +74,14 @@
       "summary": "Input lock and task jobs for boot-u31-u35-actuator (verification pending)",
       "body": "The pin job passed: the input lock holds all ten Spring Boot revisions, the two JDKs and the three Gradle distributions, with no problems. Each case has one readiness operation, landed-tests at tests-run.\n\nThe direct tests pass on this tree. jobs/test_setup.py fails one test when TMPDIR is unset and so falls under /tmp, and passes all 43 with TMPDIR under ~/.cache/in-the-loop, as CLAUDE.md asks. The previous commit of this setup went in after that same failure, before its cause was known.\n\nJobs: the batch boot-u31-u35-actuator (verification/batches/boot-u31-u35-actuator.json).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "84a6c6397ac9339418d806d02fb87146605411b2a6cee8c76e6a56d0db06ccd5"
+    },
+    {
+      "change_id": "nnxtpnmxoxsprnpmlrtprszpwqxpqqzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Propose JDK 17 for the Spring Boot 3.5 line in the build profile (verification pending)",
+      "body": "The proposal repeats the rule boot-u21-u25-diagnostics proposed and names the three 3.5.x cases of boot-u31-u35-actuator beside it. Accepting it is a product change. jobs/setup.py check accepts the file, and the direct tests pass.\n\nThe cases' own builds on JDK 17 are pending in the batch boot-u31-u35-actuator.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c85694abbe8b15e71f5195f0b1ca20c5ceac2279adcf2b24ee525274f26c80e9"
     }
   ],
   "logs": {
@@ -92,6 +100,15 @@
       "lines": 196,
       "gzip_bytes": null,
       "cutId": "03d701e3dcf4a083ced0e4ae9a43a5a94b565687a65998ea60fa588a18ade803",
+      "stream": "ac44509a-0961-42ff-a8f1-ac0e534eff39",
+      "generation": 1
+    },
+    "c85694abbe8b15e71f5195f0b1ca20c5ceac2279adcf2b24ee525274f26c80e9": {
+      "url": null,
+      "bytes": 421660,
+      "lines": 218,
+      "gzip_bytes": null,
+      "cutId": "455a8076529e38efc9663e486fbb19fbaccb2f6da6cd7579329f56d708c14405",
       "stream": "ac44509a-0961-42ff-a8f1-ac0e534eff39",
       "generation": 1
     }
