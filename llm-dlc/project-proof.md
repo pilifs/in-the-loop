@@ -580,7 +580,36 @@ For an algebraic subproblem search `python3 jobs/lean.py find --algorithm ALGORI
 }
 ```
 
-Two original Java bindings may share a model. Their deployment evidence and qualification remain separate. [Commands, controls and trust profiles](../jobs/lean.md)
+Two original Java bindings may share a model. Their deployment evidence and qualification remain separate. For the XXH32 live `java.util.zip.Checksum` view (`asChecksum()`), `"application": "xxh32-checksum-view/v1"` ([`xxh32-checksum-view.lean-recipe.json`](../lib/benchmark/stripe-stream/xxh32-checksum-view.lean-recipe.json), [`lib/python/checksum_view.py`](../lib/python/checksum_view.py)) reuses `StripeStream` and `StripeWords` alongside `ChecksumView` to bind the wrapper class and live `this$0` receiver, requalify warm initialization per archive, and check 28-bit vs 32-bit `getValue()` masking, single-byte unsigned widening, slice updates and bidirectional resets. When a second comparison reuses the validated mathematical model from a staged (`brief_queue.py project-publish ... --stage`, prepared under `verification/.state/staged-reviews/<reviewSha256>/` rather than published on the public branch) or published review, set `route.lean.reuseModel` so the worker verifies the retained receipt with zero Lean compiler executions (`"kernelExecutions": 0`):
+
+```json
+{
+  "route": {
+    "kind": "lean-kernel",
+    "lean": {
+      "recipe": "lib/benchmark/stripe-stream/xxh32-checksum-view.lean-recipe.json",
+      "recipeId": "xxh32-checksum-view",
+      "recipeSha256": "<64 hex>",
+      "algorithm": "xxh32",
+      "readiness": "<readiness key>",
+      "reuseModel": {
+        "case": "verification/projects/lz4/lz4-java/releases/<before>-<after>/assessments/checksum-view-lz4-releases",
+        "reviewSha256": "<64 hex>",
+        "job": "<prior job id>",
+        "collectorSha256": "<64 hex>",
+        "modelReceiptSha256": "<64 hex>",
+        "stage": {"canonicalCommit": "<40 hex>", "sourceCommit": "<40 hex>"}
+      },
+      "sides": {
+        "parent": {"side": "parent", "revision": "<40 hex>", "claim": "view-mask", "domain": "...", "archiveKey": "lz4-base", "jarSha256": "<64 hex>", "expectedMask": "mask28"},
+        "fix": {"side": "fix", "revision": "<40 hex>", "claim": "view-mask", "domain": "...", "archiveKey": "lz4-head", "jarSha256": "<64 hex>", "expectedMask": "mask32"}
+      }
+    }
+  }
+}
+```
+
+Omit `"stage"` once the referenced review is published on the canonical branch. [Commands, controls and trust profiles](../jobs/lean.md)
 
 ## Whole-brief phase ownership
 

@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-22T15:32:12Z",
-  "duration_seconds": 647303,
+  "ended": "2026-12-22T15:49:27Z",
+  "duration_seconds": 648338,
   "stats": {
     "turns": 13,
-    "api_calls": 1667,
-    "tool_calls": 2436,
+    "api_calls": 1701,
+    "tool_calls": 2477,
     "tool_errors": 100,
     "compactions": 14,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 10846204,
-      "output_tokens": 1514504,
-      "cache_read_input_tokens": 475389328,
+      "input_tokens": 10973296,
+      "output_tokens": 1540637,
+      "cache_read_input_tokens": 484850137,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 1137,
-    "Bash": 749,
+    "Read": 1155,
+    "Bash": 767,
     "manage_task": 300,
-    "Edit": 202,
-    "Write": 48
+    "Edit": 205,
+    "Write": 50
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -118,6 +118,7 @@
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/schedule-cover-2/schedule-cover.json",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/comparison.json",
     "verification/projects/junit-team/junit-framework/6261/12f007f531867169baefe4483b7d7e5dd15acc77-2805ce8946de27fb24add53fd842efcd9efd2940/assessments/worker-schedule-cover-1/plan.json",
+    "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/comparison.json",
     "~/.cache/in-the-loop/lean-probe/WordLemmas.lean",
     "~/.cache/in-the-loop/lean-probe/probe_both.py",
     "~/.cache/in-the-loop/lean-probe/stage/check_links.py",
@@ -133,7 +134,8 @@
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-5a-manifest.json",
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-5b-manifest.json",
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-5b-v2-manifest.json",
-    "~/.cache/in-the-loop/tmp/registered-schedule-checks-6-manifest.json"
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-6-manifest.json",
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-6-v2-manifest.json"
   ],
   "context_windows": [
     {
@@ -335,24 +337,24 @@
     {
       "index": 14,
       "started": "2026-12-22T15:18:37Z",
-      "ended": "2026-12-22T15:32:12Z",
+      "ended": "2026-12-22T15:49:27Z",
       "turns": 0,
-      "api_calls": 52,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 266882,
-        "output_tokens": 29708,
-        "cache_read_input_tokens": 7183527,
+        "input_tokens": 393974,
+        "output_tokens": 55841,
+        "cache_read_input_tokens": 16644336,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 229466
+      "peak_context_tokens": 331855
     }
   ],
   "log": {
-    "sha256": "4d4c87b370bd70e66d9e3135c6faddc60beeaddb00f6dc1715cbc006f8107b47",
-    "bytes": 20770455,
-    "lines": 4300,
+    "sha256": "f45389f61947628c05e9f1a782f9f10a73d64c094b7eff382de7a43d7703de68",
+    "bytes": 21032745,
+    "lines": 4378,
     "gzip_bytes": null,
-    "cutId": "58500f720aff21454933611dee041f93b8475c26268b06836ee08944970e9ca9",
+    "cutId": "8c5675f1f56440563f7fa52577a566835eaf4f635211c7329363ab26ab9243ed",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -581,6 +583,14 @@
       "summary": "Fix Priority 5 evaluation script controls and resubmit batch 5b-v2 (verification pending)",
       "body": "Keep Output.main single-invocation observedBytes readback separate from the suppliedWriterPreserved JVM check and split LF/CRLF line-separator branches in CompanionClaims (cli_443.py), and check non-application platform/foreign loader refusals alongside cross-package IllegalAccessException in cold_factory_after.py.\n\nSubmitted batch registered-schedule-checks-5b-v2 (jobs 20261222-153000-registered-schedule-cli-443-79eba79d and 20261222-153000-registered-schedule-cold-factory-after-56f5a03c) without touching lib/ (verified via test_costs.py run --changed run a4f2b1c3225f4b0e9e4c508174d214e7 and jobs/test_script_inventory.py).",
       "log_sha256": "4d4c87b370bd70e66d9e3135c6faddc60beeaddb00f6dc1715cbc006f8107b47"
+    },
+    {
+      "change_id": "mwusllnqnnolwvzqqwxqlnoxntynnynk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Submit PR #181 reuseModel Lean review, 5-archive transfer v2, and guide updates (verification pending)",
+      "body": "Register second Lean consumer checksum-view-pr-181 (job 20261222-153500-checksum-view-pr-181-first-2c6e25a8) reusing the staged checksum-view-lz4-releases mathematical model (08cc8ae85307) with zero kernel executions across PR #181 base, mask-only, and head on the frozen xxh32-checksum-view.lean-recipe.json recipe and frozen lib/python/checksum_view.py.\n\nAdd five-archives-registration.json aligning archive paths with readiness a45c53fec010's mounted archived-inputs while preserving all SHA-256 digests, resubmit 5-archive transfer evaluation registered-schedule-checks-6-transfer-v2 (job 20261222-154600-registered-schedule-five-archives-afacddfb), and update lib/README.md and llm-dlc/project-proof.md with minimal usage examples.\n\nVerified directly via doc_links.py --changed (222 guides, 0 unresolved links) and test_costs.py run --changed (run 4ebe39148c624fe8a1962f55a3a46028: 10 targets, 226 tests clean-pass).",
+      "log_sha256": "f45389f61947628c05e9f1a782f9f10a73d64c094b7eff382de7a43d7703de68"
     }
   ],
   "logs": {
@@ -815,6 +825,15 @@
       "lines": 4300,
       "gzip_bytes": null,
       "cutId": "58500f720aff21454933611dee041f93b8475c26268b06836ee08944970e9ca9",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "f45389f61947628c05e9f1a782f9f10a73d64c094b7eff382de7a43d7703de68": {
+      "url": null,
+      "bytes": 21032745,
+      "lines": 4378,
+      "gzip_bytes": null,
+      "cutId": "8c5675f1f56440563f7fa52577a566835eaf4f635211c7329363ab26ab9243ed",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

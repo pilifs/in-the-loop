@@ -25,7 +25,8 @@ MATRIX_PATH = (
     / "a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904"
     / "compatibility/matrix.json"
 )
-REG_PATH = ROOT / "verification/experiments/proof-follow-ups/registration.json"
+REG_PATH = HERE / "five-archives-registration.json"
+SEALED_REG_PATH = ROOT / "verification/experiments/proof-follow-ups/registration.json"
 RECIPE_PATH = ROOT / "lib/benchmark/stripe-stream/xxh32-checksum-view.lean-recipe.json"
 
 ARCHIVES = [
@@ -120,6 +121,7 @@ def main():
         },
         "inputs": {
             "registrationSha256": digest(REG_PATH),
+            "sealedRegistrationSha256": digest(SEALED_REG_PATH),
             "matrixSha256": digest(MATRIX_PATH),
             "jdkModulesSha256": reg["modules"],
             "compiledScalar": compiled,

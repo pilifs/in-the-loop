@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-154600-registered-schedule-five-archives-afacddfb",
+  "title": "Five-archive XXH32 live Checksum view transfer and 140/42 matrix verification",
+  "description": "Execute the frozen lib/python/checksum_view.py module unchanged across all five matched lz4-java archives (1.7.1, 1.8.0, PR #181 base, mask-only, and head), requalifying XXHashFactory.safeInstance() per archive, checking receiver relations (longest=33), wrapper bindings, 28-bit vs 32-bit getValue() masks, single-byte and slice updates, bidirectional resets, seed-zero vectors, four negative bytecode controls, and the 140-snapshot / 42-loss compatibility matrix join.",
+  "purpose": "verify",
+  "workload": "generic",
+  "labels": {
+    "capability": [
+      "source:provenance"
+    ]
+  },
+  "case": "registered-schedule-checks",
+  "batch": {
+    "id": "registered-schedule-checks-6-transfer-v2",
+    "row": "five-archives",
+    "work": "afacddfb81f40645a98f592a268f9aee19b4e596e341a5cce5bbd1867a824b4b"
+  },
+  "submitted": {
+    "by": "domain agent",
+    "run": "single-registered-schedule-checks",
+    "at": "2026-12-22T15:46:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "2G",
+    "duration": "3m",
+    "timeout": "12m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check live Checksum view across five archives and compatibility matrix",
+      "run": "python3 verification/experiments/registered-schedule-checks/view_transfer.py",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/registered-schedule-checks/checksum-view-five-archives.json"
+  ]
+}
