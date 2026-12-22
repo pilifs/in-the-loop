@@ -479,12 +479,16 @@ Account for all five comparisons and all 20 rows. For each, publish the stronges
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| setup | 1 | original | running | claude / claude-opus-5-6 (high) | `3bb364d1-378` | unknown | `msspqlrnprvz` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
-| setup | deferred | new | phase-start | `new` | — |
+| setup | running | new | phase-start | `3bb364d1-3782-487e-b6d7-813681bb702a` | — |
 | domain | deferred | previous | phase-start | `previous` | — |
 | review | inactive | disabled | admission | `—` | — |
 
@@ -534,6 +538,24 @@ Not yet executed.
     "ev-bf72a45d5c8ad551": {
       "at": "2026-12-15T06:13:48Z",
       "kind": "settings-change"
+    },
+    "launch-bind-b2f9ae9209f7ef": {
+      "at": "2026-12-22T11:26:04Z",
+      "causalOrder": [
+        "2026-12-22T11:26:04Z",
+        "0-launch",
+        "b2f9ae9209f7ef"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-b2f9ae9209f7ef": {
+      "at": "2026-12-22T11:26:04Z",
+      "causalOrder": [
+        "2026-12-22T11:26:04Z",
+        "0-launch",
+        "b2f9ae9209f7ef"
+      ],
+      "kind": "run-recorded"
     }
   },
   "briefId": "boot-u46-u50-customization",
@@ -949,7 +971,31 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-22T11:26:04Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "msspqlrnprvzkopymwtmxsolpwklsrlv",
+      "briefRevision": 7,
+      "causalOrder": [
+        "2026-12-22T11:26:04Z",
+        "0-launch",
+        "b2f9ae9209f7ef"
+      ],
+      "client": "claude",
+      "definitionSha256": "0a781805751446d15b9f1e9e4bc14ec5d129f57c0b42562f74bab673a7204589",
+      "effort": "high",
+      "eventId": "launch-run-b2f9ae9209f7ef",
+      "model": "claude-opus-5-6",
+      "phase": "setup",
+      "runId": "boot-u46-u50-customization-setup",
+      "session": "3bb364d1-3782-487e-b6d7-813681bb702a",
+      "startedAt": "2026-12-22T11:26:04Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -958,14 +1004,43 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-22T11:26:04Z",
+      "attempt": 1,
+      "baseRevision": "msspqlrnprvzkopymwtmxsolpwklsrlv",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-22T11:26:04Z",
+        "0-launch",
+        "b2f9ae9209f7ef"
+      ],
       "client": "claude",
+      "definitionSha256": "0a781805751446d15b9f1e9e4bc14ec5d129f57c0b42562f74bab673a7204589",
       "effort": "high",
-      "model": "claude-opus-5-5",
+      "eventId": "launch-bind-b2f9ae9209f7ef",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
+      "model": "claude-opus-5-6",
       "phase": "setup",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "claude",
+        "session": "3bb364d1-3782-487e-b6d7-813681bb702a"
+      },
+      "revision": 7,
+      "run": "boot-u46-u50-customization-setup",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     },
     {
       "bindingPoint": "phase-start",
