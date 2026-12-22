@@ -914,6 +914,197 @@
       }
     },
     {
+      "case": "V03",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff",
+      "operation": "verification/readiness/f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff.json",
+      "job": {
+        "id": "20261222-143843-boot-v01-v10-organic-v03-landed-tests-fb3d35ed",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1372,
+        "bytes": 631765696,
+        "seconds": 6.944,
+        "reused": 1372,
+        "reusedBytes": 631765696,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1470,
+          "outside": 0,
+          "cachedAbsent": 18
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 58,
+      "lock": [
+        "revision:spring-boot@aaae5bb09c4f38c0038c9390c1f51727cbd9ee04",
+        "revision:spring-boot@e27cc0d10a1d2ae929429e8c0b690a74c4229078",
+        "tool:gradle-9.9.2",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "2b7dc26fce957b814c616d9e91647df0aa4e0069465e86baef2f88f88638127c",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "module/spring-boot-mongodb": {
+              "entries": 47,
+              "siblings": [
+                "spring-boot-4.0.11-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
+                "spring-boot-docker-compose-4.0.11-SNAPSHOT.jar",
+                "spring-boot-health-4.0.11-SNAPSHOT.jar",
+                "spring-boot-micrometer-metrics-4.0.11-SNAPSHOT.jar",
+                "spring-boot-micrometer-observation-4.0.11-SNAPSHOT.jar",
+                "spring-boot-reactor-4.0.11-SNAPSHOT.jar",
+                "spring-boot-testcontainers-4.0.11-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 9,
+            "levels": {
+              "archive": 9,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-mongodb-4.0.11-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/mongodb/autoconfigure/PropertiesMongoConnectionDetails.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 29
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "module/spring-boot-mongodb": {
+              "entries": 47,
+              "siblings": [
+                "spring-boot-4.0.11-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar",
+                "spring-boot-docker-compose-4.0.11-SNAPSHOT.jar",
+                "spring-boot-health-4.0.11-SNAPSHOT.jar",
+                "spring-boot-micrometer-metrics-4.0.11-SNAPSHOT.jar",
+                "spring-boot-micrometer-observation-4.0.11-SNAPSHOT.jar",
+                "spring-boot-reactor-4.0.11-SNAPSHOT.jar",
+                "spring-boot-testcontainers-4.0.11-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 9,
+            "levels": {
+              "archive": 9,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-mongodb-4.0.11-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/mongodb/autoconfigure/PropertiesMongoConnectionDetails.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 29,
+          "failures": 4,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.authenticationDatabaseCanBeConfigured()",
+            "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.databaseHasDefaultWhenNotConfigured()",
+            "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.replicaSetCanBeBlank()",
+            "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.replicaSetCanBeNull()"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 29,
+        "failures": 4,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.authenticationDatabaseCanBeConfigured()",
+          "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.databaseHasDefaultWhenNotConfigured()",
+          "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.replicaSetCanBeBlank()",
+          "org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.replicaSetCanBeNull()"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "82a48acf82ab984c7fe6f40af0042661665a212dad5eb98db0ed1826523fe862",
+        "files": 18,
+        "bytes": 4883547,
+        "kept": "~/.cache/in-the-loop/readiness/produced/82a48acf82ab984c7fe6f40af0042661665a212dad5eb98db0ed1826523fe862"
+      }
+    },
+    {
       "case": "V04",
       "task": "landed-tests",
       "level": "tests-run",
@@ -1096,7 +1287,7 @@
       "operation": "verification/readiness/fc00a6d281e6f0066124cb381aa6f6f1544377cf9158eb63d8b174ffa75d92fc.json",
       "job": {
         "id": "20261222-143843-boot-v01-v10-organic-v05-landed-tests-d45663b5",
-        "state": "finished",
+        "state": "collected",
         "status": "passed"
       },
       "receipt": "verification/readiness/receipts/fc00a6d281e6f0066124cb381aa6f6f1544377cf9158eb63d8b174ffa75d92fc.json",
@@ -2433,23 +2624,7 @@
       }
     }
   ],
-  "withheld": [
-    {
-      "case": "V03",
-      "task": "landed-tests",
-      "level": "tests-run",
-      "key": "f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff",
-      "operation": "verification/readiness/f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff.json",
-      "job": {
-        "id": "20261222-143843-boot-v01-v10-organic-v03-landed-tests-fb3d35ed",
-        "state": "uncommitted",
-        "status": null
-      },
-      "stage": null,
-      "outcome": null,
-      "why": "not resolved yet"
-    }
-  ],
+  "withheld": [],
   "judgments": [
     {
       "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
@@ -2553,6 +2728,23 @@
       "rely": "may",
       "at": "2026-12-22T16:05:33+00:00",
       "n": 12
+    },
+    {
+      "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+      "what": "The levels reached are enough for the domain agent to start on all ten cases: tests-run for nine and builds for V07",
+      "why": "Every claim is the caller's own observation of built jars, or of V09's packaged metadata. Both sides of each case are built, and their class paths are kept with digests. Between the two sides only the changed module's own jar differs, and in V05 none (J10). V09's class path needs the exclusion in J9. V01, V02, V03, V04, V08 and V10 also have a landed test that fails on the parent. V05, V06 and V09 ran only tests their landings did not change, which pass on both sides, and V07 ran none, so in those four no upstream test shows the change. The levels establish no claim of the brief.",
+      "rely": "may",
+      "at": "2026-12-22T16:44:01+00:00",
+      "n": 13
+    },
+    {
+      "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+      "what": "V03 is ready at its first retry, and its landing also changes the text when an authentication database is set without a replica set",
+      "why": "Four of the 17 named methods fail on the parent, the four that got a new assertion. One is authenticationDatabaseCanBeConfigured, which has a real option. By the source, the parent puts an empty string in the option list when no replica set is set, so a separator comes before authSource. The brief's V03 claims cover only the replica set. This is read from the source and from which tests fail: the parent's exact text was not recorded here.",
+      "case": "V03",
+      "rely": "may",
+      "at": "2026-12-22T16:44:02+00:00",
+      "n": 14
     }
   ],
   "rely": {
@@ -2575,6 +2767,15 @@
       "V02 landed-tests: the job's build of the parent is bound to the build its resolution proved: 11 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
       "V02 landed-tests: landed tests transplanted onto the parent code failed (6 failing out of 9 test(s)): upstream test discrimination confirmed.",
       "V02 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "V03 landed-tests: ready at `tests-run` by receipt `f3942e6c58a6`: the task ran through with no network on the base and the bundle the receipt names, and 58 test(s) executed.",
+      "V03 landed-tests: at the fix, the runtime closure was kept: module/spring-boot-mongodb: 47 entries, with the sibling jar(s) spring-boot-4.0.11-SNAPSHOT.jar, spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar, spring-boot-docker-compose-4.0.11-SNAPSHOT.jar, spring-boot-health-4.0.11-SNAPSHOT.jar, spring-boot-micrometer-metrics-4.0.11-SNAPSHOT.jar, spring-boot-micrometer-observation-4.0.11-SNAPSHOT.jar, spring-boot-reactor-4.0.11-SNAPSHOT.jar, spring-boot-testcontainers-4.0.11-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write f3942e6c58a6 --module MODULE`), not by hand.",
+      "V03 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "V03 landed-tests: the job's build of the fix is bound to the build its resolution proved: 9 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "V03 landed-tests: at the parent, the runtime closure was kept: module/spring-boot-mongodb: 47 entries, with the sibling jar(s) spring-boot-4.0.11-SNAPSHOT.jar, spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar, spring-boot-docker-compose-4.0.11-SNAPSHOT.jar, spring-boot-health-4.0.11-SNAPSHOT.jar, spring-boot-micrometer-metrics-4.0.11-SNAPSHOT.jar, spring-boot-micrometer-observation-4.0.11-SNAPSHOT.jar, spring-boot-reactor-4.0.11-SNAPSHOT.jar, spring-boot-testcontainers-4.0.11-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write f3942e6c58a6 --module MODULE`), not by hand.",
+      "V03 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "V03 landed-tests: the job's build of the parent is bound to the build its resolution proved: 9 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "V03 landed-tests: landed tests transplanted onto the parent code failed (4 failing out of 29 test(s)): upstream test discrimination confirmed.",
+      "V03 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
       "V04 landed-tests: ready at `tests-run` by receipt `3fc6454a32a2`: the task ran through with no network on the base and the bundle the receipt names, and 20 test(s) executed.",
       "V04 landed-tests: at the fix, the runtime closure was kept: configuration-metadata/spring-boot-configuration-processor: 0 entries; core/spring-boot: 33 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 3fc6454a32a2 --module MODULE`), not by hand.",
       "V04 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
@@ -2635,10 +2836,11 @@
       "V03: V03's retry names 17 of the 18 test methods of the landed class PropertiesMongoConnectionDetailsTests and leaves out protocolCanBeConfigured() (setup agent of boot-v01-v10-organic (Claude Opus 5.6): The first attempt built both sides, but that one method failed at the fix and at the parent alike: it parses a mongodb+srv address, for which the driver makes a DNS query, and a job has no network (DnsException caused by PortUnreachableException). The landing did not touch the method. All four assertions the landing added are in methods that still run. The template's skipTests drops whole classes only, so the methods are named one by one.)",
       "V09: V09 keeps the jars of the eight modules whose metadata changed, each to be read on its own, and runs the migrator's two existing test classes. Its caller class path is the runtime scopes of spring-boot-liquibase and spring-boot-properties-migrator without :module:spring-boot-actuator-autoconfigure (setup agent of boot-v01-v10-organic (Claude Opus 5.6): J7 said that the other changed modules' jars stay off the Liquibase class path. That is wrong for one of them: the Liquibase module's runtime scope holds spring-boot-actuator-autoconfigure, whose metadata this landing changed too, and the brief wants those jars kept off. classpath.py leaves it out as a declared exception (--without :module:spring-boot-actuator-autoconfigure --why TEXT). The path then has 48 entries a side, and only the Liquibase jar differs. All eight jars differ between the sides. The landing changed no test, and the migrator's own tests passed at both pins.)",
       "V05: V05's two sides are the same bytes: all 20 jars kept for its class path, the five changed modules' among them, have equal digests at the fix and at the parent (setup agent of boot-v01-v10-organic (Claude Opus 5.6): The landing writes new String[] { ... } as { ... } in these five modules, which javac compiles to the same class files. It is no mix-up of the builds: each step's log names its own revision, and the source files differ between the pins. An observation on the two sides therefore runs the same code, and equal digests are the stronger evidence for the preservation claims on these modules. They say nothing about the ten other changed main classes, whose jars this setup does not keep, nor about config/checkstyle/checkstyle.xml.)",
-      "V01 and V02 stand on SNAPSHOT dependencies, each at the one build its receipt pins by digest (setup agent of boot-v01-v10-organic (Claude Opus 5.6): Their platforms manage snapshots, which repo.spring.io still served. On V01's class path: Spring Framework 7.0.12 build 20261210.155841-5 and Micrometer 1.17.4 build 20261211.190233-14. On V02's: Spring Framework 7.1.1 build 20261210.175743-14, Micrometer 1.18.1 build 20261211.190246-14, Spring Security 7.2.1 build 20261210.102520-58 and Reactor Core 3.9.1 build 20261209.070611-1. Both sides of a case use the same files. A result holds for these builds, not for the releases that follow. The other cases' class paths hold no snapshot but Boot's own modules.)"
+      "V01 and V02 stand on SNAPSHOT dependencies, each at the one build its receipt pins by digest (setup agent of boot-v01-v10-organic (Claude Opus 5.6): Their platforms manage snapshots, which repo.spring.io still served. On V01's class path: Spring Framework 7.0.12 build 20261210.155841-5 and Micrometer 1.17.4 build 20261211.190233-14. On V02's: Spring Framework 7.1.1 build 20261210.175743-14, Micrometer 1.18.1 build 20261211.190246-14, Spring Security 7.2.1 build 20261210.102520-58 and Reactor Core 3.9.1 build 20261209.070611-1. Both sides of a case use the same files. A result holds for these builds, not for the releases that follow. The other cases' class paths hold no snapshot but Boot's own modules.)",
+      "The levels reached are enough for the domain agent to start on all ten cases: tests-run for nine and builds for V07 (setup agent of boot-v01-v10-organic (Claude Opus 5.6): Every claim is the caller's own observation of built jars, or of V09's packaged metadata. Both sides of each case are built, and their class paths are kept with digests. Between the two sides only the changed module's own jar differs, and in V05 none (J10). V09's class path needs the exclusion in J9. V01, V02, V03, V04, V08 and V10 also have a landed test that fails on the parent. V05, V06 and V09 ran only tests their landings did not change, which pass on both sides, and V07 ran none, so in those four no upstream test shows the change. The levels establish no claim of the brief.)",
+      "V03: V03 is ready at its first retry, and its landing also changes the text when an authentication database is set without a replica set (setup agent of boot-v01-v10-organic (Claude Opus 5.6): Four of the 17 named methods fail on the parent, the four that got a new assertion. One is authenticationDatabaseCanBeConfigured, which has a real option. By the source, the parent puts an empty string in the option list when no replica set is set, so a separator comes before authSource. The brief's V03 claims cover only the replica set. This is read from the source and from which tests fail: the parent's exact text was not recorded here.)"
     ],
     "mayNot": [
-      "V03 landed-tests: no readiness yet (not resolved yet).",
       "V05 landed-tests: landed tests transplanted onto the parent code passed (2 test(s), 0 failing): the landed test(s) alone do not discriminate fix from parent.",
       "V06 landed-tests: landed tests transplanted onto the parent code passed (67 test(s), 0 failing): the landed test(s) alone do not discriminate fix from parent.",
       "V07 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the landing changed no test class. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.",

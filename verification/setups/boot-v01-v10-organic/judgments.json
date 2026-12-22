@@ -88,5 +88,20 @@
     "why": "Their platforms manage snapshots, which repo.spring.io still served. On V01's class path: Spring Framework 7.0.12 build 20261210.155841-5 and Micrometer 1.17.4 build 20261211.190233-14. On V02's: Spring Framework 7.1.1 build 20261210.175743-14, Micrometer 1.18.1 build 20261211.190246-14, Spring Security 7.2.1 build 20261210.102520-58 and Reactor Core 3.9.1 build 20261209.070611-1. Both sides of a case use the same files. A result holds for these builds, not for the releases that follow. The other cases' class paths hold no snapshot but Boot's own modules.",
     "rely": "may",
     "at": "2026-12-22T16:05:33+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "The levels reached are enough for the domain agent to start on all ten cases: tests-run for nine and builds for V07",
+    "why": "Every claim is the caller's own observation of built jars, or of V09's packaged metadata. Both sides of each case are built, and their class paths are kept with digests. Between the two sides only the changed module's own jar differs, and in V05 none (J10). V09's class path needs the exclusion in J9. V01, V02, V03, V04, V08 and V10 also have a landed test that fails on the parent. V05, V06 and V09 ran only tests their landings did not change, which pass on both sides, and V07 ran none, so in those four no upstream test shows the change. The levels establish no claim of the brief.",
+    "rely": "may",
+    "at": "2026-12-22T16:44:01+00:00"
+  },
+  {
+    "by": "setup agent of boot-v01-v10-organic (Claude Opus 5.6)",
+    "what": "V03 is ready at its first retry, and its landing also changes the text when an authentication database is set without a replica set",
+    "why": "Four of the 17 named methods fail on the parent, the four that got a new assertion. One is authenticationDatabaseCanBeConfigured, which has a real option. By the source, the parent puts an empty string in the option list when no replica set is set, so a separator comes before authSource. The brief's V03 claims cover only the replica set. This is read from the source and from which tests fail: the parent's exact text was not recorded here.",
+    "case": "V03",
+    "rely": "may",
+    "at": "2026-12-22T16:44:02+00:00"
   }
 ]

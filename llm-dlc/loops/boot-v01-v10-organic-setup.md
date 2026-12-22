@@ -40,8 +40,8 @@ There is one request for the whole batch
 
 ## What was decided
 
-Nine cases are ready, each at its first attempt: V07 at `builds`, the others at `tests-run`. V03 is on its first
-retry. The record below says how it stands and holds the judgment calls J1 to J12. These matter most to a caller:
+All ten cases are ready: V07 at `builds`, the others at `tests-run`. V03 needed one retry, the others none. The record
+below holds the judgment calls J1 to J14. These matter most to a caller:
 
 - **V03's retry.** Both sides built at the first attempt, but the landed method `protocolCanBeConfigured()` parses a
   `mongodb+srv` address, which needs a DNS query, and a job has no network. It failed the same way on both sides, and
@@ -53,14 +53,18 @@ retry. The record below says how it stands and holds the judgment calls J1 to J1
   |---|---|
   | V01 | `namedChannelWithInProcessTargetIsCreated` |
   | V02 | six `customizeWhenMax…` tests: minus one, other negatives and too big, each for message and metadata |
+  | V03 | `databaseHasDefaultWhenNotConfigured`, `authenticationDatabaseCanBeConfigured`, `replicaSetCanBeNull`, `replicaSetCanBeBlank` |
   | V04 | `lombokDataProperties` |
   | V08 | `ofDecodesEncodedUrisWhenNoPortIsSpecified`, `ofDecodesEncodedDefaultVirtualHostWhenNoPortIsSpecified` |
   | V10 | `shouldCustomizeResources`, `shouldCustomizeResourcesWhenResourceChainIsEnabled` |
 
-  V05 and V06 have no such run, because their landings changed no test that this setup runs. V09's run passed all 16
-  of the migrator's tests, which the landing did not change, so it says nothing about the change. V07's record says
+  V05, V06 and V09 pass all of theirs (2, 67 and 16). Their landings changed none of the tests this setup runs, so
+  that says nothing about the change. V07's record says
   `does-not-build`. That is no finding about the change: with no test to name, Gradle built everything, and the
   documentation build wanted Node.
+- **V03 changes a second text.** One of its four failing tests sets an authentication database and no replica set. By
+  the source, the parent's option list then starts with an empty string, so a separator comes before `authSource`. The
+  brief's claims cover only the replica set. The parent's exact text was not recorded here.
 - **V05's two sides are the same bytes.** The landing changed the source of all five modules, and `javac` made the
   same class files from both forms. All 20 kept jars have equal digests. The ten other changed main classes are not
   covered by this setup.
@@ -71,6 +75,7 @@ retry. The record below says how it stands and holds the judgment calls J1 to J1
   |---|---|
   | V01 | `--module module/spring-boot-grpc-client --scope testRuntimeClasspath --without io.grpc:grpc-netty-shaded --why TEXT` |
   | V02 | `--module module/spring-boot-grpc-server --scope testRuntimeClasspath --without io.grpc:grpc-netty-shaded --why TEXT` |
+  | V03 | `--module module/spring-boot-mongodb` |
   | V04 | `--module configuration-metadata/spring-boot-configuration-processor --module core/spring-boot`; for Lombok, the processor module with `--scope lombok` |
   | V05 | `--module` for each of its five modules |
   | V06, V07, V08, V10 | the module, with `--scope testRuntimeClasspath` |
@@ -107,6 +112,7 @@ Written by `jobs/setup.py record` from `verification/setups/boot-v01-v10-organic
 
 - V01: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/624a81355565288a97dcfaaf137882db2ac06b9e75850f3a6676fa82c06a6039.json` (1 fetch run and 1 offline run(s), 69 test(s) executed). Lock entries: `revision:spring-boot@05c8ed6977e1f6efe40897da09f94992bee503bf`, `revision:spring-boot@f28642af3ed7ec3480af952a7eda2eb90e54b7e4`, `tool:gradle-9.9.2`, `tool:jdk-25.0.5-8-LTS`. Job `20261222-143843-boot-v01-v10-organic-v01-landed-tests-9edeca0d`: passed.
 - V02: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/4442145b60ac075525450e4b936574966e9d74ccc487a3cb1e80f04450e7902f.json` (1 fetch run and 1 offline run(s), 12 test(s) executed). Lock entries: `revision:spring-boot@9787e53cbc00107478564624ff1ff08b390f761b`, `revision:spring-boot@effdb9c2a66597b2e648336a672157aefd3d84e1`, `tool:gradle-9.9.2`, `tool:jdk-25.0.5-8-LTS`. Job `20261222-143843-boot-v01-v10-organic-v02-landed-tests-700d1251`: passed.
+- V03: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff.json` (1 fetch run and 1 offline run(s), 58 test(s) executed). Lock entries: `revision:spring-boot@aaae5bb09c4f38c0038c9390c1f51727cbd9ee04`, `revision:spring-boot@e27cc0d10a1d2ae929429e8c0b690a74c4229078`, `tool:gradle-9.9.2`, `tool:jdk-25.0.5-8-LTS`. Job `20261222-143843-boot-v01-v10-organic-v03-landed-tests-fb3d35ed`: passed.
 - V04: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/3fc6454a32a270f5c4ff3539723e4e4b4dca99178bfaeeed24473789fbb89b9e.json` (1 fetch run and 1 offline run(s), 20 test(s) executed). Lock entries: `revision:spring-boot@9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2`, `revision:spring-boot@d93dbb17cbffa7d5e76f27efcb7cd79a009250cd`, `tool:gradle-9.9.2`, `tool:jdk-25.0.5-8-LTS`. Job `20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b`: passed.
 - V05: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/fc00a6d281e6f0066124cb381aa6f6f1544377cf9158eb63d8b174ffa75d92fc.json` (1 fetch run and 1 offline run(s), 4 test(s) executed). Lock entries: `revision:spring-boot@494e3a1ae58f14d1956cf131752bf0d1a102c9fa`, `revision:spring-boot@7d8baaa1572e056a88254d2ae16bc6e1d1f87b4c`, `tool:gradle-9.9.2`, `tool:jdk-25.0.5-8-LTS`. Job `20261222-143843-boot-v01-v10-organic-v05-landed-tests-d45663b5`: passed.
 - V06: landed-tests at `tests-run`, by receipt `verification/readiness/receipts/d5fd21a4541f308b3b8c6e1d7681e67249db47c5d9428530ee9f939bc3d49506.json` (1 fetch run and 1 offline run(s), 134 test(s) executed). Lock entries: `revision:spring-boot@685e40924f3df4340d4e2e868baa8b39e245e090`, `revision:spring-boot@891261b19b118605bb91bd5d279c21392ed0beb8`, `tool:gradle-9.9.2`, `tool:jdk-25.0.5-8-LTS`. Job `20261222-143843-boot-v01-v10-organic-v06-landed-tests-caa21d22`: passed.
@@ -119,6 +125,7 @@ Written by `jobs/setup.py record` from `verification/setups/boot-v01-v10-organic
 |---|---|---|---|---|---|
 | `V01` | `landed-tests` | `tests-run` | 69 | `fails` (1 failing / 36) | yes |
 | `V02` | `landed-tests` | `tests-run` | 12 | `fails` (6 failing / 9) | yes |
+| `V03` | `landed-tests` | `tests-run` | 58 | `fails` (4 failing / 29) | yes |
 | `V04` | `landed-tests` | `tests-run` | 20 | `fails` (1 failing / 10) | yes |
 | `V05` | `landed-tests` | `tests-run` | 4 | `passes` (2 passed) | no |
 | `V06` | `landed-tests` | `tests-run` | 134 | `passes` (67 passed) | no |
@@ -129,7 +136,7 @@ Written by `jobs/setup.py record` from `verification/setups/boot-v01-v10-organic
 
 ### What was withheld, and why
 
-- V03: landed-tests at `tests-run`: not resolved yet
+Nothing.
 
 ### The judgment calls, and by whom
 
@@ -145,6 +152,8 @@ Written by `jobs/setup.py record` from `verification/setups/boot-v01-v10-organic
 - J10. V05: V05's two sides are the same bytes: all 20 jars kept for its class path, the five changed modules' among them, have equal digests at the fix and at the parent By setup agent of boot-v01-v10-organic (Claude Opus 5.6): The landing writes new String[] { ... } as { ... } in these five modules, which javac compiles to the same class files. It is no mix-up of the builds: each step's log names its own revision, and the source files differ between the pins. An observation on the two sides therefore runs the same code, and equal digests are the stronger evidence for the preservation claims on these modules. They say nothing about the ten other changed main classes, whose jars this setup does not keep, nor about config/checkstyle/checkstyle.xml.
 - J11. V07: V07's transplant verdict, does-not-build, says nothing about the change By setup agent of boot-v01-v10-organic (Claude Opus 5.6): The landing changed no test, so the transplant step had no test task to name and Gradle ran its default tasks for the whole build. Those wanted Node 16.14.2 for the Gradle plugin's documentation, which nobody prepared. The fix and parent builds, which make the jars and the class path, both passed offline.
 - J12. V01 and V02 stand on SNAPSHOT dependencies, each at the one build its receipt pins by digest By setup agent of boot-v01-v10-organic (Claude Opus 5.6): Their platforms manage snapshots, which repo.spring.io still served. On V01's class path: Spring Framework 7.0.12 build 20261210.155841-5 and Micrometer 1.17.4 build 20261211.190233-14. On V02's: Spring Framework 7.1.1 build 20261210.175743-14, Micrometer 1.18.1 build 20261211.190246-14, Spring Security 7.2.1 build 20261210.102520-58 and Reactor Core 3.9.1 build 20261209.070611-1. Both sides of a case use the same files. A result holds for these builds, not for the releases that follow. The other cases' class paths hold no snapshot but Boot's own modules.
+- J13. The levels reached are enough for the domain agent to start on all ten cases: tests-run for nine and builds for V07 By setup agent of boot-v01-v10-organic (Claude Opus 5.6): Every claim is the caller's own observation of built jars, or of V09's packaged metadata. Both sides of each case are built, and their class paths are kept with digests. Between the two sides only the changed module's own jar differs, and in V05 none (J10). V09's class path needs the exclusion in J9. V01, V02, V03, V04, V08 and V10 also have a landed test that fails on the parent. V05, V06 and V09 ran only tests their landings did not change, which pass on both sides, and V07 ran none, so in those four no upstream test shows the change. The levels establish no claim of the brief.
+- J14. V03: V03 is ready at its first retry, and its landing also changes the text when an authentication database is set without a replica set By setup agent of boot-v01-v10-organic (Claude Opus 5.6): Four of the 17 named methods fail on the parent, the four that got a new assertion. One is authenticationDatabaseCanBeConfigured, which has a real option. By the source, the parent puts an empty string in the option list when no replica set is set, so a separator comes before authSource. The brief's V03 claims cover only the replica set. This is read from the source and from which tests fail: the parent's exact text was not recorded here.
 
 ### What a domain agent may and may not rely on
 
@@ -156,6 +165,9 @@ Written by `jobs/setup.py record` from `verification/setups/boot-v01-v10-organic
 - V02 landed-tests: ready at `tests-run` by receipt `4442145b60ac`: the task ran through with no network on the base and the bundle the receipt names, and 12 test(s) executed.
 - V02 landed-tests: landed tests transplanted onto the parent code failed (6 failing out of 9 test(s)): upstream test discrimination confirmed.
 - V02 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.
+- V03 landed-tests: ready at `tests-run` by receipt `f3942e6c58a6`: the task ran through with no network on the base and the bundle the receipt names, and 58 test(s) executed.
+- V03 landed-tests: landed tests transplanted onto the parent code failed (4 failing out of 29 test(s)): upstream test discrimination confirmed.
+- V03 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.
 - V04 landed-tests: ready at `tests-run` by receipt `3fc6454a32a2`: the task ran through with no network on the base and the bundle the receipt names, and 20 test(s) executed.
 - V04 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 10 test(s)): upstream test discrimination confirmed.
 - V04 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.
@@ -179,11 +191,14 @@ Written by `jobs/setup.py record` from `verification/setups/boot-v01-v10-organic
 - V09: V09 keeps the jars of the eight modules whose metadata changed, each to be read on its own, and runs the migrator's two existing test classes. Its caller class path is the runtime scopes of spring-boot-liquibase and spring-boot-properties-migrator without :module:spring-boot-actuator-autoconfigure (setup agent of boot-v01-v10-organic (Claude Opus 5.6): J7 said that the other changed modules' jars stay off the Liquibase class path. That is wrong for one of them: the Liquibase module's runtime scope holds spring-boot-actuator-autoconfigure, whose metadata this landing changed too, and the brief wants those jars kept off. classpath.py leaves it out as a declared exception (--without :module:spring-boot-actuator-autoconfigure --why TEXT). The path then has 48 entries a side, and only the Liquibase jar differs. All eight jars differ between the sides. The landing changed no test, and the migrator's own tests passed at both pins.)
 - V05: V05's two sides are the same bytes: all 20 jars kept for its class path, the five changed modules' among them, have equal digests at the fix and at the parent (setup agent of boot-v01-v10-organic (Claude Opus 5.6): The landing writes new String[] { ... } as { ... } in these five modules, which javac compiles to the same class files. It is no mix-up of the builds: each step's log names its own revision, and the source files differ between the pins. An observation on the two sides therefore runs the same code, and equal digests are the stronger evidence for the preservation claims on these modules. They say nothing about the ten other changed main classes, whose jars this setup does not keep, nor about config/checkstyle/checkstyle.xml.)
 - V01 and V02 stand on SNAPSHOT dependencies, each at the one build its receipt pins by digest (setup agent of boot-v01-v10-organic (Claude Opus 5.6): Their platforms manage snapshots, which repo.spring.io still served. On V01's class path: Spring Framework 7.0.12 build 20261210.155841-5 and Micrometer 1.17.4 build 20261211.190233-14. On V02's: Spring Framework 7.1.1 build 20261210.175743-14, Micrometer 1.18.1 build 20261211.190246-14, Spring Security 7.2.1 build 20261210.102520-58 and Reactor Core 3.9.1 build 20261209.070611-1. Both sides of a case use the same files. A result holds for these builds, not for the releases that follow. The other cases' class paths hold no snapshot but Boot's own modules.)
+- The levels reached are enough for the domain agent to start on all ten cases: tests-run for nine and builds for V07 (setup agent of boot-v01-v10-organic (Claude Opus 5.6): Every claim is the caller's own observation of built jars, or of V09's packaged metadata. Both sides of each case are built, and their class paths are kept with digests. Between the two sides only the changed module's own jar differs, and in V05 none (J10). V09's class path needs the exclusion in J9. V01, V02, V03, V04, V08 and V10 also have a landed test that fails on the parent. V05, V06 and V09 ran only tests their landings did not change, which pass on both sides, and V07 ran none, so in those four no upstream test shows the change. The levels establish no claim of the brief.)
+- V03: V03 is ready at its first retry, and its landing also changes the text when an authentication database is set without a replica set (setup agent of boot-v01-v10-organic (Claude Opus 5.6): Four of the 17 named methods fail on the parent, the four that got a new assertion. One is authenticationDatabaseCanBeConfigured, which has a real option. By the source, the parent puts an empty string in the option list when no replica set is set, so a separator comes before authSource. The brief's V03 claims cover only the replica set. This is read from the source and from which tests fail: the parent's exact text was not recorded here.)
 
 | Case | Task | JDK (fix / parent) | Applied profile settings | Byte Buddy | Runtime closure | Binding (fix / parent) |
 |---|---|---|---|---|---|---|
 | `V01` | `landed-tests` | `25.0.5+8-LTS` / `25.0.5+8-LTS` | `skip-buildsrc-tests` | 1 / 1 JVMs | `module/spring-boot-grpc-client` (76) | 6B+0E / 6B+0E |
 | `V02` | `landed-tests` | `25.0.5+8-LTS` / `25.0.5+8-LTS` | `skip-buildsrc-tests` | 1 / 1 JVMs | `module/spring-boot-grpc-server` (73) | 11B+0E / 11B+0E |
+| `V03` | `landed-tests` | `25.0.5+8-LTS` / `25.0.5+8-LTS` | `skip-buildsrc-tests` | 1 / 1 JVMs | `module/spring-boot-mongodb` (47) | 9B+0E / 9B+0E |
 | `V04` | `landed-tests` | `25.0.5+8-LTS` / `25.0.5+8-LTS` | `skip-buildsrc-tests` | 1 / 1 JVMs | `configuration-metadata/spring-boot-configuration-processor` (0), `core/spring-boot` (33) | 2B+0E / 2B+0E |
 | `V05` | `landed-tests` | `25.0.5+8-LTS` / `25.0.5+8-LTS` | `skip-buildsrc-tests` | 1 / 1 JVMs | `core/spring-boot-autoconfigure` (18), `core/spring-boot-test` (107), `module/spring-boot-freemarker` (31) … | 20B+0E / 20B+0E |
 | `V06` | `landed-tests` | `25.0.5+8-LTS` / `25.0.5+8-LTS` | `skip-buildsrc-tests` | 1 / 1 JVMs | `module/spring-boot-tomcat` (30) | 13B+0E / 13B+0E |
@@ -196,7 +211,6 @@ Written by `jobs/setup.py record` from `verification/setups/boot-v01-v10-organic
 
 **May not rely on:**
 
-- V03 landed-tests: no readiness yet (not resolved yet).
 - V05 landed-tests: landed tests transplanted onto the parent code passed (2 test(s), 0 failing): the landed test(s) alone do not discriminate fix from parent.
 - V06 landed-tests: landed tests transplanted onto the parent code passed (67 test(s), 0 failing): the landed test(s) alone do not discriminate fix from parent.
 - V07 landed-tests: its parent side is build-only, decided by the task template and not set by hand: the landing changed no test class. No test ran at the parent; the transplant step is what runs the fix's tests on the parent's code.
