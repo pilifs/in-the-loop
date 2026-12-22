@@ -88,14 +88,24 @@ def prove(binary, work, home, classes, classpath_entries, target, label, assume=
         + (after_children.ru_stime - before_children.ru_stime),
         4,
     )
-    rows = json.loads(proc.stdout)
-    row, = rows
+    decoded, completion = wire.read(proc.stdout, "prove", proc.returncode, rows=1)
+    if not completion.ok:
+        raise ValueError(f"{label}: {completion.reason}")
+    row, = decoded.outcomes
     facts = wire.facts(row)
+    if row["target"] != target or facts["assumedGaps"] or facts["contractGaps"]:
+        raise ValueError(f"{label}: different target or relaxed gaps")
+    if facts["verdict"] == "verified" and not (
+        facts["complete"] and facts["proof"] and facts["vacuity"] == "non-vacuous"
+    ):
+        raise ValueError(f"{label}: incomplete or vacuous proof")
+    if facts["verdict"] == "violation" and not (facts["reproduced"] and facts["replayedBy"] == "jvm"):
+        raise ValueError(f"{label}: missing JVM replay")
     return {
         "exit": proc.returncode,
         "wallSeconds": wall,
         "cpuSeconds": cpu,
-        "searchSeconds": row.get("search", {}).get("seconds"),
+        "searchSeconds": (row.get("search") or {}).get("seconds"),
         "verdict": row["verdict"],
         "reuse": row.get("reuse"),
         "facts": facts,

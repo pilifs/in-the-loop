@@ -41,8 +41,10 @@ def prove(work, cp, env, entry, guard, post, sink=True, classes="caller"):
     else:
         row, = response
         scope = None
+    if not wire.is_outcome(row) or wire.mistyped(row) or wire.exit_problem([row.get("verdict")], proc.returncode):
+        raise ValueError("invalid checker outcome or exit status")
     facts = wire.facts(row)
-    if (proc.returncode != int(row["verdict"] != "verified") or row["target"] != entry
+    if (row["target"] != entry
             or row["assume"] != guard or row["assert"] != post or row["search"]["engine"] != "native"
             or row["search"]["gap_mode"] != "strict" or row["search"]["unwind"] != 32
             or row["search"]["max_array_length"] != 96 or facts["assumedGaps"] or facts["contractGaps"]):
@@ -73,10 +75,11 @@ def run_suite(work, cp, env, entry, launch_fn, classes="caller", expect_claim="v
         if item["verdict"] == "violation":
             arg, = item["counterexample"]["inputs"]
             n = arg["value"]
-            if arg["type"] != "int" or not 3 <= n <= 8 or (role != "claim" and n != 5):
+            if arg["type"] != "int" or type(n) is not int or not 3 <= n <= 8 or (role != "claim" and n != 5):
                 raise ValueError("invalid padding witness")
             item["jvmReplay"] = launch_fn(n)
-            if post == "result" and item["jvmReplay"] != "false":
+            # The false postcondition at 5 must fail on a normal, known-true call.
+            if item["jvmReplay"] != ("false" if post == "result" else "true"):
                 raise ValueError("JVM disagrees with the witness")
         if item["verdict"] == "unverifiable":
             if "Appendable.append" in (item["problem"] or ""):

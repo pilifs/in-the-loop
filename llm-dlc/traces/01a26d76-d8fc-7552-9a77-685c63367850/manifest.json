@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-22T17:32:13.927Z",
-  "duration_seconds": 827898,
+  "ended": "2026-12-22T17:33:40.476Z",
+  "duration_seconds": 827985,
   "stats": {
     "turns": 13,
-    "api_calls": 967,
-    "tool_calls": 1839,
+    "api_calls": 977,
+    "tool_calls": 1859,
     "tool_errors": 39,
     "compactions": 7,
     "peak_context_tokens": 366745,
     "usage": {
-      "input_tokens": 2380981,
-      "output_tokens": 322331,
-      "cache_read_input_tokens": 198357443,
+      "input_tokens": 2390942,
+      "output_tokens": 325425,
+      "cache_read_input_tokens": 201275066,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 941,
-    "Bash": 812,
-    "apply_patch": 79,
+    "exec": 951,
+    "Bash": 819,
+    "apply_patch": 82,
     "wait": 7
   },
   "files_touched": [
@@ -74,7 +74,9 @@
     "verification/experiments/finite-words-and-schedule-checks/measure_310.py",
     "verification/experiments/lean-live-hardening-5/h1_h2_controls.py",
     "verification/experiments/lean-live-hardening-5/h5_jvm_replay.py",
-    "verification/experiments/lean-live-hardening-5/readback.py"
+    "verification/experiments/lean-live-hardening-5/readback.py",
+    "verification/experiments/registered-schedule-checks/cli_443.py",
+    "verification/experiments/registered-schedule-checks/cold_factory_after.py"
   ],
   "context_windows": [
     {
@@ -178,24 +180,24 @@
     {
       "index": 7,
       "started": "2026-12-21T11:30:50.196Z",
-      "ended": "2026-12-22T17:32:13.927Z",
+      "ended": "2026-12-22T17:33:40.476Z",
       "turns": 2,
-      "api_calls": 86,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 322497,
-        "output_tokens": 25064,
-        "cache_read_input_tokens": 16197213,
+        "input_tokens": 332458,
+        "output_tokens": 28158,
+        "cache_read_input_tokens": 19114836,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 286814
+      "peak_context_tokens": 296650
     }
   ],
   "log": {
-    "sha256": "ed3df158f3fcd7e8a8b29d22404377092d1dba765bc91dabc6eb0e5c1662b1dc",
-    "bytes": 17730244,
-    "lines": 7588,
+    "sha256": "8c4ee8e6ca2c4590af345e6ba1c6326ace3c8380e78b21662ec6fe54d8231454",
+    "bytes": 17820636,
+    "lines": 7668,
     "gzip_bytes": null,
-    "cutId": "632b26d2e56ba1e0f080744df901efa70258fd7df15e6f3024ab3ad62638496e",
+    "cutId": "75033f07a2417c051e28addb8651b77c185c18ac3ddfd2fdb1cf8904a75c06f8",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -504,6 +506,14 @@
       "summary": "Refuse malformed and misnamed dynamic class providers",
       "body": "A broken provider shadowing a valid JAR allowed a false proof that loading the class could not fail linkage. Distinguish a read error from an absent provider and check the selected internal name. Clarify the reflection module description.\n\nReproduced the false verification before the change. The cold_factory_lookup tool suite passed with both malformed and misnamed providers, JVM linkage controls, genuine misses and cache invalidation. Inventory lint passed.",
       "log_sha256": "ed3df158f3fcd7e8a8b29d22404377092d1dba765bc91dabc6eb0e5c1662b1dc"
+    },
+    {
+      "change_id": "tsmwzxspvpytzuuxzutpqqtypzupwqwu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Validate cold-factory proof evidence and CLI replay controls",
+      "body": "Reject incomplete or vacuous positive evidence, mismatched exits and missing JVM replay on cold-factory violations. Validate the CLI outcome format and require the expected normal result for the false control at padding five.\n\nStand-in checker responses built from all 22 collected cold-factory fact sets passed. Altered exits, targets, proof premises and replay evidence were rejected, as were eight CLI controls with malformed responses or mismatched replays. The changed-test selector found no direct suite. Original job outputs and scoped bounds are unchanged.",
+      "log_sha256": "8c4ee8e6ca2c4590af345e6ba1c6326ace3c8380e78b21662ec6fe54d8231454"
     }
   ],
   "logs": {
@@ -798,6 +808,15 @@
       "lines": 7588,
       "gzip_bytes": null,
       "cutId": "632b26d2e56ba1e0f080744df901efa70258fd7df15e6f3024ab3ad62638496e",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "8c4ee8e6ca2c4590af345e6ba1c6326ace3c8380e78b21662ec6fe54d8231454": {
+      "url": null,
+      "bytes": 17820636,
+      "lines": 7668,
+      "gzip_bytes": null,
+      "cutId": "75033f07a2417c051e28addb8651b77c185c18ac3ddfd2fdb1cf8904a75c06f8",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }
