@@ -12,25 +12,25 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-22T16:00:27Z",
-  "duration_seconds": 648998,
+  "ended": "2026-12-22T16:03:13Z",
+  "duration_seconds": 649164,
   "stats": {
     "turns": 13,
-    "api_calls": 1709,
-    "tool_calls": 2487,
-    "tool_errors": 100,
+    "api_calls": 1724,
+    "tool_calls": 2504,
+    "tool_errors": 103,
     "compactions": 14,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 10998736,
-      "output_tokens": 1546415,
-      "cache_read_input_tokens": 487565645,
+      "input_tokens": 11046910,
+      "output_tokens": 1555417,
+      "cache_read_input_tokens": 492947057,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 1158,
-    "Bash": 772,
+    "Read": 1165,
+    "Bash": 782,
     "manage_task": 300,
     "Edit": 206,
     "Write": 51
@@ -338,24 +338,24 @@
     {
       "index": 14,
       "started": "2026-12-22T15:18:37Z",
-      "ended": "2026-12-22T16:00:27Z",
+      "ended": "2026-12-22T16:03:13Z",
       "turns": 0,
-      "api_calls": 94,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 419414,
-        "output_tokens": 61619,
-        "cache_read_input_tokens": 19359844,
+        "input_tokens": 467588,
+        "output_tokens": 70621,
+        "cache_read_input_tokens": 24741256,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 349102
+      "peak_context_tokens": 377873
     }
   ],
   "log": {
-    "sha256": "3cf226f7bc6860a53da5c0f0f40e109c2ff2662965945c481137012704efef06",
-    "bytes": 21078322,
-    "lines": 4397,
+    "sha256": "e4071d9517d078e8e69f7bd0e1dc6af4138e8504f365c01009af05557cd7f4bc",
+    "bytes": 21168292,
+    "lines": 4430,
     "gzip_bytes": null,
-    "cutId": "18b296a432b5e9c5d7785e0cc6e28d5174b59148696eb1222cff88a77ab0871e",
+    "cutId": "b0a842ed870267bbc8a37519da6a56137db6ff72704678683e2b41c7cac89b69",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -600,6 +600,14 @@
       "summary": "Strip custom pipe line separator from CLI 443 JVM readback and resubmit (verification pending)",
       "body": "Strip the custom '|' trailing line separator produced by System.out.println under -Dline.separator=| in cli_443.py and submit registered-schedule-checks-5a-v3 (job 20261222-160000-registered-schedule-cli-443-79eba79d) without touching lib/ (test_costs.py run --changed run 015278add0d541ec8f7541027d163df9).",
       "log_sha256": "3cf226f7bc6860a53da5c0f0f40e109c2ff2662965945c481137012704efef06"
+    },
+    {
+      "change_id": "swymxyrykmwrkztllusuwymlytosnuwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add pinned routing.json to checksum-view-pr-181 assessment for staged review",
+      "body": "Copy the pinned PR #181 routing.json (SHA-256 82471f429d43) into assessments/checksum-view-pr-181 so normal project-publish --stage review preparation and readback verify both JSON and Markdown outputs (test_costs.py run --changed run 91690ca5e1f64b568cb64b48ddd1261e: 3 targets, 29 tests clean-pass).",
+      "log_sha256": "e4071d9517d078e8e69f7bd0e1dc6af4138e8504f365c01009af05557cd7f4bc"
     }
   ],
   "logs": {
@@ -852,6 +860,15 @@
       "lines": 4397,
       "gzip_bytes": null,
       "cutId": "18b296a432b5e9c5d7785e0cc6e28d5174b59148696eb1222cff88a77ab0871e",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "e4071d9517d078e8e69f7bd0e1dc6af4138e8504f365c01009af05557cd7f4bc": {
+      "url": null,
+      "bytes": 21168292,
+      "lines": 4430,
+      "gzip_bytes": null,
+      "cutId": "b0a842ed870267bbc8a37519da6a56137db6ff72704678683e2b41c7cac89b69",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
