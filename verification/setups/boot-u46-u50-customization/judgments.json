@@ -18,5 +18,35 @@
     "why": "Its pins are 3.5.15-SNAPSHOT, whose wrapper names Gradle 8.14.4, which does not run on Java 25. The .sdkmanrc at the fix names java=17.0.18-librca. U22, U31 to U33, U40 and U42, on the same line, were made ready this way. A caller for this case belongs on 17 as well, or its different runtime is to be stated.",
     "case": "U49",
     "at": "2026-12-22T11:27:47+00:00"
+  },
+  {
+    "by": "setup agent of boot-u46-u50-customization (Claude Opus 5.6)",
+    "what": "The level tests-run is enough for the brief's claims on all five cases, and nothing is withheld or set up from released inputs",
+    "why": "Both pins of every case build offline, and the landed tests pass at the fix. On the parent's code only tests this landing added or changed fail: 1 of 18 for U46, 1 of 13 for U47, 10 of 247 for U48 (one inherited null check in each concrete builder test), 1 of 13 for U49 and 2 of 148 for U50. The claims themselves are the domain agent's to observe: no landed test covers every row.",
+    "rely": "may",
+    "at": "2026-12-22T12:09:06+00:00"
+  },
+  {
+    "by": "setup agent of boot-u46-u50-customization (Claude Opus 5.6)",
+    "what": "The kept scopes serve as the callers' class paths: on each, both sides have the same names in the same order, and only the changed module's own jar differs in bytes",
+    "why": "Generated with classpath.py write from the five receipts and compared by digest. For U46, U47 and U50 take testRuntimeClasspath: it holds spring-boot-test, AssertJ and Mockito, which the runtime scope lacks. For U48 it adds Spring WebFlux 7.0.9. U49's runtime scope holds Spring Context 6.2.18. No dependency on any of them comes at a SNAPSHOT version.",
+    "rely": "may",
+    "at": "2026-12-22T12:09:06+00:00"
+  },
+  {
+    "by": "setup agent of boot-u46-u50-customization (Claude Opus 5.6)",
+    "what": "The failing landed test of U47 does not show the user-supplied interceptor of U47.1 and U47.2",
+    "why": "The test that fails on the parent is whenCustomConventionBeanIsPresentThenInterceptorUsesIt, which supplies a convention and not an interceptor. That part of the change is seen by no landed test. The class path also holds grpc-kotlin-stub and context-propagation, so a coroutine interceptor can appear beside the observed one: look beans up by the concrete type, as the brief says.",
+    "case": "U47",
+    "rely": "may-not",
+    "at": "2026-12-22T12:09:06+00:00"
+  },
+  {
+    "by": "setup agent of boot-u46-u50-customization (Claude Opus 5.6)",
+    "what": "No landed test of U50 carries the mapped timeout into the SDK, and the setup's test JVMs had none of the brief's OTEL variables set by the request",
+    "why": "The two tests that fail on the parent check the mapped string and its conversion. The landed logging test passes on the parent too, because it is given the finite duration directly. The post-processor's public constructor reads System.getenv, so the caller's own JVM has to be started with the three variables and to print them.",
+    "case": "U50",
+    "rely": "may-not",
+    "at": "2026-12-22T12:09:06+00:00"
   }
 ]

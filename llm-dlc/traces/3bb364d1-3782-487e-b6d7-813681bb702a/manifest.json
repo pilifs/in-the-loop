@@ -12,48 +12,48 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-22T11:26:05.838Z",
-  "ended": "2026-12-22T11:36:48.145Z",
-  "duration_seconds": 642,
+  "ended": "2026-12-22T12:12:24.533Z",
+  "duration_seconds": 2779,
   "stats": {
-    "turns": 1,
-    "api_calls": 13,
-    "tool_calls": 24,
+    "turns": 2,
+    "api_calls": 25,
+    "tool_calls": 37,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 170796,
+    "peak_context_tokens": 216211,
     "usage": {
-      "input_tokens": 26,
-      "output_tokens": 14236,
-      "cache_read_input_tokens": 1525444,
-      "cache_creation_input_tokens": 159010
+      "input_tokens": 52,
+      "output_tokens": 24720,
+      "cache_read_input_tokens": 3832155,
+      "cache_creation_input_tokens": 204425
     }
   },
   "tools": {
-    "Bash": 24
+    "Bash": 37
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-22T11:26:05.838Z",
-      "ended": "2026-12-22T11:36:48.145Z",
-      "turns": 1,
-      "api_calls": 13,
+      "ended": "2026-12-22T12:12:24.533Z",
+      "turns": 2,
+      "api_calls": 25,
       "usage": {
-        "input_tokens": 26,
-        "output_tokens": 14236,
-        "cache_read_input_tokens": 1525444,
-        "cache_creation_input_tokens": 159010
+        "input_tokens": 52,
+        "output_tokens": 24720,
+        "cache_read_input_tokens": 3832155,
+        "cache_creation_input_tokens": 204425
       },
-      "peak_context_tokens": 170796
+      "peak_context_tokens": 216211
     }
   ],
   "log": {
-    "sha256": "8980dcc78dbeae5fc00a507a6bd05d4eea98ae3e8da36e4b927bc9ba6b88d9e5",
-    "bytes": 361350,
-    "lines": 152,
+    "sha256": "60aab1cc0aa80e20e5648eb7f4184996a75a1bfb72fe500f19b23bba6159972f",
+    "bytes": 490506,
+    "lines": 243,
     "gzip_bytes": null,
-    "cutId": "54f9836bd5d60e71860c54377ce1de1a497f215e17ed5e5c5ddff41ac2c8357f",
+    "cutId": "9505510752bd6828e58b295601f5f6c899d2c8bac0070763e04331464268d1b1",
     "generation": 1,
     "stream": "3bb364d1-3782-487e-b6d7-813681bb702a"
   },
@@ -74,6 +74,14 @@
       "summary": "Queue five Boot customizer resolutions (verification pending)",
       "body": "The pin job of boot-u46-u50-customization passed and its input lock holds 18 entries: the ten revisions, all unsigned and so pinned by id alone, two JDKs, five Gradle distributions and the source. Each of U46 to U50 now asks for one operation at tests-run, which builds both pins behind the Gradle door, keeps the class paths the brief's callers need and runs the landed tests.\n\nVerified with the 34 direct test suites and the link check, all passing. No task has run yet.\n\nJob: 20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d\nJob: 20261222-112727-boot-u46-u50-customi-u47-landed-tests-ad25374e\nJob: 20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370\nJob: 20261222-112727-boot-u46-u50-customi-u49-landed-tests-e99b5da3\nJob: 20261222-112727-boot-u46-u50-customi-u50-landed-tests-40d32711\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8980dcc78dbeae5fc00a507a6bd05d4eea98ae3e8da36e4b927bc9ba6b88d9e5"
+    },
+    {
+      "change_id": "rpvomvolmypwzxpzkvsmkzkutqqqmptl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the finished setup of five Boot customizer comparisons",
+      "body": "All five cases of boot-u46-u50-customization (U46 #50908, U47 #49730, U48 #51509, U49 #50225, U50 #52878) are ready at tests-run on their first attempt, and nothing was withheld. Both pins of each build offline. On the parent's code only tests of the change fail: 1 of 18, 1 of 13, 10 of 247, 1 of 13 and 2 of 148.\n\nThe kept class paths were generated from the receipts and compared by digest. On each, only the changed module's own jar differs between the two sides, and no dependency is a snapshot. The record also says what the landed tests leave open: no test supplies an interceptor of its own for U47, and none carries U50's mapped timeout into the SDK.\n\nVerified with setup.py record and check, the 58 direct test suites (1,298 tests) and the link check, all passing. The job results themselves arrive with the runner's collect.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "60aab1cc0aa80e20e5648eb7f4184996a75a1bfb72fe500f19b23bba6159972f"
     }
   ],
   "logs": {
@@ -92,6 +100,15 @@
       "lines": 152,
       "gzip_bytes": null,
       "cutId": "54f9836bd5d60e71860c54377ce1de1a497f215e17ed5e5c5ddff41ac2c8357f",
+      "stream": "3bb364d1-3782-487e-b6d7-813681bb702a",
+      "generation": 1
+    },
+    "60aab1cc0aa80e20e5648eb7f4184996a75a1bfb72fe500f19b23bba6159972f": {
+      "url": null,
+      "bytes": 490506,
+      "lines": 243,
+      "gzip_bytes": null,
+      "cutId": "9505510752bd6828e58b295601f5f6c899d2c8bac0070763e04331464268d1b1",
       "stream": "3bb364d1-3782-487e-b6d7-813681bb702a",
       "generation": 1
     }
