@@ -1,0 +1,678 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261222-153500-checksum-view-pr-181-first-90e65854",
+  "title": "Transfer the validated XXH32 Checksum view mathematics unchanged to lz4-java PR #181 base (28-bit mask), mask-only, and head (32-bit unsigned widening) with zero kernel executions",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 8.0s, peak 51.6 MiB (estimated 3m00s, 2.0 GiB); 24 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/22/20261222-153500-checksum-view-pr-181-first-90e65854.json",
+    "sha256": "75f62e1398e6c044c474bb9dc88ad6839f122c887fd2330c598b868aeabd1de5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261222-153500-checksum-view-pr-181-first-90e65854",
+      "title": "Transfer the validated XXH32 Checksum view mathematics unchanged to lz4-java PR #181 base (28-bit mask), mask-only, and head (32-bit unsigned widening) with zero kernel executions",
+      "description": "On PR #181 base (a9c1b3a7d511), StreamingXXHash32$1.getValue() masks with 0x0fffffffL and loses the top nibble on 14 of 28 safe-factory snapshots (reading 0f65b03e for stream cf65b03e on seed 0 byte 00); on mask-only and head (d0106013a0e2), getValue() masks with 0xffffffffL and preserves all 32 unsigned bits across all 28 safe-factory snapshots while preserving live single-byte and slice delegation and bidirectional resets. Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ],
+        "proof-case": [
+          "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181"
+        ]
+      },
+      "case": "checksum-view-pr-181",
+      "batch": {
+        "id": "checksum-view-pr-181-routed",
+        "row": "first",
+        "work": "90e65854d7ee5b9293fa7220b9641df3683ef01d2c3344943616a6e1b984fb32"
+      },
+      "submitted": {
+        "at": "2026-12-22T15:35:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check the registered model and original deployments",
+          "phase": "proof",
+          "run": "python3 jobs/lean.py worker verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/plan.json edeeca539bebaf62716088df3e7468f07f0e80a44d22e2c7a9e34997f4dc57e7 first"
+        }
+      ],
+      "outputs": [
+        "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs"
+      ],
+      "resultInputs": [
+        {
+          "job": "20261222-151800-checksum-view-lz4-re-first-d0a7c6f3",
+          "canonicalCommit": "81f9b28976e85865915a911264140f993561c48a",
+          "receiptSha256": "17eef00e27556df20f3fe169f5500d1454405c8ea9c7e9f0582f70d0f72c767f",
+          "review": {
+            "case": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases",
+            "job": "20261222-151800-checksum-view-lz4-re-first-d0a7c6f3",
+            "reviewSha256": "ff9644dde5bcdba1222cf45a3e9209bdb4af7fbeccac02a2acc99d684303e33b",
+            "collectorSha256": "17eef00e27556df20f3fe169f5500d1454405c8ea9c7e9f0582f70d0f72c767f",
+            "modelReceiptSha256": "08cc8ae853072d9b1bd8b1292e485d7cdb75f44b7f69e6975ae7eb861290b73b",
+            "stage": {
+              "prepared": "fcd228817e651d363c2177d711e5d33205ac2621",
+              "canonicalCommit": "81f9b28976e85865915a911264140f993561c48a",
+              "sourceCommit": "d7cb0fa5e6d22383cd92ecbcf9a2f53208279220",
+              "owner": "b3714da4af372f4779cb6a08c8fe5f70e1c078c180e65b3100fb0beedb36d3bf"
+            }
+          }
+        }
+      ],
+      "format": 8
+    }
+  },
+  "sourceCommit": "31d377dfeaac3c0232a81dcf6cab078f844ed02d",
+  "runnerRoles": {
+    "source": "31d377dfeaac3c0232a81dcf6cab078f844ed02d",
+    "requiredLevel": 8,
+    "capabilities": [
+      "resultInputs"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "21f09cdadfd2d82682229a77afea6f766e4313d9",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      },
+      "resultInputsExported": true,
+      "inputs": [
+        {
+          "key": "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-182722-resolve-a45c53fec010-recover-the-ant-bui",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "21f09cdadfd2d82682229a77afea6f766e4313d9",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-22T16:29:54+00:00",
+  "finishedAt": "2026-12-22T16:30:24+00:00",
+  "wallSeconds": 30.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3206807,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "c01747e187a14b24b9873288cb6c4dcd",
+      "sequence": 4,
+      "active": [
+        1
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 4294967296,
+          "availableBytes": 81700970496
+        }
+      ]
+    },
+    "code": {
+      "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+      "commit": "21f09cdadfd2d82682229a77afea6f766e4313d9",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 54132736,
+    "wallSeconds": 8.0,
+    "cpuSeconds": 7.9,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check the registered model and original deployments",
+      "run": "python3 jobs/lean.py worker verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/plan.json edeeca539bebaf62716088df3e7468f07f0e80a44d22e2c7a9e34997f4dc57e7 first",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 7.84814753010869,
+        "truncated": false
+      },
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 8.048,
+      "cpuSeconds": 7.88,
+      "cpuThrottledSeconds": 0.005,
+      "peakMemoryBytes": 54132736,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-the-registered-model-and.log",
+        "lines": 9,
+        "bytes": 132,
+        "sha256": "266ab78f8b6cb3867405121abb3757b92b82b6e28cafbf8951d086221a553aae",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{",
+        "  \"run\": \"completed\",",
+        "  \"checked\": 71,",
+        "  \"declarations\": 71,",
+        "  \"sides\": {",
+        "    \"parent\": \"qualified\",",
+        "    \"fix\": \"qualified\"",
+        "  }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/ChecksumView.lean",
+      "change": "added",
+      "bytes": 4223,
+      "sha256": "6b405498496edde2d2ba8d3465f173d0fe737798b938ed7b3341d400650de7d7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/StripeStream.lean",
+      "change": "added",
+      "bytes": 11030,
+      "sha256": "eb43cd9fcd801f4759ce215e0dc5b67c7a79eb3a80d4aa375c5d9b7210996c5f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/StripeWords.lean",
+      "change": "added",
+      "bytes": 10826,
+      "sha256": "48c6a5f30deff9881353488572270396ee4770a4e8d04ce52143e2a4a684eb5e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/applications.json",
+      "change": "added",
+      "bytes": 30621,
+      "sha256": "56401058f420e40d864623a75e9e0ff629272f7f3f22adbef43e2badce3023d5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/compile-ChecksumView.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/compile-ChecksumView.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/compile-StripeStream.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/compile-StripeStream.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/compile-StripeWords.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/compile-StripeWords.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/control.stdout",
+      "change": "added",
+      "bytes": 164,
+      "sha256": "931a3af1ce3917ce14484a0f5e9d7eae600decc420b6e5d66e1d0e29b769a88c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspect-ChecksumView.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspect-ChecksumView.stdout",
+      "change": "added",
+      "bytes": 1228,
+      "sha256": "6b7546090183fa7c53531206d9841f6987f71dc32172dd6517c606419b13e827",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspect-StripeStream.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspect-StripeStream.stdout",
+      "change": "added",
+      "bytes": 1299,
+      "sha256": "7b27834fe4a411d2666042195af016b332d700913389d389c7f166aa109e8283",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspect-StripeWords.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspect-StripeWords.stdout",
+      "change": "added",
+      "bytes": 5189,
+      "sha256": "79a858e1ee058fc2ebab1990fa3bbcc93b824b656f5c0450d31f41be6479d6a4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/model.json",
+      "change": "added",
+      "bytes": 55636,
+      "sha256": "e987431b10ec34c3fbfc5aee2ab02ac340ae6d54fc8274cf27aadfb4f0876671",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/query-ChecksumView.lean",
+      "change": "added",
+      "bytes": 1930,
+      "sha256": "c30b50e454fad924ebb1b0f22839ffe826ef64137cbeb4b7e18c40d6d246525e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/query-StripeStream.lean",
+      "change": "added",
+      "bytes": 2190,
+      "sha256": "df548f1bb90c21fd745d628cf1fbfc2896f3349a3367c348bd58ad79ebcb5ec1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/query-StripeWords.lean",
+      "change": "added",
+      "bytes": 10744,
+      "sha256": "6e2bb555e234d83f12b3abce36562855354b5f0ca05ee1434bc65ce4ac77274e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-22T16:31:25+00:00",
+    "applied": [
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/ChecksumView.lean",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/StripeStream.lean",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/StripeWords.lean",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/applications.json",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/compile-ChecksumView.stderr",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/compile-ChecksumView.stdout",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/compile-StripeStream.stderr",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/compile-StripeStream.stdout",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/compile-StripeWords.stderr",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/compile-StripeWords.stdout",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/control.stderr",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/control.stdout",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspect-ChecksumView.stderr",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspect-ChecksumView.stdout",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspect-StripeStream.stderr",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspect-StripeStream.stdout",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspect-StripeWords.stderr",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspect-StripeWords.stdout",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspector.stderr",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/inspector.stdout",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/model.json",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/query-ChecksumView.lean",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/query-StripeStream.lean",
+      "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs/20261222-153500-checksum-view-pr-181-first-90e65854/query-StripeWords.lean"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "59c210c652ee9a641ed9f565a9fee67e39a5115a3caa02a70332589d1f26cd92",
+    "disk": {
+      "resultBytes": 192512,
+      "retainedBytes": 4004417536
+    }
+  },
+  "attempt": {
+    "id": "20261222-153500-checksum-view-pr-181-first-90e65854.001.8bc5dd",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261222-153500-checksum-view-pr-181-first-90e65854/001-8bc5dd",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8",
+      "view": "/srv/in-the-loop/proof-data/work/20261222-153500-checksum-view-pr-181-first-90e65854/20261222-153500-checksum-view-pr-181-first-90e65854.001.8bc5dd/readiness/a45c53fec0101073",
+      "env": "LZ4_PR_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261222-153500-checksum-view-pr-181-first-90e65854/20261222-153500-checksum-view-pr-181-first-90e65854.001.8bc5dd/readiness/a45c53fec0101073/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261222-153500-checksum-view-pr-181-first-90e65854/20261222-153500-checksum-view-pr-181-first-90e65854.001.8bc5dd/readiness/a45c53fec0101073/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261222-153500-checksum-view-pr-181-first-90e65854/20261222-153500-checksum-view-pr-181-first-90e65854.001.8bc5dd/readiness/a45c53fec0101073/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T18:29:56+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "/home/filip/.cache/in-the-loop/archived-inputs/20261213T123612Z-92311611e06f254c/verification/results/2026/12/13/20261213-100000-proof-follow-ups-lz4-pr181-lz4-pr181-27021d24/outputs/verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/base/lz4-java-base.jar",
+          "verified": true,
+          "sha256": "13eb03feace15ca10f3c97250dca88edd9849793cd2e942962b7b2f8c2cb679c",
+          "files": 1,
+          "bytes": 681113
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/archived-inputs/20261213T123612Z-92311611e06f254c/verification/results/2026/12/13/20261213-100000-proof-follow-ups-lz4-pr181-lz4-pr181-27021d24/outputs/verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/mask/lz4-java-mask.jar",
+          "verified": true,
+          "sha256": "835173e8774a5bcca533862da32c41139f20c3a96fc8640eacb043620544c8e7",
+          "files": 1,
+          "bytes": 681110
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/archived-inputs/20261213T123612Z-92311611e06f254c/verification/results/2026/12/13/20261213-100000-proof-follow-ups-lz4-pr181-lz4-pr181-27021d24/outputs/verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/head/lz4-java-head.jar",
+          "verified": true,
+          "sha256": "0685742ab6472a87c449dae4c2319f2108df3e7b6080724a1b739c035f8145e3",
+          "files": 1,
+          "bytes": 682009
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
+          "verified": true,
+          "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+          "files": 1,
+          "bytes": 649950
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+          "verified": true,
+          "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+          "files": 1,
+          "bytes": 682804
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/lz4-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-182722-resolve-a45c53fec010-recover-the-ant-bui",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 22.1,
+  "declared": [
+    {
+      "path": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/assessments/checksum-view-pr-181/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 24
+      },
+      "producer": "20261222-153500-checksum-view-pr-181-first-90e65854.001.8bc5dd"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 3294.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 30.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 22.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 8.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 7.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 8.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-22T16:29:52+00:00",
+      "admittedAt": "2026-12-22T16:29:54+00:00",
+      "startedAt": "2026-12-22T16:29:54+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261222T163024Z-8971721635a42119",
+      "outputs": "20261222T163025Z-03715516d2136439",
+      "diff": "20261222T163025Z-080845ed264972bf"
+    }
+  },
+  "storage": {
+    "allocation": "20261222-153500-checksum-view-pr-181-first-90e65854.001.8bc5dd",
+    "generation": "d6ca23ecb79c6a47f2e54913ef5cc47f",
+    "access": "ordinary",
+    "review": {
+      "members": 151,
+      "bytes": 2751679,
+      "allocation": "de0aaa6cc9274e776d5bfd3941cbdc47",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 304061263872,
+    "peakBytes": 4004388864,
+    "endBytes": 4004388864,
+    "retainedBytes": 4004388864,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4004368384,
+        "bytes": 4004368384,
+        "inodes": 147226
+      }
+    }
+  }
+}
