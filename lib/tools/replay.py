@@ -31,8 +31,10 @@ from concurrent.futures import ThreadPoolExecutor
 import contextlib
 import copy
 import hashlib
+import heapq
 import importlib.util
 import inspect
+import itertools
 import json
 import os
 from pathlib import Path
@@ -55,7 +57,7 @@ PATIENCE = 2.0  # seconds until an answer is given up: changed code may never en
 
 REFUSED = {"subprocess.Popen", "os.system", "os.posix_spawn", "os.fork", "os.forkpty", "os.exec", "socket.connect",
            "socket.sendto", "socket.bind", "os.remove", "os.rename", "os.mkdir", "os.rmdir", "os.link", "os.symlink",
-           "os.truncate", "os.chmod", "shutil.rmtree", "sqlite3.connect"}
+           "os.truncate", "os.chmod", "os.utime", "os.chown", "shutil.rmtree", "sqlite3.connect"}
 WRITES = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
 _refused = None  # while an answer is under way: what it was refused
 
@@ -90,19 +92,30 @@ def same(a, b):
 def ask(component, given):
     """Today's answer to a recorded input. An error is an answer too, but an attempt to act is not."""
     global _refused
-    given, _refused = copy.deepcopy(given), []
+    if _refused is not None:
+        return _answer(component, given)  # Nested answers share the deadline and the list of refusals.
     before = signal.signal(signal.SIGALRM, _late)
-    signal.setitimer(signal.ITIMER_REAL, PATIENCE, 0.1)
+    started = time.monotonic()
+    delay, interval = signal.getitimer(signal.ITIMER_REAL)
     try:
-        answer = plain(component.answer(given))
-    except Exception as error:
-        answer = {"raises": type(error).__name__, "says": str(error)}
+        _refused = []
+        signal.setitimer(signal.ITIMER_REAL, PATIENCE, 0.1)
+        return _answer(component, given)
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, before)
-        refused, _refused = _refused, None
-    if refused:
-        raise Refused(f"{refused[0]}: a replay may not start a process, use the network or change a file")
+        _refused = None
+        if delay:
+            signal.setitimer(signal.ITIMER_REAL, max(1e-6, delay - (time.monotonic() - started)), interval)
+
+
+def _answer(component, given):
+    try:
+        answer = plain(component.answer(copy.deepcopy(given)))
+    except Exception as error:
+        answer = {"raises": type(error).__name__, "says": str(error)}
+    if _refused:
+        raise Refused(f"{_refused[0]}: a replay may not start a process, use the network or change a file")
     return answer
 
 
@@ -159,6 +172,8 @@ def right(case):
 
 def write(component, case, name=None):
     path = component.folder / f"{name or hashlib.sha256(case['id'].encode()).hexdigest()[:10]}.json"
+    if path.exists() and json.loads(path.read_bytes())["id"] != case["id"]:
+        raise SystemExit(f"{path.name} already holds another record")
     path.write_text(json.dumps(case, indent=1, ensure_ascii=False) + "\n")
     return path
 
@@ -175,10 +190,13 @@ def explained(component):
 
 def records(component):
     """The component's history, one record after another. No history is an error, never an agreement."""
-    key = None
+    seen = set()
     for key, given, recorded in component.history():
+        if key in seen:
+            raise ValueError(f"duplicate record id {key}")
+        seen.add(key)
         yield key, given, plain(recorded)
-    if key is None:
+    if not seen:
         raise FileNotFoundError("no records on this machine")
 
 
@@ -251,9 +269,10 @@ def trim(value, fits):
     """VALUE without the fields, items and long texts that FITS doesn't miss. The largest part goes first, so that
     most attempts are on something small."""
     box = [copy.deepcopy(value)]
-    todo = [(0, box, 0)]
+    order = itertools.count()  # Earlier entries win ties, keeping the same trial order for equal-sized parts.
+    todo = [(0, next(order), box, 0)]
     while todo:
-        _, holder, key = todo.pop(max(range(len(todo)), key=lambda i: todo[i][0]))
+        _, _, holder, key = heapq.heappop(todo)
         node = holder[key]
         if isinstance(node, (dict, list)):
             named = isinstance(node, dict)
@@ -270,7 +289,10 @@ def trim(value, fits):
                         at += size
                 size //= 2
             holder[key] = only(keep)
-            todo += [(len(json.dumps(node[k])), holder[key], k if named else i) for i, k in enumerate(keep)]
+            for i, k in enumerate(keep):
+                child = node[k]
+                if isinstance(child, (dict, list)) or isinstance(child, str) and len(child) > 12:
+                    heapq.heappush(todo, (-len(json.dumps(child)), next(order), holder[key], k if named else i))
         elif isinstance(node, str) and len(node) > 12:
             holder[key] = "x"
             if not fits(box[0]):
@@ -384,13 +406,16 @@ def run(names=(), code=ROOT):
     """Ask every saved case. Returns the lines to print and whether every component could be asked."""
     began, asked, differ, problems, loaded = time.perf_counter(), 0, [], [], True
     every = list(components(names, code))
+    if not every:
+        return ["replays: not run, no components"], False
     for component in every:
         start = time.perf_counter()
-        if component.broken:
-            problems.append(f"  {component.name}: not run, {component.broken}")
+        saved = {} if component.broken else cases(component)
+        if not saved:
+            problems.append(f"  {component.name}: not run, {component.broken or 'no saved cases'}")
             loaded = False
             continue
-        for path, case in cases(component).items():
+        for path, case in saved.items():
             one = time.perf_counter()
             try:
                 lines = difference(right(case), ask(component, case["input"]))
@@ -407,7 +432,9 @@ def run(names=(), code=ROOT):
     if differ:
         return [f"replays: {len(differ)} of {asked} saved cases differ {took}", *differ, *problems,
                 "  Intended? `python3 lib/tools/replay.py accept COMPONENT --why TEXT`. Otherwise find the cause."], loaded
-    return [f"replays: {asked} saved cases of {len(every)} components agree {took}", *problems], loaded
+    if not loaded:
+        return [f"replays: incomplete, {asked} saved cases checked {took}", *problems], False
+    return [f"replays: {asked} saved cases of {len(every)} components agree {took}", *problems], True
 
 
 def history(component):
@@ -433,14 +460,18 @@ def history(component):
 
 def save(component, again=False):
     """Add small records for the branches that no saved case takes, trimmed to what the code uses."""
-    kept = {path: case for path, case in cases(component).items() if not again or "now" in case}
+    saved = cases(component)
+    kept = {path: case for path, case in saved.items() if not again or "now" in case}
+    retained = {case["id"] for case in kept.values()}
     smallest, held = {}, {}  # a branch's smallest record so far, and those records
     with Branches(component) as branches:
         covered = branches.cases(kept.values())
         for key, given, recorded in records(component):
             taken, answer = branches.of(given)
+            if key in retained or taken <= covered or not same(answer, recorded):
+                continue
             size = len(json.dumps(given))
-            better = [b for b in taken - covered if size < smallest.get(b, (size + 1,))[0]] if same(answer, recorded) else []
+            better = [b for b in taken - covered if size < smallest.get(b, (size + 1,))[0]]
             if better:
                 held[key] = {"id": key, "input": given, "answer": recorded}, taken, size
                 smallest.update(dict.fromkeys(better, (size, key)))
@@ -463,20 +494,24 @@ def save(component, again=False):
             if case in ordinary and (mine := [c for c in lost if notices(component, [case], c)]):
                 given = branches.trimmed(case["input"], lambda some: all(notices(component, [dict(case, input=some)], c) for c in mine))
                 trimmed[i], lost = dict(case, input=given), [c for c in lost if c not in mine]
-    for path in cases(component).keys() - kept.keys():
+    # Retire old cases only after the replacements have been written.
+    added = {write(component, case) for case in trimmed}
+    for path in saved.keys() - kept.keys() - added:
         path.unlink()
-    for case in trimmed:
-        write(component, case)
     return f"{component.name}: {len(kept)} saved cases kept, {len(trimmed)} added"
 
 
-def save_one(component, key, why, answer=None):
+_TODAY = object()  # null is a possible expected answer.
+
+
+def save_one(component, key, why, answer=_TODAY):
     """Keep one record with the answer that is right. It stays whole until today's code gives that answer."""
-    given, recorded = next(((g, r) for k, g, r in records(component) if k == key), (None, None))
-    if given is None:
+    match = next(((g, r) for k, g, r in records(component) if k == key), None)
+    if match is None:
         raise SystemExit(f"{component.name} has no record {key}")
+    given, recorded = match
     now = ask(component, given)
-    answer = now if answer is None else answer
+    answer = now if answer is _TODAY else answer
     if done := same(now, answer):
         with Branches(component) as branches:
             given = branches.trimmed(given)
@@ -507,6 +542,8 @@ def accept(component, why, only=()):
 def unnoticed(component):
     """How many deliberate changes there are, and those that no saved case notices."""
     saved = list(cases(component).values())
+    if not saved or any(not same(ask(component, c["input"]), right(c)) for c in saved):
+        raise SystemExit(f"{component.name}: need matching saved cases before testing deliberate changes")
     every = list(changes(component, saved))
     return len(every), [change for change in every if not notices(component, saved, change)]
 
@@ -516,26 +553,51 @@ def tests_that_notice(files, missed, jobs=12):
     (bwrap), so the checkout stays as it is."""
     import test_costs
 
-    def failing(file, change=None):
+    def trial(file, change=None, source=None):
         top, here, module = test_costs._module_for(ROOT / file)
         with tempfile.TemporaryDirectory() as folder:
             show = []
             if change:
-                Path(folder, "changed.py").write_text(change.module())
+                Path(folder, "changed.py").write_text(source)
                 show = ["--ro-bind", folder + "/changed.py", str(change.file)]
+            result = Path(folder) / "results.json"
             done = subprocess.run(
                 ["bwrap", "--dev-bind", "/", "/", "--ro-bind", str(ROOT), str(ROOT), *show, "--chdir", str(ROOT),
-                 "--die-with-parent", "timeout", "300", sys.executable, "-B", "-m", "unittest", "-v", module],
-                env={**os.environ, **test_costs.tests_own(folder + "/own"), "TEST_COST": "tool", "PYTHONPATH": f"{top}{os.pathsep}{here}"},
-                capture_output=True, text=True)
-        return set(re.findall(r"^(?:ERROR|FAIL): (?:\w+) \([\w.]*?(\w+\.\w+)\)", done.stderr, re.M))
+                 "--die-with-parent", "timeout", "300", sys.executable, "-B", str(ROOT / "lib/tools/unittest_evidence.py"),
+                 str(result), module],
+                env={**os.environ, **test_costs.tests_own(folder + "/own"), "TEST_COST": "tool", "JVMCONTRACT_TEST_TIER": "tool",
+                     "VERIFY_MACHINE_CONFIG": "", "ITL_ORIGINALS_OFF": "1", "PYTHONPATH": f"{top}{os.pathsep}{here}"},
+                capture_output=True)
+            where = f"{change.file.name}:{change.line}" if change else "unchanged code"
+            if not result.is_file():
+                raise SystemExit(f"{file}: no test results on {where} (exit {done.returncode})")
+            report = json.loads(result.read_bytes())
+        rows = [(c["name"].removeprefix(module + "."), c["status"]) for c in report["cases"]]
+        ran = sorted(name for name, status in rows if status != "skipped")
+        failures = {name for name, status in rows if status in ("failed", "error")}
+        if not ran or report["fixtureErrors"] or done.returncode != int(bool(failures)) or (change is None and failures):
+            raise SystemExit(f"{file}: need a passing baseline and complete test results. Check {where}")
+        return ran, failures
+
+    def comparisons():
+        # module() temporarily edits a shared syntax tree. Render once on this thread, then share immutable text.
+        for change in missed:
+            source = change.module()
+            for file in files:
+                yield file, change, source
+
+    def compare(args):
+        file, change, source = args
+        return file, change, trial(file, change, source)
 
     with ThreadPoolExecutor(jobs) as pool:
-        before = {file: pool.submit(failing, file) for file in files}
-        after = [(file, change, pool.submit(failing, file, change)) for change in missed for file in files]
-        found = defaultdict(list)
-        for file, change, result in after:
-            for name in result.result() - before[file].result():
+        # A skipped or undiscovered test supplies no evidence that it can be removed.
+        before = {file: ran for file, (ran, _) in zip(files, pool.map(trial, files))}
+        found = {(file, name): [] for file, ran in before.items() for name in ran}
+        for file, change, (ran, failures) in pool.map(compare, comparisons(), buffersize=jobs * 2):
+            if ran != before[file]:
+                raise SystemExit(f"{file}: different tests ran on {change.file.name}:{change.line}")
+            for name in failures:
                 found[file, name].append(change)
     return found
 
@@ -606,7 +668,7 @@ def main(argv=None):
         for component in components(a.components):
             try:
                 lines = [f"{component.name}: not run, {component.broken}"] if component.broken else history(component)
-            except (OSError, subprocess.CalledProcessError) as error:
+            except (OSError, subprocess.CalledProcessError, ValueError, Refused) as error:
                 lines = [f"{component.name}: not run, {error}"]
             print("\n".join(lines), flush=True)
         if (took := time.perf_counter() - began) > HISTORY_LIMIT:
@@ -623,7 +685,7 @@ def main(argv=None):
     elif a.command == "save" and a.id:
         if not a.why:
             parser.error("save ID needs --why")
-        print(save_one(component, a.id, a.why, json.loads(a.answer.read_bytes()) if a.answer else None))
+        print(save_one(component, a.id, a.why, json.loads(a.answer.read_bytes()) if a.answer else _TODAY))
     elif a.command == "save":
         print(save(component, a.again))
     else:
@@ -637,8 +699,9 @@ def main(argv=None):
         if a.tests:
             found = tests_that_notice(a.tests, missed)
             for (file, name), some in sorted(found.items()):
-                print(f"  {name} notices {len(some)} of them: " + "; ".join(f"line {c.line} {c.what}" for c in some[:3]))
-            idle = sorted((f, n) for f in a.tests for n in test_names((ROOT / f).read_text()) if (f, n) not in found)
+                if some:
+                    print(f"  {name} notices {len(some)} of them: " + "; ".join(f"line {c.line} {c.what}" for c in some[:3]))
+            idle = sorted(key for key, some in found.items() if not some)
             print(f"  {len(idle)} tests notice none of them: {', '.join(name for _, name in idle)}")
     return 0
 

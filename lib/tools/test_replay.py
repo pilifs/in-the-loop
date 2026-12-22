@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+import threading
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -62,6 +64,15 @@ class Replays(unittest.TestCase):
         self.assertEqual({key: case["input"] for key, case in self.saved().items()},
                          {"order 2": {"count": 4, "each": 5, "voucher": "WINTER"}, "order 3": {"count": 11, "each": 10}})
         self.assertRegex(replay.run()[0][0], "2 saved cases of 1 components agree")
+        before = self.saved()
+        with mock.patch.object(replay, "write", side_effect=OSError("interrupted")), self.assertRaises(OSError):
+            replay.save(self.shop, again=True)
+        self.assertEqual(self.saved(), before)
+        repeated = next(self.shop.history())
+        self.shop.history = lambda: iter([repeated, repeated])
+        with self.assertRaisesRegex(ValueError, "duplicate record"):
+            replay.save(self.shop, again=True)
+        self.assertEqual(self.saved(), before)
 
     def test_a_difference_is_shown_and_accepting_it_keeps_the_recorded_answer_and_the_reason(self):
         replay.save(self.shop)
@@ -83,20 +94,67 @@ class Replays(unittest.TestCase):
         self.shop.WATCH[0].price.__code__ = (lambda order: {"total": order["count"] * order["each"] + 2}).__code__
         replay.save_one(self.shop, "order 0", "charged without shipping", {"total": 8})
         self.assertEqual(self.saved()["order 0"]["input"], {"count": 2, "each": 3})
+        replay.save_one(self.shop, "order 0", "no price applies", None)
+        self.assertIsNone(replay.right(self.saved()["order 0"]))
+        with self.assertRaisesRegex(SystemExit, "matching saved cases"):
+            replay.unnoticed(self.shop)
 
     def test_a_deliberate_change_that_no_case_notices_is_listed(self):
         replay.save(self.shop)
         count, missed = replay.unnoticed(self.shop)
         self.assertEqual((count, [(c.line, c.what) for c in missed]), (15, [(6, "100 changed")]))  # no order comes to 101
 
+    def test_only_completed_tests_with_a_clean_baseline_can_be_compared(self):
+        owner = threading.get_ident()
+
+        def render():
+            self.assertEqual(threading.get_ident(), owner)
+            return "def ask(): pass"
+
+        change = SimpleNamespace(file=self.folder / "asked.py", module=render, line=1)
+        seen = []
+
+        def trial(argv, **kwargs):
+            status = seen.pop(0) if seen else "passed"
+            rows = [{"name": "test_m.C.test_it", "status": status}, {"name": "test_m.C.test_later", "status": "skipped"}]
+            if status == "timeout":
+                return SimpleNamespace(returncode=124, stderr="")
+            self.assertEqual(Path(argv[-2]).name, "results.json")
+            Path(argv[-2]).write_text(json.dumps({"cases": rows, "fixtureErrors": []}))
+            return SimpleNamespace(returncode=int(status == "failed"), stderr="")
+
+        with mock.patch.object(replay.subprocess, "run", side_effect=trial):
+            for trials in (["failed"], ["skipped"], ["passed", "timeout"], ["passed", "skipped"]):
+                seen[:] = trials
+                with self.subTest(trials=trials), self.assertRaises(SystemExit):
+                    replay.tests_that_notice(["test_m.py"], [change], jobs=1)
+            seen[:] = ["passed", "failed"]
+            self.assertEqual(replay.tests_that_notice(["test_m.py"], [change], jobs=1), {("test_m.py", "C.test_it"): [change]})
+
     def test_a_replay_may_not_act_and_code_that_never_ends_is_given_up(self):
         for given in ({"count": 1, "each": 1, "start": True}, {"count": 1, "each": 1, "write": str(self.folder / "shop.py")}):
             with self.assertRaisesRegex(replay.Refused, "may not start a process, use the network or change a file"):
                 replay.ask(self.shop, given)
+
+        def nested(order):
+            replay.ask(self.shop, order)
+            try:
+                (self.folder / "shop.py").write_text("overwritten")
+            except replay.Refused:
+                pass
+
+        with mock.patch.object(replay.signal, "getitimer", return_value=(30, 0)), mock.patch.object(replay.signal, "setitimer") as timer:
+            with self.assertRaises(replay.Refused):
+                replay.ask(SimpleNamespace(answer=nested), {"count": 1, "each": 1})
+            self.assertEqual(timer.call_count, 3)  # Arm once, disarm once and restore the caller's timer.
+            self.assertGreater(timer.call_args.args[1], 25)
         self.assertEqual((self.folder / "shop.py").read_text(), SHOP)
         self.assertEqual(replay.ask(self.shop, {"count": 1, "each": float("inf")})["raises"], "TimeoutError")
 
     def test_no_history_and_code_that_does_not_load_are_not_run_rather_than_fine(self):
+        lines, loaded = replay.run()
+        self.assertFalse(loaded)
+        self.assertNotIn("agree", lines[0])
         self.shop.history = lambda: iter(())
         with self.assertRaisesRegex(FileNotFoundError, "no records on this machine"):
             replay.history(self.shop)

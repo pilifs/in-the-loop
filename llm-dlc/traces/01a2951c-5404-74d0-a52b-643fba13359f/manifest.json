@@ -12,33 +12,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-22T18:07:17.305Z",
-  "duration_seconds": 164835,
+  "ended": "2026-12-22T23:53:48.566Z",
+  "duration_seconds": 185626,
   "stats": {
-    "turns": 63,
-    "api_calls": 3622,
-    "tool_calls": 6572,
-    "tool_errors": 88,
+    "turns": 64,
+    "api_calls": 3826,
+    "tool_calls": 6989,
+    "tool_errors": 89,
     "compactions": 12,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 7231611,
-      "output_tokens": 1380424,
-      "cache_read_input_tokens": 1070613712,
+      "input_tokens": 7602988,
+      "output_tokens": 1446927,
+      "cache_read_input_tokens": 1117405107,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3188,
-    "Bash": 3176,
+    "Bash": 3390,
+    "exec": 3382,
     "followup_task": 65,
+    "sleep": 45,
     "send_message": 42,
     "spawn_agent": 41,
-    "sleep": 38,
     "request_user_input_async": 12,
     "list_agents": 6,
-    "apply_patch": 2,
-    "send_message_to_user_async": 2
+    "send_message_to_user_async": 4,
+    "apply_patch": 2
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -220,24 +220,24 @@
     {
       "index": 12,
       "started": "2026-12-22T17:57:41.582Z",
-      "ended": "2026-12-22T18:07:17.305Z",
-      "turns": 0,
-      "api_calls": 40,
+      "ended": "2026-12-22T23:53:48.566Z",
+      "turns": 1,
+      "api_calls": 244,
       "usage": {
-        "input_tokens": 107570,
-        "output_tokens": 9267,
-        "cache_read_input_tokens": 3327799,
+        "input_tokens": 478947,
+        "output_tokens": 75770,
+        "cache_read_input_tokens": 50119194,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 112866
+      "peak_context_tokens": 343523
     }
   ],
   "log": {
-    "sha256": "6d1b2b93066f29c62d8e0bae36ca8f58ec96dae952ec69a1bdd663c428eb4368",
-    "bytes": 51768767,
-    "lines": 28745,
+    "sha256": "29c9c527bc7a4c034dae2e076063969e79fcbdc906d995722c2f7d66709a070d",
+    "bytes": 53834357,
+    "lines": 30290,
     "gzip_bytes": null,
-    "cutId": "645323d8af0bcde77814c624e20b675dc3f422c7e9b9a41202b5093bcbd6cd4d",
+    "cutId": "24deef93161ce6f7d596ecfc37b66c06b44ca50ff39538228dddc8aa1d12edfa",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1410,6 +1410,14 @@
       "summary": "Merge the reviewed queue cleanup and verify private handoffs",
       "body": "Combine the queue cleanup with the early setup, wakeup, recovery and historical replay fixes. Keep the session limit specific to early starts and preserve the foreground reservation. Replay recorded moves with the real placement function. Check both live entries on restart even when their timestamps tie. Allow only unchanged shared script edits to await projection in a private merge. The repository resolver reconciled both sessions. All 199 affected suites passed with 3,069 tests and no retries or skips. Replaying 2,830 queue events, 24 workflows and five interrupted starts found no differences. Guide checks, retirement checks and test cost lint passed.",
       "log_sha256": "6d1b2b93066f29c62d8e0bae36ca8f58ec96dae952ec69a1bdd663c428eb4368"
+    },
+    {
+      "change_id": "psrsozsxzklnonqnwzqstymlknwuovow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep parallel replay trials independent and require test evidence",
+      "body": "Render each mutation once before starting parallel tests. Require a passing baseline and the same executed tests, and exclude skipped cases from removal suggestions. Protect nested replays, distinguish missing records from JSON null and preserve saved cases through failed reselection. All eight direct tests passed without retries. A two-worker sandbox reproduced both changes appearing together before the fix and confirmed the correct independent results after it. The six components agreed on 55 saved cases.",
+      "log_sha256": "29c9c527bc7a4c034dae2e076063969e79fcbdc906d995722c2f7d66709a070d"
     }
   ],
   "logs": {
@@ -2643,6 +2651,15 @@
       "lines": 28745,
       "gzip_bytes": null,
       "cutId": "645323d8af0bcde77814c624e20b675dc3f422c7e9b9a41202b5093bcbd6cd4d",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "29c9c527bc7a4c034dae2e076063969e79fcbdc906d995722c2f7d66709a070d": {
+      "url": null,
+      "bytes": 53834357,
+      "lines": 30290,
+      "gzip_bytes": null,
+      "cutId": "24deef93161ce6f7d596ecfc37b66c06b44ca50ff39538228dddc8aa1d12edfa",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
