@@ -25,8 +25,12 @@ fn git(repo: &Path, args: &[&str]) -> String {
 }
 
 fn script(path: &Path, body: &str) {
-    fs::write(path, format!("#!/bin/sh\n{body}\n")).unwrap();
-    fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
+    // Keep the executable's writable descriptor out of the test process.
+    // A concurrent fork can otherwise inherit it and our first exec gets ETXTBSY.
+    let mut install = command(path.parent().unwrap(), "install").args(["-m", "700", "/dev/stdin"])
+        .arg(path).stdin(Stdio::piped()).spawn().unwrap();
+    writeln!(install.stdin.take().unwrap(), "#!/bin/sh\n{body}").unwrap();
+    assert!(install.wait().unwrap().success());
 }
 
 fn dirty() -> (TempDir, PathBuf) {

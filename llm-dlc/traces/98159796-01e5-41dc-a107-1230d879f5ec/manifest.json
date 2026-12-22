@@ -576,6 +576,14 @@
       "summary": "Check each project input before adding history questions",
       "body": "Restore validation of default and named source settings in itl init --history. A fixture missing its checksum used to pass the new manifest-only check and leave shared questions behind. Include the project and input in diagnostics and keep ordinary setup independent of Python.\n\nThe regression test failed before the change. The changed selection passed all 371 tests on a clean repeat after a transient executable-busy error in the Git 2.43 fixture.\n\nFirst committed as bdcc50311f97 by the agent that reviewed this work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
+    },
+    {
+      "change_id": "qpsysxyllowozyzmknmmptqlqxsxnqzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate executable writes in the parallel adoption tests",
+      "body": "A Git 2.43 stand-in returned Text file busy on its first launch during the engine tests. Have a child install the executable so a parallel test cannot inherit the open writer while forking. This also covers the provider stand-ins used to exercise the project guide.\n\nAll 312 changed tests passed, including the 50 CLI adoption tests, without a retry.\n\nFirst committed as 4100ad932387 by the agent that reviewed this work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
     }
   ],
   "logs": {
