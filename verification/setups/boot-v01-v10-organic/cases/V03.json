@@ -40,6 +40,25 @@
     }
   ],
   "viewEnv": "BOOTV_VIEW",
+  "tests": [
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.credentialsCanBeConfiguredWithUsername",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.credentialsCanBeConfiguredWithUsernameAndPassword",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.credentialsCanBeConfiguredWithSpecialCharactersInUsername",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.credentialsCanBeConfiguredWithSpecialCharactersInPassword",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.databaseCanBeConfigured",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.databaseCanBeConfiguredWithReservedCharacters",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.databaseHasDefaultWhenNotConfigured",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.authenticationDatabaseCanBeConfigured",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.authenticationDatabaseIsNotConfiguredWhenUsernameIsNotConfigured",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.replicaSetCanBeConfigured",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.replicaSetCanBeConfiguredWithDatabase",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.replicaSetCanBeNull",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.replicaSetCanBeBlank",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.whenAdditionalHostsAreConfiguredThenTheyAreIncludedInHostsOfConnectionString",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.shouldReturnSslBundle",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.shouldReturnSystemDefaultBundleIfSslIsEnabledButBundleNotSet",
+    "module/spring-boot-mongodb:org.springframework.boot.mongodb.autoconfigure.PropertiesMongoConnectionDetailsTests.shouldReturnNullIfSslIsNotEnabled"
+  ],
   "runtime": [
     "module/spring-boot-mongodb"
   ]

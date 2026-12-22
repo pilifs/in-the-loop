@@ -12,49 +12,77 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-22T14:36:07.669Z",
-  "ended": "2026-12-22T14:47:36.063Z",
-  "duration_seconds": 688,
+  "ended": "2026-12-22T16:22:56.939Z",
+  "duration_seconds": 6409,
   "stats": {
-    "turns": 1,
-    "api_calls": 16,
-    "tool_calls": 32,
-    "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 259924,
+    "turns": 9,
+    "api_calls": 50,
+    "tool_calls": 100,
+    "tool_errors": 2,
+    "compactions": 2,
+    "peak_context_tokens": 266775,
     "usage": {
-      "input_tokens": 32,
-      "output_tokens": 23373,
-      "cache_read_input_tokens": 2676308,
-      "cache_creation_input_tokens": 248138
+      "input_tokens": 104,
+      "output_tokens": 65386,
+      "cache_read_input_tokens": 7915497,
+      "cache_creation_input_tokens": 683407
     }
   },
   "tools": {
-    "Bash": 30,
-    "Read": 2
+    "Bash": 95,
+    "Read": 5
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-22T14:36:07.669Z",
-      "ended": "2026-12-22T14:47:36.063Z",
+      "ended": "2026-12-22T14:53:05.277Z",
       "turns": 1,
-      "api_calls": 16,
+      "api_calls": 18,
       "usage": {
-        "input_tokens": 32,
-        "output_tokens": 23373,
-        "cache_read_input_tokens": 2676308,
-        "cache_creation_input_tokens": 248138
+        "input_tokens": 36,
+        "output_tokens": 24881,
+        "cache_read_input_tokens": 3197841,
+        "cache_creation_input_tokens": 252668
       },
-      "peak_context_tokens": 259924
+      "peak_context_tokens": 264454
+    },
+    {
+      "index": 1,
+      "started": "2026-12-22T14:53:52.329Z",
+      "ended": "2026-12-22T16:11:45.569Z",
+      "turns": 4,
+      "api_calls": 23,
+      "usage": {
+        "input_tokens": 48,
+        "output_tokens": 31934,
+        "cache_read_input_tokens": 4020609,
+        "cache_creation_input_tokens": 312958
+      },
+      "peak_context_tokens": 266775
+    },
+    {
+      "index": 2,
+      "started": "2026-12-22T16:12:34.671Z",
+      "ended": "2026-12-22T16:22:56.939Z",
+      "turns": 4,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 20,
+        "output_tokens": 8571,
+        "cache_read_input_tokens": 697047,
+        "cache_creation_input_tokens": 117781
+      },
+      "peak_context_tokens": 131898
     }
   ],
   "log": {
-    "sha256": "83b1c1d08a4f99d9cae1522780fc45de4db9f4b80bc034b7297c8cab905b854e",
-    "bytes": 593823,
-    "lines": 196,
+    "sha256": "f25028284ca396a3a371de76bfd5b217a1bce01adac865bf5fbdc3b7b4cfa814",
+    "bytes": 1447263,
+    "lines": 662,
     "gzip_bytes": null,
-    "cutId": "857f6ce4dc0070d68187acdfcc7a5cd0610f06c12a3bf66e2bebc55eeadfc3b1",
+    "cutId": "4be8302d8352e1e8b40afdc42110339b4e7e2180bbf5d802af6d4d7232bcd49b",
     "generation": 1,
     "stream": "f01ec6b4-7234-48c4-ab43-fce58e47e5a4"
   },
@@ -75,6 +103,14 @@
       "summary": "Lock ten Boot cases and ask for their tasks (verification pending)",
       "body": "The pin job of the boot-v01-v10-organic setup passed. The input lock holds both pins of all ten cases, JDK 25.0.5 and Gradle 9.9.2, with no problem. One readiness operation and one job a case now wait for the runner: the ten jobs 20261222-143843-boot-v01-v10-organic-vNN-landed-tests-* of the batch boot-v01-v10-organic.\n\nThe commit before this one says its direct tests were checked, which was too much: 47 of 51 suites passed and test_family_gate, test_setup, test_brief_batch and test_writer_staging failed. The early-setup session's ITL_EARLY_SETUP variable reaches the throwaway repositories those tests build, which then refuse their made-up jobs. Without that variable all four pass (74 tests). The direct tests of this commit ran without it and passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "83b1c1d08a4f99d9cae1522780fc45de4db9f4b80bc034b7297c8cab905b854e"
+    },
+    {
+      "change_id": "oyyptsptlxnvyrnrnrmokqkmmwvtpnzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retry the V03 setup without its DNS test (verification pending)",
+      "body": "Nine of the ten cases of the boot-v01-v10-organic setup are ready, each at its first attempt. V03 was withheld: both sides built, but the landed method protocolCanBeConfigured() parses a mongodb+srv address, which needs a DNS query, and a job has no network. It failed the same way on both sides and the landing did not touch it. The retry names the class's other 17 methods, which hold every assertion the landing added.\n\nFive judgment calls are recorded. They cover the retry, V05's two sides being the same bytes, the jar V09's class path leaves out (an earlier call on it was partly wrong and is withdrawn), why V07's run of the landing on the parent says nothing about the change, and the Spring snapshot builds V01 and V02 stand on. The setup page says which tests fail on each parent and how to write each class path.\n\nJob: 20261222-143843-boot-v01-v10-organic-v03-landed-tests-fb3d35ed, in place of 20261222-143843-boot-v01-v10-organic-v03-landed-tests-77113046.\n\nVerified with the direct tests (66 files, 1,388 tests, run without the session's ITL_EARLY_SETUP variable), setup.py check and the link check.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f25028284ca396a3a371de76bfd5b217a1bce01adac865bf5fbdc3b7b4cfa814"
     }
   ],
   "logs": {
@@ -93,6 +129,15 @@
       "lines": 196,
       "gzip_bytes": null,
       "cutId": "857f6ce4dc0070d68187acdfcc7a5cd0610f06c12a3bf66e2bebc55eeadfc3b1",
+      "stream": "f01ec6b4-7234-48c4-ab43-fce58e47e5a4",
+      "generation": 1
+    },
+    "f25028284ca396a3a371de76bfd5b217a1bce01adac865bf5fbdc3b7b4cfa814": {
+      "url": null,
+      "bytes": 1447263,
+      "lines": 662,
+      "gzip_bytes": null,
+      "cutId": "4be8302d8352e1e8b40afdc42110339b4e7e2180bbf5d802af6d4d7232bcd49b",
       "stream": "f01ec6b4-7234-48c4-ab43-fce58e47e5a4",
       "generation": 1
     }
