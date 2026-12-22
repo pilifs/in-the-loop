@@ -1237,6 +1237,7 @@ class Workspaces(unittest.TestCase):
             self.assertEqual(manifest["logs"][original]["url"], sync.log_url(sid, original))
             self.assertIsNone(manifest["logs"][current]["url"])
 
+    @cost("tool")
     def test_one_session_synced_from_two_workspaces_is_merged_as_a_union_at_the_landing(self):
         # 2026-12-02: the advisor's commits in its own workspace and the watcher's in the default checkout each
         # added logs to the advisor session's manifest, and every landing left it in conflict.

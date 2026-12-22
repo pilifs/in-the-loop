@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-22T22:58:14.880Z",
-  "duration_seconds": 94711,
+  "ended": "2026-12-22T23:00:34.152Z",
+  "duration_seconds": 94851,
   "stats": {
     "turns": 29,
-    "api_calls": 427,
-    "tool_calls": 819,
+    "api_calls": 430,
+    "tool_calls": 822,
     "tool_errors": 17,
     "compactions": 8,
     "peak_context_tokens": 565225,
     "usage": {
-      "input_tokens": 892,
-      "output_tokens": 1394002,
-      "cache_read_input_tokens": 127610862,
-      "cache_creation_input_tokens": 3787262
+      "input_tokens": 898,
+      "output_tokens": 1397164,
+      "cache_read_input_tokens": 128865271,
+      "cache_creation_input_tokens": 3795258
     }
   },
   "tools": {
-    "Bash": 777,
+    "Bash": 780,
     "Write": 16,
     "Read": 13,
     "Agent": 4,
@@ -171,24 +171,24 @@
     {
       "index": 8,
       "started": "2026-12-22T21:43:00.264Z",
-      "ended": "2026-12-22T22:58:14.880Z",
+      "ended": "2026-12-22T23:00:34.152Z",
       "turns": 2,
-      "api_calls": 36,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 72,
-        "output_tokens": 117317,
-        "cache_read_input_tokens": 9586645,
-        "cache_creation_input_tokens": 382327
+        "input_tokens": 78,
+        "output_tokens": 120479,
+        "cache_read_input_tokens": 10841054,
+        "cache_creation_input_tokens": 390323
       },
-      "peak_context_tokens": 414876
+      "peak_context_tokens": 422872
     }
   ],
   "log": {
-    "sha256": "f4f04984be18b5a5a0362fbea94e1b649a82192ec05b743c8dab9deb1bef4522",
-    "bytes": 7940172,
-    "lines": 5820,
+    "sha256": "ef731a54347f14e606a8b0d2223277446b12b4e8579c163c34d90f4025a80146",
+    "bytes": 7963048,
+    "lines": 5844,
     "gzip_bytes": null,
-    "cutId": "5997c537a24918d1906cfcb40f214932ab87e0f95658cc36ebe9d69ba6b30f6b",
+    "cutId": "23e6470300a9d1db77ff5554a88e9d35a10613f9a46772c45bf9b4a765b431b0",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -702,6 +702,14 @@
       "summary": "Land logs sealed twice and let the preview try the landing",
       "body": "A log's cut ID covers the scanner as well as the bytes. A finished subagent log that two workspaces seal before and after a scanner change therefore has two cut IDs for the same public bytes. The join of the two manifests refused that, and the only way out was to replay the whole series on the line. Now the binding that the line already has stands, whichever side the merge names first. If the line has none yet, the later snapshot's stands. The admission check that no binding of the line may change is untouched, and sides that differ in a log's stream, size or address are still refused. The project owner decided this on 2026-12-22. The same rule applies when regenerate joins the manifests of a merge made by hand, and check no longer reports a binding as changed after such a merge.\n\nland-candidate --dry-run only checked the selection, so it accepted what the landing then refused. It now merges and runs the admission checks like a landing, drops the merge and submits nothing. A refusal gives the same reason and exit status 1.\n\nVerified by replaying the landing that was refused on 2026-12-22, line 7b4c7b4eccd9 with series 9c91b9469f30. The join keeps all 24 bindings of the line in either order, the three disputed logs get the bindings that were recorded when the replayed series landed, and the preview passes in under four seconds with nothing left behind. A test lands a log that the real capture store sealed under two scanners. All 29 direct test suites pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f4f04984be18b5a5a0362fbea94e1b649a82192ec05b743c8dab9deb1bef4522"
+    },
+    {
+      "change_id": "wnvlsuzlkzttykpmlltskvysyswpxwtl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the landing decision and tag the slower merge test",
+      "body": "The change note for the previous commit, and the tool tag for the test that now also runs git.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ef731a54347f14e606a8b0d2223277446b12b4e8579c163c34d90f4025a80146"
     }
   ],
   "logs": {
@@ -945,6 +953,15 @@
       "lines": 5820,
       "gzip_bytes": null,
       "cutId": "5997c537a24918d1906cfcb40f214932ab87e0f95658cc36ebe9d69ba6b30f6b",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "ef731a54347f14e606a8b0d2223277446b12b4e8579c163c34d90f4025a80146": {
+      "url": null,
+      "bytes": 7963048,
+      "lines": 5844,
+      "gzip_bytes": null,
+      "cutId": "23e6470300a9d1db77ff5554a88e9d35a10613f9a46772c45bf9b4a765b431b0",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
