@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-22T17:24:45.099Z",
-  "duration_seconds": 827449,
+  "ended": "2026-12-22T17:29:31.704Z",
+  "duration_seconds": 827736,
   "stats": {
     "turns": 13,
-    "api_calls": 922,
-    "tool_calls": 1752,
-    "tool_errors": 33,
+    "api_calls": 948,
+    "tool_calls": 1800,
+    "tool_errors": 37,
     "compactions": 7,
     "peak_context_tokens": 366745,
     "usage": {
-      "input_tokens": 2295466,
-      "output_tokens": 306945,
-      "cache_read_input_tokens": 187291690,
+      "input_tokens": 2346569,
+      "output_tokens": 316814,
+      "cache_read_input_tokens": 193191955,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 896,
-    "Bash": 773,
-    "apply_patch": 76,
+    "exec": 922,
+    "Bash": 794,
+    "apply_patch": 77,
     "wait": 7
   },
   "files_touched": [
@@ -175,24 +175,24 @@
     {
       "index": 7,
       "started": "2026-12-21T11:30:50.196Z",
-      "ended": "2026-12-22T17:24:45.099Z",
+      "ended": "2026-12-22T17:29:31.704Z",
       "turns": 2,
-      "api_calls": 41,
+      "api_calls": 67,
       "usage": {
-        "input_tokens": 236982,
-        "output_tokens": 9678,
-        "cache_read_input_tokens": 5131460,
+        "input_tokens": 288085,
+        "output_tokens": 19547,
+        "cache_read_input_tokens": 11031725,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 201776
+      "peak_context_tokens": 252589
     }
   ],
   "log": {
-    "sha256": "25233c722a5a4bf67dcd4e4ffcd2624b096f80e564913c7eb82beeca916f2d75",
-    "bytes": 17004988,
-    "lines": 7232,
+    "sha256": "df126eac7741208247d01f045495ae83dde454fdc99d670af483a3bfe1e1efb2",
+    "bytes": 17438047,
+    "lines": 7436,
     "gzip_bytes": null,
-    "cutId": "7c8d7af2a7565e21bf7ee421a7f6d75c747cf26f6885694e7551098038ab34f4",
+    "cutId": "bb30f078bde177abd9a38f5235e366480a6c474fb8a0904521f10c2e5537f94d",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -485,6 +485,14 @@
       "summary": "Preserve StringBuffer capacity when appending wide characters",
       "body": "Growing the backing array in bytes could turn 257 characters in a 512-character buffer into an unsupported 1,026-character allocation. Grow in characters and widen the storage separately. The regression failed before this fix and the appendable_and_linebreaks tool suite passed afterward, including a symbolic slice and a throwing implementation called through Appendable. Cost inventory lint passed.",
       "log_sha256": "25233c722a5a4bf67dcd4e4ffcd2624b096f80e564913c7eb82beeca916f2d75"
+    },
+    {
+      "change_id": "yxzxrwtuwxpwzzwtvyrkkozrqrqookky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check live checksum bindings and preserve open Lean results",
+      "body": "Resolve asChecksum on the actual safe receiver and verify the declared member, mask and final backing field. Check the receiver after each read and check both loaders and every additional archive in the matrix. Import the adapter only for its own recipe and keep a refused side open. The original Lean recipe and collected results are unchanged.\n\nAll five checksum tests and 21 Lean review tests passed. The tool test compared seed-zero readbacks on both pinned release JVM deployments. Cost estimate, tagging and lint passed. Reopened both staged reviews and reproduced their Markdown and five wrapper bindings. The separate PR preservation question has no registered side and remains open.",
+      "log_sha256": "df126eac7741208247d01f045495ae83dde454fdc99d670af483a3bfe1e1efb2"
     }
   ],
   "logs": {
@@ -761,6 +769,15 @@
       "lines": 7232,
       "gzip_bytes": null,
       "cutId": "7c8d7af2a7565e21bf7ee421a7f6d75c747cf26f6885694e7551098038ab34f4",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "df126eac7741208247d01f045495ae83dde454fdc99d670af483a3bfe1e1efb2": {
+      "url": null,
+      "bytes": 17438047,
+      "lines": 7436,
+      "gzip_bytes": null,
+      "cutId": "bb30f078bde177abd9a38f5235e366480a6c474fb8a0904521f10c2e5537f94d",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }

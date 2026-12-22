@@ -30,6 +30,9 @@ STREAM_ABSTRACT = "net/jpountz/xxhash/StreamingXXHash32"
 STREAM_SAFE = Lz4Stream.cls
 FACTORY_CLASS = warm_premise.FACTORY
 CHECKSUM_IFACE = "java/util/zip/Checksum"
+WRAPPER = STREAM_ABSTRACT + "$1"
+VIEW_ENTRY = f"{STREAM_ABSTRACT}#asChecksum()L{CHECKSUM_IFACE};"
+VIEW_MEMBER = f"{VIEW_ENTRY} -> {WRAPPER}#getValue()J, update(I)V, update([BII)V, reset()V"
 MASK28_CONST = 0x0FFFFFFF
 MASK32_CONST = 0xFFFFFFFF
 
@@ -75,36 +78,41 @@ def _u64(val: int) -> int:
     return val & 0xFFFFFFFFFFFFFFFF
 
 
+def _live_wrapper(machine: Machine, stream: Obj) -> Obj:
+    wrapper = machine.call(stream.cls, "asChecksum", "()Ljava/util/zip/Checksum;", [stream])
+    if not isinstance(wrapper, Obj) or wrapper.cls != WRAPPER:
+        raise Refuse(f"asChecksum did not return {WRAPPER}")
+    if wrapper.fields.get("this$0") is not stream:
+        raise Refuse("detached copy: wrapper is not backed by the live stream")
+    if set(wrapper.fields) != {"this$0"}:
+        raise Refuse("stale wrapper state: unexpected wrapper fields")
+    return wrapper
+
+
 def _bind_wrapper(machine: Machine, receiver: Lz4Stream):
     """Execute `asChecksum()` on a symbolic receiver and verify live backing-reference identity."""
     stream, before = receiver.symbolic(5, None)
     buffer = stream.fields[receiver.buffer]
     cells = list(buffer.cells)
-    wrapper = machine.call(STREAM_ABSTRACT, "asChecksum", "()Ljava/util/zip/Checksum;", [stream])
-    if not isinstance(wrapper, Obj):
-        raise Refuse(f"asChecksum returned non-object {wrapper!r}")
+    entry = machine.deployment.method(stream.cls, "asChecksum", "()Ljava/util/zip/Checksum;")
+    if entry.owner.name != STREAM_ABSTRACT:
+        raise Refuse(f"{stream.cls} overrides the registered asChecksum member")
+    wrapper = _live_wrapper(machine, stream)
     if not machine.deployment.subtype(wrapper.cls, CHECKSUM_IFACE):
         raise Refuse(f"wrapper {wrapper.cls} does not implement {CHECKSUM_IFACE}")
     receiver.compare(stream, before, buffer, {}, "asChecksum")
     if not all(a is b for a, b in zip(buffer.cells, cells)):
         raise Refuse("asChecksum mutated the receiver buffer")
 
-    backing_fields = [k for k, v in wrapper.fields.items() if v is stream]
-    if len(backing_fields) != 1:
-        raise Refuse(
-            "detached copy: wrapper holds no unique field referencing the live stream receiver "
-            f"(fields={list(wrapper.fields)})"
-        )
-    backing_field = backing_fields[0]
-    extra_fields = [k for k in wrapper.fields if k != backing_field]
-    if extra_fields:
-        raise Refuse(f"stale wrapper state: unexpected wrapper fields {extra_fields} beside {backing_field}")
     wrapper_cf = machine.deployment.find(wrapper.cls)
+    flags, desc, _ = wrapper_cf.fields["this$0"]
+    if flags & 0x18 != 0x10 or desc != f"L{STREAM_ABSTRACT};":
+        raise Refuse("wrapper needs a final instance field this$0 of the stream type")
     return {
         "wrapperClass": wrapper.cls,
         "wrapperSha256": wrapper_cf.sha256,
         "wrapperOrigin": wrapper_cf.origin,
-        "backingField": backing_field,
+        "backingField": "this$0",
         "receiverClass": receiver.cls,
         "receiverSha256": machine.deployment.find(receiver.cls).sha256,
     }
@@ -122,11 +130,17 @@ def _check_view_reads(machine: Machine, receiver: Lz4Stream, wrapper_info: dict)
             stream, before = receiver.symbolic(live, case["folded"], case.get("tag", ""))
             buffer = stream.fields[receiver.buffer]
             cells = list(buffer.cells)
-            wrapper = machine.call(STREAM_ABSTRACT, "asChecksum", "()Ljava/util/zip/Checksum;", [stream])
-            if not isinstance(wrapper, Obj) or wrapper.fields.get(backing) is not stream:
-                raise Refuse("detached copy during read check")
-            got1 = machine.call(wrapper_cls, "getValue", "()J", [wrapper])
-            got2 = machine.call(wrapper_cls, "getValue", "()J", [wrapper])
+            wrapper = _live_wrapper(machine, stream)
+            reads = []
+            for _ in range(2):
+                reads.append(machine.call(wrapper_cls, "getValue", "()J", [wrapper]))
+                # Check after each call. A second read could restore a mutated first snapshot.
+                receiver.compare(stream, before, buffer, {}, f"view.getValue(live {live}, {case['name']})")
+                if not all(a is b for a, b in zip(buffer.cells, cells)):
+                    raise Refuse(f"view.getValue(live {live}, {case['name']}) mutated stream buffer")
+                if wrapper.fields != {backing: stream}:
+                    raise Refuse(f"view.getValue(live {live}, {case['name']}) mutated wrapper fields")
+            got1, got2 = reads
             if not isinstance(got1, J) or not isinstance(got2, J) or not same(got1.v, got2.v):
                 raise Refuse(f"view.getValue(live {live}, {case['name']}) did not return repeatable long")
 
@@ -153,12 +167,6 @@ def _check_view_reads(machine: Machine, receiver: Lz4Stream, wrapper_info: dict)
             elif observed_mask != kind:
                 raise Refuse(f"inconsistent view mask across branches: {observed_mask} vs {kind}")
 
-            # Non-mutation of both backing stream and wrapper.
-            receiver.compare(stream, before, buffer, {}, f"view.getValue(live {live}, {case['name']})")
-            if not all(a is b for a, b in zip(buffer.cells, cells)):
-                raise Refuse(f"view.getValue(live {live}, {case['name']}) mutated stream buffer")
-            if list(wrapper.fields) != [backing] or wrapper.fields[backing] is not stream:
-                raise Refuse(f"view.getValue(live {live}, {case['name']}) mutated wrapper fields")
             checks += 1
     assert observed_mask is not None
     return observed_mask, checks
@@ -188,7 +196,7 @@ def _check_view_updates_and_resets(machine: Machine, receiver: Lz4Stream, wrappe
     for live in range(16):
         stream, before = receiver.symbolic(live, None)
         buffer = stream.fields[receiver.buffer]
-        wrapper = machine.call(STREAM_ABSTRACT, "asChecksum", "()Ljava/util/zip/Checksum;", [stream])
+        wrapper = _live_wrapper(machine, stream)
         arg32 = w.var(f"viewArg_{live}", 32)
         low_byte = w.low(arg32, 8)
         machine.call(wrapper_cls, "update", "(I)V", [wrapper, arg32])
@@ -204,7 +212,7 @@ def _check_view_updates_and_resets(machine: Machine, receiver: Lz4Stream, wrappe
             for offset in (0, 1):
                 stream, before = receiver.symbolic(live, None)
                 buffer = stream.fields[receiver.buffer]
-                wrapper = machine.call(STREAM_ABSTRACT, "asChecksum", "()Ljava/util/zip/Checksum;", [stream])
+                wrapper = _live_wrapper(machine, stream)
                 cells = (
                     [w.var(f"vpad{i}", 8) for i in range(offset)]
                     + [w.var(f"vx{i}", 8) for i in range(length)]
@@ -229,7 +237,7 @@ def _check_view_updates_and_resets(machine: Machine, receiver: Lz4Stream, wrappe
         stream.fields["totalLen"] = J(live)
         before = State(before.seed, before.lanes, None, J(live), before.tail)
         buffer = stream.fields[receiver.buffer]
-        wrapper = machine.call(STREAM_ABSTRACT, "asChecksum", "()Ljava/util/zip/Checksum;", [stream])
+        wrapper = _live_wrapper(machine, stream)
 
         chunk_a = [w.var(f"ia{i}", 8) for i in range(7)]
         arg32 = w.var(f"imid_{live}", 32)
@@ -259,7 +267,7 @@ def _check_view_updates_and_resets(machine: Machine, receiver: Lz4Stream, wrappe
         # Direction A: view.reset() resets the backing stream.
         stream, before = receiver.symbolic(live, None)
         buffer = stream.fields[receiver.buffer]
-        wrapper = machine.call(STREAM_ABSTRACT, "asChecksum", "()Ljava/util/zip/Checksum;", [stream])
+        wrapper = _live_wrapper(machine, stream)
         machine.call(wrapper_cls, "reset", "()V", [wrapper])
         reset_state = State(before.seed, s.seeded(before.seed), False, J(0), [])
         try:
@@ -277,7 +285,7 @@ def _check_view_updates_and_resets(machine: Machine, receiver: Lz4Stream, wrappe
         # Direction B: view.update(int) followed by direct stream.reset() is immediately observed by view.getValue().
         stream2, before2 = receiver.symbolic(live, None)
         buffer2 = stream2.fields[receiver.buffer]
-        wrapper2 = machine.call(STREAM_ABSTRACT, "asChecksum", "()Ljava/util/zip/Checksum;", [stream2])
+        wrapper2 = _live_wrapper(machine, stream2)
         machine.call(wrapper_cls, "update", "(I)V", [wrapper2, w.var(f"dirty_{live}", 32)])
         machine.call(receiver.cls, "reset", "()V", [stream2])
         reset_state2 = State(before2.seed, s.seeded(before2.seed), False, J(0), [])
@@ -301,7 +309,7 @@ def _check_concrete_vectors(machine: Machine, receiver: Lz4Stream, wrapper_info:
 
     def run_vector(payload_bytes: list[int], use_int_arg: int | None = None) -> tuple[str, str]:
         stream = receiver.construct(0)
-        wrapper = machine.call(STREAM_ABSTRACT, "asChecksum", "()Ljava/util/zip/Checksum;", [stream])
+        wrapper = _live_wrapper(machine, stream)
         if use_int_arg is not None:
             machine.call(wrapper_cls, "update", "(I)V", [wrapper, use_int_arg])
         elif payload_bytes:
@@ -659,7 +667,7 @@ def join_compatibility_matrix(matrix_doc: dict, registration_doc: dict) -> dict:
     view losses across the five matched archives.
     """
     reg_by_sha = {
-        entry["sha256"]: {"key": name, **entry}
+        entry["sha256"]: name
         for name, entry in registration_doc["files"].items()
         if isinstance(entry, dict) and entry.get("path", "").endswith(".jar")
     }
@@ -672,9 +680,13 @@ def join_compatibility_matrix(matrix_doc: dict, registration_doc: dict) -> dict:
         jar_sha = side["sha256"]
         if jar_sha not in reg_by_sha:
             continue
-        reg_entry = reg_by_sha[jar_sha]
-        archive_key = reg_entry["key"]
+        archive_key = reg_by_sha[jar_sha]
         safe_views = [v for v in side["views"] if v["factory"] == "safe"]
+        # Counts alone cannot distinguish a replayed observation from a missing one.
+        histories = {(first, step) for first in ("0", "7") for step in (
+            "int", "stream-append", "view-reset", "stream-byte", "view-append", "stream-reset", "slice")}
+        if len(safe_views) != len(histories) or {(v["first"], v["step"]) for v in safe_views} != histories:
+            raise ValueError(f"{side_name}: missing or repeated safe view history")
         side_scalar_matches = 0
         side_losses = 0
         for row in safe_views:
@@ -710,6 +722,14 @@ def join_compatibility_matrix(matrix_doc: dict, registration_doc: dict) -> dict:
         rec["scalarMatches"] += side_scalar_matches
         rec["highNibbleLosses"] += side_losses
 
+    for key, archive in by_archive.items():
+        sides = archive["sides"]
+        if len(sides) != 2 or {name.rsplit("-", 1)[-1] for name in sides} != {"jni", "java"}:
+            raise ValueError(f"{key}: expected both loader configurations")
+        losses = {row["highNibbleLosses"] for row in sides.values()}
+        if losses not in ({0}, {7}):
+            raise ValueError(f"{key}: inconsistent high-nibble losses across loaders")
+
     return {
         "matchedArchives": len(by_archive),
         "totalSafeSnapshots": total_snapshots,
@@ -724,6 +744,11 @@ def checksum_view_binding(root: Path, side: dict, recipe: dict) -> dict:
     from lean_application import require, resolve_jar, resolve_jdk
     from lean_kernel import checked, inside, load
 
+    require(side["member"] in (VIEW_ENTRY, VIEW_MEMBER), "unexpected XXH32 checksum view member")
+    bindings = [side, *side.get("additionalArchives", [])]
+    require(len({b["archiveKey"] for b in bindings}) == len(bindings), "duplicate checksum archive")
+    for binding in bindings:
+        require(binding["expectedMask"] in ("mask28", "mask32"), "expected an explicit mask28 or mask32 binding")
     reg = load(checked(inside(root, side["registrationPath"]), side["registrationSha256"]))
     entry = reg["files"][side["archiveKey"]]
     require(entry["sha256"] == side["jarSha256"], f"{side['archiveKey']}: registered JAR SHA-256 mismatch")
@@ -764,8 +789,6 @@ def checksum_view_binding(root: Path, side: dict, recipe: dict) -> dict:
     if "matrixPath" in side:
         matrix_doc = load(checked(inside(root, side["matrixPath"]), side["matrixSha256"]))
         joined = join_compatibility_matrix(matrix_doc, reg)
-        archive_summary = joined["archives"].get(side["archiveKey"])
-        require(archive_summary is not None, f"{side['archiveKey']} absent from compatibility matrix join")
         require(
             joined["matchedArchives"] == 5
             and joined["totalSafeSnapshots"] == 140
@@ -773,11 +796,13 @@ def checksum_view_binding(root: Path, side: dict, recipe: dict) -> dict:
             and joined["totalHighNibbleLosses"] == 42,
             f"unexpected 5-archive matrix totals: {joined}",
         )
-        expected_losses = 14 if side["expectedMask"] == "mask28" else 0
-        require(
-            archive_summary["highNibbleLosses"] == expected_losses,
-            f"{side['archiveKey']}: expected {expected_losses} high-nibble view losses, got {archive_summary}",
-        )
+        for binding in bindings:
+            key = binding["archiveKey"]
+            archive = joined["archives"].get(key)
+            require(archive and archive["jarSha256"] == binding["jarSha256"], f"{key} absent from matrix join")
+            expected_losses = 14 if binding["expectedMask"] == "mask28" else 0
+            require(archive["highNibbleLosses"] == expected_losses,
+                    f"{key}: expected {expected_losses} high-nibble view losses, got {archive}")
         finite_evidence["compatibilityMatrix"] = {
             "matrixSha256": side["matrixSha256"],
             "fiveArchiveTotals": {
@@ -786,7 +811,7 @@ def checksum_view_binding(root: Path, side: dict, recipe: dict) -> dict:
                 "scalarMatches": joined["totalScalarMatches"],
                 "highNibbleLosses": joined["totalHighNibbleLosses"],
             },
-            "thisArchive": archive_summary,
+            "thisArchive": joined["archives"][side["archiveKey"]],
         }
 
     return {
