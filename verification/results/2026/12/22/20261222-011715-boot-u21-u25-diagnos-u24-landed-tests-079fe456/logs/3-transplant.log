@@ -1,0 +1,118 @@
+transplanted core/spring-boot/src/test/java/org/springframework/boot/logging/logback/AbstractStructuredLoggingTests.java
+transplanted core/spring-boot/src/test/java/org/springframework/boot/logging/logback/GraylogExtendedLogFormatStructuredLogFormatterTests.java
+case=U24 step=transplant revision=ada21161199a13bab8044c4898915f6f08af1ddc tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: core/spring-boot; landed test classes at this pin: org.springframework.boot.logging.log4j2.ElasticCommonSchemaStructuredLogFormatterTests org.springframework.boot.logging.log4j2.StructuredLogLayoutTests org.springframework.boot.logging.log4j2.GraylogExtendedLogFormatStructuredLogFormatterTests org.springframework.boot.logging.log4j2.LogstashStructuredLogFormatterTests org.springframework.boot.logging.logback.StructuredLogEncoderTests org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatterTests
+profile setting skip-buildsrc-tests: applied
+build: /srv/in-the-loop/proof-data/work/20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456/20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456.001.a70942/work/verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/.build-U24-transplant-8cvysxsp/gradle-dist-9.8.1-bin/gradle-9.8.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456/20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456.001.a70942/readiness/5254627f6ebae191/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456/20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456.001.a70942/work/verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/.build-U24-transplant-8cvysxsp/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456/20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456.001.a70942/work/verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/.build-U24-transplant-8cvysxsp/mavenlocal-empty -x :buildSrc:test --continue :core:spring-boot:test --tests org.springframework.boot.logging.log4j2.ElasticCommonSchemaStructuredLogFormatterTests --tests org.springframework.boot.logging.log4j2.GraylogExtendedLogFormatStructuredLogFormatterTests --tests org.springframework.boot.logging.log4j2.LogstashStructuredLogFormatterTests --tests org.springframework.boot.logging.log4j2.StructuredLogLayoutTests --tests org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatterTests --tests org.springframework.boot.logging.logback.StructuredLogEncoderTests
+
+Welcome to Gradle 9.8.1!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: /srv/in-the-loop/proof-data/work/20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456/20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456.001.a70942/work/verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/.build-U24-transplant-8cvysxsp/tree/buildSrc/src/test/java/org/springframework/boot/build/architecture/resources/noloads/ResourceUtilsWithoutLoading.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot:syncJavaTemplates
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot:processTestResources
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 10 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 12 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot:jar
+> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE
+> Task :core:spring-boot:compileTestFixturesJava
+> Task :core:spring-boot:testFixturesClasses
+> Task :core:spring-boot:testFixturesJar
+> Task :core:spring-boot:compileTestKotlin
+> Task :core:spring-boot:compileTestJava
+> Task :core:spring-boot:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :core:spring-boot:test
+
+GraylogExtendedLogFormatStructuredLogFormatterTests > shouldUseBlankPlaceholderWhenMessageHasNoText(String) > [1] message = null FAILED
+    java.lang.AssertionError at GraylogExtendedLogFormatStructuredLogFormatterTests.java:95
+
+GraylogExtendedLogFormatStructuredLogFormatterTests > shouldUseBlankPlaceholderWhenMessageIsNullAndThereIsAnException() FAILED
+    java.lang.AssertionError at GraylogExtendedLogFormatStructuredLogFormatterTests.java:103
+
+50 tests completed, 2 failed
+
+> Task :core:spring-boot:test FAILED
+
+Found test failures in 1 test task:
+
+:core:spring-boot:test
+    org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatterTests > shouldUseBlankPlaceholderWhenMessageHasNoText(String)[1]
+    org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatterTests > shouldUseBlankPlaceholderWhenMessageIsNullAndThereIsAnException()
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456/20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456.001.a70942/work/verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/.build-U24-transplant-8cvysxsp/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':core:spring-boot:test'.
+> There were failing tests. See the report at: file:///srv/in-the-loop/proof-data/work/20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456/20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456.001.a70942/work/verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/.build-U24-transplant-8cvysxsp/tree/core/spring-boot/build/reports/tests/test/index.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 2m 21s
+34 actionable tasks: 34 executed
+build-exit=1
+{"buildExit": 1, "case": "U24", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.8.jar", "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}]}, "errors": 0, "failing": ["org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatterTests.[1] message = null", "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatterTests.shouldUseBlankPlaceholderWhenMessageIsNullAndThereIsAnException()"], "failures": 2, "landedClasses": ["org.springframework.boot.logging.log4j2.ElasticCommonSchemaStructuredLogFormatterTests", "org.springframework.boot.logging.log4j2.StructuredLogLayoutTests", "org.springframework.boot.logging.log4j2.GraylogExtendedLogFormatStructuredLogFormatterTests", "org.springframework.boot.logging.log4j2.LogstashStructuredLogFormatterTests", "org.springframework.boot.logging.logback.StructuredLogEncoderTests", "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatterTests"], "reports": 6, "revision": "ada21161199a13bab8044c4898915f6f08af1ddc", "skipped": 0, "step": "transplant", "tests": 50, "verdict": "fails"}

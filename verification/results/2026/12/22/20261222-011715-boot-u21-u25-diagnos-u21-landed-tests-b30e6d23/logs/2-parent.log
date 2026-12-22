@@ -1,0 +1,95 @@
+case=U21 step=parent revision=27b4a3fc343952530e099344d41baaf57484d1b2 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: core/spring-boot; landed test classes at this pin: org.springframework.boot.ansi.AnsiOutputTests
+profile setting skip-buildsrc-tests: applied
+build: /srv/in-the-loop/proof-data/work/20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23/20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23.001.f9f67b/work/verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/.build-U21-parent-cys5wtn6/gradle-dist-9.4.1-bin/gradle-9.4.1/bin/gradle -I /srv/in-the-loop/proof-data/work/20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23/20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23.001.f9f67b/readiness/70a19e60f96a8f6d/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23/20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23.001.f9f67b/work/verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/.build-U21-parent-cys5wtn6/preload.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23/20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23.001.f9f67b/work/verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/.build-U21-parent-cys5wtn6/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23/20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23.001.f9f67b/work/verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/.build-U21-parent-cys5wtn6/mavenlocal-empty -x :buildSrc:test --continue :core:spring-boot:test --tests org.springframework.boot.ansi.AnsiOutputTests :core:spring-boot:jar :core:spring-boot:itlRuntimeClasspath
+
+Welcome to Gradle 9.4.1!
+
+Here are the highlights of this release:
+ - Java 26 support
+ - Non-class-based JVM tests
+ - Enhanced console progress bar
+
+For more details see https://docs.gradle.org/9.4.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: /srv/in-the-loop/proof-data/work/20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23/20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23.001.f9f67b/work/verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/.build-U21-parent-cys5wtn6/tree/buildSrc/src/test/java/org/springframework/boot/build/architecture/resources/noloads/ResourceUtilsWithoutLoading.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot:syncJavaTemplates
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot:processTestFixturesResources NO-SOURCE
+> Task :core:spring-boot:processTestResources
+> Task :core:spring-boot:itlRuntimeClasspath
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 12 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 13 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot:jar
+> Task :core:spring-boot:compileTestFixturesKotlin NO-SOURCE
+> Task :core:spring-boot:compileTestFixturesJava
+> Task :core:spring-boot:testFixturesClasses
+> Task :core:spring-boot:testFixturesJar
+> Task :core:spring-boot:compileTestKotlin
+> Task :core:spring-boot:compileTestJava
+> Task :core:spring-boot:testClasses
+> Task :core:spring-boot:test
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23/20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23.001.f9f67b/work/verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/.build-U21-parent-cys5wtn6/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 22s
+35 actionable tasks: 35 executed
+build-exit=0
+{"buildExit": 0, "case": "U21", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.18.7.jar", "sha256": "f6ee23290719f72d278e06a0d9c2b213d908f0d00bf4b63009ede35b80c0a06b"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "parentSide": {"mode": "tests", "ran": 1}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}], "runtime": {"core/spring-boot": {"entries": 33, "siblings": []}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.boot.ansi.AnsiOutputTests"], "reports": 1, "revision": "27b4a3fc343952530e099344d41baaf57484d1b2", "skipped": 0, "step": "parent", "tests": 1}
+binding control on spring-boot-4.1.0-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/boot/ansi/AnsiOutput$Enabled.class changed it is not bound
+1 jar(s) kept; changed classes found: 2
