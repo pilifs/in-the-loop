@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-21T23:10:00.035Z",
-  "duration_seconds": 96598,
+  "ended": "2026-12-22T15:25:53.895Z",
+  "duration_seconds": 155151,
   "stats": {
-    "turns": 62,
-    "api_calls": 3074,
-    "tool_calls": 5520,
-    "tool_errors": 78,
-    "compactions": 10,
+    "turns": 63,
+    "api_calls": 3126,
+    "tool_calls": 5612,
+    "tool_errors": 84,
+    "compactions": 11,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 6211451,
-      "output_tokens": 1241384,
-      "cache_read_input_tokens": 888766270,
+      "input_tokens": 6717085,
+      "output_tokens": 1258227,
+      "cache_read_input_tokens": 894020150,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2670,
-    "exec": 2669,
+    "exec": 2720,
+    "Bash": 2711,
     "followup_task": 65,
     "send_message": 42,
     "spawn_agent": 41,
@@ -192,24 +192,38 @@
     {
       "index": 10,
       "started": "2026-12-21T20:09:15.123Z",
-      "ended": "2026-12-21T23:10:00.035Z",
+      "ended": "2026-12-22T15:16:53.124Z",
       "turns": 7,
-      "api_calls": 240,
+      "api_calls": 241,
       "usage": {
-        "input_tokens": 598998,
-        "output_tokens": 82324,
-        "cache_read_input_tokens": 60686856,
+        "input_tokens": 968046,
+        "output_tokens": 84199,
+        "cache_read_input_tokens": 60696328,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 378340
+      "peak_context_tokens": 378520
+    },
+    {
+      "index": 11,
+      "started": "2026-12-22T15:16:53.141Z",
+      "ended": "2026-12-22T15:25:53.895Z",
+      "turns": 1,
+      "api_calls": 51,
+      "usage": {
+        "input_tokens": 136586,
+        "output_tokens": 14968,
+        "cache_read_input_tokens": 5244408,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 145726
     }
   ],
   "log": {
-    "sha256": "7a4ce21253a6344881e1df12faf3e178af72b679cf7d928d32081811e26f3c04",
-    "bytes": 46161083,
-    "lines": 24604,
+    "sha256": "78b2d15f42d21c102295071ae5d21596c3ee80e46116bbf447cb42cf2ba17dc3",
+    "bytes": 47096700,
+    "lines": 24975,
     "gzip_bytes": null,
-    "cutId": "5f570efce6eba7aef2c27c3bff662b2e4562659f0e12b4caa13a3dfc1916270f",
+    "cutId": "fcfb7974e806b677a10b1bcc8b74a237954099892b6525bd618cbef4f2159c30",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1302,6 +1316,14 @@
       "summary": "Record the reviewed brief boot-v01-v10-organic",
       "body": "Admit revision 8 of boot-v01-v10-organic with its frozen plan and queue decision.",
       "log_sha256": "7a4ce21253a6344881e1df12faf3e178af72b679cf7d928d32081811e26f3c04"
+    },
+    {
+      "change_id": "ookvtlvytpyoqzwzrvtpzzqysqkysrmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check every setup workspace parent and pin the observed job view",
+      "body": "Read every parent in one jj listing. Reject failed and malformed job reads and retry when a committed parent is missing. A later setup in the same poll can refresh the shared view, so keep the original evidence alongside each run that has a withheld decision.\n\nReproduced the missing evidence and cross-run failures, then passed all 24 early setup tests without retries. Eleven paired workspace lookups returned the same parents and took a median 39 ms instead of 78 ms.",
+      "log_sha256": "78b2d15f42d21c102295071ae5d21596c3ee80e46116bbf447cb42cf2ba17dc3"
     }
   ],
   "logs": {
@@ -2445,6 +2467,15 @@
       "lines": 24604,
       "gzip_bytes": null,
       "cutId": "5f570efce6eba7aef2c27c3bff662b2e4562659f0e12b4caa13a3dfc1916270f",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "78b2d15f42d21c102295071ae5d21596c3ee80e46116bbf447cb42cf2ba17dc3": {
+      "url": null,
+      "bytes": 47096700,
+      "lines": 24975,
+      "gzip_bytes": null,
+      "cutId": "fcfb7974e806b677a10b1bcc8b74a237954099892b6525bd618cbef4f2159c30",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
