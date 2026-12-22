@@ -1,0 +1,916 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/53002",
+  "kind": "landed",
+  "summary": "Spring Boot #53002 · Report missing JSON property names at proxy invocation",
+  "revisions": {
+    "parent": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd",
+    "fix": "e27cc0d10a1d2ae929429e8c0b690a74c4229078"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd...e27cc0d10a1d2ae929429e8c0b690a74c4229078",
+  "submittedHead": "dd9e58cb67cf3e37f5a925f390412dd40683527e",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U44.1",
+      "role": "Intent",
+      "basis": "Removing the accessor prefix leaves no property. The upstream contract check identifies that invalid state and its diagnostic.",
+      "deployment": "runtime",
+      "control": "U44.3",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.json.MappedObject",
+        "org.springframework.boot.buildpack.platform.json.MappedObject$MappedInvocationHandler",
+        "tools.jackson.databind.JsonNode"
+      ],
+      "domain": "Invoke `get()` on a fresh projection.",
+      "statement": "Parent throws `StringIndexOutOfBoundsException` → merge throws `IllegalStateException` with message `Missing name`.",
+      "falsifier": "The merge returns null, throws an indexing exception or fails at projection creation.",
+      "observerChallenge": {
+        "alternative": "The merge returns null, throws an indexing exception or fails at projection creation.",
+        "observation": "Invoke `get()` on a fresh projection. Parent throws `StringIndexOutOfBoundsException` → merge throws `IllegalStateException` with message `Missing name`.",
+        "independentControl": "U44.3 — The input explicitly supplies the key `name` at the chosen JSON pointer."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U44.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U44.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U44.2",
+      "role": "Variation",
+      "basis": "The second supported prefix also consumes the entire method name. The projection and return type are unchanged.",
+      "deployment": "runtime",
+      "control": "U44.3",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; is() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; is() throws java.lang.IllegalStateException(Missing name), no cause"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.json.MappedObject",
+        "org.springframework.boot.buildpack.platform.json.MappedObject$MappedInvocationHandler",
+        "tools.jackson.databind.JsonNode"
+      ],
+      "domain": "Change only the invoked method to `is()`.",
+      "statement": "Parent throws `StringIndexOutOfBoundsException` → merge throws `IllegalStateException` with `Missing name`.",
+      "falsifier": "The second prefix leaks the indexing failure or produces a different diagnostic on the merge.",
+      "observerChallenge": {
+        "alternative": "The second prefix leaks the indexing failure or produces a different diagnostic on the merge.",
+        "observation": "Change only the invoked method to `is()`. Parent throws `StringIndexOutOfBoundsException` → merge throws `IllegalStateException` with `Missing name`.",
+        "independentControl": "U44.3 — The input explicitly supplies the key `name` at the chosen JSON pointer."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U44.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "projection created as a proxy: true; is() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U44.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "projection created as a proxy: true; is() throws java.lang.IllegalStateException(Missing name), no cause"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U44.3",
+      "role": "Control",
+      "basis": "The input explicitly supplies the key `name` at the chosen JSON pointer.",
+      "deployment": "runtime",
+      "control": "U44.3",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.json.MappedObject",
+        "org.springframework.boot.buildpack.platform.json.MappedObject$MappedInvocationHandler",
+        "tools.jackson.databind.JsonNode"
+      ],
+      "domain": "Call `getName()` first on an unused projection.",
+      "statement": "Both return the string `Ada`.",
+      "falsifier": "A valid accessor fails, returns null or reads a different property.",
+      "observerChallenge": {
+        "alternative": "A valid accessor fails, returns null or reads a different property.",
+        "observation": "Call `getName()` first on an unused projection. Both return the string `Ada`.",
+        "independentControl": "The input explicitly supplies the key `name` at the chosen JSON pointer."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U44.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U44.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U44.4",
+      "role": "Challenge",
+      "basis": "A malformed accessor cannot change the selected JSON object. Compare with the same field read from an independent parse.",
+      "deployment": "runtime",
+      "control": "U44.3",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.json.MappedObject",
+        "org.springframework.boot.buildpack.platform.json.MappedObject$MappedInvocationHandler",
+        "tools.jackson.databind.JsonNode"
+      ],
+      "domain": "Catch the exception from `get()` and call `getName()` twice on that same proxy.",
+      "statement": "Both reads return `Ada` on each revision, after the revision-specific exception.",
+      "falsifier": "A later read fails or differs from the original name.",
+      "observerChallenge": {
+        "alternative": "The failed call could leave the projection unusable, or the merge could have moved the check to where the projection is created. A valid read after the failure, on the same proxy, tells these apart.",
+        "observation": "Call `get()` on a new projection and keep what it throws, then call `getName()` twice on the same projection and compare both answers with the name that a separate Jackson mapper reads from the same text.",
+        "independentControl": "U44.3 — The input explicitly supplies the key `name` at the chosen JSON pointer."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U44.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U44.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U44.5",
+      "role": "Remaining defect",
+      "basis": "The handler answers a method that `Object` declares by invoking that method on the proxy again, which comes back to the handler. The pull request changes the name check and leaves this branch as it is.",
+      "deployment": "runtime",
+      "control": "U44.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "projection created as a proxy: true",
+            "toString() does not return",
+            "hashCode() does not return",
+            "equals(itself) does not return",
+            "then getName() returns String(3)=Ada"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "projection created as a proxy: true",
+            "toString() does not return",
+            "hashCode() does not return",
+            "equals(itself) does not return",
+            "then getName() returns String(3)=Ada"
+          ]
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.json.MappedObject",
+        "org.springframework.boot.buildpack.platform.json.MappedObject$MappedInvocationHandler",
+        "tools.jackson.databind.JsonNode"
+      ],
+      "domain": "On a new projection call `toString()`, `hashCode()` and `equals` with the projection itself, each on a thread of its own with a small stack, and then call `getName()`.",
+      "statement": "On both revisions none of the three calls returns a value: each ends in an error of the JVM. `getName()` then returns `Ada`.",
+      "falsifier": "One of the three calls returns a value on either revision.",
+      "observerChallenge": {
+        "alternative": "A projection could be an ordinary object for the methods every object has, so that it can be logged, compared or used as a key. On both revisions those calls recurse until the stack is exhausted.",
+        "observation": "On a new projection call `toString()`, `hashCode()` and `equals` with the projection itself, each on a thread of its own with a small stack, and then call `getName()`. On both revisions none of the three calls returns a value: each ends in an error of the JVM. `getName()` then returns `Ada`.",
+        "independentControl": "U44.3 — The input explicitly supplies the key `name` at the chosen JSON pointer."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U44.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; equals(itself) does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; then getName() returns String(3)=Ada"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U44.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; equals(itself) does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; then getName() returns String(3)=Ada"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U44.6",
+      "role": "Variation",
+      "basis": "The second prefix is followed by a name here, and the input supplies the key `active`. The row is to `is()` what U44.3 is to `get()`.",
+      "deployment": "runtime",
+      "control": "U44.3",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.buildpack.platform.json.MappedObject",
+        "org.springframework.boot.buildpack.platform.json.MappedObject$MappedInvocationHandler",
+        "tools.jackson.databind.JsonNode"
+      ],
+      "domain": "Add `\"active\":true` to the person and call `isActive()` on a projection of an interface that declares `boolean isActive()`.",
+      "statement": "Both return `true`.",
+      "falsifier": "A valid accessor with the second prefix fails or returns false.",
+      "observerChallenge": {
+        "alternative": "The second prefix could never have worked, or the merge could refuse every method that starts with `is`. The failure of `is()` in U44.2 would then say nothing about the name check.",
+        "observation": "Add `\"active\":true` to the person and call `isActive()` on a projection of an interface that declares `boolean isActive()`. Both return `true`.",
+        "independentControl": "U44.3 — The input explicitly supplies the key `name` at the chosen JSON pointer."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U44.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U44.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261222-101238-boot-u41-u45-resourc-u44-466b6a9e",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "356682fc7c576a1c28ab1b0fc550bec7c1af0aeb",
+      "finishedAt": "2026-12-22T10:45:43+00:00",
+      "receiptSha256": "5c4b78e7990d7e852b06334cedcc786dcd080884dd2d92490d2ca4eb615c90f3",
+      "specification": "../../../../../jobs/2026/12/22/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e.json",
+      "wallSeconds": 5.9,
+      "evidence": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-u41-u45-resources/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/4f281bbe3bfbda4adfd13730cd3ab49c91060142885876dfb523284ffed035b1.json",
+        "job": "20261222-092219-boot-u41-u45-resourc-u44-landed-tests-a1e4be07",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U44.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12
+    },
+    "timeToFirstUsefulSeconds": 1985.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "examples/647-boot-buildpack-cache-selection (as of c998f984f008), the fixture the brief names, holds the record of a comparison of the buildpack builder and no caller source of its own. What is taken from it is the wiring: the buildpack platform module on the class path with its own Jackson and Spring Core. The projection interfaces and the `MappedObject` subclass are this caller’s. No file, observation or verdict of it is reused. Recorder.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52179/686fa06c0e1d285a87dc13c8669f04b1fb7716f3-a6332d94a1f07bbe302db96c7e03022f95f238c9/public/caller/Recorder.java (registered at 94c1a335194c, SHA-256 b68e670b1c15): it writes a text with every character outside printable ASCII as its code unit, and bytes as hex. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the conditional buildSrc rule at setup.",
+  "planSha256": "ff2eda61877c28f8dd686efedf2073b7b0dfeedd21b568714790014766ac7875",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "73e837cf109cea523db66c0e6409dc137941ca4d9bf70093707e0879625cb829"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/53002",
+    "revisions": {
+      "parent": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd",
+      "fix": "e27cc0d10a1d2ae929429e8c0b690a74c4229078"
+    },
+    "trees": {
+      "parent": "a560a5a722794a190b09c6f47a0ef9c4b67ec527",
+      "fix": "dc34051799cf90ec1cabc0c116ecda03781ba95d"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "buildpack/spring-boot-buildpack-platform/src/main/java/org/springframework/boot/buildpack/platform/json/MappedObject.java",
+            "blob": "5363165797a4d8a55ed193e0a19625b7db6a2b0d",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "buildpack/spring-boot-buildpack-platform/src/main/java/org/springframework/boot/buildpack/platform/json/MappedObject.java",
+            "blob": "05eec24637a8984243a28df223eab4bf170a70c9",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/json/MappedObjectTests.java",
+            "blob": "941d6cda0330fe156b9f920e956c7eac662785b0",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "buildpack/spring-boot-buildpack-platform/src/test/java/org/springframework/boot/buildpack/platform/json/MappedObjectTests.java",
+            "blob": "88aef9215227176a577456074034e892d6c828f7",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U44.1",
+      "domain": "Invoke `get()` on a fresh projection.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent throws `StringIndexOutOfBoundsException` → merge throws `IllegalStateException` with message `Missing name`.",
+      "basis": "Removing the accessor prefix leaves no property. The upstream contract check identifies that invalid state and its diagnostic.",
+      "falsifier": "The merge returns null, throws an indexing exception or fails at projection creation.",
+      "control": "U44.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "observed": {
+            "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "observed": {
+            "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U44.2",
+      "domain": "Change only the invoked method to `is()`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent throws `StringIndexOutOfBoundsException` → merge throws `IllegalStateException` with `Missing name`.",
+      "basis": "The second supported prefix also consumes the entire method name. The projection and return type are unchanged.",
+      "falsifier": "The second prefix leaks the indexing failure or produces a different diagnostic on the merge.",
+      "control": "U44.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; is() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; is() throws java.lang.IllegalStateException(Missing name), no cause"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "observed": {
+            "return": "projection created as a proxy: true; is() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "observed": {
+            "return": "projection created as a proxy: true; is() throws java.lang.IllegalStateException(Missing name), no cause"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U44.3",
+      "domain": "Call `getName()` first on an unused projection.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return the string `Ada`.",
+      "basis": "The input explicitly supplies the key `name` at the chosen JSON pointer.",
+      "falsifier": "A valid accessor fails, returns null or reads a different property.",
+      "control": "U44.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "observed": {
+            "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "observed": {
+            "return": "projection created as a proxy: true; getName() returns String(3)=Ada"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U44.4",
+      "domain": "Catch the exception from `get()` and call `getName()` twice on that same proxy.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both reads return `Ada` on each revision, after the revision-specific exception.",
+      "basis": "A malformed accessor cannot change the selected JSON object. Compare with the same field read from an independent parse.",
+      "falsifier": "A later read fails or differs from the original name.",
+      "control": "U44.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "observed": {
+            "return": "projection created as a proxy: true; get() throws java.lang.StringIndexOutOfBoundsException(Index 0 out of bounds for length 0), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "observed": {
+            "return": "projection created as a proxy: true; get() throws java.lang.IllegalStateException(Missing name), no cause; getName() returns String(3)=Ada; getName() again returns String(3)=Ada; an independent parse reads String(3)=Ada"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U44.5",
+      "domain": "On a new projection call `toString()`, `hashCode()` and `equals` with the projection itself, each on a thread of its own with a small stack, and then call `getName()`.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "On both revisions none of the three calls returns a value: each ends in an error of the JVM. `getName()` then returns `Ada`.",
+      "basis": "The handler answers a method that `Object` declares by invoking that method on the proxy again, which comes back to the handler. The pull request changes the name check and leaves this branch as it is.",
+      "falsifier": "One of the three calls returns a value on either revision.",
+      "control": "U44.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "contains": [
+            "projection created as a proxy: true",
+            "toString() does not return",
+            "hashCode() does not return",
+            "equals(itself) does not return",
+            "then getName() returns String(3)=Ada"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "projection created as a proxy: true",
+            "toString() does not return",
+            "hashCode() does not return",
+            "equals(itself) does not return",
+            "then getName() returns String(3)=Ada"
+          ]
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "observed": {
+            "return": "projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; equals(itself) does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; then getName() returns String(3)=Ada"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "observed": {
+            "return": "projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; equals(itself) does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; then getName() returns String(3)=Ada"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U44.6",
+      "domain": "Add `\"active\":true` to the person and call `isActive()` on a projection of an interface that declares `boolean isActive()`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both return `true`.",
+      "basis": "The second prefix is followed by a name here, and the input supplies the key `active`. The row is to `is()` what U44.3 is to `get()`.",
+      "falsifier": "A valid accessor with the second prefix fails or returns false.",
+      "control": "U44.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "observed": {
+            "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+          "observed": {
+            "return": "projection created as a proxy: true; isActive() returns java.lang.Boolean(true)"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 6
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U44.1",
+      "U44.2",
+      "U44.3",
+      "U44.4",
+      "U44.5",
+      "U44.6"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "4f281bbe3bfbda4adfd13730cd3ab49c91060142885876dfb523284ffed035b1",
+        "jobReceiptSha256": "6b6a1cc8521dfc7751c48cf131b8b87fcf1e811be501223040344725739126a1",
+        "revisions": {
+          "parent": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd",
+          "fix": "e27cc0d10a1d2ae929429e8c0b690a74c4229078"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "4f281bbe3bfbda4adfd13730cd3ab49c91060142885876dfb523284ffed035b1",
+        "jobReceiptSha256": "6b6a1cc8521dfc7751c48cf131b8b87fcf1e811be501223040344725739126a1",
+        "revisions": {
+          "parent": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd",
+          "fix": "e27cc0d10a1d2ae929429e8c0b690a74c4229078"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U44.1 to U44.4 are the brief’s. Rows U44.5 to U44.6 were added by this run and registered with them, before any measurement. The observations are of `MappedObject` and its invocation handler in the two pinned buildpack/spring-boot-buildpack-platform archives (4.0.11-SNAPSHOT) with Jackson 3.1.9 and Spring Framework 7.0.11 on Temurin 25.0.5+8. The class path is the module’s runtime scope as setup recorded it. The caller’s subclass is in the unnamed package and uses the protected constructor, `of` and `valueAt` alone; nothing reaches the handler by reflection. The text of the parent’s `StringIndexOutOfBoundsException` is written by the JDK and is the one Temurin 25 gives for an empty `StringBuilder`. U44.5 is predicted in part: that none of the three calls returns a value, and the read that follows. Which error the JVM reports for a call that recurses without end depends on what it had loaded before, so the types in that answer are recorded and not predicted. Each of those calls runs on a thread of its own with a 256 KB stack. Boot’s own projections, a method with parameters and a default method are outside the rows.",
+  "findings": [
+    {
+      "id": "RC-6c3e89a91f",
+      "kind": "remaining-defect",
+      "shape": "both",
+      "claim": "U44.5",
+      "role": "Remaining defect",
+      "statement": "On both revisions none of the three calls returns a value: each ends in an error of the JVM. `getName()` then returns `Ada`.",
+      "domain": "On a new projection call `toString()`, `hashCode()` and `equals` with the projection itself, each on a thread of its own with a small stack, and then call `getName()`.",
+      "observed": {
+        "parent": {
+          "return": "projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; equals(itself) does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; then getName() returns String(3)=Ada"
+        },
+        "fix": {
+          "return": "projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; equals(itself) does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; then getName() returns String(3)=Ada"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+        "fix": "runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json"
+      },
+      "observedSha256": "6dc1b2b07127c5c222b34a4d363a9bc40acff9895919f37aec39faa384753aaf",
+      "expected": {
+        "parent": {
+          "contains": [
+            "projection created as a proxy: true",
+            "toString() does not return",
+            "hashCode() does not return",
+            "equals(itself) does not return",
+            "then getName() returns String(3)=Ada"
+          ]
+        },
+        "fix": {
+          "contains": [
+            "projection created as a proxy: true",
+            "toString() does not return",
+            "hashCode() does not return",
+            "equals(itself) does not return",
+            "then getName() returns String(3)=Ada"
+          ]
+        }
+      }
+    }
+  ]
+}
