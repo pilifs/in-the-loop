@@ -1342,8 +1342,9 @@ fn version_names_the_build_outside_a_project() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let tmp = tempfile::tempdir().unwrap();
     let version = read(tmp.path(), &["--version"]);
-    assert!(version.starts_with(concat!("itl ", env!("CARGO_PKG_VERSION"), " (")) && version.ends_with(")\n"), "{version}");
+    assert_eq!(version, concat!("itl ", env!("CARGO_PKG_VERSION"), " (", env!("ITL_SOURCE"), ")\n"));
     assert_eq!(read(tmp.path(), &["version"]), version);
+    assert_eq!(read(tmp.path(), &["-V"]), version);
 }
 
 #[test]

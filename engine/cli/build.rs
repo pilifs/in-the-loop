@@ -32,10 +32,17 @@ with open(sys.argv[1], 'wb') as out:
 /// it would have to be made again after every commit.
 fn source() -> String {
     if env::var("PROFILE").as_deref() != Ok("release") { return "development build".into(); }
-    let git = |args: &[&str]| Command::new("git").args(args).output().ok().filter(|out| out.status.success())
+    let git = |args: &[&str]| Command::new("git").arg("--no-optional-locks").args(args)
+        .output().ok().filter(|out| out.status.success())
         .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_owned());
     if let Some(moves) = git(&["rev-parse", "--git-path", "logs/HEAD"]) { println!("cargo:rerun-if-changed={moves}"); }
     let Some(commit) = git(&["log", "-1", "--abbrev=12", "--format=%h, %cs"]) else { return "unknown source".into() };
+    // Cargo can rebuild changed Rust code without running this script. Refresh
+    // the local-changes marker for edits and reversions throughout the engine.
+    // Watching the whole directory would also watch Cargo's own target files.
+    if let Some(files) = git(&["ls-files", "--", ".."]) {
+        for file in files.lines() { println!("cargo:rerun-if-changed={file}"); }
+    }
     let clean = git(&["status", "--porcelain", "--", ".."]).is_some_and(|changes| changes.is_empty());
     if clean { commit } else { format!("{commit}, with local changes") }
 }

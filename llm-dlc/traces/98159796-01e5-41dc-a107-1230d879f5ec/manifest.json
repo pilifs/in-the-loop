@@ -616,6 +616,14 @@
       "summary": "Use the local guide pointer to reduce Git work in itl init",
       "body": "Check the same instruction file in HEAD first and retain the other candidates if the worktree changed. Skip branch discovery in a plain Git checkout once the setup files and pointer are committed.\n\nA counted Git wrapper on a README-only setup went from 13 processes to 8 on a repeat run. With an uncommitted move to another instruction file the committed pointer was still found. All 313 selected tests passed.\n\nFirst committed as 92ecd8396516 by the agent that reviewed this work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
+    },
+    {
+      "change_id": "okpuzwwopoqstnvlvzntzrtmnnnuzpow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refresh the itl release label after tracked source edits",
+      "body": "Cargo could rebuild a modified binary while retaining a clean release label because no build script input had changed. Watch tracked engine files during release builds. Avoid watching the target directory or refreshing the Git index. Check all three version spellings against the embedded source label.\n\nA small offline Cargo fixture using this build script reproduced the stale label. Repeated builds now distinguish the original file, an edit and its reversion. All 313 selected tests passed.\n\nFirst committed as 7818b8b5b59f by the agent that reviewed this work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
     }
   ],
   "logs": {
