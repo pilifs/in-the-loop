@@ -12,24 +12,24 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-13T00:42:21Z",
-  "ended": "2026-12-22T11:23:40Z",
-  "duration_seconds": 816079,
+  "ended": "2026-12-22T11:24:29Z",
+  "duration_seconds": 816128,
   "stats": {
-    "turns": 35,
-    "api_calls": 825,
-    "tool_calls": 1343,
+    "turns": 36,
+    "api_calls": 828,
+    "tool_calls": 1346,
     "tool_errors": 86,
     "compactions": 7,
     "peak_context_tokens": 511783,
     "usage": {
-      "input_tokens": 9650158,
-      "output_tokens": 898909,
-      "cache_read_input_tokens": 222814332,
+      "input_tokens": 9658781,
+      "output_tokens": 905526,
+      "cache_read_input_tokens": 224290183,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 643,
+    "Bash": 646,
     "Read": 517,
     "manage_task": 134,
     "Edit": 48,
@@ -182,24 +182,24 @@
     {
       "index": 7,
       "started": "2026-12-22T04:52:54Z",
-      "ended": "2026-12-22T11:23:40Z",
-      "turns": 6,
-      "api_calls": 88,
+      "ended": "2026-12-22T11:24:29Z",
+      "turns": 7,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 1294530,
-        "output_tokens": 119864,
-        "cache_read_input_tokens": 23283408,
+        "input_tokens": 1303153,
+        "output_tokens": 126481,
+        "cache_read_input_tokens": 24759259,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 491094
+      "peak_context_tokens": 497287
     }
   ],
   "log": {
-    "sha256": "de3c9f0a04a6d2da49ea871c9d19efe984d9cb39129757ff85c3856903a3baa3",
-    "bytes": 11373599,
-    "lines": 2344,
+    "sha256": "fb63ab6b0ef909e60e40e010985ebe88a5490e78e38b989cfcb5394fe843826d",
+    "bytes": 11400198,
+    "lines": 2353,
     "gzip_bytes": null,
-    "cutId": "212754f46cf2c61ae05bb5c1e7bf684a4818aeb03f303cec819d311a8d1a4966",
+    "cutId": "724a286b5f54ec0156ba85ecb7cb84181eb7b0111bc7e523b596abee1e56727d",
     "generation": 1,
     "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
   },
@@ -476,6 +476,14 @@
       "summary": "Record pre-landing review notes for boot-u41-u45-resources",
       "body": "Audited commits 6cc9e28a938a..0b312818e347 (unzwzmov..plolzulq, 5 commits, 71 files) against briefs/accepted/boot-u41-u45-resources.md and attached the pre-landing Review & Fixer Notes annotation via brief_records.py review-notes. No fixes were required. Verified: full indirect test suite from 6cc9e28a938a (253/253 suites, 3,998 executed, 6 pre-existing host skips, clean-pass, run c621f28749c544edb2e0c40941d44576), test_upgrade_review.py (11/11), test_change_log.py (6/6), test_costs.py lint, doc_links.py --from 6cc9e28a938a and --result, all 61 local Markdown links across 4 files, both itl/changes/2026/12/*.md evidence SHA-256 digests, all 5 project_plan.py checks, all 64 JVM observations, 276 launch classpath entries, 1,804 archive members (17 changed classes), all plan/routing/receipt/staged-review/confirmation-request SHA-256 digests, Recorder.java byte-identity, jobs/test_script_inventory.py, retired.py check, finding_numbers.py check, sync.py check (0 errors, 0 warnings), brief_records.py inspect (revision 7 intact), and test_costs.py run --changed (clean-pass).",
       "log_sha256": "de3c9f0a04a6d2da49ea871c9d19efe984d9cb39129757ff85c3856903a3baa3"
+    },
+    {
+      "change_id": "xqxztmkptvpzmxvmrxyrqkovrrsyknzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for setup of five Boot customizer comparisons (verification pending)",
+      "body": "One request covers U46 to U50 of the boot-u46-u50-customization brief: both pins of each pull request, built with the runtime closure of the changed module, and the landed tests run at the fix and at the parent. U46, U47, U48 and U50 also keep the module's test runtime class path, because their scenarios use Boot Test's context runners, Mockito or WebFlux.\n\nU49 is on the 3.5 line, whose Gradle 8.14.4 does not run on Java 25, so it builds on JDK 17. The profile proposal repeats that rule for the 3.5 line. Accepting it is a product change.\n\nVerified with setup.py check, the 51 direct test suites and the link check, all passing. The pin job has not run yet.\n\nJob: 20261222-112727-boot-u46-u50-customi-pin-89d693d3\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fb63ab6b0ef909e60e40e010985ebe88a5490e78e38b989cfcb5394fe843826d"
     }
   ],
   "logs": {
@@ -740,6 +748,15 @@
       "lines": 2344,
       "gzip_bytes": null,
       "cutId": "212754f46cf2c61ae05bb5c1e7bf684a4818aeb03f303cec819d311a8d1a4966",
+      "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
+      "generation": 1
+    },
+    "fb63ab6b0ef909e60e40e010985ebe88a5490e78e38b989cfcb5394fe843826d": {
+      "url": null,
+      "bytes": 11400198,
+      "lines": 2353,
+      "gzip_bytes": null,
+      "cutId": "724a286b5f54ec0156ba85ecb7cb84181eb7b0111bc7e523b596abee1e56727d",
       "stream": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a",
       "generation": 1
     }

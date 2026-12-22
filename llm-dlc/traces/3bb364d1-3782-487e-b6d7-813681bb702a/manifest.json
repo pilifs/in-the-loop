@@ -1,0 +1,85 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "3bb364d1-3782-487e-b6d7-813681bb702a",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `briefs/accepted/boot-u46-u50-customization.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`, ",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.355"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-22T11:26:05.838Z",
+  "ended": "2026-12-22T11:31:53.188Z",
+  "duration_seconds": 347,
+  "stats": {
+    "turns": 1,
+    "api_calls": 10,
+    "tool_calls": 20,
+    "tool_errors": 1,
+    "compactions": 0,
+    "peak_context_tokens": 163860,
+    "usage": {
+      "input_tokens": 20,
+      "output_tokens": 12143,
+      "cache_read_input_tokens": 1027986,
+      "cache_creation_input_tokens": 152074
+    }
+  },
+  "tools": {
+    "Bash": 20
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-22T11:26:05.838Z",
+      "ended": "2026-12-22T11:31:53.188Z",
+      "turns": 1,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 20,
+        "output_tokens": 12143,
+        "cache_read_input_tokens": 1027986,
+        "cache_creation_input_tokens": 152074
+      },
+      "peak_context_tokens": 163860
+    }
+  ],
+  "log": {
+    "sha256": "38d097fec8f830b647faa0908359a6f6425bd7bcd71ff4c8243613f36df862ff",
+    "bytes": 334855,
+    "lines": 128,
+    "gzip_bytes": null,
+    "cutId": "5f65161693b733bf97f20bb1fba032c3cd97c5fef9ee796aac77137e980dd0d3",
+    "generation": 1,
+    "stream": "3bb364d1-3782-487e-b6d7-813681bb702a"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "xqxztmkptvpzmxvmrxyrqkovrrsyknzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for setup of five Boot customizer comparisons (verification pending)",
+      "body": "One request covers U46 to U50 of the boot-u46-u50-customization brief: both pins of each pull request, built with the runtime closure of the changed module, and the landed tests run at the fix and at the parent. U46, U47, U48 and U50 also keep the module's test runtime class path, because their scenarios use Boot Test's context runners, Mockito or WebFlux.\n\nU49 is on the 3.5 line, whose Gradle 8.14.4 does not run on Java 25, so it builds on JDK 17. The profile proposal repeats that rule for the 3.5 line. Accepting it is a product change.\n\nVerified with setup.py check, the 51 direct test suites and the link check, all passing. The pin job has not run yet.\n\nJob: 20261222-112727-boot-u46-u50-customi-pin-89d693d3\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "38d097fec8f830b647faa0908359a6f6425bd7bcd71ff4c8243613f36df862ff"
+    }
+  ],
+  "logs": {
+    "38d097fec8f830b647faa0908359a6f6425bd7bcd71ff4c8243613f36df862ff": {
+      "url": null,
+      "bytes": 334855,
+      "lines": 128,
+      "gzip_bytes": null,
+      "cutId": "5f65161693b733bf97f20bb1fba032c3cd97c5fef9ee796aac77137e980dd0d3",
+      "stream": "3bb364d1-3782-487e-b6d7-813681bb702a",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
