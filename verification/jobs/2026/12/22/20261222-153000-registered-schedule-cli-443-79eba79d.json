@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-153000-registered-schedule-cli-443-79eba79d",
+  "title": "Commons CLI 443 Appendable.append dispatch and String.split(\\R) proofs",
+  "description": "Rebuild the dependency-free Commons CLI 443 parent and fix jars, verify System.out output-boundary controls (default refusal, explicit sink, observable checkError refusal, supplied PrintWriter preservation), advance unchanged PublicCaller#aligned(int) past Appendable.append(CharSequence) under unchanged scope and bounds, and prove replayed violations, verified positive at 5, replayed false control at 5, and the separate corrected column claim across padding 3..8.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "registered-schedule-checks",
+  "batch": {
+    "id": "registered-schedule-checks-5b-v2",
+    "row": "cli-443",
+    "work": "79eba79d74e7fb1af805455a86b5e75f0739d601ad6ba4d38b5e8fa656ff5593"
+  },
+  "submitted": {
+    "by": "domain agent",
+    "run": "single-registered-schedule-checks",
+    "at": "2026-12-22T15:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d"
+    }
+  ],
+  "requires": [
+    "git",
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "4G",
+    "duration": "5m",
+    "timeout": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Evaluate Commons CLI 443 Appendable.append and split(\\R)",
+      "run": "python3 verification/experiments/registered-schedule-checks/cli_443.py",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/registered-schedule-checks/commons-cli-443.json"
+  ]
+}

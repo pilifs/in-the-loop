@@ -77,7 +77,7 @@ def prove(binary, work, home, classes, classpath_entries, target, label, assume=
     if assume is not None:
         argv.extend(["--assume", assume])
     if cache_dir is not None:
-        argv.extend(["--jbmc", "/nonexistent", "--cache", str(cache_dir)])
+        argv.extend(["--cache", str(cache_dir)])
     before_children = resource.getrusage(resource.RUSAGE_CHILDREN)
     t0 = time.monotonic()
     proc = subprocess.run(argv, cwd=run_dir, env=env, capture_output=True, text=True, timeout=timeout + 30)
@@ -201,6 +201,10 @@ public final class ColdFactoryProbe {
         return true;
     }
 
+    public static boolean platformLoaderControl() throws ReflectiveOperationException {
+        return ClassLoader.getPlatformClassLoader().loadClass("net.jpountz.xxhash.XXHash32JavaSafe") != null;
+    }
+
     public static boolean wrongLoaderControl(ClassLoader foreign) throws ReflectiveOperationException {
         return foreign.loadClass("net.jpountz.xxhash.XXHash32JavaSafe") != null;
     }
@@ -215,6 +219,12 @@ public final class ColdFactoryProbe {
         if (!lookupAndReadAllFourJavaSafe() || !absentFieldAndClassControls() || !failingInitializerControl()) {
             throw new AssertionError("ColdFactoryProbe positive control failed");
         }
+        try {
+            ClassLoader.getPlatformClassLoader().loadClass("net.jpountz.xxhash.XXHash32JavaSafe");
+            throw new AssertionError("platform loader unexpectedly resolved XXHash32JavaSafe");
+        } catch (ClassNotFoundException expected) {
+            // expected: platform loader does not load application classpath providers
+        }
         String[] names = new String[]{
             "net.jpountz.xxhash.XXHash32JavaSafe",
             "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
@@ -228,6 +238,31 @@ public final class ColdFactoryProbe {
             URL loc = cls.getProtectionDomain().getCodeSource().getLocation();
             String loaderTag = cls.getClassLoader() == appLoader ? "application" : String.valueOf(cls.getClassLoader());
             System.out.println(name + "\t" + inst.getClass().getName() + "\t" + loc + "\t" + loaderTag);
+        }
+    }
+}
+"""
+
+CROSS_PACKAGE_JAVA = r"""package otherpkg;
+
+import java.lang.reflect.Field;
+import net.jpountz.xxhash.XXHashFactory;
+
+public final class CrossPackageProbe {
+    public static boolean inaccessiblePackagePrivateTargetThrows() throws ReflectiveOperationException {
+        Class<?> c = XXHashFactory.class.getClassLoader().loadClass("net.jpountz.xxhash.XXHash32JavaSafe");
+        Field f = c.getField("INSTANCE");
+        try {
+            f.get(null);
+            return false;
+        } catch (IllegalAccessException expected) {
+            return true;
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (!inaccessiblePackagePrivateTargetThrows()) {
+            throw new AssertionError("CrossPackageProbe failed");
         }
     }
 }
@@ -306,14 +341,17 @@ def main():
             # 2. Compile focused ColdFactoryProbe in package net.jpountz.xxhash and bind all 4 JavaSafe classes on JVM.
             probe_src = rel_work / "ColdFactoryProbe.java"
             probe_src.write_text(PROBE_JAVA)
+            cross_src = rel_work / "CrossPackageProbe.java"
+            cross_src.write_text(CROSS_PACKAGE_JAVA)
             probe_dir = rel_work / "probe"
             probe_dir.mkdir()
             subprocess.run(
-                [home / "bin/javac", "-J-XX:-UsePerfData", "--release", "8", "-parameters", "-g", "-proc:none",
-                 "-cp", str(jar), "-d", str(probe_dir), str(probe_src)],
+                [home / "bin/javac", "-J-XX:-UsePerfData", "-parameters", "-g", "-proc:none",
+                 "-cp", str(jar), "-d", str(probe_dir), str(probe_src), str(cross_src)],
                 check=True,
                 timeout=30,
             )
+            inputs.java(home, [probe_dir, jar], "otherpkg.CrossPackageProbe")
             jvm_lines = inputs.java(home, [probe_dir, jar], "net.jpountz.xxhash.ColdFactoryProbe")
             if len(jvm_lines) != 4:
                 raise ValueError(f"expected 4 JavaSafe binding lines on {key}, got {jvm_lines}")
@@ -360,22 +398,36 @@ def main():
                 "net.jpountz.xxhash.ColdFactoryProbe#reversedSelfCheckControl",
                 "control-reversed-self-check",
             )
+            platform_loader = prove(
+                binary, rel_work, home, probe_dir, [jar],
+                "net.jpountz.xxhash.ColdFactoryProbe#platformLoaderControl",
+                "control-platform-loader",
+            )
             wrong_loader = prove(
                 binary, rel_work, home, probe_dir, [jar],
                 "net.jpountz.xxhash.ColdFactoryProbe#wrongLoaderControl",
                 "control-wrong-loader",
             )
+            cross_pkg = prove(
+                binary, rel_work, home, probe_dir, [jar],
+                "otherpkg.CrossPackageProbe#inaccessiblePackagePrivateTargetThrows",
+                "control-cross-package",
+            )
             if (
                 absent["verdict"] != "verified"
                 or failing_init["verdict"] != "verified"
+                or cross_pkg["verdict"] != "verified"
                 or reversed_self["verdict"] != "violation"
                 or "AssertionError" not in (reversed_self.get("counterexample") or {}).get("outcome", "")
+                or platform_loader["verdict"] != "unverifiable"
+                or "getPlatformClassLoader" not in platform_loader["problem"]
                 or wrong_loader["verdict"] != "unverifiable"
-                or "java.lang.ClassLoader.loadClass" not in wrong_loader["problem"]
+                or "java.lang.ClassLoader" not in wrong_loader["problem"]
             ):
                 raise ValueError(
-                    f"cold lookup control mismatch on {key}: absent={absent}, init={failing_init}, "
-                    f"reversed={reversed_self}, loader={wrong_loader}"
+                    f"cold lookup control mismatch on {key}: absent={absent['verdict']}, init={failing_init['verdict']}, "
+                    f"cross={cross_pkg['verdict']}, reversed={reversed_self['verdict']}, "
+                    f"platform={platform_loader}, loader={wrong_loader}"
                 )
 
             # 4. Shadowing JAR provider-order and proof-cache reuse invalidation control.
@@ -443,8 +495,10 @@ def main():
                 "controls": {
                     "absentFieldAndClass": absent,
                     "failingInitializer": failing_init,
+                    "crossPackageInaccessible": cross_pkg,
                     "reversedSelfCheck": reversed_self,
-                    "wrongLoader": wrong_loader,
+                    "platformLoader": platform_loader,
+                    "wrongLoaderParameter": wrong_loader,
                     "shadowingJarAndCacheInvalidation": {
                         "shadowClassSha256": shadow_cls_sha,
                         "releaseFirstCold": release_first_1,

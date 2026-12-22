@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-22T15:23:49Z",
-  "duration_seconds": 646800,
+  "ended": "2026-12-22T15:32:12Z",
+  "duration_seconds": 647303,
   "stats": {
     "turns": 13,
-    "api_calls": 1638,
-    "tool_calls": 2399,
+    "api_calls": 1667,
+    "tool_calls": 2436,
     "tool_errors": 100,
     "compactions": 14,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 10727184,
-      "output_tokens": 1492299,
-      "cache_read_input_tokens": 470255693,
+      "input_tokens": 10846204,
+      "output_tokens": 1514504,
+      "cache_read_input_tokens": 475389328,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 1114,
-    "Bash": 738,
+    "Read": 1137,
+    "Bash": 749,
     "manage_task": 300,
-    "Edit": 200,
-    "Write": 47
+    "Edit": 202,
+    "Write": 48
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -132,6 +132,7 @@
     "~/.cache/in-the-loop/lean-probe/stage/write_results_page.py",
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-5a-manifest.json",
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-5b-manifest.json",
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-5b-v2-manifest.json",
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-6-manifest.json"
   ],
   "context_windows": [
@@ -334,24 +335,24 @@
     {
       "index": 14,
       "started": "2026-12-22T15:18:37Z",
-      "ended": "2026-12-22T15:23:49Z",
+      "ended": "2026-12-22T15:32:12Z",
       "turns": 0,
-      "api_calls": 23,
+      "api_calls": 52,
       "usage": {
-        "input_tokens": 147862,
-        "output_tokens": 7503,
-        "cache_read_input_tokens": 2049892,
+        "input_tokens": 266882,
+        "output_tokens": 29708,
+        "cache_read_input_tokens": 7183527,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 133382
+      "peak_context_tokens": 229466
     }
   ],
   "log": {
-    "sha256": "a0341b5d0e54c1a080f2db43d2aa151ff40f4d2304384dee0298dbbbb7ab1d42",
-    "bytes": 20491402,
-    "lines": 4232,
+    "sha256": "4d4c87b370bd70e66d9e3135c6faddc60beeaddb00f6dc1715cbc006f8107b47",
+    "bytes": 20770455,
+    "lines": 4300,
     "gzip_bytes": null,
-    "cutId": "f2a93b3feda374c948ab03bbee7517ea9d64e703983b3068a8116545cb51358d",
+    "cutId": "58500f720aff21454933611dee041f93b8475c26268b06836ee08944970e9ca9",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -572,6 +573,14 @@
       "summary": "Submit Priority 6 release Lean review and 5-archive transfer jobs (verification pending)",
       "body": "Register checksum-view-lz4-releases (job 20261222-151800-checksum-view-lz4-re-first-d0a7c6f3) on the frozen xxh32-checksum-view.lean-recipe.json recipe across lz4-java 1.7.1 and 1.8.0, and submit 5-archive unchanged transfer evaluation view_transfer.py (job 20261222-151900-registered-schedule-five-archives-afacddfb) joining the 140/42 safe-factory matrix and verifying negative controls across releases and PR #181 archives without editing frozen lib/ files.\n\nVerified directly via test_costs.py run --changed (run 80c20c5ab631403bac25ac3b6606aa8b: 22 targets, 383 tests clean-pass).",
       "log_sha256": "a0341b5d0e54c1a080f2db43d2aa151ff40f4d2304384dee0298dbbbb7ab1d42"
+    },
+    {
+      "change_id": "xnporwtsnlylktvkukpotzkywkqkltow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix Priority 5 evaluation script controls and resubmit batch 5b-v2 (verification pending)",
+      "body": "Keep Output.main single-invocation observedBytes readback separate from the suppliedWriterPreserved JVM check and split LF/CRLF line-separator branches in CompanionClaims (cli_443.py), and check non-application platform/foreign loader refusals alongside cross-package IllegalAccessException in cold_factory_after.py.\n\nSubmitted batch registered-schedule-checks-5b-v2 (jobs 20261222-153000-registered-schedule-cli-443-79eba79d and 20261222-153000-registered-schedule-cold-factory-after-56f5a03c) without touching lib/ (verified via test_costs.py run --changed run a4f2b1c3225f4b0e9e4c508174d214e7 and jobs/test_script_inventory.py).",
+      "log_sha256": "4d4c87b370bd70e66d9e3135c6faddc60beeaddb00f6dc1715cbc006f8107b47"
     }
   ],
   "logs": {
@@ -797,6 +806,15 @@
       "lines": 4232,
       "gzip_bytes": null,
       "cutId": "f2a93b3feda374c948ab03bbee7517ea9d64e703983b3068a8116545cb51358d",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "4d4c87b370bd70e66d9e3135c6faddc60beeaddb00f6dc1715cbc006f8107b47": {
+      "url": null,
+      "bytes": 20770455,
+      "lines": 4300,
+      "gzip_bytes": null,
+      "cutId": "58500f720aff21454933611dee041f93b8475c26268b06836ee08944970e9ca9",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

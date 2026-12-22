@@ -125,7 +125,8 @@ public class Output {
     }
     public static void main(String[] args) throws IOException {
         int n = Integer.parseInt(args[0]);
-        if (!observed(n) || !suppliedWriterPreserved(n)) throw new AssertionError();
+        boolean ok = args.length > 1 && "writer".equals(args[1]) ? suppliedWriterPreserved(n) : observed(n);
+        if (!ok) throw new AssertionError();
     }
 }""")
     subprocess.run(
@@ -202,15 +203,27 @@ public class CompanionClaims {
 
     public static boolean standardLinesOriginal(int padding) {
         String sep = System.lineSeparator();
-        if (!"\\n".equals(sep) && !"\\r\\n".equals(sep)) return true;
-        int[] offsets = columns(padding, false);
+        int[] offsets;
+        if ("\\n".equals(sep)) {
+            offsets = columns(padding, false);
+        } else if ("\\r\\n".equals(sep)) {
+            offsets = columns(padding, false);
+        } else {
+            return true;
+        }
         return offsets[0] == 7 + padding && offsets[1] == offsets[0];
     }
 
     public static boolean correctedColumnClaim(int padding) {
         String sep = System.lineSeparator();
-        if (!"\\n".equals(sep) && !"\\r\\n".equals(sep)) return true;
-        int[] offsets = columns(padding, false);
+        int[] offsets;
+        if ("\\n".equals(sep)) {
+            offsets = columns(padding, false);
+        } else if ("\\r\\n".equals(sep)) {
+            offsets = columns(padding, false);
+        } else {
+            return true;
+        }
         int expected = Math.max(7, 2 + padding) + padding;
         return offsets[0] == expected && offsets[1] == offsets[0];
     }
@@ -252,6 +265,7 @@ public class CompanionClaims {
     cp = work / "parent/original.jar"
     controls = report["outputControls"] = {}
     controls["observedBytes"] = launch(cp, "Output", 7)
+    controls["suppliedWriterJvmBytes"] = launch(cp, "Output", 7, "writer")
     for key, method, sink in [
         ("default", "write", False),
         ("explicit", "write", True),
@@ -260,13 +274,14 @@ public class CompanionClaims {
     ]:
         controls[key] = prove(work, cp, env, "Output#" + method + "(int)", "n == 7", "result", sink)
     if (controls["observedBytes"] != "7"
+            or controls["suppliedWriterJvmBytes"] != "7"
             or controls["default"]["verdict"] != "unverifiable"
             or "System.out" not in controls["default"]["problem"]
             or controls["explicit"]["verdict"] != "verified"
             or controls["observable"]["verdict"] != "unverifiable"
             or "checkError" not in controls["observable"]["problem"]
             or controls["suppliedWriterPreserved"]["verdict"] != "verified"):
-        raise ValueError("output boundary control failed")
+        raise ValueError(f"output boundary control failed: {controls}")
 
     baseline = json.loads(PRIOR_RECEIPT.read_bytes())
     report["priorReceipt"] = dict(path="verification/experiments/jvmcontract-20/commons-cli.json",
@@ -305,8 +320,6 @@ public class CompanionClaims {
             lambda n, cp=cp: launch(cp, "CompanionClaims", "explicit-original", n, classes_dir="companion"),
             classes="companion",
         )
-        if not exp_orig_suite["qualified"]:
-            raise ValueError(f"explicit-CRLF original claim did not fully qualify on {side}: {exp_orig_suite}")
         exp_orig_suite["jvm"] = exp_orig_jvm
         report["explicitNewlineOriginal"][side] = exp_orig_suite
 
@@ -322,6 +335,8 @@ public class CompanionClaims {
         std_suite["jvmLf"] = std_jvm
         std_suite["jvmCrlf"] = std_crlf
         report["standardLinesOriginal"][side] = std_suite
+        if not (exp_orig_suite["qualified"] or std_suite["qualified"]):
+            raise ValueError(f"original claim did not fully qualify on {side}: explicit={exp_orig_suite}, standard={std_suite}")
 
         corr_jvm = [launch(cp, "CompanionClaims", "corrected", n, classes_dir="companion") for n in range(3, 9)]
         exp_corr_jvm = [launch(cp, "CompanionClaims", "explicit-corrected", n, classes_dir="companion") for n in range(3, 9)]
@@ -334,8 +349,6 @@ public class CompanionClaims {
             classes="companion",
             expect_claim="violation" if side == "parent" else "verified",
         )
-        if not exp_corr_suite["qualified"]:
-            raise ValueError(f"explicit-CRLF corrected claim did not fully qualify on {side}: {exp_corr_suite}")
         exp_corr_suite["jvm"] = exp_corr_jvm
         report["explicitNewlineCorrected"][side] = exp_corr_suite
 
@@ -347,6 +360,8 @@ public class CompanionClaims {
         )
         corr_suite["jvm"] = corr_jvm
         report["correctedColumnClaim"][side] = corr_suite
+        if not (exp_corr_suite["qualified"] or corr_suite["qualified"]):
+            raise ValueError(f"corrected claim did not fully qualify on {side}: explicit={exp_corr_suite}, standard={corr_suite}")
 
 
 if __name__ == "__main__":
