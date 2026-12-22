@@ -16,6 +16,7 @@ import durable_brief
 import early_setup as early
 import families
 import git_objects
+import machine_budget
 import proof_line
 import queue_state as store
 import run_common
@@ -103,9 +104,9 @@ def _receipt(api, root, entry, p, budget):
     try:
         jobs = budget.jobs(run, end["ended"])
     except ERRORS as exc:
-        raise proof_line.QueueReadError(str(exc)) from None
+        raise machine_budget.QueueReadError(str(exc)) from None
     if jobs is None:
-        raise proof_line.QueueReadError("job observations unavailable")
+        raise machine_budget.QueueReadError("job observations unavailable")
     if jobs.get("outstanding"):
         raise Problem("setup still has outstanding jobs or unavailable receipts")
     if p.get("withheldDecisions"):
@@ -491,7 +492,7 @@ def take(api, root, data, e):
         receipt = _receipt(api, root, e, p, proof_line.HostBudget(root))
         if receipt != p["receipt"]:
             raise Problem("setup evidence changed after preparation")
-    except proof_line.QueueReadError as exc:
+    except machine_budget.QueueReadError as exc:
         return {"waitingFor": p["run"], "next": f"{exc}. Retry once the job queue is readable"}
     except ERRORS as exc:
         _block(e, exc)

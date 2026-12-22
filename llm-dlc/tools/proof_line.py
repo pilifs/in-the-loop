@@ -21,6 +21,8 @@ import immutable
 
 import dead_letter
 import families
+import machine_budget
+from machine_budget import QueueReadError, collector_observations, jobs_of, stamp_epoch  # noqa: F401
 import proving
 import rounds
 import project_pr
@@ -1430,60 +1432,6 @@ def close_wave(data, ledger, policy, clock, member=None):
         ledger.setdefault("waves", []).append(dict(wave))
 
 
-def stamp_epoch(stamp):
-    """Seconds since the epoch for a time as the tools write it (ISO 8601, `Z` or an offset), or None."""
-    if not stamp:
-        return None
-    from datetime import datetime, timezone
-    try:
-        when = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    return (when if when.tzinfo else when.replace(tzinfo=timezone.utc)).timestamp()
-
-
-# The states of a job (jobs/lifecycle.py) that neither move by themselves nor are a return.
-STUCK = ("uncommitted", "invalid", "unschedulable", "blocked", "held")
-
-
-def jobs_of(mine, since, outstanding=("waiting", "deferred", "queued", "running", "finished")):
-    """From the view's rows of a run's own jobs: which are outstanding, and which returned after SINCE (epoch
-    seconds: when the run's last leg ended), by the end of their last attempt. Superseded jobs are excluded from
-    outstanding/stuck/observations so replaced failures never permanently trap a phase in attention (#1775, #1078)."""
-    active = [j for j in mine if not j.get("supersededBy")]
-    out = [j["id"] for j in active if j.get("state") in outstanding]
-    back = [j["id"] for j in mine if j.get("state") not in outstanding and since is not None and any(
-        (stamp_epoch(a.get("finishedAt")) or 0) > since for a in j.get("attempts") or [])]
-    # A job that will not start as things are, and has never run: nothing came back for the run to read, and nothing will.
-    stuck = [f"{j['id']} ({j.get('state')})" for j in active if j.get("state") in STUCK and not j.get("attempts")]
-    rows = [reason for job in active for reason in job.get("operationalReasons", [])]
-    return {"outstanding": out, "returnedSince": back, "stuck": stuck, "all": len(mine),
-            **({"observations": rows} if rows else {})}
-
-
-def collector_observations(root):
-    """Outstanding hook failures can outlive their phase. Read the collector's small record directly."""
-    if not (root / "jobs/pipeline.py").is_file():
-        return []
-    import sys
-    modules = str(Path(__file__).resolve().parents[2] / "jobs")
-    if modules not in sys.path:
-        sys.path.append(modules)
-    import pipeline
-    path = pipeline.load_config()["runner"]["state_dir"] / "last-collect.json"
-    try:
-        record = json.loads(path.read_bytes())
-    except FileNotFoundError:
-        return []
-    except (OSError, ValueError):
-        return [{"job": "collector", "reason": "observation-unavailable", "level": "action",
-                 "source": "collector", "observedAt": None}]
-    incidents = pipeline.job_attention.hooks(record, [], [], None)
-    return [{"job": job, "reason": "collection-hook", "level": "action", "source": "collector",
-             "hook": key, "occurrence": value["openedAt"], "observedAt": value["openedAt"]}
-            for key, value in incidents.items() if not value.get("clearedAt") for job in value["jobs"] or ["collector"]]
-
-
 def run_spent(root, run):
     """What a run's turns have reported so far, every one of them and each once (session_costs.py): {"cents",
     "turns", "unknownTurns"}, or None while no turn of it is on record. A run from before that record has its
@@ -1501,121 +1449,19 @@ def run_spent(root, run):
     return None
 
 
-class QueueReadError(ValueError):
-    """Reading the verification job queue or a workspace head failed transiently."""
-
-
-class HostBudget:
-    def __init__(self, root):
-        import sys
-        sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
-        import assembly_capacity
-        import pipeline
-        self.capacity = assembly_capacity
-        self.root = Path(root)
-        self.pipeline = pipeline
-        config = pipeline.load_config()
-        self.state = config["runner"]["state_dir"]
-        if self.state.is_relative_to(pipeline.ROOT):
-            self.state = self.root / self.state.relative_to(pipeline.ROOT)
-        self.store = pipeline.readiness.Store(config["runner"]["readiness_dir"])
-
-    def configure(self, policy):
-        self.capacity.configure(self.state, policy)
+class HostBudget(machine_budget.HostBudget):
+    """The machine budget with what the dispatcher asks about a case's phases."""
 
     def reserve(self, run, stage, policy, *, leave_for_domain=False):
         req = self.capacity.demand(policy["sessionCPUs"], policy["sessionGiB"] * 2**30,
                                    spool=policy["sessionSpoolGiB"] * 2**30)
         return self.capacity.reserve(self.state, run, req, stage != "domain", leave_for_domain=leave_for_domain)
 
-    def release(self, run):
-        self.capacity.release(self.state, run)
-
     def spent(self, run):
         return run_spent(self.root, run)
 
     def legs(self, run):
         return len(run_record.Run(self.root, run).read().get("legs", []))
-
-    # The states of a job (jobs/lifecycle.py) that still move by themselves: the phase that submitted it waits.
-    # A job that is blocked, held, unschedulable or invalid will not start as things are, and one that is collected
-    # or recorded on another head has returned: for the phase both are something to read, not something to wait for.
-    OUTSTANDING = ("waiting", "deferred", "queued", "running", "finished")
-
-    def observed_view(self):
-        """The exact queue view from the last jobs() decision, including readiness and resolver identities."""
-        if not getattr(self, "_view", None):
-            raise QueueReadError("no verification queue observation")
-        return self._view[1]
-
-    def jobs(self, run, ended=None):
-        """The jobs a phase's run submitted (their `proof-producer` label is the run): those still outstanding, and
-        those whose attempt ended after ENDED, the time the run's last leg ended, which the run has not read. The
-        view is read once for a pass and again whenever it is older than the leg's end."""
-        import subprocess
-        import time
-        since = stamp_epoch(ended)
-        cached = getattr(self, "_view", None)
-        if cached is None or cached[0] <= (since or 0) + 1 or time.time() - cached[0] > 20:
-            taken = time.time()
-            try:
-                ran = subprocess.run([sys.executable, str(self.root / "jobs/pipeline.py"), "view"], cwd=self.root,
-                                     capture_output=True, text=True)
-            except OSError as exc:
-                raise QueueReadError(f"the job queue could not be read (python3 jobs/pipeline.py view): {exc}") from None
-            try:
-                view = json.loads(ran.stdout)
-            except ValueError:
-                raise QueueReadError(f"the job queue could not be read (python3 jobs/pipeline.py view): {ran.stderr.strip()[-300:]}") from None
-            # "None of its jobs is outstanding" must be the queue's answer, not the look of a queue that was not read:
-            # a view that says its queue is unavailable, or that lacks the line the run's workspace is on (where a
-            # phase commits its jobs), answers nothing about the run. Never cache an unavailable view.
-            snapshot = view.get("snapshot") or {}
-            said = str((snapshot.get("views") or {}).get("queue") or "")
-            if said.startswith("unavailable") or "jobs" not in view:
-                raise QueueReadError(f"the job queue could not be read (python3 jobs/pipeline.py view): {said or 'no jobs in the view'}")
-            cached = self._view = (taken, view)
-        snapshot = cached[1].get("snapshot") or {}
-        said = str((snapshot.get("views") or {}).get("queue") or "")
-        if said.startswith("unavailable") or "jobs" not in cached[1]:
-            raise QueueReadError(f"the job queue could not be read (python3 jobs/pipeline.py view): {said or 'no jobs in the view'}")
-        if (head := self.workspace_head(run)) and head not in (snapshot.get("queueHeads") or []):
-            raise QueueReadError(f"the view of the job queue does not hold the line of {run}'s workspace ({head[:12]}): its jobs "
-                                 f"cannot be told from none")
-        mine = [j for j in cached[1].get("jobs") or [] if (j.get("labels") or {}).get("proof-producer") == [run]]
-        result = jobs_of(mine, since, self.OUTSTANDING)
-        running = {row["id"]:row["attempts"] for row in mine if row.get("attempts") and not row.get("supersededBy")}
-        if running:
-            result["attempts"] = running
-        return result
-
-    def workspace_head(self, run):
-        """The commit the run's workspace stands on, where its jobs are committed; None when the run names no
-        workspace or the workspace is gone (a landed run's). Raises when jj cannot say."""
-        import subprocess
-        workspace = run_record.Run(self.root, run).read().get("workspace")
-        if not workspace or not (self.root / ".jj").exists():
-            return None
-        try:
-            known = subprocess.run(["jj", "--ignore-working-copy", "workspace", "list", "-T", 'name ++ "\n"'], cwd=self.root,
-                                   capture_output=True, text=True)
-        except OSError as exc:
-            raise QueueReadError(f"jj could not list the workspaces: {exc}") from None
-        if known.returncode != 0:
-            raise QueueReadError(f"jj could not list the workspaces: {known.stderr.strip()[-200:]}")
-        if workspace not in known.stdout.split():
-            return None
-        try:
-            asked = subprocess.run(["jj", "--ignore-working-copy", "log", "--no-graph", "-r", f"{workspace}@-", "-T", 'commit_id ++ "\n"'],
-                                   cwd=self.root, capture_output=True, text=True)
-        except OSError as exc:
-            raise QueueReadError(f"jj could not say where the workspace {workspace} stands: {exc}") from None
-        if asked.returncode != 0 or not asked.stdout.split():
-            raise QueueReadError(f"jj could not say where the workspace {workspace} stands: {asked.stderr.strip()[-200:]}")
-        head = asked.stdout.split()[0]
-        if head == run_common.JJ_ROOT_COMMIT:
-            raise QueueReadError(f"jj resolved workspace {workspace} to the empty root commit")
-        return head
 
     def ready(self, key):
         receipt = self.store.receipt(key)

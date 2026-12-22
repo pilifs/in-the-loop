@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-22T14:51:16.436Z",
-  "duration_seconds": 61247,
+  "ended": "2026-12-22T15:23:54.912Z",
+  "duration_seconds": 63205,
   "stats": {
-    "turns": 14,
-    "api_calls": 251,
-    "tool_calls": 434,
-    "tool_errors": 1,
-    "compactions": 3,
+    "turns": 15,
+    "api_calls": 302,
+    "tool_calls": 590,
+    "tool_errors": 2,
+    "compactions": 6,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 522,
-      "output_tokens": 486526,
-      "cache_read_input_tokens": 74770063,
-      "cache_creation_input_tokens": 1743368
+      "input_tokens": 626,
+      "output_tokens": 597302,
+      "cache_read_input_tokens": 88547318,
+      "cache_creation_input_tokens": 2806272
     }
   },
   "tools": {
-    "Bash": 413,
+    "Bash": 569,
     "Read": 9,
     "Agent": 3,
     "SendMessage": 2,
@@ -89,24 +89,66 @@
     {
       "index": 3,
       "started": "2026-12-22T00:14:41.408Z",
-      "ended": "2026-12-22T14:51:16.436Z",
-      "turns": 3,
-      "api_calls": 32,
+      "ended": "2026-12-22T15:04:29.742Z",
+      "turns": 4,
+      "api_calls": 37,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 61966,
-        "cache_read_input_tokens": 7483839,
-        "cache_creation_input_tokens": 392309
+        "input_tokens": 76,
+        "output_tokens": 69381,
+        "cache_read_input_tokens": 9599284,
+        "cache_creation_input_tokens": 423024
       },
-      "peak_context_tokens": 413860
+      "peak_context_tokens": 444575
+    },
+    {
+      "index": 4,
+      "started": "2026-12-22T15:04:31.231Z",
+      "ended": "2026-12-22T15:09:23.671Z",
+      "turns": 0,
+      "api_calls": 15,
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 33762,
+        "cache_read_input_tokens": 4267166,
+        "cache_creation_input_tokens": 438725
+      },
+      "peak_context_tokens": 460276
+    },
+    {
+      "index": 5,
+      "started": "2026-12-22T15:10:26.496Z",
+      "ended": "2026-12-22T15:19:19.443Z",
+      "turns": 0,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 44,
+        "output_tokens": 58372,
+        "cache_read_input_tokens": 6163010,
+        "cache_creation_input_tokens": 429915
+      },
+      "peak_context_tokens": 451466
+    },
+    {
+      "index": 6,
+      "started": "2026-12-22T15:20:30.238Z",
+      "ended": "2026-12-22T15:23:54.912Z",
+      "turns": 0,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 18,
+        "output_tokens": 11227,
+        "cache_read_input_tokens": 1231634,
+        "cache_creation_input_tokens": 163549
+      },
+      "peak_context_tokens": 185100
     }
   ],
   "log": {
-    "sha256": "b65285bd47665260a4bc1b56382a99749d1441c700c26da5850c6930f470cdf4",
-    "bytes": 4273627,
-    "lines": 3146,
+    "sha256": "f1a58754df736b985e1c1bc0ee8ea76cec9c11147385b906b44d6d8446f409a8",
+    "bytes": 6647485,
+    "lines": 4126,
     "gzip_bytes": null,
-    "cutId": "7c71f3375f3cc9ac45c219df24ca1622a016ed1d2a15e2b155a7fa6c6a335e3b",
+    "cutId": "d7c3c6f4416ed28abe07f6c5b649027f197885f938a8d3949d1c96f448b7131f",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -447,6 +489,14 @@
       "summary": "Record that a hold after a running brief needs a workaround",
       "body": "The user asked to hold the queue once the running brief is done, and to record how poorly the tools express that. holdAfter is refused while a domain runs. A plain hold works, but no refusal mentions it, and it ends the permit of an early setup under way until that setup is exempted by name. The finding describes both routes and asks for one command that records the intent.\n\nThe guide links resolve and no direct test covers this file.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b65285bd47665260a4bc1b56382a99749d1441c700c26da5850c6930f470cdf4"
+    },
+    {
+      "change_id": "nmsktrzltukxlwzwzzxuplorpuvmvyyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Move the machine budget and the flag rule out of the assembly line",
+      "body": "The queue's cleanup removes the assembly line, families, delegated rounds, forked sessions and whole-brief mode, none of which the briefs of the last weeks used. Two things in that code are still needed, so they move first, with no change in behavior.\n\nThe limits of this machine and the reservations against them are now in llm-dlc/tools/machine_budget.py. A run's launch and an early setup reserve from there. The runner's file keeps its name and its content. proof_line.py keeps a subclass with the spend ledger until it is deleted.\n\nThe rule that a session stopped by a provider's filter is never continued is now in queue_state.py (flag_session and flag_of). It reads the old records too.\n\nVerified with the 48 test files that use the changed modules directly: 46 passed at once. test_durable_brief failed on a missing import and test_early_setup replaced the budget under its old name. Both are fixed and pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f1a58754df736b985e1c1bc0ee8ea76cec9c11147385b906b44d6d8446f409a8"
     }
   ],
   "logs": {
@@ -591,6 +641,15 @@
       "lines": 3146,
       "gzip_bytes": null,
       "cutId": "7c71f3375f3cc9ac45c219df24ca1622a016ed1d2a15e2b155a7fa6c6a335e3b",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "f1a58754df736b985e1c1bc0ee8ea76cec9c11147385b906b44d6d8446f409a8": {
+      "url": null,
+      "bytes": 6647485,
+      "lines": 4126,
+      "gzip_bytes": null,
+      "cutId": "d7c3c6f4416ed28abe07f6c5b649027f197885f938a8d3949d1c96f448b7131f",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

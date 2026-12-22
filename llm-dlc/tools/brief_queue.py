@@ -214,6 +214,7 @@ import queue_blockers
 import families
 import final_review
 import landing
+import machine_budget
 import project_pr
 import project_routing
 import project_submission
@@ -253,13 +254,13 @@ ORDER = ("first", "after", "before")
 
 def previous_session(data: dict, client: str, kind: str | None = None) -> str | None:
     sid = queue_state.previous_domain(data, client, kind)
-    if sid and proving.flag_of(data, sid):
+    if sid and queue_state.flag_of(data, sid):
         return None
     return sid
 
 
 def _check_unflagged_session(data: dict, sid: str | None, context: str) -> None:
-    if sid and sid not in ("previous", "new") and (flag := proving.flag_of(data, sid)):
+    if sid and sid not in ("previous", "new") and (flag := queue_state.flag_of(data, sid)):
         raise Problem(f"{context} names session {sid}, which is flagged by a provider policy stop "
                       f"({flag['entry']}): never continue or assign a flagged session (VF-046/VF-061); "
                       f"use `session=new` or `session=previous`")
@@ -3281,7 +3282,7 @@ def record_generate_session(data: dict, s: dict, session: str | None) -> None:
 
 def review_session(data: dict, s: dict) -> str | None:
     sid = queue_state.review_session(data, s)
-    if sid and proving.flag_of(data, sid):
+    if sid and queue_state.flag_of(data, sid):
         if s.get("reviewSession") == "previous":
             return None
         _check_unflagged_session(data, sid, "reviewSession")
@@ -3849,7 +3850,7 @@ def watch_look(root: Path) -> dict | None:
     of_next = ({"attention": report.get("attention") or {}, "roundProblems": sorted(report.get("roundProblems") or []), "refused": report.get("refused")}
                if polled else {key: before.get(key) for key in ("attention", "roundProblems", "refused")})
     observations = dict(report.get("jobObservations") or {})
-    collector = proof_line.collector_observations(root)
+    collector = machine_budget.collector_observations(root)
     if collector:
         observations["collector"] = collector
     actions = {json.dumps([row["job"], row["reason"], row.get("hook"), row.get("occurrence")]): row
@@ -4676,7 +4677,7 @@ def cmd_hold_entry(root: Path, name: str | None, batch: str | None, reason: str,
             # continues it and nothing is forked from it (proving.flag_of; a fork of a flagged parent starts fresh).
             stage_ = ((held_.get(dead_letter.LIST) or {}).get("blocker") or {}).get("stage")
             run_ = (held_.get("runs") or {}).get(stage_) or next(reversed(list((held_.get("runs") or {}).values())), None)
-            proving.flag_session(data, single_run.Run(root, run_).read().get("session") if run_ else None,
+            queue_state.flag_session(data, single_run.Run(root, run_).read().get("session") if run_ else None,
                                  entry=name, why=recordable(root, reason), at=now())
         if closed_session:
             log(root, "proving-session-closed", name, **closed_session)

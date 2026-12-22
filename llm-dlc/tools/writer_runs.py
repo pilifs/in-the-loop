@@ -24,10 +24,10 @@ def release_host_budget(root, run_name):
     """Release any shared host-budget controller slot held by a writer-launched run."""
     if not run_name:
         return
-    import proof_line
+    import machine_budget
 
     with contextlib.suppress(Exception):
-        budget = proof_line.HostBudget(root)
+        budget = machine_budget.HostBudget(root)
         if budget is not None:
             budget.release(run_name)
 
@@ -856,11 +856,10 @@ def reserve(authority, run, command, folder=None):
                     and approval["payload"] == payload["brief"]):
                 # Older imports left the selection recorded. This reservation consumes it.
                 ledger.answer(approval["id"], "completed", {"state": "selected", **selected})
-        if data.get("assembly") and payload.get("entry") and payload.get("phase") in ("domain", "generate", "setup"):
-            import proof_line
+        if payload.get("entry") and payload.get("phase") in ("domain", "generate", "setup"):
+            import machine_budget
 
-            budget = proof_line.HostBudget(run.root)
-            if reason := budget.reserve(run.name, payload["phase"], {**proof_line.DEFAULTS, **data["assembly"]}):
+            if reason := machine_budget.HostBudget(run.root).reserve(run.name, payload["phase"]):
                 raise WriterError("capacity unavailable: " + str(reason))
         ledger.answer(
             command["id"], "launching", {"reservation": command["id"], "parent": command["payload"]["parent"]}

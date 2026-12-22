@@ -70,6 +70,7 @@ import hashlib
 
 import dead_letter
 import rounds
+from queue_state import flag_of, flag_session  # noqa: F401
 
 HISTORY = 60   # how many turns a session's record keeps (each case's run has its own record of every one)
 PREFIX = "proof-line-proving-"
@@ -94,38 +95,6 @@ def forks(entry: dict) -> dict | None:
 
 def record(data: dict) -> dict:
     return queue_state.proving_sessions(data)
-
-
-FLAGGED = "flaggedSessions"
-
-
-def flag_session(data: dict, session: str | None, *, entry: str, why: str, at: str) -> None:
-    """A provider flagged SESSION while it worked ENTRY (a policy hold says so): it is neither continued nor forked."""
-    if session:
-        queue_state.flagged_sessions(data).setdefault(session, {"entry": entry, "at": at, "why": why})
-
-
-def flag_of(data: dict, session: str | None) -> dict | None:
-    """Why SESSION is flagged ({"entry", "at", "why"}), or None: a session a policy hold named, of whatever entry and
-    phase, and every proving session that was closed for a flag."""
-    if not session:
-        return None
-    if session in (data.get(FLAGGED) or {}):
-        return dict(data[FLAGGED][session])
-    for rec in (data.get("proving") or {}).values():
-        for flag in rec.get("flags") or []:
-            if flag.get("session") == session:
-                return {k: flag.get(k) for k in ("entry", "at", "why")}
-    # An entry that was held by policy before the queue kept the list above (2026-12-06): the session its stopped run
-    # worked in, as the queue's record of sessions has it (session_record.py). Nothing but the queue's file is read.
-    worked = {row.get("run") for row in ((data.get("sessions") or {}).get(session) or {}).get("worked") or []}
-    for entry in dead_letter.everywhere(data) if worked else ():
-        mark = entry.get(dead_letter.LIST) or {}
-        blocker = mark.get("blocker") or {}
-        stopped = blocker.get("run") or (entry.get("runs") or {}).get(blocker.get("stage"))   # a hold from the queue names no run
-        if blocker.get("kind") == "policy" and stopped in worked:
-            return {"entry": entry["name"], "at": mark.get("since"), "why": blocker.get("why")}
-    return None
 
 
 def known(data: dict, key: str) -> dict:

@@ -52,6 +52,7 @@ class Advance(unittest.TestCase):
             (q, "_review_parents", lambda folder: [self.revisions.get(folder, "b"*40)]),
             (q, "run_state", self.run_state), (q, "gate_file", lambda root: root/"families.json"),
             (q.run_common, "enclosing_loop", lambda *a: None), (q.proof_line, "HostBudget", lambda root: self.budget),
+            (q.machine_budget, "HostBudget", lambda root: self.budget),
             (q, "onto_line", lambda root, name: name), (q, "prompt_files", lambda *a: ("first", "continue")),
         ):
             self.enterContext(patch.object(module, method, call))
@@ -585,7 +586,7 @@ class Advance(unittest.TestCase):
 
         # A transient pipeline.py view failure (such as git ls-tree against jj's empty root commit)
         # must keep the preparation active with its permit and slot intact so no later brief steals it.
-        err = q.proof_line.QueueReadError(
+        err = q.machine_budget.QueueReadError(
             "the job queue could not be read (python3 jobs/pipeline.py view): unavailable: "
             "git ls-tree -r --name-only 0000000000000000000000000000000000000000 -- verification/jobs/"
         )
@@ -627,7 +628,7 @@ class Advance(unittest.TestCase):
         run = self.prepare()
         permit = early_setup.permit(self.entry("one")["preparation"])
         self.ended(run)
-        with patch.object(self.budget, "jobs", side_effect=q.proof_line.QueueReadError("view unavailable")):
+        with patch.object(self.budget, "jobs", side_effect=q.machine_budget.QueueReadError("view unavailable")):
             self.poll()
         prep = self.entry("one")["preparation"]
         self.assertEqual(prep["state"], "waiting")
@@ -642,7 +643,7 @@ class Advance(unittest.TestCase):
         # At foreground handoff (take), a transient queue-read failure must not block a ready preparation.
         with q.locked(self.root) as data:
             queue_state.transition(data["entries"][0], "remove", "person", "finished active")
-        with patch.object(self.budget, "jobs", side_effect=q.proof_line.QueueReadError("view unavailable")):
+        with patch.object(self.budget, "jobs", side_effect=q.machine_budget.QueueReadError("view unavailable")):
             waiting = q.cmd_next(self.root, False)
         self.assertEqual(waiting.get("waitingFor"), run)
         self.assertEqual(self.entry("one")["preparation"]["state"], "ready")
@@ -677,7 +678,7 @@ class HostBudgetQueueReads(unittest.TestCase):
         import subprocess
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
-            budget = object.__new__(q.proof_line.HostBudget)
+            budget = object.__new__(q.machine_budget.HostBudget)
             budget.root = root
             (root / ".jj").mkdir()
             run_record.Run(root, "prep-test").update(workspace="early-setup-" + "a" * 32)
@@ -691,7 +692,7 @@ class HostBudgetQueueReads(unittest.TestCase):
                 "jobs": [],
             }), "")
             with patch("subprocess.run", side_effect=[unavailable, available]) as sub:
-                with self.assertRaises(q.proof_line.QueueReadError):
+                with self.assertRaises(q.machine_budget.QueueReadError):
                     budget.jobs("prep-test")
                 self.assertIsNone(getattr(budget, "_view", None))
                 with patch.object(budget, "workspace_head", return_value="c" * 40):
@@ -701,7 +702,7 @@ class HostBudgetQueueReads(unittest.TestCase):
             listed = subprocess.CompletedProcess([], 0, "early-setup-" + "a" * 32 + "\n", "")
             zero_head = subprocess.CompletedProcess([], 0, q.run_common.JJ_ROOT_COMMIT + "\n", "")
             with patch("subprocess.run", side_effect=[listed, zero_head]):
-                with self.assertRaisesRegex(q.proof_line.QueueReadError, "empty root commit"):
+                with self.assertRaisesRegex(q.machine_budget.QueueReadError, "empty root commit"):
                     budget.workspace_head("prep-test")
 
     def test_early_setup_workspace_shape_matches_only_32_hex_generations(self):

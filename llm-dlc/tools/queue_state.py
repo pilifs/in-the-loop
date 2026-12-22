@@ -1441,8 +1441,31 @@ def family_state(data: QueueRecord) -> dict:
     return families
 
 
-def flagged_sessions(data: QueueRecord) -> dict:
-    return data.setdefault("flaggedSessions", {})
+def flag_session(data: QueueRecord, session: str | None, *, entry: str, why: str, at: str) -> None:
+    """A provider's filter stopped SESSION while it worked on ENTRY. It is never continued or copied again."""
+    if session:
+        data.setdefault("flaggedSessions", {}).setdefault(session, {"entry": entry, "at": at, "why": why})
+
+
+def flag_of(data: QueueRecord, session: str | None) -> dict | None:
+    """Why SESSION is flagged ({"entry", "at", "why"}), or None."""
+    if not session:
+        return None
+    if session in (data.get("flaggedSessions") or {}):
+        return dict(data["flaggedSessions"][session])
+    for rec in (data.get("proving") or {}).values():
+        for flag in rec.get("flags") or []:
+            if flag.get("session") == session:
+                return {k: flag.get(k) for k in ("entry", "at", "why")}
+    # An entry held by policy before the queue kept the list (2026-12-06): the session its stopped run worked in.
+    worked = {row.get("run") for row in ((data.get("sessions") or {}).get(session) or {}).get("worked") or []}
+    for entry in everywhere(data) if worked else ():
+        mark = entry.get("deadLetter") or {}
+        blocker = mark.get("blocker") or {}
+        stopped = blocker.get("run") or (entry.get("runs") or {}).get(blocker.get("stage"))
+        if blocker.get("kind") == "policy" and stopped in worked:
+            return {"entry": entry["name"], "at": mark.get("since"), "why": blocker.get("why")}
+    return None
 
 
 def set_aside(data: QueueRecord, entry: EntryRecord, index: int):

@@ -2202,7 +2202,7 @@ def deliver_event(doc: dict, event: dict) -> tuple[dict, bool]:
 def portability_check(doc: dict, root: Path, *, queue_data: dict | None = None) -> dict:
     """Preview a durable brief on a receiving checkout with ZERO launch, release, or spend side effects."""
     import single_run
-    import proving
+    import queue_state
 
     flat = extract_flat_settings(doc["definition"])
     phases = doc["definition"]["settings"]["phases"]
@@ -2251,7 +2251,7 @@ def portability_check(doc: dict, root: Path, *, queue_data: dict | None = None) 
             entry_info["state"] = "deferred"
             entry_info["sessionStatus"] = f"withheld ({doc['header']['recordKind']})"
         elif srule == "fixed":
-            flagged = proving.flag_of(qdata, sval) if qdata else None
+            flagged = queue_state.flag_of(qdata, sval) if qdata else None
             if flagged:
                 entry_info["state"] = "unavailable-prerequisite"
                 entry_info["sessionStatus"] = "flagged-policy-stop"

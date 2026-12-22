@@ -121,7 +121,7 @@ def current(root, folder, head, p, budget, jobs):
 
 def command(api, root, args):
     import early_dispatch
-    import proof_line
+    import machine_budget
     name = args.acknowledge_withheld or args.revoke_withheld
     home = api.watcher_root(root)
     if not args.preview:
@@ -149,7 +149,7 @@ def command(api, root, args):
         pins = [decisions[i]["evidence"] for i in ids]
     else:
         require(early_setup.inputs(home, data, entry) == p["input"], "setup inputs changed")
-        budget = proof_line.HostBudget(home)
+        budget = machine_budget.HostBudget(home)
         jobs = budget.jobs(run.name)
         view = budget.observed_view()
         if not ids and args.preview:
