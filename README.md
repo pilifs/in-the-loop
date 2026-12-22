@@ -1,6 +1,6 @@
 # in-the-loop
 
-- [Install the ITL command line on Linux](engine/cli/README.md#install-one-binary) or [use the event engine](engine/guide.md).
+- [Install `itl` on Linux](engine/install.md) or [use the event engine](engine/guide.md).
 - [Check a reviewer’s answer offline](.itl/README.md#ask-a-question-about-this-checkout) with the pinned Commons Pool sample.
 - [Explore a loop](loops/README.md) or [review a past run](loops/README.md#review-a-run) without starting an agent.
 - [Review a Java pull request](llm-dlc/project-proof.md) from pinned revisions.

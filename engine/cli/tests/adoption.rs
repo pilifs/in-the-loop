@@ -1334,6 +1334,15 @@ fn one_inert_catalog_per_git_worktree_including_nested_and_linked_projects() {
 }
 
 #[test]
+fn version_names_the_build_outside_a_project() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let tmp = tempfile::tempdir().unwrap();
+    let version = read(tmp.path(), &["--version"]);
+    assert!(version.starts_with(concat!("itl ", env!("CARGO_PKG_VERSION"), " (")) && version.ends_with(")\n"), "{version}");
+    assert_eq!(read(tmp.path(), &["version"]), version);
+}
+
+#[test]
 fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let (tmp, repo) = dirty();
@@ -1386,7 +1395,7 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     assert_eq!(init()[1], format!("1. {record}"));
 
     // A check that fails is recorded, but there is nothing to link yet.
-    assert!(!itl(&repo, &["run", "--", "false"]).status().unwrap().success());
+    assert!(!itl(&repo, &["run", "--", "false"]).output().unwrap().status.success());
     assert_eq!(init()[1], format!("1. {record}"));
     good(itl(&repo, &["run", "--label", "type check", "--", "true"]).output().unwrap());
     let left = init();
@@ -1401,7 +1410,7 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     fs::rename(repo.join(".itl"), tmp.path().join("outside")).unwrap();
     symlink("../outside", repo.join(".itl")).unwrap();
     fs::remove_file(tmp.path().join("outside/README.md")).unwrap();
-    assert!(!itl(&repo, &["init"]).status().unwrap().success());
+    assert!(!itl(&repo, &["init"]).output().unwrap().status.success());
     assert!(!tmp.path().join("outside/README.md").exists());
 }
 

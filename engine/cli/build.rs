@@ -28,7 +28,20 @@ with open(sys.argv[1], 'wb') as out:
     out.writelines(blobs)
 "#;
 
+/// Name the commit behind a release build. A development build does not look:
+/// it would have to be made again after every commit.
+fn source() -> String {
+    if env::var("PROFILE").as_deref() != Ok("release") { return "development build".into(); }
+    let git = |args: &[&str]| Command::new("git").args(args).output().ok().filter(|out| out.status.success())
+        .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_owned());
+    if let Some(moves) = git(&["rev-parse", "--git-path", "logs/HEAD"]) { println!("cargo:rerun-if-changed={moves}"); }
+    let Some(commit) = git(&["log", "-1", "--abbrev=12", "--format=%h, %cs"]) else { return "unknown source".into() };
+    let clean = git(&["status", "--porcelain", "--", ".."]).is_some_and(|changes| changes.is_empty());
+    if clean { commit } else { format!("{commit}, with local changes") }
+}
+
 fn main() {
+    println!("cargo:rustc-env=ITL_SOURCE={}", source());
     let out = Path::new(&env::var_os("OUT_DIR").unwrap()).join("catalog-code.bin");
     println!("cargo:rerun-if-changed=build.rs");
     let mut command = Command::new("python3");

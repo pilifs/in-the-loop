@@ -51,7 +51,7 @@ The history is in `~/.local/state/itl`, outside the project. Never commit, uploa
 
 ## If it doesn't record
 
-- **`itl: command not found`**: run your command without `itl`, or [install it](https://github.com/pilifs/in-the-loop/blob/develop/engine/cli/README.md#install-one-binary).
+- **`itl: command not found`**: run your command without `itl`, or [install it](https://github.com/pilifs/in-the-loop/blob/develop/engine/install.md).
 - **`capture gap (…), continuing without recording`**: your command ran but left no record. If the reason is "Read-only file system" or "Permission denied", your sandbox can't write to `~/.local/state/itl`. Ask the user to allow that folder. Don't move the history.
 - **`skipped launch`**: your command did not run. With `--tools`, a command only starts if it can be recorded.
 - **`no readable Git worktree`**: you are outside the project.

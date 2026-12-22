@@ -20,6 +20,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 fn help() {
     println!("itl  ·  local agent history
 
+  itl version                       Show which source this program was built from
   itl demo DIRECTORY                Try an offline review in a new folder, no project needed
   itl init                         Set up this Git project and list what is left to do
   itl init --history               Add shared questions about your recorded runs and picks
@@ -269,6 +270,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
         .collect::<std::result::Result<Vec<_>, _>>()?;
     match words.as_slice() {
         [] | ["help" | "--help" | "-h"] => help(),
+        ["version" | "--version" | "-V"] => println!("itl {} ({})", env!("CARGO_PKG_VERSION"), env!("ITL_SOURCE")),
         #[cfg(feature = "swarm")]
         ["swarm", params @ ..] if params.len() <= 2 => {
             let agents = params.first().map(|s| s.parse()).transpose()?.unwrap_or(itl_swarm::DEFAULT_AGENTS);

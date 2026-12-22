@@ -5,7 +5,7 @@ What would changing our instructions disturb? Which conclusions could we keep?
 
 ## Install one binary
 
-From this checkout with Rust 1.89+, run
+To use `itl` in another project, follow [the install page](../install.md). From this checkout with Rust 1.89+, run
 
 ```sh
 cargo install --locked --path engine/cli
