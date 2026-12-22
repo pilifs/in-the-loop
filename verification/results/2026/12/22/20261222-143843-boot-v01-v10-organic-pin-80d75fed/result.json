@@ -1,0 +1,403 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261222-143843-boot-v01-v10-organic-pin-80d75fed",
+  "title": "Pin the inputs of the setup boot-v01-v10-organic",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.8s, peak 203.1 MiB (estimated 30m00s, 2.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/22/20261222-143843-boot-v01-v10-organic-pin-80d75fed.json",
+    "sha256": "75dc6b216d2d5bace8824ade89de5c40cf0a09299579eb6b796d5a85d7f68ffd",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261222-143843-boot-v01-v10-organic-pin-80d75fed",
+      "title": "Pin the inputs of the setup boot-v01-v10-organic",
+      "description": "The pin job of the setup request verification/setups/boot-v01-v10-organic/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "boot-v01-v10-organic"
+        ],
+        "proof-producer": [
+          "prep-boot-v01-v10-organic-7e07bfde013f"
+        ],
+        "proof-family": [
+          "boot-v01-v10-organic"
+        ],
+        "early-setup": [
+          "7e07bfde013f467686911abdbd0baa37"
+        ]
+      },
+      "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)",
+      "case": "pin",
+      "batch": {
+        "id": "boot-v01-v10-organic-pin",
+        "row": "pin",
+        "work": "80d75fedfe9d4556dd221675efda2636957c0c4c9a7b6821a50f1613ed3c5b4b"
+      },
+      "submitted": {
+        "by": "the setup agent of briefs/accepted/boot-v01-v10-organic.md (Claude Opus 5.6), following the /run-setup skill's steps",
+        "run": "prep-boot-v01-v10-organic-7e07bfde013f",
+        "phase": "setup",
+        "at": "2026-12-22T14:38:43+00:00"
+      },
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "pin",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py pin verification/setups/boot-v01-v10-organic/request.json --run --out verification/setups/boot-v01-v10-organic/pins.json --inputs a74ef0d369be57dc3cdf6b5ef17e2fd4f25cf39dabc0b1dc1b92f1aa0f176080"
+        }
+      ],
+      "outputs": [
+        "verification/setups/boot-v01-v10-organic/pins.json",
+        "verification/setups/boot-v01-v10-organic/pin-snapshots/a74ef0d369be57dc3cdf6b5ef17e2fd4f25cf39dabc0b1dc1b92f1aa0f176080"
+      ],
+      "format": 9
+    }
+  },
+  "sourceCommit": "533c5c1565b4786d9d511f9ef37349501e039e63",
+  "runnerRoles": {
+    "source": "533c5c1565b4786d9d511f9ef37349501e039e63",
+    "requiredLevel": 9,
+    "capabilities": [
+      "labels.early-setup"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "86677540a78065a35aeea3a11d25206ed198cf01",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "86677540a78065a35aeea3a11d25206ed198cf01",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-22T14:46:03+00:00",
+  "finishedAt": "2026-12-22T14:46:22+00:00",
+  "wallSeconds": 19.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3688988,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "8e445f99fa19412fbef82e2effc2f152",
+      "sequence": 1,
+      "active": [],
+      "early": true
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 81246912512
+        },
+        {
+          "cpus": 2.0,
+          "memoryBytes": 5368709120,
+          "availableBytes": 81246912512
+        }
+      ]
+    },
+    "code": {
+      "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+      "commit": "86677540a78065a35aeea3a11d25206ed198cf01",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 212992000,
+    "wallSeconds": 1.8,
+    "cpuSeconds": 1.6,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "pin",
+      "run": "python3 jobs/setup.py pin verification/setups/boot-v01-v10-organic/request.json --run --out verification/setups/boot-v01-v10-organic/pins.json --inputs a74ef0d369be57dc3cdf6b5ef17e2fd4f25cf39dabc0b1dc1b92f1aa0f176080",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 1.603442468913272,
+        "truncated": false
+      },
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 1.804,
+      "cpuSeconds": 1.568,
+      "cpuThrottledSeconds": 0.157,
+      "peakMemoryBytes": 212992000,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-pin.log",
+        "lines": 1,
+        "bytes": 19,
+        "sha256": "208568b0b16765b46d7b09780b43ad4b39d984aaaab572bbf212085a1669f63e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "pinned: 23 entries"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/boot-v01-v10-organic/pins.json",
+      "change": "added",
+      "bytes": 14405,
+      "sha256": "538c5d024de809fcdc7f42107f9b36337d178b350681df960af37b9c99b4f196",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/boot-v01-v10-organic/pin-snapshots/a74ef0d369be57dc3cdf6b5ef17e2fd4f25cf39dabc0b1dc1b92f1aa0f176080/pins-20261222-143843-boot-v01-v10-organic-pin-80d75fed.json",
+      "change": "added",
+      "bytes": 14405,
+      "sha256": "538c5d024de809fcdc7f42107f9b36337d178b350681df960af37b9c99b4f196",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-22T14:46:55+00:00",
+    "applied": [
+      "verification/setups/boot-v01-v10-organic/pins.json",
+      "verification/setups/boot-v01-v10-organic/pin-snapshots/a74ef0d369be57dc3cdf6b5ef17e2fd4f25cf39dabc0b1dc1b92f1aa0f176080/pins-20261222-143843-boot-v01-v10-organic-pin-80d75fed.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "6c035f51d37e810656e84973043554d735bf709ab1c73a72699a6fac12bc3e70",
+    "disk": {
+      "resultBytes": 61440,
+      "retainedBytes": 4001263616
+    }
+  },
+  "attempt": {
+    "id": "20261222-143843-boot-v01-v10-organic-pin-80d75fed.001.622372",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261222-143843-boot-v01-v10-organic-pin-80d75fed/001-622372",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 17.7,
+  "declared": [
+    {
+      "path": "verification/setups/boot-v01-v10-organic/pins.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261222-143843-boot-v01-v10-organic-pin-80d75fed.001.622372"
+    },
+    {
+      "path": "verification/setups/boot-v01-v10-organic/pin-snapshots/a74ef0d369be57dc3cdf6b5ef17e2fd4f25cf39dabc0b1dc1b92f1aa0f176080",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261222-143843-boot-v01-v10-organic-pin-80d75fed.001.622372"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 440.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 19.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 17.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 1.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 1.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-22T14:39:00+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-22T14:46:00+00:00",
+      "admittedAt": "2026-12-22T14:46:03+00:00",
+      "startedAt": "2026-12-22T14:46:03+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 3.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 423.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261222T144622Z-885132b35e06c224",
+      "outputs": "20261222T144622Z-925832bf9a1bfea1",
+      "diff": "20261222T144622Z-96474257e2161e4b"
+    }
+  },
+  "storage": {
+    "allocation": "20261222-143843-boot-v01-v10-organic-pin-80d75fed.001.622372",
+    "generation": "6a3ff1cec7cda387aa04ec085da0faa8",
+    "access": "ordinary",
+    "review": {
+      "members": 35,
+      "bytes": 30539,
+      "allocation": "40d3c391a48a4f025c8c3ff33b9cad13",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 317088419840,
+    "peakBytes": 4001251328,
+    "endBytes": 4001251328,
+    "retainedBytes": 4001251328,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4001230848,
+        "bytes": 4001230848,
+        "inodes": 147010
+      }
+    }
+  }
+}
