@@ -1,0 +1,121 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "65727edcc99ca08f2c0225d37a669a79d4d620c8431d5b1a9950c9f4e9b25288",
+  "runtimeSha256": "cf5969b638330341ff5e4b285fb2316f6e29fab1e082946e024a5a11116d0250",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/EncodedEvent.java": "cdc63ad09799b8fa4190f648cf39cfb90df277468ce8d877472c56dd92149679",
+    "caller/JsonPaths.java": "bdfb22f667416a7c2cf65a82746034155bdda5b63b2603d1a44e429f69488b50",
+    "caller/PublicCaller.java": "ed6eb120c5d235a09bc7ec04693cd5bfd35bb9686cb99c5b15cab16dade96870",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "EncodedEvent.class": "8999b49a7d8f7946a73c042453b50f6ae9044da97fdf824ab7bebcc4e7785941",
+        "JsonPaths.class": "c31c98f394f7ede0d7d02dae178e30242d5cf27a4d20b25b4a1868c97395a288",
+        "PublicCaller.class": "f64ac52f2890047bf098502e4d2d41168b4b51c59387c2653f46e1a8718a31c3",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U23.1",
+          "outcome": {
+            "return": "raw={\"service\":{\"name\":\"cart\",\"node\":{}}} / $={1} / $.service={2} / $.service.name=\"cart\" / $.service.node={0}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U23.2",
+          "outcome": {
+            "return": "raw={\"service\":{\"node\":{}}} / $={1} / $.service={1} / $.service.node={0}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U23.3",
+          "outcome": {
+            "return": "raw={\"service\":{\"name\":\"cart\",\"version\":\"2\",\"environment\":\"test\",\"node\":{\"name\":\"west\"}}} / $={1} / $.service={4} / $.service.name=\"cart\" / $.service.version=\"2\" / $.service.environment=\"test\" / $.service.node={1} / $.service.node.name=\"west\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U23.4",
+          "outcome": {
+            "return": "bound=Service[name=null, version=null, environment=null, nodeName=west] / raw={\"service\":{\"node\":{\"name\":\"west\"}}} / $={1} / $.service={1} / $.service.node={1} / $.service.node.name=\"west\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U23.5",
+          "outcome": {
+            "return": "raw={\"service\":{\"node\":{}}} / $={1} / $.service={1} / $.service.node={0}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U23.6",
+          "outcome": {
+            "return": "no service property: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={0} / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\" || node name only: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={1} / $.service.node.name=\"west\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U23.1",
+          "outcome": {
+            "return": "raw={\"service\":{\"name\":\"cart\"}} / $={1} / $.service={1} / $.service.name=\"cart\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U23.2",
+          "outcome": {
+            "return": "raw={} / $={0}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U23.3",
+          "outcome": {
+            "return": "raw={\"service\":{\"name\":\"cart\",\"version\":\"2\",\"environment\":\"test\",\"node\":{\"name\":\"west\"}}} / $={1} / $.service={4} / $.service.name=\"cart\" / $.service.version=\"2\" / $.service.environment=\"test\" / $.service.node={1} / $.service.node.name=\"west\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U23.4",
+          "outcome": {
+            "return": "bound=Service[name=null, version=null, environment=null, nodeName=west] / raw={\"service\":{\"node\":{\"name\":\"west\"}}} / $={1} / $.service={1} / $.service.node={1} / $.service.node.name=\"west\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U23.5",
+          "outcome": {
+            "return": "raw={} / $={0}"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U23.6",
+          "outcome": {
+            "return": "no service property: $={5} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\" || node name only: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={1} / $.service.node.name=\"west\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\""
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

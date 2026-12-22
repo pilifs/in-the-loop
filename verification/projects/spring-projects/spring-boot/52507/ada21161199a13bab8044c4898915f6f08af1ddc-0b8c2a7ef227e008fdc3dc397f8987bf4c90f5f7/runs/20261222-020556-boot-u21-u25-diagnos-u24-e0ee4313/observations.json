@@ -1,0 +1,121 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "59fc19ed4b383c2e6ab1c5d60d412382b2875079c9e856891e14a919d45908c3",
+  "runtimeSha256": "16341797ecb44453ec71bd15951267ab0ec4d2c0db9e53a4acab3022904f4861",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/EncodedEvent.java": "cdc63ad09799b8fa4190f648cf39cfb90df277468ce8d877472c56dd92149679",
+    "caller/JsonPaths.java": "bdfb22f667416a7c2cf65a82746034155bdda5b63b2603d1a44e429f69488b50",
+    "caller/PublicCaller.java": "5280f7e964058b32118e63d00fac11183ee0158b841a5699779a27ed5adeac52",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "EncodedEvent.class": "8999b49a7d8f7946a73c042453b50f6ae9044da97fdf824ab7bebcc4e7785941",
+        "JsonPaths.class": "c31c98f394f7ede0d7d02dae178e30242d5cf27a4d20b25b4a1868c97395a288",
+        "PublicCaller.class": "f34ce6286c5c01c2f064c29756b6628d100071e8a601a303875acb5460abcb9a",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U24.1",
+          "outcome": {
+            "return": "formatted=null / $={8} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U24.2",
+          "outcome": {
+            "return": "formatted=String(1)=  / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U24.3",
+          "outcome": {
+            "return": "formatted=String(4)=null / $={8} / $.version=\"1.1\" / $.short_message=\"null\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U24.4",
+          "outcome": {
+            "return": "formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U24.5",
+          "outcome": {
+            "return": "empty: formatted=String(0)= / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" || tab and line feed: formatted=String(2)=\\u0009\\u000A / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U24.6",
+          "outcome": {
+            "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U24.1",
+          "outcome": {
+            "return": "formatted=null / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U24.2",
+          "outcome": {
+            "return": "formatted=String(1)=  / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U24.3",
+          "outcome": {
+            "return": "formatted=String(4)=null / $={8} / $.version=\"1.1\" / $.short_message=\"null\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U24.4",
+          "outcome": {
+            "return": "formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U24.5",
+          "outcome": {
+            "return": "empty: formatted=String(0)= / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" || tab and line feed: formatted=String(2)=\\u0009\\u000A / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U24.6",
+          "outcome": {
+            "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

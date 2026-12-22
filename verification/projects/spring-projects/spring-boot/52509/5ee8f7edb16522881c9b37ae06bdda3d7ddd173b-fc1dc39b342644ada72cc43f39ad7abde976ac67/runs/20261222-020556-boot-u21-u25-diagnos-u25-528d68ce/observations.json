@@ -1,0 +1,135 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "e9990f161c38e9fb4361f45ecc97c04f70506725c587dbec058fc5e1a4e9cda0",
+  "runtimeSha256": "ab1babc166322728e86d0b73006f493b5f581ddd7e70a3905b290a134bbe6d98",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "ec83f29d8e19e08df342c1eff38dfa018d6a9cbfa4a62d36a1d6b7b97dbe8755",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+    "caller/ThreadFixture.java": "37ef462eb9518ea7a9fc9423f15d1bea8d8263aad7b25ed5ed48a5e4321a5baa"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller.class": "51996726041e5c68f3323f7fe64b36b334478a463c1ab7be3ac5b76af9d18685",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "ThreadFixture.class": "f088c2dccfd257c9987d9a01b8d08447b4286eb02a1912c2af5ba6ec3f585829",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U25.1",
+          "outcome": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U25.2",
+          "outcome": {
+            "return": "fixture: state=TIMED_WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: TIMED_WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U25.3",
+          "outcome": {
+            "return": "fixture: state=WAITING top=jdk.internal.misc.Unsafe.park lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=jdk.internal.misc.Unsafe.park line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U25.4",
+          "outcome": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / structured: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U25.5",
+          "outcome": {
+            "return": "fixture: state=BLOCKED top=ThreadFixture.enterMonitor lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=ThreadFixture.enterMonitor line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U25.6",
+          "outcome": {
+            "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U25.7",
+          "outcome": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U25.1",
+          "outcome": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U25.2",
+          "outcome": {
+            "return": "fixture: state=TIMED_WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: TIMED_WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U25.3",
+          "outcome": {
+            "return": "fixture: state=WAITING top=jdk.internal.misc.Unsafe.park lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=jdk.internal.misc.Unsafe.park line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U25.4",
+          "outcome": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / structured: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U25.5",
+          "outcome": {
+            "return": "fixture: state=BLOCKED top=ThreadFixture.enterMonitor lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=ThreadFixture.enterMonitor line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U25.6",
+          "outcome": {
+            "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U25.7",
+          "outcome": {
+            "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

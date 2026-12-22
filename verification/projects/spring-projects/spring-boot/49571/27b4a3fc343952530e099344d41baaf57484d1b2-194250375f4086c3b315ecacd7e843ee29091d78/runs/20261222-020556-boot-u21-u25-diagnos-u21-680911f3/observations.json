@@ -1,0 +1,117 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "889daf01c0b4e9ad63b0ea6c6e11287324844d588d42a0ac6bf413a74dcf044b",
+  "runtimeSha256": "b6a593d047fa8be5cf592c52965ed6017da0a0a257a1299adbfc769db4ac2077",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "46b1577c77acd10980bee9bcd9df2e967ba453186b332f9b1ca8b04b54cad054",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller.class": "1e65435bd6cc9bb8f8625bae082ce46310422179f25c6cdaa6ec3eef50760171",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U21.1",
+          "outcome": {
+            "return": "os.name=Windows 11 / detect=ok"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U21.2",
+          "outcome": {
+            "return": "os.name=Windows Server 2025 / detect=ok"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U21.3",
+          "outcome": {
+            "return": "os.name=Windows 10 / detect=ok"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U21.4",
+          "outcome": {
+            "return": "os.name=Windows 11 / detect=ok / always=\\u001B[31mok\\u001B[0;39m / never=ok"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U21.5",
+          "outcome": {
+            "return": "os.name=Linux / detect=\\u001B[31mok\\u001B[0;39m"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U21.6",
+          "outcome": {
+            "return": "os.name=Windows Server 2022 / detect=ok"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U21.1",
+          "outcome": {
+            "return": "os.name=Windows 11 / detect=\\u001B[31mok\\u001B[0;39m"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U21.2",
+          "outcome": {
+            "return": "os.name=Windows Server 2025 / detect=\\u001B[31mok\\u001B[0;39m"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U21.3",
+          "outcome": {
+            "return": "os.name=Windows 10 / detect=ok"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U21.4",
+          "outcome": {
+            "return": "os.name=Windows 11 / detect=ok / always=\\u001B[31mok\\u001B[0;39m / never=ok"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U21.5",
+          "outcome": {
+            "return": "os.name=Linux / detect=\\u001B[31mok\\u001B[0;39m"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U21.6",
+          "outcome": {
+            "return": "os.name=Windows Server 2022 / detect=ok"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

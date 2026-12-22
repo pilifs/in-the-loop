@@ -1,0 +1,123 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "1768f112523b22c81cdd224e1c0acf5f0955e1f0e23498671508e312033b6367",
+  "runtimeSha256": "67b8015bad6fc7036051b68c6ae5041754154308bb7f58d8f50029c8e9636aab",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "9367855353deeea8e4aa4f6392886f4b1cd2d65dca9c60de40de9ec51f428053",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller$BareFormatter.class": "80a9b830872ee90a1679820578c528b3d39e10c05c894c6d0f684f1d5f8be36a",
+        "PublicCaller$BothPrinter.class": "34403be4555e486a6e2aecfa64441df43fc2787405ff79a6945e4e659ada692a",
+        "PublicCaller$EnvOnlyPrinter.class": "4327c938578f8ccd08b5208f5af8982ae54edb8e074dacdbdd34862ee75bbf97",
+        "PublicCaller$EnvPrinter.class": "cfa4776a5d2d51fc16fff199b7a394831ac0dd0f15e67054b713d32dec027c26",
+        "PublicCaller$PlainPrinter.class": "29e1693eb9961a1b232d1e381688c8d213fa552767babee767400f79a673eb16",
+        "PublicCaller$PrinterFormatter.class": "8e8be14137953763202168404096966af90f1c16f977a6c1ae7ece91fc1c46c4",
+        "PublicCaller.class": "b153f16067a60bc16e1404f4252192b2be3a7df26f681f9181fc2f88e714a2d8",
+        "Recorder.class": "efaa64618669f6ade1d6d1e9ff048e01f26dba27a4d4e7e52c3158624c04ec7e",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U22.1",
+          "outcome": {
+            "return": "get threw java.lang.IllegalArgumentException: Unable to instantiate PublicCaller$PrinterFormatter [java.lang.Object] <- java.lang.IllegalArgumentException: Unable to instantiate PublicCaller$EnvPrinter [org.springframework.boot.logging.StackTracePrinter] <- java.lang.IllegalAccessException: Class [PublicCaller$EnvPrinter] has no suitable constructor / then the same factory formats bare/hold"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U22.2",
+          "outcome": {
+            "return": "get threw java.lang.IllegalArgumentException: Unable to instantiate PublicCaller$PrinterFormatter [java.lang.Object] <- java.lang.IllegalArgumentException: Unable to instantiate PublicCaller$EnvPrinter [org.springframework.boot.logging.StackTracePrinter] <- java.lang.IllegalAccessException: Class [PublicCaller$EnvPrinter] has no suitable constructor / then the same factory formats bare/hold"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U22.3",
+          "outcome": {
+            "return": "get returned / format=plain/hold"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U22.4",
+          "outcome": {
+            "return": "east: get threw java.lang.IllegalArgumentException: Unable to instantiate PublicCaller$PrinterFormatter [java.lang.Object] <- java.lang.IllegalArgumentException: Unable to instantiate PublicCaller$EnvPrinter [org.springframework.boot.logging.StackTracePrinter] <- java.lang.IllegalAccessException: Class [PublicCaller$EnvPrinter] has no suitable constructor / then the same factory formats bare/hold / west: get threw java.lang.IllegalArgumentException: Unable to instantiate PublicCaller$PrinterFormatter [java.lang.Object] <- java.lang.IllegalArgumentException: Unable to instantiate PublicCaller$EnvPrinter [org.springframework.boot.logging.StackTracePrinter] <- java.lang.IllegalAccessException: Class [PublicCaller$EnvPrinter] has no suitable constructor / then the same factory formats bare/hold"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U22.5",
+          "outcome": {
+            "return": "get threw java.lang.IllegalArgumentException: Unable to instantiate PublicCaller$PrinterFormatter [java.lang.Object] <- java.lang.IllegalArgumentException: Unable to instantiate PublicCaller$EnvOnlyPrinter [org.springframework.boot.logging.StackTracePrinter] <- java.lang.IllegalAccessException: Class [PublicCaller$EnvOnlyPrinter] has no suitable constructor / then the same factory formats bare/hold"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U22.6",
+          "outcome": {
+            "return": "get returned / format=one-argument/hold"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U22.1",
+          "outcome": {
+            "return": "get returned / format=east/hold"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U22.2",
+          "outcome": {
+            "return": "get returned / format=west/hold"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U22.3",
+          "outcome": {
+            "return": "get returned / format=plain/hold"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U22.4",
+          "outcome": {
+            "return": "first=east/hold / second=west/hold / first again=east/hold"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U22.5",
+          "outcome": {
+            "return": "get returned / format=env-only same environment east/hold"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U22.6",
+          "outcome": {
+            "return": "get returned / format=two-argument east/hold"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
