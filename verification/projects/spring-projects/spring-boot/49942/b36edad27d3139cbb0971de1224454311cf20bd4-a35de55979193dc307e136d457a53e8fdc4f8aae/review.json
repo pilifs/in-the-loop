@@ -1,0 +1,837 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/49942",
+  "kind": "landed",
+  "summary": "Spring Boot #49942 · Classify a malformed environment filter as a request error",
+  "revisions": {
+    "parent": "b36edad27d3139cbb0971de1224454311cf20bd4",
+    "fix": "a35de55979193dc307e136d457a53e8fdc4f8aae"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/b36edad27d3139cbb0971de1224454311cf20bd4...a35de55979193dc307e136d457a53e8fdc4f8aae",
+  "submittedHead": "2181ce095c70366827d44d9d9f6c36a83730c374",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U32.1",
+      "role": "Intent",
+      "basis": "Java rejects an unclosed character class. The endpoint’s request exception distinguishes bad input for the web adapter.",
+      "deployment": "runtime",
+      "control": "U32.3",
+      "expected": {
+        "parent": {
+          "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none"
+        },
+        "fix": {
+          "return": "pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.env.EnvironmentEndpoint"
+      ],
+      "domain": "Pass the unmatched bracket `[` as the pattern.",
+      "statement": "A direct `PatternSyntaxException` → `InvalidEndpointRequestException` whose message contains `Failed to parse regular expression: [` and whose direct cause is a `PatternSyntaxException`.",
+      "falsifier": "A normal report, an unwrapped parser exception or a missing cause on the merge.",
+      "observerChallenge": {
+        "alternative": "A normal report, an unwrapped parser exception or a missing cause on the merge.",
+        "observation": "Pass the unmatched bracket `[` as the pattern. A direct `PatternSyntaxException` → `InvalidEndpointRequestException` whose message contains `Failed to parse regular expression: [` and whose direct cause is a `PatternSyntaxException`.",
+        "independentControl": "U32.3 — Only the first fixture key matches the anchored expression."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U32.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U32.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U32.2",
+      "role": "Variation",
+      "basis": "An unclosed group is a separate grammar error in Java regular expressions.",
+      "deployment": "runtime",
+      "control": "U32.3",
+      "expected": {
+        "parent": {
+          "return": "pattern (: throws java.util.regex.PatternSyntaxException with getPattern() (, description Unclosed group and index 1; cause none"
+        },
+        "fix": {
+          "return": "pattern (: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: ( and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() (, description Unclosed group and index 1; cause none"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.env.EnvironmentEndpoint"
+      ],
+      "domain": "Change only the pattern to `(`.",
+      "statement": "The parser exception escapes → a request exception wraps it and names `(`.",
+      "falsifier": "Only the bracket case is classified correctly or the diagnostic names the wrong pattern.",
+      "observerChallenge": {
+        "alternative": "Only the bracket case is classified correctly or the diagnostic names the wrong pattern.",
+        "observation": "Change only the pattern to `(`. The parser exception escapes → a request exception wraps it and names `(`.",
+        "independentControl": "U32.3 — Only the first fixture key matches the anchored expression."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U32.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern (: throws java.util.regex.PatternSyntaxException with getPattern() (, description Unclosed group and index 1; cause none"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U32.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern (: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: ( and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() (, description Unclosed group and index 1; cause none"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U32.3",
+      "role": "Control",
+      "basis": "Only the first fixture key matches the anchored expression.",
+      "deployment": "runtime",
+      "control": "U32.3",
+      "expected": {
+        "parent": {
+          "return": "pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        },
+        "fix": {
+          "return": "pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.env.EnvironmentEndpoint"
+      ],
+      "domain": "Pass `^demo[.]a$`.",
+      "statement": "On both revisions `sample` contributes only `demo.a`, with value `red`.",
+      "falsifier": "Missing `demo.a`, an incorrect value or leakage of `demo.b`.",
+      "observerChallenge": {
+        "alternative": "Missing `demo.a`, an incorrect value or leakage of `demo.b`.",
+        "observation": "Pass `^demo[.]a$`. On both revisions `sample` contributes only `demo.a`, with value `red`.",
+        "independentControl": "Only the first fixture key matches the anchored expression."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U32.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U32.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U32.4",
+      "role": "Challenge",
+      "basis": "Each request supplies its own pattern. The failure must describe its own input without changing the fixture.",
+      "deployment": "runtime",
+      "control": "U32.3",
+      "expected": {
+        "parent": {
+          "return": "pattern ^demo[.]b$: returns sample {demo.b=String(4)=blue} | pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        },
+        "fix": {
+          "return": "pattern ^demo[.]b$: returns sample {demo.b=String(4)=blue} | pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.env.EnvironmentEndpoint"
+      ],
+      "domain": "Reuse one endpoint for `^demo[.]b$`, `[`, then `^demo[.]a$`. Read `getPattern()` from the direct or wrapped parse failure.",
+      "statement": "Both return only `demo.b=blue` then only `demo.a=red` on the successful calls. The intervening `[` is available directly → through the cause.",
+      "falsifier": "A stale filter on the last call or a parser diagnostic that cannot recover `[`.",
+      "observerChallenge": {
+        "alternative": "The endpoint could keep the last compiled filter, or a failed parse could leave state that changes the next report. One call per endpoint would show neither.",
+        "observation": "Call one endpoint three times, with `^demo[.]b$`, `[` and `^demo[.]a$`. Read the `sample` source of each report. For the failure record the thrown type, its cause, and `getPattern()`, the description and the index of the parser’s exception.",
+        "independentControl": "U32.3 — Only the first fixture key matches the anchored expression."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U32.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern ^demo[.]b$: returns sample {demo.b=String(4)=blue} | pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U32.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern ^demo[.]b$: returns sample {demo.b=String(4)=blue} | pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U32.5",
+      "role": "Variation",
+      "basis": "A web application reads the environment through this extension, which hands the pattern to the same parsing code of the endpoint.",
+      "deployment": "runtime",
+      "control": "U32.3",
+      "expected": {
+        "parent": {
+          "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        },
+        "fix": {
+          "return": "pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.env.EnvironmentEndpoint",
+        "org.springframework.boot.actuate.env.EnvironmentEndpointWebExtension"
+      ],
+      "domain": "Call `new EnvironmentEndpointWebExtension(endpoint, Show.ALWAYS, Set.of()).environment(SecurityContext.NONE, pattern)` with `[` and then with `^demo[.]a$`.",
+      "statement": "`[` gives a direct `PatternSyntaxException` → an `InvalidEndpointRequestException` caused by it. `^demo[.]a$` returns only `demo.a=red` on both.",
+      "falsifier": "The extension still lets the parser’s exception escape on the merge, or returns another report than the endpoint.",
+      "observerChallenge": {
+        "alternative": "The merge could classify the failure on the endpoint’s own read operation alone. The web extension, which is what an HTTP request reaches, would then fail as before.",
+        "observation": "Call `new EnvironmentEndpointWebExtension(endpoint, Show.ALWAYS, Set.of()).environment(SecurityContext.NONE, pattern)` with `[` and then with `^demo[.]a$`. `[` gives a direct `PatternSyntaxException` → an `InvalidEndpointRequestException` caused by it. `^demo[.]a$` returns only `demo.a=red` on both.",
+        "independentControl": "U32.3 — Only the first fixture key matches the anchored expression."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U32.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U32.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U32.6",
+      "role": "Challenge",
+      "basis": "Spring MVC’s actuator adapter turns an `InvalidEndpointRequestException` into a bad-request response and passes any other exception on. This is the classification the pull request describes as 400 in place of 500.",
+      "deployment": "runtime",
+      "control": "U32.3",
+      "expected": {
+        "parent": {
+          "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        },
+        "fix": {
+          "return": "pattern [: throws org.springframework.boot.actuate.endpoint.web.servlet.AbstractWebMvcEndpointHandlerMapping$InvalidEndpointBadRequestException (a ResponseStatusException) with status 400 BAD_REQUEST and reason Invalid regular expression; cause org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.env.EnvironmentEndpoint",
+        "org.springframework.boot.actuate.env.EnvironmentEndpointWebExtension",
+        "org.springframework.boot.actuate.endpoint.web.servlet.WebMvcEndpointHandlerMapping"
+      ],
+      "domain": "Discover the endpoint and its web extension with `WebEndpointDiscoverer`, register them in a `WebMvcEndpointHandlerMapping` under `/actuator`, and call the handler registered for `GET /actuator/env` with a request double whose only parameter is `pattern`. Use `[` and then `^demo[.]a$`.",
+      "statement": "For `[` the handler lets a `PatternSyntaxException` through → it throws a `ResponseStatusException` with status `400 BAD_REQUEST` and reason `Invalid regular expression`, caused by the request exception. `^demo[.]a$` returns only `demo.a=red` on both.",
+      "falsifier": "The merged handler throws anything but a bad-request status exception for `[`, or the parent’s handler already classifies it.",
+      "observerChallenge": {
+        "alternative": "The request exception could be lost on the way to the web adapter: wrapped by the reflective invocation, or thrown where the adapter does not catch it. The endpoint would then be right and the HTTP answer unchanged.",
+        "observation": "Discover the endpoint and its web extension with `WebEndpointDiscoverer`, register them in a `WebMvcEndpointHandlerMapping` under `/actuator`, and call the handler registered for `GET /actuator/env` with a request double whose only parameter is `pattern`. Use `[` and then `^demo[.]a$`. For `[` the handler lets a `PatternSyntaxException` through → it throws a `ResponseStatusException` with status `400 BAD_REQUEST` and reason `Invalid regular expression`, caused by the request exception. `^demo[.]a$` returns only `demo.a=red` on both.",
+        "independentControl": "U32.3 — Only the first fixture key matches the anchored expression."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U32.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U32.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern [: throws org.springframework.boot.actuate.endpoint.web.servlet.AbstractWebMvcEndpointHandlerMapping$InvalidEndpointBadRequestException (a ResponseStatusException) with status 400 BAD_REQUEST and reason Invalid regular expression; cause org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          },
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261222-054808-boot-u31-u35-actuato-u32-1644282a",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "89e4e10e619532cf62dd8cf9801c1572d0c537bc",
+      "finishedAt": "2026-12-22T06:32:28+00:00",
+      "receiptSha256": "c6fe57ddd12c38cf8b37cba12f10d56b869bbb345136c487a60dfc3b68e90456",
+      "specification": "../../../../../jobs/2026/12/22/20261222-054808-boot-u31-u35-actuato-u32-1644282a.json",
+      "wallSeconds": 6.2,
+      "evidence": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/execution.json"
+    }
+  ],
+  "freshBuilds": [
+    "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/fresh-builds.json"
+  ],
+  "jarComparisons": {
+    "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/fresh-builds.json": [
+      "fix spring-boot-3.5.14-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "fix spring-boot-actuator-3.5.14-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-boot-3.5.14-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries.",
+      "parent spring-boot-actuator-3.5.14-SNAPSHOT.jar: Identical member names and contents despite different archive hashes. Bound to setup's archive at the level of its entries."
+    ]
+  },
+  "setup": {
+    "lock": "verification/setups/boot-u31-u35-actuator/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-17.0.21-9",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/82e568016a8f73d3428df118457e62b13ee9b1edd91ed64dc2eb5565423cc008.json",
+        "job": "20261222-045808-boot-u31-u35-actuato-u32-landed-tests-78392a16",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U32.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12
+    },
+    "timeToFirstUsefulSeconds": 2660.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "examples/621-boot-jersey-management-json/caller/PublicCaller.java (as of 34da303ab808), the fixture the brief names, reads a management endpoint at the boundary an application exposes. What is kept is that boundary: the thrown endpoint exception is inspected before any status code is inferred. Its HTTP transport, Jersey, Tomcat and beans are not used, and no observation or verdict of it is reused. Doubles.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52524/4f67ceb843a890b56bf37cdcd0144729c1f553de-ada21161199a13bab8044c4898915f6f08af1ddc/public/caller/Doubles.java (registered at 47c473de4db4, SHA-256 21e5ab0b9b70): JDK dynamic proxies that answer false, zero, an empty container or null unless the caller says otherwise, so no mocking library and no agent runs in the observation JVM. Here one stands in for the servlet request of U32.6. Recorder.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52179/686fa06c0e1d285a87dc13c8669f04b1fb7716f3-a6332d94a1f07bbe302db96c7e03022f95f238c9/public/caller/Recorder.java (registered at 94c1a335194c, SHA-256 b68e670b1c15): it writes a text with every character outside printable ASCII as its code unit, and a value with its class. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the conditional buildSrc rule at setup.",
+  "planSha256": "0fec693cabb195f3de62bf7cee92b808e4b90168734e15fb572835d2c6f1c00d",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/49942",
+    "revisions": {
+      "parent": "b36edad27d3139cbb0971de1224454311cf20bd4",
+      "fix": "a35de55979193dc307e136d457a53e8fdc4f8aae"
+    },
+    "trees": {
+      "parent": "b7aa746a4009e4fc835a112a9272fcbb1c718089",
+      "fix": "88fdb1d374420ddd85a2e790d927419e310ac113"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-boot-project/spring-boot-actuator/src/main/java/org/springframework/boot/actuate/env/EnvironmentEndpoint.java",
+            "blob": "fe17f7a8477ca5f2a57a4347b7c57de541870d20",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-boot-project/spring-boot-actuator/src/main/java/org/springframework/boot/actuate/env/EnvironmentEndpoint.java",
+            "blob": "dcdfa70aa0abf64b979a7012820f1af534c3a792",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "spring-boot-project/spring-boot-actuator/src/test/java/org/springframework/boot/actuate/env/EnvironmentEndpointTests.java",
+            "blob": "484a58d101a07c19062d1cd7de9fdb94717efc61",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "spring-boot-project/spring-boot-actuator/src/test/java/org/springframework/boot/actuate/env/EnvironmentEndpointTests.java",
+            "blob": "f3fa3ca0c3c6ba9a9b604bff3db6e239c89fef36",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U32.1",
+      "domain": "Pass the unmatched bracket `[` as the pattern.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "A direct `PatternSyntaxException` → `InvalidEndpointRequestException` whose message contains `Failed to parse regular expression: [` and whose direct cause is a `PatternSyntaxException`.",
+      "basis": "Java rejects an unclosed character class. The endpoint’s request exception distinguishes bad input for the web adapter.",
+      "falsifier": "A normal report, an unwrapped parser exception or a missing cause on the merge.",
+      "control": "U32.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none"
+        },
+        "fix": {
+          "return": "pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "observed": {
+            "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "observed": {
+            "return": "pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U32.2",
+      "domain": "Change only the pattern to `(`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "The parser exception escapes → a request exception wraps it and names `(`.",
+      "basis": "An unclosed group is a separate grammar error in Java regular expressions.",
+      "falsifier": "Only the bracket case is classified correctly or the diagnostic names the wrong pattern.",
+      "control": "U32.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "pattern (: throws java.util.regex.PatternSyntaxException with getPattern() (, description Unclosed group and index 1; cause none"
+        },
+        "fix": {
+          "return": "pattern (: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: ( and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() (, description Unclosed group and index 1; cause none"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "observed": {
+            "return": "pattern (: throws java.util.regex.PatternSyntaxException with getPattern() (, description Unclosed group and index 1; cause none"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "observed": {
+            "return": "pattern (: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: ( and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() (, description Unclosed group and index 1; cause none"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U32.3",
+      "domain": "Pass `^demo[.]a$`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "On both revisions `sample` contributes only `demo.a`, with value `red`.",
+      "basis": "Only the first fixture key matches the anchored expression.",
+      "falsifier": "Missing `demo.a`, an incorrect value or leakage of `demo.b`.",
+      "control": "U32.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        },
+        "fix": {
+          "return": "pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "observed": {
+            "return": "pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "observed": {
+            "return": "pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U32.4",
+      "domain": "Reuse one endpoint for `^demo[.]b$`, `[`, then `^demo[.]a$`. Read `getPattern()` from the direct or wrapped parse failure.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both return only `demo.b=blue` then only `demo.a=red` on the successful calls. The intervening `[` is available directly → through the cause.",
+      "basis": "Each request supplies its own pattern. The failure must describe its own input without changing the fixture.",
+      "falsifier": "A stale filter on the last call or a parser diagnostic that cannot recover `[`.",
+      "control": "U32.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "pattern ^demo[.]b$: returns sample {demo.b=String(4)=blue} | pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        },
+        "fix": {
+          "return": "pattern ^demo[.]b$: returns sample {demo.b=String(4)=blue} | pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "observed": {
+            "return": "pattern ^demo[.]b$: returns sample {demo.b=String(4)=blue} | pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "observed": {
+            "return": "pattern ^demo[.]b$: returns sample {demo.b=String(4)=blue} | pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U32.5",
+      "domain": "Call `new EnvironmentEndpointWebExtension(endpoint, Show.ALWAYS, Set.of()).environment(SecurityContext.NONE, pattern)` with `[` and then with `^demo[.]a$`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "`[` gives a direct `PatternSyntaxException` → an `InvalidEndpointRequestException` caused by it. `^demo[.]a$` returns only `demo.a=red` on both.",
+      "basis": "A web application reads the environment through this extension, which hands the pattern to the same parsing code of the endpoint.",
+      "falsifier": "The extension still lets the parser’s exception escape on the merge, or returns another report than the endpoint.",
+      "control": "U32.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        },
+        "fix": {
+          "return": "pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "observed": {
+            "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "observed": {
+            "return": "pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U32.6",
+      "domain": "Discover the endpoint and its web extension with `WebEndpointDiscoverer`, register them in a `WebMvcEndpointHandlerMapping` under `/actuator`, and call the handler registered for `GET /actuator/env` with a request double whose only parameter is `pattern`. Use `[` and then `^demo[.]a$`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "For `[` the handler lets a `PatternSyntaxException` through → it throws a `ResponseStatusException` with status `400 BAD_REQUEST` and reason `Invalid regular expression`, caused by the request exception. `^demo[.]a$` returns only `demo.a=red` on both.",
+      "basis": "Spring MVC’s actuator adapter turns an `InvalidEndpointRequestException` into a bad-request response and passes any other exception on. This is the classification the pull request describes as 400 in place of 500.",
+      "falsifier": "The merged handler throws anything but a bad-request status exception for `[`, or the parent’s handler already classifies it.",
+      "control": "U32.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        },
+        "fix": {
+          "return": "pattern [: throws org.springframework.boot.actuate.endpoint.web.servlet.AbstractWebMvcEndpointHandlerMapping$InvalidEndpointBadRequestException (a ResponseStatusException) with status 400 BAD_REQUEST and reason Invalid regular expression; cause org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "observed": {
+            "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-054808-boot-u31-u35-actuato-u32-1644282a/observations.json",
+          "observed": {
+            "return": "pattern [: throws org.springframework.boot.actuate.endpoint.web.servlet.AbstractWebMvcEndpointHandlerMapping$InvalidEndpointBadRequestException (a ResponseStatusException) with status 400 BAD_REQUEST and reason Invalid regular expression; cause org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 6
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U32.1",
+      "U32.2",
+      "U32.3",
+      "U32.4",
+      "U32.5",
+      "U32.6"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "17.0.21+9",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "17.0.21+9",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+        },
+        "receiptKey": "82e568016a8f73d3428df118457e62b13ee9b1edd91ed64dc2eb5565423cc008",
+        "jobReceiptSha256": "6d52ca098a60a5af3224cc022352751cfd63580664d31c9ad06d4079f13d127d",
+        "revisions": {
+          "parent": "b36edad27d3139cbb0971de1224454311cf20bd4",
+          "fix": "a35de55979193dc307e136d457a53e8fdc4f8aae"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "17.0.21+9",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "17.0.21+9",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+        },
+        "receiptKey": "82e568016a8f73d3428df118457e62b13ee9b1edd91ed64dc2eb5565423cc008",
+        "jobReceiptSha256": "6d52ca098a60a5af3224cc022352751cfd63580664d31c9ad06d4079f13d127d",
+        "revisions": {
+          "parent": "b36edad27d3139cbb0971de1224454311cf20bd4",
+          "fix": "a35de55979193dc307e136d457a53e8fdc4f8aae"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U32.1 to U32.4 are the brief’s. Rows U32.5 to U32.6 were added by this run and registered with them, before any measurement. The observations are of `EnvironmentEndpoint` in the two pinned spring-boot-actuator archives (3.5.14-SNAPSHOT) with Spring Framework 6.2.17 on Temurin 17.0.21+9. The pins are on the 3.5.x line, whose Gradle 8.14.4 does not run on Java 25, so setup built and tested them on Temurin 17.0.21+9 (its J4), and the caller is compiled and run on that JDK too. U32.1 to U32.5 call the endpoint and its web extension directly. U32.6 calls the handler that `WebMvcEndpointHandlerMapping` registers for `GET /actuator/env`, with a request double: it shows the exception Spring MVC’s adapter throws, a response-status exception with status 400 on the merge. No servlet container, dispatcher or HTTP client takes part, so no status line is read, and the 500 of the parent is what a container makes of an exception the handler lets through. The WebFlux and Jersey adapters, the `env/{toMatch}` operation, sanitizing and other patterns that fail to parse are outside the rows. Only the property source named `sample` is read from a report. The class path is the module’s runtime scope as setup recorded it. The sibling jars built from the same two pins differ between the sides in their bytes and not in their entries (setup’s J8); the changed module’s jar alone differs in what it holds. It holds jffi 1.3.9 as two files, the jar and its native classifier, and no library at two versions.",
+  "findings": []
+}
