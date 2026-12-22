@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-22T09:22:02.408Z",
-  "duration_seconds": 3167676,
+  "ended": "2026-12-22T09:44:17.698Z",
+  "duration_seconds": 3169011,
   "stats": {
-    "turns": 4676,
-    "api_calls": 21865,
-    "tool_calls": 19483,
+    "turns": 4678,
+    "api_calls": 21876,
+    "tool_calls": 19496,
     "tool_errors": 198,
     "compactions": 56,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 53584,
-      "output_tokens": 9500613,
-      "cache_read_input_tokens": 6792959961,
-      "cache_creation_input_tokens": 34996219
+      "input_tokens": 53610,
+      "output_tokens": 9510763,
+      "cache_read_input_tokens": 6796265301,
+      "cache_creation_input_tokens": 35026287
     }
   },
   "tools": {
-    "Bash": 18744,
+    "Bash": 18757,
     "SendMessage": 310,
     "Edit": 117,
     "Read": 63,
@@ -920,24 +920,24 @@
     {
       "index": 56,
       "started": "2026-12-22T03:09:37.235Z",
-      "ended": "2026-12-22T09:22:02.408Z",
-      "turns": 21,
-      "api_calls": 72,
+      "ended": "2026-12-22T09:44:17.698Z",
+      "turns": 23,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 186,
-        "output_tokens": 42526,
-        "cache_read_input_tokens": 14999949,
-        "cache_creation_input_tokens": 456909
+        "input_tokens": 212,
+        "output_tokens": 52676,
+        "cache_read_input_tokens": 18305289,
+        "cache_creation_input_tokens": 486977
       },
-      "peak_context_tokens": 284531
+      "peak_context_tokens": 314599
     }
   ],
   "log": {
-    "sha256": "7e4e3722af35f5df8321af6fb202e7aedb1a6a56b3576b83f071e57ffa3c0845",
-    "bytes": 85887015,
-    "lines": 110392,
+    "sha256": "4f076bdcc27dcc74890b8407d8f3004c8b0a9d7808e657b43f97c132ebf65e0e",
+    "bytes": 85994065,
+    "lines": 110485,
     "gzip_bytes": null,
-    "cutId": "ede61ac94c6794fe407443e012266b0a1acbcbc6ad506b43554b299800a2627d",
+    "cutId": "2a06c5e7d59563c17f8d6bc5ec1140efcea95b52688c30189f4ec0ed07282265",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -56460,6 +56460,14 @@
       "summary": "Queue the resolution of 6 readiness request(s) (verification pending)",
       "body": "Jobs: 20261222-093215-resolve-4f281bbe3bfb-u44-build-the-jars, 20261222-093215-resolve-7818e99f67b7-u41-build-the-jars, 20261222-093215-resolve-82bbe78779c1-u45-build-the-jars, 20261222-093215-resolve-ae8343004c42-u45-latin1-build-th, 20261222-093215-resolve-cea7f50487bb-u43-build-the-jars, 20261222-093215-resolve-fa5981dfbe0e-u42-build-the-jars. Each resolves a waiting request. 4f281bbe3bfb for 20261222-092219-boot-u41-u45-resourc-u44-landed-tests-a1e4be07; 7818e99f67b7 for 20261222-092219-boot-u41-u45-resourc-u41-landed-tests-f2be1cc4; 82bbe78779c1 for 20261222-092219-boot-u41-u45-resourc-u45-landed-tests-1ba12563; ae8343004c42 for 20261222-092219-boot-u41-u45-resourc-u45-latin1-landed-te-c01c2129; cea7f50487bb for 20261222-092219-boot-u41-u45-resourc-u43-landed-tests-b7ba8918; fa5981dfbe0e for 20261222-092219-boot-u41-u45-resourc-u42-landed-tests-21f18e46. Admitted by the watcher of the boot-u41-u45-resources-setup run.",
       "log_sha256": "7e4e3722af35f5df8321af6fb202e7aedb1a6a56b3576b83f071e57ffa3c0845"
+    },
+    {
+      "change_id": "pmttqlvswxnpvkzzpvskmunzqvkpkzuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the indexed cases when setup adds one on the same pins",
+      "body": "The setup of boot-u41-u45-resources asks six cases for a brief of five comparisons. The sixth, U45-latin1, runs U45's landed tests again on a JVM whose default charset is ISO-8859-1, because the project's test JVMs default to UTF-8 and would hide the defect. brief_queue.py project-register held the request's cases equal to the comparison index, so it would have refused the whole batch after the proof run had started.\n\nAn extra setup case is now accepted when its source, pull request and revisions are those of an indexed case. It stays test evidence in the setup record and is not registered, reserved or submitted. An extra case on other pins, for another pull request or missing from the setup record still refuses the batch, and the indexed cases must still equal the index in order. llm-dlc/project-proof.md says so.\n\nVerified with a new unit test that fails on the earlier code with the refusal, with the request of that setup (refused before, accepted now), and with python3 lib/tools/test_costs.py run --changed --indirect (207 of 207 suites, 3,452 tests).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4f076bdcc27dcc74890b8407d8f3004c8b0a9d7808e657b43f97c132ebf65e0e"
     }
   ],
   "logs": {
@@ -79701,6 +79709,15 @@
       "lines": 110392,
       "gzip_bytes": null,
       "cutId": "ede61ac94c6794fe407443e012266b0a1acbcbc6ad506b43554b299800a2627d",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "4f076bdcc27dcc74890b8407d8f3004c8b0a9d7808e657b43f97c132ebf65e0e": {
+      "url": null,
+      "bytes": 85994065,
+      "lines": 110485,
+      "gzip_bytes": null,
+      "cutId": "2a06c5e7d59563c17f8d6bc5ec1140efcea95b52688c30189f4ec0ed07282265",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

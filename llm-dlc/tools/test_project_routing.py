@@ -921,6 +921,27 @@ class AsBriefed(unittest.TestCase):
             project_evidence.write(saved, dict(record, asked=[*record["asked"], other]))
             self.assertIn("in order", self.cli())
 
+    def test_an_extra_setup_case_on_an_indexed_comparisons_pins_is_not_registered(self):
+        """boot-u41-u45-resources asked U45's landed tests again on a Latin-1 JVM, as the case U45-latin1 (2026-12-22)."""
+        saved = self.root / self.path.parent / "setup-record.json"
+        cases = list(self.request["cases"])
+        def ask(extra, asked=True):
+            project_evidence.write(self.root / self.path, dict(self.request, cases=[*cases, extra]))
+            project_evidence.write(saved, dict(batch="campaign", request=str(self.path), asked=[*cases, *([extra] if asked else [])]))
+        beside = dict(cases[-1], case="P5-latin1")
+        # Another pin, another pull request on the same pins, or a case missing from the record is still refused.
+        for extra, asked in ((dict(beside, revisions=dict(beside["revisions"], fix="e" * 40)), True),
+                             (dict(beside, pullRequest=URL[:-1] + "9"), True), (beside, False)):
+            ask(extra, asked)
+            self.assertIn("in order", self.cli())
+        self.assertFalse((self.root / project_pr.PROJECTS).exists())
+        ask(beside)
+        rows = self.cli(success=True)
+        self.assertEqual([row["url"] for row in rows], [pair["url"] for pair in self.pairs])
+        self.assertEqual([row["setup"]["case"] for row in rows], ["P1", "P2", "P3", "P4", "P5"])
+        parent, = brief_queue.read(self.home)["entries"]
+        self.assertEqual(parent["ownedCases"], [str(project_pr.folder(pair)) for pair in self.pairs])
+
     def test_registered_domain_owns_the_whole_observation_batch_across_replays(self):
         import os
         import pipeline

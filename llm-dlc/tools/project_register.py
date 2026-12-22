@@ -112,11 +112,17 @@ def prepare(root, request_path, body, run):
         return row["case"], row["source"], row["pullRequest"], row["revisions"]
 
     by_case = {case["case"]: identity(case) for case in cases}
+    # Setup may ask an indexed comparison again under a name of its own, such as its landed tests on a
+    # JVM with another default charset. That case is test evidence on the same pins. It is not registered.
+    indexed = {name for name, _ in index}
+    pins = [by_case[name][1:] for name in names if name in indexed]
+    cases = [case for case in cases if case["case"] in indexed]
     # The record has one row for each task asked: a case set up again by a second task has two,
     # both with the case's own pins. Each case is still registered once, in the request's order.
     if (record["request"] != str(request_path) or record["batch"] != request["batch"]
             or len(by_case) != len(names)
-            or names != [name for name, _ in index]
+            or [case["case"] for case in cases] != [name for name, _ in index]
+            or any(by_case[name][1:] not in pins for name in names if name not in indexed)
             or set(by_case) != {row["case"] for row in record["asked"]}
             or any(identity(row) != by_case[row["case"]] for row in record["asked"])):
         raise Problem("setup must match all cases of the admitted comparison index in order")

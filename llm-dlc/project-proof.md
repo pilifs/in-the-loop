@@ -54,6 +54,8 @@ python3 llm-dlc/tools/brief_queue.py project-register verification/setups/BATCH/
 The admitted durable brief needs a `## Comparison index` table with the case in the first column and
 its backtick-quoted `Decision SHA-256` in the last. Include each distinct PR once in setup order.
 A case that setup prepared with several tasks on the same pins is still registered once.
+Setup may add a case of its own on the exact pins of an indexed one, such as the same landed tests on another JVM.
+It stays test evidence in the setup record and is not registered. On any other pins it stops registration.
 The command reopens the input lock, checks the parent and landing on the local first-parent chain
 and reproduces each executable routing decision from both pinned trees. A mismatched case, digest,
 workspace or owner stops registration. A missing object goes back to setup.
