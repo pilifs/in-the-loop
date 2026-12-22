@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T06:42:21.920Z",
-  "duration_seconds": 551939,
+  "ended": "2026-12-22T06:52:51.231Z",
+  "duration_seconds": 552569,
   "stats": {
     "turns": 19,
-    "api_calls": 804,
-    "tool_calls": 859,
+    "api_calls": 830,
+    "tool_calls": 885,
     "tool_errors": 12,
     "compactions": 7,
     "peak_context_tokens": 563357,
     "usage": {
-      "input_tokens": 1614,
-      "output_tokens": 1357090,
-      "cache_read_input_tokens": 239505921,
-      "cache_creation_input_tokens": 3687929
+      "input_tokens": 1666,
+      "output_tokens": 1407943,
+      "cache_read_input_tokens": 245387148,
+      "cache_creation_input_tokens": 3789383
     }
   },
   "tools": {
-    "Bash": 807,
+    "Bash": 832,
     "Read": 26,
-    "Write": 20,
+    "Write": 21,
     "Edit": 6
   },
   "files_touched": [
@@ -52,6 +52,7 @@
     "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/U34/PublicCaller.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/U35/PublicCaller.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/answers.py",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/page.template.md",
     "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/plans.py",
     "llm-dlc/loops/boot-u06-u10-json-conversion-results.md",
     "llm-dlc/project-proof.md",
@@ -162,24 +163,24 @@
     {
       "index": 7,
       "started": "2026-12-22T06:34:35.916Z",
-      "ended": "2026-12-22T06:42:21.920Z",
+      "ended": "2026-12-22T06:52:51.231Z",
       "turns": 0,
-      "api_calls": 39,
+      "api_calls": 65,
       "usage": {
-        "input_tokens": 78,
-        "output_tokens": 34644,
-        "cache_read_input_tokens": 4575288,
-        "cache_creation_input_tokens": 164803
+        "input_tokens": 130,
+        "output_tokens": 85497,
+        "cache_read_input_tokens": 10456515,
+        "cache_creation_input_tokens": 266257
       },
-      "peak_context_tokens": 180179
+      "peak_context_tokens": 281633
     }
   ],
   "log": {
-    "sha256": "8577bf5300ab70d1433d00cdaa80662ef75c4ad383707238138b5c3b2c9b02d7",
-    "bytes": 7789925,
-    "lines": 5887,
+    "sha256": "60f97b6e04fecccad28c00bd73846304ae9bcc723001ee8b1df20e77b8eb33ad",
+    "bytes": 8064242,
+    "lines": 6070,
     "gzip_bytes": null,
-    "cutId": "9d23df59650f52243955cd03b0cf1ab7d829775dde78604ec8451b323da6c0e7",
+    "cutId": "6d1d97ef3596e13d0e21933ab742efbb79d644e93f55e0b5a373f8760ca7ff76",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -384,6 +385,14 @@
       "summary": "Record the evidence on gRPC overall health when it is disabled",
       "body": "Row U35.5 of boot-u31-u35-actuator was registered before measurement as a remaining defect of Spring Boot #50799, and both sides matched: with spring.grpc.server.health.include-overall-health=false and an indicator DOWN, a client that asks the context's own gRPC health service for the overall name is told NOT_SERVING on the parent d107f342f06b, where the property is ignored, and SERVING on the landing ace30667b88c, where nothing is sent for that name and gRPC Java's first value stays. The staged review raised RC-d45a747ada for it.\n\nThe notes in the U35 case folder give the reproduction, the bounding rows U35.1, U35.3 and U35.4, the pinned source lines of Spring Boot and gRPC Java 1.81.0 that explain the difference, the reading for and against a defect (the reference documentation and the gRPC health checking protocol against the pull request's stated purpose and gRPC Java's default), who can reach it, the limits, and the upstream state on 22 December 2026: no report found, nothing prepared for upstream.\n\nVerified: the five observation jobs of batch boot-u31-u35-actuator-observations passed and were collected in 2511e612b16d; an audit compared all 60 observations of the staged reviews with the registered plans, all equal. Every cited link answered 200. doc_links.py --changed found 0 unresolved links, and the direct tests passed (12 suites, 240 tests).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "8577bf5300ab70d1433d00cdaa80662ef75c4ad383707238138b5c3b2c9b02d7"
+    },
+    {
+      "change_id": "pzrknrppzrzzkxmsumllvzpyqqltyqvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report the results of five Spring Boot actuator comparisons",
+      "body": "The results page of boot-u31-u35-actuator accounts for all five merged pull requests (#50373, #49942, #50273, #51441, #50799) and for 30 histories: the brief's 20 rows and 10 this run added and registered before measurement. All 60 observations on the two original revisions of each pair matched the registered predictions. Twenty-one histories changed and nine stayed the same, seven of them independent controls, and nothing differed unexpectedly. There is no bounded proof and no checker counterexample; every result is a finite JVM observation.\n\nOne added row, U35.5, matched the prediction of a problem that remains after #50799: with overall gRPC health disabled, a client that asks the context's own health service for the overall name is always told SERVING, also while an indicator is DOWN. It is investigated once and held as RC-d45a747ada (ambiguous, impact plausible, no upstream report found). The frozen assessment request is in the private cache for the watcher to record after landing. Nothing is prepared for upstream.\n\nThe page gives each case's table, discussion, scope and reused fixtures with their paths and revisions, the setup and job tables with the receipts' three times, the checks on the evidence, why no symbolic attempt was made, the state of publication with the staged digests, and what waits for the watcher or the user.\n\nVerified: the five observation jobs passed and were collected in 2511e612b16d. An audit compared three readings of every outcome with the plans, and the 1,890 launch entries with setup's record: 1,866 by bytes, and 24 archives of the 3.5.x cases entry by entry. The reviews were staged again after the notes commit: four kept their digests and U35's gained its link to the notes. doc_links.py --changed found 0 unresolved links, doc_links.py --result resolves the brief to this page, and sync.py scan reports no error and no warning.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "60f97b6e04fecccad28c00bd73846304ae9bcc723001ee8b1df20e77b8eb33ad"
     }
   ],
   "logs": {
@@ -609,6 +618,15 @@
       "lines": 5887,
       "gzip_bytes": null,
       "cutId": "9d23df59650f52243955cd03b0cf1ab7d829775dde78604ec8451b323da6c0e7",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "60f97b6e04fecccad28c00bd73846304ae9bcc723001ee8b1df20e77b8eb33ad": {
+      "url": null,
+      "bytes": 8064242,
+      "lines": 6070,
+      "gzip_bytes": null,
+      "cutId": "6d1d97ef3596e13d0e21933ab742efbb79d644e93f55e0b5a373f8760ca7ff76",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
