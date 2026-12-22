@@ -6,9 +6,9 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**160 candidates** from 93 reviews of 85 pull requests: 38 regression candidate(s) on a merged revision, 87 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
+**161 candidates** from 94 reviews of 86 pull requests: 39 regression candidate(s) on a merged revision, 87 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
 
-**Confirmation coverage** · 7 of 131 eligible candidates reviewed · 2 confirmed external findings from 2 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
+**Confirmation coverage** · 7 of 132 eligible candidates reviewed · 2 confirmed external findings from 2 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
 
 ## Assessed candidates
 
@@ -55,7 +55,7 @@ Each decision names its scope. A review may leave impact open.
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (38)
+### Changed by the merge, not yet classified (39)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -189,6 +189,10 @@ The merge changed each of these. One classified a regression is ready to be conf
   Parent should give once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true. Landed should give once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true.
   Parent `158b64c235ec` returned `once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true`. Merge `cec580d01b3f` returned `once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true`.
   [Review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/review.md#remaining-defect--q7) · [Evidence](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/observations.json) · not revisited, not in the [newest review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/assessments/first-evidence-v1/review.md) of this pair of revisions
+- <a id="rc-7573bff741"></a>**`RC-7573bff741`** · [spring-projects/spring-boot #50432](https://github.com/spring-projects/spring-boot/pull/50432) · `U30.5` (Remaining defect) · registered as a defect; the two revisions differ
+  The configurer assigns nothing and the flag stays true → the configurer assigns false and the flag is false.
+  Parent `42e725db10c0` returned `set to true by the application, then configured: configurer's leave-group calls=[] / leaveGroupOnClose=true / autoStartup=false / auto-startup calls=[false]`. Merge `66b7a98edcdd` returned `set to true by the application, then configured: configurer's leave-group calls=[false] / leaveGroupOnClose=false / autoStartup=false / auto-startup calls=[false]`.
+  [Review](projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/review.md#remaining-defect--u305) · [Evidence](projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/runs/20261222-040059-boot-u26-u30-transac-u30-26a6a8d5/observations.json)
 - <a id="rc-7fec332c3a"></a>**`RC-7fec332c3a`** · [spring-projects/spring-boot #52282](https://github.com/spring-projects/spring-boot/pull/52282) · `B08.5` (Remaining defect) · registered as a defect; the two revisions differ
   The lazy owner changes from text/html to text/x-demo. Expect the view to return null then text/x-demo on the parent, and text/html twice on the landing. Under live view semantics each revision misses one read.
   Parent `6e3602f4a3d2` returned `view=null -> text/x-demo / owner=text/html -> text/x-demo / previous=text/html original=text/html`. Merge `aaca41eb4262` returned `view=text/html -> text/html / owner=text/html -> text/x-demo / previous=text/html original=text/html`.
