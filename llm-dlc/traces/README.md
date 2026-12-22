@@ -20,7 +20,7 @@ The [procedure](../README.md#procedure-for-agents) says how traces are made, and
 | Tokens written | 132,691,810 |
 | Tokens read | 47,212,301,005 (98.8% from cache) |
 | Commits with a trace | 9,212 |
-| Log snapshots | 12,081 (129426.1 MB gzipped, 10,401 uploaded) |
+| Log snapshots | 12,081 (129539.1 MB gzipped, 10,401 uploaded) |
 | Rendered when `main` was | `c35673ddba71`, promotion `20261219T214416Z-c35673ddba71` |
 
 ## Sessions
@@ -11326,12 +11326,12 @@ Logs are immutable snapshots: each commit points at the log as it stood when the
 | [`01a28f14`](01a28f14-626d-74e2-bfd5-5f18cfccbe5f/summary.md) | 9 | 0 | 4.8 MB | `a76e79fb6d57`, not uploaded |
 | [`01a290a2`](01a290a2-756e-7441-8e2e-e8e2cddf2275/summary.md) | 113 | 0 | 752.1 MB | `30ee6651d159`, not uploaded |
 | [`4aaf3a48`](4aaf3a48-4aae-4dc9-9431-14df13f213f3/summary.md) | 1 | 0 | 0.2 MB | `a326c8c3ae77`, not uploaded |
-| [`01a2951c`](01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | 137 | 0 | 468.8 MB | `6d1b2b93066f`, not uploaded |
+| [`01a2951c`](01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | 137 | 0 | 549.4 MB | `6d1b2b93066f`, not uploaded |
 | [`2774e682`](2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) | 16 | 0 | 30.9 MB | `d9cd42511af8`, not uploaded |
 | [`01a2995d`](01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) | 6 | 0 | 2.5 MB | `1d5e2b370bc7`, not uploaded |
 | [`01a299d0`](01a299d0-80c4-7242-85d3-e73c0f342578/summary.md) | 32 | 0 | 47.8 MB | `ae8deddebb2d`, not uploaded |
 | [`98159796`](98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 24 | 0 | 19.4 MB | `08821b445d6a`, not uploaded |
-| [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) | 28 | 0 | 17.3 MB | `f67ae923a46a`, not uploaded |
+| [`7d663278`](7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) | 28 | 0 | 49.8 MB | `f67ae923a46a`, not uploaded |
 | [`01a29aa3`](01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) | 9 | 0 | 3.1 MB | `52587a29956f`, not uploaded |
 | [`48fe74fc`](48fe74fc-51da-4bb8-ad49-791394cfdd40/summary.md) | 3 | 0 | 0.4 MB | `e6fe870c4e07`, not uploaded |
 | [`1fdad778`](1fdad778-5390-44fc-ad06-37c6f0a3db69/summary.md) | 4 | 0 | 0.5 MB | `d801e17590e9`, not uploaded |
