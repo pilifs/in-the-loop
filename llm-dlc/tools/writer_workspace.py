@@ -427,10 +427,10 @@ def _retire_resolution(authority, name, folder, incoming, receipt):
 
 
 def _rehearse(services, authority, old, candidate, producer_root):
-    """Run admission's own checks on a candidate that nobody submits. A log from before cuts is archived as usual."""
+    """Check a candidate without submitting it or sealing legacy logs."""
     from writer_checks import Evidence
 
-    check = Evidence(authority, services, producer_root=producer_root)
+    check = Evidence(authority, services, producer_root=producer_root, preview=True)
     tree = authority.call("show", "-s", "--format=%T", candidate).decode().strip()
     request = {"before": old, "candidate": candidate, "tree": tree, "paths": authority.changes(old, candidate),
                "policy": check.policy(candidate)}

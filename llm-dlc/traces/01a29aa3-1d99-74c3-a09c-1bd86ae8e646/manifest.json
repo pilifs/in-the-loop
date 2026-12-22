@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-22T23:05:56.585Z",
-  "duration_seconds": 89984,
+  "ended": "2026-12-22T23:11:20.736Z",
+  "duration_seconds": 90308,
   "stats": {
     "turns": 3,
-    "api_calls": 497,
-    "tool_calls": 981,
-    "tool_errors": 13,
+    "api_calls": 527,
+    "tool_calls": 1051,
+    "tool_errors": 18,
     "compactions": 1,
-    "peak_context_tokens": 334072,
+    "peak_context_tokens": 361939,
     "usage": {
-      "input_tokens": 976907,
-      "output_tokens": 151588,
-      "cache_read_input_tokens": 97436505,
+      "input_tokens": 1005750,
+      "output_tokens": 163021,
+      "cache_read_input_tokens": 107870049,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 486,
-    "Bash": 432,
-    "apply_patch": 55,
+    "exec": 516,
+    "Bash": 464,
+    "apply_patch": 63,
     "sleep": 7,
     "send_message_to_user_async": 1
   },
@@ -68,10 +68,14 @@
     "~/.cache/in-the-loop/main4-python-review/storage/engine/tests/event_engine.rs",
     "~/.cache/in-the-loop/main4-python-review/storage/engine/work/src/rules.rs",
     "~/.cache/in-the-loop/main4-python-review/storage/engine/work/src/view.rs",
+    "~/.cache/in-the-loop/main4-writer-review/probe/test_capture_store.py",
     "~/.cache/in-the-loop/main4-writer-review/probe/test_commit_writer.py",
+    "~/.cache/in-the-loop/main4-writer-review/probe/test_workspaces.py",
     "~/.cache/in-the-loop/main4-writer-review/probe/test_writer_merges.py",
+    "~/.cache/in-the-loop/main4-writer-review/probe/test_writer_private.py",
     "~/.cache/in-the-loop/main4-writer-review/probe/trace_publication.py",
     "~/.cache/in-the-loop/main4-writer-review/probe/writer_checks.py",
+    "~/.cache/in-the-loop/main4-writer-review/probe/writer_commit.py",
     "~/.cache/in-the-loop/main4-writer-review/probe/writer_workspace.py",
     "~/code/in-the-loop-itl-prealpha-review/engine/cli/README.md",
     "~/code/in-the-loop-itl-prealpha-review/engine/cli/build.rs",
@@ -82,10 +86,14 @@
     "~/code/in-the-loop-itl-prealpha-review/engine/python/itl_catalog.py",
     "~/code/in-the-loop-itl-prealpha-review/engine/python/test_catalog.py",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/specification.md",
+    "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/artifacts.py",
+    "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/sync_commands/writer.py",
+    "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/test_artifacts.py",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/test_capture_store.py",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/test_commit_writer.py",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/test_writer_merges.py",
-    "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/writer_checks.py"
+    "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/writer_checks.py",
+    "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/writer_workspace.py"
   ],
   "context_windows": [
     {
@@ -105,24 +113,24 @@
     {
       "index": 1,
       "started": "2026-12-22T16:26:13.451Z",
-      "ended": "2026-12-22T23:05:56.585Z",
+      "ended": "2026-12-22T23:11:20.736Z",
       "turns": 2,
-      "api_calls": 213,
+      "api_calls": 243,
       "usage": {
-        "input_tokens": 326057,
-        "output_tokens": 72439,
-        "cache_read_input_tokens": 39760646,
+        "input_tokens": 354900,
+        "output_tokens": 83872,
+        "cache_read_input_tokens": 50194190,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 333490
+      "peak_context_tokens": 361939
     }
   ],
   "log": {
-    "sha256": "e8b29185836916719bcd02de0e4435401fd1c0f5239711839d6e51aac551bd07",
-    "bytes": 5513752,
-    "lines": 4036,
+    "sha256": "c6e9dd156fb869615d7f467ca95682b1c0b924dd62b0d545fa5823cb1532e7b3",
+    "bytes": 5768460,
+    "lines": 4319,
     "gzip_bytes": null,
-    "cutId": "4e280c7267e40aa7d7f2c57db702343a0582344d01566bb2facd1d748c355caa",
+    "cutId": "1401a0be6ba1ec29ddca80c3b377ff3e631c1ea84fb4d15ed442599a58046f98",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -223,6 +231,14 @@
       "summary": "Recheck writer ownership and the selected head after a preview",
       "body": "Combine the completed writer changes with streaming custody and scope checks. A preview could succeed while the intake barrier was paused or after ownership or the selected producer changed. Check these conditions again at the end of the scan. Retry a moving canonical line within the same three attempts as a landing and discard the disposable merge on every path.\n\nThe paused and changed-producer cases failed on the previous revision. The new cases include advancing the line during preview. All 596 tests across 29 directly selected suites passed and the guide check found no errors.",
       "log_sha256": "e8b29185836916719bcd02de0e4435401fd1c0f5239711839d6e51aac551bd07"
+    },
+    {
+      "change_id": "szplonnxqntkvtppwurkkrlonlknrmlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep landing previews from archiving legacy logs",
+      "body": "A preview used the same sealing operation as admission for logs that predate segmented capture. It could register a permanent occurrence against a disposable merge and queue transfer. Use a read-only journal or an empty in-memory schema to inspect closure, encoding, content, length and space. Actual admission keeps the existing custody path.\n\nThe reproduction went from one new occurrence and two objects per first preview to no records or retained bytes. Actual admission still sealed the log. All 740 tests across 37 selected suites and the guide checks passed.",
+      "log_sha256": "c6e9dd156fb869615d7f467ca95682b1c0b924dd62b0d545fa5823cb1532e7b3"
     }
   ],
   "logs": {
@@ -331,6 +347,15 @@
       "lines": 4036,
       "gzip_bytes": null,
       "cutId": "4e280c7267e40aa7d7f2c57db702343a0582344d01566bb2facd1d748c355caa",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "c6e9dd156fb869615d7f467ca95682b1c0b924dd62b0d545fa5823cb1532e7b3": {
+      "url": null,
+      "bytes": 5768460,
+      "lines": 4319,
+      "gzip_bytes": null,
+      "cutId": "1401a0be6ba1ec29ddca80c3b377ff3e631c1ea84fb4d15ed442599a58046f98",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

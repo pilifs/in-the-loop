@@ -29,8 +29,9 @@ def _in_scope(path, scope):
 
 
 class Evidence:
-    def __init__(self, authority, services, *, producer_root=None):
+    def __init__(self, authority, services, *, producer_root=None, preview=False):
         self.authority, self.s = authority, services
+        self.preview = preview
         self.producer_root = Path(producer_root or authority.root)
         self.binding_index = authority.baseline().get("bindingIndex") if authority.ref(BASE) else None
 
@@ -174,6 +175,11 @@ class Evidence:
         if not path.is_file():
             path = self.producer_root / "llm-dlc" / "traces" / session / "logs" / (digest + ".jsonl.gz")
         try:
+            if self.preview:
+                length = archive.check_log(path, digest)
+                if row.get("bytes") not in (None, length):
+                    raise WriterError(f"trace custody length differs from the binding {session} {digest}")
+                return None  # A preview produces no custody receipt.
             record = archive.seal_log(
                 path, digest, f"traces/{session}/{digest}.jsonl", session=session, source={"commit": candidate}
             )
@@ -228,11 +234,14 @@ class Evidence:
         if bindings:
             if artifacts.off():
                 raise WriterError("required local trace custody is switched off")
-            with contextlib.closing(artifacts.Archive()) as archive:
+            with contextlib.closing(artifacts.LogPreview() if self.preview else artifacts.Archive()) as archive:
                 receipts = [self.custody(archive, *b, new) for b in bindings]
+        integrity = {"status": "passed", "errors": 0, "commits": len(commits), "bindings": len(receipts)}
+        if self.preview:
+            return {"integrity": integrity}
         return {
             "checkedBase": old,
-            "integrity": {"status": "passed", "errors": 0, "commits": len(commits), "bindings": len(receipts)},
+            "integrity": integrity,
             "candidate": new,
             "tree": request["tree"],
             "exposure": stats,

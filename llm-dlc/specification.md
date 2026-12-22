@@ -589,6 +589,8 @@ against the observed tip and submit a new attempt under the same logical key.
 From integration, `sync.py writer land-candidate WORKSPACE|REV [--message TEXT] [--dry-run | --prepare-on-conflict]` selects the committed producer revision.
 A workspace needs one committed head, which can itself be a merge.
 `--dry-run` merges and runs the admission checks like a landing, then drops the merge and submits nothing.
+For a legacy gzip log it verifies the bytes, any sealed encoding and available space without creating an archive
+occurrence or queuing a transfer. A real landing checks again and takes custody of the log.
 It exits 1 with the reason if the landing would be refused. A preview checks that intake is active
 and rechecks ownership, the selected head and the writer generation after the scan.
 If the canonical line moves, the preview retries against the new tip up to the same three attempts as a landing.
