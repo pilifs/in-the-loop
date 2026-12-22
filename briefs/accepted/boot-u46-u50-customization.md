@@ -481,14 +481,14 @@ Not yet executed.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
-| setup | 1 | original | running | claude / claude-opus-5-6 (high) | `3bb364d1-378` | unknown | `msspqlrnprvz` |
+| setup | 1 | original | established | claude / claude-opus-5-6 (high) | `3bb364d1-378` | $3.71 | `0b511bca5b8d` |
 
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
-| setup | running | new | phase-start | `3bb364d1-3782-487e-b6d7-813681bb702a` | — |
+| setup | completed | new | phase-start | `3bb364d1-3782-487e-b6d7-813681bb702a` | — |
 | domain | deferred | previous | phase-start | `previous` | — |
 | review | inactive | disabled | admission | `—` | — |
 
@@ -503,13 +503,27 @@ Not yet executed.
 | 2026-12-21T13:10:34Z | 4 → 5 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle. |
 | 2026-12-21T22:21:37Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 | 2026-12-21T23:18:15Z | 6 → 7 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
+| 2026-12-22T12:15:52Z | 7 → 7 | setup-handoff | boot-u46-u50-customization-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u46-u50-customization-setup.md |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-22T12:15:52Z",
+      "causalOrder": [
+        "2026-12-22T12:15:52Z",
+        "setup-ann-4995e8207ed6cf96"
+      ],
+      "digest": "4995e8207ed6cf961253b483132ef2316d3c677aeb88fad8580c8c818d016a96",
+      "eventId": "setup-ann-4995e8207ed6cf96",
+      "kind": "setup-annotation",
+      "record": "llm-dlc/loops/boot-u46-u50-customization-setup.md",
+      "setupRun": "boot-u46-u50-customization-setup"
+    }
+  ],
   "appliedEvents": {
     "ev-10f97125239bd46c": {
       "at": "2026-12-15T17:59:40Z",
@@ -539,6 +553,24 @@ Not yet executed.
       "at": "2026-12-15T06:13:48Z",
       "kind": "settings-change"
     },
+    "land-bind-3645f143a24770": {
+      "at": "2026-12-22T12:15:52Z",
+      "causalOrder": [
+        "2026-12-22T12:15:52Z",
+        "1-land",
+        "3645f143a24770"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-run-3645f143a24770": {
+      "at": "2026-12-22T12:15:52Z",
+      "causalOrder": [
+        "2026-12-22T12:15:52Z",
+        "1-land",
+        "3645f143a24770"
+      ],
+      "kind": "run-recorded"
+    },
     "launch-bind-b2f9ae9209f7ef": {
       "at": "2026-12-22T11:26:04Z",
       "causalOrder": [
@@ -556,6 +588,14 @@ Not yet executed.
         "b2f9ae9209f7ef"
       ],
       "kind": "run-recorded"
+    },
+    "setup-ann-4995e8207ed6cf96": {
+      "at": "2026-12-22T12:15:52Z",
+      "causalOrder": [
+        "2026-12-22T12:15:52Z",
+        "setup-ann-4995e8207ed6cf96"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-u46-u50-customization",
@@ -955,6 +995,26 @@ Not yet executed.
       "priorDefinitionSha256": "97865383dba548b716ca954f8ec07563441d00fe96c19293e54ac98995d340a6",
       "priorRevision": 6,
       "reason": "Use the current reviewer instructions, which run the indirect tests once before a landing."
+    },
+    {
+      "actor": "boot-u46-u50-customization-setup",
+      "affected": [
+        "annotations.setupRecord"
+      ],
+      "at": "2026-12-22T12:15:52Z",
+      "causalOrder": [
+        "2026-12-22T12:15:52Z",
+        "setup-ann-4995e8207ed6cf96"
+      ],
+      "changes": [],
+      "eventId": "setup-ann-4995e8207ed6cf96",
+      "eventRef": "4995e8207ed6cf961253b483132ef2316d3c677aeb88fad8580c8c818d016a96",
+      "kind": "setup-handoff",
+      "newDefinitionSha256": "0a781805751446d15b9f1e9e4bc14ec5d129f57c0b42562f74bab673a7204589",
+      "newRevision": 7,
+      "priorDefinitionSha256": "0a781805751446d15b9f1e9e4bc14ec5d129f57c0b42562f74bab673a7204589",
+      "priorRevision": 7,
+      "reason": "Attached setup record annotation from llm-dlc/loops/boot-u46-u50-customization-setup.md"
     }
   ],
   "definitionSha256": "0a781805751446d15b9f1e9e4bc14ec5d129f57c0b42562f74bab673a7204589",
@@ -973,26 +1033,33 @@ Not yet executed.
   },
   "runs": [
     {
-      "at": "2026-12-22T11:26:04Z",
+      "at": "2026-12-22T12:15:52Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "msspqlrnprvzkopymwtmxsolpwklsrlv",
       "briefRevision": 7,
       "causalOrder": [
-        "2026-12-22T11:26:04Z",
-        "0-launch",
-        "b2f9ae9209f7ef"
+        "2026-12-22T12:15:52Z",
+        "1-land",
+        "3645f143a24770"
       ],
       "client": "claude",
       "definitionSha256": "0a781805751446d15b9f1e9e4bc14ec5d129f57c0b42562f74bab673a7204589",
       "effort": "high",
-      "eventId": "launch-run-b2f9ae9209f7ef",
+      "endedAt": "2026-12-22T12:15:17Z",
+      "eventId": "land-run-3645f143a24770",
+      "landedRevision": "0b511bca5b8df053d2f9b924ffc15edda40f16e2",
       "model": "claude-opus-5-6",
       "phase": "setup",
       "runId": "boot-u46-u50-customization-setup",
       "session": "3bb364d1-3782-487e-b6d7-813681bb702a",
       "startedAt": "2026-12-22T11:26:04Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-u46-u50-customization-setup/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 3.7072
+      },
       "workspace": "foundation-domain-streams"
     }
   ],
@@ -1004,19 +1071,19 @@ Not yet executed.
       "state": "inactive"
     },
     {
-      "at": "2026-12-22T11:26:04Z",
+      "at": "2026-12-22T12:15:52Z",
       "attempt": 1,
       "baseRevision": "msspqlrnprvzkopymwtmxsolpwklsrlv",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-22T11:26:04Z",
-        "0-launch",
-        "b2f9ae9209f7ef"
+        "2026-12-22T12:15:52Z",
+        "1-land",
+        "3645f143a24770"
       ],
       "client": "claude",
       "definitionSha256": "0a781805751446d15b9f1e9e4bc14ec5d129f57c0b42562f74bab673a7204589",
       "effort": "high",
-      "eventId": "launch-bind-b2f9ae9209f7ef",
+      "eventId": "land-bind-3645f143a24770",
       "hostAdmission": {
         "admitted": {
           "cycles": null,
@@ -1028,6 +1095,7 @@ Not yet executed.
           "memory": "20G"
         }
       },
+      "landedRevision": "0b511bca5b8df053d2f9b924ffc15edda40f16e2",
       "model": "claude-opus-5-6",
       "phase": "setup",
       "requestedSession": "new",
@@ -1039,7 +1107,7 @@ Not yet executed.
       "revision": 7,
       "run": "boot-u46-u50-customization-setup",
       "selectionRule": "new",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     },
     {
