@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-22T15:49:27Z",
-  "duration_seconds": 648338,
+  "ended": "2026-12-22T16:00:27Z",
+  "duration_seconds": 648998,
   "stats": {
     "turns": 13,
-    "api_calls": 1701,
-    "tool_calls": 2477,
+    "api_calls": 1709,
+    "tool_calls": 2487,
     "tool_errors": 100,
     "compactions": 14,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 10973296,
-      "output_tokens": 1540637,
-      "cache_read_input_tokens": 484850137,
+      "input_tokens": 10998736,
+      "output_tokens": 1546415,
+      "cache_read_input_tokens": 487565645,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 1155,
-    "Bash": 767,
+    "Read": 1158,
+    "Bash": 772,
     "manage_task": 300,
-    "Edit": 205,
-    "Write": 50
+    "Edit": 206,
+    "Write": 51
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -132,6 +132,7 @@
     "~/.cache/in-the-loop/lean-probe/stage/prepare_wave1.py",
     "~/.cache/in-the-loop/lean-probe/stage/write_results_page.py",
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-5a-manifest.json",
+    "~/.cache/in-the-loop/tmp/registered-schedule-checks-5a-v3-manifest.json",
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-5b-manifest.json",
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-5b-v2-manifest.json",
     "~/.cache/in-the-loop/tmp/registered-schedule-checks-6-manifest.json",
@@ -337,24 +338,24 @@
     {
       "index": 14,
       "started": "2026-12-22T15:18:37Z",
-      "ended": "2026-12-22T15:49:27Z",
+      "ended": "2026-12-22T16:00:27Z",
       "turns": 0,
-      "api_calls": 86,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 393974,
-        "output_tokens": 55841,
-        "cache_read_input_tokens": 16644336,
+        "input_tokens": 419414,
+        "output_tokens": 61619,
+        "cache_read_input_tokens": 19359844,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 331855
+      "peak_context_tokens": 349102
     }
   ],
   "log": {
-    "sha256": "f45389f61947628c05e9f1a782f9f10a73d64c094b7eff382de7a43d7703de68",
-    "bytes": 21032745,
-    "lines": 4378,
+    "sha256": "3cf226f7bc6860a53da5c0f0f40e109c2ff2662965945c481137012704efef06",
+    "bytes": 21078322,
+    "lines": 4397,
     "gzip_bytes": null,
-    "cutId": "8c5675f1f56440563f7fa52577a566835eaf4f635211c7329363ab26ab9243ed",
+    "cutId": "18b296a432b5e9c5d7785e0cc6e28d5174b59148696eb1222cff88a77ab0871e",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -591,6 +592,14 @@
       "summary": "Submit PR #181 reuseModel Lean review, 5-archive transfer v2, and guide updates (verification pending)",
       "body": "Register second Lean consumer checksum-view-pr-181 (job 20261222-153500-checksum-view-pr-181-first-2c6e25a8) reusing the staged checksum-view-lz4-releases mathematical model (08cc8ae85307) with zero kernel executions across PR #181 base, mask-only, and head on the frozen xxh32-checksum-view.lean-recipe.json recipe and frozen lib/python/checksum_view.py.\n\nAdd five-archives-registration.json aligning archive paths with readiness a45c53fec010's mounted archived-inputs while preserving all SHA-256 digests, resubmit 5-archive transfer evaluation registered-schedule-checks-6-transfer-v2 (job 20261222-154600-registered-schedule-five-archives-afacddfb), and update lib/README.md and llm-dlc/project-proof.md with minimal usage examples.\n\nVerified directly via doc_links.py --changed (222 guides, 0 unresolved links) and test_costs.py run --changed (run 4ebe39148c624fe8a1962f55a3a46028: 10 targets, 226 tests clean-pass).",
       "log_sha256": "f45389f61947628c05e9f1a782f9f10a73d64c094b7eff382de7a43d7703de68"
+    },
+    {
+      "change_id": "ynsymxsmnyyrsxpuntnmumtyzmkunpwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Strip custom pipe line separator from CLI 443 JVM readback and resubmit (verification pending)",
+      "body": "Strip the custom '|' trailing line separator produced by System.out.println under -Dline.separator=| in cli_443.py and submit registered-schedule-checks-5a-v3 (job 20261222-160000-registered-schedule-cli-443-79eba79d) without touching lib/ (test_costs.py run --changed run 015278add0d541ec8f7541027d163df9).",
+      "log_sha256": "3cf226f7bc6860a53da5c0f0f40e109c2ff2662965945c481137012704efef06"
     }
   ],
   "logs": {
@@ -834,6 +843,15 @@
       "lines": 4378,
       "gzip_bytes": null,
       "cutId": "8c5675f1f56440563f7fa52577a566835eaf4f635211c7329363ab26ab9243ed",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "3cf226f7bc6860a53da5c0f0f40e109c2ff2662965945c481137012704efef06": {
+      "url": null,
+      "bytes": 21078322,
+      "lines": 4397,
+      "gzip_bytes": null,
+      "cutId": "18b296a432b5e9c5d7785e0cc6e28d5174b59148696eb1222cff88a77ab0871e",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }

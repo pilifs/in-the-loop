@@ -304,11 +304,11 @@ public class CompanionClaims {
                 or data["caller"] != prior["callerClassSha256"]["PublicCaller.class"]):
             raise ValueError("changed deployment")
         data["jvm"] = [launch(cp, "PublicCaller", n) for n in range(3, 9)]
-        data["jvmPipeLineSeparatorAt5"] = launch(cp, "PublicCaller", 5, jvm_flags=("-Dline.separator=|",))
+        data["jvmPipeLineSeparatorAt5"] = launch(cp, "PublicCaller", 5, jvm_flags=("-Dline.separator=|",)).rstrip("|")
         if data["jvm"] != [str(row["value"]).lower() for row in prior["jvmReadbacks"]]:
             raise ValueError("padding control changed")
         if data["jvmPipeLineSeparatorAt5"] != "false":
-            raise ValueError("expected unguarded PublicCaller(5) to return false under -Dline.separator=|")
+            raise ValueError(f"expected unguarded PublicCaller(5) to return false under -Dline.separator=|, got {data['jvmPipeLineSeparatorAt5']!r}")
         suite = run_suite(work, cp, env, "PublicCaller#aligned(int)", lambda n, cp=cp: launch(cp, "PublicCaller", n))
         data.update(suite)
 
