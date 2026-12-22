@@ -7,8 +7,9 @@ use itl_standard::{Invocation, Oid, Outcome};
 use std::{collections::HashMap, env, ffi::OsString, fs, io::{ErrorKind, Write}, os::unix::fs::MetadataExt, path::Path};
 
 const GUIDE: &str = ".itl/README.md";
+const SETTINGS: &str = ".itl/project.toml";
 // The same for every repository. How to split one is its owner's choice.
-const FILES: [(&str, &str); 2] = [(GUIDE, include_str!("init/guide.md")), (".itl/project.toml", "\
+const FILES: [(&str, &str); 2] = [(GUIDE, include_str!("init/guide.md")), (SETTINGS, "\
 # One project by default, even in a monorepo. Add [projects.NAME] tables only if you want to split it.
 schema = \"itl-project/v1\"
 ")];
@@ -116,7 +117,7 @@ fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
             None if jj => "jj".into(),
             None => "Git, with no branch checked out".into(),
         };
-        steps.push(format!("Commit only .itl and {line}. This checkout uses {tool}."));
+        steps.push(format!("Commit only the setup changes to {GUIDE} and {SETTINGS}, plus {line}. This checkout uses {tool}."));
     }
 
     // Existing links still count after HEAD moves. For a new link to HEAD,

@@ -624,6 +624,14 @@
       "summary": "Refresh the itl release label after tracked source edits",
       "body": "Cargo could rebuild a modified binary while retaining a clean release label because no build script input had changed. Watch tracked engine files during release builds. Avoid watching the target directory or refreshing the Git index. Check all three version spellings against the embedded source label.\n\nA small offline Cargo fixture using this build script reproduced the stale label. Repeated builds now distinguish the original file, an edit and its reversion. All 313 selected tests passed.\n\nFirst committed as 7818b8b5b59f by the agent that reviewed this work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
+    },
+    {
+      "change_id": "qrplnwqktqvkpnoluzuoyovxqytuslxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep unrelated project files out of itl setup and removal",
+      "body": "Name the two setup files and the instruction line instead of telling an agent to commit all of .itl. A project can already store shared questions, examples and tests there. Explain how to return to the project after building, keep an existing source checkout and remove the binary without deleting team files.\n\nAll 315 selected tests passed, including the setup prompt and the offline release checks. The guide checker scanned 224 guides without errors.\n\nFirst committed as 0b575dd1a27d by the agent that reviewed this work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
     }
   ],
   "logs": {

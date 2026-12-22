@@ -20,16 +20,21 @@ The download is under 40 MB, and the build takes about a minute. Warnings are fi
 
 ## Set up your project
 
-Run this in the project, then follow the list it prints.
+Return to your project's folder first. The build commands above leave you in `~/.cache/itl-source`.
+Run this in your project, then follow the list it prints.
 
 ```sh
 itl init
 ```
 
-It adds a short guide and a settings file in `.itl/`. It changes no other file and commits nothing. Teammates without `itl` can work as before.
+It adds `.itl/README.md` and `.itl/project.toml` if missing. It changes no other file and commits nothing. Teammates without `itl` can work as before.
 
 ## Update or remove it
 
-To update, delete `~/.cache/itl-source` and build it again.
+To update, repeat the build. If you still have the previous source folder, choose a fresh path for both `git clone` and `cd`.
 
-To remove the program, run `cargo uninstall itl`. In a project, delete `.itl/` and the line that points to it. Your recorded history stays in `~/.local/state/itl` until you delete it. That folder holds the history of every project.
+To remove the program from your machine, run `cargo uninstall itl`. You can leave the project files in place.
+If the team also wants to undo setup, review the setup commit and remove only the files and guide reference it added.
+Other files in `.itl/` can contain shared questions, examples and tests.
+
+Uninstalling leaves your private history in `~/.local/state/itl` (or `$XDG_STATE_HOME/itl` if configured). That folder holds the history of every project.

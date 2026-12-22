@@ -1423,12 +1423,13 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     let left = init();
     let (record, link) = ("Record a quick check, one that passes in seconds:", "Link the check to the commit it supports:");
     assert_eq!(left[1], "1. Point others to the guide. Add a line like this to AGENTS.md or CLAUDE.md:");
-    assert_eq!(left[3..7], ["2. Commit only .itl and that line. This checkout uses Git, on branch main.", &format!("3. {record}"),
+    let setup = "Commit only the setup changes to .itl/README.md and .itl/project.toml";
+    assert_eq!(left[3..7], [&format!("2. {setup}, plus that line. This checkout uses Git, on branch main."), &format!("3. {record}"),
                             "itl run --label \"NAME\" -- COMMAND", &format!("4. {link}")]);
 
     // Follow the list. Only Git keeps a branch checked out in a checkout set up for both.
     fs::write(repo.join("CLAUDE.md"), format!("Rules\n{}\n", left[2])).unwrap();
-    let commit = |tool| format!("1. Commit only .itl and the line in CLAUDE.md. This checkout uses {tool}.");
+    let commit = |tool| format!("1. {setup}, plus the line in CLAUDE.md. This checkout uses {tool}.");
     assert_eq!(init()[1], commit("Git, on branch main"));
     git(&repo, &["checkout", "-q", "--detach"]);
     assert_eq!(init()[1], commit("Git, with no branch checked out"));
