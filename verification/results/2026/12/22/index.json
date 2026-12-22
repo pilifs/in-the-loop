@@ -3,6 +3,64 @@
   "shard": "2026/12/22",
   "results": [
     {
+      "id": "20261222-143843-boot-v01-v10-organic-v07-landed-tests-a9987b71",
+      "title": "V07: landed-tests on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 3 passed step(s) in 6m50s, peak 6.6 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+      "attention": [
+        "step 1 (fix) was held back by its 4-CPU quota. The cgroup recorded 3m09s of throttling across CPUs in 2m43s elapsed. Potential time savings are unknown.",
+        "step 2 (parent) was held back by its 4-CPU quota. The cgroup recorded 3m29s of throttling across CPUs in 2m34s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "build",
+      "case": "V07",
+      "links": {},
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:57:38+00:00",
+      "wallSeconds": 410.3,
+      "peakMemoryBytes": 7133769728,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-143843-boot-v01-v10-organic-v07-landed-tests-a9987b71/result.json"
+    },
+    {
+      "id": "20261222-145135-resolve-fc00a6d281e6-v05-build-the-jars",
+      "title": "Resolve readiness fc00a6d281e6: V05: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 11m30s, peak 8.7 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) was held back by its 4-CPU quota. The cgroup recorded 17m47s of throttling across CPUs in 11m30s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "V05",
+      "links": {
+        "jobs": [
+          "20261222-143843-boot-v01-v10-organic-v05-landed-tests-d45663b5"
+        ],
+        "paths": [
+          "verification/readiness/fc00a6d281e6f0066124cb381aa6f6f1544377cf9158eb63d8b174ffa75d92fc.json"
+        ]
+      },
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:57:16+00:00",
+      "wallSeconds": 691.0,
+      "peakMemoryBytes": 9326981120,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-145135-resolve-fc00a6d281e6-v05-build-the-jars/result.json"
+    },
+    {
       "id": "20261222-154600-registered-schedule-five-archives-afacddfb",
       "title": "Five-archive XXH32 live Checksum view transfer and 140/42 matrix verification",
       "status": "passed",
