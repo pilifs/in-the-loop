@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-22T09:44:17.698Z",
-  "duration_seconds": 3169011,
+  "ended": "2026-12-22T09:47:28.761Z",
+  "duration_seconds": 3169202,
   "stats": {
     "turns": 4678,
-    "api_calls": 21876,
-    "tool_calls": 19496,
+    "api_calls": 21882,
+    "tool_calls": 19501,
     "tool_errors": 198,
     "compactions": 56,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 53610,
-      "output_tokens": 9510763,
-      "cache_read_input_tokens": 6796265301,
-      "cache_creation_input_tokens": 35026287
+      "input_tokens": 53622,
+      "output_tokens": 9513829,
+      "cache_read_input_tokens": 6798170567,
+      "cache_creation_input_tokens": 35032490
     }
   },
   "tools": {
-    "Bash": 18757,
+    "Bash": 18762,
     "SendMessage": 310,
     "Edit": 117,
     "Read": 63,
@@ -920,24 +920,24 @@
     {
       "index": 56,
       "started": "2026-12-22T03:09:37.235Z",
-      "ended": "2026-12-22T09:44:17.698Z",
+      "ended": "2026-12-22T09:47:28.761Z",
       "turns": 23,
-      "api_calls": 83,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 212,
-        "output_tokens": 52676,
-        "cache_read_input_tokens": 18305289,
-        "cache_creation_input_tokens": 486977
+        "input_tokens": 224,
+        "output_tokens": 55742,
+        "cache_read_input_tokens": 20210555,
+        "cache_creation_input_tokens": 493180
       },
-      "peak_context_tokens": 314599
+      "peak_context_tokens": 320802
     }
   ],
   "log": {
-    "sha256": "4f076bdcc27dcc74890b8407d8f3004c8b0a9d7808e657b43f97c132ebf65e0e",
-    "bytes": 85994065,
-    "lines": 110485,
+    "sha256": "d01fa3baecefaa70b923ef08de6a5386f4bb5d57cf234b95b18b542e15e6afe3",
+    "bytes": 86024366,
+    "lines": 110527,
     "gzip_bytes": null,
-    "cutId": "2a06c5e7d59563c17f8d6bc5ec1140efcea95b52688c30189f4ec0ed07282265",
+    "cutId": "6ce3a4cd3aa6255a402d02eab9858cb58dc7dc77ab503726ebb6621c966a3bc8",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -56468,6 +56468,14 @@
       "summary": "Register the indexed cases when setup adds one on the same pins",
       "body": "The setup of boot-u41-u45-resources asks six cases for a brief of five comparisons. The sixth, U45-latin1, runs U45's landed tests again on a JVM whose default charset is ISO-8859-1, because the project's test JVMs default to UTF-8 and would hide the defect. brief_queue.py project-register held the request's cases equal to the comparison index, so it would have refused the whole batch after the proof run had started.\n\nAn extra setup case is now accepted when its source, pull request and revisions are those of an indexed case. It stays test evidence in the setup record and is not registered, reserved or submitted. An extra case on other pins, for another pull request or missing from the setup record still refuses the batch, and the indexed cases must still equal the index in order. llm-dlc/project-proof.md says so.\n\nVerified with a new unit test that fails on the earlier code with the refusal, with the request of that setup (refused before, accepted now), and with python3 lib/tools/test_costs.py run --changed --indirect (207 of 207 suites, 3,452 tests).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4f076bdcc27dcc74890b8407d8f3004c8b0a9d7808e657b43f97c132ebf65e0e"
+    },
+    {
+      "change_id": "lzxykzxssuslvmnzvvrltkkrlkoyqnps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-093215-resolve-4f281bbe3bfb-u44-build-the-jars: passed: 1 passed step(s) in 8m48s, peak 6.2 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "d01fa3baecefaa70b923ef08de6a5386f4bb5d57cf234b95b18b542e15e6afe3"
     }
   ],
   "logs": {
@@ -79718,6 +79726,15 @@
       "lines": 110485,
       "gzip_bytes": null,
       "cutId": "2a06c5e7d59563c17f8d6bc5ec1140efcea95b52688c30189f4ec0ed07282265",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "d01fa3baecefaa70b923ef08de6a5386f4bb5d57cf234b95b18b542e15e6afe3": {
+      "url": null,
+      "bytes": 86024366,
+      "lines": 110527,
+      "gzip_bytes": null,
+      "cutId": "6ce3a4cd3aa6255a402d02eab9858cb58dc7dc77ab503726ebb6621c966a3bc8",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

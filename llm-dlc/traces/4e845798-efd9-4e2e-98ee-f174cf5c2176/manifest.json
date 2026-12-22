@@ -2704,6 +2704,14 @@
       "summary": "Register the indexed cases when setup adds one on the same pins",
       "body": "The setup of boot-u41-u45-resources asks six cases for a brief of five comparisons. The sixth, U45-latin1, runs U45's landed tests again on a JVM whose default charset is ISO-8859-1, because the project's test JVMs default to UTF-8 and would hide the defect. brief_queue.py project-register held the request's cases equal to the comparison index, so it would have refused the whole batch after the proof run had started.\n\nAn extra setup case is now accepted when its source, pull request and revisions are those of an indexed case. It stays test evidence in the setup record and is not registered, reserved or submitted. An extra case on other pins, for another pull request or missing from the setup record still refuses the batch, and the indexed cases must still equal the index in order. llm-dlc/project-proof.md says so.\n\nVerified with a new unit test that fails on the earlier code with the refusal, with the request of that setup (refused before, accepted now), and with python3 lib/tools/test_costs.py run --changed --indirect (207 of 207 suites, 3,452 tests).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "178067316afaa7b6c6811a97793bdd2e68f566456c8b734b65e9d23faa8dc734"
+    },
+    {
+      "change_id": "lzxykzxssuslvmnzvvrltkkrlkoyqnps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-093215-resolve-4f281bbe3bfb-u44-build-the-jars: passed: 1 passed step(s) in 8m48s, peak 6.2 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "178067316afaa7b6c6811a97793bdd2e68f566456c8b734b65e9d23faa8dc734"
     }
   ],
   "logs": {
