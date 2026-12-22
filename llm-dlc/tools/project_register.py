@@ -56,10 +56,16 @@ def comparison(source, case, lock, expected, run):
              if row["kind"] == "revision" and row["source"] == case["source"]
              for role in row["cases"] if role["case"] == case["case"]]
     decision = routing.classify(routing.tree_packet(pair, mirror))
-    if (not decision["complete"] or decision["decision"] not in ("build-proof", "focused")
-            or sorted(trees) != sorted((side, pin, decision["trees"][side]) for side, pin in case["revisions"].items())
-            or routing.digest(decision) != expected):
-        raise Problem(f"{url}: the pinned revisions, trees or executable routing differ from the comparison index")
+    reproduced = routing.digest(decision)
+    # Say which check failed. The admitted index stays the authority: a person corrects it, and nothing is registered meanwhile.
+    differs = ("the complete source inventory is missing" if not decision["complete"]
+               else f"the route is {decision['decision']}" if decision["decision"] not in ("build-proof", "focused")
+               else "the input lock pins other trees" if sorted(trees) != sorted(
+                   (side, pin, decision["trees"][side]) for side, pin in case["revisions"].items())
+               else f"the pinned trees give decision {reproduced} and the index names {expected}" if reproduced != expected
+               else None)
+    if differs:
+        raise Problem(f"{url}: the pinned revisions, trees or executable routing differ from the comparison index: {differs}")
     steps = int(routing.git(mirror, "rev-list", "--count", "--first-parent", before + ".." + after))
     if not steps or routing.git(mirror, "rev-parse", "--verify", f"{after}~{steps}").decode().strip() != before:
         raise Problem(f"{url}: the registered parent must precede the landing on its first-parent chain")

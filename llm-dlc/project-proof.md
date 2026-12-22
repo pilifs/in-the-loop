@@ -57,6 +57,10 @@ A case that setup prepared with several tasks on the same pins is still register
 The command reopens the input lock, checks the parent and landing on the local first-parent chain
 and reproduces each executable routing decision from both pinned trees. A mismatched case, digest,
 workspace or owner stops registration. A missing object goes back to setup.
+The refusal says which check failed. For a digest it names the decision the pinned trees give beside
+the one in the index. The decision covers each changed file's Git mode as well as its blob, so an index
+written without modes differs for an executable file. The index belongs to the admitted brief:
+its owner corrects it, and no case of the batch is registered meanwhile.
 
 The domain entry reserves the case paths. Its workspace gets `comparison.json`, `routing.json` and
 an ordered submission record under `verification/project-submissions/`. Repeating the registration
