@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T11:03:22.229Z",
-  "duration_seconds": 567600,
+  "ended": "2026-12-22T12:18:36.503Z",
+  "duration_seconds": 572114,
   "stats": {
-    "turns": 31,
-    "api_calls": 1126,
-    "tool_calls": 1202,
+    "turns": 35,
+    "api_calls": 1148,
+    "tool_calls": 1231,
     "tool_errors": 13,
-    "compactions": 11,
+    "compactions": 12,
     "peak_context_tokens": 563857,
     "usage": {
-      "input_tokens": 2260,
-      "output_tokens": 1913632,
-      "cache_read_input_tokens": 327284930,
-      "cache_creation_input_tokens": 5272249
+      "input_tokens": 2306,
+      "output_tokens": 1932030,
+      "cache_read_input_tokens": 329844412,
+      "cache_creation_input_tokens": 5503784
     }
   },
   "tools": {
-    "Bash": 1121,
-    "Read": 36,
+    "Bash": 1147,
+    "Read": 39,
     "Write": 32,
     "Edit": 13
   },
@@ -232,24 +232,38 @@
     {
       "index": 11,
       "started": "2026-12-22T11:00:11.977Z",
-      "ended": "2026-12-22T11:03:22.229Z",
+      "ended": "2026-12-22T11:04:45.261Z",
       "turns": 0,
-      "api_calls": 23,
+      "api_calls": 28,
       "usage": {
-        "input_tokens": 46,
-        "output_tokens": 17597,
-        "cache_read_input_tokens": 2233451,
-        "cache_creation_input_tokens": 99842
+        "input_tokens": 56,
+        "output_tokens": 21414,
+        "cache_read_input_tokens": 2819893,
+        "cache_creation_input_tokens": 104941
       },
-      "peak_context_tokens": 115218
+      "peak_context_tokens": 120317
+    },
+    {
+      "index": 12,
+      "started": "2026-12-22T11:06:31.025Z",
+      "ended": "2026-12-22T12:18:36.503Z",
+      "turns": 4,
+      "api_calls": 17,
+      "usage": {
+        "input_tokens": 36,
+        "output_tokens": 14581,
+        "cache_read_input_tokens": 1973040,
+        "cache_creation_input_tokens": 226436
+      },
+      "peak_context_tokens": 181491
     }
   ],
   "log": {
-    "sha256": "1a8305f33f17bbe1bf444c4d18ce456ef4c0e657994fb57fc1dfa9d0c5e0c7ec",
-    "bytes": 10970606,
-    "lines": 8353,
+    "sha256": "ccb3eea6934ffb844995cff6fd6814e7981fa52dcc723e81236a56a9d148167b",
+    "bytes": 11330601,
+    "lines": 8573,
     "gzip_bytes": null,
-    "cutId": "0ea749be0b799cad812a575add214b681444d7c30f5a0778e42cf52572ecb779",
+    "cutId": "87c0b272b44590d4e982b7e149ca80c7381b77f3c178c6906bf38e2ffb66fcdf",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -526,6 +540,14 @@
       "summary": "Report five Spring Boot input comparisons, all 32 rows as predicted",
       "body": "Adds the results page of the brief boot-u41-u45-resources and two outcome notes. The page accounts for the five comparisons (#52508, #50382, #52828, #53002, #53040) and for 32 registered histories: the brief's 20 rows and 12 added before measurement. All 64 observations on the two pinned revisions of each pair equal their registered predictions. Twenty-two histories changed and ten stayed the same, five of them controls. Nothing differed unexpectedly, and no bounded proof was tried, which the page explains.\n\nOne added row, U44.5, shows a defect on both revisions of #53002: toString(), hashCode() and equals on a buildpack JSON projection never return. It is assessed once in a frozen request the watcher can record after landing, with a report recommended for the user to decide on. U41.4 ran through the public NestedJarFile constructor, since the one the brief names is package-private at both pins. U45.6 records that a config tree written in ISO-8859-1 changes its text without an error after #53040.\n\nVerified by a script that compares every stated count with the audit of the staged reviews, the receipts' timing and the setup record. The five staged review digests, plan digests and receipt digests on the page equal the staged manifests of prepared revision 458d274dccb0. Local links were checked by existence: 32 resolve, and the 15 that do not are the five review pages and ten run records, which arrive with collector commit 8d76e93815b8 and publication. doc_links.py --changed reports 0 unresolved links and test_costs.py run --changed has nothing to run. The five jobs 20261222-101238-boot-u41-u45-resourc-u41-8f947c20, -u42-b05e78c7, -u43-946abdcd, -u44-466b6a9e and -u45-bf26f113 all passed, so nothing is pending.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "1a8305f33f17bbe1bf444c4d18ce456ef4c0e657994fb57fc1dfa9d0c5e0c7ec"
+    },
+    {
+      "change_id": "ovukonuskypuqpzlsrormtpqvqltpmys",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register five Spring Boot customizer comparisons from the brief's index",
+      "body": "The domain run of boot-u46-u50-customization registers its five merged pull requests (U46 #50908, U47 #49730, U48 #51509, U49 #50225, U50 #52878) with brief_queue.py project-register on the setup request verification/setups/boot-u46-u50-customization/request.json. Each comparison holds the pinned parent and landing, and its routing decision reproduces the digest the admitted brief's comparison index names. No plan, job or measurement exists yet.\n\nVerified by the command itself (exit 0, five entries in state submitted, submission batch d059e4608768, every routing digest equal to the index) and by test_costs.py run --changed (12 suites, 240 tests, clean pass).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "ccb3eea6934ffb844995cff6fd6814e7981fa52dcc723e81236a56a9d148167b"
     }
   ],
   "logs": {
@@ -832,6 +854,15 @@
       "lines": 8353,
       "gzip_bytes": null,
       "cutId": "0ea749be0b799cad812a575add214b681444d7c30f5a0778e42cf52572ecb779",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "ccb3eea6934ffb844995cff6fd6814e7981fa52dcc723e81236a56a9d148167b": {
+      "url": null,
+      "bytes": 11330601,
+      "lines": 8573,
+      "gzip_bytes": null,
+      "cutId": "87c0b272b44590d4e982b7e149ca80c7381b77f3c178c6906bf38e2ffb66fcdf",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
