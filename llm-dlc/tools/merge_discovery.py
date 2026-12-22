@@ -469,21 +469,34 @@ def export(events, doc, out, revision, catalog, code_files):
 
 
 def restore(journal, directory, expected):
+    receipt, _ = restore_with_catalog(journal, directory, expected)
+    return receipt
+
+
+def restore_with_catalog(journal, directory, expected):
+    """Restore from the verified bytes and return the catalog from the same manifest, if any."""
+    directory = directory.resolve()
     manifest = json.loads((directory / "manifest.json").read_text())
     if manifest.pop("snapshotDigest") != expected or digest(manifest) != expected or manifest["schema"] != "merge-discovery-export/v1":
         raise ValueError("snapshot digest or version differs")
-    records = []
+    records, catalog = [], None
     if not {"roster.json", "roster.md", "journal.json"} <= manifest["files"].keys():
         raise ValueError("snapshot is missing a required member")
     for name, sha in manifest["files"].items():
         if name not in ("journal.json", "roster.json", "roster.md", "catalog.json") and not name.startswith("merges/"):
             raise ValueError("unexpected snapshot member")
         path = (directory / name).resolve()
-        if not path.is_relative_to(directory.resolve()) or hashlib.sha256(path.read_bytes()).hexdigest() != sha:
+        if not path.is_relative_to(directory):
+            raise ValueError("snapshot member digest or path differs")
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != sha:
             raise ValueError("snapshot member digest or path differs")
         if name.startswith("merges/"):
-            records.extend(json.loads(path.read_text()))
-    info = json.loads((directory / "journal.json").read_text())
+            records.extend(json.loads(raw))
+        elif name == "journal.json":
+            info = json.loads(raw)
+        elif name == "catalog.json":
+            catalog = json.loads(raw)
     by_id = {e["id"]: e for e in [*info["operations"], *records]}
     order = info["order"]
     if len(order) != len(set(order)) or set(order) != set(by_id):
@@ -501,7 +514,7 @@ def restore(journal, directory, expected):
             if e["repository"] != key(ident) or e["id"] != digest([e["repository"], e["kind"], e["aggregate"], e["cause"]]):
                 raise ValueError("snapshot contains a foreign observation")
             journal.ledger.insert_event(e, [])
-    return {"restored": len(events) - len(current), "repository": ident, "snapshotDigest": expected}
+    return {"restored": len(events) - len(current), "repository": ident, "snapshotDigest": expected}, catalog
 
 
 def main(argv=None):

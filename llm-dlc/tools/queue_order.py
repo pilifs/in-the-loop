@@ -35,7 +35,9 @@ def before(data: dict, entry: dict) -> list[dict]:
 def suspended(entry: dict, run: dict) -> bool:
     """Whether the domain run that was interrupted when ENTRY was moved back is still as it was then."""
     mark = entry.get("parked") or {}
-    return bool(mark.get("receipt") and mark["receipt"] == run.get("endedLegReceipt") and run.get("stopAsked")
+    name = (entry.get("runs") or {}).get("domain")
+    return bool(name and name == mark.get("run") and run.get("name", name) == name
+                and mark.get("receipt") and mark["receipt"] == run.get("endedLegReceipt") and run.get("stopAsked")
                 and run.get("memberGeneration") == (entry.get("generation") or 0)
                 and entry.get("state") == "domain" and "review-start" not in entry.get("done", ())
                 and not (entry.get("runs") or {}).get("review"))

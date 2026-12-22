@@ -83,6 +83,13 @@ class AnEarlySetup(unittest.TestCase):
         old = {**job, "labels": {**job["labels"], "proof-family": ["later"]}}
         self.assertEqual(setup_permits.owner(old), self.owner)
         self.assertNotEqual(self.p.batch.work_identity(old), self.p.batch.work_identity(job))
+        for family in (["later", "other"], [], "later", ["bad name"], [None], True):
+            with self.subTest(family=family):
+                old["labels"]["proof-family"] = family
+                self.assertIsNone(setup_permits.owner(old))
+                self.assertEqual(setup_permits.lane(self.permits, old), "held")
+                with self.assertRaises(self.p.batch.Problem):
+                    self.p.batch.work_identity(old)
 
     def test_pin_tasks_overrides_and_replay_retain_generation(self):
         import setup
@@ -146,6 +153,12 @@ class AnEarlySetup(unittest.TestCase):
         self.assertEqual(self.p.setup_order(paused, queue)[2], {"resolver"})
         self.assertIsNotNone(setup_permits.held(paused, build))
         self.assertEqual(self.p.setup_order(None, queue)[2], set())
+        # Admission rejects retired assembly jobs. Such a consumer cannot wake a paused setup's resolver.
+        proof["labels"] = {"proof-line": ["old-case"]}
+        self.assertIn(self.p.RETIRED_LINE, self.p.project_problems(proof, "source"))
+        self.assertEqual(self.p.setup_order(paused, queue)[2], set())
+        proof["labels"] = True
+        self.assertEqual(self.p.setup_order(paused, queue)[2], set())
 
     def test_a_malformed_early_job_never_becomes_an_ordinary_one(self):
         need = [{"readiness": self.p.readiness.key({"task": {"name": "offline"}})}]

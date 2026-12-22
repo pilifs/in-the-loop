@@ -1459,8 +1459,10 @@ def foreground_resolutions(permits, jobs):
     urgent = set()
     if candidates:
         for job in jobs:
-            if (not isinstance(job.get("needs"), list) or setup_permits.lane(permits, job) != "normal"
-                    or job.get("supersededBy")):
+            # This pass precedes validation. A retired assembly job cannot authorize a resolver.
+            labels = job.get("labels", {})
+            if (not isinstance(labels, dict) or "proof-line" in labels or not isinstance(job.get("needs"), list)
+                    or setup_permits.lane(permits, job) != "normal" or job.get("supersededBy")):
                 continue
             for need in job["needs"]:
                 key = need.get("readiness") if isinstance(need, dict) else None

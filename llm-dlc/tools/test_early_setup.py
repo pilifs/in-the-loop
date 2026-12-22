@@ -167,6 +167,24 @@ class Advance(unittest.TestCase):
         self.assertEqual([s[:2] for s in self.starts if s[0] == "one"], [("one","setup"), ("one","domain")])
         self.assertEqual(next(s[2] for s in self.starts if s[1] == "domain"), q.DEFAULTS["workspace"])
 
+        # Lose the queue's acknowledgement after the setup was consumed. The domain still needs its own.
+        data = q.read(self.root)
+        entry = next(e for e in data["entries"] if e["name"] == "one")
+        domain = run_record.Run(self.root, entry["runs"].pop("domain"))
+        entry["done"].remove("domain-start")
+        entry["state"] = "setup"
+        entry["ranWith"].pop("domain")
+        settings = q.effective(data, entry)
+        result = q.step(self.root, data, entry, settings, "domain-start", False)
+        self.assertEqual(result["failedAt"], "domain-start")
+        self.assertNotIn("domain", entry["runs"])
+        domain.update(name=domain.name, client=settings["client"], model=settings["model"], effort=settings["effort"],
+                      legs=[{"started": "then"}], loop={"started": "then", "pid": 123})
+        result = q.step(self.root, data, entry, settings, "domain-start", False)
+        self.assertTrue(result["recovered"])
+        self.assertEqual(entry["runs"]["domain"], domain.name)
+        self.assertEqual(self.actions.count(("start", domain.name)), 1)
+
     def test_pause_resume_revoke_and_reorder(self):
         run = self.prepare()
         prep = self.entry("one")["preparation"]
@@ -416,6 +434,21 @@ class Advance(unittest.TestCase):
         with self.assertRaisesRegex(q.Problem, "blocked"):
             early_dispatch.accept(q, self.root, name)
         self.control(*args, "--confirm", preview["confirm"], "--reason", "consumer remains unavailable")
+        # A later setup in the same poll can refresh the view. Keep this decision with its own observation.
+        self.control("--concurrency", "2")
+        other = self.prepare("two")
+        self.ended(other)
+        current = None
+
+        def read_jobs(run, ended):
+            nonlocal current
+            current = view if run == name else {"jobs": []}
+            return self.budget.jobs_by_run.get(run, {"outstanding": []})
+
+        with patch.object(self.budget, "jobs", read_jobs), patch.object(self.budget, "observed_view", lambda: current):
+            self.poll()
+        prep = self.entry("one")["preparation"]
+        self.assertEqual(prep["state"], "stopped", prep.get("reason"))
         self.assertEqual(view["jobs"][0]["state"], "blocked")
         work = self.budget.jobs_by_run[name]
         work["outstanding"] = ["another"]
@@ -658,29 +691,50 @@ class HostBudgetQueueReads(unittest.TestCase):
             budget = object.__new__(q.machine_budget.HostBudget)
             budget.root = root
             (root / ".jj").mkdir()
-            run_record.Run(root, "prep-test").update(workspace="early-setup-" + "a" * 32)
+            workspace = "early-setup-" + "a" * 32
+            run_record.Run(root, "prep-test").update(workspace=workspace)
+            first, second = "c" * 40, "d" * 40
 
-            unavailable = subprocess.CompletedProcess([], 0, json.dumps({
-                "snapshot": {"views": {"queue": "unavailable: git ls-tree 0000..."}, "queueHeads": []},
-                "jobs": [],
-            }), "")
-            available = subprocess.CompletedProcess([], 0, json.dumps({
-                "snapshot": {"views": {"queue": "available"}, "queueHeads": ["c" * 40]},
-                "jobs": [],
-            }), "")
-            with patch("subprocess.run", side_effect=[unavailable, available]) as sub:
-                with self.assertRaises(q.machine_budget.QueueReadError):
+            def view(*heads, code=0, queue="available", live="available", jobs=()):
+                return subprocess.CompletedProcess([], code, json.dumps({
+                    "schema": q.run_common.VIEW, "idle": None if code else not jobs, "jobs": jobs,
+                    "snapshot": {"views": {"queue": queue, "live": live}, "queueHeads": heads},
+                }), "")
+
+            def listed(*parents, name=workspace):
+                return subprocess.CompletedProcess([], 0, name + "\0" + " ".join(parents) + "\0", "")
+
+            for failure in [view(queue="unavailable: git ls-tree"), view(first, code=4, live="unavailable"),
+                            view(first, jobs=None)]:
+                with patch("subprocess.run", return_value=failure) as sub:
+                    with self.assertRaises(q.machine_budget.QueueReadError):
+                        budget.jobs("prep-test")
+                    self.assertEqual(sub.call_count, 1)
+                    self.assertIsNone(getattr(budget, "_view", None))
+
+            # One listing checks all parents. A retry needs a fresh view even within the cache lifetime.
+            merged = listed(first, second)
+            job = {"id": "pin", "labels": {"proof-producer": ["prep-test"]}, "state": "queued"}
+            complete = view(first, second, jobs=[job])
+            with patch("subprocess.run", side_effect=[view(first), merged, complete, merged, merged]) as sub:
+                with self.assertRaisesRegex(q.machine_budget.QueueReadError, second[:12]):
                     budget.jobs("prep-test")
-                self.assertIsNone(getattr(budget, "_view", None))
-                with patch.object(budget, "workspace_head", return_value="c" * 40):
-                    self.assertEqual(budget.jobs("prep-test")["outstanding"], [])
-                self.assertEqual(sub.call_count, 2)
+                self.assertEqual(budget.jobs("prep-test")["outstanding"], ["pin"])
+                self.assertEqual(budget.observed_view()["snapshot"]["queueHeads"], [first, second])
+                self.assertEqual(budget.jobs("prep-test")["all"], 1)
+                self.assertEqual(sub.call_count, 5)
 
-            listed = subprocess.CompletedProcess([], 0, "early-setup-" + "a" * 32 + "\n", "")
-            zero_head = subprocess.CompletedProcess([], 0, q.run_common.JJ_ROOT_COMMIT + "\n", "")
-            with patch("subprocess.run", side_effect=[listed, zero_head]):
+            with patch("subprocess.run", side_effect=[view(first, jobs=[None]), listed(first)]):
+                with self.assertRaisesRegex(q.machine_budget.QueueReadError, "invalid job"):
+                    budget.jobs("prep-test", "2099-01-01T00:00:00Z")
+                with self.assertRaises(q.machine_budget.QueueReadError):
+                    budget.observed_view()
+
+            with patch("subprocess.run", return_value=listed(first, q.run_common.JJ_ROOT_COMMIT)):
                 with self.assertRaisesRegex(q.machine_budget.QueueReadError, "empty root commit"):
-                    budget.workspace_head("prep-test")
+                    budget.workspace_heads("prep-test")
+            with patch("subprocess.run", return_value=listed(first, name="default")):
+                self.assertEqual(budget.workspace_heads("prep-test"), [])
 
     def test_early_setup_workspace_shape_matches_only_32_hex_generations(self):
         valid = "early-setup-" + "0123456789abcdef" * 2

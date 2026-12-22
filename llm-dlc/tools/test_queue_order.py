@@ -49,12 +49,12 @@ class Turns(unittest.TestCase):
         self.assertIsNone(queue_order.waits(ahead, began), "it has the turn again")
 
     def test_an_interrupted_run_is_suspended_only_while_nothing_touched_it(self):
-        entry = brief("first", "domain", generation=2, parked={"run": "first", "receipt": "r"})
+        entry = brief("first", "domain", generation=2, runs={"domain": "first"}, parked={"run": "first", "receipt": "r"})
         run = {"endedLegReceipt": "r", "stopAsked": {"at": "then"}, "memberGeneration": 2}
         self.assertTrue(queue_order.suspended(entry, run))
-        for changed in ({"endedLegReceipt": "later"}, {"stopAsked": None}, {"memberGeneration": 3}):
+        for changed in ({"name": "other"}, {"endedLegReceipt": "later"}, {"stopAsked": None}, {"memberGeneration": 3}):
             self.assertFalse(queue_order.suspended(entry, {**run, **changed}), changed)
-        for changed in ({"parked": {"at": "then"}}, {"done": ["review-start"]}, {"runs": {"review": "r"}}, {"state": "review"}):
+        for changed in ({"parked": {"at": "then"}}, {"runs": {"domain": "other"}}, {"done": ["review-start"]}, {"runs": {"review": "r"}}, {"state": "review"}):
             self.assertFalse(queue_order.suspended({**entry, **changed}, run), changed)
 
 
@@ -85,18 +85,21 @@ class TheRecordedStarts(unittest.TestCase):
         rows = self.rows()
         # The log of the first weeks does not say how every brief ended. One that nothing touched in this time had.
         acted = {row.get("name") for row in rows if row["time"] >= self.SINCE and row["action"] in ("add", "move", "start", "transition")}
+        acted -= self.OUT_OF_TURN
         family = {row["name"]: row["family"] for row in rows if row["action"] == "start" and row.get("family")}
         entries, by, parks, same, other = [], {}, {}, 0, []
 
         def place(entry, position, beside):
             if entry in entries:
                 entries.remove(entry)
-            at = 0 if position == "first" else entries.index(by[beside]) + (position == "after") if by.get(beside) in entries else len(entries)
-            entries.insert(at, entry)
+            # Use the same placement as add and move. A missing neighbor lies outside this replay.
+            if position in ("before", "after") and by.get(beside) not in entries:
+                position = None
+            queue.placed(entries, entry, position, beside)
 
         for row in rows:
             action, name, after = row["action"], row.get("name"), row.get("after")
-            if action == "add" and name in acted - self.OUT_OF_TURN:
+            if action == "add" and name in acted:
                 by[name] = brief(name)
                 place(by[name], row.get("position"), row.get("other"))
             elif action == "family-parked":

@@ -48,7 +48,7 @@ def local(root: Path, relative) -> Path:
 
 def read_declaration(root: Path, parent: str, round_: str) -> dict | None:
     """The declaration on file, checked against the digest of its plan that it carries. None where there is none."""
-    path = root / folder(parent, round_) / "declaration.json"
+    path = local(root, folder(parent, round_) / "declaration.json")
     if not path.is_file():
         return None
     document = json.loads(path.read_bytes())
@@ -185,6 +185,10 @@ def registration(root: Path, ref: dict) -> dict:
         raise ValueError("unknown or empty merge registration")
     if len({p["position"] for p in request["positions"]}) != len(request["positions"]):
         raise ValueError("a registered wave repeats a position")
+    allowance = request.get("allowanceCents")
+    if (not isinstance(allowance, dict) or allowance.keys() != set(POOLS)
+            or any(type(n) is not int or n < 0 for n in allowance.values())):
+        raise ValueError("a merge registration needs a nonnegative integer allowance for every pool")
     return request
 
 
@@ -194,7 +198,7 @@ def frozen_snapshot(root: Path, source: dict, at: str) -> tuple[list, dict]:
     directory = local(root, source["directory"])
     journal = discovery.Journal(Path(":memory:"), writable=True)
     try:
-        discovery.restore(journal, directory, source["digest"])
+        _, catalog = discovery.restore_with_catalog(journal, directory, source["digest"])
         repo = discovery.enrollment(journal.events())["config"]["numericId"]
         for action in source.get("actions", []):
             actual = discovery.operator(journal, repo, action["action"], action["at"], action["reason"],
@@ -206,8 +210,7 @@ def frozen_snapshot(root: Path, source: dict, at: str) -> tuple[list, dict]:
         journal.close()
     start = discovery.enrollment(events)["config"]["start"]
     end = max((e["end"] for e in events if e.get("operation") == "reconcile" and e.get("end")), default=start)
-    catalog = directory / "catalog.json"
-    return events, discovery.view(events, start, end, at, json.loads(catalog.read_bytes()) if catalog.exists() else None)
+    return events, discovery.view(events, start, end, at, catalog)
 
 
 def _comparison(root: Path, source: dict, row: dict) -> dict:
@@ -217,8 +220,7 @@ def _comparison(root: Path, source: dict, row: dict) -> dict:
         raise ValueError("the observation lacks its original PR detail read")
     provider = None
     for tape in source.get("tapes") or [source["tape"]]:
-        hashed_file(root, tape)
-        candidate = GitHub(replay=local(root, tape["path"]))
+        candidate = GitHub(replay=hashed_file(root, tape))
         entry = candidate.tape["reads"].get(source_detail["key"])
         if entry and entry.get("at") == source_detail["at"] and provider_digest(entry) == source_detail["sha256"]:
             provider = candidate

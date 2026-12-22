@@ -103,13 +103,18 @@ def reason(state, data, request, reserve=False):
     return None
 
 
-def reserve(state, owner, request, speculative=False, *, leave_for_domain=False):
+def reserve(state, owner, request, speculative=False, *, early=False, leave_for_domain=False):
     with locked(state):
         data = read(state)
         if not data:
             return "the host has no assembly budget"
         if owner in data["controllers"]:
             return None if data["controllers"][owner] == request else "controller reservation identity changed"
+        # Other launches can reserve after the dispatcher counts active sessions.
+        # Recheck under the budget lock, without charging an existing owner twice.
+        slots = data["policy"].get("sessions")
+        if early and slots is not None and len(data["controllers"]) + int(leave_for_domain) >= slots:
+            return "waiting for shared session capacity"
         tested = dict(request)
         if leave_for_domain:
             tested["cpus"] += data["policy"]["sessionCPUs"]

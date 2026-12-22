@@ -102,6 +102,14 @@ class WhatFamiliesLeft(unittest.TestCase):
         self.assertIn("two, three was parked when the queue still worked in families", data["hold"]["reason"])
         q.validate(data)
         self.assertEqual(q.migrate(copy.deepcopy(data)), data, "read again, nothing more changes")
+        # Policy holds predate both the flags map and the retired dispatcher controls.
+        old = {k: v for k, v in self.old().items() if k not in q.RETIRED_KEYS}
+        old["sessions"]["other"] = {"worked": [{"run": "unrelated"}]}
+        without_controls = q.migrate(old)
+        q.validate(without_controls)
+        self.assertEqual(q.flag_of(without_controls, "parent"), q.flag_of(data, "parent"))
+        self.assertIsNone(q.flag_of(without_controls, "other"))
+        self.assertEqual(q.migrate(copy.deepcopy(without_controls)), without_controls)
         held = {"by": "a person, at their terminal", "since": "now", "reason": "mine", "source": "person"}
         self.assertEqual(q.migrate(self.old(hold=held))["hold"], held, "a hold that stands is kept as it is")
         self.assertNotIn("hold", q.migrate(self.old(families={"active": "one"})), "nothing waited")

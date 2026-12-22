@@ -63,6 +63,10 @@ a limit lets existing work finish. The [machine's limits](operating-notes.md#the
 on sessions, CPUs, memory and spool still apply, with one session kept for the brief whose turn it is. Raising
 concurrency to two also needs space for two setups under those limits.
 
+Check `python3 llm-dlc/tools/brief_queue.py machine` before relying on advance work. If it shows
+`"limits": null`, the setup agent can start, but the runner defers its background jobs until a budget
+is configured or the brief takes its turn. The job view reports `early setup awaits the shared machine budget`.
+
 Each brief has one setup owner. Its jobs can run together within the
 [runner's reserves](../jobs/README.md). Foreground jobs get first access to free capacity.
 Already running jobs finish normally. A shared readiness resolution needed by foreground

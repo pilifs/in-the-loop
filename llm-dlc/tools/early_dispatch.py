@@ -109,7 +109,7 @@ def _receipt(api, root, entry, p, budget):
         raise Problem("setup still has outstanding jobs or unavailable receipts")
     if p.get("withheldDecisions"):
         import preparation_withheld
-        jobs = preparation_withheld.current(root, folder, heads[0], p, budget, jobs)
+        jobs = preparation_withheld.current(root, folder, heads[0], p, budget.observed_view(), jobs)
     if jobs.get("stuck"):
         raise Problem(f"resolve the blocked setup jobs first: {jobs['stuck'][:3]}")
     if jobs.get("returnedSince"):
@@ -131,6 +131,17 @@ def _unresolved(root, run):
             if command:
                 return ledger.command(command)["state"] in ("launching", "launch_unknown", "started")
     return False
+
+
+def _observe_run(budget, p, ended):
+    """Pin the evidence for a withheld decision before another run can refresh the shared view."""
+    try:
+        jobs = budget.jobs(p["run"], ended)
+        if jobs is None:
+            return _QueueReadFailure("job observations unavailable"), None
+        return jobs, budget.observed_view() if p.get("withheldDecisions") else None
+    except ERRORS as exc:
+        return _QueueReadFailure(exc), None
 
 
 def _observed(api, root, entry, budget, observations=None, *, data=None):
@@ -178,18 +189,12 @@ def _observed(api, root, entry, budget, observations=None, *, data=None):
     if end.get("signIn") or end.get("stopAsked") or end["status"]:
         raise Problem(end.get("signIn") or "setup stopped. Inspect the run before retrying")
     if observations is None:
-        try:
-            jobs = budget.jobs(run, end["ended"])
-        except ERRORS as exc:
-            jobs = _QueueReadFailure(exc)
-        else:
-            if jobs is None:
-                jobs = _QueueReadFailure("job observations unavailable")
+        jobs, view = _observe_run(budget, p, end["ended"])
     else:
         key = (run, end["ended"])
         if key not in observations:
             return  # The leg ended during the look. Observe it outside the lock next time.
-        jobs = observations[key]
+        jobs, view = observations[key]
     if isinstance(jobs, _QueueReadFailure):
         keep = p["state"] if p["state"] in ("waiting", "stopped") else "waiting"
         why = run_common.portable(str(jobs.error), root)[:300]
@@ -197,10 +202,12 @@ def _observed(api, root, entry, budget, observations=None, *, data=None):
                      attention=f"retrying job queue read: {why}", queueReadRetry=True)
         return
     if p.get("withheldDecisions"):
+        if view is None:
+            return  # A decision was added during the look. Capture its evidence on the next poll.
         import preparation_withheld
         folder = api.single_run.Run(root, run).folder
         head, = run_common.working_parents(folder)
-        jobs = preparation_withheld.current(root, folder, head, p, budget, jobs)
+        jobs = preparation_withheld.current(root, folder, head, p, view, jobs)
     if jobs.get("stuck"):
         early.change(entry, "waiting", jobs=jobs.get("outstanding", []),
                      attention=f"inspect held or blocked jobs: {jobs['stuck'][:3]}", queueReadRetry=None)
@@ -258,7 +265,7 @@ def _reserve(api, root, data, e, budget):
         preserve(root, previous["run"])
     if api.run_state(root, run) != "none":
         raise Problem("setup run name already in use")
-    if why := budget.reserve(run, "setup", leave_for_domain=spare):
+    if why := budget.reserve(run, "setup", early=True, leave_for_domain=spare):
         return why
     store.update_entry(e, preparation=p)
     return None
@@ -292,12 +299,7 @@ def _observe_jobs(api, root, snapshot, budget):
             continue
         run = p["run"]
         if ended := api.run_end(root, run).get("ended"):
-            try:
-                jobs = budget.jobs(run, ended)
-            except ERRORS as exc:
-                by_end[run, ended] = _QueueReadFailure(exc)
-            else:
-                by_end[run, ended] = _QueueReadFailure("job observations unavailable") if jobs is None else jobs
+            by_end[run, ended] = _observe_run(budget, p, ended)
     return by_end
 
 

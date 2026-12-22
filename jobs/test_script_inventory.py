@@ -34,10 +34,21 @@ def pending_scripts(root):
     if not authority or authority.mode()["mode"] != "active" or queue_state.watcher_root(root).resolve() == root.resolve():
         return set()
     parents = run_common.working_parents(root)
-    if len(parents) != 1:
+    if not parents:
         return set()
-    base = authority.call("merge-base", authority.ref(LINE), parents[0]).decode().strip()
-    return set(authority.changes(base, parents[0]))
+    shared = parents[0]
+    if len(parents) > 1:
+        # A private deletion already committed before the branches split still awaits the same projection.
+        bases = authority.call("merge-base", "--all", "--octopus", *parents).decode().split()
+        if len(bases) != 1:
+            return set()
+        shared, = bases
+    base = authority.call("merge-base", authority.ref(LINE), shared).decode().strip()
+    pending = set(authority.changes(base, shared))
+    for parent in parents:
+        if parent != shared:
+            pending.difference_update(authority.changes(shared, parent))
+    return pending
 
 
 class TheInventoryAsCommitted(unittest.TestCase):
@@ -72,6 +83,20 @@ class TheInventoryAsCommitted(unittest.TestCase):
             (folder / "scripts.json").write_text('{"scripts": [{"script": "verification/unrelated.py"}]}')
             with self.assertRaises(AssertionError):
                 self.test_every_script_under_verification_has_a_row_and_no_row_is_of_a_script_that_is_gone()
+
+        # A review merge can share a private addition or deletion. A difference on one parent alone is unresolved.
+        import run_common
+        shared, = run_common.working_parents(private)
+        (folder / "scripts.json").write_text('{"scripts": []}')
+        (folder / "later.py").write_text("print(2)")
+        subprocess.run(["jj", "commit", "-m", "Add a second script"], cwd=private, check=True, capture_output=True)
+        later, = run_common.working_parents(private)
+        with mock.patch.object(run_common, "working_parents", return_value=[later, shared]):
+            pending = pending_scripts(private)
+            self.assertIn("verification/new.py", pending)
+            self.assertNotIn("verification/later.py", pending)
+        with mock.patch.object(run_common, "working_parents", return_value=[shared, f.base]):
+            self.assertFalse(pending_scripts(private))
 
     def test_every_row_has_one_of_the_classes_and_the_totals_add_up(self):
         document = json.loads((ROOT / "verification/scripts.json").read_text())

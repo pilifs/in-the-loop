@@ -31,6 +31,7 @@ FIELDS = {"run": "proof-producer", "generation": EARLY}
 SHARED = "verification-permits.json"   # in the shared store (.jj/repo)
 LOCAL = "setup-permits.json"           # in the runner's state directory, where there is no such store
 LISTS = ("early", "foreground")
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 
 
 def file(store, state_dir) -> Path:
@@ -39,7 +40,7 @@ def file(store, state_dir) -> Path:
 
 def valid(permit):
     return (isinstance(permit, dict) and permit.keys() == FIELDS.keys()
-            and all(isinstance(v, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", v)
+            and all(isinstance(v, str) and NAME.fullmatch(v)
                     for v in permit.values())
             and bool(re.fullmatch(r"[0-9a-f]{32}", permit["generation"])))
 
@@ -66,6 +67,11 @@ def owner(job):
     if not tagged(job):
         return None
     labels = job["labels"]
+    # Older jobs include this name in their immutable work identity. Never silently take the first of several.
+    if "proof-family" in labels:
+        family = labels["proof-family"]
+        if not (isinstance(family, list) and len(family) == 1 and isinstance(family[0], str) and NAME.fullmatch(family[0])):
+            return None
     permit = {}
     for key, label in FIELDS.items():
         values = labels.get(label)

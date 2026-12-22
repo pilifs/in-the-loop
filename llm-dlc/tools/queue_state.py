@@ -580,22 +580,34 @@ def retire(data: dict) -> dict:
     if isinstance(grant, dict):
         grant.pop("family", None)
     (data.get("sessionHistory") or {}).pop("generate", None)
-    if not any(key in data for key in RETIRED_KEYS):
-        return data
-    families, flagged = data.get("families") or {}, data.get("flaggedSessions") or {}
+    flagged = data.get("flaggedSessions") or {}
     for record in (data.get("proving") or {}).values():
         for flag in record.get("flags") or []:
             if flag.get("session"):
                 flagged.setdefault(flag["session"], {k: flag.get(k) for k in ("entry", "at", "why")})
+    # A policy stop can be the only surviving evidence, even on a queue with no old controls.
+    # Index stopped runs once instead of scanning every session for each entry set aside.
+    stopped = {}
     for entry in data.get("deadLetter") or []:
         mark = entry["deadLetter"]
-        blocker = mark["blocker"] if isinstance(mark.get("blocker"), dict) else {}
+        blocker = mark.get("blocker")
+        if not isinstance(blocker, dict) or blocker.get("kind") != "policy":
+            continue
         run = blocker.get("run") or entry["runs"].get(blocker.get("stage"))
+        if run:
+            stopped.setdefault(run, {"entry": entry["name"], "at": mark.get("since"), "why": blocker.get("why")})
+    if stopped:
         for session, known in (data.get("sessions") or {}).items():
-            if blocker.get("kind") == "policy" and run and run in {row.get("run") for row in known.get("worked") or []}:
-                flagged.setdefault(session, {"entry": entry["name"], "at": mark.get("since"), "why": blocker.get("why")})
+            if session not in flagged:
+                for row in known.get("worked") or []:
+                    if flag := stopped.get(row.get("run")):
+                        flagged[session] = dict(flag)
+                        break
     if flagged:
         data["flaggedSessions"] = flagged
+    if not any(key in data for key in RETIRED_KEYS):
+        return data
+    families = data.get("families") or {}
     parks, deferred = families.get("parks") or {}, families.get("deferredDomains") or {}
     waiting = {e["name"]: parks.get(e["name"], {}).get("at") for e in data.get("entries") or []
                if e.get("state") not in ("done", "removed")
