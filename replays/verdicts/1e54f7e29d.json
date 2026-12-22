@@ -1,0 +1,287 @@
+{
+ "id": "fasterxml/jackson-core/1825/a32eb36d3241d012afadad84e6dc083d2a92549f-c89e614a44f956ca870b391eadf5072185860074/assessments/pool-link-coverage-2",
+ "input": {
+  "claims": [
+   {
+    "id": "q1",
+    "role": "Intent",
+    "subjectId": "subject-717b9bb83eab",
+    "control": "q3",
+    "domain": "x",
+    "statement": "x",
+    "basis": "x",
+    "falsifier": "x",
+    "expected": {
+     "parent": {
+      "return": "r|true:0,false:1,false:1|A(r,false)@2|normal"
+     },
+     "fix": {
+      "return": "r|true:0,false:1,false:1|A(r,false)@2|normal"
+     }
+    },
+    "sides": {
+     "parent": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     },
+     "fix": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     }
+    }
+   },
+   {
+    "id": "q2",
+    "role": "Variation",
+    "subjectId": "subject-717b9bb83eab",
+    "control": "q3",
+    "domain": "x",
+    "statement": "x",
+    "basis": "x",
+    "falsifier": "x",
+    "expected": {
+     "parent": {
+      "return": "r|false:0,true:0,false:1|A(r,false)@3|normal"
+     },
+     "fix": {
+      "return": "r|false:0,true:0,false:1|A(r,false)@3|normal"
+     }
+    },
+    "sides": {
+     "parent": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     },
+     "fix": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     }
+    }
+   },
+   {
+    "id": "q3",
+    "briefId": "Q3",
+    "role": "Control",
+    "subjectId": "subject-717b9bb83eab",
+    "domain": "x",
+    "statement": "x",
+    "basis": "x",
+    "expected": {
+     "parent": {
+      "return": "false:0,false:0|[]|normal"
+     },
+     "fix": {
+      "return": "false:0,false:0|[]|normal"
+     }
+    },
+    "sides": {
+     "parent": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     },
+     "fix": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "observation": {},
+      "receipt": "x"
+     }
+    },
+    "paired": {
+     "status": "established",
+     "receipt": "x"
+    }
+   },
+   {
+    "id": "q4",
+    "role": "Control",
+    "subjectId": "subject-717b9bb83eab",
+    "control": "q3",
+    "domain": "x",
+    "statement": "x",
+    "basis": "x",
+    "falsifier": "x",
+    "expected": {
+     "parent": {},
+     "fix": {}
+    },
+    "sides": {
+     "parent": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     },
+     "fix": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     }
+    }
+   },
+   {
+    "id": "q5",
+    "role": "Challenge",
+    "subjectId": "subject-717b9bb83eab",
+    "control": "q4",
+    "domain": "x",
+    "statement": "x",
+    "basis": "x",
+    "falsifier": "x",
+    "expected": {
+     "parent": {
+      "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+     },
+     "fix": {
+      "return": "after-first=false,true,1,0,same-marker|A(r,false),B(s,false)|end=false,false,1,1|normal"
+     }
+    },
+    "sides": {
+     "parent": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     },
+     "fix": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     }
+    }
+   },
+   {
+    "id": "q6",
+    "role": "Remaining defect",
+    "subjectId": "subject-717b9bb83eab",
+    "control": "q4",
+    "domain": "x",
+    "statement": "x",
+    "basis": "x",
+    "falsifier": "x",
+    "expected": {
+     "parent": {},
+     "fix": {
+      "return": "x"
+     }
+    },
+    "sides": {
+     "parent": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     },
+     "fix": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     }
+    }
+   },
+   {
+    "id": "q7",
+    "role": "Formal obligation",
+    "control": "q3",
+    "domain": "x",
+    "statement": "x",
+    "basis": "x",
+    "sides": {
+     "parent": {
+      "kind": "open",
+      "conclusion": "open",
+      "blocker": "x"
+     },
+     "fix": {
+      "kind": "formal proof",
+      "conclusion": "established",
+      "receipt": "x",
+      "bounds": {},
+      "assume": "code == 0",
+      "assert": "result == 1"
+     }
+    }
+   }
+  ],
+  "routing": {
+   "rows": [
+    {
+     "id": "subject-717b9bb83eab",
+     "subject": "shipped-runtime"
+    }
+   ]
+  }
+ },
+ "answer": {
+  "outcome": "covered",
+  "proofs": 0,
+  "questions": {
+   "q1": {
+    "verdict": "established",
+    "population": "new",
+    "evidenceClass": "finite original JVM",
+    "expectedRelation": "predicted preservation",
+    "pairedFormal": false,
+    "formal": {},
+    "finite": {}
+   },
+   "q2": {
+    "verdict": "established",
+    "population": "new",
+    "evidenceClass": "finite original JVM",
+    "expectedRelation": "predicted preservation",
+    "pairedFormal": false,
+    "formal": {},
+    "finite": {}
+   },
+   "q3": {
+    "verdict": "established",
+    "population": "new",
+    "evidenceClass": "finite original JVM",
+    "expectedRelation": "supporting control",
+    "pairedFormal": false,
+    "formal": {},
+    "finite": {}
+   },
+   "q4": {
+    "verdict": "established",
+    "population": "new",
+    "evidenceClass": "finite original JVM",
+    "expectedRelation": "supporting control",
+    "pairedFormal": false,
+    "formal": {},
+    "finite": {}
+   },
+   "q5": {
+    "verdict": "established",
+    "population": "new",
+    "evidenceClass": "finite original JVM",
+    "expectedRelation": "predicted preservation",
+    "pairedFormal": false,
+    "formal": {},
+    "finite": {}
+   },
+   "q6": {
+    "verdict": "established",
+    "population": "new",
+    "evidenceClass": "finite original JVM",
+    "expectedRelation": "predicted difference",
+    "pairedFormal": false,
+    "formal": {},
+    "finite": {}
+   },
+   "q7": {
+    "verdict": "open",
+    "population": "new",
+    "evidenceClass": "strict bounded bytecode with JVM controls",
+    "expectedRelation": "unmeasured",
+    "pairedFormal": false,
+    "formal": {
+     "fix": "established"
+    },
+    "finite": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "id": "20261129-035222-replay-retrofit-wire-preservation-on-the",
+ "input": {
+  "status": "failed",
+  "job": {
+   "spec": {
+    "steps": [
+     {}
+    ]
+   }
+  },
+  "steps": [
+   {
+    "status": "passed"
+   },
+   {
+    "index": 1,
+    "name": "Compare every cold, warm and provider-order outcome",
+    "exitCode": 1,
+    "wallSeconds": 5.411,
+    "expectExit": [
+     0
+    ]
+   }
+  ],
+  "declared": [
+   {
+    "path": "verification/preservation/wire",
+    "required": true,
+    "state": "missing"
+   }
+  ]
+ },
+ "answer": [
+  {
+   "status": "failed",
+   "steps": {
+    "planned": 1,
+    "preparation": 1,
+    "ran": 1,
+    "asExpected": 0,
+    "skipped": 0
+   },
+   "skipped": [],
+   "stopped": {
+    "step": 1,
+    "name": "Compare every cold, warm and provider-order outcome",
+    "reason": "exit",
+    "exitCode": 1
+   }
+  },
+  {
+   "state": "unfulfilled",
+   "unmet": [
+    {
+     "kind": "step",
+     "step": 1,
+     "why": "exit 1, expected 0"
+    },
+    {
+     "kind": "output",
+     "path": "verification/preservation/wire",
+     "state": "missing",
+     "why": "required output verification/preservation/wire is not there (missing)"
+    }
+   ]
+  }
+ ]
+}

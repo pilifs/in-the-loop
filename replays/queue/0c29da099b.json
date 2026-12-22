@@ -1,0 +1,40 @@
+{
+ "id": "f8dde1e8d5514a18bf23ece7b2334ff4/0/0",
+ "input": {
+  "input": {
+   "name": "in-the-loop-merge-intake-hardening",
+   "state": "domain",
+   "done": [
+    "domain-start"
+   ],
+   "runs": {
+    "domain": "in-the-loop-merge-intake-hardening"
+   }
+  },
+  "event": "dead-letter",
+  "actor": "queue",
+  "reason": "x",
+  "args": {
+   "record": {
+    "blocker": {
+     "kind": "policy"
+    }
+   }
+  }
+ },
+ "answer": {
+  "name": "in-the-loop-merge-intake-hardening",
+  "state": "domain",
+  "done": [
+   "domain-start"
+  ],
+  "runs": {
+   "domain": "in-the-loop-merge-intake-hardening"
+  },
+  "deadLetter": {
+   "blocker": {
+    "kind": "policy"
+   }
+  }
+ }
+}

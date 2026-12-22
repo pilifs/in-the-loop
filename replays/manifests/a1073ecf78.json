@@ -1,0 +1,68 @@
+{
+ "id": "7f0e9a25c824 01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+ "input": {
+  "left": {
+   "schema": "llm-trace-manifest/v1",
+   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+   "ended": "x",
+   "log": {
+    "sha256": "b4fe23411541e8dbcff497ccd713beadf84f367b109d366a04c85324d5219ee9"
+   },
+   "commits": [
+    {
+     "change_id": "lrykzxwpxtuxpnltkzmryvqxzlxtslky",
+     "immutable": true
+    },
+    {
+     "change_id": "wzywvsstwkroszsvzsuwpxrtsvspwxpk",
+     "log_sha256": "x"
+    }
+   ],
+   "logs": {
+    "b4fe23411541e8dbcff497ccd713beadf84f367b109d366a04c85324d5219ee9": {
+     "bytes": 13018144
+    },
+    "fd4a605d5d4d0bf959243c633b3ed8c1638d15195539b14920c5eaae6750ff54": {
+     "gzip_bytes": 1949138,
+     "url": null
+    }
+   },
+   "redaction_policy": 9
+  },
+  "right": {
+   "schema": "llm-trace-manifest/v1",
+   "session_id": "01a222d3-fddc-7ce1-8dbf-d2c3fac4a7ec",
+   "log": {
+    "sha256": "x"
+   },
+   "commits": [
+    {
+     "change_id": "lrykzxwpxtuxpnltkzmryvqxzlxtslky",
+     "immutable": true
+    },
+    {
+     "change_id": "wzywvsstwkroszsvzsuwpxrtsvspwxpk",
+     "log_sha256": "x"
+    }
+   ],
+   "logs": {
+    "fd4a605d5d4d0bf959243c633b3ed8c1638d15195539b14920c5eaae6750ff54": {
+     "gzip_bytes": 1949138
+    }
+   }
+  }
+ },
+ "answer": {
+  "current": "left",
+  "lost": [
+   "487e4653871679f3539eea5ad6b5e1446c98d6e140558026376373e2453b2a78"
+  ]
+ },
+ "now": {
+  "answer": {
+   "current": "left",
+   "lost": []
+  },
+  "why": "The merge dropped a published log that only one side still listed. Fixed in 590980744a (2026-12-08)."
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "id": "20261215-222714-loop-test-3987b37db0c948beb66b",
+ "input": {
+  "status": "failed",
+  "job": {
+   "spec": {
+    "steps": [
+     {}
+    ]
+   }
+  },
+  "steps": [
+   {
+    "index": 1,
+    "name": "explore",
+    "exitCode": 1,
+    "wallSeconds": 0.201,
+    "expectExit": [
+     0
+    ],
+    "unmet": [
+     "0 test(s) executed, and the step promised at least 1 (read from log: unittest)"
+    ]
+   }
+  ]
+ },
+ "answer": [
+  {
+   "status": "failed",
+   "steps": {
+    "planned": 1,
+    "preparation": 0,
+    "ran": 1,
+    "asExpected": 0,
+    "skipped": 0
+   },
+   "skipped": [],
+   "stopped": {
+    "step": 1,
+    "name": "explore",
+    "reason": "exit",
+    "exitCode": 1
+   }
+  },
+  {
+   "state": "unfulfilled",
+   "unmet": [
+    {
+     "kind": "promise",
+     "step": 1,
+     "why": "0 test(s) executed, and the step promised at least 1 (read from log: unittest)"
+    }
+   ]
+  }
+ ]
+}

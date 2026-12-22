@@ -45,7 +45,9 @@ def _is_verification_script(authority, revisions, path):
     return path in script_paths(authority, revisions, [path])
 
 
-def schedule(authority, event):
+def wanted(authority, event):
+    """The reviews and projections that a landing asks for, and what it leaves unclear. This reads the landed files and
+    changes nothing, so a recorded landing can be asked again (`replays/landings`)."""
     revision = event["after"]
     paths = event["evidence"].get("changedPaths", [])
     projection = event.get("submission", "").startswith("projection/")
@@ -116,10 +118,16 @@ def schedule(authority, event):
         content = authority.call("ls-tree", revision, "--", "verification/review-candidates.json")
         if content and content.startswith((b"100644 blob ", b"100755 blob ")):
             doc = json.loads(authority.call("cat-file", "blob", revision + ":verification/review-candidates.json"))
-            wanted = {p for d in (doc.get("decisions") or {}).values() if isinstance(d, dict)
-                      for a in (d.get("assessments") or [])[-1:] for p in a["binding"]["files"]}
-            if wanted.intersection(paths):
+            named = {p for d in (doc.get("decisions") or {}).values() if isinstance(d, dict)
+                     for a in (d.get("assessments") or [])[-1:] for p in a["binding"]["files"]}
+            if named.intersection(paths):
                 consumers.add("candidate-page")
+    return reviews, consumers, problems
+
+
+def schedule(authority, event):
+    revision = event["after"]
+    reviews, consumers, problems = wanted(authority, event)
     with authority.ledger() as ledger, ledger.transaction():
         from publication_guard import installed
         if installed(ledger):

@@ -1,0 +1,223 @@
+{
+ "id": "spring-projects/spring-data-elasticsearch/2859/7a8a9a15f12a43ebf28a40f2ec389cb6350ad401-205d74b6dbdfc640c212d3421ef31bf47e278401/assessments/boolean-predicates-v1",
+ "input": {
+  "claims": [
+   {
+    "id": "D01.1",
+    "role": "Intent",
+    "basis": "x",
+    "control": "D01.3",
+    "expected": {
+     "parent": {},
+     "fix": {
+      "return": "x"
+     }
+    },
+    "domain": "x",
+    "statement": "x",
+    "falsifier": "x",
+    "subjectId": "subject-15b69ce20579",
+    "sides": {
+     "parent": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     },
+     "fix": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     }
+    }
+   },
+   {
+    "id": "D01.2",
+    "role": "Variation",
+    "basis": "x",
+    "control": "D01.3",
+    "expected": {
+     "parent": {
+      "return": "equals=false/false, equalHashIfEqual=n/a"
+     },
+     "fix": {
+      "return": "equals=false/false, equalHashIfEqual=n/a"
+     }
+    },
+    "domain": "x",
+    "statement": "x",
+    "falsifier": "x",
+    "subjectId": "subject-15b69ce20579",
+    "sides": {
+     "parent": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     },
+     "fix": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     }
+    }
+   },
+   {
+    "id": "D01.3",
+    "role": "Control",
+    "basis": "x",
+    "control": "D01.3",
+    "expected": {
+     "parent": {},
+     "fix": {}
+    },
+    "domain": "x",
+    "statement": "x",
+    "falsifier": "x",
+    "subjectId": "subject-15b69ce20579",
+    "sides": {
+     "parent": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     },
+     "fix": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "observation": {},
+      "receipt": "x"
+     }
+    }
+   },
+   {
+    "id": "D01.4",
+    "role": "Challenge",
+    "basis": "x",
+    "control": "D01.3",
+    "expected": {
+     "parent": {},
+     "fix": {
+      "return": "x"
+     }
+    },
+    "domain": "x",
+    "statement": "x",
+    "falsifier": "x",
+    "subjectId": "subject-15b69ce20579",
+    "sides": {
+     "parent": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     },
+     "fix": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     }
+    }
+   },
+   {
+    "id": "D01.law",
+    "role": "Formal obligation",
+    "basis": "x",
+    "statement": "x",
+    "domain": "x",
+    "sides": {
+     "parent": {
+      "receipt": "x",
+      "checkedEntry": "FieldLaw#reciprocal(int)",
+      "bounds": {
+       "unwind": 32,
+       "maxArrayLength": 96
+      },
+      "assume": "choice >= 0 && choice <= 1",
+      "assert": "result",
+      "jdk": "21.0.13+9-LTS",
+      "selectorQualification": {
+       "nativeReceipt": "x"
+      },
+      "kind": "qualified counterexample",
+      "conclusion": "refuted"
+     },
+     "fix": {
+      "receipt": "x",
+      "checkedEntry": "FieldLaw#reciprocal(int)",
+      "bounds": {
+       "unwind": 32,
+       "maxArrayLength": 96
+      },
+      "assume": "choice >= 0 && choice <= 1",
+      "assert": "result",
+      "jdk": "21.0.13+9-LTS",
+      "selectorQualification": {
+       "nativeReceipt": "x"
+      },
+      "kind": "formal proof",
+      "conclusion": "established"
+     }
+    }
+   }
+  ],
+  "routing": {
+   "rows": [
+    {
+     "id": "subject-15b69ce20579",
+     "subject": "shipped-runtime"
+    }
+   ]
+  }
+ },
+ "answer": {
+  "outcome": "covered",
+  "proofs": 0,
+  "questions": {
+   "D01.1": {
+    "verdict": "established",
+    "population": "new",
+    "evidenceClass": "finite original JVM",
+    "expectedRelation": "predicted difference",
+    "pairedFormal": false,
+    "formal": {},
+    "finite": {}
+   },
+   "D01.2": {
+    "verdict": "established",
+    "population": "new",
+    "evidenceClass": "finite original JVM",
+    "expectedRelation": "predicted preservation",
+    "pairedFormal": false,
+    "formal": {},
+    "finite": {}
+   },
+   "D01.3": {
+    "verdict": "established",
+    "population": "new",
+    "evidenceClass": "finite original JVM",
+    "expectedRelation": "supporting control",
+    "pairedFormal": false,
+    "formal": {},
+    "finite": {}
+   },
+   "D01.4": {
+    "verdict": "established",
+    "population": "new",
+    "evidenceClass": "finite original JVM",
+    "expectedRelation": "predicted difference",
+    "pairedFormal": false,
+    "formal": {},
+    "finite": {}
+   },
+   "D01.law": {
+    "verdict": "refuted",
+    "population": "new",
+    "evidenceClass": "strict bounded bytecode with JVM controls",
+    "expectedRelation": "same property on both revisions",
+    "pairedFormal": false,
+    "formal": {
+     "parent": "refuted",
+     "fix": "established"
+    },
+    "finite": {}
+   }
+  }
+ }
+}

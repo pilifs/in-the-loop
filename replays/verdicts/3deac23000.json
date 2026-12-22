@@ -1,0 +1,198 @@
+{
+ "id": "micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1",
+ "input": {
+  "claims": [
+   {
+    "id": "metadata",
+    "role": "Intent",
+    "subjectId": "subject-af0190bfc1b8",
+    "domain": "x",
+    "statement": "x",
+    "basis": "x",
+    "falsifier": "x",
+    "control": "control",
+    "expected": {
+     "parent": {
+      "contains": [
+       "equal=false|left={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|right={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|bytes1="
+      ]
+     },
+     "fix": {
+      "contains": [
+       "x"
+      ]
+     }
+    },
+    "sides": {
+     "parent": {
+      "kind": "finite original JVM",
+      "conclusion": "unexpected difference",
+      "observation": {
+       "return": "x"
+      },
+      "receipt": "x"
+     },
+     "fix": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "observation": {
+       "return": "equal=true|left={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|right={alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|bytes1=eyJncm91cHMiOlt7Im5hbWUiOiJhbHBoYSIsInR5cGUiOiJzYW1wbGUuQWxwaGEifSx7Im5hbWUiOiJ6ZXRhLioiLCJ0eXBlIjoic2FtcGxlLlpldGEifV0sInByb3BlcnRpZXMiOlt7Im5hbWUiOiJhbHBoYS5wb3J0IiwidHlwZSI6ImludCIsInNvdXJjZVR5cGUiOiJzYW1wbGUuQWxwaGEifSx7Im5hbWUiOiJ6ZXRhLiouaG9zdCIsInR5cGUiOiJqYXZhLmxhbmcuU3RyaW5nIiwic291cmNlVHlwZSI6InNhbXBsZS5aZXRhIn0seyJuYW1lIjoiemV0YS4qLnBvcnQiLCJ0eXBlIjoiaW50Iiwic291cmNlVHlwZSI6InNhbXBsZS5aZXRhIn1dfQ==|bytes2=eyJncm91cHMiOlt7Im5hbWUiOiJhbHBoYSIsInR5cGUiOiJzYW1wbGUuQWxwaGEifSx7Im5hbWUiOiJ6ZXRhLioiLCJ0eXBlIjoic2FtcGxlLlpldGEifV0sInByb3BlcnRpZXMiOlt7Im5hbWUiOiJhbHBoYS5wb3J0IiwidHlwZSI6ImludCIsInNvdXJjZVR5cGUiOiJzYW1wbGUuQWxwaGEifSx7Im5hbWUiOiJ6ZXRhLiouaG9zdCIsInR5cGUiOiJqYXZhLmxhbmcuU3RyaW5nIiwic291cmNlVHlwZSI6InNhbXBsZS5aZXRhIn0seyJuYW1lIjoiemV0YS4qLnBvcnQiLCJ0eXBlIjoiaW50Iiwic291cmNlVHlwZSI6InNhbXBsZS5aZXRhIn1dfQ=="
+      },
+      "receipt": "x"
+     }
+    }
+   },
+   {
+    "id": "schema",
+    "role": "Intent",
+    "subjectId": "subject-af0190bfc1b8",
+    "domain": "x",
+    "statement": "x",
+    "basis": "x",
+    "falsifier": "x",
+    "control": "control",
+    "expected": {
+     "parent": {},
+     "fix": {
+      "contains": []
+     }
+    },
+    "sides": {
+     "parent": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     },
+     "fix": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     }
+    }
+   },
+   {
+    "id": "control",
+    "role": "Control",
+    "subjectId": "subject-af0190bfc1b8",
+    "domain": "x",
+    "statement": "x",
+    "basis": "x",
+    "falsifier": "x",
+    "control": "control",
+    "expected": {
+     "parent": {
+      "return": "{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}"
+     },
+     "fix": {
+      "return": "{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}|{alpha.port=int, zeta.*.host=java.lang.String, zeta.*.port=int}"
+     }
+    },
+    "sides": {
+     "parent": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     },
+     "fix": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     }
+    }
+   },
+   {
+    "id": "missing-annotation",
+    "role": "x",
+    "domain": "x",
+    "statement": "x",
+    "basis": "x",
+    "falsifier": "x",
+    "control": "control",
+    "subjectId": "subject-af0190bfc1b8",
+    "expected": {
+     "parent": {
+      "throws": "java.lang.RuntimeException",
+      "causes": [
+       "java.lang.RuntimeException",
+       "java.lang.NoClassDefFoundError",
+       "java.lang.ClassNotFoundException"
+      ]
+     },
+     "fix": {
+      "throws": "java.lang.RuntimeException",
+      "causes": [
+       "java.lang.RuntimeException",
+       "java.lang.NoClassDefFoundError",
+       "java.lang.ClassNotFoundException"
+      ]
+     }
+    },
+    "sides": {
+     "parent": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     },
+     "fix": {
+      "kind": "finite original JVM",
+      "conclusion": "matched",
+      "receipt": "x"
+     }
+    }
+   }
+  ],
+  "routing": {
+   "rows": [
+    {
+     "id": "subject-af0190bfc1b8",
+     "subject": "shipped-runtime"
+    }
+   ]
+  }
+ },
+ "answer": {
+  "outcome": "partial",
+  "proofs": 0,
+  "questions": {
+   "metadata": {
+    "verdict": "refuted",
+    "population": "new",
+    "evidenceClass": "finite original JVM",
+    "expectedRelation": "predicted difference",
+    "pairedFormal": false,
+    "formal": {},
+    "finite": {
+     "parent": "refuted",
+     "fix": "established"
+    }
+   },
+   "schema": {
+    "verdict": "established",
+    "population": "new",
+    "evidenceClass": "finite original JVM",
+    "expectedRelation": "predicted difference",
+    "pairedFormal": false,
+    "formal": {},
+    "finite": {}
+   },
+   "control": {
+    "verdict": "established",
+    "population": "new",
+    "evidenceClass": "finite original JVM",
+    "expectedRelation": "supporting control",
+    "pairedFormal": false,
+    "formal": {},
+    "finite": {}
+   },
+   "missing-annotation": {
+    "verdict": "established",
+    "population": "new",
+    "evidenceClass": "finite original JVM",
+    "expectedRelation": "predicted preservation",
+    "pairedFormal": false,
+    "formal": {},
+    "finite": {}
+   }
+  }
+ }
+}

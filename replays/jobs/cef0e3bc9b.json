@@ -1,0 +1,64 @@
+{
+ "id": "20261209-172537-exercise-integrated-writer-recovery-and-6addaf6a9081",
+ "input": {
+  "status": "out-of-memory",
+  "job": {
+   "spec": {
+    "steps": [
+     {}
+    ]
+   }
+  },
+  "steps": [
+   {
+    "index": 1,
+    "name": "Rehearse writer and incident recovery",
+    "status": "out-of-memory",
+    "exitCode": 137,
+    "wallSeconds": 31.732
+   }
+  ],
+  "declared": [
+   {
+    "path": "verification/experiments/event-driven-commits/functional-receipt.json",
+    "required": true,
+    "state": "never-reached"
+   }
+  ]
+ },
+ "answer": [
+  {
+   "status": "out-of-memory",
+   "steps": {
+    "planned": 1,
+    "preparation": 0,
+    "ran": 1,
+    "asExpected": 0,
+    "skipped": 0
+   },
+   "skipped": [],
+   "stopped": {
+    "step": 1,
+    "name": "Rehearse writer and incident recovery",
+    "reason": "memory-limit",
+    "exitCode": 137
+   }
+  },
+  {
+   "state": "unfulfilled",
+   "unmet": [
+    {
+     "kind": "step",
+     "step": 1,
+     "why": "memory-limit"
+    },
+    {
+     "kind": "output",
+     "path": "verification/experiments/event-driven-commits/functional-receipt.json",
+     "state": "never-reached",
+     "why": "required output verification/experiments/event-driven-commits/functional-receipt.json is not there (never-reached)"
+    }
+   ]
+  }
+ ]
+}

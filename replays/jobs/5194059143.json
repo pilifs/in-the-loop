@@ -1,0 +1,96 @@
+{
+ "id": "20261129-031532-451-landed-tests-on-the-prepared-inputs",
+ "input": {
+  "status": "failed",
+  "job": {
+   "spec": {
+    "steps": [
+     {},
+     {}
+    ]
+   }
+  },
+  "steps": [
+   {
+    "index": 1,
+    "name": "fix",
+    "exitCode": 0,
+    "wallSeconds": 19.306,
+    "expectExit": [
+     0
+    ],
+    "unmet": [
+     "0 test(s) executed, and the step promised at least 12 (no file matches reports/**/TEST-*.xml, and the log has no test summary of cargo, unittest, pytest, Maven or Gradle)",
+     "the step names tests it expects to fail, and only a report names the tests that did: give `reports`"
+    ]
+   },
+   {
+    "index": 2,
+    "status": "skipped",
+    "why": "an earlier step failed"
+   }
+  ],
+  "declared": [
+   {
+    "required": true
+   },
+   {
+    "path": "verification/setups/preservation-bytecode/out/451/landed-tests/tests-parent.json",
+    "required": true,
+    "state": "never-reached"
+   }
+  ]
+ },
+ "answer": [
+  {
+   "status": "failed",
+   "steps": {
+    "planned": 2,
+    "preparation": 0,
+    "ran": 1,
+    "asExpected": 1,
+    "skipped": 1
+   },
+   "skipped": [
+    {
+     "step": 2,
+     "why": "an earlier step failed"
+    }
+   ],
+   "stopped": {
+    "step": 1,
+    "name": "fix",
+    "reason": "unmet-promise",
+    "exitCode": 0
+   }
+  },
+  {
+   "state": "unfulfilled",
+   "unmet": [
+    {
+     "kind": "promise",
+     "step": 1,
+     "why": "0 test(s) executed, and the step promised at least 12 (no file matches reports/**/TEST-*.xml, and the log has no test summary of cargo, unittest, pytest, Maven or Gradle)"
+    },
+    {
+     "kind": "promise",
+     "step": 1,
+     "why": "the step names tests it expects to fail, and only a report names the tests that did: give `reports`"
+    },
+    {
+     "kind": "skipped",
+     "steps": [
+      2
+     ],
+     "why": "an earlier step failed"
+    },
+    {
+     "kind": "output",
+     "path": "verification/setups/preservation-bytecode/out/451/landed-tests/tests-parent.json",
+     "state": "never-reached",
+     "why": "required output verification/setups/preservation-bytecode/out/451/landed-tests/tests-parent.json is not there (never-reached)"
+    }
+   ]
+  }
+ ]
+}
