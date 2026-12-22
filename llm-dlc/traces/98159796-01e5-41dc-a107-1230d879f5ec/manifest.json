@@ -12,32 +12,34 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-22T14:45:54.294Z",
-  "duration_seconds": 65171,
+  "ended": "2026-12-22T15:42:46.076Z",
+  "duration_seconds": 68583,
   "stats": {
-    "turns": 15,
-    "api_calls": 193,
-    "tool_calls": 389,
+    "turns": 16,
+    "api_calls": 206,
+    "tool_calls": 422,
     "tool_errors": 6,
     "compactions": 4,
     "peak_context_tokens": 565225,
     "usage": {
-      "input_tokens": 396,
-      "output_tokens": 684703,
-      "cache_read_input_tokens": 58935958,
-      "cache_creation_input_tokens": 2151153
+      "input_tokens": 422,
+      "output_tokens": 742927,
+      "cache_read_input_tokens": 62844927,
+      "cache_creation_input_tokens": 2280851
     }
   },
   "tools": {
-    "Bash": 371,
+    "Bash": 402,
     "Read": 12,
     "ToolSearch": 2,
+    "Write": 2,
+    "Agent": 1,
     "SendMessage": 1,
     "TaskStop": 1,
-    "WebSearch": 1,
-    "Write": 1
+    "WebSearch": 1
   },
   "files_touched": [
+    "~/.cache/in-the-loop/reports/itl-setup-viewer-in-the-loop.md",
     "~/.cache/in-the-loop/reports/python-orchestration-itl-plan-2026-12-21.md"
   ],
   "context_windows": [
@@ -100,28 +102,58 @@
     {
       "index": 4,
       "started": "2026-12-22T00:19:53.006Z",
-      "ended": "2026-12-22T14:45:54.294Z",
-      "turns": 1,
-      "api_calls": 25,
+      "ended": "2026-12-22T15:42:46.076Z",
+      "turns": 2,
+      "api_calls": 38,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 77957,
-        "cache_read_input_tokens": 3904855,
-        "cache_creation_input_tokens": 209726
+        "input_tokens": 78,
+        "output_tokens": 136181,
+        "cache_read_input_tokens": 7813824,
+        "cache_creation_input_tokens": 339424
       },
-      "peak_context_tokens": 228747
+      "peak_context_tokens": 358445
     }
   ],
   "log": {
-    "sha256": "c9ad9a7df3c49efd78d9faba5a255ab703703a455fb8870d6971a6b6cea1cf91",
-    "bytes": 4304730,
-    "lines": 2715,
+    "sha256": "37d4b21204791122844a32153fe4ca05fced84a44be11fe264bd09386f25435a",
+    "bytes": 4605822,
+    "lines": 2945,
     "gzip_bytes": null,
-    "cutId": "87ed72237af1e26a80d2b5177d5488c7bdb53dec56d58a317b92bba7ee4e5323",
+    "cutId": "e92c5d314c5981b15aab5abb0eeec5dd16497a3bb944be3356a20c9169d8cf08",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
-  "subagents": [],
+  "subagents": [
+    {
+      "agent": "agent-a045fec52a78a2337",
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 11,
+        "tool_calls": 12,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 59827,
+        "usage": {
+          "input_tokens": 22,
+          "output_tokens": 4361,
+          "cache_read_input_tokens": 511022,
+          "cache_creation_input_tokens": 59825
+        }
+      },
+      "log": {
+        "sha256": "859ab37cc2a4a8eef2aafc0b227b7600570148a14bf297e3b9624188fded98af",
+        "bytes": 74256,
+        "lines": 75,
+        "gzip_bytes": null,
+        "cutId": "f5a9d7b265857eff3402845ff869a2d5c6b43fe24436d3b8598df5f97617f32b",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a045fec52a78a2337"
+      }
+    }
+  ],
   "commits": [
     {
       "change_id": "owmpnmzttyqtupzuyrnruttuzmpmrtul",
@@ -266,6 +298,14 @@
       "summary": "Update the advance setup policy",
       "body": "Keep the foreground turn and apply the preparation decision at the next watcher poll.",
       "log_sha256": "c9ad9a7df3c49efd78d9faba5a255ab703703a455fb8870d6971a6b6cea1cf91"
+    },
+    {
+      "change_id": "rknmqxxlknxtovuovkvvwnktwuqtmxyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "37d4b21204791122844a32153fe4ca05fced84a44be11fe264bd09386f25435a"
     }
   ],
   "logs": {
@@ -366,6 +406,24 @@
       "url": null,
       "cutId": "d5702e860f9ab82c91909113c56bbbedd6e1f322d2c2f1bff7bba9725c1fce6d",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "37d4b21204791122844a32153fe4ca05fced84a44be11fe264bd09386f25435a": {
+      "url": null,
+      "bytes": 4605822,
+      "lines": 2945,
+      "gzip_bytes": null,
+      "cutId": "e92c5d314c5981b15aab5abb0eeec5dd16497a3bb944be3356a20c9169d8cf08",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "859ab37cc2a4a8eef2aafc0b227b7600570148a14bf297e3b9624188fded98af": {
+      "url": null,
+      "bytes": 74256,
+      "lines": 75,
+      "gzip_bytes": null,
+      "cutId": "f5a9d7b265857eff3402845ff869a2d5c6b43fe24436d3b8598df5f97617f32b",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a045fec52a78a2337",
       "generation": 1
     }
   },
