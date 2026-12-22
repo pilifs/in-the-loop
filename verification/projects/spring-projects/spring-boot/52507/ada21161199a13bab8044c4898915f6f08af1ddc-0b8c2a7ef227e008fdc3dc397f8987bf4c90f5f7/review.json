@@ -1,0 +1,906 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52507",
+  "kind": "landed",
+  "summary": "Spring Boot #52507 · Encode a missing Logback message as GELF text",
+  "revisions": {
+    "parent": "ada21161199a13bab8044c4898915f6f08af1ddc",
+    "fix": "0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/ada21161199a13bab8044c4898915f6f08af1ddc...0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7",
+  "submittedHead": "16b7159ca7ff39736c104638aa2f79a799ccb8ec",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U24.1",
+      "role": "Intent",
+      "basis": "The PR records Graylog rejecting null. The existing blank-text policy supplies a specific nonempty fallback.",
+      "deployment": "runtime",
+      "control": "U24.3",
+      "expected": {
+        "parent": {
+          "return": "formatted=null / $={8} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        },
+        "fix": {
+          "return": "formatted=null / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.StructuredLogEncoder",
+        "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatter",
+        "ch.qos.logback.classic.LoggerContext",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "domain": "Encode an event with a null formatted message and no exception.",
+      "statement": "Parent emits a present `short_message` with JSON null → merge emits the string `(blank)`.",
+      "falsifier": "The merged key is absent, null, empty or a string other than `(blank)`.",
+      "observerChallenge": {
+        "alternative": "The merged key is absent, null, empty or a string other than `(blank)`.",
+        "observation": "Encode an event with a null formatted message and no exception. Parent emits a present `short_message` with JSON null → merge emits the string `(blank)`.",
+        "independentControl": "U24.3 — A user-provided string has content even if its spelling resembles a JSON token."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U24.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "formatted=null / $={8} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U24.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "formatted=null / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U24.2",
+      "role": "Variation",
+      "basis": "Whitespace contains no message text and already qualifies for the fallback.",
+      "deployment": "runtime",
+      "control": "U24.3",
+      "expected": {
+        "parent": {
+          "return": "formatted=String(1)=  / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        },
+        "fix": {
+          "return": "formatted=String(1)=  / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.StructuredLogEncoder",
+        "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatter",
+        "ch.qos.logback.classic.LoggerContext",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "domain": "Change only the message from null to one space.",
+      "statement": "Both serialize `short_message` as `(blank)`.",
+      "falsifier": "Either keeps a space or emits a null field.",
+      "observerChallenge": {
+        "alternative": "Either keeps a space or emits a null field.",
+        "observation": "Change only the message from null to one space. Both serialize `short_message` as `(blank)`.",
+        "independentControl": "U24.3 — A user-provided string has content even if its spelling resembles a JSON token."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U24.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "formatted=String(1)=  / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U24.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "formatted=String(1)=  / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U24.3",
+      "role": "Control",
+      "basis": "A user-provided string has content even if its spelling resembles a JSON token.",
+      "deployment": "runtime",
+      "control": "U24.3",
+      "expected": {
+        "parent": {
+          "return": "formatted=String(4)=null / $={8} / $.version=\"1.1\" / $.short_message=\"null\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        },
+        "fix": {
+          "return": "formatted=String(4)=null / $={8} / $.version=\"1.1\" / $.short_message=\"null\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.StructuredLogEncoder",
+        "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatter",
+        "ch.qos.logback.classic.LoggerContext",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "domain": "Set the message to the literal four-character string `null`.",
+      "statement": "Both preserve the JSON string `null` as text.",
+      "falsifier": "Either substitutes `(blank)` or writes a JSON null value.",
+      "observerChallenge": {
+        "alternative": "Either substitutes `(blank)` or writes a JSON null value.",
+        "observation": "Set the message to the literal four-character string `null`. Both preserve the JSON string `null` as text.",
+        "independentControl": "A user-provided string has content even if its spelling resembles a JSON token."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U24.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "formatted=String(4)=null / $={8} / $.version=\"1.1\" / $.short_message=\"null\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U24.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "formatted=String(4)=null / $={8} / $.version=\"1.1\" / $.short_message=\"null\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U24.4",
+      "role": "Challenge",
+      "basis": "Exception metadata is independent of whether the caller supplied text. The throwable class gives the trace a known marker.",
+      "deployment": "runtime",
+      "control": "U24.3",
+      "expected": {
+        "parent": {
+          "return": "formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        },
+        "fix": {
+          "return": "formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.StructuredLogEncoder",
+        "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatter",
+        "ch.qos.logback.classic.LoggerContext",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "domain": "Keep the null message and attach a `ThrowableProxy` for a message-less `RuntimeException`.",
+      "statement": "Parent emits null → merge emits `(blank)` for `short_message`. Both retain `_error_type` equal to `java.lang.RuntimeException` and a stack trace in `full_message`.",
+      "falsifier": "The merge loses the error type or trace, or emits a null short message only with an exception.",
+      "observerChallenge": {
+        "alternative": "The placeholder could be chosen only on the path without an exception, or the repair could replace the exception’s fields along with the message. A record without an exception shows neither.",
+        "observation": "Read `getFormattedMessage()` before encoding. Then record every path of the encoded record in the order written, with the JSON type of each value: a string in quotes, a number, or the bare word null. A string that carries stack frames is shown as its text before the first frame, with whether that frame is the caller’s.",
+        "independentControl": "U24.3 — A user-provided string has content even if its spelling resembles a JSON token."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U24.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U24.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U24.5",
+      "role": "Variation",
+      "basis": "Neither message has text. The existing policy already covers a string that is not null and has no text.",
+      "deployment": "runtime",
+      "control": "U24.3",
+      "expected": {
+        "parent": {
+          "return": "empty: formatted=String(0)= / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" || tab and line feed: formatted=String(2)=\\u0009\\u000A / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        },
+        "fix": {
+          "return": "empty: formatted=String(0)= / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" || tab and line feed: formatted=String(2)=\\u0009\\u000A / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.StructuredLogEncoder",
+        "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatter",
+        "ch.qos.logback.classic.LoggerContext",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "domain": "Encode an event whose message is the empty string, then one whose message is a tab and a line feed.",
+      "statement": "Both serialize `short_message` as `(blank)` for each event.",
+      "falsifier": "Either revision keeps the empty or whitespace string, or emits null.",
+      "observerChallenge": {
+        "alternative": "The merge moved the reading of the message into the placeholder method. It could have changed what counts as blank for a string that is not null.",
+        "observation": "Encode an event whose message is the empty string, then one whose message is a tab and a line feed. Both serialize `short_message` as `(blank)` for each event.",
+        "independentControl": "U24.3 — A user-provided string has content even if its spelling resembles a JSON token."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U24.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty: formatted=String(0)= / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" || tab and line feed: formatted=String(2)=\\u0009\\u000A / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U24.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "empty: formatted=String(0)= / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" || tab and line feed: formatted=String(2)=\\u0009\\u000A / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U24.6",
+      "role": "Remaining defect",
+      "basis": "The full message joins the formatted message to the stack trace as text, and the merge changed `short_message` alone. The error message is the exception’s own, which is null here.",
+      "deployment": "runtime",
+      "control": "U24.3",
+      "expected": {
+        "parent": {
+          "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        },
+        "fix": {
+          "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.StructuredLogEncoder",
+        "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatter",
+        "ch.qos.logback.classic.LoggerContext",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "domain": "Encode an event with a null message and `new RuntimeException(\"boom\")`, then one with message `hold` and a message-less `RuntimeException`.",
+      "statement": "First event: `short_message` is null → `(blank)`, and on both `full_message` begins with the text `null` before the exception line. Second event: on both `_error_message` is present with JSON null.",
+      "falsifier": "The merged `full_message` does not begin with `null`, or `_error_message` is absent or a string.",
+      "observerChallenge": {
+        "alternative": "The repair could have covered every field that is built from a missing message. A reader that rejects or shows a null would then meet none after the merge.",
+        "observation": "Encode an event with a null message and `new RuntimeException(\"boom\")`, then one with message `hold` and a message-less `RuntimeException`. First event: `short_message` is null → `(blank)`, and on both `full_message` begins with the text `null` before the exception line. Second event: on both `_error_message` is present with JSON null.",
+        "independentControl": "U24.3 — A user-provided string has content even if its spelling resembles a JSON token."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U24.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U24.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "68d1f575a5d0f23d60d90955af68813d666ac699",
+      "finishedAt": "2026-12-22T02:35:53+00:00",
+      "receiptSha256": "66041a47cbadc50bc5e63d4a92774fd08bbaa583208f94bd96501f35a99a5dd4",
+      "specification": "../../../../../jobs/2026/12/22/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313.json",
+      "wallSeconds": 9.3,
+      "evidence": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-u21-u25-diagnostics/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/5254627f6ebae191036bceffc6113306199b4a392baaa2d300a2d79c26ac1b51.json",
+        "job": "20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U24.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12
+    },
+    "timeToFirstUsefulSeconds": 1797.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "examples/626-boot-ecs-nonfinite-values/caller/PublicCaller.java (as of 6b3d80f838e6), the fixture the brief names, captures a formatted event and reads it with an independent JSON reader. Both are kept. JsonPaths.java is new in this registration and byte-identical in U23 and U24. It keeps that example’s strict Jackson reader, which fails on trailing tokens and tells a string from a number and from a missing member. It adds that a repeated member name is refused, a decimal number is kept as written, and every path is listed in the order written with the member count of each object. EncodedEvent.java is new in this registration and byte-identical in U23 and U24: one hand-built Logback event with fixed values through Boot’s encoder, in a Logback context of its own. The formatter is GELF, and the event is built by hand so that its message can be null. No observation or verdict of that example is reused. Recorder.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52179/686fa06c0e1d285a87dc13c8669f04b1fb7716f3-a6332d94a1f07bbe302db96c7e03022f95f238c9/public/caller/Recorder.java (registered at 94c1a335194c, SHA-256 b68e670b1c15): it writes every character outside printable ASCII as its code unit. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "planSha256": "d21a124d200d7fb323c6009a001b5ee993a0a5596ae85374c49b83680eba5c98",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "evidenceNotes": {
+    "path": "evidence-notes.md",
+    "sha256": "86130d3071f54dc96c7f5e32066bdd42bf6d14ae69b8b2206d0632f5c3193757"
+  },
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52507",
+    "revisions": {
+      "parent": "ada21161199a13bab8044c4898915f6f08af1ddc",
+      "fix": "0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7"
+    },
+    "trees": {
+      "parent": "abf6b95e6297c7f7ca5615b92ab5f2837d6ef15b",
+      "fix": "69b170c55a60705d97663b3bf8abbf6da4b68251"
+    },
+    "changedFiles": 3,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/logback/GraylogExtendedLogFormatStructuredLogFormatter.java",
+            "blob": "a09410cbf1091389eb26f8e358c1ccf056c98c4e",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/logback/GraylogExtendedLogFormatStructuredLogFormatter.java",
+            "blob": "819e5e7b85019f57bde9d340e3b0909ee13a401e",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/logback/AbstractStructuredLoggingTests.java",
+            "blob": "66019b185549622191aab59633ef99a4824a9b1a",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/logback/AbstractStructuredLoggingTests.java",
+            "blob": "a030afcdb2564d3b146392ed76844428bfb723e0",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/logback/GraylogExtendedLogFormatStructuredLogFormatterTests.java",
+            "blob": "0ec2b1de61416bae6c2c8e2b12532a23e993d8ee",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/logback/GraylogExtendedLogFormatStructuredLogFormatterTests.java",
+            "blob": "1fc1a1d8190779c62a4537ece8b1d825acfc1019",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U24.1",
+      "domain": "Encode an event with a null formatted message and no exception.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent emits a present `short_message` with JSON null → merge emits the string `(blank)`.",
+      "basis": "The PR records Graylog rejecting null. The existing blank-text policy supplies a specific nonempty fallback.",
+      "falsifier": "The merged key is absent, null, empty or a string other than `(blank)`.",
+      "control": "U24.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "formatted=null / $={8} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        },
+        "fix": {
+          "return": "formatted=null / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "observed": {
+            "return": "formatted=null / $={8} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "observed": {
+            "return": "formatted=null / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U24.2",
+      "domain": "Change only the message from null to one space.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both serialize `short_message` as `(blank)`.",
+      "basis": "Whitespace contains no message text and already qualifies for the fallback.",
+      "falsifier": "Either keeps a space or emits a null field.",
+      "control": "U24.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "formatted=String(1)=  / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        },
+        "fix": {
+          "return": "formatted=String(1)=  / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "observed": {
+            "return": "formatted=String(1)=  / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "observed": {
+            "return": "formatted=String(1)=  / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U24.3",
+      "domain": "Set the message to the literal four-character string `null`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both preserve the JSON string `null` as text.",
+      "basis": "A user-provided string has content even if its spelling resembles a JSON token.",
+      "falsifier": "Either substitutes `(blank)` or writes a JSON null value.",
+      "control": "U24.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "formatted=String(4)=null / $={8} / $.version=\"1.1\" / $.short_message=\"null\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        },
+        "fix": {
+          "return": "formatted=String(4)=null / $={8} / $.version=\"1.1\" / $.short_message=\"null\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "observed": {
+            "return": "formatted=String(4)=null / $={8} / $.version=\"1.1\" / $.short_message=\"null\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "observed": {
+            "return": "formatted=String(4)=null / $={8} / $.version=\"1.1\" / $.short_message=\"null\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U24.4",
+      "domain": "Keep the null message and attach a `ThrowableProxy` for a message-less `RuntimeException`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent emits null → merge emits `(blank)` for `short_message`. Both retain `_error_type` equal to `java.lang.RuntimeException` and a stack trace in `full_message`.",
+      "basis": "Exception metadata is independent of whether the caller supplied text. The throwable class gives the trace a known marker.",
+      "falsifier": "The merge loses the error type or trace, or emits a null short message only with an exception.",
+      "control": "U24.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        },
+        "fix": {
+          "return": "formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "observed": {
+            "return": "formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "observed": {
+            "return": "formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U24.5",
+      "domain": "Encode an event whose message is the empty string, then one whose message is a tab and a line feed.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both serialize `short_message` as `(blank)` for each event.",
+      "basis": "Neither message has text. The existing policy already covers a string that is not null and has no text.",
+      "falsifier": "Either revision keeps the empty or whitespace string, or emits null.",
+      "control": "U24.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "empty: formatted=String(0)= / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" || tab and line feed: formatted=String(2)=\\u0009\\u000A / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        },
+        "fix": {
+          "return": "empty: formatted=String(0)= / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" || tab and line feed: formatted=String(2)=\\u0009\\u000A / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "observed": {
+            "return": "empty: formatted=String(0)= / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" || tab and line feed: formatted=String(2)=\\u0009\\u000A / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "observed": {
+            "return": "empty: formatted=String(0)= / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" || tab and line feed: formatted=String(2)=\\u0009\\u000A / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U24.6",
+      "domain": "Encode an event with a null message and `new RuntimeException(\"boom\")`, then one with message `hold` and a message-less `RuntimeException`.",
+      "role": "Remaining defect",
+      "population": "new",
+      "statement": "First event: `short_message` is null → `(blank)`, and on both `full_message` begins with the text `null` before the exception line. Second event: on both `_error_message` is present with JSON null.",
+      "basis": "The full message joins the formatted message to the stack trace as text, and the merge changed `short_message` alone. The error message is the exception’s own, which is null here.",
+      "falsifier": "The merged `full_message` does not begin with `null`, or `_error_message` is absent or a string.",
+      "control": "U24.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not adjudicated",
+      "expected": {
+        "parent": {
+          "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        },
+        "fix": {
+          "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "observed": {
+            "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+          "observed": {
+            "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 6
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U24.1",
+      "U24.2",
+      "U24.3",
+      "U24.4",
+      "U24.5",
+      "U24.6"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "5254627f6ebae191036bceffc6113306199b4a392baaa2d300a2d79c26ac1b51",
+        "jobReceiptSha256": "1d65227368e31a38e5c1f294c312d282e90e346d89932112d21437cc1add3589",
+        "revisions": {
+          "parent": "ada21161199a13bab8044c4898915f6f08af1ddc",
+          "fix": "0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "5254627f6ebae191036bceffc6113306199b4a392baaa2d300a2d79c26ac1b51",
+        "jobReceiptSha256": "1d65227368e31a38e5c1f294c312d282e90e346d89932112d21437cc1add3589",
+        "revisions": {
+          "parent": "ada21161199a13bab8044c4898915f6f08af1ddc",
+          "fix": "0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U24.1 to U24.4 are the brief’s. Rows U24.5 to U24.6 were added by this run and registered with them, before any measurement. The observations are of the Logback StructuredLogEncoder with format `gelf` on the two pinned core/spring-boot archives (4.0.10-SNAPSHOT), Logback 1.5.38 and Temurin 25.0.5+8, for an event built by hand with a fixed instant. No Graylog server reads the records, so whether a server accepts one is outside them. The Log4j2 formatter, MDC values and key-value pairs, markers, a custom stack trace printer and `logging.structured.json` settings are outside them too. Both builds resolved released Spring Framework 7.0.10 jars.",
+  "findings": [
+    {
+      "id": "RC-3f71ce296c",
+      "kind": "remaining-defect",
+      "shape": "changed",
+      "claim": "U24.6",
+      "role": "Remaining defect",
+      "statement": "First event: `short_message` is null → `(blank)`, and on both `full_message` begins with the text `null` before the exception line. Second event: on both `_error_message` is present with JSON null.",
+      "domain": "Encode an event with a null message and `new RuntimeException(\"boom\")`, then one with message `hold` and a message-less `RuntimeException`.",
+      "observed": {
+        "parent": {
+          "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        },
+        "fix": {
+          "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        }
+      },
+      "standing": {
+        "parent": "held",
+        "fix": "held"
+      },
+      "conclusions": {
+        "parent": "matched",
+        "fix": "matched"
+      },
+      "evidence": {
+        "parent": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json",
+        "fix": "runs/20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313/observations.json"
+      },
+      "observedSha256": "75793b7fea5476755191210036d3dd9b52d68200cb5de3603e9d016556c3eb8c",
+      "expected": {
+        "parent": {
+          "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        },
+        "fix": {
+          "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        }
+      }
+    }
+  ]
+}
