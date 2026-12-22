@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T00:41:33.407Z",
-  "duration_seconds": 530291,
+  "ended": "2026-12-22T02:15:01.550Z",
+  "duration_seconds": 535899,
   "stats": {
-    "turns": 7,
-    "api_calls": 418,
-    "tool_calls": 429,
-    "tool_errors": 8,
-    "compactions": 3,
+    "turns": 11,
+    "api_calls": 458,
+    "tool_calls": 475,
+    "tool_errors": 9,
+    "compactions": 4,
     "peak_context_tokens": 561656,
     "usage": {
-      "input_tokens": 836,
-      "output_tokens": 581789,
-      "cache_read_input_tokens": 113060408,
-      "cache_creation_input_tokens": 1838961
+      "input_tokens": 918,
+      "output_tokens": 643442,
+      "cache_read_input_tokens": 120399791,
+      "cache_creation_input_tokens": 2131746
     }
   },
   "tools": {
-    "Bash": 411,
-    "Read": 12,
+    "Bash": 452,
+    "Read": 17,
     "Edit": 5,
     "Write": 1
   },
@@ -87,24 +87,38 @@
     {
       "index": 3,
       "started": "2026-12-22T00:20:53.089Z",
-      "ended": "2026-12-22T00:41:33.407Z",
+      "ended": "2026-12-22T00:47:43.048Z",
       "turns": 0,
-      "api_calls": 91,
+      "api_calls": 98,
       "usage": {
-        "input_tokens": 182,
-        "output_tokens": 104715,
-        "cache_read_input_tokens": 17094418,
-        "cache_creation_input_tokens": 308280
+        "input_tokens": 196,
+        "output_tokens": 109373,
+        "cache_read_input_tokens": 19363485,
+        "cache_creation_input_tokens": 317049
       },
-      "peak_context_tokens": 320183
+      "peak_context_tokens": 328952
+    },
+    {
+      "index": 4,
+      "started": "2026-12-22T00:49:33.208Z",
+      "ended": "2026-12-22T02:15:01.550Z",
+      "turns": 4,
+      "api_calls": 33,
+      "usage": {
+        "input_tokens": 68,
+        "output_tokens": 56995,
+        "cache_read_input_tokens": 5070316,
+        "cache_creation_input_tokens": 284016
+      },
+      "peak_context_tokens": 233798
     }
   ],
   "log": {
-    "sha256": "c95b64b693373ee8ee260345cdfb4178baf899f6da8f667043827ae083397b6f",
-    "bytes": 3864010,
-    "lines": 2830,
+    "sha256": "bc3cb169f04d45485b28e7c12ac2e5f2566cd406ce49b32f7c9aa4ebda4f83dd",
+    "bytes": 4314546,
+    "lines": 3176,
     "gzip_bytes": null,
-    "cutId": "424c43ca53c124dd3cc1195e7e188ac0174aba35215db1c30622aedfc1074f7c",
+    "cutId": "cbc6fd2496f752d0b544916a788f0ecf0f5f7faeb2e7d2e96a54f8d900bc96ea",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -197,6 +211,14 @@
       "summary": "Report five Spring Boot logging comparisons, all as predicted",
       "body": "The results page of the brief boot-u16-u20-logging accounts for all five comparisons and all 22 rows of the brief, with the 14 rows this run added before measurement. The five observation jobs passed on their first attempt, and all 72 sides match their registered predictions: 21 histories changed, 15 stayed the same, six of them controls, and nothing differed unexpectedly. Every result is a finite original-JVM observation on both pinned revisions. No bounded proof was tried, and the page says why.\n\nThree rows matched a predicted problem and each was investigated once. U17.8 shows that the landing of spring-boot #52826 makes JavaLoggingSystem.getLoggerConfigurations throw once after a logger is garbage collected, which three release tags carry by source reading. U16.5 and U20.5 are held. The frozen requests for the three assessments are in the private cache named on the page, for the watcher to record after landing.\n\nThe page reports each job's requested step, preparation and total attempt time from its receipt, what each case reused from earlier fixtures and at which revision, the checks on the evidence, and what waits for the watcher or the user. A script compared the collected observations, the execution rows and the staged reviews with the plans, and the 356 launch entries with the setup handoff. Staging the reviews again after the notes commit changed only the three reviews that gained a link to their notes. Verified with test_costs.py run --changed (nothing to run for a page) and doc_links.py --changed (no unresolved link).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "c95b64b693373ee8ee260345cdfb4178baf899f6da8f667043827ae083397b6f"
+    },
+    {
+      "change_id": "yvtxnkwlqzkqlmlpxpzuwpwpkzwkvuzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin five Spring Boot diagnostics comparisons",
+      "body": "Register the five merge pairs of the brief boot-u21-u25-diagnostics in its order (U21 #49571, U22 #50303, U23 #52495, U24 #52507, U25 #52509) with brief_queue.py project-register on the completed setup request verification/setups/boot-u21-u25-diagnostics/request.json. The command reopened the input lock, found each parent one first-parent step before its landing in the local mirror and reproduced each routing decision from both pinned trees. It wrote comparison.json and routing.json for each pair and the ordered submission record 5c49e9b4d0d4, and created no queue entry, job or review.\n\nAll five routing digests equal the Decision SHA-256 values of the brief's comparison index, the changed-file counts match (1, 3, 2, 3, 2), and the implementation blobs the brief names are the changed main source on each side (for U22 StructuredLoggingJsonProperties; its formatter factory changed too). Nothing was fetched and nothing was measured. The direct tests pass (12 suites, 240 tests) with the temporary folder under the cache; a first run with the session's default temporary folder failed in seven suites that this change does not touch.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "bc3cb169f04d45485b28e7c12ac2e5f2566cd406ce49b32f7c9aa4ebda4f83dd"
     }
   ],
   "logs": {
@@ -296,6 +318,15 @@
       "lines": 2830,
       "gzip_bytes": null,
       "cutId": "424c43ca53c124dd3cc1195e7e188ac0174aba35215db1c30622aedfc1074f7c",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "bc3cb169f04d45485b28e7c12ac2e5f2566cd406ce49b32f7c9aa4ebda4f83dd": {
+      "url": null,
+      "bytes": 4314546,
+      "lines": 3176,
+      "gzip_bytes": null,
+      "cutId": "cbc6fd2496f752d0b544916a788f0ecf0f5f7faeb2e7d2e96a54f8d900bc96ea",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
