@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-22T23:53:48.566Z",
-  "duration_seconds": 185626,
+  "ended": "2026-12-22T23:56:09.151Z",
+  "duration_seconds": 185767,
   "stats": {
     "turns": 64,
-    "api_calls": 3826,
-    "tool_calls": 6989,
+    "api_calls": 3839,
+    "tool_calls": 7014,
     "tool_errors": 89,
     "compactions": 12,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 7602988,
-      "output_tokens": 1446927,
-      "cache_read_input_tokens": 1117405107,
+      "input_tokens": 7614640,
+      "output_tokens": 1451009,
+      "cache_read_input_tokens": 1121928569,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3390,
-    "exec": 3382,
+    "Bash": 3402,
+    "exec": 3395,
     "followup_task": 65,
     "sleep": 45,
     "send_message": 42,
@@ -220,24 +220,24 @@
     {
       "index": 12,
       "started": "2026-12-22T17:57:41.582Z",
-      "ended": "2026-12-22T23:53:48.566Z",
+      "ended": "2026-12-22T23:56:09.151Z",
       "turns": 1,
-      "api_calls": 244,
+      "api_calls": 257,
       "usage": {
-        "input_tokens": 478947,
-        "output_tokens": 75770,
-        "cache_read_input_tokens": 50119194,
+        "input_tokens": 490599,
+        "output_tokens": 79852,
+        "cache_read_input_tokens": 54642656,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 343523
+      "peak_context_tokens": 355020
     }
   ],
   "log": {
-    "sha256": "29c9c527bc7a4c034dae2e076063969e79fcbdc906d995722c2f7d66709a070d",
-    "bytes": 53834357,
-    "lines": 30290,
+    "sha256": "76d4628a93760a443977b65c6c6a8a6cb80ae41e631ecf8d3888849241a18d75",
+    "bytes": 53938524,
+    "lines": 30394,
     "gzip_bytes": null,
-    "cutId": "24deef93161ce6f7d596ecfc37b66c06b44ca50ff39538228dddc8aa1d12edfa",
+    "cutId": "7b86ce6745567a90b1d839c2f5f156acfa4917002e85a3056a99fd73983c9d33",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1418,6 +1418,14 @@
       "summary": "Keep parallel replay trials independent and require test evidence",
       "body": "Render each mutation once before starting parallel tests. Require a passing baseline and the same executed tests, and exclude skipped cases from removal suggestions. Protect nested replays, distinguish missing records from JSON null and preserve saved cases through failed reselection. All eight direct tests passed without retries. A two-worker sandbox reproduced both changes appearing together before the fix and confirmed the correct independent results after it. The six components agreed on 55 saved cases.",
       "log_sha256": "29c9c527bc7a4c034dae2e076063969e79fcbdc906d995722c2f7d66709a070d"
+    },
+    {
+      "change_id": "tuvxxzpvqplnuwnnpqlruwmuwpsvkmxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind replay exceptions to the precise answers under review",
+      "body": "Keep a digest of both answers for each accepted historical difference. Preserve the 59 existing unsaved IDs and their reasons after reproducing every comparison. Defer case writes until history is available. Resolve the jj review base before reading earlier files in a batch so removed tests, changed records and new exceptions are visible. Eight direct tests passed. All 55 saved cases agreed. A read-only replay of 5,619 historical records using an offline landing ledger found 5,558 exact matches and 61 explained differences, including two saved cases.",
+      "log_sha256": "76d4628a93760a443977b65c6c6a8a6cb80ae41e631ecf8d3888849241a18d75"
     }
   ],
   "logs": {
@@ -2660,6 +2668,15 @@
       "lines": 30290,
       "gzip_bytes": null,
       "cutId": "24deef93161ce6f7d596ecfc37b66c06b44ca50ff39538228dddc8aa1d12edfa",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "76d4628a93760a443977b65c6c6a8a6cb80ae41e631ecf8d3888849241a18d75": {
+      "url": null,
+      "bytes": 53938524,
+      "lines": 30394,
+      "gzip_bytes": null,
+      "cutId": "7b86ce6745567a90b1d839c2f5f156acfa4917002e85a3056a99fd73983c9d33",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

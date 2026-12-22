@@ -10,7 +10,8 @@ Each folder of `replays/` is one component. Its `component.py` has three things:
 The JSON files beside it are saved cases: real records, cut down to what the code uses. A record is worth saving when it
 takes a branch that no saved case takes, so nobody keeps a list of kinds. A case holds the `answer` that was recorded.
 When another one is right today, `now` holds it with the reason: the code changed on purpose, or the record shows a
-defect. `known.json` lists the other records that differ for such a reason.
+defect. `known.json` groups other differences by reason. Each record ID points to a digest of the recorded and
+accepted answers. A later change to either answer needs its own explanation.
 
     replay.py run                              every saved case, in a fraction of a second
     replay.py history [COMPONENT ...]          every record on this machine
@@ -179,13 +180,22 @@ def write(component, case, name=None):
 
 
 def known(component):
-    """The records that may differ from today's answer, by reason."""
+    """The exact differences that have been accepted, grouped by reason."""
     path = component.folder / "known.json"
-    return json.loads(path.read_bytes()) if path.is_file() else {}
+    reasons = json.loads(path.read_bytes()) if path.is_file() else {}
+    if not isinstance(reasons, dict) or not all(why.strip() and isinstance(group, dict) for why, group in reasons.items()):
+        raise ValueError(f"{component.name}: known.json needs record IDs and answer digests grouped by reason")
+    return reasons
 
 
-def explained(component):
-    return {key for ids in known(component).values() for key in ids} | {c["id"] for c in cases(component).values() if "now" in c}
+def agreement(recorded, answer):
+    """Bind a reason to this exact change, without saving private answers in known.json."""
+    return hashlib.sha256(json.dumps([recorded, answer], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def explained(reasons, saved):
+    return {(key, pin) for group in reasons.values() for key, pin in group.items()} | {
+        (case["id"], agreement(case["answer"], right(case))) for case in saved if "now" in case}
 
 
 def records(component):
@@ -439,15 +449,18 @@ def run(names=(), code=ROOT):
 
 def history(component):
     """Ask every record of one component and say what differs, and which branches no saved case stands for."""
-    began, fine, total, differ, new, fresh = time.perf_counter(), explained(component), 0, 0, [], set()
+    began, total, differ, new, fresh = time.perf_counter(), 0, 0, [], set()
+    saved = cases(component).values()
+    fine = explained(known(component), saved)
     with Branches(component) as branches:
-        covered = branches.cases(cases(component).values())
+        covered = branches.cases(saved)
         for key, given, recorded in records(component):
             total += 1
             taken, answer = branches.of(given)
             if lines := difference(recorded, answer):
                 differ += 1
-                new += [] if key in fine else [("; ".join(lines[:3]), key)]
+                if (key, agreement(recorded, answer)) not in fine:
+                    new.append(("; ".join(lines[:3]), key))
             else:
                 fresh |= taken - covered
     lines = [f"{component.name}: {total - differ:,} records agree"
@@ -522,21 +535,28 @@ def save_one(component, key, why, answer=_TODAY):
 def accept(component, why, only=()):
     """Take today's answers where they differ, or ONLY for these records. A saved case keeps the new one beside the
     recorded one. The rest of the history is listed with the reason."""
-    changed = 0
-    for path, case in cases(component).items():
+    if not why.strip():
+        raise SystemExit("accept needs a reason")
+    saved, reasons, changed = cases(component), known(component), []
+    for path, case in saved.items():
         if (not only or case["id"] in only) and not same(answer := ask(component, case["input"]), right(case)):
             case["now"] = {"answer": answer, "why": why}
             if same(answer, case["answer"]):
                 del case["now"]
-            write(component, case, path.stem)
-            changed += 1
-    reasons, fine = known(component), explained(component)
-    more = [key for key, given, recorded in records(component)
-            if key not in fine and (not only or key in only) and not same(ask(component, given), recorded)]
+            changed.append(path)
+    fine, more = explained(reasons, saved.values()), {}
+    for key, given, recorded in records(component):
+        if (not only or key in only) and not same(answer := ask(component, given), recorded):
+            pin = agreement(recorded, answer)
+            if (key, pin) not in fine:
+                more[key] = pin
+    # A failed read of the history must leave the saved answers alone.
+    for path in changed:
+        write(component, saved[path], path.stem)
     if more:
-        reasons[why] = [*reasons.get(why, []), *more]
+        reasons.setdefault(why, {}).update(more)
         (component.folder / "known.json").write_text(json.dumps(reasons, indent=1, ensure_ascii=False) + "\n")
-    return f"{component.name}: {changed} saved cases and {len(more)} other records"
+    return f"{component.name}: {len(changed)} saved cases and {len(more)} other records"
 
 
 def unnoticed(component):
@@ -611,15 +631,41 @@ def review(base):
     """What changed since BASE that a reviewer should look at, worked out afresh each time."""
     import test_costs
 
-    lines, _ = run()
-    for file in test_costs.changed_paths(ROOT, base):
-        here, before = ROOT / file, subprocess.run(["git", "-C", str(ROOT), "show", f"{base}:{file}"], capture_output=True, text=True)
-        if re.fullmatch(r"replays/[^/]+/.*\.json", file) and here.is_file() and here.name != "known.json":
+    lines, _ = run()  # Adds the component code directories to the import path.
+    import git_objects
+
+    def jj(*args):
+        return subprocess.run(["jj", "--ignore-working-copy", *args], cwd=ROOT, capture_output=True, text=True)
+
+    # Resolve jj names (including @-) once. A failed git show used to look like a newly added file.
+    changed = test_costs.changed_paths(ROOT, base)
+    revisions = jj("log", "-r", base, "--no-graph", "-T", 'commit_id ++ "\n"').stdout.split()
+    if len(revisions) != 1:
+        raise SystemExit(f"review needs one base revision, got {base}")
+    revision, = revisions
+    files = [p for p in changed if re.fullmatch(r"replays/[^/]+/.*\.json", p) or re.search(r"(^|/)test_[^/]+\.py$", p)]
+    prior_files = git_objects.tree_files(ROOT, jj, [(revision, name) for name in files])
+    for file in files:
+        here, before = ROOT / file, prior_files[revision, file]
+        if file.endswith(".json"):
+            if not here.is_file():
+                lines.append(f"replay removed, {file}")
+                continue
             case = json.loads(here.read_bytes())
-            if "now" in case and (before.returncode or json.loads(before.stdout).get("now") != case["now"]):
-                lines += [f"another answer is right, {file}: {'; '.join(difference(case['answer'], right(case))[:3])}", f"  why: {case['now']['why']}"]
-        elif re.search(r"(^|/)test_[^/]+\.py$", file) and not before.returncode:
-            if gone := test_names(before.stdout) - (test_names(here.read_text()) if here.is_file() else set()):
+            prior = json.loads(before) if before is not None else {}
+            if here.name == "known.json":
+                for why in sorted(set(case) | set(prior)):
+                    if case.get(why) != prior.get(why):
+                        lines.append(f"history exceptions changed, {file} ({len(case.get(why, ()))} records now): {why}")
+            elif not same(prior.get("now"), case.get("now")):
+                if "now" in case:
+                    lines += [f"another answer is right, {file}: {'; '.join(difference(case['answer'], right(case))[:3])}", f"  why: {case['now']['why']}"]
+                else:
+                    lines.append(f"returned to recorded answer, {file}")
+            if "answer" in prior and "answer" in case and not same(prior["answer"], case["answer"]):
+                lines.append(f"recorded answer changed, {file}")
+        elif before is not None:
+            if gone := test_names(before) - (test_names(here.read_text()) if here.is_file() else set()):
                 lines.append(f"tests removed or renamed, {file}: {', '.join(sorted(gone))}")
     return lines
 
@@ -683,7 +729,7 @@ def main(argv=None):
     if a.command == "accept":
         print(accept(component, a.why, set(a.id)))
     elif a.command == "save" and a.id:
-        if not a.why:
+        if not (a.why or "").strip():
             parser.error("save ID needs --why")
         print(save_one(component, a.id, a.why, json.loads(a.answer.read_bytes()) if a.answer else _TODAY))
     elif a.command == "save":

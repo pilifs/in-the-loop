@@ -84,8 +84,16 @@ class Replays(unittest.TestCase):
         replay.accept(self.shop, "vouchers have ended")
         self.assertEqual(self.saved()["order 2"]["answer"], {"total": 15})
         self.assertEqual(self.saved()["order 2"]["now"], {"answer": {"total": 20}, "why": "vouchers have ended"})
-        self.assertEqual(replay.known(self.shop), {"vouchers have ended": ["order 1"]})  # not saved, but explained
+        # The unsaved order has an independent record of the exact change the reason explains.
+        self.assertEqual(replay.known(self.shop), {"vouchers have ended": {"order 1": replay.agreement({"total": 4}, {"total": 9})}})
         self.assertRegex(replay.history(self.shop)[0], "1 records agree, 3 differ for a known reason")
+        self.shop.WATCH[0].price.__code__ = (lambda order: {"total": 99}).__code__
+        self.assertNotIn("known reason", replay.history(self.shop)[0])
+        before = self.saved()
+        self.shop.history = lambda: iter(())
+        with self.assertRaises(FileNotFoundError):
+            replay.accept(self.shop, "could not read the original")
+        self.assertEqual(self.saved(), before)
 
     def test_the_record_of_a_defect_stays_whole_until_the_code_gives_the_right_answer(self):
         note = replay.save_one(self.shop, "order 0", "charged without shipping", {"total": 8})
