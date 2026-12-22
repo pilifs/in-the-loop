@@ -1,0 +1,685 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261222-151800-checksum-view-lz4-re-first-d0a7c6f3",
+  "title": "Live Checksum view (asChecksum) over StreamingXXHash32JavaSafe on lz4-java 1.7.1 and 1.8.0: 28-bit getValue() mask, live delegation, and four negative bytecode controls",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 22.0s, peak 198.2 MiB (estimated 3m00s, 2.0 GiB); 24 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/22/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3.json",
+    "sha256": "649a7a78a443c41d5cab40fe2427605a037dc4dc49dd973393a8cf903b77ee3c",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261222-151800-checksum-view-lz4-re-first-d0a7c6f3",
+      "title": "Live Checksum view (asChecksum) over StreamingXXHash32JavaSafe on lz4-java 1.7.1 and 1.8.0: 28-bit getValue() mask, live delegation, and four negative bytecode controls",
+      "description": "StreamingXXHash32.asChecksum() wraps the live StreamingXXHash32JavaSafe receiver in StreamingXXHash32$1 without copying state, delegates single-byte and slice updates and resets in both directions without mutating inputs or reads, and masks getValue() with 0x0fffffffL (clearing the top nibble whenever h >>> 28 != 0, reading 0f65b03e for stream cf65b03e at seed 0 byte 00 and 002e0d32 on both at byte 07). Validate each named proposition, its dependencies, the negative control and both original Java bindings.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ],
+        "proof-case": [
+          "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases"
+        ]
+      },
+      "case": "checksum-view-lz4-releases",
+      "batch": {
+        "id": "checksum-view-lz4-releases",
+        "row": "first",
+        "work": "d0a7c6f354a207ccfb561f9aabcca0dca255672a9ea4817cde07983c4bfbdbc4"
+      },
+      "submitted": {
+        "at": "2026-12-22T15:18:00Z"
+      },
+      "needs": [
+        {
+          "readiness": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4"
+        }
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check the registered model and original deployments",
+          "phase": "proof",
+          "run": "python3 jobs/lean.py worker verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/plan.json efbea0fb8b0be231a254ec81176d3d07ed2cbff112068a3840494ba07e04d18f first"
+        }
+      ],
+      "outputs": [
+        "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs"
+      ]
+    }
+  },
+  "sourceCommit": "d7cb0fa5e6d22383cd92ecbcf9a2f53208279220",
+  "runnerRoles": {
+    "source": "d7cb0fa5e6d22383cd92ecbcf9a2f53208279220",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3a634aac101b88ee29a80e376efe9d5e20699d82",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261214-005106-resolve-06e8d8264ad7-open-prepared-trans",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3a634aac101b88ee29a80e376efe9d5e20699d82",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-22T15:24:30+00:00",
+  "finishedAt": "2026-12-22T15:25:44+00:00",
+  "wallSeconds": 74.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3881950,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "0c08af2fe6d24db2ae3892a3ab8a46fd",
+      "sequence": 13,
+      "active": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 8,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 9,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 10,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 11,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 12,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 4294967296,
+          "availableBytes": 77614104576
+        }
+      ]
+    },
+    "code": {
+      "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+      "commit": "3a634aac101b88ee29a80e376efe9d5e20699d82",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 207798272,
+    "wallSeconds": 22.0,
+    "cpuSeconds": 21.9,
+    "memoryOfEstimate": 0.1,
+    "durationOfEstimate": 0.12
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check the registered model and original deployments",
+      "run": "python3 jobs/lean.py worker verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/plan.json efbea0fb8b0be231a254ec81176d3d07ed2cbff112068a3840494ba07e04d18f first",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 21.802145038964227,
+        "truncated": false
+      },
+      "timeoutSeconds": 600.0,
+      "cancelled": false,
+      "wallSeconds": 22.004,
+      "cpuSeconds": 21.89,
+      "cpuThrottledSeconds": 0.047,
+      "peakMemoryBytes": 207798272,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-the-registered-model-and.log",
+        "lines": 9,
+        "bytes": 132,
+        "sha256": "266ab78f8b6cb3867405121abb3757b92b82b6e28cafbf8951d086221a553aae",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{",
+        "  \"run\": \"completed\",",
+        "  \"checked\": 71,",
+        "  \"declarations\": 71,",
+        "  \"sides\": {",
+        "    \"parent\": \"qualified\",",
+        "    \"fix\": \"qualified\"",
+        "  }",
+        "}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/ChecksumView.lean",
+      "change": "added",
+      "bytes": 4223,
+      "sha256": "6b405498496edde2d2ba8d3465f173d0fe737798b938ed7b3341d400650de7d7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/StripeStream.lean",
+      "change": "added",
+      "bytes": 11030,
+      "sha256": "eb43cd9fcd801f4759ce215e0dc5b67c7a79eb3a80d4aa375c5d9b7210996c5f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/StripeWords.lean",
+      "change": "added",
+      "bytes": 10826,
+      "sha256": "48c6a5f30deff9881353488572270396ee4770a4e8d04ce52143e2a4a684eb5e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/applications.json",
+      "change": "added",
+      "bytes": 28752,
+      "sha256": "c015cd82727937c7455311394bca64200059b9f2c6fd346bdec867438da40037",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/compile-ChecksumView.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/compile-ChecksumView.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/compile-StripeStream.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/compile-StripeStream.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/compile-StripeWords.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/compile-StripeWords.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/control.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/control.stdout",
+      "change": "added",
+      "bytes": 164,
+      "sha256": "931a3af1ce3917ce14484a0f5e9d7eae600decc420b6e5d66e1d0e29b769a88c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspect-ChecksumView.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspect-ChecksumView.stdout",
+      "change": "added",
+      "bytes": 1228,
+      "sha256": "6b7546090183fa7c53531206d9841f6987f71dc32172dd6517c606419b13e827",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspect-StripeStream.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspect-StripeStream.stdout",
+      "change": "added",
+      "bytes": 1299,
+      "sha256": "7b27834fe4a411d2666042195af016b332d700913389d389c7f166aa109e8283",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspect-StripeWords.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspect-StripeWords.stdout",
+      "change": "added",
+      "bytes": 5189,
+      "sha256": "79a858e1ee058fc2ebab1990fa3bbcc93b824b656f5c0450d31f41be6479d6a4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspector.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspector.stdout",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/model.json",
+      "change": "added",
+      "bytes": 54688,
+      "sha256": "b8e890afdb12e04d5e904c862212bec5f552ece65f5da926ea1943cc268515fa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/query-ChecksumView.lean",
+      "change": "added",
+      "bytes": 1930,
+      "sha256": "c30b50e454fad924ebb1b0f22839ffe826ef64137cbeb4b7e18c40d6d246525e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/query-StripeStream.lean",
+      "change": "added",
+      "bytes": 2190,
+      "sha256": "df548f1bb90c21fd745d628cf1fbfc2896f3349a3367c348bd58ad79ebcb5ec1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/query-StripeWords.lean",
+      "change": "added",
+      "bytes": 10744,
+      "sha256": "6e2bb555e234d83f12b3abce36562855354b5f0ca05ee1434bc65ce4ac77274e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-22T15:34:14+00:00",
+    "applied": [
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/ChecksumView.lean",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/StripeStream.lean",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/StripeWords.lean",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/applications.json",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/compile-ChecksumView.stderr",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/compile-ChecksumView.stdout",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/compile-StripeStream.stderr",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/compile-StripeStream.stdout",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/compile-StripeWords.stderr",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/compile-StripeWords.stdout",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/control.stderr",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/control.stdout",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspect-ChecksumView.stderr",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspect-ChecksumView.stdout",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspect-StripeStream.stderr",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspect-StripeStream.stdout",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspect-StripeWords.stderr",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspect-StripeWords.stdout",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspector.stderr",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/inspector.stdout",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/model.json",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/query-ChecksumView.lean",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/query-StripeStream.lean",
+      "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/query-StripeWords.lean"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "5556364f560b32f161f7c0773dd057c6eeeaafda75318421ff7ba23e500eee1b",
+    "disk": {
+      "resultBytes": 188416,
+      "retainedBytes": 4003262464
+    }
+  },
+  "attempt": {
+    "id": "20261222-151800-checksum-view-lz4-re-first-d0a7c6f3.001.fbfb72",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/001-fbfb72",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4",
+      "view": "/srv/in-the-loop/proof-data/work/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3.001.fbfb72/readiness/06e8d8264ad72f64",
+      "env": "STREAM_INPUTS",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3.001.fbfb72/readiness/06e8d8264ad72f64/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3.001.fbfb72/readiness/06e8d8264ad72f64/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3.001.fbfb72/readiness/06e8d8264ad72f64/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-14T00:59:44+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.13/commons-codec-1.13.jar",
+          "verified": true,
+          "sha256": "61f7a3079e92b9fdd605238d0295af5fd11ac411a0a0af48deace1f6c5ffa072",
+          "files": 1,
+          "bytes": 344339
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/d84d027353e74dc459e87c7ee18982e26bf4debb198715e02312b607c5b72744/m2/commons-codec/commons-codec/1.14/commons-codec-1.14.jar",
+          "verified": true,
+          "sha256": "a128e4f93fabe5381ded64cf2873019e06030b718eb43ceeae0b0e5d17ad33e9",
+          "files": 1,
+          "bytes": 347669
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
+          "verified": true,
+          "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+          "files": 1,
+          "bytes": 649950
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+          "verified": true,
+          "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+          "files": 1,
+          "bytes": 682804
+        },
+        {
+          "path": "~/.cache/in-the-loop/readiness/work/f6a03a02680dffaf-d1e1aea8/out-1/spec/xxhash_spec.md",
+          "verified": true,
+          "sha256": "61c47af338b2feefcc7621700ef6b941bcf9b1dd33899c503f68cb797e7ef333",
+          "files": 1,
+          "bytes": 35240
+        },
+        {
+          "path": "~/code/in-the-loop/verification/setups/formal-verification-opportunities/out/matched-checker/matched-checker/checker/jvmcontract",
+          "verified": true,
+          "sha256": "8bdee8ee580909b988c9b88f9de750aab5a08924e513aea384504ce2b4e06487",
+          "files": 1,
+          "bytes": 18224016
+        },
+        {
+          "path": "~/.elan/toolchains/leanprover--lean4---v4.36.0",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261214-005106-resolve-06e8d8264ad7-open-prepared-trans",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 51.7,
+  "declared": [
+    {
+      "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/checksum-view-lz4-releases/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 24
+      },
+      "producer": "20261222-151800-checksum-view-lz4-re-first-d0a7c6f3.001.fbfb72"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 390.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 74.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 51.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 22.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 21.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 22.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-22T15:24:23+00:00",
+      "admittedAt": "2026-12-22T15:24:30+00:00",
+      "startedAt": "2026-12-22T15:24:30+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 7.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261222T152544Z-8396829326176553",
+      "outputs": "20261222T152544Z-9616509ec0336661",
+      "diff": "20261222T152545Z-0334505d0e57c481"
+    }
+  },
+  "storage": {
+    "allocation": "20261222-151800-checksum-view-lz4-re-first-d0a7c6f3.001.fbfb72",
+    "generation": "b6da94677533586db0787010f5e6552b",
+    "access": "ordinary",
+    "review": {
+      "members": 84,
+      "bytes": 2031696,
+      "allocation": "b8020fe4bf7013b516afffa6c4ce1fd0",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 308547026944,
+    "peakBytes": 4003233792,
+    "endBytes": 4003233792,
+    "retainedBytes": 4003233792,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4003213312,
+        "bytes": 4003213312,
+        "inodes": 147082
+      }
+    }
+  }
+}
