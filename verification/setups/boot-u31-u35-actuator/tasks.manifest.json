@@ -1,0 +1,303 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-u31-u35-actuator",
+  "title": "Setup for boot-u31-u35-actuator: both pins of five merged Spring Boot pull requests to actuator reports and health checks (mappings parent links, environment filter errors, configuration properties behind a proxy, LDAP health, gRPC overall health), built with the runtime closure of the changed module, and their tests run at the fix and at the parent",
+  "created": "2026-12-22T04:58:08+00:00",
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u31-u35-actuator.md (Claude Opus 5.6), following the /run-setup skill's steps"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "boot-u31-u35-actuator"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "U31-landed-tests",
+      "override": {
+        "title": "U31: landed-tests on the prepared inputs",
+        "case": "U31",
+        "description": "A task of the setup boot-u31-u35-actuator (request verification/setups/boot-u31-u35-actuator/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/e7f65d53408c9cce5668b8c8b0d2584d3fc4bc1013134d76f608015e812d50d4.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "e7f65d53408c9cce5668b8c8b0d2584d3fc4bc1013134d76f608015e812d50d4"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U31.json fix verification/setups/boot-u31-u35-actuator/out/U31/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u31-u35-actuator/out/U31/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U31.json parent verification/setups/boot-u31-u35-actuator/out/U31/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U31.json transplant verification/setups/boot-u31-u35-actuator/out/U31/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u31-u35-actuator/out/U31/landed-tests/tests-fix.json",
+          "verification/setups/boot-u31-u35-actuator/out/U31/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u31-u35-actuator/out/U31/landed-tests/tests-parent.json",
+          "verification/setups/boot-u31-u35-actuator/out/U31/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u31-u35-actuator/out/U31/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U32-landed-tests",
+      "override": {
+        "title": "U32: landed-tests on the prepared inputs",
+        "case": "U32",
+        "description": "A task of the setup boot-u31-u35-actuator (request verification/setups/boot-u31-u35-actuator/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/82e568016a8f73d3428df118457e62b13ee9b1edd91ed64dc2eb5565423cc008.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "82e568016a8f73d3428df118457e62b13ee9b1edd91ed64dc2eb5565423cc008"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U32.json fix verification/setups/boot-u31-u35-actuator/out/U32/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u31-u35-actuator/out/U32/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U32.json parent verification/setups/boot-u31-u35-actuator/out/U32/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U32.json transplant verification/setups/boot-u31-u35-actuator/out/U32/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u31-u35-actuator/out/U32/landed-tests/tests-fix.json",
+          "verification/setups/boot-u31-u35-actuator/out/U32/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u31-u35-actuator/out/U32/landed-tests/tests-parent.json",
+          "verification/setups/boot-u31-u35-actuator/out/U32/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u31-u35-actuator/out/U32/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U33-landed-tests",
+      "override": {
+        "title": "U33: landed-tests on the prepared inputs",
+        "case": "U33",
+        "description": "A task of the setup boot-u31-u35-actuator (request verification/setups/boot-u31-u35-actuator/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/9ba0f0750b1f28dd256d132edb8775d83297f1a6b3a1d88b1b89ef45c24b824a.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "9ba0f0750b1f28dd256d132edb8775d83297f1a6b3a1d88b1b89ef45c24b824a"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U33.json fix verification/setups/boot-u31-u35-actuator/out/U33/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u31-u35-actuator/out/U33/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U33.json parent verification/setups/boot-u31-u35-actuator/out/U33/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U33.json transplant verification/setups/boot-u31-u35-actuator/out/U33/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u31-u35-actuator/out/U33/landed-tests/tests-fix.json",
+          "verification/setups/boot-u31-u35-actuator/out/U33/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u31-u35-actuator/out/U33/landed-tests/tests-parent.json",
+          "verification/setups/boot-u31-u35-actuator/out/U33/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u31-u35-actuator/out/U33/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U34-landed-tests",
+      "override": {
+        "title": "U34: landed-tests on the prepared inputs",
+        "case": "U34",
+        "description": "A task of the setup boot-u31-u35-actuator (request verification/setups/boot-u31-u35-actuator/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/a36d82713b647a750431c5d05a1d59c49eeb208362b412860171676aa678deef.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "a36d82713b647a750431c5d05a1d59c49eeb208362b412860171676aa678deef"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U34.json fix verification/setups/boot-u31-u35-actuator/out/U34/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u31-u35-actuator/out/U34/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U34.json parent verification/setups/boot-u31-u35-actuator/out/U34/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U34.json transplant verification/setups/boot-u31-u35-actuator/out/U34/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u31-u35-actuator/out/U34/landed-tests/tests-fix.json",
+          "verification/setups/boot-u31-u35-actuator/out/U34/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u31-u35-actuator/out/U34/landed-tests/tests-parent.json",
+          "verification/setups/boot-u31-u35-actuator/out/U34/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u31-u35-actuator/out/U34/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U35-landed-tests",
+      "override": {
+        "title": "U35: landed-tests on the prepared inputs",
+        "case": "U35",
+        "description": "A task of the setup boot-u31-u35-actuator (request verification/setups/boot-u31-u35-actuator/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/38661104d3d36fba759fd8ea18c587d3d3f8aa5c42f80096aa76b24c251bb714.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "38661104d3d36fba759fd8ea18c587d3d3f8aa5c42f80096aa76b24c251bb714"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U35.json fix verification/setups/boot-u31-u35-actuator/out/U35/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u31-u35-actuator/out/U35/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U35.json parent verification/setups/boot-u31-u35-actuator/out/U35/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u31-u35-actuator/cases/U35.json transplant verification/setups/boot-u31-u35-actuator/out/U35/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u31-u35-actuator/out/U35/landed-tests/tests-fix.json",
+          "verification/setups/boot-u31-u35-actuator/out/U35/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u31-u35-actuator/out/U35/landed-tests/tests-parent.json",
+          "verification/setups/boot-u31-u35-actuator/out/U35/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u31-u35-actuator/out/U35/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}
