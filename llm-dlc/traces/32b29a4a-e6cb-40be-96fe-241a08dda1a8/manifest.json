@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T04:42:36.926Z",
-  "duration_seconds": 544754,
+  "ended": "2026-12-22T04:49:55.282Z",
+  "duration_seconds": 545193,
   "stats": {
-    "turns": 15,
-    "api_calls": 664,
-    "tool_calls": 704,
+    "turns": 18,
+    "api_calls": 673,
+    "tool_calls": 715,
     "tool_errors": 12,
-    "compactions": 5,
+    "compactions": 6,
     "peak_context_tokens": 561656,
     "usage": {
-      "input_tokens": 1332,
-      "output_tokens": 1082621,
-      "cache_read_input_tokens": 198923866,
-      "cache_creation_input_tokens": 2970788
+      "input_tokens": 1350,
+      "output_tokens": 1092834,
+      "cache_read_input_tokens": 201887866,
+      "cache_creation_input_tokens": 3041736
     }
   },
   "tools": {
-    "Bash": 661,
+    "Bash": 672,
     "Read": 24,
     "Write": 13,
     "Edit": 6
@@ -127,24 +127,38 @@
     {
       "index": 5,
       "started": "2026-12-22T03:00:13.183Z",
-      "ended": "2026-12-22T04:42:36.926Z",
+      "ended": "2026-12-22T04:45:26.283Z",
       "turns": 4,
-      "api_calls": 105,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 212,
-        "output_tokens": 249009,
-        "cache_read_input_tokens": 37098364,
-        "cache_creation_input_tokens": 529418
+        "input_tokens": 222,
+        "output_tokens": 253077,
+        "cache_read_input_tokens": 39832948,
+        "cache_creation_input_tokens": 533775
       },
-      "peak_context_tokens": 544794
+      "peak_context_tokens": 549151
+    },
+    {
+      "index": 6,
+      "started": "2026-12-22T04:47:42.752Z",
+      "ended": "2026-12-22T04:49:55.282Z",
+      "turns": 3,
+      "api_calls": 4,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 6145,
+        "cache_read_input_tokens": 229416,
+        "cache_creation_input_tokens": 66591
+      },
+      "peak_context_tokens": 81967
     }
   ],
   "log": {
-    "sha256": "bcd520e4e0ed85f29c860595a4c2aad087af0fadbe47653c350c7ef94339cf1f",
-    "bytes": 6276757,
-    "lines": 4754,
+    "sha256": "f1711b07adaeff5ffffeff260e5bdc8fc06cd858f2b1aca6d08b2433ac3bafa5",
+    "bytes": 6373393,
+    "lines": 4870,
     "gzip_bytes": null,
-    "cutId": "4b4eb38136db43e7695b69e87c046c9dfb3e5781e376d9d95ce74b4e8a7d3641",
+    "cutId": "dcc76f478446e0cc28a9add40aa4b37b661ae3112f218d8fd8bc64d2897a726b",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -309,6 +323,14 @@
       "summary": "Report five Spring Boot transaction comparisons, all as predicted",
       "body": "Adds llm-dlc/loops/boot-u26-u30-transactions-results.md, the results page of the brief boot-u26-u30-transactions: spring-projects/spring-boot #52524 (U26), #52592 (U27), #52562 (U28), #52399 (U29) and #50432 (U30), each observed on its parent and its landing. All 66 observations of the 33 registered histories (the brief's 20 rows and 13 added before measurement) equal their registered predictions: 24 histories changed, 9 stayed the same, 8 of them controls, and nothing differed unexpectedly. Every result is a finite original-JVM observation; no bounded proof was attempted.\n\nWhat the page reports beyond the brief's rows: a transaction through the configured Kafka manager calls the listeners in order around the producer's calls (U26.7); after #52592 the Pulsar client's transaction builder is given the application timeout plus one second (U27.6); spring.transaction.default-timeout is applied after ordered customizers on the manager Batch builds (U28.5); the translating JDBC manager rolls back after a failed commit and the plain one does not, and the old property key alone no longer selects the plain manager (U29); and with the leave-group property omitted the merged Kafka Streams configurer assigns false (U30.5, RC-7573bff741, held as ambiguous), which a configurer with the default order still overrides (U30.6) and one at the highest precedence does not (U30.7).\n\nChecked before committing: the audit of the second staging found 66 of 66 sides equal on three readings each, all five reviews in state reported, and all 1,388 launch entries with the digests setup recorded; the page's times and receipt digests are read from the collected receipts in 34f3adc8f762; no relative link is missing apart from the 15 review and run files that arrive at landing, and the link check found 0 unresolved links. There was no test to run for a page.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "bcd520e4e0ed85f29c860595a4c2aad087af0fadbe47653c350c7ef94339cf1f"
+    },
+    {
+      "change_id": "qtstuzrnklswxyqtkmmqmuzuupsrzkkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for boot-u26-u30-transactions",
+      "body": "Audited commits c84b5b62e270..5af79e2dd75b (yvqrszkt..puylmyty, 4 commits, 78 files) against briefs/accepted/boot-u26-u30-transactions.md and attached the pre-landing Review & Fixer Notes annotation via brief_records.py review-notes. No fixes were required. Verified: indirect and direct tests from c84b5b62e270 (12/12 suites, 240 tests, clean pass), test_costs.py lint, doc_links.py --from c84b5b62e270 (222 guides, 0 errors), full local Markdown link scan (0 broken links), all 5 project_plan.py checks, all 66 JVM observations, all 1,388 launch classpath entries, all 374 archive members (23 changed, 22 .class), all plan/routing/receipt/staged-review/confirmation-request SHA-256 digests, shared helper byte-identity across all 5 helpers, jobs/test_script_inventory.py, retired.py check, finding_numbers.py check, and sync.py check (0 errors, 0 warnings).",
+      "log_sha256": "f1711b07adaeff5ffffeff260e5bdc8fc06cd858f2b1aca6d08b2433ac3bafa5"
     }
   ],
   "logs": {
@@ -489,6 +511,15 @@
       "lines": 4754,
       "gzip_bytes": null,
       "cutId": "4b4eb38136db43e7695b69e87c046c9dfb3e5781e376d9d95ce74b4e8a7d3641",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "f1711b07adaeff5ffffeff260e5bdc8fc06cd858f2b1aca6d08b2433ac3bafa5": {
+      "url": null,
+      "bytes": 6373393,
+      "lines": 4870,
+      "gzip_bytes": null,
+      "cutId": "dcc76f478446e0cc28a9add40aa4b37b661ae3112f218d8fd8bc64d2897a726b",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }

@@ -506,6 +506,7 @@ Not yet executed.
 | 2026-12-21T22:20:51Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 | 2026-12-21T23:17:02Z | 6 → 7 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
 | 2026-12-22T03:58:57Z | 7 → 7 | setup-handoff | boot-u26-u30-transactions-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u26-u30-transactions-setup.md |
+| 2026-12-22T04:52:29Z | 7 → 7 | review-notes | boot-u26-u30-transactions-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-u26-u30-transactions-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -524,6 +525,18 @@ Not yet executed.
       "kind": "setup-annotation",
       "record": "llm-dlc/loops/boot-u26-u30-transactions-setup.md",
       "setupRun": "boot-u26-u30-transactions-setup"
+    },
+    {
+      "at": "2026-12-22T04:52:29Z",
+      "causalOrder": [
+        "2026-12-22T04:52:29Z",
+        "review-notes-boot-u26-u30-transactions-review-de5e2db3d213"
+      ],
+      "eventId": "review-notes-boot-u26-u30-transactions-review-de5e2db3d213",
+      "kind": "review-notes",
+      "reviewRun": "boot-u26-u30-transactions-review",
+      "sha256": "de5e2db3d213c3c103f60c9378902bdeb9df67e973b3a41b2a46096a52ca00b2",
+      "text": "## Review & Fixer Notes\n\nReviewed commits `c84b5b62e270..5af79e2dd75b` (`yvqrszkt..puylmyty`, 4 commits, 78 files) against `briefs/accepted/boot-u26-u30-transactions.md`.\n\n- **Fixes applied:** None. All 78 changed files remain strictly inside the PR-verification batch boundary (zero edits to `lib/`, `jobs/`, `llm-dlc/tools/`, `docs/`, or `lib/tests/costs.json`). Audited all five Spring Boot transaction-manager and Kafka Streams comparisons (`#52524`, `#52592`, `#52562`, `#52399`, `#50432`), all five `PublicCaller.java` files and shared helpers (`Recorder.java`, `Starts.java`, `Doubles.java`, `Callbacks.java`, `KafkaContexts.java`), `verification/projects/spring-projects/spring-boot/50432/.../evidence-notes.md`, and `llm-dlc/loops/boot-u26-u30-transactions-results.md`. Verified:\n  - Indirect and direct tests (`python3 lib/tools/test_costs.py run --changed --from c84b5b62e270 --indirect`): 12 of 12 suites passed (240 tests, clean pass); `python3 lib/tools/test_costs.py lint` (OK).\n  - `python3 llm-dlc/tools/project_plan.py check` across all 5 PRs (5/5 exit 0); all 5 `plan.json` (`brief: briefs/accepted/boot-u26-u30-transactions.md`, all claims carrying `observerChallenge`), `routingSha256`, collected receipt (`34f3adc8f762`), and staged `review.md` SHA-256 digests match `boot-u26-u30-transactions-results.md`.\n  - All 66 collected JVM observations (33 histories x 2 sides: 24 changed, 9 unchanged; brief's 20 rows: 14 changed, 6 unchanged; 8 controls) match pre-measurement `plan.json` and `public/comparison.json` expectations with 0 unexpected differences; all 1,388 ordered launch classpath entries (138, 141, 128, 149, 138 per side) differ only at index `0` (23 changed members across 374 total members: 22 `.class` files + U30 configuration metadata, 0 added/removed); all timing and peak-memory figures match receipts verbatim.\n  - Shared helper byte-identity verified (`Recorder.java` across `#52179` and U26–U30; `Starts.java` across U26–U30; `Doubles.java` across U26–U29; `Callbacks.java` across U26–U28; `KafkaContexts.java` across U26 and U30), and the frozen confirmation request under `~/.cache/in-the-loop/u26-u30/confirmation/U30-RC-7573bff741/request.json` has all bound file SHA-256s matching the workspace and `34f3adc8f762`.\n  - `python3 llm-dlc/tools/doc_links.py --from c84b5b62e270` (222 guides scanned, 0 unresolved links, 0 prompt errors), full local Markdown link/anchor scan across the results page and `evidence-notes.md` (0 broken links), `python3 jobs/test_script_inventory.py` (9/9 OK), `python3 llm-dlc/tools/retired.py check` (0 problems), `python3 llm-dlc/tools/finding_numbers.py check` (0 errors), `python3 llm-dlc/tools/sync.py check` (1,313 sessions: 0 errors, 0 warnings), and `python3 llm-dlc/tools/brief_queue.py routing-report` (clean pre-publication state for all 5 positions).\n\n- **Notes / follow-ups:**\n  1. **Post-landing review publication, `runs/` joins, and candidate recording** (`llm-dlc/loops/boot-u26-u30-transactions-results.md`): The 5 `review.md`/`review.json` files are staged locally under `verification/.state/staged-reviews/` and the 5 `runs/<job>/` outputs reside on collector commit `34f3adc8f762`; those relative links resolve after watcher landing and maintenance publication. The frozen `held` assessment (`~/.cache/in-the-loop/u26-u30/confirmation/U30-RC-7573bff741/request.json`) is ready for `review_candidates.py record` from integration after landing.\n  2. **U30.5 (`RC-7573bff741`) & future checks outside these five comparisons** (`verification/projects/spring-projects/spring-boot/50432/42e725db10c06054db8960b587e891fea0add6ae-66b7a98edcdd83f50f5e4f14fa04ad09cf0b21a4/evidence-notes.md`, `llm-dlc/loops/boot-u26-u30-transactions-results.md:188,217-218`): U30.5 is held (not recommended as a bug report; raising it as a maintainer question remains the user's decision). Unrun future checks accurately noted: real Kafka/Pulsar brokers, a real database failed commit, a live Kafka Streams close, and the 2 remaining U30 combinations where the property is set while the flag starts `true`.\n  3. **Reused `Recorder.java` header & documented setup limits** (`verification/projects/spring-projects/spring-boot/*/public/caller/Recorder.java:4`, `llm-dlc/loops/boot-u26-u30-transactions-results.md:27,51,149-151,219`): `Recorder.java` keeps `#52179`'s class Javadoc naming U06–U09 due to byte-for-byte reuse (left untouched to preserve frozen digests). Hand-written JDK dynamic-proxy doubles stand in for mock providers (avoiding a runtime agent), each deployment joins the changed module's runtime scope ahead of `core/spring-boot-test` (holding dual versions of `commons-io` outside U28 and three extra jars in U27, none referenced by the claims), U27 resolved 37 timestamped snapshot modules (with Spring Framework `7.0.11-SNAPSHOT` predating both pins), all 10 Spring Boot commits are unsigned, and scratch `73bbf4a59ca14315ae8e7b4ad18f0442` stays reviewed and unreleased."
     }
   ],
   "appliedEvents": {
@@ -590,6 +603,14 @@ Not yet executed.
         "32a1003c45edc0"
       ],
       "kind": "run-recorded"
+    },
+    "review-notes-boot-u26-u30-transactions-review-de5e2db3d213": {
+      "at": "2026-12-22T04:52:29Z",
+      "causalOrder": [
+        "2026-12-22T04:52:29Z",
+        "review-notes-boot-u26-u30-transactions-review-de5e2db3d213"
+      ],
+      "kind": "annotation"
     },
     "setup-ann-5837f1ae76a66e80": {
       "at": "2026-12-22T03:58:57Z",
@@ -1017,6 +1038,26 @@ Not yet executed.
       "priorDefinitionSha256": "ced7f0572fd6c58c45e073239aa089d62e15aa6c906c2eb450d8dc3f5778136e",
       "priorRevision": 7,
       "reason": "Attached setup record annotation from llm-dlc/loops/boot-u26-u30-transactions-setup.md"
+    },
+    {
+      "actor": "boot-u26-u30-transactions-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-22T04:52:29Z",
+      "causalOrder": [
+        "2026-12-22T04:52:29Z",
+        "review-notes-boot-u26-u30-transactions-review-de5e2db3d213"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-u26-u30-transactions-review-de5e2db3d213",
+      "eventRef": "boot-u26-u30-transactions-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "ced7f0572fd6c58c45e073239aa089d62e15aa6c906c2eb450d8dc3f5778136e",
+      "newRevision": 7,
+      "priorDefinitionSha256": "ced7f0572fd6c58c45e073239aa089d62e15aa6c906c2eb450d8dc3f5778136e",
+      "priorRevision": 7,
+      "reason": "Recorded pre-landing review & fixer notes from boot-u26-u30-transactions-review"
     }
   ],
   "definitionSha256": "ced7f0572fd6c58c45e073239aa089d62e15aa6c906c2eb450d8dc3f5778136e",
