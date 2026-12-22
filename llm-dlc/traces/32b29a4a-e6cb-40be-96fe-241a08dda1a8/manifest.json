@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T03:02:52.849Z",
-  "duration_seconds": 538770,
+  "ended": "2026-12-22T04:03:12.521Z",
+  "duration_seconds": 542390,
   "stats": {
-    "turns": 14,
-    "api_calls": 565,
-    "tool_calls": 588,
-    "tool_errors": 10,
+    "turns": 15,
+    "api_calls": 575,
+    "tool_calls": 608,
+    "tool_errors": 11,
     "compactions": 5,
     "peak_context_tokens": 561656,
     "usage": {
-      "input_tokens": 1132,
-      "output_tokens": 843648,
-      "cache_read_input_tokens": 162199268,
-      "cache_creation_input_tokens": 2504589
+      "input_tokens": 1154,
+      "output_tokens": 861136,
+      "cache_read_input_tokens": 163576668,
+      "cache_creation_input_tokens": 2600971
     }
   },
   "tools": {
-    "Bash": 550,
-    "Read": 21,
+    "Bash": 569,
+    "Read": 22,
     "Write": 11,
     "Edit": 6
   },
@@ -125,24 +125,24 @@
     {
       "index": 5,
       "started": "2026-12-22T03:00:13.183Z",
-      "ended": "2026-12-22T03:02:52.849Z",
-      "turns": 3,
-      "api_calls": 6,
+      "ended": "2026-12-22T04:03:12.521Z",
+      "turns": 4,
+      "api_calls": 16,
       "usage": {
-        "input_tokens": 12,
-        "output_tokens": 10036,
-        "cache_read_input_tokens": 373766,
-        "cache_creation_input_tokens": 63219
+        "input_tokens": 34,
+        "output_tokens": 27524,
+        "cache_read_input_tokens": 1751166,
+        "cache_creation_input_tokens": 159601
       },
-      "peak_context_tokens": 78595
+      "peak_context_tokens": 174977
     }
   ],
   "log": {
-    "sha256": "fa3ea626d1f75eb27e6cbef8e2db161f3b04423bca6b9371386c7abdf67e060d",
-    "bytes": 5194811,
-    "lines": 3998,
+    "sha256": "74da5957793273bca3beb0c989a3a72cbc1afd9563bb4becca395a9d062becac",
+    "bytes": 5426541,
+    "lines": 4111,
     "gzip_bytes": null,
-    "cutId": "d35e983d4b065e27bae101eb0e7c3369a922e604a5a3d10d74d9c35fd32adec9",
+    "cutId": "630b125b0cfbeef87263a91f4a27b5e0efd40ee51aebc9660d5f4c8559176eec",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -275,6 +275,14 @@
       "summary": "Record pre-landing review notes for boot-u21-u25-diagnostics",
       "body": "Audited commits 0a45ac899dcc..b49cbbae20cb (yvtxnkwl..vxptlwtz, 4 commits, 69 files) against briefs/accepted/boot-u21-u25-diagnostics.md and attached the pre-landing Review & Fixer Notes annotation via brief_records.py review-notes. No fixes were required. Verified: indirect and direct tests from 0a45ac899dcc (12/12 suites, 240 tests, clean pass), test_costs.py lint, doc_links.py --from 0a45ac899dcc (222 guides, 0 errors), full local Markdown link scan (0 broken links), all 5 project_plan.py checks, all 62 JVM observations, all 828 launch classpath entries, all 4,366 archive members (13 changed) and U22's 1,269-entry fresh-builds.json binding, all plan/routing/receipt/staged-review/confirmation-request SHA-256 digests, shared helper byte-identity, jobs/test_script_inventory.py, retired.py check, and finding_numbers.py check.",
       "log_sha256": "fa3ea626d1f75eb27e6cbef8e2db161f3b04423bca6b9371386c7abdf67e060d"
+    },
+    {
+      "change_id": "yvqrszktvsvtmzwqswwyqxksqwyryzsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin five Spring Boot transaction-manager comparisons",
+      "body": "Registers the five merged pull requests of the brief boot-u26-u30-transactions as pinned comparisons, with brief_queue.py project-register on the setup request verification/setups/boot-u26-u30-transactions/request.json: spring-projects/spring-boot #52524 (U26, Kafka transaction listeners), #52592 (U27, Pulsar transaction defaults), #52562 (U28, the MongoDB manager Batch builds), #52399 (U29, the JDBC manager and the persistence exception setting) and #50432 (U30, Kafka Streams leave-group-on-close). Each case gets comparison.json and routing.json, and the submission is recorded under verification/project-submissions/.\n\nChecked before committing: registration exited 0; the five routing decisions equal the Decision SHA-256 values in the brief's comparison index; in the local mirror each parent is the first parent of its landing, the changed-file counts are 2, 2, 2, 2 and 3 as the brief says, and the implementation blobs equal the ones the brief names. The direct tests passed (12 suites, 240 tests). No plan, caller or measurement exists yet.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "74da5957793273bca3beb0c989a3a72cbc1afd9563bb4becca395a9d062becac"
     }
   ],
   "logs": {
@@ -419,6 +427,15 @@
       "lines": 3998,
       "gzip_bytes": null,
       "cutId": "d35e983d4b065e27bae101eb0e7c3369a922e604a5a3d10d74d9c35fd32adec9",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "74da5957793273bca3beb0c989a3a72cbc1afd9563bb4becca395a9d062becac": {
+      "url": null,
+      "bytes": 5426541,
+      "lines": 4111,
+      "gzip_bytes": null,
+      "cutId": "630b125b0cfbeef87263a91f4a27b5e0efd40ee51aebc9660d5f4c8559176eec",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
