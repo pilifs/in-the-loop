@@ -1456,6 +1456,10 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     let assertion = read(&repo, &left[2].strip_prefix("itl ").unwrap().split(' ').collect::<Vec<_>>());
     let head = git(&repo, &["rev-parse", "--short=12", "HEAD"]);
     assert_eq!(init(), [format!("Ready. \"type check\" passed and is linked to commit {}.", head.trim())]);
+    // Moving the pointer locally must not hide the one in HEAD.
+    fs::write(repo.join("CLAUDE.md"), "Rules\n").unwrap();
+    fs::write(repo.join("README.md"), "See .itl/README.md").unwrap();
+    assert_eq!(init(), [format!("Ready. \"type check\" passed and is linked to commit {}.", head.trim())]);
     let dir = PathBuf::from(read(&repo, &["path"]).trim());
     let before = snapshot(&dir);
     read(&repo, &["withdraw", assertion.split_whitespace().nth(1).unwrap()]);

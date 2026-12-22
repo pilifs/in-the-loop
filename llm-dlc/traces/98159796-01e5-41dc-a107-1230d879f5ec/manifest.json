@@ -608,6 +608,14 @@
       "summary": "Suggest only available checks started at the setup commit",
       "body": "A passing invocation from before setup could be offered as evidence for a different HEAD, and a missing withdrawal could make the suggested link command fail. Choose a check started at the current HEAD with complete details only once setup is committed. Existing assertions still name the commit they originally supported. Skip the history search for active links if there are none.\n\nThe setup test reproduced both suggestions before the correction and now covers restoration, withdrawal and a branch advancing after a link. All 332 selected tests passed, with no guide errors.\n\nFirst committed as 8ead2aa0a193 by the agent that reviewed this work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
+    },
+    {
+      "change_id": "rowmqstpmnzpklwrtznkulqwrpzsynzo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Use the local guide pointer to reduce Git work in itl init",
+      "body": "Check the same instruction file in HEAD first and retain the other candidates if the worktree changed. Skip branch discovery in a plain Git checkout once the setup files and pointer are committed.\n\nA counted Git wrapper on a README-only setup went from 13 processes to 8 on a repeat run. With an uncommitted move to another instruction file the committed pointer was still found. All 313 selected tests passed.\n\nFirst committed as 92ecd8396516 by the agent that reviewed this work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
     }
   ],
   "logs": {

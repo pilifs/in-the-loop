@@ -96,13 +96,19 @@ fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
                             Use itl to record checks worth finding again. See {GUIDE}."));
     }
 
-    // A checkout can be set up for both. Only Git keeps a branch checked out.
-    let branch = git::branch(root)?;
-    let jj = branch.is_none() && root.join(".jj").is_dir();
     let head = git::resolve(root, "HEAD").ok();
     let committed = |name: &str| head.as_ref().and_then(|head| git::file(root, &head.id, name, capture::LIMIT).ok());
+    // Each lookup starts Git. Try the worktree's pointer first, then the
+    // other files in case the pointer moved since the last commit.
+    let instructions = pointer.into_iter().chain(INSTRUCTIONS.into_iter().filter(|name| Some(*name) != pointer));
     let needs_commit = FILES.iter().any(|(name, _)| committed(name).is_none())
-        || !INSTRUCTIONS.into_iter().filter_map(committed).any(mentions);
+        || !instructions.filter_map(committed).any(mentions);
+
+    // Only Git keeps a branch checked out. After setup the distinction
+    // matters only in a checkout that might use jj.
+    let has_jj = root.join(".jj").is_dir();
+    let branch = if needs_commit || has_jj { git::branch(root)? } else { None };
+    let jj = branch.is_none() && has_jj;
     if needs_commit {
         let line = pointer.map_or("that line".into(), |name| format!("the line in {name}"));
         let tool = match branch {
