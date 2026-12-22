@@ -82,9 +82,10 @@ public final class AppendAndSplit {
         }
 
         ThrowingSink custom = new ThrowingSink();
-        if (custom.append("ok") != custom || custom.append('?') != custom) return false;
+        Appendable dispatch = custom;
+        if (dispatch.append("ok") != custom || dispatch.append('?') != custom) return false;
         try {
-            custom.append("second");
+            dispatch.append("second");
             return false;
         } catch (IOException expected) {
             if (!"ok?".equals(custom.seen.toString()) || !"boom".equals(expected.getMessage())) return false;
@@ -101,6 +102,13 @@ public final class AppendAndSplit {
     }
 
     public static boolean buffersAndWriters() throws IOException {
+        // Changing the byte width must not double a buffer that still has space.
+        StringBuffer wide = new StringBuffer(512);
+        String chars = "abcdefgh";
+        for (int i = 0; i < 5; i++) chars += chars;
+        ((Appendable) wide).append(chars).append('\u0100');
+        if (wide.charAt(256) != '\u0100' || wide.charAt(255) != 'h') return false;
+
         StringBuilder alias = new StringBuilder("xyxy");
         StringBuffer buf = new StringBuffer();
         if (chain(buf, "pq", "_rs_") != buf) return false;
@@ -128,6 +136,12 @@ public final class AppendAndSplit {
         pw.flush();
         String rendered = sink.toString();
         return rendered.equals("L123!+end");
+    }
+
+    public static boolean appendSlice(int end) throws IOException {
+        StringBuffer b = new StringBuffer(4);
+        ((Appendable) b).append("abcdef", 0, end);
+        return b.length() == end && b.charAt(end - 1) == 'a' + end - 1;
     }
 
     public static boolean splitUnicodeLinebreaks() {
@@ -231,6 +245,7 @@ public final class AppendAndSplit {
         if (!buildersAndCustomAppendable() || !buffersAndWriters() || !splitUnicodeLinebreaks()) {
             throw new AssertionError("concrete checks failed");
         }
+        for (int i = 1; i <= 6; i++) if (!appendSlice(i)) throw new AssertionError("slice");
         if (!symbolicWriterAndSplit(5) || symbolicWriterAndSplit(3)) {
             throw new AssertionError("symbolic checks disagreed");
         }
@@ -283,6 +298,10 @@ public final class AppendAndSplit {
         let jdk21 = pinned_21.as_deref();
         let buf_row = &prove_with(jdk21, "local.AppendAndSplit#buffersAndWriters()", &["--assert", "result"])[0];
         assert_eq!(buf_row["verdict"], "verified", "{buf_row}");
+
+        let slice = &prove_with(jdk21, "local.AppendAndSplit#appendSlice(int)",
+            &["--assume", "end >= 1 && end <= 6", "--assert", "result"])[0];
+        assert_eq!(slice["verdict"], "verified", "{slice}");
 
         // Under --assume-system-out-sink, supplied PrintWriter(StringWriter) keeps its effects while remaining scoped.
         let pos = prove_with(

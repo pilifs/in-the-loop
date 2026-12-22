@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-13T03:33:55.716Z",
-  "ended": "2026-12-21T11:28:41.693Z",
-  "duration_seconds": 719686,
+  "ended": "2026-12-22T17:24:45.099Z",
+  "duration_seconds": 827449,
   "stats": {
-    "turns": 11,
-    "api_calls": 878,
-    "tool_calls": 1669,
-    "tool_errors": 29,
-    "compactions": 6,
+    "turns": 13,
+    "api_calls": 922,
+    "tool_calls": 1752,
+    "tool_errors": 33,
+    "compactions": 7,
     "peak_context_tokens": 366745,
     "usage": {
-      "input_tokens": 2057605,
-      "output_tokens": 291963,
-      "cache_read_input_tokens": 181333364,
+      "input_tokens": 2295466,
+      "output_tokens": 306945,
+      "cache_read_input_tokens": 187291690,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 855,
-    "Bash": 733,
-    "apply_patch": 74,
+    "exec": 896,
+    "Bash": 773,
+    "apply_patch": 76,
     "wait": 7
   },
   "files_touched": [
@@ -47,7 +47,9 @@
     "lib/python/schedule_cover.py",
     "lib/src/batch.rs",
     "lib/src/bmc/finite_words.rs",
+    "lib/src/bmc/string_buffer.rs",
     "lib/src/jvm_witness.rs",
+    "lib/tests/appendable_and_linebreaks.rs",
     "llm-dlc/durable-briefs.md",
     "llm-dlc/loops/14b-transfer-10-round-3-single-parent.md",
     "llm-dlc/loops/16-durable-brief-records.md",
@@ -159,24 +161,38 @@
     {
       "index": 6,
       "started": "2026-12-21T11:09:54.630Z",
-      "ended": "2026-12-21T11:28:41.693Z",
+      "ended": "2026-12-21T11:30:50.189Z",
       "turns": 1,
-      "api_calls": 93,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 266493,
-        "output_tokens": 28699,
-        "cache_read_input_tokens": 18128854,
+        "input_tokens": 267372,
+        "output_tokens": 34003,
+        "cache_read_input_tokens": 18955720,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 275296
+      "peak_context_tokens": 276166
+    },
+    {
+      "index": 7,
+      "started": "2026-12-21T11:30:50.196Z",
+      "ended": "2026-12-22T17:24:45.099Z",
+      "turns": 2,
+      "api_calls": 41,
+      "usage": {
+        "input_tokens": 236982,
+        "output_tokens": 9678,
+        "cache_read_input_tokens": 5131460,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 201776
     }
   ],
   "log": {
-    "sha256": "ecd291cf595d1eef2a8543fcdbed9dddc5d5ec386e4751a8b77b7f9de0aad1f4",
-    "bytes": 15579955,
-    "lines": 6886,
+    "sha256": "25233c722a5a4bf67dcd4e4ffcd2624b096f80e564913c7eb82beeca916f2d75",
+    "bytes": 17004988,
+    "lines": 7232,
     "gzip_bytes": null,
-    "cutId": "bb6a57b4270dae7ca282b64a0664e7b747f5a6d33a22a0b6591961742fc193f2",
+    "cutId": "7c8d7af2a7565e21bf7ee421a7f6d75c747cf26f6885694e7551098038ab34f4",
     "generation": 1,
     "stream": "01a26d76-d8fc-7552-9a77-685c63367850"
   },
@@ -461,6 +477,14 @@
       "summary": "Record the final finite words and schedule checks review",
       "body": "Append the cumulative review section through the durable brief command. Record both additional fixes, the unchanged Pool and JUnit conclusions, the empty finite subset case, the queued project jobs and two test errors reproduced on the base revision.\n\nAll 24 durable brief tests passed. Replaying the review annotations from 8d6e964f6429 gave the exact saved file. The definition, settings and authored text still match the frozen revision 2 input.",
       "log_sha256": "ecd291cf595d1eef2a8543fcdbed9dddc5d5ec386e4751a8b77b7f9de0aad1f4"
+    },
+    {
+      "change_id": "mqvorqrlznurrxotwqvpxxmkvpqzrrul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve StringBuffer capacity when appending wide characters",
+      "body": "Growing the backing array in bytes could turn 257 characters in a 512-character buffer into an unsupported 1,026-character allocation. Grow in characters and widen the storage separately. The regression failed before this fix and the appendable_and_linebreaks tool suite passed afterward, including a symbolic slice and a throwing implementation called through Appendable. Cost inventory lint passed.",
+      "log_sha256": "25233c722a5a4bf67dcd4e4ffcd2624b096f80e564913c7eb82beeca916f2d75"
     }
   ],
   "logs": {
@@ -728,6 +752,15 @@
       "lines": 6886,
       "gzip_bytes": null,
       "cutId": "bb6a57b4270dae7ca282b64a0664e7b747f5a6d33a22a0b6591961742fc193f2",
+      "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
+      "generation": 1
+    },
+    "25233c722a5a4bf67dcd4e4ffcd2624b096f80e564913c7eb82beeca916f2d75": {
+      "url": null,
+      "bytes": 17004988,
+      "lines": 7232,
+      "gzip_bytes": null,
+      "cutId": "7c8d7af2a7565e21bf7ee421a7f6d75c747cf26f6885694e7551098038ab34f4",
       "stream": "01a26d76-d8fc-7552-9a77-685c63367850",
       "generation": 1
     }

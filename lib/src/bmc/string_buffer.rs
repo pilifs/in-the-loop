@@ -1,7 +1,7 @@
 //! The JDK StringBuffer operations called by StringWriter, PrintWriter and Appendable.
 //! Read and write the real backing byte array for both concrete and bounded symbolic
-//! UTF-16 ranges. A compact buffer stays Latin-1 when every appended unit fits in 8 bits
-//! and inflates to UTF-16 otherwise. The original JDK methods handle the lock and
+//! UTF-16 ranges. A compact buffer stays Latin-1 when every possible unit fits in 8 bits.
+//! Otherwise reserve UTF-16 storage. The original JDK methods handle the lock and
 //! invalidate or reuse the toString cache.
 
 use super::*;
@@ -85,9 +85,13 @@ impl Engine<'_> {
         let needed_bytes = needed_units * new_width;
         let mut data = state.backing;
         self.keeps(path, Some(buffer), "appends to a StringBuffer")?;
-        let dest = if needed_bytes > data.cells.len() {
-            // In this bounded range ArraysSupport.newLength takes max(minimum, preferred growth).
-            let cap_units = needed_units.max(2 * old_capacity + 2);
+        let dest = if new_coder != state.coder || needed_units > old_capacity {
+            // Growth is in characters. Inflation alone doubles the byte width, not the capacity.
+            let cap_units = if needed_units > old_capacity {
+                needed_units.max(2 * old_capacity + 2)
+            } else {
+                old_capacity
+            };
             let bytes = cap_units * new_width;
             data.length = self.b.constant(bytes as i64, 32);
             self.new_array_cells(path, &data.length)?;
