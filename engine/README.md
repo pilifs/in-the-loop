@@ -7,6 +7,7 @@ The [local store](local/README.md) and [adapters](adapters/README.md) compose th
 To record your own events, [try a local reaction](python/events.md).
 To hand out work or keep decisions for every checkout of a repository, [use the shared journal](work/README.md).
 To follow an agent from a job request to a review, [run the factory demo](../llm-dlc/factory-events.md).
+If you change how `itl` is installed or set up, run the [pre-alpha release test](release-test/README.md).
 The rest of this page covers execution, the existing factory application, persistence and performance.
 
 How quickly can we tell an agent which decisions its change would affect?
