@@ -1,0 +1,513 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261222-151900-registered-schedule-five-archives-afacddfb",
+  "title": "Five-archive XXH32 live Checksum view transfer and 140/42 matrix verification",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 6.7s, peak 98.8 MiB (estimated 3m00s, 2.0 GiB); not fulfilled: required output verification/experiments/registered-schedule-checks/checksum-view-five-archives.json is not there (missing)",
+  "attention": [
+    "declared output verification/experiments/registered-schedule-checks/checksum-view-five-archives.json was not produced",
+    "step 1 (Check live Checksum view across five archives and compatibility matrix) exited 1, expected 0",
+    "required output verification/experiments/registered-schedule-checks/checksum-view-five-archives.json is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/22/20261222-151900-registered-schedule-five-archives-afacddfb.json",
+    "sha256": "8ff54ed9c4ca6b475e36a0c45159291ca3805a69547f680af08c7335bb309426",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261222-151900-registered-schedule-five-archives-afacddfb",
+      "title": "Five-archive XXH32 live Checksum view transfer and 140/42 matrix verification",
+      "description": "Execute the frozen lib/python/checksum_view.py module unchanged across all five matched lz4-java archives (1.7.1, 1.8.0, PR #181 base, mask-only, and head), requalifying XXHashFactory.safeInstance() per archive, checking receiver relations (longest=33), wrapper bindings, 28-bit vs 32-bit getValue() masks, single-byte and slice updates, bidirectional resets, seed-zero vectors, four negative bytecode controls, and the 140-snapshot / 42-loss compatibility matrix join.",
+      "purpose": "verify",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "source:provenance"
+        ]
+      },
+      "case": "registered-schedule-checks",
+      "batch": {
+        "id": "registered-schedule-checks-6-transfer",
+        "row": "five-archives",
+        "work": "afacddfb81f40645a98f592a268f9aee19b4e596e341a5cce5bbd1867a824b4b"
+      },
+      "submitted": {
+        "by": "domain agent",
+        "run": "single-registered-schedule-checks",
+        "at": "2026-12-22T15:19:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 1.0,
+        "memory": "2G",
+        "duration": "3m",
+        "timeout": "12m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check live Checksum view across five archives and compatibility matrix",
+          "run": "python3 verification/experiments/registered-schedule-checks/view_transfer.py",
+          "cwd": ".",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/registered-schedule-checks/checksum-view-five-archives.json"
+      ]
+    }
+  },
+  "sourceCommit": "d7cb0fa5e6d22383cd92ecbcf9a2f53208279220",
+  "runnerRoles": {
+    "source": "d7cb0fa5e6d22383cd92ecbcf9a2f53208279220",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3a634aac101b88ee29a80e376efe9d5e20699d82",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261213-182722-resolve-a45c53fec010-recover-the-ant-bui",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3a634aac101b88ee29a80e376efe9d5e20699d82",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-22T15:24:30+00:00",
+  "finishedAt": "2026-12-22T15:25:29+00:00",
+  "wallSeconds": 59.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3881950,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "0c08af2fe6d24db2ae3892a3ab8a46fd",
+      "sequence": 14,
+      "active": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 8,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 9,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 10,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 11,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 12,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 13,
+          "cpus": 1.0,
+          "memoryBytes": 4294967296
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 77557514240
+        }
+      ]
+    },
+    "code": {
+      "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+      "commit": "3a634aac101b88ee29a80e376efe9d5e20699d82",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 720.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 103575552,
+    "wallSeconds": 6.7,
+    "cpuSeconds": 6.6,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.04
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check live Checksum view across five archives and compatibility matrix",
+      "run": "python3 verification/experiments/registered-schedule-checks/view_transfer.py",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 6.472066659945995,
+        "truncated": false
+      },
+      "timeoutSeconds": 720.0,
+      "cancelled": false,
+      "wallSeconds": 6.672,
+      "cpuSeconds": 6.612,
+      "cpuThrottledSeconds": 0.002,
+      "peakMemoryBytes": 103575552,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-live-checksum-view-acros.log",
+        "lines": 11,
+        "bytes": 1365,
+        "sha256": "cd084ca388d6582daae34cf7b62ab0bee09b49077960acada4dd0720b24fca8e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/srv/in-the-loop/proof-data/work/20261222-151900-registered-schedule-five-archives-afacddfb/20261222-151900-registered-schedule-five-archives-afacddfb.001.811e94/work/verification/experiments/registered-schedule-checks/view_transfer.py\", line 147, in <module>",
+        "    main()",
+        "    ~~~~^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261222-151900-registered-schedule-five-archives-afacddfb/20261222-151900-registered-schedule-five-archives-afacddfb.001.811e94/work/verification/experiments/registered-schedule-checks/view_transfer.py\", line 78, in main",
+        "    jar = lean_application.resolve_jar(entry[\"path\"], entry[\"sha256\"])",
+        "  File \"/srv/in-the-loop/proof-data/work/20261222-151900-registered-schedule-five-archives-afacddfb/20261222-151900-registered-schedule-five-archives-afacddfb.001.811e94/work/lib/python/lean_application.py\", line 83, in resolve_jar",
+        "    return checked(Path(text).expanduser(), digest_hex)",
+        "  File \"/srv/in-the-loop/proof-data/work/20261222-151900-registered-schedule-five-archives-afacddfb/20261222-151900-registered-schedule-five-archives-afacddfb.001.811e94/work/lib/python/lean_kernel.py\", line 46, in checked",
+        "    raise Prerequisite(f\"recover {path.name} at SHA-256 {digest}\")",
+        "lean_kernel.Prerequisite: recover lz4-java-base.jar at SHA-256 13eb03feace15ca10f3c97250dca88edd9849793cd2e942962b7b2f8c2cb679c"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-22T15:36:17+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "why": "not applied: the job failed",
+    "staged": "67083ad71254817b53af75feaaf8721e27486563692f58673b99fb7c6c9d245d",
+    "disk": {
+      "resultBytes": 32768,
+      "retainedBytes": 4002742272
+    }
+  },
+  "attempt": {
+    "id": "20261222-151900-registered-schedule-five-archives-afacddfb.001.811e94",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261222-151900-registered-schedule-five-archives-afacddfb/001-811e94",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "a45c53fec0101073cefd8023ada37e29bf725fe6910bd1cea3167cc9502e2dc8",
+      "view": "/srv/in-the-loop/proof-data/work/20261222-151900-registered-schedule-five-archives-afacddfb/20261222-151900-registered-schedule-five-archives-afacddfb.001.811e94/readiness/a45c53fec0101073",
+      "env": "LZ4_PR_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261222-151900-registered-schedule-five-archives-afacddfb/20261222-151900-registered-schedule-five-archives-afacddfb.001.811e94/readiness/a45c53fec0101073/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261222-151900-registered-schedule-five-archives-afacddfb/20261222-151900-registered-schedule-five-archives-afacddfb.001.811e94/readiness/a45c53fec0101073/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261222-151900-registered-schedule-five-archives-afacddfb/20261222-151900-registered-schedule-five-archives-afacddfb.001.811e94/readiness/a45c53fec0101073/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-13T18:29:56+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "/home/filip/.cache/in-the-loop/archived-inputs/20261213T123612Z-92311611e06f254c/verification/results/2026/12/13/20261213-100000-proof-follow-ups-lz4-pr181-lz4-pr181-27021d24/outputs/verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/base/lz4-java-base.jar",
+          "verified": true,
+          "sha256": "13eb03feace15ca10f3c97250dca88edd9849793cd2e942962b7b2f8c2cb679c",
+          "files": 1,
+          "bytes": 681113
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/archived-inputs/20261213T123612Z-92311611e06f254c/verification/results/2026/12/13/20261213-100000-proof-follow-ups-lz4-pr181-lz4-pr181-27021d24/outputs/verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/mask/lz4-java-mask.jar",
+          "verified": true,
+          "sha256": "835173e8774a5bcca533862da32c41139f20c3a96fc8640eacb043620544c8e7",
+          "files": 1,
+          "bytes": 681110
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/archived-inputs/20261213T123612Z-92311611e06f254c/verification/results/2026/12/13/20261213-100000-proof-follow-ups-lz4-pr181-lz4-pr181-27021d24/outputs/verification/setups/proof-follow-ups/out/lz4-pr181/lz4-pr181/lz4/head/lz4-java-head.jar",
+          "verified": true,
+          "sha256": "0685742ab6472a87c449dae4c2319f2108df3e7b6080724a1b739c035f8145e3",
+          "files": 1,
+          "bytes": 682009
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
+          "verified": true,
+          "sha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+          "files": 1,
+          "bytes": 649950
+        },
+        {
+          "path": "/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+          "verified": true,
+          "sha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+          "files": 1,
+          "bytes": 682804
+        },
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/lz4-java.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261213-182722-resolve-a45c53fec010-recover-the-ant-bui",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 51.0,
+  "declared": [
+    {
+      "path": "verification/experiments/registered-schedule-checks/checksum-view-five-archives.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261222-151900-registered-schedule-five-archives-afacddfb.001.811e94"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Check live Checksum view across five archives and compatibility matrix",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      },
+      {
+        "kind": "output",
+        "path": "verification/experiments/registered-schedule-checks/checksum-view-five-archives.json",
+        "state": "missing",
+        "why": "required output verification/experiments/registered-schedule-checks/checksum-view-five-archives.json is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 330.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 59.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 51.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 6.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 6.7
+    },
+    "queue": {
+      "writtenAt": "2026-12-22T15:19:25+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-22T15:24:23+00:00",
+      "admittedAt": "2026-12-22T15:24:30+00:00",
+      "startedAt": "2026-12-22T15:24:30+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 7.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 305.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261222T152529Z-132672b1a8a52469",
+      "outputs": "20261222T152529Z-227102d0eaaa7d7e",
+      "workdir": "20261222T152915Z-263851c4281a2365"
+    }
+  },
+  "storage": {
+    "allocation": "20261222-151900-registered-schedule-five-archives-afacddfb.001.811e94",
+    "generation": "8bdbeac1a4084ebcbe4d8f079f73ff27",
+    "access": "ordinary",
+    "review": {
+      "members": 61,
+      "bytes": 1906213,
+      "allocation": "03693bbe8aa49200217862dd720f4973",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 308546912256,
+    "peakBytes": 4002721792,
+    "endBytes": 4002721792,
+    "retainedBytes": 4002721792,
+    "samples": 8,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4002701312,
+        "bytes": 4002701312,
+        "inodes": 147021
+      }
+    }
+  }
+}
