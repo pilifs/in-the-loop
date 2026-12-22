@@ -476,15 +476,15 @@ Account for all five comparisons and all 21 rows. For each, publish the stronges
 
 ### Runs and Results
 
-**Status:** `open` · **Publication:** `pending-publication`
+**Status:** `completed` · **Publication:** `pending-publication` · **Result revision:** `6adb16669eae5ee12e69bb1aed37636c19539bb9`
 
-Not yet executed.
+Domain run boot-u36-u40-loading-tests landed at 6adb16669eae5ee12e69bb1aed37636c19539bb9.
 
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | setup | 1 | original | established | claude / claude-opus-5-6 (high) | `b5a69108-372` | $3.62 | `7cf5bae1914f` |
-| domain | 1 | original | running | claude / claude-fable-5-2 (xhigh) | `32b29a4a-e6c` | unknown | `vklssumwwont` |
-| review | 1 | original | running | agy / gemini-4-neon (xhigh) | `029b5685-639` | unknown | `srkwyrurwsvo` |
+| domain | 1 | original | established | claude / claude-fable-5-2 (xhigh) | `32b29a4a-e6c` | $22.77 | `6adb16669eae` |
+| review | 1 | original | established | agy / gemini-4-neon (xhigh) | `029b5685-639` | $2.29 | `6adb16669eae` |
 
 ### Runtime Bindings
 
@@ -492,9 +492,9 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | completed | new | phase-start | `b5a69108-3720-466b-85b1-fca6e5cfed8d` | — |
-| domain | running | previous | phase-start | `32b29a4a-e6cb-40be-96fe-241a08dda1a8` | — |
+| domain | completed | previous | phase-start | `32b29a4a-e6cb-40be-96fe-241a08dda1a8` | — |
 | review | inactive | disabled | admission | `—` | — |
-| review | running | previous | phase-start | `029b5685-639c-4802-9f10-08b49720162b` | — |
+| review | completed | previous | phase-start | `029b5685-639c-4802-9f10-08b49720162b` | — |
 
 ### Durable Changelog
 
@@ -509,6 +509,7 @@ Not yet executed.
 | 2026-12-21T23:17:41Z | 6 → 7 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
 | 2026-12-22T08:25:55Z | 7 → 7 | setup-handoff | boot-u36-u40-loading-tests-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u36-u40-loading-tests-setup.md |
 | 2026-12-22T09:18:18Z | 7 → 7 | review-notes | boot-u36-u40-loading-tests-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-u36-u40-loading-tests-review |
+| 2026-12-22T09:20:17Z | 7 → 7 | result-recorded | brief_queue.py | result-recorded | Landed boot-u36-u40-loading-tests at 6adb16669eae5ee12e69bb1aed37636c19539bb9 |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -570,6 +571,15 @@ Not yet executed.
       "at": "2026-12-21T13:10:12Z",
       "kind": "settings-change"
     },
+    "land-bind-1e2c6fce7bcfb5": {
+      "at": "2026-12-22T09:20:17Z",
+      "causalOrder": [
+        "2026-12-22T09:20:17Z",
+        "1-land",
+        "1e2c6fce7bcfb5"
+      ],
+      "kind": "runtime-binding"
+    },
     "land-bind-ce4ab37d57034a": {
       "at": "2026-12-22T08:25:55Z",
       "causalOrder": [
@@ -579,12 +589,47 @@ Not yet executed.
       ],
       "kind": "runtime-binding"
     },
+    "land-bind-dccf1f84adf7ac": {
+      "at": "2026-12-22T09:20:17Z",
+      "causalOrder": [
+        "2026-12-22T09:20:17Z",
+        "1-land",
+        "dccf1f84adf7ac"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-res-1e2c6fce7bcfb5": {
+      "at": "2026-12-22T09:20:17Z",
+      "causalOrder": [
+        "2026-12-22T09:20:17Z",
+        "land-res-1e2c6fce7bcfb5"
+      ],
+      "kind": "result-recorded"
+    },
+    "land-run-1e2c6fce7bcfb5": {
+      "at": "2026-12-22T09:20:17Z",
+      "causalOrder": [
+        "2026-12-22T09:20:17Z",
+        "1-land",
+        "1e2c6fce7bcfb5"
+      ],
+      "kind": "run-recorded"
+    },
     "land-run-ce4ab37d57034a": {
       "at": "2026-12-22T08:25:55Z",
       "causalOrder": [
         "2026-12-22T08:25:55Z",
         "1-land",
         "ce4ab37d57034a"
+      ],
+      "kind": "run-recorded"
+    },
+    "land-run-dccf1f84adf7ac": {
+      "at": "2026-12-22T09:20:17Z",
+      "causalOrder": [
+        "2026-12-22T09:20:17Z",
+        "1-land",
+        "dccf1f84adf7ac"
       ],
       "kind": "run-recorded"
     },
@@ -1096,21 +1141,67 @@ Not yet executed.
       "priorDefinitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
       "priorRevision": 7,
       "reason": "Recorded pre-landing review & fixer notes from boot-u36-u40-loading-tests-review"
+    },
+    {
+      "actor": "brief_queue.py",
+      "affected": [
+        "result-recorded"
+      ],
+      "at": "2026-12-22T09:20:17Z",
+      "causalOrder": [
+        "2026-12-22T09:20:17Z",
+        "land-res-1e2c6fce7bcfb5"
+      ],
+      "changes": [],
+      "eventId": "land-res-1e2c6fce7bcfb5",
+      "eventRef": "land-res-1e2c6fce7bcfb5",
+      "kind": "result-recorded",
+      "newDefinitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
+      "newRevision": 7,
+      "priorDefinitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
+      "priorRevision": 7,
+      "reason": "Landed boot-u36-u40-loading-tests at 6adb16669eae5ee12e69bb1aed37636c19539bb9"
     }
   ],
   "definitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
   "results": {
+    "_fieldCausalOrder": {
+      "consumedDefinitionSha256": [
+        "2026-12-22T09:20:17Z",
+        "land-res-1e2c6fce7bcfb5"
+      ],
+      "consumedRevision": [
+        "2026-12-22T09:20:17Z",
+        "land-res-1e2c6fce7bcfb5"
+      ],
+      "publicationState": [
+        "2026-12-22T09:20:17Z",
+        "land-res-1e2c6fce7bcfb5"
+      ],
+      "resultRevision": [
+        "2026-12-22T09:20:17Z",
+        "land-res-1e2c6fce7bcfb5"
+      ],
+      "status": [
+        "2026-12-22T09:20:17Z",
+        "land-res-1e2c6fce7bcfb5"
+      ],
+      "summary": [
+        "2026-12-22T09:20:17Z",
+        "land-res-1e2c6fce7bcfb5"
+      ]
+    },
     "bootstrapRecovered": false,
     "caveats": [],
-    "consumedDefinitionSha256": null,
-    "consumedRevision": null,
+    "consumedDefinitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
+    "consumedRevision": 7,
     "evidenceLinks": [],
     "items": [],
     "publicationState": "pending-publication",
-    "resultRevision": null,
+    "resultRevision": "6adb16669eae5ee12e69bb1aed37636c19539bb9",
     "scope": null,
-    "status": "open",
-    "summary": "Not yet executed."
+    "status": "completed",
+    "summary": "Domain run boot-u36-u40-loading-tests landed at 6adb16669eae5ee12e69bb1aed37636c19539bb9."
   },
   "runs": [
     {
@@ -1144,49 +1235,63 @@ Not yet executed.
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-22T08:26:09Z",
+      "at": "2026-12-22T09:20:17Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "vklssumwwontrzztornstmrtppptpwkl",
       "briefRevision": 7,
       "causalOrder": [
-        "2026-12-22T08:26:09Z",
-        "0-launch",
-        "34b98237870ca5"
+        "2026-12-22T09:20:17Z",
+        "1-land",
+        "1e2c6fce7bcfb5"
       ],
       "client": "claude",
       "definitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
       "effort": "xhigh",
-      "eventId": "launch-run-34b98237870ca5",
+      "endedAt": "2026-12-22T09:05:34Z",
+      "eventId": "land-run-1e2c6fce7bcfb5",
+      "landedRevision": "6adb16669eae5ee12e69bb1aed37636c19539bb9",
       "model": "claude-fable-5-2",
       "phase": "domain",
       "runId": "boot-u36-u40-loading-tests",
       "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "startedAt": "2026-12-22T08:26:09Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-u36-u40-loading-tests/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 22.7717
+      },
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-22T09:06:01Z",
+      "at": "2026-12-22T09:20:17Z",
       "attempt": 1,
       "attemptKind": "original",
       "baseRevision": "srkwyrurwsvoqzvzkqkwovykyysxlnlr",
       "briefRevision": 7,
       "causalOrder": [
-        "2026-12-22T09:06:01Z",
-        "0-launch",
-        "896aa5c455f1f4"
+        "2026-12-22T09:20:17Z",
+        "1-land",
+        "dccf1f84adf7ac"
       ],
       "client": "agy",
       "definitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
       "effort": "xhigh",
-      "eventId": "launch-run-896aa5c455f1f4",
+      "endedAt": "2026-12-22T09:19:33Z",
+      "eventId": "land-run-dccf1f84adf7ac",
+      "landedRevision": "6adb16669eae5ee12e69bb1aed37636c19539bb9",
       "model": "gemini-4-neon",
       "phase": "review",
       "runId": "boot-u36-u40-loading-tests-review",
       "session": "029b5685-639c-4802-9f10-08b49720162b",
       "startedAt": "2026-12-22T09:06:01Z",
-      "status": "running",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-u36-u40-loading-tests-review/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 2.2947
+      },
       "workspace": "foundation-domain-streams"
     }
   ],
@@ -1238,19 +1343,19 @@ Not yet executed.
       "workspace": "foundation-domain-streams"
     },
     {
-      "at": "2026-12-22T08:26:09Z",
+      "at": "2026-12-22T09:20:17Z",
       "attempt": 1,
       "baseRevision": "vklssumwwontrzztornstmrtppptpwkl",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-22T08:26:09Z",
-        "0-launch",
-        "34b98237870ca5"
+        "2026-12-22T09:20:17Z",
+        "1-land",
+        "1e2c6fce7bcfb5"
       ],
       "client": "claude",
       "definitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
       "effort": "xhigh",
-      "eventId": "launch-bind-34b98237870ca5",
+      "eventId": "land-bind-1e2c6fce7bcfb5",
       "handover": {
         "basis": "the usage of its last model call",
         "compactedSince": false,
@@ -1272,6 +1377,7 @@ Not yet executed.
           "memory": "20G"
         }
       },
+      "landedRevision": "6adb16669eae5ee12e69bb1aed37636c19539bb9",
       "model": "claude-fable-5-2",
       "phase": "domain",
       "requestedSession": "previous",
@@ -1283,7 +1389,7 @@ Not yet executed.
       "revision": 7,
       "run": "boot-u36-u40-loading-tests",
       "selectionRule": "previous",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     },
     {
@@ -1293,19 +1399,19 @@ Not yet executed.
       "state": "inactive"
     },
     {
-      "at": "2026-12-22T09:06:01Z",
+      "at": "2026-12-22T09:20:17Z",
       "attempt": 1,
       "baseRevision": "srkwyrurwsvoqzvzkqkwovykyysxlnlr",
       "bindingPoint": "phase-start",
       "causalOrder": [
-        "2026-12-22T09:06:01Z",
-        "0-launch",
-        "896aa5c455f1f4"
+        "2026-12-22T09:20:17Z",
+        "1-land",
+        "dccf1f84adf7ac"
       ],
       "client": "agy",
       "definitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
       "effort": "xhigh",
-      "eventId": "launch-bind-896aa5c455f1f4",
+      "eventId": "land-bind-dccf1f84adf7ac",
       "handover": {
         "basis": "the usage of its last model call",
         "compactedSince": false,
@@ -1327,6 +1433,7 @@ Not yet executed.
           "memory": "20G"
         }
       },
+      "landedRevision": "6adb16669eae5ee12e69bb1aed37636c19539bb9",
       "model": "gemini-4-neon",
       "phase": "review",
       "resolvedSession": {
@@ -1343,7 +1450,7 @@ Not yet executed.
       "revision": 7,
       "run": "boot-u36-u40-loading-tests-review",
       "selectionRule": "previous",
-      "state": "running",
+      "state": "completed",
       "workspace": "foundation-domain-streams"
     }
   ],
