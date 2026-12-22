@@ -1,0 +1,1155 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "boot-u46-u50-customization",
+  "request": "verification/setups/boot-u46-u50-customization/request.json",
+  "folder": "verification/setups/boot-u46-u50-customization",
+  "askedBy": "the setup agent of llm-dlc/loops/boot-u46-u50-customization.md (Claude Opus 5.6), following the /run-setup skill's steps",
+  "lock": {
+    "path": "verification/setups/boot-u46-u50-customization/input-lock.json",
+    "state": "pinned",
+    "entries": 18
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "asked": [
+    {
+      "case": "U46",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/50908",
+      "revisions": {
+        "parent": "d849df08b6c48d98af7c6596e61596b2637ca76f",
+        "fix": "d2b538be086aa7af6c16a3d157a19ee76ee6499e"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U47",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/49730",
+      "revisions": {
+        "parent": "d413cc93ec8c3885b7ab4a83782c4282bfc0635c",
+        "fix": "3898a88eeff3fb914bd9379e634b29c21412e766"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U48",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/51509",
+      "revisions": {
+        "parent": "fea4844b1a9893e164568957db2063460d3d3f03",
+        "fix": "f0e7cd9c5e997173bda5d13720e299833933d6dd"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U49",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/50225",
+      "revisions": {
+        "parent": "37186284e411489c96455cf627c53c69aa44b7b9",
+        "fix": "fa8765717de572ca9db3fb27f50e8fbe1046ef56"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U50",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52878",
+      "revisions": {
+        "parent": "cfdaceca6eba4bc587ef71950ef6f9e48068babc",
+        "fix": "7af5fd93030caeb1216c75819b49ee162bf73953"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [
+    {
+      "case": "U46",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "042f81c298991e975a581d4202ab49fb8d7e8dbd796586d44326ca3389adda78",
+      "operation": "verification/readiness/042f81c298991e975a581d4202ab49fb8d7e8dbd796586d44326ca3389adda78.json",
+      "job": {
+        "id": "20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/042f81c298991e975a581d4202ab49fb8d7e8dbd796586d44326ca3389adda78.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1502,
+        "bytes": 668492316,
+        "seconds": 14.635,
+        "reused": 1400,
+        "reusedBytes": 512668733,
+        "outside": {
+          "files": 25,
+          "bytes": 141460195
+        },
+        "doorAsked": {
+          "questions": 1557,
+          "outside": 24,
+          "cachedAbsent": 18
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://services.gradle.org/distributions/gradle-9.5.0-bin.zip",
+            "to": "https://github.com/gradle/gradle-distributions/releases/download/v9.5.0/gradle-9.5.0-bin.zip",
+            "code": 307
+          },
+          {
+            "from": "https://github.com/gradle/gradle-distributions/releases/download/v9.5.0/gradle-9.5.0-bin.zip",
+            "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/876f4e58-22b8-4912-8529-b276ba21cbfb?…",
+            "code": 302
+          }
+        ],
+        "downloadWaitSeconds": 0.01
+      },
+      "testsExecuted": 35,
+      "lock": [
+        "revision:spring-boot@d2b538be086aa7af6c16a3d157a19ee76ee6499e",
+        "revision:spring-boot@d849df08b6c48d98af7c6596e61596b2637ca76f",
+        "tool:gradle-9.5.0",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "c64095f811bdaaa50ac1cda895142d20b5101c5a962dbc97811a51ed9812f78f",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "module/spring-boot-graphql": {
+              "entries": 81,
+              "siblings": [
+                "spring-boot-4.0.8-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.0.8-SNAPSHOT.jar",
+                "spring-boot-http-codec-4.0.8-SNAPSHOT.jar",
+                "spring-boot-http-converter-4.0.8-SNAPSHOT.jar",
+                "spring-boot-jackson-4.0.8-SNAPSHOT.jar",
+                "spring-boot-jackson2-4.0.8-SNAPSHOT.jar",
+                "spring-boot-micrometer-observation-4.0.8-SNAPSHOT.jar",
+                "spring-boot-rsocket-4.0.8-SNAPSHOT.jar",
+                "spring-boot-security-4.0.8-SNAPSHOT.jar",
+                "spring-boot-servlet-4.0.8-SNAPSHOT.jar",
+                "spring-boot-web-server-4.0.8-SNAPSHOT.jar",
+                "spring-boot-webflux-4.0.8-SNAPSHOT.jar",
+                "spring-boot-webmvc-4.0.8-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 18,
+            "levels": {
+              "archive": 18,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-graphql-4.0.8-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/graphql/autoconfigure/servlet/GraphQlWebMvcAutoConfiguration$GraphQlEndpointCorsConfiguration.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 17
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "module/spring-boot-graphql": {
+              "entries": 81,
+              "siblings": [
+                "spring-boot-4.0.8-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.0.8-SNAPSHOT.jar",
+                "spring-boot-http-codec-4.0.8-SNAPSHOT.jar",
+                "spring-boot-http-converter-4.0.8-SNAPSHOT.jar",
+                "spring-boot-jackson-4.0.8-SNAPSHOT.jar",
+                "spring-boot-jackson2-4.0.8-SNAPSHOT.jar",
+                "spring-boot-micrometer-observation-4.0.8-SNAPSHOT.jar",
+                "spring-boot-rsocket-4.0.8-SNAPSHOT.jar",
+                "spring-boot-security-4.0.8-SNAPSHOT.jar",
+                "spring-boot-servlet-4.0.8-SNAPSHOT.jar",
+                "spring-boot-web-server-4.0.8-SNAPSHOT.jar",
+                "spring-boot-webflux-4.0.8-SNAPSHOT.jar",
+                "spring-boot-webmvc-4.0.8-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 18,
+            "levels": {
+              "archive": 18,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-graphql-4.0.8-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/graphql/autoconfigure/servlet/GraphQlWebMvcAutoConfiguration$GraphQlEndpointCorsConfiguration.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 18,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfigurationTests.shouldApplyJsonCustomizersInOrderB()"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 18,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfigurationTests.shouldApplyJsonCustomizersInOrderB()"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "1f58db026bed5ce804ca29be53f49aaa2212baa103bba997b546165afd79dbf3",
+        "files": 36,
+        "bytes": 6165753,
+        "kept": "~/.cache/in-the-loop/readiness/produced/1f58db026bed5ce804ca29be53f49aaa2212baa103bba997b546165afd79dbf3"
+      }
+    },
+    {
+      "case": "U47",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "0ad9a0f348a8628f4882aa8693b609c1e6cc026ac4fc4ddc53cb05bfef4a3e3f",
+      "operation": "verification/readiness/0ad9a0f348a8628f4882aa8693b609c1e6cc026ac4fc4ddc53cb05bfef4a3e3f.json",
+      "job": {
+        "id": "20261222-112727-boot-u46-u50-customi-u47-landed-tests-ad25374e",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/0ad9a0f348a8628f4882aa8693b609c1e6cc026ac4fc4ddc53cb05bfef4a3e3f.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1587,
+        "bytes": 666890161,
+        "seconds": 35.656,
+        "reused": 1457,
+        "reusedBytes": 644402353,
+        "outside": {
+          "files": 127,
+          "bytes": 22477171
+        },
+        "doorAsked": {
+          "questions": 2150,
+          "outside": 127,
+          "cachedAbsent": 22
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0.018
+      },
+      "testsExecuted": 25,
+      "lock": [
+        "revision:spring-boot@3898a88eeff3fb914bd9379e634b29c21412e766",
+        "revision:spring-boot@d413cc93ec8c3885b7ab4a83782c4282bfc0635c",
+        "tool:gradle-9.4.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "14d9c9ae574b239a869cc5c6d45707338f2f918d4f780c8e6b2895b76f3f6f70",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.7.jar",
+                "sha256": "f6ee23290719f72d278e06a0d9c2b213d908f0d00bf4b63009ede35b80c0a06b"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "module/spring-boot-grpc-server": {
+              "entries": 73,
+              "siblings": [
+                "spring-boot-4.1.0-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.1.0-SNAPSHOT.jar",
+                "spring-boot-health-4.1.0-SNAPSHOT.jar",
+                "spring-boot-micrometer-observation-4.1.0-SNAPSHOT.jar",
+                "spring-boot-security-4.1.0-SNAPSHOT.jar",
+                "spring-boot-security-oauth2-resource-server-4.1.0-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 11,
+            "levels": {
+              "archive": 11,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-grpc-server-4.1.0-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/grpc/server/autoconfigure/GrpcServerObservationAutoConfiguration$GrpcServerCoroutineStubConfiguration.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 12
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.7.jar",
+                "sha256": "f6ee23290719f72d278e06a0d9c2b213d908f0d00bf4b63009ede35b80c0a06b"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "module/spring-boot-grpc-server": {
+              "entries": 73,
+              "siblings": [
+                "spring-boot-4.1.0-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.1.0-SNAPSHOT.jar",
+                "spring-boot-health-4.1.0-SNAPSHOT.jar",
+                "spring-boot-micrometer-observation-4.1.0-SNAPSHOT.jar",
+                "spring-boot-security-4.1.0-SNAPSHOT.jar",
+                "spring-boot-security-oauth2-resource-server-4.1.0-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 11,
+            "levels": {
+              "archive": 11,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-grpc-server-4.1.0-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/grpc/server/autoconfigure/GrpcServerObservationAutoConfiguration$GrpcServerCoroutineStubConfiguration.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 13,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.springframework.boot.grpc.server.autoconfigure.GrpcServerObservationAutoConfigurationTests.whenCustomConventionBeanIsPresentThenInterceptorUsesIt()"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 13,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.springframework.boot.grpc.server.autoconfigure.GrpcServerObservationAutoConfigurationTests.whenCustomConventionBeanIsPresentThenInterceptorUsesIt()"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "05d1a4ba6f8a32931d38184fb9cdcc67eb207ae1dc07c9f7493b4e126345bc43",
+        "files": 22,
+        "bytes": 5035584,
+        "kept": "~/.cache/in-the-loop/readiness/produced/05d1a4ba6f8a32931d38184fb9cdcc67eb207ae1dc07c9f7493b4e126345bc43"
+      }
+    },
+    {
+      "case": "U48",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "b6292c3b197ad250ce5b64b00a38fdb4621e6220a7e601a1ae6430457aed2075",
+      "operation": "verification/readiness/b6292c3b197ad250ce5b64b00a38fdb4621e6220a7e601a1ae6430457aed2075.json",
+      "job": {
+        "id": "20261222-112727-boot-u46-u50-customi-u48-landed-tests-b91dc370",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/b6292c3b197ad250ce5b64b00a38fdb4621e6220a7e601a1ae6430457aed2075.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1467,
+        "bytes": 674578485,
+        "seconds": 7.522,
+        "reused": 1467,
+        "reusedBytes": 674578485,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1490,
+          "outside": 0,
+          "cachedAbsent": 18
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 484,
+      "lock": [
+        "revision:spring-boot@f0e7cd9c5e997173bda5d13720e299833933d6dd",
+        "revision:spring-boot@fea4844b1a9893e164568957db2063460d3d3f03",
+        "tool:gradle-9.7.0",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "ab2fd08c2646d619dff36216aba130cb2779bad71499aa090cdf623dfd6ed067",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "module/spring-boot-http-client": {
+              "entries": 63,
+              "siblings": [
+                "spring-boot-4.0.9-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.0.9-SNAPSHOT.jar",
+                "spring-boot-http-converter-4.0.9-SNAPSHOT.jar",
+                "spring-boot-micrometer-metrics-4.0.9-SNAPSHOT.jar",
+                "spring-boot-micrometer-observation-4.0.9-SNAPSHOT.jar",
+                "spring-boot-netty-4.0.9-SNAPSHOT.jar",
+                "spring-boot-reactor-netty-4.0.9-SNAPSHOT.jar",
+                "spring-boot-web-server-4.0.9-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 12,
+            "levels": {
+              "archive": 12,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-http-client-4.0.9-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/http/client/AbstractClientHttpRequestFactoryBuilder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 237
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "module/spring-boot-http-client": {
+              "entries": 63,
+              "siblings": [
+                "spring-boot-4.0.9-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.0.9-SNAPSHOT.jar",
+                "spring-boot-http-converter-4.0.9-SNAPSHOT.jar",
+                "spring-boot-micrometer-metrics-4.0.9-SNAPSHOT.jar",
+                "spring-boot-micrometer-observation-4.0.9-SNAPSHOT.jar",
+                "spring-boot-netty-4.0.9-SNAPSHOT.jar",
+                "spring-boot-reactor-netty-4.0.9-SNAPSHOT.jar",
+                "spring-boot-web-server-4.0.9-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 12,
+            "levels": {
+              "archive": 12,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-http-client-4.0.9-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/http/client/AbstractClientHttpRequestFactoryBuilder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 247,
+          "failures": 10,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.springframework.boot.http.client.HttpComponentsClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+            "org.springframework.boot.http.client.JdkClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+            "org.springframework.boot.http.client.JettyClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+            "org.springframework.boot.http.client.ReactorClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+            "org.springframework.boot.http.client.ReflectiveComponentsClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+            "org.springframework.boot.http.client.SimpleClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+            "org.springframework.boot.http.client.reactive.HttpComponentsClientHttpConnectorBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+            "org.springframework.boot.http.client.reactive.JdkClientHttpConnectorBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+            "org.springframework.boot.http.client.reactive.JettyClientHttpConnectorBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+            "org.springframework.boot.http.client.reactive.ReactorClientHttpConnectorBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 247,
+        "failures": 10,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.springframework.boot.http.client.HttpComponentsClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+          "org.springframework.boot.http.client.JdkClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+          "org.springframework.boot.http.client.JettyClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+          "org.springframework.boot.http.client.ReactorClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+          "org.springframework.boot.http.client.ReflectiveComponentsClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+          "org.springframework.boot.http.client.SimpleClientHttpRequestFactoryBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+          "org.springframework.boot.http.client.reactive.HttpComponentsClientHttpConnectorBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+          "org.springframework.boot.http.client.reactive.JdkClientHttpConnectorBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+          "org.springframework.boot.http.client.reactive.JettyClientHttpConnectorBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()",
+          "org.springframework.boot.http.client.reactive.ReactorClientHttpConnectorBuilderTests.withCustomizerWhenCustomizerIsNullThrowsException()"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "1275fc37cf8ecfd85197ea4fd3071607440bd5d7e7d0ef0de6e12c46ad854bfe",
+        "files": 24,
+        "bytes": 5623275,
+        "kept": "~/.cache/in-the-loop/readiness/produced/1275fc37cf8ecfd85197ea4fd3071607440bd5d7e7d0ef0de6e12c46ad854bfe"
+      }
+    },
+    {
+      "case": "U49",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "4df4919fa5675f82167840eeda93b451e336fbaf3b5b9bd4239b7ad59835c333",
+      "operation": "verification/readiness/4df4919fa5675f82167840eeda93b451e336fbaf3b5b9bd4239b7ad59835c333.json",
+      "job": {
+        "id": "20261222-112727-boot-u46-u50-customi-u49-landed-tests-e99b5da3",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/4df4919fa5675f82167840eeda93b451e336fbaf3b5b9bd4239b7ad59835c333.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1279,
+        "bytes": 568911752,
+        "seconds": 5.939,
+        "reused": 1267,
+        "reusedBytes": 551776179,
+        "outside": {
+          "files": 11,
+          "bytes": 17132073
+        },
+        "doorAsked": {
+          "questions": 1847,
+          "outside": 11,
+          "cachedAbsent": 12
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0.006
+      },
+      "testsExecuted": 26,
+      "lock": [
+        "revision:spring-boot@37186284e411489c96455cf627c53c69aa44b7b9",
+        "revision:spring-boot@fa8765717de572ca9db3fb27f50e8fbe1046ef56",
+        "tool:gradle-8.14.4",
+        "tool:jdk-17.0.21-9"
+      ],
+      "bundle": "9bfa8510589f0686f134a52720cd0f26753f2899c7038c055eb9573a24d1aa55",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-17.0.21-9",
+          "jdk": "17.0.21+9",
+          "jdks": {
+            "jdk-17.0.21-9": "17.0.21+9"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "spring-boot-project/spring-boot": {
+              "entries": 220,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-3.5.15-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/task/ThreadPoolTaskSchedulerBuilder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 13
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-17.0.21-9",
+          "jdk": "17.0.21+9",
+          "jdks": {
+            "jdk-17.0.21-9": "17.0.21+9"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "spring-boot-project/spring-boot": {
+              "entries": 220,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-3.5.15-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/task/ThreadPoolTaskSchedulerBuilder.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 13,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilderTests.awaitTerminationPeriodShouldApply()"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 13,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.springframework.boot.task.ThreadPoolTaskSchedulerBuilderTests.awaitTerminationPeriodShouldApply()"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "7a6a6abf3fa90a2acaa1e053a782101873375421879de855d506e4df514341b7",
+        "files": 2,
+        "bytes": 3808686,
+        "kept": "~/.cache/in-the-loop/readiness/produced/7a6a6abf3fa90a2acaa1e053a782101873375421879de855d506e4df514341b7"
+      }
+    },
+    {
+      "case": "U50",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "d74799477f511d8f437d85f68d6c0da02ad03cca4a0728bd6747ba7c32592d10",
+      "operation": "verification/readiness/d74799477f511d8f437d85f68d6c0da02ad03cca4a0728bd6747ba7c32592d10.json",
+      "job": {
+        "id": "20261222-112727-boot-u46-u50-customi-u50-landed-tests-40d32711",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/d74799477f511d8f437d85f68d6c0da02ad03cca4a0728bd6747ba7c32592d10.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1127,
+        "bytes": 502621924,
+        "seconds": 10.808,
+        "reused": 1086,
+        "reusedBytes": 492871796,
+        "outside": {
+          "files": 28,
+          "bytes": 8283609
+        },
+        "doorAsked": {
+          "questions": 1185,
+          "outside": 28,
+          "cachedAbsent": 18
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0.064
+      },
+      "testsExecuted": 295,
+      "lock": [
+        "revision:spring-boot@7af5fd93030caeb1216c75819b49ee162bf73953",
+        "revision:spring-boot@cfdaceca6eba4bc587ef71950ef6f9e48068babc",
+        "tool:gradle-9.9.2",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "cc23cb9f43addff067645da932ab4ef2b78497ab1e397335eb51044e89c1af9b",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.17.jar",
+                "sha256": "4d72f491b272f461d9476018aada019fa366ddb07a6feece9340bb5b5ab64bdd"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "module/spring-boot-opentelemetry": {
+              "entries": 45,
+              "siblings": [
+                "spring-boot-4.1.4-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.1.4-SNAPSHOT.jar",
+                "spring-boot-docker-compose-4.1.4-SNAPSHOT.jar",
+                "spring-boot-testcontainers-4.1.4-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 7,
+            "levels": {
+              "archive": 7,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-opentelemetry-4.1.4-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/opentelemetry/autoconfigure/OpenTelemetryEnvironmentVariables$EnvVariable.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 147
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.17.jar",
+                "sha256": "4d72f491b272f461d9476018aada019fa366ddb07a6feece9340bb5b5ab64bdd"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "module/spring-boot-opentelemetry": {
+              "entries": 45,
+              "siblings": [
+                "spring-boot-4.1.4-SNAPSHOT.jar",
+                "spring-boot-autoconfigure-4.1.4-SNAPSHOT.jar",
+                "spring-boot-docker-compose-4.1.4-SNAPSHOT.jar",
+                "spring-boot-testcontainers-4.1.4-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 7,
+            "levels": {
+              "archive": 7,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-opentelemetry-4.1.4-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/opentelemetry/autoconfigure/OpenTelemetryEnvironmentVariables$EnvVariable.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 148,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariableEnvironmentPostProcessorTests.timeoutZeroShouldBeInterpretedAsInfinite()",
+            "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariablesTests.getTimeoutShouldTreatZeroAsInfinity()"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 148,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariableEnvironmentPostProcessorTests.timeoutZeroShouldBeInterpretedAsInfinite()",
+          "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariablesTests.getTimeoutShouldTreatZeroAsInfinity()"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "c99d9e10ffbe50b85cc09881a0c16c68c87cb7075430afc125bc9b8fe4300cee",
+        "files": 14,
+        "bytes": 4670976,
+        "kept": "~/.cache/in-the-loop/readiness/produced/c99d9e10ffbe50b85cc09881a0c16c68c87cb7075430afc125bc9b8fe4300cee"
+      }
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "setup agent of boot-u46-u50-customization (Claude Opus 5.6)",
+      "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels U46-U50",
+      "why": "The brief is a durable-brief/v1 entry of kind pull-requests (lineage legacy-import, generate disabled), not a Proof Workflow brief, and it has no .routing.json sibling. The brief asks for missing comparisons to be registered inside the owning workspace. Registration belongs to the domain run (brief_queue.py project-register answers only there), as in the Boot U batches before this one.",
+      "at": "2026-12-22T11:27:47+00:00",
+      "n": 1
+    },
+    {
+      "by": "setup agent of boot-u46-u50-customization (Claude Opus 5.6)",
+      "what": "Every case uses the task template landed-tests at tests-run and keeps the runtime closure of its changed module. U46, U47, U48 and U50 also keep that module's testRuntimeClasspath",
+      "why": "The brief's scenarios for U46, U47 and U50 use Boot Test's context runners, U47 a mock convention, and U48 a WebFlux type. The modules' build files take spring-boot-test and spring-webflux for tests only, so the runtime closure does not have to hold them. U49 needs the module and Spring Context alone, which is a declared api dependency.",
+      "rely": "may",
+      "at": "2026-12-22T11:27:47+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent of boot-u46-u50-customization (Claude Opus 5.6)",
+      "what": "U49 builds and runs its tests on JDK 17 (17.0.21+9), not on the build profile's JDK 25",
+      "why": "Its pins are 3.5.15-SNAPSHOT, whose wrapper names Gradle 8.14.4, which does not run on Java 25. The .sdkmanrc at the fix names java=17.0.18-librca. U22, U31 to U33, U40 and U42, on the same line, were made ready this way. A caller for this case belongs on 17 as well, or its different runtime is to be stated.",
+      "case": "U49",
+      "at": "2026-12-22T11:27:47+00:00",
+      "n": 3
+    },
+    {
+      "by": "setup agent of boot-u46-u50-customization (Claude Opus 5.6)",
+      "what": "The level tests-run is enough for the brief's claims on all five cases, and nothing is withheld or set up from released inputs",
+      "why": "Both pins of every case build offline, and the landed tests pass at the fix. On the parent's code only tests this landing added or changed fail: 1 of 18 for U46, 1 of 13 for U47, 10 of 247 for U48 (one inherited null check in each concrete builder test), 1 of 13 for U49 and 2 of 148 for U50. The claims themselves are the domain agent's to observe: no landed test covers every row.",
+      "rely": "may",
+      "at": "2026-12-22T12:09:06+00:00",
+      "n": 4
+    },
+    {
+      "by": "setup agent of boot-u46-u50-customization (Claude Opus 5.6)",
+      "what": "The kept scopes serve as the callers' class paths: on each, both sides have the same names in the same order, and only the changed module's own jar differs in bytes",
+      "why": "Generated with classpath.py write from the five receipts and compared by digest. For U46, U47 and U50 take testRuntimeClasspath: it holds spring-boot-test, AssertJ and Mockito, which the runtime scope lacks. For U48 it adds Spring WebFlux 7.0.9. U49's runtime scope holds Spring Context 6.2.18. No dependency on any of them comes at a SNAPSHOT version.",
+      "rely": "may",
+      "at": "2026-12-22T12:09:06+00:00",
+      "n": 5
+    },
+    {
+      "by": "setup agent of boot-u46-u50-customization (Claude Opus 5.6)",
+      "what": "The failing landed test of U47 does not show the user-supplied interceptor of U47.1 and U47.2",
+      "why": "The test that fails on the parent is whenCustomConventionBeanIsPresentThenInterceptorUsesIt, which supplies a convention and not an interceptor. That part of the change is seen by no landed test. The class path also holds grpc-kotlin-stub and context-propagation, so a coroutine interceptor can appear beside the observed one: look beans up by the concrete type, as the brief says.",
+      "case": "U47",
+      "rely": "may-not",
+      "at": "2026-12-22T12:09:06+00:00",
+      "n": 6
+    },
+    {
+      "by": "setup agent of boot-u46-u50-customization (Claude Opus 5.6)",
+      "what": "No landed test of U50 carries the mapped timeout into the SDK, and the setup's test JVMs had none of the brief's OTEL variables set by the request",
+      "why": "The two tests that fail on the parent check the mapped string and its conversion. The landed logging test passes on the parent too, because it is given the finite duration directly. The post-processor's public constructor reads System.getenv, so the caller's own JVM has to be started with the three variables and to print them.",
+      "case": "U50",
+      "rely": "may-not",
+      "at": "2026-12-22T12:09:06+00:00",
+      "n": 7
+    }
+  ],
+  "rely": {
+    "may": [
+      "U46 landed-tests: ready at `tests-run` by receipt `042f81c29899`: the task ran through with no network on the base and the bundle the receipt names, and 35 test(s) executed.",
+      "U46 landed-tests: at the fix, the runtime closure was kept: module/spring-boot-graphql: 81 entries, with the sibling jar(s) spring-boot-4.0.8-SNAPSHOT.jar, spring-boot-autoconfigure-4.0.8-SNAPSHOT.jar, spring-boot-http-codec-4.0.8-SNAPSHOT.jar, spring-boot-http-converter-4.0.8-SNAPSHOT.jar, spring-boot-jackson-4.0.8-SNAPSHOT.jar, spring-boot-jackson2-4.0.8-SNAPSHOT.jar, spring-boot-micrometer-observation-4.0.8-SNAPSHOT.jar, spring-boot-rsocket-4.0.8-SNAPSHOT.jar, spring-boot-security-4.0.8-SNAPSHOT.jar, spring-boot-servlet-4.0.8-SNAPSHOT.jar, spring-boot-web-server-4.0.8-SNAPSHOT.jar, spring-boot-webflux-4.0.8-SNAPSHOT.jar, spring-boot-webmvc-4.0.8-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 042f81c29899 --module MODULE`), not by hand.",
+      "U46 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U46 landed-tests: the job's build of the fix is bound to the build its resolution proved: 18 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U46 landed-tests: at the parent, the runtime closure was kept: module/spring-boot-graphql: 81 entries, with the sibling jar(s) spring-boot-4.0.8-SNAPSHOT.jar, spring-boot-autoconfigure-4.0.8-SNAPSHOT.jar, spring-boot-http-codec-4.0.8-SNAPSHOT.jar, spring-boot-http-converter-4.0.8-SNAPSHOT.jar, spring-boot-jackson-4.0.8-SNAPSHOT.jar, spring-boot-jackson2-4.0.8-SNAPSHOT.jar, spring-boot-micrometer-observation-4.0.8-SNAPSHOT.jar, spring-boot-rsocket-4.0.8-SNAPSHOT.jar, spring-boot-security-4.0.8-SNAPSHOT.jar, spring-boot-servlet-4.0.8-SNAPSHOT.jar, spring-boot-web-server-4.0.8-SNAPSHOT.jar, spring-boot-webflux-4.0.8-SNAPSHOT.jar, spring-boot-webmvc-4.0.8-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 042f81c29899 --module MODULE`), not by hand.",
+      "U46 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U46 landed-tests: the job's build of the parent is bound to the build its resolution proved: 18 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U46 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 18 test(s)): upstream test discrimination confirmed.",
+      "U46 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U47 landed-tests: ready at `tests-run` by receipt `0ad9a0f348a8`: the task ran through with no network on the base and the bundle the receipt names, and 25 test(s) executed.",
+      "U47 landed-tests: at the fix, the runtime closure was kept: module/spring-boot-grpc-server: 73 entries, with the sibling jar(s) spring-boot-4.1.0-SNAPSHOT.jar, spring-boot-autoconfigure-4.1.0-SNAPSHOT.jar, spring-boot-health-4.1.0-SNAPSHOT.jar, spring-boot-micrometer-observation-4.1.0-SNAPSHOT.jar, spring-boot-security-4.1.0-SNAPSHOT.jar, spring-boot-security-oauth2-resource-server-4.1.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 0ad9a0f348a8 --module MODULE`), not by hand.",
+      "U47 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U47 landed-tests: the job's build of the fix is bound to the build its resolution proved: 11 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U47 landed-tests: at the parent, the runtime closure was kept: module/spring-boot-grpc-server: 73 entries, with the sibling jar(s) spring-boot-4.1.0-SNAPSHOT.jar, spring-boot-autoconfigure-4.1.0-SNAPSHOT.jar, spring-boot-health-4.1.0-SNAPSHOT.jar, spring-boot-micrometer-observation-4.1.0-SNAPSHOT.jar, spring-boot-security-4.1.0-SNAPSHOT.jar, spring-boot-security-oauth2-resource-server-4.1.0-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 0ad9a0f348a8 --module MODULE`), not by hand.",
+      "U47 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U47 landed-tests: the job's build of the parent is bound to the build its resolution proved: 11 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U47 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 13 test(s)): upstream test discrimination confirmed.",
+      "U47 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U48 landed-tests: ready at `tests-run` by receipt `b6292c3b197a`: the task ran through with no network on the base and the bundle the receipt names, and 484 test(s) executed.",
+      "U48 landed-tests: at the fix, the runtime closure was kept: module/spring-boot-http-client: 63 entries, with the sibling jar(s) spring-boot-4.0.9-SNAPSHOT.jar, spring-boot-autoconfigure-4.0.9-SNAPSHOT.jar, spring-boot-http-converter-4.0.9-SNAPSHOT.jar, spring-boot-micrometer-metrics-4.0.9-SNAPSHOT.jar, spring-boot-micrometer-observation-4.0.9-SNAPSHOT.jar, spring-boot-netty-4.0.9-SNAPSHOT.jar, spring-boot-reactor-netty-4.0.9-SNAPSHOT.jar, spring-boot-web-server-4.0.9-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write b6292c3b197a --module MODULE`), not by hand.",
+      "U48 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U48 landed-tests: the job's build of the fix is bound to the build its resolution proved: 12 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U48 landed-tests: at the parent, the runtime closure was kept: module/spring-boot-http-client: 63 entries, with the sibling jar(s) spring-boot-4.0.9-SNAPSHOT.jar, spring-boot-autoconfigure-4.0.9-SNAPSHOT.jar, spring-boot-http-converter-4.0.9-SNAPSHOT.jar, spring-boot-micrometer-metrics-4.0.9-SNAPSHOT.jar, spring-boot-micrometer-observation-4.0.9-SNAPSHOT.jar, spring-boot-netty-4.0.9-SNAPSHOT.jar, spring-boot-reactor-netty-4.0.9-SNAPSHOT.jar, spring-boot-web-server-4.0.9-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write b6292c3b197a --module MODULE`), not by hand.",
+      "U48 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U48 landed-tests: the job's build of the parent is bound to the build its resolution proved: 12 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U48 landed-tests: landed tests transplanted onto the parent code failed (10 failing out of 247 test(s)): upstream test discrimination confirmed.",
+      "U48 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U49 landed-tests: ready at `tests-run` by receipt `4df4919fa567`: the task ran through with no network on the base and the bundle the receipt names, and 26 test(s) executed.",
+      "U49 landed-tests: at the fix, the runtime closure was kept: spring-boot-project/spring-boot: 220 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 4df4919fa567 --module MODULE`), not by hand.",
+      "U49 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U49 landed-tests: the job's build of the fix is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "U49 landed-tests: at the parent, the runtime closure was kept: spring-boot-project/spring-boot: 220 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 4df4919fa567 --module MODULE`), not by hand.",
+      "U49 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U49 landed-tests: the job's build of the parent is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "U49 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 13 test(s)): upstream test discrimination confirmed.",
+      "U49 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U50 landed-tests: ready at `tests-run` by receipt `d74799477f51`: the task ran through with no network on the base and the bundle the receipt names, and 295 test(s) executed.",
+      "U50 landed-tests: at the fix, the runtime closure was kept: module/spring-boot-opentelemetry: 45 entries, with the sibling jar(s) spring-boot-4.1.4-SNAPSHOT.jar, spring-boot-autoconfigure-4.1.4-SNAPSHOT.jar, spring-boot-docker-compose-4.1.4-SNAPSHOT.jar, spring-boot-testcontainers-4.1.4-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write d74799477f51 --module MODULE`), not by hand.",
+      "U50 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.17.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U50 landed-tests: the job's build of the fix is bound to the build its resolution proved: 7 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U50 landed-tests: at the parent, the runtime closure was kept: module/spring-boot-opentelemetry: 45 entries, with the sibling jar(s) spring-boot-4.1.4-SNAPSHOT.jar, spring-boot-autoconfigure-4.1.4-SNAPSHOT.jar, spring-boot-docker-compose-4.1.4-SNAPSHOT.jar, spring-boot-testcontainers-4.1.4-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write d74799477f51 --module MODULE`), not by hand.",
+      "U50 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.17.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U50 landed-tests: the job's build of the parent is bound to the build its resolution proved: 7 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U50 landed-tests: landed tests transplanted onto the parent code failed (2 failing out of 148 test(s)): upstream test discrimination confirmed.",
+      "U50 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "Every case uses the task template landed-tests at tests-run and keeps the runtime closure of its changed module. U46, U47, U48 and U50 also keep that module's testRuntimeClasspath (setup agent of boot-u46-u50-customization (Claude Opus 5.6): The brief's scenarios for U46, U47 and U50 use Boot Test's context runners, U47 a mock convention, and U48 a WebFlux type. The modules' build files take spring-boot-test and spring-webflux for tests only, so the runtime closure does not have to hold them. U49 needs the module and Spring Context alone, which is a declared api dependency.)",
+      "The level tests-run is enough for the brief's claims on all five cases, and nothing is withheld or set up from released inputs (setup agent of boot-u46-u50-customization (Claude Opus 5.6): Both pins of every case build offline, and the landed tests pass at the fix. On the parent's code only tests this landing added or changed fail: 1 of 18 for U46, 1 of 13 for U47, 10 of 247 for U48 (one inherited null check in each concrete builder test), 1 of 13 for U49 and 2 of 148 for U50. The claims themselves are the domain agent's to observe: no landed test covers every row.)",
+      "The kept scopes serve as the callers' class paths: on each, both sides have the same names in the same order, and only the changed module's own jar differs in bytes (setup agent of boot-u46-u50-customization (Claude Opus 5.6): Generated with classpath.py write from the five receipts and compared by digest. For U46, U47 and U50 take testRuntimeClasspath: it holds spring-boot-test, AssertJ and Mockito, which the runtime scope lacks. For U48 it adds Spring WebFlux 7.0.9. U49's runtime scope holds Spring Context 6.2.18. No dependency on any of them comes at a SNAPSHOT version.)"
+    ],
+    "mayNot": [
+      "revision `d849df08b6c48d98af7c6596e61596b2637ca76f` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `d2b538be086aa7af6c16a3d157a19ee76ee6499e` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `d413cc93ec8c3885b7ab4a83782c4282bfc0635c` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `3898a88eeff3fb914bd9379e634b29c21412e766` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `fea4844b1a9893e164568957db2063460d3d3f03` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `f0e7cd9c5e997173bda5d13720e299833933d6dd` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `37186284e411489c96455cf627c53c69aa44b7b9` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `fa8765717de572ca9db3fb27f50e8fbe1046ef56` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `cfdaceca6eba4bc587ef71950ef6f9e48068babc` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `7af5fd93030caeb1216c75819b49ee162bf73953` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "U47: The failing landed test of U47 does not show the user-supplied interceptor of U47.1 and U47.2 (setup agent of boot-u46-u50-customization (Claude Opus 5.6): The test that fails on the parent is whenCustomConventionBeanIsPresentThenInterceptorUsesIt, which supplies a convention and not an interceptor. That part of the change is seen by no landed test. The class path also holds grpc-kotlin-stub and context-propagation, so a coroutine interceptor can appear beside the observed one: look beans up by the concrete type, as the brief says.)",
+      "U50: No landed test of U50 carries the mapped timeout into the SDK, and the setup's test JVMs had none of the brief's OTEL variables set by the request (setup agent of boot-u46-u50-customization (Claude Opus 5.6): The two tests that fail on the parent check the mapped string and its conversion. The landed logging test passes on the parent too, because it is given the finite duration directly. The post-processor's public constructor reads System.getenv, so the caller's own JVM has to be started with the three variables and to print them.)"
+    ]
+  },
+  "unprofiled": [
+    {
+      "case": "U49",
+      "repository": "spring-projects/spring-boot",
+      "profile": "jobs/profiles/spring-projects/spring-boot.json",
+      "kind": "setting",
+      "lacking": [
+        "jdk: 17"
+      ],
+      "revisions": [
+        "37186284e411489c96455cf627c53c69aa44b7b9",
+        "fa8765717de572ca9db3fb27f50e8fbe1046ef56"
+      ]
+    }
+  ]
+}

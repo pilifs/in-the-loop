@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-112727-boot-u46-u50-customi-u46-landed-tests-71c54b9d",
+  "title": "U46: landed-tests on the prepared inputs",
+  "description": "A task of the setup boot-u46-u50-customization (request verification/setups/boot-u46-u50-customization/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/042f81c298991e975a581d4202ab49fb8d7e8dbd796586d44326ca3389adda78.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "boot-u46-u50-customization"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "U46",
+  "batch": {
+    "id": "boot-u46-u50-customization",
+    "row": "U46-landed-tests",
+    "work": "71c54b9d2b1e20d2fc177086dae1446bff99dd0019b81d0eefc8a7591a7923eb"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u46-u50-customization.md (Claude Opus 5.6), following the /run-setup skill's steps",
+    "at": "2026-12-22T11:27:27+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "042f81c298991e975a581d4202ab49fb8d7e8dbd796586d44326ca3389adda78"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u46-u50-customization/cases/U46.json fix verification/setups/boot-u46-u50-customization/out/U46/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u46-u50-customization/cases/U46.json parent verification/setups/boot-u46-u50-customization/out/U46/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u46-u50-customization/cases/U46.json transplant verification/setups/boot-u46-u50-customization/out/U46/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-fix.json",
+    "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/artifacts-fix.json",
+    "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-parent.json",
+    "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/artifacts-parent.json",
+    "verification/setups/boot-u46-u50-customization/out/U46/landed-tests/tests-transplant.json"
+  ]
+}
