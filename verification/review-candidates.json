@@ -313,6 +313,165 @@
     }
    ]
   },
+  "RC-19e660450e": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+     "at": "2026-12-22T02:51:31.407780+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "hold",
+      "assessor": "Claude Fable 5.2, domain session of boot-u21-u25-diagnostics, review of recorded evidence",
+      "basis": "The pull request says the change makes the output match Java 17 again. On a JDK whose top frame is Object.wait both revisions already wrote waiting on for this state, so under that reading the row is the restored behaviour. That is the strongest reading against a defect. The reading for one is the pull request's own yardstick, jstack, which for this state says waiting to re-lock in wait() and not waiting on. No documentation of the endpoint says what the line must be.",
+      "checks": [
+       {
+        "detail": "State line BLOCKED. The line below the Object.wait0 frame says waiting to lock, with the monitor and the owning thread.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+        "result": "absent",
+        "target": "Parent 5ee8f7edb165"
+       },
+       {
+        "detail": "State line BLOCKED. The line below the Object.wait0 frame says waiting on with the monitor, and names no owner.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+        "result": "reproduced",
+        "target": "Merge fc1dc39b3426"
+       },
+       {
+        "detail": "Both builds say waiting to lock and name the owner.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+        "result": "absent",
+        "target": "A thread that never entered the monitor, U25.5"
+       },
+       {
+        "detail": "The worker stays WAITING. The parent says waiting to lock with the owner and the merge says waiting on.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+        "result": "reproduced",
+        "target": "A waiting thread whose monitor is held, U25.7"
+       },
+       {
+        "detail": "The line is chosen from the top frame, which may now be wait or wait0. The thread state is not read.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/fc1dc39b342644ada72cc43f39ad7abde976ac67/module/spring-boot-actuator/src/main/java/org/springframework/boot/actuate/management/PlainTextThreadDumpFormatter.java#L70-L91",
+        "result": "source-only",
+        "target": "Choice of the line at the merge"
+       },
+       {
+        "detail": "For a thread inside Object.wait whose status is blocked on monitor enter it prints waiting to re-lock in wait().",
+        "evidence": "https://github.com/openjdk/jdk/blob/jdk-25-ga/src/hotspot/share/runtime/vframe.cpp#L190-L199",
+        "result": "source-only",
+        "target": "The stack printer of OpenJDK 25"
+       },
+       {
+        "detail": "The description says the output matches Java 17 again and contrasts the dump with jstack for a waiting thread.",
+        "evidence": "https://github.com/spring-projects/spring-boot/pull/52509",
+        "result": "source-only",
+        "target": "Scope stated by the pull request"
+       },
+       {
+        "detail": "No JDK older than 19 was run. Both revisions test for Object.wait there.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/plan.json",
+        "result": "not-run",
+        "target": "The same history on Java 17"
+       }
+      ],
+      "control": "U25.5 starts a worker that has never entered the monitor: both pins say waiting to lock and name the owner. U25.7 holds the monitor without notifying: the worker stays WAITING, the parent says waiting to lock with the owner and the landing waiting on. U25.3 parks a worker on a blocker and both pins say parking. Each row reads the dump only after the JDK's management bean has reported the wanted state three times in a row, and asks it again afterwards.",
+      "date": "2026-12-22",
+      "fixes": [],
+      "id": "RC-19e660450e",
+      "impact": "plausible",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/plan.json",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/original-deployment.json",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/comparison.json",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/caller/ThreadFixture.java",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/caller/Recorder.java",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/evidence-notes.md"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-22",
+      "limits": "One history with a control and one variation on Temurin 25.0.5+8 and the two reconstructed 4.0.10-SNAPSHOT archives. No released artifact and no JDK older than 19 was run: that Java 17 gives waiting on for this state on both revisions is read from source. The JSON form of the dump is not affected.",
+      "obligation": "Does the line below the top frame of a blocked thread say which thread holds the monitor it is blocked on?",
+      "origin": "mixed",
+      "prediction": "Registered before any run as a defect this change would introduce on Java 25: the parent names the owner and the landing says waiting on. Both observations matched.",
+      "public": true,
+      "rationale": "The change of text is real, and on Java 19 and later it is new with this landing. It restores what older JDKs showed, the thread state is still printed, and the owner can still be found in the dump. No reader was shown to be misled. Hold without a report.",
+      "reach": "The endpoint method is public and returns what the threaddump endpoint serves as plain text. The receipt is of the direct call. Every notify leaves the notified thread in this state until the notifying thread leaves its synchronized block. The owning thread can still be found in the dump, because its own block lists the monitor as locked. No HTTP request was made and no application was searched for a real dump that shows the state.",
+      "review": "reviewed",
+      "revisit": "Reopen on a maintainer statement of what the line should say for a blocked thread inside Object.wait(), or on a user who was misled by it.",
+      "scope": "The plain text thread dump of Spring Boot's Actuator on the two #52509 builds and OpenJDK 25, called directly, for a platform thread inside Object.wait() that another thread has notified while keeping the monitor.",
+      "search": "Searched open and closed issues and pull requests of spring-projects/spring-boot on 2026-12-22 for PlainTextThreadDumpFormatter and for thread dump with waiting, BLOCKED and jstack. No report of this. Related and distinct: #52509 (this change) and #35782 (open, the JSON thread dump format of jcmd). The main branch on that day has the same lines. Release notes were not searched.",
+      "subject": "spring-projects/spring-boot #52509 · U25.6 · RC-19e660450e · original · 5ee8f7edb165 → fc1dc39b3426",
+      "summary": "The JDK reports the worker as BLOCKED with Object.wait0 on top and the notifying thread as owner of the monitor. The parent's dump says waiting to lock and names that owner. The landing's says waiting on and names no owner. The state line says BLOCKED on both.",
+      "surface": "public-api",
+      "title": "The text thread dump says waiting on for a notified thread that is blocked until it gets its monitor back",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-19e660450e",
+      "revisions": {
+       "parent": "5ee8f7edb16522881c9b37ae06bdda3d7ddd173b",
+       "fix": "fc1dc39b342644ada72cc43f39ad7abde976ac67"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/52509",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/review.json",
+      "claim": "U25.6",
+      "kind": "remaining-defect",
+      "statement": "Parent says `waiting to lock`, with the monitor and the owning thread → merge says `waiting on` with the monitor and names no owner. The state line says `BLOCKED` on both.",
+      "question": null,
+      "domain": "Let the worker reach `Object.wait()`. In the calling thread enter the monitor, call `notifyAll()` and keep the monitor. Verify the worker is `BLOCKED` with `Object.wait0` on top and the caller as owner, then read the dump before leaving the monitor.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+       },
+       "fix": {
+        "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "05d3ce1b9b4c0561f297ac371a4ee7cac114c58580ecd359b5af2650920c6436",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "b3085b0e0680fccb19d1184e97c9cae6a4cba290944201b6c7ec2edccce07dea",
+      "controlHeld": true,
+      "controls": "938c643117d05f2f14fba9f732315defb8e7c59cba0ea01eb32453a38299d4e0",
+      "deployment": "bed20815d27aa58373671b67b36a39ab11e1bfe59ce68a890e34c0a660999264",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/evidence-notes.md": "4e1597157bc70469d318eb58216a6174edf387c1429f1df7a146e534ef95f6e9",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/original-deployment.json": "d311326e71d4f368789cfbc5e4ab22ada9268eb188cf671db81594178fbc7408",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/plan.json": "7365b4faca7d30dc9e239d4c6542b31172403739e57d539c498eeba541333bb8",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/caller/PublicCaller.java": "ec83f29d8e19e08df342c1eff38dfa018d6a9cbfa4a62d36a1d6b7b97dbe8755",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/caller/ThreadFixture.java": "37ef462eb9518ea7a9fc9423f15d1bea8d8263aad7b25ed5ed48a5e4321a5baa",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/comparison.json": "e9990f161c38e9fb4361f45ecc97c04f70506725c587dbec058fc5e1a4e9cda0",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/runtime.json": "34365e6f165b21d0fcadaceb38ebd90f66dd1b794ab25540a8fc50984b71b787",
+       "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/runs/20261222-020556-boot-u21-u25-diagnos-u25-528d68ce/observations.json": "7cf28cc1c4f46ad2df1faa23504343b759e526aab58ebb76a2e290b7bd1eaae6"
+      }
+     },
+     "evidenceSha256": "a595ad6543d740dea3d434991320cf51e496e70b53eab6c6f0ccb7927ff4e020",
+     "revision": "7184ed5cfbf91faa501aed4108cc75248f694e80621f0bab2f55900233bf7947"
+    }
+   ]
+  },
   "RC-211eda77b2": {
    "at": "2026-12-13",
    "by": "proof-follow-ups-2",
