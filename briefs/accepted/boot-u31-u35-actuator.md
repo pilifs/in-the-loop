@@ -479,12 +479,16 @@ Account for all five comparisons and all 20 rows. For each, publish the stronges
 
 Not yet executed.
 
+| Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
+|---|---|---|---|---|---|---|---|
+| setup | 1 | original | established | claude / claude-opus-5-6 (high) | `ac44509a-096` | $4.17 | `930634a4bf37` |
+
 ### Runtime Bindings
 
 | Phase | State | Rule | Binding Point | Session / Target | Receipt |
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
-| setup | deferred | new | phase-start | `new` | — |
+| setup | completed | new | phase-start | `ac44509a-0961-42ff-a8f1-ac0e534eff39` | — |
 | domain | deferred | previous | phase-start | `previous` | — |
 | review | inactive | disabled | admission | `—` | — |
 
@@ -492,20 +496,34 @@ Not yet executed.
 
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
-| 2026-12-15T06:12:34Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Record the previous settings before the reviewed update |
 | 2026-12-15T06:12:34Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.artifacts.enabled, settings.execution.earlySetup, settings.origins.earlySetup | The user enabled early setup for the remaining briefs that support it |
+| 2026-12-15T06:12:34Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Record the previous settings before the reviewed update |
 | 2026-12-15T09:31:14Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.scope.client, settings.origins.client, settings.origins.effort, settings.origins.model, settings.phases.d… | The user moved the remaining Boot U briefs' domain work to Claude Fable 5.2 at xhigh after boot-u01's Codex filter stop (VF-061). |
 | 2026-12-15T17:58:26Z | 3 → 4 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.earlySetup | The user turned early setup off for future briefs; ordinary setup runs on each brief's turn. |
 | 2026-12-21T13:10:00Z | 4 → 5 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle. |
 | 2026-12-21T22:21:03Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 | 2026-12-21T23:17:20Z | 6 → 7 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
+| 2026-12-22T05:47:10Z | 7 → 7 | setup-handoff | boot-u31-u35-actuator-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u31-u35-actuator-setup.md |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-22T05:47:10Z",
+      "causalOrder": [
+        "2026-12-22T05:47:10Z",
+        "setup-ann-29680efec64be7e0"
+      ],
+      "digest": "29680efec64be7e0245c685cdf56f492690e4649b0f1d8f950666273308e70bc",
+      "eventId": "setup-ann-29680efec64be7e0",
+      "kind": "setup-annotation",
+      "record": "llm-dlc/loops/boot-u31-u35-actuator-setup.md",
+      "setupRun": "boot-u31-u35-actuator-setup"
+    }
+  ],
   "appliedEvents": {
     "ev-24854795687a148a": {
       "at": "2026-12-15T06:12:34Z",
@@ -534,27 +552,54 @@ Not yet executed.
     "ev-f42868542585d61a": {
       "at": "2026-12-21T22:21:03Z",
       "kind": "settings-change"
+    },
+    "land-bind-4e605f6a508344": {
+      "at": "2026-12-22T05:47:10Z",
+      "causalOrder": [
+        "2026-12-22T05:47:10Z",
+        "1-land",
+        "4e605f6a508344"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-run-4e605f6a508344": {
+      "at": "2026-12-22T05:47:10Z",
+      "causalOrder": [
+        "2026-12-22T05:47:10Z",
+        "1-land",
+        "4e605f6a508344"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-bind-cf87aebbed79fd": {
+      "at": "2026-12-22T04:56:20Z",
+      "causalOrder": [
+        "2026-12-22T04:56:20Z",
+        "0-launch",
+        "cf87aebbed79fd"
+      ],
+      "kind": "runtime-binding"
+    },
+    "launch-run-cf87aebbed79fd": {
+      "at": "2026-12-22T04:56:20Z",
+      "causalOrder": [
+        "2026-12-22T04:56:20Z",
+        "0-launch",
+        "cf87aebbed79fd"
+      ],
+      "kind": "run-recorded"
+    },
+    "setup-ann-29680efec64be7e0": {
+      "at": "2026-12-22T05:47:10Z",
+      "causalOrder": [
+        "2026-12-22T05:47:10Z",
+        "setup-ann-29680efec64be7e0"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-u31-u35-actuator",
   "changelog": [
-    {
-      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
-      "affected": [
-        "definition",
-        "body"
-      ],
-      "at": "2026-12-15T06:12:34Z",
-      "changes": [],
-      "eventId": "ev-aa8be299d1bd68ee",
-      "eventRef": null,
-      "kind": "created",
-      "newDefinitionSha256": "d5cb7bb8998daee4f8f89a850c245de413ad6ec729eb9e10c603d857ac142fdf",
-      "newRevision": 1,
-      "priorDefinitionSha256": null,
-      "priorRevision": null,
-      "reason": "Record the previous settings before the reviewed update"
-    },
     {
       "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "affected": [
@@ -588,6 +633,23 @@ Not yet executed.
       "priorDefinitionSha256": "d5cb7bb8998daee4f8f89a850c245de413ad6ec729eb9e10c603d857ac142fdf",
       "priorRevision": 1,
       "reason": "The user enabled early setup for the remaining briefs that support it"
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "definition",
+        "body"
+      ],
+      "at": "2026-12-15T06:12:34Z",
+      "changes": [],
+      "eventId": "ev-aa8be299d1bd68ee",
+      "eventRef": null,
+      "kind": "created",
+      "newDefinitionSha256": "d5cb7bb8998daee4f8f89a850c245de413ad6ec729eb9e10c603d857ac142fdf",
+      "newRevision": 1,
+      "priorDefinitionSha256": null,
+      "priorRevision": null,
+      "reason": "Record the previous settings before the reviewed update"
     },
     {
       "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
@@ -933,6 +995,26 @@ Not yet executed.
       "priorDefinitionSha256": "b11debb0b4aafc7b7bb3ca3bba378d787297d33a8607151baf3b77e29b2a987d",
       "priorRevision": 6,
       "reason": "Use the current reviewer instructions, which run the indirect tests once before a landing."
+    },
+    {
+      "actor": "boot-u31-u35-actuator-setup",
+      "affected": [
+        "annotations.setupRecord"
+      ],
+      "at": "2026-12-22T05:47:10Z",
+      "causalOrder": [
+        "2026-12-22T05:47:10Z",
+        "setup-ann-29680efec64be7e0"
+      ],
+      "changes": [],
+      "eventId": "setup-ann-29680efec64be7e0",
+      "eventRef": "29680efec64be7e0245c685cdf56f492690e4649b0f1d8f950666273308e70bc",
+      "kind": "setup-handoff",
+      "newDefinitionSha256": "a34e4effaf0a7ef8854240ed3b3db48df6755675a64b8713daf91cfae2e5cf80",
+      "newRevision": 7,
+      "priorDefinitionSha256": "a34e4effaf0a7ef8854240ed3b3db48df6755675a64b8713daf91cfae2e5cf80",
+      "priorRevision": 7,
+      "reason": "Attached setup record annotation from llm-dlc/loops/boot-u31-u35-actuator-setup.md"
     }
   ],
   "definitionSha256": "a34e4effaf0a7ef8854240ed3b3db48df6755675a64b8713daf91cfae2e5cf80",
@@ -949,7 +1031,38 @@ Not yet executed.
     "status": "open",
     "summary": "Not yet executed."
   },
-  "runs": [],
+  "runs": [
+    {
+      "at": "2026-12-22T05:47:10Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "tmzwzxnouxnyplxmplmxvlryxyunqtzk",
+      "briefRevision": 7,
+      "causalOrder": [
+        "2026-12-22T05:47:10Z",
+        "1-land",
+        "4e605f6a508344"
+      ],
+      "client": "claude",
+      "definitionSha256": "a34e4effaf0a7ef8854240ed3b3db48df6755675a64b8713daf91cfae2e5cf80",
+      "effort": "high",
+      "endedAt": "2026-12-22T05:46:30Z",
+      "eventId": "land-run-4e605f6a508344",
+      "landedRevision": "930634a4bf37c70f8fb989a2933cad8686bc516e",
+      "model": "claude-opus-5-6",
+      "phase": "setup",
+      "runId": "boot-u31-u35-actuator-setup",
+      "session": "ac44509a-0961-42ff-a8f1-ac0e534eff39",
+      "startedAt": "2026-12-22T04:56:20Z",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-u31-u35-actuator-setup/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 4.1725
+      },
+      "workspace": "foundation-domain-streams"
+    }
+  ],
   "runtimeBindings": [
     {
       "bindingPoint": "admission",
@@ -958,14 +1071,44 @@ Not yet executed.
       "state": "inactive"
     },
     {
+      "at": "2026-12-22T05:47:10Z",
+      "attempt": 1,
+      "baseRevision": "tmzwzxnouxnyplxmplmxvlryxyunqtzk",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-22T05:47:10Z",
+        "1-land",
+        "4e605f6a508344"
+      ],
       "client": "claude",
+      "definitionSha256": "a34e4effaf0a7ef8854240ed3b3db48df6755675a64b8713daf91cfae2e5cf80",
       "effort": "high",
-      "model": "claude-opus-5-5",
+      "eventId": "land-bind-4e605f6a508344",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
+      "landedRevision": "930634a4bf37c70f8fb989a2933cad8686bc516e",
+      "model": "claude-opus-5-6",
       "phase": "setup",
       "requestedSession": "new",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "claude",
+        "session": "ac44509a-0961-42ff-a8f1-ac0e534eff39"
+      },
+      "revision": 7,
+      "run": "boot-u31-u35-actuator-setup",
       "selectionRule": "new",
-      "state": "deferred"
+      "state": "completed",
+      "workspace": "foundation-domain-streams"
     },
     {
       "bindingPoint": "phase-start",
