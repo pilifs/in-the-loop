@@ -505,6 +505,7 @@ Not yet executed.
 | 2026-12-21T22:21:14Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 | 2026-12-21T23:17:41Z | 6 → 7 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
 | 2026-12-22T08:25:55Z | 7 → 7 | setup-handoff | boot-u36-u40-loading-tests-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u36-u40-loading-tests-setup.md |
+| 2026-12-22T09:18:18Z | 7 → 7 | review-notes | boot-u36-u40-loading-tests-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-u36-u40-loading-tests-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -523,6 +524,18 @@ Not yet executed.
       "kind": "setup-annotation",
       "record": "llm-dlc/loops/boot-u36-u40-loading-tests-setup.md",
       "setupRun": "boot-u36-u40-loading-tests-setup"
+    },
+    {
+      "at": "2026-12-22T09:18:18Z",
+      "causalOrder": [
+        "2026-12-22T09:18:18Z",
+        "review-notes-boot-u36-u40-loading-tests-review-ba3596d84653"
+      ],
+      "eventId": "review-notes-boot-u36-u40-loading-tests-review-ba3596d84653",
+      "kind": "review-notes",
+      "reviewRun": "boot-u36-u40-loading-tests-review",
+      "sha256": "ba3596d84653ad1c79c7fd03e4d255897b006847d7051a3dbbc7d09760f0d732",
+      "text": "## Review & Fixer Notes\n\n- **Fixes applied:** None. Audited `376f8127317b..1789f6342574` (`yztxxnls..srkwyrur`, 2 commits, 6 files) against `briefs/accepted/boot-u36-u40-loading-tests.md` and found no concrete defects, regressions, copied defaults, lost constraints, misleading comments, unnecessary required reads, or inventory/doc drift.\n  - **Verification:** `python3 lib/tools/test_costs.py run --changed --from 376f8127317b --indirect` (207/207 suites, 3,451 tests, 0 skipped, clean-pass, run `ab64ec65343b4385afb0035714342d4b`); `python3 llm-dlc/tools/test_project_routing.py -v` (OK); `python3 lib/tools/test_costs.py lint` (OK); `python3 llm-dlc/tools/doc_links.py --from 376f8127317b` (222 guides, 0 errors); `python3 llm-dlc/tools/doc_links.py --result briefs/accepted/boot-u36-u40-loading-tests.md` (resolves cleanly to `llm-dlc/loops/boot-u36-u40-loading-tests-results.md`); full local Markdown link/anchor scan on `llm-dlc/loops/boot-u36-u40-loading-tests-results.md` (11/11 links resolved, 0 broken); independently reproduced all 60 comparison-index digests across all 11 Boot briefs against `~/.cache/in-the-loop/git-mirrors/spring-boot.git` (58/60 match; only U37 `#51708` and V05 `#52994` differ, solely due to `DevToolsPropertyDefaultsPostProcessor.java` having mode `100755` in both pinned trees vs `100644` in the brief indices, and substituting `100644` reproduces both index digests verbatim); verified U37 directory tree hashes (`e3f2efdbf88c`, `77bc26ffb06c`), all 5 setup readiness receipts (`ready` at `tests-run` with 11, 4, 27, 17, 36 tests executed), absence of partial project registrations under `verification/projects/spring-projects/spring-boot/{52284,51708,51841,51489,50456}`, `jobs/test_script_inventory.py` (9/9 OK), `retired.py check`, `finding_numbers.py check`, and `sync.py check` (0 errors, 0 warnings).\n\n- **Notes / follow-ups:**\n  - **Owner index amendments needed for two Boot briefs (`briefs/accepted/boot-u36-u40-loading-tests.md`, `briefs/accepted/boot-v01-v10-organic.md`, `llm-dlc/loops/boot-u36-u40-loading-tests-results.md:16-18`):** To unblock registration and measurement, the brief owner needs to amend U37's `Decision SHA-256` from `9e3761c70bfbca9053dcde3bc2d40f8e508bb7181eed65b78e1e6b26d4f92188` to `fb28e2e877f10872811a9a212b4f6328673b2aeee2d922e310b6b3059d83dabc`, and V05's in `briefs/accepted/boot-v01-v10-organic.md` from `c54797a4cf16a46ad674824a9ddee3f24dd3d2e39e58b0883c7010a3ebb37133` to `7c6ffab86f0f95f2f6018bd6e81ca600316839c3550fa1d0683c9e9907b02a5b`. Note that line 18 of `llm-dlc/loops/boot-u36-u40-loading-tests-results.md` links the legacy copy `llm-dlc/loops/boot-v01-v10-organic.md` (which resolves and carries the same V05 digest); the durable brief to amend is `briefs/accepted/boot-v01-v10-organic.md`.\n  - **Test coverage of remaining refusal branches (`llm-dlc/tools/project_register.py:61-62`, `llm-dlc/tools/test_project_routing.py:996-1006`):** `test_wrong_final_pin_or_existing_owner_refuses_the_entire_batch` exercises the input-lock tree mismatch and decision-digest mismatch branches and confirms atomic batch refusal; the `not decision[\"complete\"]` and non-executable `decision[\"decision\"]` strings are straightforward one-liners preserving the existing message prefix, not separately asserted in that test.\n  - **Prepared scratch material & retry reminders (`llm-dlc/loops/boot-u36-u40-loading-tests-results.md:41-47`, `verification/setups/boot-u36-u40-loading-tests/setup-record.md`):** Unmeasured callers and 32 predicted histories are kept in unreleased scratch allocation `979e7b276c8c0e25de7a022992879f13` (not evidence). On the post-amendment retry, record exact reused fixture/helper paths and revisions for all five cases (including U37's brief-named fixture `examples/603-boot-webflux-milestone-codecs`, omitted from the preview parenthetical on line 47) and preserve setup's documented constraints (J6 `--without`/`--why` for U37's reactive-without-servlet check, J8 Spring Framework `7.1.0-SNAPSHOT` for U39, and J10 `1.4.6-SNAPSHOT` plus entry-level 3.5.x sibling comparison for U40)."
     }
   ],
   "appliedEvents": {
@@ -589,6 +602,14 @@ Not yet executed.
         "ebec18b1eef851"
       ],
       "kind": "run-recorded"
+    },
+    "review-notes-boot-u36-u40-loading-tests-review-ba3596d84653": {
+      "at": "2026-12-22T09:18:18Z",
+      "causalOrder": [
+        "2026-12-22T09:18:18Z",
+        "review-notes-boot-u36-u40-loading-tests-review-ba3596d84653"
+      ],
+      "kind": "annotation"
     },
     "setup-ann-b278edc21e1c06d0": {
       "at": "2026-12-22T08:25:55Z",
@@ -1016,6 +1037,26 @@ Not yet executed.
       "priorDefinitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
       "priorRevision": 7,
       "reason": "Attached setup record annotation from llm-dlc/loops/boot-u36-u40-loading-tests-setup.md"
+    },
+    {
+      "actor": "boot-u36-u40-loading-tests-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-22T09:18:18Z",
+      "causalOrder": [
+        "2026-12-22T09:18:18Z",
+        "review-notes-boot-u36-u40-loading-tests-review-ba3596d84653"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-u36-u40-loading-tests-review-ba3596d84653",
+      "eventRef": "boot-u36-u40-loading-tests-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
+      "newRevision": 7,
+      "priorDefinitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
+      "priorRevision": 7,
+      "reason": "Recorded pre-landing review & fixer notes from boot-u36-u40-loading-tests-review"
     }
   ],
   "definitionSha256": "c49d6548c4efa63e640b93adea7a7f28be106b1cf5a7a9c68920b78dcc6df2d7",
