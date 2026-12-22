@@ -12,48 +12,62 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-22T03:08:39.286Z",
-  "ended": "2026-12-22T03:18:56.495Z",
-  "duration_seconds": 617,
+  "ended": "2026-12-22T03:56:25.709Z",
+  "duration_seconds": 2866,
   "stats": {
-    "turns": 1,
-    "api_calls": 14,
-    "tool_calls": 24,
-    "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 149857,
+    "turns": 5,
+    "api_calls": 31,
+    "tool_calls": 57,
+    "tool_errors": 2,
+    "compactions": 1,
+    "peak_context_tokens": 166188,
     "usage": {
-      "input_tokens": 28,
-      "output_tokens": 12388,
-      "cache_read_input_tokens": 1449016,
-      "cache_creation_input_tokens": 138071
+      "input_tokens": 64,
+      "output_tokens": 31281,
+      "cache_read_input_tokens": 3339849,
+      "cache_creation_input_tokens": 297367
     }
   },
   "tools": {
-    "Bash": 24
+    "Bash": 57
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-22T03:08:39.286Z",
-      "ended": "2026-12-22T03:18:56.495Z",
+      "ended": "2026-12-22T03:22:04.494Z",
       "turns": 1,
-      "api_calls": 14,
+      "api_calls": 16,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 12388,
-        "cache_read_input_tokens": 1449016,
-        "cache_creation_input_tokens": 138071
+        "input_tokens": 32,
+        "output_tokens": 13910,
+        "cache_read_input_tokens": 1753700,
+        "cache_creation_input_tokens": 145296
       },
-      "peak_context_tokens": 149857
+      "peak_context_tokens": 157082
+    },
+    {
+      "index": 1,
+      "started": "2026-12-22T03:22:46.811Z",
+      "ended": "2026-12-22T03:56:25.709Z",
+      "turns": 4,
+      "api_calls": 15,
+      "usage": {
+        "input_tokens": 32,
+        "output_tokens": 17371,
+        "cache_read_input_tokens": 1586149,
+        "cache_creation_input_tokens": 152071
+      },
+      "peak_context_tokens": 166188
     }
   ],
   "log": {
-    "sha256": "a3ff95014a631ba3b6e8ca1df9ffad05e84dfdd02a88ffa8eb73b833cb2f6dd5",
-    "bytes": 320375,
-    "lines": 144,
+    "sha256": "b5d5bc6e2944c44671a0090cfcd5d6c778f28c986434e369ecdb9847d014aa80",
+    "bytes": 681221,
+    "lines": 366,
     "gzip_bytes": null,
-    "cutId": "a14b96e53575a06a6c4632f94912477e827cb4f51b70644230a73972842339e6",
+    "cutId": "7c827b8515141bc6a5a5e90222af426425a41df2fce7f1d33848bc281eb0e493",
     "generation": 1,
     "stream": "1fdad778-5390-44fc-ad06-37c6f0a3db69"
   },
@@ -74,6 +88,14 @@
       "summary": "Input lock and task jobs for boot-u26-u30-transactions (verification pending)",
       "body": "The pin job passed. The lock holds the ten Spring Boot commits, JDK 25.0.5, and Gradle 9.8.1, 9.9.1 and 9.6.1 by the publisher's checksums. None of the ten commits has a signature, so each is pinned by its id alone. Each of the five cases has a readiness operation at tests-run and a job that waits for it. The setup page says what was asked and decided so far.\n\nThe direct tests passed (34 of 34 files), and so did the link check and setup.py check.\n\n20261222-030954-boot-u26-u30-transac-u26-landed-tests-cccd301e\n20261222-030954-boot-u26-u30-transac-u27-landed-tests-06ce4d47\n20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea\n20261222-030954-boot-u26-u30-transac-u29-landed-tests-1ced54a7\n20261222-030954-boot-u26-u30-transac-u30-landed-tests-13c0b0e2\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a3ff95014a631ba3b6e8ca1df9ffad05e84dfdd02a88ffa8eb73b833cb2f6dd5"
+    },
+    {
+      "change_id": "vstspzmxlyoootwtlzrotuzpnrrvqrts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Setup record for boot-u26-u30-transactions: all five cases ready",
+      "body": "All five task jobs passed at their first attempt. Each built both pins and ran its landed tests offline: U26 105 tests, U27 149, U28 27, U29 20 and U30 107. On the parent's code exactly one landed test fails in each case, the one for the change. Nothing was withheld.\n\nThree judgment calls are new. tests-run is enough, and only the changed module's jar differs between the two sides' class paths. U27 uses SNAPSHOT dependencies, whose Spring Framework build predates its pins. The class path joined from the changed module and spring-boot-test holds two versions of a few libraries outside U28, so the changed module goes first.\n\nThe direct tests passed (58 of 58 files), and so did the link check and setup.py check. The receipts are on the integration line at 2ebf075e40b5.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b5d5bc6e2944c44671a0090cfcd5d6c778f28c986434e369ecdb9847d014aa80"
     }
   ],
   "logs": {
@@ -92,6 +114,15 @@
       "lines": 144,
       "gzip_bytes": null,
       "cutId": "a14b96e53575a06a6c4632f94912477e827cb4f51b70644230a73972842339e6",
+      "stream": "1fdad778-5390-44fc-ad06-37c6f0a3db69",
+      "generation": 1
+    },
+    "b5d5bc6e2944c44671a0090cfcd5d6c778f28c986434e369ecdb9847d014aa80": {
+      "url": null,
+      "bytes": 681221,
+      "lines": 366,
+      "gzip_bytes": null,
+      "cutId": "7c827b8515141bc6a5a5e90222af426425a41df2fce7f1d33848bc281eb0e493",
       "stream": "1fdad778-5390-44fc-ad06-37c6f0a3db69",
       "generation": 1
     }

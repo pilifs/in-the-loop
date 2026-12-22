@@ -10,5 +10,27 @@
     "what": "Every case uses the task template landed-tests at tests-run and keeps two runtime closures: the changed module's (module/spring-boot-kafka for U26 and U30, spring-boot-pulsar for U27, spring-boot-batch-data-mongodb for U28, spring-boot-jdbc for U29) and core/spring-boot-test's",
     "why": "The brief's rows are caller observations through ApplicationContextRunner, with mocks for the client, factory, data source and connection. The changed modules take spring-boot-test as testImplementation only, so their own runtime scope lacks the runner and Mockito; spring-boot-test's scope at the same pin holds both (mockito-core and assertj-core are optional there, which this build keeps on the runtime class path). The modules' own build files give the rest: spring-boot-transaction, and as optional spring-boot-autoconfigure, kafka-streams (U30) and mongodb-driver-sync (U28).",
     "at": "2026-12-22T03:10:10+00:00"
+  },
+  {
+    "by": "setup agent of boot-u26-u30-transactions (Claude Opus 5.6)",
+    "what": "tests-run is enough for setup on all five cases, and no further task is needed: each side's original jar and both runtime closures are kept, and on the class path made from them only the changed module's jar differs between parent and fix",
+    "why": "Each task built both pins and ran its landed tests offline with none failing, at the first attempt: U26 105, U27 149, U28 27, U29 20, U30 107. Transplanted onto the parent's code, exactly one landed test fails in each case, and it is the one for the change: transactionManagerWithTransactionExecutionListenersIsConfigured (U26), pulsarTransactionManagerWithTransactionExecutionListenersIsConfigured (U27), mongoTransactionManagerWithTransactionExecutionListenersIsConfigured (U28), transactionManagerWithPersistenceExceptionTranslationDisabled (U29), streamsWithLeaveGroupOnClose (U30). jobs/classpath.py writes one class path from the changed module and core/spring-boot-test for every case, with the same entries in the same order on both sides. It holds spring-boot-autoconfigure, spring-boot-transaction, spring-boot-test, Mockito and AssertJ, and per case spring-kafka and kafka-streams (U26, U30), spring-pulsar 2.0.8 (U27), spring-batch-core, spring-data-mongodb and mongodb-driver-sync (U28), and spring-jdbc 7.0.10 (U29), the versions the brief names where it names one. No source outside the machine's list was asked. The brief's rows go beyond the landed tests (order and its reversal, timeouts, the container factories, commit failure, repeated configuration), so those rest on the domain agent's own observations.",
+    "rely": "may",
+    "at": "2026-12-22T03:52:36+00:00"
+  },
+  {
+    "by": "setup agent of boot-u26-u30-transactions (Claude Opus 5.6)",
+    "what": "U27 stays on the SNAPSHOT dependencies repo.spring.io served: Spring Framework 7.0.11-SNAPSHOT on its class path was built before both pins, and what is newer there is Micrometer and Reactor Netty",
+    "why": "Both pins declare SNAPSHOT versions, so no exact pinned upstream exists. The receipt lists 37 timestamped modules, up to 7.4 days after the fix (efc07db7, 2026-11-12T22:39Z). Of those, the kept class path holds nine Spring Framework jars (spring-tx, spring-context, spring-core, spring-beans, spring-test and others) at 7.0.11-20261112.162258-46, six hours before the parent (979ccd4e, 22:32Z), and reactor-core 3.8.9-20261110.081734-21. Only micrometer-commons and micrometer-observation 1.16.9-20261113.010950-9 and reactor-netty-core and -http 1.3.9-20261113.130042-44 postdate the pins. Spring Pulsar 2.0.8, which owns the manager and the container factory the claims read, is a release. Both sides resolve the same files, so the snapshots cannot make the difference between parent and fix. The domain agent should report these versions with its observations.",
+    "case": "U27",
+    "rely": "may",
+    "at": "2026-12-22T03:52:36+00:00"
+  },
+  {
+    "by": "setup agent of boot-u26-u30-transactions (Claude Opus 5.6)",
+    "what": "The class path made from the changed module and core/spring-boot-test is not one the build itself ran: outside U28 it holds two versions of a few libraries",
+    "why": "The two scopes were resolved separately, so a library can be there at both scopes' versions: commons-io 2.16.1 beside 2.20.0 (U26, U27, U29) or 2.21.0 (U30), and in U27 also guava, error_prone_annotations and j2objc-annotations. The entries of the module named first come first, so naming the changed module first lets its versions win, equally on both sides. No class the brief observes is in these libraries. Leaving an entry out is a declared exception (classpath.py --without, with a reason) and is the domain agent's to decide.",
+    "rely": "may-not",
+    "at": "2026-12-22T03:52:36+00:00"
   }
 ]
