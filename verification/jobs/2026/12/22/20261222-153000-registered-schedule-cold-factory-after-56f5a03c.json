@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-153000-registered-schedule-cold-factory-after-56f5a03c",
+  "title": "VF-118 cold-factory lookup and static reads on lz4-java 1.7.1 and 1.8.0",
+  "description": "Bind all four JavaSafe classes against the real Temurin 21 JVM on lz4-java 1.7.1 and 1.8.0, prove progress through cold ClassLoader.loadClass, Class.getField, and Field.get(null) static reads in a focused test, verify absent-field/absent-class, failing-initializer, cross-package IllegalAccessException, reversed-self-check, platform/foreign-loader, and shadowing-JAR proof-reuse invalidation controls, and advance unchanged streams.Partitions#history(int) past all four classInstance lookups to report the next unsupported operation (java.util.Random.<init>()V) while keeping the randomized 32- and 64-bit self-checks intact.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "case": "registered-schedule-checks",
+  "batch": {
+    "id": "registered-schedule-checks-5b-v2",
+    "row": "cold-factory-after",
+    "work": "56f5a03ce680e642409da4134000dc96f9cf72463eeff419a40866b1bccdb545"
+  },
+  "submitted": {
+    "by": "domain agent",
+    "run": "single-registered-schedule-checks",
+    "at": "2026-12-22T15:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4"
+    }
+  ],
+  "requires": [
+    "git",
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "4G",
+    "duration": "5m",
+    "timeout": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Evaluate Priority 5b cold factory lookup and controls on lz4-java 1.7.1 and 1.8.0",
+      "run": "python3 verification/experiments/registered-schedule-checks/cold_factory_after.py",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/registered-schedule-checks/cold-factory-after.json"
+  ]
+}

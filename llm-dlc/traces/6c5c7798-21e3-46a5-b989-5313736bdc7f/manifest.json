@@ -13,37 +13,37 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-22T14:57:09.100Z",
-  "duration_seconds": 3187782,
+  "ended": "2026-12-22T18:07:57.291Z",
+  "duration_seconds": 3199231,
   "stats": {
-    "turns": 4701,
-    "api_calls": 21965,
-    "tool_calls": 19603,
-    "tool_errors": 201,
-    "compactions": 57,
+    "turns": 4718,
+    "api_calls": 22077,
+    "tool_calls": 19798,
+    "tool_errors": 202,
+    "compactions": 58,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 53834,
-      "output_tokens": 9579355,
-      "cache_read_input_tokens": 6828551637,
-      "cache_creation_input_tokens": 35335304
+      "input_tokens": 54096,
+      "output_tokens": 9716066,
+      "cache_read_input_tokens": 6859495668,
+      "cache_creation_input_tokens": 35898313
     }
   },
   "tools": {
-    "Bash": 18864,
+    "Bash": 19052,
     "SendMessage": 310,
     "Edit": 117,
     "Read": 63,
-    "ToolSearch": 60,
+    "ToolSearch": 63,
     "AskUserQuestion": 58,
     "Write": 52,
-    "TaskStop": 43,
+    "TaskStop": 46,
     "ListAgents": 11,
     "Skill": 7,
     "WebFetch": 5,
     "PushNotification": 4,
+    "WebSearch": 4,
     "Monitor": 3,
-    "WebSearch": 3,
     "Agent": 1,
     "CronList": 1,
     "mcp__plugin_claude-platform_docs__search_docs": 1
@@ -934,24 +934,38 @@
     {
       "index": 57,
       "started": "2026-12-22T14:54:03.736Z",
-      "ended": "2026-12-22T14:57:09.100Z",
-      "turns": 0,
-      "api_calls": 6,
+      "ended": "2026-12-22T17:15:59.603Z",
+      "turns": 12,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 12,
-        "output_tokens": 10279,
-        "cache_read_input_tokens": 836014,
-        "cache_creation_input_tokens": 159473
+        "input_tokens": 194,
+        "output_tokens": 105174,
+        "cache_read_input_tokens": 24320938,
+        "cache_creation_input_tokens": 449881
       },
-      "peak_context_tokens": 173525
+      "peak_context_tokens": 464380
+    },
+    {
+      "index": 58,
+      "started": "2026-12-22T17:16:00.572Z",
+      "ended": "2026-12-22T18:07:57.291Z",
+      "turns": 5,
+      "api_calls": 34,
+      "usage": {
+        "input_tokens": 80,
+        "output_tokens": 41816,
+        "cache_read_input_tokens": 7459107,
+        "cache_creation_input_tokens": 272601
+      },
+      "peak_context_tokens": 286653
     }
   ],
   "log": {
-    "sha256": "00f420f96b713c22f44de052e68931eb098eac505ce8b1d5114eea8a5ae5ee01",
-    "bytes": 86661400,
-    "lines": 111327,
+    "sha256": "d077ca447b5b74bedb7920568252c1919277c47764b671df87801b6a604405b2",
+    "bytes": 88023828,
+    "lines": 112681,
     "gzip_bytes": null,
-    "cutId": "5f2b2883c08100462b1c4a01427713291edbd3491dd3c18afb99e7a68b581298",
+    "cutId": "20a27afbd70ca6c503f9d617560163c26521825a03437513251f740ad83ea5c4",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -980,7 +994,7 @@
         "bytes": 11599,
         "lines": 15,
         "gzip_bytes": null,
-        "cutId": "98ffaecbf395ee01d4b354ed0d96111bb6f8181f663daa4cc3be358ae64d886f",
+        "cutId": "af0a30c16365d0083073c56f5d01dc5a94d94dc7c5b5034ff72b8dac4e25cdf6",
         "generation": 1,
         "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f/agent-a5ef3d56a176ba7c9"
       }
@@ -56786,6 +56800,390 @@
       "summary": "Record that a hold after a running brief needs a workaround",
       "body": "The user asked to hold the queue once the running brief is done, and to record how poorly the tools express that. holdAfter is refused while a domain runs. A plain hold works, but no refusal mentions it, and it ends the permit of an early setup under way until that setup is exempted by name. The finding describes both routes and asks for one command that records the intent.\n\nThe guide links resolve and no direct test covers this file.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "00f420f96b713c22f44de052e68931eb098eac505ce8b1d5114eea8a5ae5ee01"
+    },
+    {
+      "change_id": "vkytysqvtqqxkswuwwvrvzqnzqxotoyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-145135-resolve-3fc6454a32a2-v04-build-the-jars: passed: 1 passed step(s) in 9m55s, peak 6.8 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "273d164047fab12e56391b446f2e250d94903e43e8fe8484f9e7923330b6bf8c"
+    },
+    {
+      "change_id": "mkuzwsmyvpkoooxvozkplppuurtvrsrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "273d164047fab12e56391b446f2e250d94903e43e8fe8484f9e7923330b6bf8c"
+    },
+    {
+      "change_id": "ovvkuouunzporvsoxsxmxnzoqnxkxpts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261222-145135-resolve-0ef5c64a8d9a-v08-build-the-jars: passed: 1 passed step(s) in 12m38s, peak 7.8 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261222-145135-resolve-624a81355565-v01-build-the-jars: passed: 1 passed step(s) in 12m00s, peak 7.6 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "273d164047fab12e56391b446f2e250d94903e43e8fe8484f9e7923330b6bf8c"
+    },
+    {
+      "change_id": "qrwqzwsumkvsuzwsststmplokklqwlyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-145135-resolve-4442145b60ac-v02-build-the-jars: passed: 1 passed step(s) in 14m34s, peak 8.5 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "273d164047fab12e56391b446f2e250d94903e43e8fe8484f9e7923330b6bf8c"
+    },
+    {
+      "change_id": "knrlyxkmskvwvstqrtuprxompxtpryqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "ff7a3770681e3fa6770b5bcf35d86d8c7134e53e655073ea372450207bc7f737"
+    },
+    {
+      "change_id": "vmyytmvvowslxqywmnnqxvpmzwrpqorv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-145135-resolve-70852c13b062-v10-build-the-jars: passed: 1 passed step(s) in 13m22s, peak 8.2 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "245824958c17b9dfce1b90df80585a8b8a33d7d668c4361de824f1a62364e6a3"
+    },
+    {
+      "change_id": "twpkvvzqpxzwumqroprxpwrzvksklztn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "registered-schedule-checks-5b · 2 failed",
+      "body": "Outputs applied for 0 of the 2 job(s); 1 declared or produced none; 1 kept under outputs/, not applied (the job didn't pass). 20261222-145200-registered-schedule-cli-443-79eba79d: failed: 1 failed step(s) in 4.3s, peak 149.6 MiB (estimated 5m00s, 4.0 GiB); 1 output file(s) changed 20261222-145200-registered-schedule-cold-factory-after-56f5a03c: failed: 1 failed step(s) in 2.4s, peak 81.4 MiB (estimated 5m00s, 4.0 GiB); not fulfilled: required output verification/experiments/registered-schedule-checks/cold-factory-after.json is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "245824958c17b9dfce1b90df80585a8b8a33d7d668c4361de824f1a62364e6a3"
+    },
+    {
+      "change_id": "kyrlnlvnupwvztyoyknlpmypnprlwkwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "245824958c17b9dfce1b90df80585a8b8a33d7d668c4361de824f1a62364e6a3"
+    },
+    {
+      "change_id": "mvlzzqyvtlpvmlssoxtzqsmvzuqmnvzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "boot-v01-v10-organic V04-landed-tests · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b: passed: 3 passed step(s) in 6m42s, peak 5.0 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "58eee733928be65684cf5ff581501aeb6bf441d05b34b1a028cf372656bf88fc"
+    },
+    {
+      "change_id": "wrkrqvxvmnmzmzonzmrsyrszuvvrqpzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "58eee733928be65684cf5ff581501aeb6bf441d05b34b1a028cf372656bf88fc"
+    },
+    {
+      "change_id": "rxxorpmrkyqwnnzztlnmoqstxkssttvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "boot-v01-v10-organic V08-landed-tests · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-143843-boot-v01-v10-organic-v08-landed-tests-2716feea: passed: 3 passed step(s) in 8m44s, peak 6.2 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "58eee733928be65684cf5ff581501aeb6bf441d05b34b1a028cf372656bf88fc"
+    },
+    {
+      "change_id": "xwxytyxpmnyuxputtosszpmrmonrlwrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "58eee733928be65684cf5ff581501aeb6bf441d05b34b1a028cf372656bf88fc"
+    },
+    {
+      "change_id": "unrlnunyntrnmwvxqmolvylmkyxzmzqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "checksum-view-lz4-releases first · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-151800-checksum-view-lz4-re-first-d0a7c6f3: passed: 1 passed step(s) in 22.0s, peak 198.2 MiB (estimated 3m00s, 2.0 GiB); 24 output file(s) changed Applied 24 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "58eee733928be65684cf5ff581501aeb6bf441d05b34b1a028cf372656bf88fc"
+    },
+    {
+      "change_id": "wprllzlouxxlyvrurursronnyxlttvzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "registered-schedule-checks-6-transfer five-archives · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261222-151900-registered-schedule-five-archives-afacddfb: failed: 1 failed step(s) in 6.7s, peak 98.8 MiB (estimated 3m00s, 2.0 GiB); not fulfilled: required output verification/experiments/registered-schedule-checks/checksum-view-five-archives.json is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "58eee733928be65684cf5ff581501aeb6bf441d05b34b1a028cf372656bf88fc"
+    },
+    {
+      "change_id": "vlnvxsorznyxtnoxwwzotkkvrvrsyonv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261222-143843-boot-v01-v10-organic-v02-landed-tests-700d1251: passed: 3 passed step(s) in 9m28s, peak 7.0 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261222-145135-resolve-7c93186c04ac-v09-build-the-jars: passed: 1 passed step(s) in 12m05s, peak 7.0 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "58eee733928be65684cf5ff581501aeb6bf441d05b34b1a028cf372656bf88fc"
+    },
+    {
+      "change_id": "wwlorvolnmvnxtnwovyrqknkwqurvryv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "dda3cece3c750a1c7dca6422a21004df2223030272ff0d1f883772a880831510"
+    },
+    {
+      "change_id": "rknrzlspluyortntturvvlpvxzuslrlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-145135-resolve-cd58faa2feda-v07-build-the-jars: passed: 1 passed step(s) in 11m42s, peak 7.9 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "37932603183019a6b93f51a39e3cafb8f1e3999937ed562a5c2acd87ed02ddf1"
+    },
+    {
+      "change_id": "rknmqxxlknxtovuovkvvwnktwuqtmxyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "37932603183019a6b93f51a39e3cafb8f1e3999937ed562a5c2acd87ed02ddf1"
+    },
+    {
+      "change_id": "mlpmstnxprnmrzzyspnspwtyvovkvsmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "boot-v01-v10-organic V01-landed-tests · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-143843-boot-v01-v10-organic-v01-landed-tests-9edeca0d: passed: 3 passed step(s) in 7m14s, peak 5.6 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "37932603183019a6b93f51a39e3cafb8f1e3999937ed562a5c2acd87ed02ddf1"
+    },
+    {
+      "change_id": "qnnyvrmyyxsxtppxxtqutlyvwvntpnvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "37932603183019a6b93f51a39e3cafb8f1e3999937ed562a5c2acd87ed02ddf1"
+    },
+    {
+      "change_id": "uokvwmkktxnqlyymvrzkyknykwmylzmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "registered-schedule-checks-5b-v2 cold-factory-after · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-153000-registered-schedule-cold-factory-after-56f5a03c: passed: 1 passed step(s) in 10.1s, peak 145.8 MiB (estimated 5m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "37932603183019a6b93f51a39e3cafb8f1e3999937ed562a5c2acd87ed02ddf1"
+    },
+    {
+      "change_id": "knsntvxnyoywqqvnosxznrsynxzwqvpq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "registered-schedule-checks-5b-v2 cli-443 · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261222-153000-registered-schedule-cli-443-79eba79d: failed: 1 failed step(s) in 6.9s, peak 172.1 MiB (estimated 5m00s, 4.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
+      "log_sha256": "37932603183019a6b93f51a39e3cafb8f1e3999937ed562a5c2acd87ed02ddf1"
+    },
+    {
+      "change_id": "rzpkkttsmvuprxxtzystznkpymtyzzwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "boot-v01-v10-organic V10-landed-tests · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9: passed: 3 passed step(s) in 9m35s, peak 6.6 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "54f529947569884298dfd10185f1ddbc936188dd46c7986456b4ec6ca829aebd"
+    },
+    {
+      "change_id": "okvukwnorplxvxznlolowpsrymwksvsk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "54f529947569884298dfd10185f1ddbc936188dd46c7986456b4ec6ca829aebd"
+    },
+    {
+      "change_id": "zqtnunmqqpuszszklqznzmsstkqtxpqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "54f529947569884298dfd10185f1ddbc936188dd46c7986456b4ec6ca829aebd"
+    },
+    {
+      "change_id": "xovznoxpmkrtvnxwmrktotwtlvzkysnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed, 1 failed",
+      "body": "Outputs applied for 3 of the 4 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261222-145135-resolve-d5fd21a4541f-v06-build-the-jars: passed: 1 passed step(s) in 11m19s, peak 8.9 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261222-145135-resolve-e274a021e3c4-v03-build-the-jars: failed: 1 failed step(s) in 5m28s, peak 7.4 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed 20261222-153500-checksum-view-pr-181-first-2c6e25a8: passed: 1 passed step(s) in 10.5s, peak 51.6 MiB (estimated 3m00s, 2.0 GiB); 24 output file(s) changed Applied 24 output(s). 20261222-154600-registered-schedule-five-archives-afacddfb: passed: 1 passed step(s) in 16.7s, peak 99.3 MiB (estimated 3m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "54f529947569884298dfd10185f1ddbc936188dd46c7986456b4ec6ca829aebd"
+    },
+    {
+      "change_id": "xmmlpmyyuylouznsxmtzotowtmmqvkzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "54f529947569884298dfd10185f1ddbc936188dd46c7986456b4ec6ca829aebd"
+    },
+    {
+      "change_id": "qnuzmkvykpzmnsnrolsnunrmkmzwosoq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "2 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261222-143843-boot-v01-v10-organic-v07-landed-tests-a9987b71, 20261222-145135-resolve-fc00a6d281e6-v05-build-the-jars. Collected by the shared verification keeper.",
+      "log_sha256": "9693cc2282126d8ed9090c7328a3b7499bc08d119124f22553450744d5a47622"
+    },
+    {
+      "change_id": "tvtlouuzmxyqspkzzuwuukynputownwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "0b82294efedeefc369f5871d09bccd0bb1ac729c7c5b0088f92d8e8b1dc4e6c2"
+    },
+    {
+      "change_id": "kssqrkoyzxtksymqulnupxtpuzwkwssv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that setup works around tests that need the network",
+      "body": "The user asked for a finding: when network access would probably solve a setup problem, an agent should not spend much on getting round it, since a person can supply the access later or requeue the case. It uses V03 of boot-v01-v10-organic and the earlier U16 and U18 as evidence, asks for one cheap fallback and a clear report, and leaves open whether a test run with the network on may count as evidence. No setup instruction changes here.\n\nThe guide links resolve and no direct test covers this file.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0ca0928b62d6fe4aafd0695d81cea9014ce947684d9088e5e24cfbf0c6f47561"
+    },
+    {
+      "change_id": "vxqoyutqtsxtzkpyznxzwoyzmumtoptv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed, 1 failed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261222-143843-boot-v01-v10-organic-v05-landed-tests-d45663b5: passed: 3 passed step(s) in 8m04s, peak 6.3 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261222-160000-registered-schedule-cli-443-79eba79d: failed: 1 failed step(s) in 8.1s, peak 188.9 MiB (estimated 5m00s, 4.0 GiB); 1 output file(s) changed 2 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261222-143843-boot-v01-v10-organic-v06-landed-tests-caa21d22, 20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0. Collected by the shared verification keeper.",
+      "log_sha256": "c63b5240f4bb6314f576b0cd554ee73a5f2462992fe954a8701b57fcec75f7a2"
+    },
+    {
+      "change_id": "xykxkmmtwxwxkzltmrnrkxqllzvrxowp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261222-162402-resolve-f3942e6c58a6-v03-build-the-jars. Each resolves a waiting request. f3942e6c58a6 for 20261222-143843-boot-v01-v10-organic-v03-landed-tests-fb3d35ed. Admitted by the watcher of the registered-schedule-checks run.",
+      "log_sha256": "74aff382386037c7c375bf1cd21057a7687ed0e39986f9bf528d20c5c4067742"
+    },
+    {
+      "change_id": "rnusukzksksqwnpuovrukxmlunmtqqyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261222-153500-checksum-view-pr-181-first-c28a6238: passed: 1 passed step(s) in 8.4s, peak 51.9 MiB (estimated 3m00s, 2.0 GiB); 24 output file(s) changed Applied 24 output(s). 20261222-162200-registered-schedule-cli-443-79eba79d: passed: 1 passed step(s) in 9.3s, peak 149.0 MiB (estimated 5m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "659f7cad8857ea3032d92d3b5b059954b0f58ba026860a0be24274a4e1c405bb"
+    },
+    {
+      "change_id": "ppltmvwqzxyqwztpwumotpqkzrlxkutr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "checksum-view-pr-181-routed first · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-153500-checksum-view-pr-181-first-90e65854: passed: 1 passed step(s) in 8.0s, peak 51.6 MiB (estimated 3m00s, 2.0 GiB); 24 output file(s) changed Applied 24 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "143d755acd0cb7c7755a95be4e5fbc03df4544c0369fd615fdeba6619342608b"
+    },
+    {
+      "change_id": "ktllmovtztxyzmnzulqtxuozlrlovtnq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-162402-resolve-f3942e6c58a6-v03-build-the-jars: passed: 1 passed step(s) in 9m17s, peak 7.5 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "143d755acd0cb7c7755a95be4e5fbc03df4544c0369fd615fdeba6619342608b"
+    },
+    {
+      "change_id": "krnvnnzqoqmnupwzlpvqvwqluukowzyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "boot-v01-v10-organic · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-143843-boot-v01-v10-organic-v03-landed-tests-fb3d35ed: passed: 3 passed step(s) in 7m06s, peak 6.2 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "3d0e860deb04668714450a0b087595262e9a9fa17c188ed5a8a09460de980a28"
+    },
+    {
+      "change_id": "totrtptonopusnmlxqvntpywqzyvttxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "7e9d0d56003c2cc550c1af4b5e0d8c576077be049c7e136b8d05167549d47eff"
+    },
+    {
+      "change_id": "rkkuvkwpvswupztupztloozmnuzmvvuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "153ccc5743345562d4b269f336f3ab383981b9c05fe5b9fe4e3d688a4cefe6f5"
+    },
+    {
+      "change_id": "ktqlnnkqkytotqryllmqpplurqnltpxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "153ccc5743345562d4b269f336f3ab383981b9c05fe5b9fe4e3d688a4cefe6f5"
+    },
+    {
+      "change_id": "yquzvnltulnptzpuqrvlusmsspmwvylk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "4df813a8daf31c2a9c4d03c883a0f0865c90ab837ef408c8c773e0bcffb591f0"
+    },
+    {
+      "change_id": "otkzoxsutoutqqskluotwknovtnlxtxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Update the advance setup policy",
+      "body": "Keep the foreground turn and apply the preparation decision at the next watcher poll.",
+      "log_sha256": "4f34c0ddf3f3f7a3f9bac4a42786a83cb1ebb09f0b0adccc9e22210211c85051"
+    },
+    {
+      "change_id": "lsrrrtwmuoxtssvqlozwornrlsqosxvt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept a private setup handoff",
+      "body": "The watcher accepted prep-boot-v01-v10-organic-7e07bfde013f for its brief's ordinary turn.",
+      "log_sha256": "364c12ad04504cf38c06b73391d09a67c624739454a2ba02740f91b062736b72"
+    },
+    {
+      "change_id": "qmsyomnzlypulywmmkovukvwupqytwro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct what a queue hold does to a running brief",
+      "body": "VF-139 said that a plain hold lets the running brief go on to its review, final pass and landing. It does not: the queue stops at review-start, and the code stops the final pass the same way. The finding now says so, records the steps that started the review of registered-schedule-checks on 2026-12-22, and adds two refusals met on the way: holdAfter after the domain's handover, and accepting a finished early setup under a hold that was set again.\n\nChecked against brief_queue.py, writer_runs.py and the queue's own answers. Guide links pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ea171a3fb3106955baf7e7da9e228e178f0fde6054ad5fc8db9699f0f39ebe4a"
+    },
+    {
+      "change_id": "pupnxowppzuymoywvlxwrtsqoxlpvysp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "e627c64aaf7632550f2d59154493de6115f726d27a1e2eb031f6c24a3f40c901"
+    },
+    {
+      "change_id": "pyqsqmnzvzzqnrtzmkpnylyzqkyqtvku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "e627c64aaf7632550f2d59154493de6115f726d27a1e2eb031f6c24a3f40c901"
+    },
+    {
+      "change_id": "yxszowqolpykvrwtrwwkqqvkzommpxqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for registered-schedule-...",
+      "body": "Record the watcher’s progress on the single-agent run registered-schedule-checks and its pre-landing review run registered-schedule-checks-review and final pass registered-schedule-checks-final before landing its work.",
+      "log_sha256": "d077ca447b5b74bedb7920568252c1919277c47764b671df87801b6a604405b2"
+    },
+    {
+      "change_id": "rkwovxslloprlwmyvltwmmlvkkxkyrqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "d077ca447b5b74bedb7920568252c1919277c47764b671df87801b6a604405b2"
+    },
+    {
+      "change_id": "pnwkzvnvmuxsnvmmtxkswopqqkupxolx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "d077ca447b5b74bedb7920568252c1919277c47764b671df87801b6a604405b2"
     }
   ],
   "logs": {
@@ -80225,6 +80623,213 @@
       "lines": 111327,
       "gzip_bytes": null,
       "cutId": "5f2b2883c08100462b1c4a01427713291edbd3491dd3c18afb99e7a68b581298",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "273d164047fab12e56391b446f2e250d94903e43e8fe8484f9e7923330b6bf8c": {
+      "url": null,
+      "bytes": 86666839,
+      "lines": 111337,
+      "gzip_bytes": null,
+      "cutId": "83b031dc7f4e9d6e23af818f88351bc4e251891e29fac1014b09a381634be8d3",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "ff7a3770681e3fa6770b5bcf35d86d8c7134e53e655073ea372450207bc7f737": {
+      "url": null,
+      "bytes": 86667206,
+      "lines": 111339,
+      "gzip_bytes": null,
+      "cutId": "1a2b96a97afb8bd8c7a117f9d5e2c66f3c7db7772303712145772e14f1ca7d39",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "245824958c17b9dfce1b90df80585a8b8a33d7d668c4361de824f1a62364e6a3": {
+      "url": null,
+      "bytes": 86681388,
+      "lines": 111357,
+      "gzip_bytes": null,
+      "cutId": "3058d65281c81d2e62585d3d6d79cf08121fd3772ece315c5e8312245feb8f3f",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "58eee733928be65684cf5ff581501aeb6bf441d05b34b1a028cf372656bf88fc": {
+      "url": null,
+      "bytes": 86725930,
+      "lines": 111401,
+      "gzip_bytes": null,
+      "cutId": "264dbf5b3dcfdd67169d214e743acb9f29a0c7a557df4f2245f591745d89a9d9",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "dda3cece3c750a1c7dca6422a21004df2223030272ff0d1f883772a880831510": {
+      "url": null,
+      "bytes": 86726752,
+      "lines": 111404,
+      "gzip_bytes": null,
+      "cutId": "e73a0984e1785a434359b97746c662e9aae3ed6394e6eef0238bca7473d6e9ff",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "37932603183019a6b93f51a39e3cafb8f1e3999937ed562a5c2acd87ed02ddf1": {
+      "url": null,
+      "bytes": 86779025,
+      "lines": 111463,
+      "gzip_bytes": null,
+      "cutId": "113f8c568c6bfc4e82e7f90136a0346a8f4eb11e27cada6b469bba2b0068c36d",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "54f529947569884298dfd10185f1ddbc936188dd46c7986456b4ec6ca829aebd": {
+      "url": null,
+      "bytes": 86827851,
+      "lines": 111512,
+      "gzip_bytes": null,
+      "cutId": "8827f02605f3c745551a6eff5d1b55fe033a19fd53b2354fc9b0634fb1aca797",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "9693cc2282126d8ed9090c7328a3b7499bc08d119124f22553450744d5a47622": {
+      "url": null,
+      "bytes": 86889894,
+      "lines": 111584,
+      "gzip_bytes": null,
+      "cutId": "85128cb9e439736583d9394b117da02e97e0d84e97ad25fc0772e2440aefc287",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "0b82294efedeefc369f5871d09bccd0bb1ac729c7c5b0088f92d8e8b1dc4e6c2": {
+      "url": null,
+      "bytes": 86897986,
+      "lines": 111594,
+      "gzip_bytes": null,
+      "cutId": "a2472fe571fe39e7b605a8a51b5a25e380aef9332ad886d0f3f1641b55733679",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "0ca0928b62d6fe4aafd0695d81cea9014ce947684d9088e5e24cfbf0c6f47561": {
+      "url": null,
+      "bytes": 87159543,
+      "lines": 111835,
+      "gzip_bytes": null,
+      "cutId": "c637241aaeba167a5a8fb668038b3fe8c8b6414082cc3f0a2f60f03b3bfc9c33",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "c63b5240f4bb6314f576b0cd554ee73a5f2462992fe954a8701b57fcec75f7a2": {
+      "url": null,
+      "bytes": 87297873,
+      "lines": 111973,
+      "gzip_bytes": null,
+      "cutId": "1b702380f512e479f9ea1038662120ff4aedbf6a40dd22cee717779c44f1b6c5",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "74aff382386037c7c375bf1cd21057a7687ed0e39986f9bf528d20c5c4067742": {
+      "url": null,
+      "bytes": 87366764,
+      "lines": 112037,
+      "gzip_bytes": null,
+      "cutId": "1e375637f6ec38d806ac101fa3bf26cd51dac4ec25df80bb7c6702d732d2231a",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "659f7cad8857ea3032d92d3b5b059954b0f58ba026860a0be24274a4e1c405bb": {
+      "url": null,
+      "bytes": 87397421,
+      "lines": 112069,
+      "gzip_bytes": null,
+      "cutId": "e691943960016dc6f68f6ba5dd240f5c42a610c640f0bffb5d90035433c3f280",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "143d755acd0cb7c7755a95be4e5fbc03df4544c0369fd615fdeba6619342608b": {
+      "url": null,
+      "bytes": 87409300,
+      "lines": 112084,
+      "gzip_bytes": null,
+      "cutId": "55226d4564fcf71b7dcb0ca770384ad73d5864fc66cd8ead40f06c22711a6846",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "3d0e860deb04668714450a0b087595262e9a9fa17c188ed5a8a09460de980a28": {
+      "url": null,
+      "bytes": 87522206,
+      "lines": 112139,
+      "gzip_bytes": null,
+      "cutId": "6cfb7e92909caab7b738a8e15ad8be2359bf6e9a58506768b2d9630e337973cd",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "7e9d0d56003c2cc550c1af4b5e0d8c576077be049c7e136b8d05167549d47eff": {
+      "url": null,
+      "bytes": 87579453,
+      "lines": 112202,
+      "gzip_bytes": null,
+      "cutId": "3fdb7c202fefcf240bfc100c626202eab446cf80ee223ce0fa659658dda5ed8e",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "153ccc5743345562d4b269f336f3ab383981b9c05fe5b9fe4e3d688a4cefe6f5": {
+      "url": null,
+      "bytes": 87732518,
+      "lines": 112392,
+      "gzip_bytes": null,
+      "cutId": "f90a8530edbec05161532573b29a44b49593acd889eb821c7a03d4e8865a3e57",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "4df813a8daf31c2a9c4d03c883a0f0865c90ab837ef408c8c773e0bcffb591f0": {
+      "url": null,
+      "bytes": 87750787,
+      "lines": 112420,
+      "gzip_bytes": null,
+      "cutId": "43e24d1e080a90986e8390f19d647fbb8ffc93a4ac139eed9a3d8feabea1b11a",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "4f34c0ddf3f3f7a3f9bac4a42786a83cb1ebb09f0b0adccc9e22210211c85051": {
+      "url": null,
+      "bytes": 87764224,
+      "lines": 112441,
+      "gzip_bytes": null,
+      "cutId": "b2cb1af78e450b86e8a8a7908ca4689cd4a5a21037ecb75c23ba5120611e7c71",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "364c12ad04504cf38c06b73391d09a67c624739454a2ba02740f91b062736b72": {
+      "url": null,
+      "bytes": 87800941,
+      "lines": 112461,
+      "gzip_bytes": null,
+      "cutId": "17b6e44c944adf99187d49667f2870615290aa87efdba93d1ae3d92971a5c309",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "ea171a3fb3106955baf7e7da9e228e178f0fde6054ad5fc8db9699f0f39ebe4a": {
+      "url": null,
+      "bytes": 87848058,
+      "lines": 112511,
+      "gzip_bytes": null,
+      "cutId": "9aefe9da41650da8f67ebaf1aea6ee4fad679d691e5ef9c9949c38af7b07ca98",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "e627c64aaf7632550f2d59154493de6115f726d27a1e2eb031f6c24a3f40c901": {
+      "url": null,
+      "bytes": 87913407,
+      "lines": 112575,
+      "gzip_bytes": null,
+      "cutId": "3047b019c791c5673806642cf4057fe56137e9f1e16f6fadb9e7087f05ad5db9",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "d077ca447b5b74bedb7920568252c1919277c47764b671df87801b6a604405b2": {
+      "url": null,
+      "bytes": 88023828,
+      "lines": 112681,
+      "gzip_bytes": null,
+      "cutId": "20a27afbd70ca6c503f9d617560163c26521825a03437513251f740ad83ea5c4",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

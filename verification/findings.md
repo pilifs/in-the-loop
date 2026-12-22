@@ -18,26 +18,48 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-140: setup agents work around tests that need the network, where stopping early and asking would be simpler
+
+- **Status**: open. For the owner of the setup instructions ([`/run-setup`](../.claude/skills/run-setup/SKILL.md), the watcher's [`setup.md`](../.claude/skills/orchestrate-run/setup.md)). The user asked for it to be recorded (2026-12-22). No instruction has been changed yet.
+- **Raised**: 2026-12-22 on `claude-vm` by the watcher (session `6c5c7798…`), from the early setup of `boot-v01-v10-organic` (run `prep-boot-v01-v10-organic-7e07bfde013f`, Claude Opus 5.6).
+- **The user's point**: when network access would probably solve the problem, an agent should not spend much on getting round it. A person or the watcher can supply the access later, before the brief runs, or requeue the case.
+- **Found**:
+  - **V03 (spring-boot #53003).** Resolution `20261222-145135-resolve-e274a021e3c4-v03-build-the-jars` failed at the fix and at the parent.
+    - One of the 18 tests in `PropertiesMongoConnectionDetailsTests` was the cause. `protocolCanBeConfigured()` parses a `mongodb+srv` address, the driver makes a DNS query, and the job has no network. The pull request did not touch that test.
+    - The agent's way round was to name the other 17 methods one by one and resubmit. It was cheap here, about three minutes of its time and a second resolution job. The brief's V03 claims do not depend on the missing test.
+  - **U16 and U18 cost more.** Their tests download libraries while they run. The setup went through a withheld task, a replacement task and a pin correction, and ended with jars alone ([VF-135](#vf-135-tests-that-download-their-own-dependencies-at-run-time-cannot-be-made-ready-so-their-cases-fall-back-to-jars-alone)).
+  - **The instructions do not single this out.** `/run-setup` allows two retries on any stuck case, whatever the cause. It has no outcome for "this needs the network while the test runs", and names nobody to ask for it.
+  - **The cause is hard to see.** V03's receipt and collected log say only "There were failing tests". They name neither the test nor the DNS error, so each agent has to dig for it.
+- **Needs**: a short rule in both pages, and a clearer receipt.
+  1. If a test fails for want of the network, at both revisions, the agent makes at most one cheap fallback, such as naming the tests that run offline or asking for the jars alone. It then records "needs network", with the test and the host, and goes on with the other cases.
+  2. The watcher puts such cases to the user before the brief starts. The choices are a run with the network on, the fallback as it stands, or a requeue.
+  3. A failed resolution names the failing tests and their root exception in its receipt.
+- **To decide (the user)**: whether a test run with the network on may count as evidence. VF-135 records the principle that tests run only on what setup prepared, and none of its options allows the network during a test. Such a run could be kept as a labelled check beside the offline evidence. Whether the network would have made V03's test pass has not been tried.
+- **Closes when**: the rule is in both pages, and a later setup that meets such a test stops after one fallback, reports "needs network" and leaves the choice to the user.
+
 ### VF-139: no single command says "hold the queue once this running brief is done", and each route to it has a trap
 
-- **Status**: open. For the owner of the brief queue (`brief_queue.py`, `brief_intake.py`, `early_setup.py`). The user asked for it to be recorded. The queue is held as they wanted, by the second route below.
+- **Status**: open. For the owner of the brief queue (`brief_queue.py`, `brief_intake.py`, `early_setup.py`). The user asked for it to be recorded. The queue is held, but the brief's review could only start by lifting the hold for a moment.
 - **Raised**: 2026-12-22 on `claude-vm` by the watcher (session `6c5c7798…`). The user asked to hold after `registered-schedule-checks` to update the `itl` version. Its domain was running, and the early setup of `boot-v01-v10-organic` ran beside it.
 - **Found**:
   - **`holdAfter` says what was meant and is refused.**
     - `intake update registered-schedule-checks --set holdAfter=yes` answers "a review amendment needs a stopped domain and its selected completion".
     - `set` accepts only `run` and `generatorRun` for a brief that came through intake and sends the caller back to `intake update`.
     - The setting is read only when the brief completes, so storing it earlier would not disturb the run. VF-137 made it possible for a stopped domain only.
-  - **A plain `hold` works, and neither refusal mentions it.** `brief_queue.py hold` lets the running brief go on to its review, final pass and landing, and starts nothing after it. The watcher missed this at first. It told the user that the hold could only be armed, and wrote a private script to set `holdAfter` between the domain and the review. That intent would have been lost with the session.
+    - Once `next --finished` has run for that domain it is refused again: "a handover has already been requested for this domain leg". So it can be set only between the end of the domain and its handover.
+  - **A plain `hold` stops the running brief too, at its next phase.** Its domain runs to the end. Then `next --finished` answers `heldAt: review-start`, and the final pass would stop the same way (`_held` in `brief_queue.py`, before the review and before `_launch_final`).
+    - An earlier version of this finding said the brief goes on to its review, final pass and landing. That was wrong, and the watcher had told the user so. The run skill's `queue.md` says that a hold "pauses the queue between briefs" and lists generation, setup and domain runs as what it stops, without the review.
+    - What worked on 2026-12-22: `resume`, `next --finished registered-schedule-checks`, then `hold` again. Nothing else started, but nothing recorded the user's intent while the hold was off. A plain `next` in place of `next --finished` started nothing and left the queue open for a minute. A final pass would need the same steps again.
   - **Both routes stop an early setup that is under way.**
     - Under a hold its permit ends ("queue held"). Behind a brief with `holdAfter=yes` it ends as well ("behind holdAfter"). Its waiting jobs then stay in the queue and its session cannot be continued.
     - `preparation --allow-held NAME` gives the permit back, for one named setup, and only after the hold exists. `hold` does not say which setup it has just stopped.
-    - The exemption is tied to the hold, the active family and the list of `holdAfter` briefs. Setting `holdAfter` on any live brief, or a change of family, drops it.
+    - The exemption is tied to that one hold, so a hold set again needs `--allow-held` again. Without it, `next --finished` on a setup that has ended answers "queue held". It is also tied to the active family and the list of `holdAfter` briefs. Setting `holdAfter` on any live brief, or a change of family, drops it.
   - **The queue cannot show the difference between a hold that is coming and one that has arrived.** `status` says "HELD since" from the moment of the command, while the brief may run for hours more.
 - **Needs**: one command that records the intent while briefs run, for example `hold --after NAME [--finish-setup NAME ...]`.
   - It is accepted while NAME is running, lasts across sessions, and takes effect when NAME has landed.
   - It names every early setup it would stop, and keeps those the user lets finish until they are ready, whatever else changes in the queue.
   - `status` shows it as planned until it takes effect.
-  - Until then, the two refusals should name `hold` and `preparation --allow-held`.
+  - Until then, `queue.md` and the refusals should say that `hold` also stops the running brief's review and final pass, and name `preparation --allow-held`.
 - **Closes when**: on a queue with a running domain and a running early setup, one command records the hold. The brief then goes through its review and landing, the setup reaches `ready`, and nothing else starts. A test covers this, and one covers a new `holdAfter` that leaves the setup's permit intact.
 
 ### VF-138: a new plan-attempts test fails under Python 3.14 when the terminal allows colour, and a stale `jvmcontract` fails a proof-output test in the default checkout

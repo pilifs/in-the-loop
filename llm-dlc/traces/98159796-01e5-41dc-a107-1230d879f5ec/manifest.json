@@ -12,32 +12,34 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-22T14:45:54.294Z",
-  "duration_seconds": 65171,
+  "ended": "2026-12-22T16:14:48.797Z",
+  "duration_seconds": 70505,
   "stats": {
-    "turns": 15,
-    "api_calls": 193,
-    "tool_calls": 389,
-    "tool_errors": 6,
-    "compactions": 4,
+    "turns": 20,
+    "api_calls": 225,
+    "tool_calls": 455,
+    "tool_errors": 8,
+    "compactions": 5,
     "peak_context_tokens": 565225,
     "usage": {
-      "input_tokens": 396,
-      "output_tokens": 684703,
-      "cache_read_input_tokens": 58935958,
-      "cache_creation_input_tokens": 2151153
+      "input_tokens": 468,
+      "output_tokens": 811993,
+      "cache_read_input_tokens": 70443030,
+      "cache_creation_input_tokens": 2365426
     }
   },
   "tools": {
-    "Bash": 371,
+    "Bash": 435,
     "Read": 12,
     "ToolSearch": 2,
+    "Write": 2,
+    "Agent": 1,
     "SendMessage": 1,
     "TaskStop": 1,
-    "WebSearch": 1,
-    "Write": 1
+    "WebSearch": 1
   },
   "files_touched": [
+    "~/.cache/in-the-loop/reports/itl-setup-viewer-in-the-loop.md",
     "~/.cache/in-the-loop/reports/python-orchestration-itl-plan-2026-12-21.md"
   ],
   "context_windows": [
@@ -100,28 +102,72 @@
     {
       "index": 4,
       "started": "2026-12-22T00:19:53.006Z",
-      "ended": "2026-12-22T14:45:54.294Z",
-      "turns": 1,
-      "api_calls": 25,
+      "ended": "2026-12-22T16:14:47.395Z",
+      "turns": 6,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 77957,
-        "cache_read_input_tokens": 3904855,
-        "cache_creation_input_tokens": 209726
+        "input_tokens": 124,
+        "output_tokens": 205247,
+        "cache_read_input_tokens": 15411927,
+        "cache_creation_input_tokens": 423999
       },
-      "peak_context_tokens": 228747
+      "peak_context_tokens": 443022
+    },
+    {
+      "index": 5,
+      "started": "2026-12-22T16:14:48.112Z",
+      "ended": "2026-12-22T16:14:48.797Z",
+      "turns": 0,
+      "api_calls": 0,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 0
     }
   ],
   "log": {
-    "sha256": "c9ad9a7df3c49efd78d9faba5a255ab703703a455fb8870d6971a6b6cea1cf91",
-    "bytes": 4304730,
-    "lines": 2715,
+    "sha256": "1c469dc05bb5d5d0e49462804f936b319b11706b5302129181e8655901be0304",
+    "bytes": 4849164,
+    "lines": 3240,
     "gzip_bytes": null,
-    "cutId": "87ed72237af1e26a80d2b5177d5488c7bdb53dec56d58a317b92bba7ee4e5323",
+    "cutId": "1fd63772c789dd39070b1c5df5b8a8c3c8aa171b630f7abe69c93752f4e9bbac",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
-  "subagents": [],
+  "subagents": [
+    {
+      "agent": "agent-a045fec52a78a2337",
+      "models": [
+        "claude-sonnet-5-6"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 12,
+        "tool_calls": 13,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 61294,
+        "usage": {
+          "input_tokens": 24,
+          "output_tokens": 8184,
+          "cache_read_input_tokens": 570847,
+          "cache_creation_input_tokens": 61292
+        }
+      },
+      "log": {
+        "sha256": "a2f0e7e5fc0363eca65c0771f9f3f4a80eb9282b6552798b80625c305a929554",
+        "bytes": 82411,
+        "lines": 81,
+        "gzip_bytes": null,
+        "cutId": "24a632b853b9de0e051bb74cdb669dce776d03634e2f08771cd2ea72550c2b92",
+        "generation": 1,
+        "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a045fec52a78a2337"
+      }
+    }
+  ],
   "commits": [
     {
       "change_id": "owmpnmzttyqtupzuyrnruttuzmpmrtul",
@@ -266,6 +312,110 @@
       "summary": "Update the advance setup policy",
       "body": "Keep the foreground turn and apply the preparation decision at the next watcher poll.",
       "log_sha256": "c9ad9a7df3c49efd78d9faba5a255ab703703a455fb8870d6971a6b6cea1cf91"
+    },
+    {
+      "change_id": "rknmqxxlknxtovuovkvvwnktwuqtmxyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "37d4b21204791122844a32153fe4ca05fced84a44be11fe264bd09386f25435a"
+    },
+    {
+      "change_id": "mlpmstnxprnmrzzyspnspwtyvovkvsmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "boot-v01-v10-organic V01-landed-tests · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-143843-boot-v01-v10-organic-v01-landed-tests-9edeca0d: passed: 3 passed step(s) in 7m14s, peak 5.6 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "8722241b94f5ae6cfdfa511b148b81755fcb1fe3bae7cb32f7ac6dda4f6e85ed"
+    },
+    {
+      "change_id": "qnnyvrmyyxsxtppxxtqutlyvwvntpnvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "8722241b94f5ae6cfdfa511b148b81755fcb1fe3bae7cb32f7ac6dda4f6e85ed"
+    },
+    {
+      "change_id": "uokvwmkktxnqlyymvrzkyknykwmylzmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "registered-schedule-checks-5b-v2 cold-factory-after · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-153000-registered-schedule-cold-factory-after-56f5a03c: passed: 1 passed step(s) in 10.1s, peak 145.8 MiB (estimated 5m00s, 4.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "8722241b94f5ae6cfdfa511b148b81755fcb1fe3bae7cb32f7ac6dda4f6e85ed"
+    },
+    {
+      "change_id": "knsntvxnyoywqqvnosxznrsynxzwqvpq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "registered-schedule-checks-5b-v2 cli-443 · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261222-153000-registered-schedule-cli-443-79eba79d: failed: 1 failed step(s) in 6.9s, peak 172.1 MiB (estimated 5m00s, 4.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
+      "log_sha256": "d2deed51164361594788b9916cc70cd61ce0d2a9af8ca822f02017179468476a"
+    },
+    {
+      "change_id": "rzpkkttsmvuprxxtzystznkpymtyzzwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "boot-v01-v10-organic V10-landed-tests · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9: passed: 3 passed step(s) in 9m35s, peak 6.6 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "ced58e74200a1d6b3332625c543ee66d602a678b6ad388453e67747c408cfcb2"
+    },
+    {
+      "change_id": "okvukwnorplxvxznlolowpsrymwksvsk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "ced58e74200a1d6b3332625c543ee66d602a678b6ad388453e67747c408cfcb2"
+    },
+    {
+      "change_id": "zqtnunmqqpuszszklqznzmsstkqtxpqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "9f58f7fc61b6d7e2670b941c2811a00a994d835f01a21d2877f1cdfab9e95ac9"
+    },
+    {
+      "change_id": "xovznoxpmkrtvnxwmrktotwtlvzkysnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed, 1 failed",
+      "body": "Outputs applied for 3 of the 4 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261222-145135-resolve-d5fd21a4541f-v06-build-the-jars: passed: 1 passed step(s) in 11m19s, peak 8.9 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261222-145135-resolve-e274a021e3c4-v03-build-the-jars: failed: 1 failed step(s) in 5m28s, peak 7.4 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed 20261222-153500-checksum-view-pr-181-first-2c6e25a8: passed: 1 passed step(s) in 10.5s, peak 51.6 MiB (estimated 3m00s, 2.0 GiB); 24 output file(s) changed Applied 24 output(s). 20261222-154600-registered-schedule-five-archives-afacddfb: passed: 1 passed step(s) in 16.7s, peak 99.3 MiB (estimated 3m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "c54554a7da8e4906a887a44dd3b04c27b5b58261a416f87cb85304070121a8bc"
+    },
+    {
+      "change_id": "xmmlpmyyuylouznsxmtzotowtmmqvkzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "c54554a7da8e4906a887a44dd3b04c27b5b58261a416f87cb85304070121a8bc"
+    },
+    {
+      "change_id": "qnuzmkvykpzmnsnrolsnunrmkmzwosoq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "2 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261222-143843-boot-v01-v10-organic-v07-landed-tests-a9987b71, 20261222-145135-resolve-fc00a6d281e6-v05-build-the-jars. Collected by the shared verification keeper.",
+      "log_sha256": "c54554a7da8e4906a887a44dd3b04c27b5b58261a416f87cb85304070121a8bc"
+    },
+    {
+      "change_id": "tvtlouuzmxyqspkzzuwuukynputownwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record advance setup activity",
+      "body": "Record only the selected preparations. The ordinary queue retains its turn.",
+      "log_sha256": "c54554a7da8e4906a887a44dd3b04c27b5b58261a416f87cb85304070121a8bc"
+    },
+    {
+      "change_id": "kssqrkoyzxtksymqulnupxtpuzwkwssv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that setup works around tests that need the network",
+      "body": "The user asked for a finding: when network access would probably solve a setup problem, an agent should not spend much on getting round it, since a person can supply the access later or requeue the case. It uses V03 of boot-v01-v10-organic and the earlier U16 and U18 as evidence, asks for one cheap fallback and a clear report, and leaves open whether a test run with the network on may count as evidence. No setup instruction changes here.\n\nThe guide links resolve and no direct test covers this file.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1c469dc05bb5d5d0e49462804f936b319b11706b5302129181e8655901be0304"
     }
   ],
   "logs": {
@@ -365,6 +515,87 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d5702e860f9ab82c91909113c56bbbedd6e1f322d2c2f1bff7bba9725c1fce6d",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "37d4b21204791122844a32153fe4ca05fced84a44be11fe264bd09386f25435a": {
+      "url": null,
+      "bytes": 4605822,
+      "lines": 2945,
+      "gzip_bytes": null,
+      "cutId": "e92c5d314c5981b15aab5abb0eeec5dd16497a3bb944be3356a20c9169d8cf08",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "859ab37cc2a4a8eef2aafc0b227b7600570148a14bf297e3b9624188fded98af": {
+      "url": null,
+      "bytes": 74256,
+      "lines": 75,
+      "gzip_bytes": null,
+      "cutId": "f5a9d7b265857eff3402845ff869a2d5c6b43fe24436d3b8598df5f97617f32b",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a045fec52a78a2337",
+      "generation": 1
+    },
+    "8722241b94f5ae6cfdfa511b148b81755fcb1fe3bae7cb32f7ac6dda4f6e85ed": {
+      "url": null,
+      "bytes": 4651400,
+      "lines": 2993,
+      "gzip_bytes": null,
+      "cutId": "8d1aa31b880c4bd051362637bac04c4c980bc6188dbdde8fa2859acfc77cc95c",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "a2f0e7e5fc0363eca65c0771f9f3f4a80eb9282b6552798b80625c305a929554": {
+      "url": null,
+      "bytes": 82411,
+      "lines": 81,
+      "gzip_bytes": null,
+      "cutId": "24a632b853b9de0e051bb74cdb669dce776d03634e2f08771cd2ea72550c2b92",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a045fec52a78a2337",
+      "generation": 1
+    },
+    "d2deed51164361594788b9916cc70cd61ce0d2a9af8ca822f02017179468476a": {
+      "url": null,
+      "bytes": 4664324,
+      "lines": 3010,
+      "gzip_bytes": null,
+      "cutId": "056682a6d70fe86d70c8aed018c72d3c879c924b096896a9749b6beef486e409",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "ced58e74200a1d6b3332625c543ee66d602a678b6ad388453e67747c408cfcb2": {
+      "url": null,
+      "bytes": 4718811,
+      "lines": 3072,
+      "gzip_bytes": null,
+      "cutId": "b7287732f4cb0b5c4997938e642e2e5ba1dd82c9776709dc2f3bc60bbb491a69",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "9f58f7fc61b6d7e2670b941c2811a00a994d835f01a21d2877f1cdfab9e95ac9": {
+      "url": null,
+      "bytes": 4760207,
+      "lines": 3126,
+      "gzip_bytes": null,
+      "cutId": "13d22cff34fc5b58a8563791b2127b47a06071cee4a8634595c6e66d88c444f0",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "c54554a7da8e4906a887a44dd3b04c27b5b58261a416f87cb85304070121a8bc": {
+      "url": null,
+      "bytes": 4765007,
+      "lines": 3131,
+      "gzip_bytes": null,
+      "cutId": "5f83931131a6c37d73dc5b9ce6f55d836e18380bac8b90baeba26e9b13fc5d59",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "1c469dc05bb5d5d0e49462804f936b319b11706b5302129181e8655901be0304": {
+      "url": null,
+      "bytes": 4849164,
+      "lines": 3240,
+      "gzip_bytes": null,
+      "cutId": "1fd63772c789dd39070b1c5df5b8a8c3c8aa171b630f7abe69c93752f4e9bbac",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

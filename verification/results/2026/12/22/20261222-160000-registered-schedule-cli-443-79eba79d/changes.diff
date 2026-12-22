@@ -1,0 +1,784 @@
+--- /dev/null
++++ b/verification/experiments/registered-schedule-checks/commons-cli-443.json
+@@ -0,0 +1,781 @@
++{
++  "job": "20261222-160000-registered-schedule-cli-443-79eba79d",
++  "libTree": "ccaa9e8c848f7108e07dfd0061a6e294f9ea1b7e",
++  "checker": "26eb068138264f0a2fed6773513667eadeba450517329db01aaea0842de1486c",
++  "sides": {
++    "parent": {
++      "pin": "340b50c30ef3774403518e4210c17bbf61572635",
++      "jar": "d89b8ce9bff2fd619865c571d4c54efcec62de1f98c4a1f473369c2edfa473dc",
++      "caller": "5d76ce6065b95c8ef08ecc8bc8945ba0513d4bc16923a2c22643b61a5769b4f3",
++      "jvm": [
++        "false",
++        "false",
++        "true",
++        "false",
++        "false",
++        "false"
++      ],
++      "jvmPipeLineSeparatorAt5": "false",
++      "claim": {
++        "command": [
++          "prove",
++          "PublicCaller#aligned(int)",
++          "--classes",
++          "caller",
++          "--classpath",
++          "/tmp/tmpaeq5bln_/parent/original.jar",
++          "--engine",
++          "native",
++          "--gaps",
++          "strict",
++          "--assume",
++          "padding >= 3 && padding <= 8",
++          "--assert",
++          "result",
++          "--timeout",
++          "60",
++          "--unwind",
++          "32",
++          "--max-array-length",
++          "96",
++          "--assume-system-out-sink",
++          "--json"
++        ],
++        "scope": {
++          "abstractCall": [],
++          "dispatch": "declared invocation owner and name, all descriptors",
++          "requireUnreached": false,
++          "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++          "stopAt": [],
++          "symbolicVisits": {
++            "java/io/PrintWriter#<init>(Ljava/io/OutputStream;)V": 1
++          },
++          "systemOutSink": true,
++          "visitsAreWitnesses": false
++        },
++        "facts": {
++          "version": 1,
++          "verdict": "unverifiable",
++          "complete": false,
++          "vacuity": null,
++          "proof": null,
++          "fresh": true,
++          "reproduced": null,
++          "replayedBy": null,
++          "assumedGaps": [],
++          "contractGaps": []
++        },
++        "verdict": "unverifiable",
++        "seconds": 0.018135478,
++        "counterexample": null,
++        "problem": "outside the fragment: the contents and external string identity of the JVM's initial line separator are not bound",
++        "outcomeSha256": "6b995020371381e4f742cbb57a811a7566a66ab45afe7ae18a1218568f3c38b8",
++        "firstBlocker": "outside the fragment: the contents and external string identity of the JVM's initial line separator are not bound"
++      },
++      "positive": {
++        "command": [
++          "prove",
++          "PublicCaller#aligned(int)",
++          "--classes",
++          "caller",
++          "--classpath",
++          "/tmp/tmpaeq5bln_/parent/original.jar",
++          "--engine",
++          "native",
++          "--gaps",
++          "strict",
++          "--assume",
++          "padding == 5",
++          "--assert",
++          "result",
++          "--timeout",
++          "60",
++          "--unwind",
++          "32",
++          "--max-array-length",
++          "96",
++          "--assume-system-out-sink",
++          "--json"
++        ],
++        "scope": {
++          "abstractCall": [],
++          "dispatch": "declared invocation owner and name, all descriptors",
++          "requireUnreached": false,
++          "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++          "stopAt": [],
++          "symbolicVisits": {
++            "java/io/PrintWriter#<init>(Ljava/io/OutputStream;)V": 1
++          },
++          "systemOutSink": true,
++          "visitsAreWitnesses": false
++        },
++        "facts": {
++          "version": 1,
++          "verdict": "unverifiable",
++          "complete": false,
++          "vacuity": null,
++          "proof": null,
++          "fresh": true,
++          "reproduced": null,
++          "replayedBy": null,
++          "assumedGaps": [],
++          "contractGaps": []
++        },
++        "verdict": "unverifiable",
++        "seconds": 0.019965986,
++        "counterexample": null,
++        "problem": "outside the fragment: the contents and external string identity of the JVM's initial line separator are not bound",
++        "outcomeSha256": "1e26b51e067fd2ab4dbe9a1906b891c096dbbaa8122d4e47d920175b59ebc1f2",
++        "firstBlocker": "outside the fragment: the contents and external string identity of the JVM's initial line separator are not bound"
++      },
++      "negative": {
++        "command": [
++          "prove",
++          "PublicCaller#aligned(int)",
++          "--classes",
++          "caller",
++          "--classpath",
++          "/tmp/tmpaeq5bln_/parent/original.jar",
++          "--engine",
++          "native",
++          "--gaps",
++          "strict",
++          "--assume",
++          "padding == 5",
++          "--assert",
++          "false",
++          "--timeout",
++          "60",
++          "--unwind",
++          "32",
++          "--max-array-length",
++          "96",
++          "--assume-system-out-sink",
++          "--json"
++        ],
++        "scope": {
++          "abstractCall": [],
++          "dispatch": "declared invocation owner and name, all descriptors",
++          "requireUnreached": false,
++          "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++          "stopAt": [],
++          "symbolicVisits": {
++            "java/io/PrintWriter#<init>(Ljava/io/OutputStream;)V": 1
++          },
++          "systemOutSink": true,
++          "visitsAreWitnesses": false
++        },
++        "facts": {
++          "version": 1,
++          "verdict": "unverifiable",
++          "complete": false,
++          "vacuity": null,
++          "proof": null,
++          "fresh": true,
++          "reproduced": null,
++          "replayedBy": null,
++          "assumedGaps": [],
++          "contractGaps": []
++        },
++        "verdict": "unverifiable",
++        "seconds": 0.037246468,
++        "counterexample": null,
++        "problem": "outside the fragment: the contents and external string identity of the JVM's initial line separator are not bound",
++        "outcomeSha256": "2fd1cead7375b85baf5e79f7dcd5f60f21682a55a908105c654997a97b8483af",
++        "firstBlocker": "outside the fragment: the contents and external string identity of the JVM's initial line separator are not bound"
++      },
++      "qualified": false
++    }
++  },
++  "outputControls": {
++    "observedBytes": "7",
++    "suppliedWriterJvmBytes": "7",
++    "default": {
++      "command": [
++        "prove",
++        "Output#write(int)",
++        "--classes",
++        "caller",
++        "--classpath",
++        "/tmp/tmpaeq5bln_/parent/original.jar",
++        "--engine",
++        "native",
++        "--gaps",
++        "strict",
++        "--assume",
++        "n == 7",
++        "--assert",
++        "result",
++        "--timeout",
++        "60",
++        "--unwind",
++        "32",
++        "--max-array-length",
++        "96",
++        "--json"
++      ],
++      "scope": null,
++      "facts": {
++        "version": 1,
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "proof": null,
++        "fresh": true,
++        "reproduced": null,
++        "replayedBy": null,
++        "assumedGaps": [],
++        "contractGaps": []
++      },
++      "verdict": "unverifiable",
++      "seconds": 0.007119385,
++      "counterexample": null,
++      "problem": "outside the fragment: reads static field java.lang.System.out",
++      "outcomeSha256": "cfb0a27086df5b1c5d7640e98c9843b1283eaf7f472195e10c71e69ec38c3e29"
++    },
++    "explicit": {
++      "command": [
++        "prove",
++        "Output#write(int)",
++        "--classes",
++        "caller",
++        "--classpath",
++        "/tmp/tmpaeq5bln_/parent/original.jar",
++        "--engine",
++        "native",
++        "--gaps",
++        "strict",
++        "--assume",
++        "n == 7",
++        "--assert",
++        "result",
++        "--timeout",
++        "60",
++        "--unwind",
++        "32",
++        "--max-array-length",
++        "96",
++        "--assume-system-out-sink",
++        "--json"
++      ],
++      "scope": {
++        "abstractCall": [],
++        "dispatch": "declared invocation owner and name, all descriptors",
++        "requireUnreached": false,
++        "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++        "stopAt": [],
++        "symbolicVisits": {
++          "java/io/PrintStream#print(I)V": 1
++        },
++        "systemOutSink": true,
++        "visitsAreWitnesses": false
++      },
++      "facts": {
++        "version": 1,
++        "verdict": "verified",
++        "complete": true,
++        "vacuity": "non-vacuous",
++        "proof": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state. jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int in 0.0 s; loops unwound 32 times with unwinding assertions",
++        "fresh": true,
++        "reproduced": null,
++        "replayedBy": null,
++        "assumedGaps": [],
++        "contractGaps": []
++      },
++      "verdict": "verified",
++      "seconds": 0.00697179,
++      "counterexample": null,
++      "problem": null,
++      "outcomeSha256": "d1a5531d62ebcf94f9712273aeae111d1de56ec2921fd6c261e4a08b2921056e"
++    },
++    "observable": {
++      "command": [
++        "prove",
++        "Output#observed(int)",
++        "--classes",
++        "caller",
++        "--classpath",
++        "/tmp/tmpaeq5bln_/parent/original.jar",
++        "--engine",
++        "native",
++        "--gaps",
++        "strict",
++        "--assume",
++        "n == 7",
++        "--assert",
++        "result",
++        "--timeout",
++        "60",
++        "--unwind",
++        "32",
++        "--max-array-length",
++        "96",
++        "--assume-system-out-sink",
++        "--json"
++      ],
++      "scope": {
++        "abstractCall": [],
++        "dispatch": "declared invocation owner and name, all descriptors",
++        "requireUnreached": false,
++        "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++        "stopAt": [],
++        "symbolicVisits": {
++          "java/io/PrintStream#print(I)V": 1
++        },
++        "systemOutSink": true,
++        "visitsAreWitnesses": false
++      },
++      "facts": {
++        "version": 1,
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "proof": null,
++        "fresh": true,
++        "reproduced": null,
++        "replayedBy": null,
++        "assumedGaps": [],
++        "contractGaps": []
++      },
++      "verdict": "unverifiable",
++      "seconds": 0.006249151,
++      "counterexample": null,
++      "problem": "outside the fragment: the output premise does not cover java/io/PrintStream.checkError()Z",
++      "outcomeSha256": "999c44b6525a423a96f6738889095f9d34a26c14eabe0688f998cc90909dc5f9"
++    },
++    "suppliedWriterPreserved": {
++      "command": [
++        "prove",
++        "Output#suppliedWriterPreserved(int)",
++        "--classes",
++        "caller",
++        "--classpath",
++        "/tmp/tmpaeq5bln_/parent/original.jar",
++        "--engine",
++        "native",
++        "--gaps",
++        "strict",
++        "--assume",
++        "n == 7",
++        "--assert",
++        "result",
++        "--timeout",
++        "60",
++        "--unwind",
++        "32",
++        "--max-array-length",
++        "96",
++        "--assume-system-out-sink",
++        "--json"
++      ],
++      "scope": {
++        "abstractCall": [],
++        "dispatch": "declared invocation owner and name, all descriptors",
++        "requireUnreached": false,
++        "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++        "stopAt": [],
++        "symbolicVisits": {
++          "java/io/PrintStream#print(I)V": 1
++        },
++        "systemOutSink": true,
++        "visitsAreWitnesses": false
++      },
++      "facts": {
++        "version": 1,
++        "verdict": "verified",
++        "complete": true,
++        "vacuity": "non-vacuous",
++        "proof": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state. jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int in 0.1 s; loops unwound 32 times with unwinding assertions",
++        "fresh": true,
++        "reproduced": null,
++        "replayedBy": null,
++        "assumedGaps": [],
++        "contractGaps": []
++      },
++      "verdict": "verified",
++      "seconds": 0.060501957,
++      "counterexample": null,
++      "problem": null,
++      "outcomeSha256": "01188c455909c357ddd93db0df23ac89ea6e2417678a155e0cd36a03fcb4fd02"
++    }
++  },
++  "priorReceipt": {
++    "path": "verification/experiments/jvmcontract-20/commons-cli.json",
++    "sha256": "534d5298408191fe408632a98e5c92feebc7e0d06b8ced4eae621d275b560a92",
++    "job": "20261214-062027-brief-20-cli-443-on-original-jars-and-ob-8b2772f8bc20"
++  },
++  "jdkRelease": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "deployment": "edc3276bb864673789430b0c8b792e0d83cf58a9726e1aad47273382a0ea28bc",
++  "explicitNewlineOriginal": {
++    "parent": {
++      "claim": {
++        "command": [
++          "prove",
++          "CompanionClaims#explicitNewlineOriginal(int)",
++          "--classes",
++          "companion",
++          "--classpath",
++          "/tmp/tmpaeq5bln_/parent/original.jar",
++          "--engine",
++          "native",
++          "--gaps",
++          "strict",
++          "--assume",
++          "padding >= 3 && padding <= 8",
++          "--assert",
++          "result",
++          "--timeout",
++          "60",
++          "--unwind",
++          "32",
++          "--max-array-length",
++          "96",
++          "--assume-system-out-sink",
++          "--json"
++        ],
++        "scope": {
++          "abstractCall": [],
++          "dispatch": "declared invocation owner and name, all descriptors",
++          "requireUnreached": false,
++          "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++          "stopAt": [],
++          "symbolicVisits": {
++            "java/io/PrintWriter#<init>(Ljava/io/OutputStream;)V": 2
++          },
++          "systemOutSink": true,
++          "visitsAreWitnesses": false
++        },
++        "facts": {
++          "version": 1,
++          "verdict": "unverifiable",
++          "complete": false,
++          "vacuity": null,
++          "proof": null,
++          "fresh": true,
++          "reproduced": null,
++          "replayedBy": null,
++          "assumedGaps": [],
++          "contractGaps": []
++        },
++        "verdict": "unverifiable",
++        "seconds": 0.023820444,
++        "counterexample": null,
++        "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;@jdk-21.0.13 (java.util.Collections.unmodifiableCollection(java.util.Collection) at org.apache.commons.cli.Options.getOptions:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "outcomeSha256": "803ba97a1a7f358d1d8bbbcc480dab052892482d29583684d407abbca7bcc7ce",
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;@jdk-21.0.13 (java.util.Collections.unmodifiableCollection(java.util.Collection) at org.apache.commons.cli.Options.getOptions:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++      },
++      "positive": {
++        "command": [
++          "prove",
++          "CompanionClaims#explicitNewlineOriginal(int)",
++          "--classes",
++          "companion",
++          "--classpath",
++          "/tmp/tmpaeq5bln_/parent/original.jar",
++          "--engine",
++          "native",
++          "--gaps",
++          "strict",
++          "--assume",
++          "padding == 5",
++          "--assert",
++          "result",
++          "--timeout",
++          "60",
++          "--unwind",
++          "32",
++          "--max-array-length",
++          "96",
++          "--assume-system-out-sink",
++          "--json"
++        ],
++        "scope": {
++          "abstractCall": [],
++          "dispatch": "declared invocation owner and name, all descriptors",
++          "requireUnreached": false,
++          "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++          "stopAt": [],
++          "symbolicVisits": {
++            "java/io/PrintWriter#<init>(Ljava/io/OutputStream;)V": 2
++          },
++          "systemOutSink": true,
++          "visitsAreWitnesses": false
++        },
++        "facts": {
++          "version": 1,
++          "verdict": "unverifiable",
++          "complete": false,
++          "vacuity": null,
++          "proof": null,
++          "fresh": true,
++          "reproduced": null,
++          "replayedBy": null,
++          "assumedGaps": [],
++          "contractGaps": []
++        },
++        "verdict": "unverifiable",
++        "seconds": 0.02942972,
++        "counterexample": null,
++        "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;@jdk-21.0.13 (java.util.Collections.unmodifiableCollection(java.util.Collection) at org.apache.commons.cli.Options.getOptions:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "outcomeSha256": "8c48c14dd11609f6d981a9f67c109f372115f913618af0c1397436ce2075a10d",
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;@jdk-21.0.13 (java.util.Collections.unmodifiableCollection(java.util.Collection) at org.apache.commons.cli.Options.getOptions:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++      },
++      "negative": {
++        "command": [
++          "prove",
++          "CompanionClaims#explicitNewlineOriginal(int)",
++          "--classes",
++          "companion",
++          "--classpath",
++          "/tmp/tmpaeq5bln_/parent/original.jar",
++          "--engine",
++          "native",
++          "--gaps",
++          "strict",
++          "--assume",
++          "padding == 5",
++          "--assert",
++          "false",
++          "--timeout",
++          "60",
++          "--unwind",
++          "32",
++          "--max-array-length",
++          "96",
++          "--assume-system-out-sink",
++          "--json"
++        ],
++        "scope": {
++          "abstractCall": [],
++          "dispatch": "declared invocation owner and name, all descriptors",
++          "requireUnreached": false,
++          "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++          "stopAt": [],
++          "symbolicVisits": {
++            "java/io/PrintWriter#<init>(Ljava/io/OutputStream;)V": 2
++          },
++          "systemOutSink": true,
++          "visitsAreWitnesses": false
++        },
++        "facts": {
++          "version": 1,
++          "verdict": "unverifiable",
++          "complete": false,
++          "vacuity": null,
++          "proof": null,
++          "fresh": true,
++          "reproduced": null,
++          "replayedBy": null,
++          "assumedGaps": [],
++          "contractGaps": []
++        },
++        "verdict": "unverifiable",
++        "seconds": 0.022749114,
++        "counterexample": null,
++        "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;@jdk-21.0.13 (java.util.Collections.unmodifiableCollection(java.util.Collection) at org.apache.commons.cli.Options.getOptions:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "outcomeSha256": "11e9fd6c1d1e81dd80ddc41bc97dca862e9cc68d4211dba6c84ee4129282b2ba",
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;@jdk-21.0.13 (java.util.Collections.unmodifiableCollection(java.util.Collection) at org.apache.commons.cli.Options.getOptions:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++      },
++      "qualified": false,
++      "jvm": [
++        "false",
++        "false",
++        "true",
++        "false",
++        "false",
++        "false"
++      ]
++    }
++  },
++  "explicitNewlineCorrected": {},
++  "correctedColumnClaim": {},
++  "standardLinesOriginal": {
++    "parent": {
++      "claim": {
++        "command": [
++          "prove",
++          "CompanionClaims#standardLinesOriginal(int)",
++          "--classes",
++          "companion",
++          "--classpath",
++          "/tmp/tmpaeq5bln_/parent/original.jar",
++          "--engine",
++          "native",
++          "--gaps",
++          "strict",
++          "--assume",
++          "padding >= 3 && padding <= 8",
++          "--assert",
++          "result",
++          "--timeout",
++          "60",
++          "--unwind",
++          "32",
++          "--max-array-length",
++          "96",
++          "--assume-system-out-sink",
++          "--json"
++        ],
++        "scope": {
++          "abstractCall": [],
++          "dispatch": "declared invocation owner and name, all descriptors",
++          "requireUnreached": false,
++          "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++          "stopAt": [],
++          "symbolicVisits": {
++            "java/io/PrintWriter#<init>(Ljava/io/OutputStream;)V": 4
++          },
++          "systemOutSink": true,
++          "visitsAreWitnesses": false
++        },
++        "facts": {
++          "version": 1,
++          "verdict": "unverifiable",
++          "complete": false,
++          "vacuity": null,
++          "proof": null,
++          "fresh": true,
++          "reproduced": null,
++          "replayedBy": null,
++          "assumedGaps": [],
++          "contractGaps": []
++        },
++        "verdict": "unverifiable",
++        "seconds": 0.026502223,
++        "counterexample": null,
++        "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;@jdk-21.0.13 (java.util.Collections.unmodifiableCollection(java.util.Collection) at org.apache.commons.cli.Options.getOptions:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "outcomeSha256": "b613513122073f314322f2379e34ac5fb8cf1414a481cf68e85367f56142e647",
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;@jdk-21.0.13 (java.util.Collections.unmodifiableCollection(java.util.Collection) at org.apache.commons.cli.Options.getOptions:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++      },
++      "positive": {
++        "command": [
++          "prove",
++          "CompanionClaims#standardLinesOriginal(int)",
++          "--classes",
++          "companion",
++          "--classpath",
++          "/tmp/tmpaeq5bln_/parent/original.jar",
++          "--engine",
++          "native",
++          "--gaps",
++          "strict",
++          "--assume",
++          "padding == 5",
++          "--assert",
++          "result",
++          "--timeout",
++          "60",
++          "--unwind",
++          "32",
++          "--max-array-length",
++          "96",
++          "--assume-system-out-sink",
++          "--json"
++        ],
++        "scope": {
++          "abstractCall": [],
++          "dispatch": "declared invocation owner and name, all descriptors",
++          "requireUnreached": false,
++          "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++          "stopAt": [],
++          "symbolicVisits": {
++            "java/io/PrintWriter#<init>(Ljava/io/OutputStream;)V": 4
++          },
++          "systemOutSink": true,
++          "visitsAreWitnesses": false
++        },
++        "facts": {
++          "version": 1,
++          "verdict": "unverifiable",
++          "complete": false,
++          "vacuity": null,
++          "proof": null,
++          "fresh": true,
++          "reproduced": null,
++          "replayedBy": null,
++          "assumedGaps": [],
++          "contractGaps": []
++        },
++        "verdict": "unverifiable",
++        "seconds": 0.025273919,
++        "counterexample": null,
++        "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;@jdk-21.0.13 (java.util.Collections.unmodifiableCollection(java.util.Collection) at org.apache.commons.cli.Options.getOptions:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "outcomeSha256": "089918118d756b0a893baf885c2b9272abefaee69e1c764d9b896f1f5ed17935",
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;@jdk-21.0.13 (java.util.Collections.unmodifiableCollection(java.util.Collection) at org.apache.commons.cli.Options.getOptions:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++      },
++      "negative": {
++        "command": [
++          "prove",
++          "CompanionClaims#standardLinesOriginal(int)",
++          "--classes",
++          "companion",
++          "--classpath",
++          "/tmp/tmpaeq5bln_/parent/original.jar",
++          "--engine",
++          "native",
++          "--gaps",
++          "strict",
++          "--assume",
++          "padding == 5",
++          "--assert",
++          "false",
++          "--timeout",
++          "60",
++          "--unwind",
++          "32",
++          "--max-array-length",
++          "96",
++          "--assume-system-out-sink",
++          "--json"
++        ],
++        "scope": {
++          "abstractCall": [],
++          "dispatch": "declared invocation owner and name, all descriptors",
++          "requireUnreached": false,
++          "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++          "stopAt": [],
++          "symbolicVisits": {
++            "java/io/PrintWriter#<init>(Ljava/io/OutputStream;)V": 4
++          },
++          "systemOutSink": true,
++          "visitsAreWitnesses": false
++        },
++        "facts": {
++          "version": 1,
++          "verdict": "unverifiable",
++          "complete": false,
++          "vacuity": null,
++          "proof": null,
++          "fresh": true,
++          "reproduced": null,
++          "replayedBy": null,
++          "assumedGaps": [],
++          "contractGaps": []
++        },
++        "verdict": "unverifiable",
++        "seconds": 0.030241125,
++        "counterexample": null,
++        "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;@jdk-21.0.13 (java.util.Collections.unmodifiableCollection(java.util.Collection) at org.apache.commons.cli.Options.getOptions:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "outcomeSha256": "5428413bc59432c8d8e372d1f4d4cff7112919059572e974b22f3fb75ac0102a",
++        "firstBlocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.util.Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;@jdk-21.0.13 (java.util.Collections.unmodifiableCollection(java.util.Collection) at org.apache.commons.cli.Options.getOptions:279). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)"
++      },
++      "qualified": false,
++      "jvmLf": [
++        "false",
++        "false",
++        "true",
++        "false",
++        "false",
++        "false"
++      ],
++      "jvmCrlf": [
++        "false",
++        "false",
++        "true",
++        "false",
++        "false",
++        "false"
++      ]
++    }
++  }
++}

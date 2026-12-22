@@ -1,0 +1,428 @@
+{
+  "schema": "lean-kernel-recipe/v1",
+  "tool": "tool:lean-4.36.0",
+  "policy": "foundational-v1",
+  "id": "xxh32-checksum-view/v1",
+  "algorithm": "xxh32",
+  "property": "Live Checksum view over the XXH32 stripe stream: 28-bit versus 32-bit unsigned widening, high-nibble preservation condition, single-byte and slice updates, bidirectional resets, and registered seed-zero vectors",
+  "parameters": {
+    "wordBits": 32,
+    "byteBits": 8,
+    "stripeBytes": 16,
+    "viewBits": 64
+  },
+  "application": "xxh32-checksum-view/v1",
+  "prerequisites": [
+    "the receiver relation of StreamingXXHash32JavaSafe across every live tail length, update chunk shape, read and reset",
+    "the wrapper binding of StreamingXXHash32.asChecksum() (StreamingXXHash32$1.this$0) and its live delegation checks"
+  ],
+  "modules": [
+    {
+      "name": "StripeStream",
+      "source": "lib/benchmark/stripe-stream/StripeStream.lean",
+      "sha256": "eb43cd9fcd801f4759ce215e0dc5b67c7a79eb3a80d4aa375c5d9b7210996c5f",
+      "imports": [],
+      "open": [
+        "StripeStream"
+      ]
+    },
+    {
+      "name": "StripeWords",
+      "imports": [
+        "StripeStream"
+      ],
+      "open": [
+        "StripeStream",
+        "StripeWords"
+      ],
+      "sha256": "48c6a5f30deff9881353488572270396ee4770a4e8d04ce52143e2a4a684eb5e",
+      "generator": {
+        "program": "verification/experiments/proof-follow-ups/stripe_lean.py",
+        "arguments": [],
+        "template": "stripe-words/checker-forms",
+        "inputs": {
+          "verification/experiments/proof-follow-ups/stripe_lean.py": "538a8c9a608a2094f609cd1b0e3536409ae714a226aef28fdd0ab53da25ff124",
+          "verification/experiments/proof-follow-ups/stripe_relation.py": "13b0129bfbf25ac6f3ae4bfaee4a0bf1c87c196b24e254ae6c064f090369c669",
+          "verification/experiments/proof-follow-ups/stream_machine.py": "c97a20ff8b434bb8394596738a4b12bc545cbdca982c5c580763efb64b6bb981"
+        }
+      }
+    },
+    {
+      "name": "ChecksumView",
+      "source": "lib/benchmark/stripe-stream/ChecksumView.lean",
+      "sha256": "6b405498496edde2d2ba8d3465f173d0fe737798b938ed7b3341d400650de7d7",
+      "imports": [
+        "StripeStream",
+        "StripeWords"
+      ],
+      "open": [
+        "StripeStream",
+        "ChecksumView"
+      ]
+    }
+  ],
+  "declarations": [
+    {
+      "name": "StripeStream.fold_stripes",
+      "module": "StripeStream",
+      "type": "∀ (xs : List Byte) (l : Lanes) (f : Bool), xs.foldl push ⟨l, f, []⟩ = ⟨(stripes l xs).1, f || decide (16 ≤ xs.length), (stripes l xs).2⟩"
+    },
+    {
+      "name": "StripeStream.update_scan",
+      "module": "StripeStream",
+      "type": "∀ (seed : Word) (l : Lanes) (f : Bool) (total : Nat) (t xs : List Byte), t.length < 16 → update ⟨seed, ⟨l, f, t⟩, total⟩ xs = ⟨seed, ⟨(stripes l (t ++ xs)).1, f || decide (16 ≤ (t ++ xs).length), (stripes l (t ++ xs)).2⟩, total + xs.length⟩"
+    },
+    {
+      "name": "StripeStream.all_partitions",
+      "module": "StripeStream",
+      "type": "∀ (s : State) (parts : List (List Byte)), parts.foldl update s = update s parts.flatten"
+    },
+    {
+      "name": "StripeStream.stream_digest",
+      "module": "StripeStream",
+      "type": "∀ (parts : List (List Byte)) (seed : Word), value (parts.foldl update (start seed)) = oneShot parts.flatten seed"
+    },
+    {
+      "name": "StripeStream.reset_digest",
+      "module": "StripeStream",
+      "type": "∀ (before : State) (parts : List (List Byte)), value (parts.foldl update (reset before)) = oneShot parts.flatten before.seed"
+    },
+    {
+      "name": "StripeStream.folded_iff_length",
+      "module": "StripeStream",
+      "type": "∀ (xs : List Byte) (seed : Word), (update (start seed) xs).core.folded = decide (16 ≤ xs.length) ∧ (update (start seed) xs).total = xs.length"
+    },
+    {
+      "name": "StripeStream.lane_digest",
+      "module": "StripeStream",
+      "type": "∀ (parts : List (List Byte)) (seed : Word), laneValue (parts.foldl update (start seed)) = oneShot parts.flatten seed"
+    },
+    {
+      "name": "StripeStream.total_digest",
+      "module": "StripeStream",
+      "type": "∀ (parts : List (List Byte)) (seed : Word), totalValue (parts.foldl update (start seed)) = oneShot parts.flatten seed"
+    },
+    {
+      "name": "StripeStream.length_test_digest",
+      "module": "StripeStream",
+      "type": "∀ (parts : List (List Byte)) (seed : Word), parts.flatten.length ≠ 16 → parts.flatten.length < 2 ^ 31 → lengthValue (parts.foldl update (start seed)) = oneShot parts.flatten seed"
+    },
+    {
+      "name": "StripeStream.empty_vector",
+      "module": "StripeStream",
+      "type": "oneShot [] 0 = 0x02cc5d05"
+    },
+    {
+      "name": "StripeStream.boundary_vector",
+      "module": "StripeStream",
+      "type": "oneShot (payload 16) 0 = 0xf4379fd5 ∧ lengthValue (update (start 0) (payload 16)) = 0x7e130e81"
+    },
+    {
+      "name": "StripeStream.neighbour_vectors",
+      "module": "StripeStream",
+      "type": "oneShot (payload 15) 0 = 0xd42dac75 ∧ oneShot (payload 17) 0 = 0x7b6fd715"
+    },
+    {
+      "name": "StripeWords.byte_mask",
+      "module": "StripeWords",
+      "type": "∀ b : Byte, (b.signExtend 32) &&& (0x000000ff : BitVec 32) = b.zeroExtend 32"
+    },
+    {
+      "name": "StripeWords.byte_store",
+      "module": "StripeWords",
+      "type": "∀ b : Byte, (b.signExtend 32).setWidth 8 = b"
+    },
+    {
+      "name": "StripeWords.long_byte_mask",
+      "module": "StripeWords",
+      "type": "∀ b : Byte, (b.signExtend 64) &&& (0x00000000000000ff : BitVec 64) = b.zeroExtend 64"
+    },
+    {
+      "name": "StripeWords.sign_twice",
+      "module": "StripeWords",
+      "type": "∀ b : Byte, (b.signExtend 32).signExtend 64 = b.signExtend 64"
+    },
+    {
+      "name": "StripeWords.unsigned_widening",
+      "module": "StripeWords",
+      "type": "∀ (h : Word), (h.signExtend 64) &&& (0x00000000ffffffff : BitVec 64) = h.zeroExtend 64"
+    },
+    {
+      "name": "StripeWords.long_count",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t : BitVec 64), ((h.signExtend 64) + t).setWidth 32 = h + t.setWidth 32"
+    },
+    {
+      "name": "StripeWords.low_mask",
+      "module": "StripeWords",
+      "type": "∀ (x : BitVec 64), (x &&& (0x00000000ffffffff : BitVec 64)).setWidth 32 = x.setWidth 32"
+    },
+    {
+      "name": "StripeWords.low_or",
+      "module": "StripeWords",
+      "type": "∀ (x y : BitVec 64), (x ||| y).setWidth 32 = x.setWidth 32 ||| y.setWidth 32"
+    },
+    {
+      "name": "StripeWords.low_shift",
+      "module": "StripeWords",
+      "type": "∀ (x : BitVec 64) (k : Nat), (x <<< k).setWidth 32 = x.setWidth 32 <<< k"
+    },
+    {
+      "name": "StripeWords.low_zext",
+      "module": "StripeWords",
+      "type": "∀ (b : Byte), (b.zeroExtend 64).setWidth 32 = b.zeroExtend 32"
+    },
+    {
+      "name": "StripeWords.count_width",
+      "module": "StripeWords",
+      "type": "∀ (n : Nat), (BitVec.ofNat 64 n).setWidth 32 = BitVec.ofNat 32 n"
+    },
+    {
+      "name": "StripeWords.count_step",
+      "module": "StripeWords",
+      "type": "∀ (t n : Nat), BitVec.ofNat 32 (t + n) = BitVec.ofNat 32 t + BitVec.ofNat 32 n"
+    },
+    {
+      "name": "StripeWords.unit_laws_32",
+      "module": "StripeWords",
+      "type": "∀ (x : BitVec 32), x + 0 = x ∧ x - 0 = x ∧ (x ||| 0) = x ∧ (x ^^^ 0) = x ∧ x <<< 0 = x ∧ x >>> 0 = x ∧ x.sshiftRight 0 = x ∧ 0 + x = x ∧ (0 ||| x) = x ∧ (0 ^^^ x) = x"
+    },
+    {
+      "name": "StripeWords.unit_laws_64",
+      "module": "StripeWords",
+      "type": "∀ (x : BitVec 64), x + 0 = x ∧ x - 0 = x ∧ (x ||| 0) = x ∧ (x ^^^ 0) = x ∧ x <<< 0 = x ∧ x >>> 0 = x ∧ x.sshiftRight 0 = x ∧ 0 + x = x ∧ (0 ||| x) = x ∧ (0 ^^^ x) = x"
+    },
+    {
+      "name": "StripeWords.widening_differs",
+      "module": "StripeWords",
+      "type": "(0x80000000 : BitVec 32).signExtend 64 ≠ (0x80000000 : BitVec 32).zeroExtend 64"
+    },
+    {
+      "name": "StripeWords.rotation",
+      "module": "StripeWords",
+      "type": "∀ (h : Word), ((h <<< 13) ||| (h >>> 19)) = h.rotateLeft 13"
+    },
+    {
+      "name": "StripeWords.load_shape",
+      "module": "StripeWords",
+      "type": "∀ (b0 b1 b2 b3 : Byte), ((((b0.zeroExtend 32) ||| ((b1.zeroExtend 32) <<< 8)) ||| ((b2.zeroExtend 32) <<< 16)) ||| ((b3.zeroExtend 32) <<< 24)) = le32 b0 b1 b2 b3"
+    },
+    {
+      "name": "StripeWords.round_shape",
+      "module": "StripeWords",
+      "type": "∀ (acc w : Word), ((((acc + (w * (0x85ebca77 : BitVec 32))) <<< 13) ||| ((acc + (w * (0x85ebca77 : BitVec 32))) >>> 19)) * (0x9e3779b1 : BitVec 32)) = round acc w"
+    },
+    {
+      "name": "StripeWords.stripe_shape",
+      "module": "StripeWords",
+      "type": "∀ (l : Lanes) (b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 : Byte), stripe l [b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15] = ⟨round l.a (le32 b0 b1 b2 b3), round l.b (le32 b4 b5 b6 b7), round l.c (le32 b8 b9 b10 b11), round l.d (le32 b12 b13 b14 b15)⟩"
+    },
+    {
+      "name": "StripeWords.seeded_shape",
+      "module": "StripeWords",
+      "type": "∀ (seed : Word), (⟨((seed + (0x9e3779b1 : BitVec 32)) + (0x85ebca77 : BitVec 32)), (seed + (0x85ebca77 : BitVec 32)), seed, (seed - (0x9e3779b1 : BitVec 32))⟩ : Lanes) = seeded seed"
+    },
+    {
+      "name": "StripeWords.converge_shape",
+      "module": "StripeWords",
+      "type": "∀ (a b c d : Word), (((((a <<< 1) ||| (a >>> 31)) + ((b <<< 7) ||| (b >>> 25))) + ((c <<< 12) ||| (c >>> 20))) + ((d <<< 18) ||| (d >>> 14))) = converge ⟨a, b, c, d⟩"
+    },
+    {
+      "name": "StripeWords.unfolded_shape",
+      "module": "StripeWords",
+      "type": "∀ (seed : Word), (seed + (0x165667b1 : BitVec 32)) = seed + P5"
+    },
+    {
+      "name": "StripeWords.tail_word_shape",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (b0 b1 b2 b3 : Byte), ((((h + (((((b0.zeroExtend 32) ||| ((b1.zeroExtend 32) <<< 8)) ||| ((b2.zeroExtend 32) <<< 16)) ||| ((b3.zeroExtend 32) <<< 24)) * (0xc2b2ae3d : BitVec 32))) <<< 17) ||| ((h + (((((b0.zeroExtend 32) ||| ((b1.zeroExtend 32) <<< 8)) ||| ((b2.zeroExtend 32) <<< 16)) ||| ((b3.zeroExtend 32) <<< 24)) * (0xc2b2ae3d : BitVec 32))) >>> 15)) * (0x27d4eb2f : BitVec 32)) = tailWord h b0 b1 b2 b3"
+    },
+    {
+      "name": "StripeWords.tail_byte_shape",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (b0 : Byte), ((((h + ((b0.zeroExtend 32) * (0x165667b1 : BitVec 32))) <<< 11) ||| ((h + ((b0.zeroExtend 32) * (0x165667b1 : BitVec 32))) >>> 21)) * (0x9e3779b1 : BitVec 32)) = tailByte h b0"
+    },
+    {
+      "name": "StripeWords.avalanche_shape",
+      "module": "StripeWords",
+      "type": "∀ (h : Word), (((((h ^^^ (h >>> 15)) * (0x85ebca77 : BitVec 32)) ^^^ (((h ^^^ (h >>> 15)) * (0x85ebca77 : BitVec 32)) >>> 13)) * (0xc2b2ae3d : BitVec 32)) ^^^ (((((h ^^^ (h >>> 15)) * (0x85ebca77 : BitVec 32)) ^^^ (((h ^^^ (h >>> 15)) * (0x85ebca77 : BitVec 32)) >>> 13)) * (0xc2b2ae3d : BitVec 32)) >>> 16)) = avalanche h"
+    },
+    {
+      "name": "StripeWords.consume_shape_0",
+      "module": "StripeWords",
+      "type": "∀ (h : Word), consume h [] = h"
+    },
+    {
+      "name": "StripeWords.consume_shape_1",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 : Byte), consume h [t0] = (tailByte h t0)"
+    },
+    {
+      "name": "StripeWords.consume_shape_2",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 : Byte), consume h [t0, t1] = (tailByte (tailByte h t0) t1)"
+    },
+    {
+      "name": "StripeWords.consume_shape_3",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 : Byte), consume h [t0, t1, t2] = (tailByte (tailByte (tailByte h t0) t1) t2)"
+    },
+    {
+      "name": "StripeWords.consume_shape_4",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 : Byte), consume h [t0, t1, t2, t3] = (tailWord h t0 t1 t2 t3)"
+    },
+    {
+      "name": "StripeWords.consume_shape_5",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 : Byte), consume h [t0, t1, t2, t3, t4] = (tailByte (tailWord h t0 t1 t2 t3) t4)"
+    },
+    {
+      "name": "StripeWords.consume_shape_6",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 : Byte), consume h [t0, t1, t2, t3, t4, t5] = (tailByte (tailByte (tailWord h t0 t1 t2 t3) t4) t5)"
+    },
+    {
+      "name": "StripeWords.consume_shape_7",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6] = (tailByte (tailByte (tailByte (tailWord h t0 t1 t2 t3) t4) t5) t6)"
+    },
+    {
+      "name": "StripeWords.consume_shape_8",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7] = (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7)"
+    },
+    {
+      "name": "StripeWords.consume_shape_9",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 t8 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7, t8] = (tailByte (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7) t8)"
+    },
+    {
+      "name": "StripeWords.consume_shape_10",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9] = (tailByte (tailByte (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7) t8) t9)"
+    },
+    {
+      "name": "StripeWords.consume_shape_11",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10] = (tailByte (tailByte (tailByte (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7) t8) t9) t10)"
+    },
+    {
+      "name": "StripeWords.consume_shape_12",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11] = (tailWord (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7) t8 t9 t10 t11)"
+    },
+    {
+      "name": "StripeWords.consume_shape_13",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 t12 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12] = (tailByte (tailWord (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7) t8 t9 t10 t11) t12)"
+    },
+    {
+      "name": "StripeWords.consume_shape_14",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 t12 t13 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13] = (tailByte (tailByte (tailWord (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7) t8 t9 t10 t11) t12) t13)"
+    },
+    {
+      "name": "StripeWords.consume_shape_15",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 t12 t13 t14 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14] = (tailByte (tailByte (tailByte (tailWord (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7) t8 t9 t10 t11) t12) t13) t14)"
+    },
+    {
+      "name": "StripeWords.stripes_shape_16",
+      "module": "StripeWords",
+      "type": "∀ (l : Lanes) (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 : Byte), stripes l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15] = ((stripe l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15]), [])"
+    },
+    {
+      "name": "StripeWords.stripes_shape_17",
+      "module": "StripeWords",
+      "type": "∀ (l : Lanes) (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 : Byte), stripes l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16] = ((stripe l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15]), [x16])"
+    },
+    {
+      "name": "StripeWords.stripes_shape_32",
+      "module": "StripeWords",
+      "type": "∀ (l : Lanes) (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : Byte), stripes l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31] = ((stripe (stripe l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15]) [x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31]), [])"
+    },
+    {
+      "name": "StripeWords.stripes_shape_33",
+      "module": "StripeWords",
+      "type": "∀ (l : Lanes) (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 x32 : Byte), stripes l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31, x32] = ((stripe (stripe l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15]) [x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31]), [x32])"
+    },
+    {
+      "name": "StripeWords.lane_read",
+      "module": "StripeWords",
+      "type": "∀ (seed : Word) (l : Lanes) (f : Bool) (total : Nat) (tail : List Byte), laneValue ⟨seed, ⟨l, f, tail⟩, total⟩ = avalanche (consume ((if f then converge l else l.c + P5) + BitVec.ofNat 32 total) tail)"
+    },
+    {
+      "name": "StripeWords.flag_read",
+      "module": "StripeWords",
+      "type": "∀ (seed : Word) (l : Lanes) (f : Bool) (total : Nat) (tail : List Byte), value ⟨seed, ⟨l, f, tail⟩, total⟩ = avalanche (consume ((if f then converge l else seed + P5) + BitVec.ofNat 32 total) tail)"
+    },
+    {
+      "name": "StripeWords.total_read",
+      "module": "StripeWords",
+      "type": "∀ (seed : Word) (l : Lanes) (f : Bool) (total : Nat) (tail : List Byte), totalValue ⟨seed, ⟨l, f, tail⟩, total⟩ = avalanche (consume ((if 16 ≤ total then converge l else seed + P5) + BitVec.ofNat 32 total) tail)"
+    },
+    {
+      "name": "StripeWords.length_read",
+      "module": "StripeWords",
+      "type": "∀ (seed : Word) (l : Lanes) (f : Bool) (total : Nat) (tail : List Byte), lengthValue ⟨seed, ⟨l, f, tail⟩, total⟩ = avalanche (consume ((if BitVec.slt 16 (BitVec.ofNat 32 total) then converge l else l.c + P5) + BitVec.ofNat 32 total) tail)"
+    },
+    {
+      "name": "ChecksumView.view32_widening",
+      "module": "ChecksumView",
+      "type": "∀ (h : Word), (h.signExtend 64) &&& (0x00000000ffffffff : BitVec 64) = h.zeroExtend 64"
+    },
+    {
+      "name": "ChecksumView.low_sext32",
+      "module": "ChecksumView",
+      "type": "∀ (x : Word), (x.signExtend 64).setWidth 32 = x"
+    },
+    {
+      "name": "ChecksumView.mask28_widening",
+      "module": "ChecksumView",
+      "type": "∀ (h : Word), (h.signExtend 64) &&& (0x000000000fffffff : BitVec 64) = (h &&& (0x0fffffff : Word)).zeroExtend 64"
+    },
+    {
+      "name": "ChecksumView.view32_digest",
+      "module": "ChecksumView",
+      "type": "∀ (parts : List (List Byte)) (seed : Word), view32 (parts.foldl update (start seed)) = (oneShot parts.flatten seed).zeroExtend 64"
+    },
+    {
+      "name": "ChecksumView.view28_digest",
+      "module": "ChecksumView",
+      "type": "∀ (parts : List (List Byte)) (seed : Word), view28 (parts.foldl update (start seed)) = ((oneShot parts.flatten seed) &&& (0x0fffffff : Word)).zeroExtend 64"
+    },
+    {
+      "name": "ChecksumView.high_nibble_preserved_iff",
+      "module": "ChecksumView",
+      "type": "∀ (h : Word), ((h.signExtend 64) &&& (0x000000000fffffff : BitVec 64) = h.zeroExtend 64) ↔ h >>> 28 = 0"
+    },
+    {
+      "name": "ChecksumView.update_int_low_byte",
+      "module": "ChecksumView",
+      "type": "∀ (s : State) (arg : Word), updateByte s arg = update s [(arg &&& (0x000000ff : Word)).setWidth 8]"
+    },
+    {
+      "name": "ChecksumView.view_reset_digest",
+      "module": "ChecksumView",
+      "type": "∀ (before : State) (parts : List (List Byte)), view32 (parts.foldl update (reset before)) = (oneShot parts.flatten before.seed).zeroExtend 64 ∧ view28 (parts.foldl update (reset before)) = ((oneShot parts.flatten before.seed) &&& (0x0fffffff : Word)).zeroExtend 64"
+    },
+    {
+      "name": "ChecksumView.vector_seed0_byte00",
+      "module": "ChecksumView",
+      "type": "oneShot [0x00] 0 = 0xcf65b03e ∧ view28 (update (start 0) [0x00]) = 0x000000000f65b03e ∧ view32 (update (start 0) [0x00]) = 0x00000000cf65b03e"
+    },
+    {
+      "name": "ChecksumView.vector_seed0_byte07",
+      "module": "ChecksumView",
+      "type": "oneShot [0x07] 0 = 0x002e0d32 ∧ view28 (update (start 0) [0x07]) = 0x00000000002e0d32 ∧ view32 (update (start 0) [0x07]) = 0x00000000002e0d32"
+    }
+  ],
+  "control": {
+    "module": "ChecksumView",
+    "imports": [
+      "StripeStream"
+    ],
+    "proposition": "ChecksumView.view28 (StripeStream.update (StripeStream.start 0) [0x00]) = 0x00000000cf65b03e"
+  }
+}

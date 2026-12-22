@@ -1,0 +1,664 @@
+{
+  "schema": "cold-factory-after/v1",
+  "job": "20261222-153000-registered-schedule-cold-factory-after-56f5a03c",
+  "libTree": "5335ac77d4cf4d4925bb594a70414ccd01ead090",
+  "readiness": "06e8d8264ad72f64485a2042c5668f0f1a594df6cf4a2708a251c2a779be71a4",
+  "pinnedCpus": 1,
+  "checkerSha256": "26eb068138264f0a2fed6773513667eadeba450517329db01aaea0842de1486c",
+  "releases": {
+    "lz4-1.7.1": {
+      "release": "1.7.1",
+      "jarSha256": "f1167a45d4b8002053670ef6991ca66d1bab9dcc03e4ef00183674d2f3fb9cac",
+      "caller": {
+        "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+        "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
+      },
+      "previousStopSite": "net.jpountz.xxhash.XXHashFactory.classInstance:164",
+      "javaSafeBindings": {
+        "net.jpountz.xxhash.XXHash32JavaSafe": {
+          "instanceClass": "net.jpountz.xxhash.XXHash32JavaSafe",
+          "codeSource": "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
+          "loader": "application",
+          "classSha256": "f1dd01b1a05a5f85873ff9e2d249e360a7779291cef2980b3b68a3c36519f4e0"
+        },
+        "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory": {
+          "instanceClass": "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
+          "codeSource": "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
+          "loader": "application",
+          "classSha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57"
+        },
+        "net.jpountz.xxhash.XXHash64JavaSafe": {
+          "instanceClass": "net.jpountz.xxhash.XXHash64JavaSafe",
+          "codeSource": "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
+          "loader": "application",
+          "classSha256": "03adc230266e57ff632f4a2a4a7dfcd2dde3c5b56d31ff7483e36ba3befd0e2a"
+        },
+        "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory": {
+          "instanceClass": "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
+          "codeSource": "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.7.1/lz4-java-1.7.1.jar",
+          "loader": "application",
+          "classSha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653"
+        }
+      },
+      "focusedLookupAndRead": {
+        "exit": 0,
+        "wallSeconds": 0.0379,
+        "cpuSeconds": 0.0333,
+        "searchSeconds": 0.012855376,
+        "verdict": "verified",
+        "reuse": null,
+        "facts": {
+          "version": 1,
+          "verdict": "verified",
+          "complete": true,
+          "vacuity": "non-vacuous",
+          "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over  in 0.0 s; loops unwound 64 times with unwinding assertions",
+          "fresh": true,
+          "reproduced": null,
+          "replayedBy": null,
+          "assumedGaps": [],
+          "contractGaps": []
+        },
+        "counterexample": null,
+        "problem": "",
+        "outcomeSha256": "80030c563b7af74d1898c349dbe230ddbb93907f369727bc586af80ef28bb1ae"
+      },
+      "controls": {
+        "absentFieldAndClass": {
+          "exit": 0,
+          "wallSeconds": 0.029,
+          "cpuSeconds": 0.0272,
+          "searchSeconds": 0.008972429,
+          "verdict": "verified",
+          "reuse": null,
+          "facts": {
+            "version": 1,
+            "verdict": "verified",
+            "complete": true,
+            "vacuity": "non-vacuous",
+            "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over  in 0.0 s; loops unwound 64 times with unwinding assertions",
+            "fresh": true,
+            "reproduced": null,
+            "replayedBy": null,
+            "assumedGaps": [],
+            "contractGaps": []
+          },
+          "counterexample": null,
+          "problem": "",
+          "outcomeSha256": "e368fc64749909d90a6648f3e9259097b5b2ed00bb71e7e33719dd3c6361b925"
+        },
+        "failingInitializer": {
+          "exit": 0,
+          "wallSeconds": 0.0296,
+          "cpuSeconds": 0.0278,
+          "searchSeconds": 0.009438334,
+          "verdict": "verified",
+          "reuse": null,
+          "facts": {
+            "version": 1,
+            "verdict": "verified",
+            "complete": true,
+            "vacuity": "non-vacuous",
+            "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over  in 0.0 s; loops unwound 64 times with unwinding assertions",
+            "fresh": true,
+            "reproduced": null,
+            "replayedBy": null,
+            "assumedGaps": [],
+            "contractGaps": []
+          },
+          "counterexample": null,
+          "problem": "",
+          "outcomeSha256": "367636a66260ba18451dc807f3f68402a8989c7f7b24bdc24da8f26870f4043a"
+        },
+        "crossPackageInaccessible": {
+          "exit": 0,
+          "wallSeconds": 0.031,
+          "cpuSeconds": 0.0292,
+          "searchSeconds": 0.009363207,
+          "verdict": "verified",
+          "reuse": null,
+          "facts": {
+            "version": 1,
+            "verdict": "verified",
+            "complete": true,
+            "vacuity": "non-vacuous",
+            "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over  in 0.0 s; loops unwound 64 times with unwinding assertions",
+            "fresh": true,
+            "reproduced": null,
+            "replayedBy": null,
+            "assumedGaps": [],
+            "contractGaps": []
+          },
+          "counterexample": null,
+          "problem": "",
+          "outcomeSha256": "4f6ca406563418667bf0e6b99e1c72661f0d9284f25894c87da98d52712fa03f"
+        },
+        "reversedSelfCheck": {
+          "exit": 1,
+          "wallSeconds": 0.1089,
+          "cpuSeconds": 0.1043,
+          "searchSeconds": 0.011115023,
+          "verdict": "violation",
+          "reuse": null,
+          "facts": {
+            "version": 1,
+            "verdict": "violation",
+            "complete": false,
+            "vacuity": null,
+            "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain ",
+            "fresh": true,
+            "reproduced": true,
+            "replayedBy": "jvm",
+            "assumedGaps": [],
+            "contractGaps": []
+          },
+          "counterexample": {
+            "input": "reversedSelfCheckControl()",
+            "outcome": "throws AssertionError",
+            "values": [],
+            "shrink_runs": 0,
+            "inputs": [],
+            "call": {
+              "class": "net.jpountz.xxhash.ColdFactoryProbe",
+              "class_file": "net/jpountz/xxhash/ColdFactoryProbe.class",
+              "classes": "after",
+              "method": "reversedSelfCheckControl",
+              "descriptor": "()Z",
+              "static": true,
+              "arguments": []
+            }
+          },
+          "problem": "",
+          "outcomeSha256": "0d5f908a8743dcf9e90e49f39e12a81b98f21eae495582ee88e97c164f71ee8b"
+        },
+        "platformLoader": {
+          "exit": 1,
+          "wallSeconds": 0.0286,
+          "cpuSeconds": 0.0267,
+          "searchSeconds": 0.007249126,
+          "verdict": "unverifiable",
+          "reuse": null,
+          "facts": {
+            "version": 1,
+            "verdict": "unverifiable",
+            "complete": false,
+            "vacuity": null,
+            "proof": null,
+            "fresh": true,
+            "reproduced": null,
+            "replayedBy": null,
+            "assumedGaps": [],
+            "contractGaps": []
+          },
+          "counterexample": null,
+          "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.ClassLoader.getPlatformClassLoader()Ljava/lang/ClassLoader;@jdk-21.0.13 (java.lang.ClassLoader.getPlatformClassLoader() at net.jpountz.xxhash.ColdFactoryProbe.platformLoaderControl:98). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "outcomeSha256": "2d80393854607d970847e4cf938dadf05bce8bfa3646628c8eabcd2f5b6b54e0"
+        },
+        "wrongLoaderParameter": {
+          "exit": 1,
+          "wallSeconds": 0.0066,
+          "cpuSeconds": 0.0045,
+          "searchSeconds": null,
+          "verdict": "unverifiable",
+          "reuse": null,
+          "facts": {
+            "version": 1,
+            "verdict": "unverifiable",
+            "complete": null,
+            "vacuity": null,
+            "proof": null,
+            "fresh": null,
+            "reproduced": null,
+            "replayedBy": null,
+            "assumedGaps": [],
+            "contractGaps": []
+          },
+          "counterexample": null,
+          "problem": "parameter foreign has type java.lang.ClassLoader; the symbolic verifier handles primitive parameters, arrays of integral or boolean elements, and objects of application classes made by their constructor. Finite types (enums, booleans) are covered by behavioural contracts.",
+          "outcomeSha256": "f7696c9adb9791f587c6c9ba11c0a1276f32bf4293846c8940f5297f1911da7d"
+        },
+        "shadowingJarAndCacheInvalidation": {
+          "shadowClassSha256": "17029159812469ccc39ec8f184b9c30f7a32e8dfaa1f609ad134f9f9f975a3db",
+          "releaseFirstCold": {
+            "exit": 0,
+            "wallSeconds": 0.1508,
+            "cpuSeconds": 0.1472,
+            "searchSeconds": 0.007135128,
+            "verdict": "verified",
+            "reuse": null,
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over  in 0.0 s; loops unwound 64 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "counterexample": null,
+            "problem": "",
+            "outcomeSha256": "c079414b31b0b5f371ef31f1053684d8dfc24d658cc8d655cc3a223fd4caacf5"
+          },
+          "releaseFirstCached": {
+            "exit": 0,
+            "wallSeconds": 0.1159,
+            "cpuSeconds": 0.1143,
+            "searchSeconds": null,
+            "verdict": "verified",
+            "reuse": {
+              "kind": "exact",
+              "key": "sha256:8f3e765b0ae3b3294217b25c12ef80a6d90a878c34d609d331e8556924111c86",
+              "from": "jvmcontract 0.1.0 (sha256:26eb06813826), prove --engine native, at 2026-12-22T15:40:11Z, on /tmp/cold-factory-after-oilowtf2/lz4-1.7.1/probe"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "reused from the proof cache (property claim sha256:8f3e765b0ae3b3294217b25c12ef80a6d90a878c34d609d331e8556924111c86, jvmcontract 0.1.0 (sha256:26eb06813826), prove --engine native, at 2026-12-22T15:40:11Z, on /tmp/cold-factory-after-oilowtf2/lz4-1.7.1/probe): jvmcontract's own checker (CaDiCaL): 1 properties proved over  in 0.0 s; loops unwound 64 times with unwinding assertions",
+              "fresh": false,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "counterexample": null,
+            "problem": "",
+            "outcomeSha256": "5f70103426dd2c8d9d0183c9796b4ad68808785b6addcf1430e4f77d48395d82"
+          },
+          "shadowFirstInvalidated": {
+            "exit": 1,
+            "wallSeconds": 0.1382,
+            "cpuSeconds": 0.1365,
+            "searchSeconds": 0.008046291,
+            "verdict": "violation",
+            "reuse": null,
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain ",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "jvm",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "counterexample": {
+              "input": "releaseProviderSelected()",
+              "outcome": "false",
+              "values": [],
+              "shrink_runs": 0,
+              "inputs": [],
+              "call": {
+                "class": "net.jpountz.xxhash.ColdFactoryProbe",
+                "class_file": "net/jpountz/xxhash/ColdFactoryProbe.class",
+                "classes": "after",
+                "method": "releaseProviderSelected",
+                "descriptor": "()Z",
+                "static": true,
+                "arguments": []
+              }
+            },
+            "problem": "",
+            "outcomeSha256": "d9256e82cc6292808486ab47ca8c6e54bf99a03faa9fc8088a3c019b08777594"
+          }
+        }
+      },
+      "originalEntry": {
+        "exit": 1,
+        "wallSeconds": 0.0393,
+        "cpuSeconds": 0.0377,
+        "searchSeconds": 0.022046269,
+        "verdict": "unverifiable",
+        "reuse": null,
+        "facts": {
+          "version": 1,
+          "verdict": "unverifiable",
+          "complete": false,
+          "vacuity": null,
+          "proof": null,
+          "fresh": true,
+          "reproduced": null,
+          "replayedBy": null,
+          "assumedGaps": [],
+          "contractGaps": []
+        },
+        "counterexample": null,
+        "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.Random.<init>()V@jdk-21.0.13 (java.util.Random.<init>() at net.jpountz.xxhash.XXHashFactory.<init>:184). With --gaps assume it assumes instead that java.util.Random.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+        "outcomeSha256": "ccfad1ed1b60d3624c608c8105a6306d9e9e56f0fccafdad9dc0728aa5110ef9"
+      }
+    },
+    "lz4-1.8.0": {
+      "release": "1.8.0",
+      "jarSha256": "d74a3334fb35195009b338a951f918203d6bbca3d1d359033dc33edd1cadc9ef",
+      "caller": {
+        "streams/Partitions.class": "c0492871824ce1219467da92b85a119e2c5763109f34920a87a147b913109677",
+        "streams/Scalar32.class": "9c774b5024d723111b4ed4eb04dda36e249a82ad4ad378cd0cf70b1e1e636f1a"
+      },
+      "previousStopSite": "net.jpountz.xxhash.XXHashFactory.classInstance:166",
+      "javaSafeBindings": {
+        "net.jpountz.xxhash.XXHash32JavaSafe": {
+          "instanceClass": "net.jpountz.xxhash.XXHash32JavaSafe",
+          "codeSource": "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+          "loader": "application",
+          "classSha256": "fa19b6816b5b9059e58c7599cee2c3cfbc7d7af268362b83a28f3971f95a431e"
+        },
+        "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory": {
+          "instanceClass": "net.jpountz.xxhash.StreamingXXHash32JavaSafe$Factory",
+          "codeSource": "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+          "loader": "application",
+          "classSha256": "c3dc85416e6a1bc1669369de9c4c08bc844e2aac2e7edda74b397911854ddf57"
+        },
+        "net.jpountz.xxhash.XXHash64JavaSafe": {
+          "instanceClass": "net.jpountz.xxhash.XXHash64JavaSafe",
+          "codeSource": "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+          "loader": "application",
+          "classSha256": "5a4a1253e9e43b37a62f9dd349c824e6038fb903b8c1ac2787606dfbde32bf6a"
+        },
+        "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory": {
+          "instanceClass": "net.jpountz.xxhash.StreamingXXHash64JavaSafe$Factory",
+          "codeSource": "file:/home/filip/.cache/in-the-loop/readiness/bundles/f6a03a02680dffaf8d34e35a51987064c4059b7a2c5adb27197ef6bb8ae159ab/m2/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar",
+          "loader": "application",
+          "classSha256": "b052456783da9ba23bc4be8a774739f866632c9044af199415d499c17fb27653"
+        }
+      },
+      "focusedLookupAndRead": {
+        "exit": 0,
+        "wallSeconds": 0.0332,
+        "cpuSeconds": 0.0314,
+        "searchSeconds": 0.012622452,
+        "verdict": "verified",
+        "reuse": null,
+        "facts": {
+          "version": 1,
+          "verdict": "verified",
+          "complete": true,
+          "vacuity": "non-vacuous",
+          "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over  in 0.0 s; loops unwound 64 times with unwinding assertions",
+          "fresh": true,
+          "reproduced": null,
+          "replayedBy": null,
+          "assumedGaps": [],
+          "contractGaps": []
+        },
+        "counterexample": null,
+        "problem": "",
+        "outcomeSha256": "d5e87e30efd7206910ad03458a1257d0aff184a133fcb27986c421385d6d5650"
+      },
+      "controls": {
+        "absentFieldAndClass": {
+          "exit": 0,
+          "wallSeconds": 0.027,
+          "cpuSeconds": 0.0253,
+          "searchSeconds": 0.007459154,
+          "verdict": "verified",
+          "reuse": null,
+          "facts": {
+            "version": 1,
+            "verdict": "verified",
+            "complete": true,
+            "vacuity": "non-vacuous",
+            "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over  in 0.0 s; loops unwound 64 times with unwinding assertions",
+            "fresh": true,
+            "reproduced": null,
+            "replayedBy": null,
+            "assumedGaps": [],
+            "contractGaps": []
+          },
+          "counterexample": null,
+          "problem": "",
+          "outcomeSha256": "c0cda4d471bdc7daf39538454c74bcbeefd541e938c682ff3ee68a9f88c979e6"
+        },
+        "failingInitializer": {
+          "exit": 0,
+          "wallSeconds": 0.026,
+          "cpuSeconds": 0.0244,
+          "searchSeconds": 0.008498692,
+          "verdict": "verified",
+          "reuse": null,
+          "facts": {
+            "version": 1,
+            "verdict": "verified",
+            "complete": true,
+            "vacuity": "non-vacuous",
+            "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over  in 0.0 s; loops unwound 64 times with unwinding assertions",
+            "fresh": true,
+            "reproduced": null,
+            "replayedBy": null,
+            "assumedGaps": [],
+            "contractGaps": []
+          },
+          "counterexample": null,
+          "problem": "",
+          "outcomeSha256": "912f948414b3365560e106e2daf7e4a248b2175f0518bdb15821f1bec6fdb7e1"
+        },
+        "crossPackageInaccessible": {
+          "exit": 0,
+          "wallSeconds": 0.0288,
+          "cpuSeconds": 0.026,
+          "searchSeconds": 0.008832135,
+          "verdict": "verified",
+          "reuse": null,
+          "facts": {
+            "version": 1,
+            "verdict": "verified",
+            "complete": true,
+            "vacuity": "non-vacuous",
+            "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over  in 0.0 s; loops unwound 64 times with unwinding assertions",
+            "fresh": true,
+            "reproduced": null,
+            "replayedBy": null,
+            "assumedGaps": [],
+            "contractGaps": []
+          },
+          "counterexample": null,
+          "problem": "",
+          "outcomeSha256": "9fed079a08e952b8f933cc93cfb1eaa181d891bd71d95a0b028d161cf81fdf79"
+        },
+        "reversedSelfCheck": {
+          "exit": 1,
+          "wallSeconds": 0.0922,
+          "cpuSeconds": 0.0905,
+          "searchSeconds": 0.010129115,
+          "verdict": "violation",
+          "reuse": null,
+          "facts": {
+            "version": 1,
+            "verdict": "violation",
+            "complete": false,
+            "vacuity": null,
+            "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain ",
+            "fresh": true,
+            "reproduced": true,
+            "replayedBy": "jvm",
+            "assumedGaps": [],
+            "contractGaps": []
+          },
+          "counterexample": {
+            "input": "reversedSelfCheckControl()",
+            "outcome": "throws AssertionError",
+            "values": [],
+            "shrink_runs": 0,
+            "inputs": [],
+            "call": {
+              "class": "net.jpountz.xxhash.ColdFactoryProbe",
+              "class_file": "net/jpountz/xxhash/ColdFactoryProbe.class",
+              "classes": "after",
+              "method": "reversedSelfCheckControl",
+              "descriptor": "()Z",
+              "static": true,
+              "arguments": []
+            }
+          },
+          "problem": "",
+          "outcomeSha256": "691eb1062e80b94114ebc42466818847f57323c091e4ad389db80859db11f6e4"
+        },
+        "platformLoader": {
+          "exit": 1,
+          "wallSeconds": 0.0249,
+          "cpuSeconds": 0.0231,
+          "searchSeconds": 0.007429239,
+          "verdict": "unverifiable",
+          "reuse": null,
+          "facts": {
+            "version": 1,
+            "verdict": "unverifiable",
+            "complete": false,
+            "vacuity": null,
+            "proof": null,
+            "fresh": true,
+            "reproduced": null,
+            "replayedBy": null,
+            "assumedGaps": [],
+            "contractGaps": []
+          },
+          "counterexample": null,
+          "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.ClassLoader.getPlatformClassLoader()Ljava/lang/ClassLoader;@jdk-21.0.13 (java.lang.ClassLoader.getPlatformClassLoader() at net.jpountz.xxhash.ColdFactoryProbe.platformLoaderControl:98). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
+          "outcomeSha256": "0390d1b609960824e3300069803b29697ec79b4b7fc2d0318d1959afc61b3aa1"
+        },
+        "wrongLoaderParameter": {
+          "exit": 1,
+          "wallSeconds": 0.0058,
+          "cpuSeconds": 0.0042,
+          "searchSeconds": null,
+          "verdict": "unverifiable",
+          "reuse": null,
+          "facts": {
+            "version": 1,
+            "verdict": "unverifiable",
+            "complete": null,
+            "vacuity": null,
+            "proof": null,
+            "fresh": null,
+            "reproduced": null,
+            "replayedBy": null,
+            "assumedGaps": [],
+            "contractGaps": []
+          },
+          "counterexample": null,
+          "problem": "parameter foreign has type java.lang.ClassLoader; the symbolic verifier handles primitive parameters, arrays of integral or boolean elements, and objects of application classes made by their constructor. Finite types (enums, booleans) are covered by behavioural contracts.",
+          "outcomeSha256": "e0a6827a4bb4aeb7f2013a79760963e9aaf040b70e3bc1ef1b7fdee1dd1e4a20"
+        },
+        "shadowingJarAndCacheInvalidation": {
+          "shadowClassSha256": "17029159812469ccc39ec8f184b9c30f7a32e8dfaa1f609ad134f9f9f975a3db",
+          "releaseFirstCold": {
+            "exit": 0,
+            "wallSeconds": 0.1569,
+            "cpuSeconds": 0.1523,
+            "searchSeconds": 0.009527281,
+            "verdict": "verified",
+            "reuse": null,
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over  in 0.0 s; loops unwound 64 times with unwinding assertions",
+              "fresh": true,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "counterexample": null,
+            "problem": "",
+            "outcomeSha256": "4b4fe314d05128a0e9940c797d6ef255fb04be0ee1d83e9e23bd01de6536cad4"
+          },
+          "releaseFirstCached": {
+            "exit": 0,
+            "wallSeconds": 0.116,
+            "cpuSeconds": 0.1145,
+            "searchSeconds": null,
+            "verdict": "verified",
+            "reuse": {
+              "kind": "exact",
+              "key": "sha256:96a61a7e8a9e0917add7e4f634c60e9d3e8dd71f90041c3ee90c114f8913cef2",
+              "from": "jvmcontract 0.1.0 (sha256:26eb06813826), prove --engine native, at 2026-12-22T15:40:16Z, on /tmp/cold-factory-after-oilowtf2/lz4-1.8.0/probe"
+            },
+            "facts": {
+              "version": 1,
+              "verdict": "verified",
+              "complete": true,
+              "vacuity": "non-vacuous",
+              "proof": "reused from the proof cache (property claim sha256:96a61a7e8a9e0917add7e4f634c60e9d3e8dd71f90041c3ee90c114f8913cef2, jvmcontract 0.1.0 (sha256:26eb06813826), prove --engine native, at 2026-12-22T15:40:16Z, on /tmp/cold-factory-after-oilowtf2/lz4-1.8.0/probe): jvmcontract's own checker (CaDiCaL): 1 properties proved over  in 0.0 s; loops unwound 64 times with unwinding assertions",
+              "fresh": false,
+              "reproduced": null,
+              "replayedBy": null,
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "counterexample": null,
+            "problem": "",
+            "outcomeSha256": "cde56c4234874b72b9cc50ee7699f9bb9f740badaa85eba4650a9f7951964e33"
+          },
+          "shadowFirstInvalidated": {
+            "exit": 1,
+            "wallSeconds": 0.136,
+            "cpuSeconds": 0.1315,
+            "searchSeconds": 0.008643208,
+            "verdict": "violation",
+            "reuse": null,
+            "facts": {
+              "version": 1,
+              "verdict": "violation",
+              "complete": false,
+              "vacuity": null,
+              "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain ",
+              "fresh": true,
+              "reproduced": true,
+              "replayedBy": "jvm",
+              "assumedGaps": [],
+              "contractGaps": []
+            },
+            "counterexample": {
+              "input": "releaseProviderSelected()",
+              "outcome": "false",
+              "values": [],
+              "shrink_runs": 0,
+              "inputs": [],
+              "call": {
+                "class": "net.jpountz.xxhash.ColdFactoryProbe",
+                "class_file": "net/jpountz/xxhash/ColdFactoryProbe.class",
+                "classes": "after",
+                "method": "releaseProviderSelected",
+                "descriptor": "()Z",
+                "static": true,
+                "arguments": []
+              }
+            },
+            "problem": "",
+            "outcomeSha256": "de28689b46e888fa740ca67e2ae3386b7d87b689c7e641de0c056aead28dc334"
+          }
+        }
+      },
+      "originalEntry": {
+        "exit": 1,
+        "wallSeconds": 0.0487,
+        "cpuSeconds": 0.0471,
+        "searchSeconds": 0.027570789,
+        "verdict": "unverifiable",
+        "reuse": null,
+        "facts": {
+          "version": 1,
+          "verdict": "unverifiable",
+          "complete": false,
+          "vacuity": null,
+          "proof": null,
+          "fresh": true,
+          "reproduced": null,
+          "replayedBy": null,
+          "assumedGaps": [],
+          "contractGaps": []
+        },
+        "counterexample": null,
+        "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-constructor:java.util.Random.<init>()V@jdk-21.0.13 (java.util.Random.<init>() at net.jpountz.xxhash.XXHashFactory.<init>:186). With --gaps assume it assumes instead that java.util.Random.<init>() constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments, and the verdict names the assumption",
+        "outcomeSha256": "37c071eabd41767d97083dbd247957ded245bf89f29d3eff9b10cf42e2661cb1"
+      }
+    }
+  }
+}

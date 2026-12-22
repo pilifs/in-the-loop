@@ -1,0 +1,258 @@
+case=V09 step=parent revision=fbf092964d437bb92ffa7b75c3c6c0f405c8b666 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: module/spring-boot-activemq module/spring-boot-actuator-autoconfigure module/spring-boot-artemis module/spring-boot-data-cassandra module/spring-boot-groovy-templates module/spring-boot-liquibase module/spring-boot-reactor module/spring-boot-web-server; landed test classes at this pin: org.springframework.boot.context.properties.migrator.PropertiesMigrationListenerTests org.springframework.boot.context.properties.migrator.PropertiesMigrationReporterTests
+profile setting skip-buildsrc-tests: applied
+build: /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0.001.8ce048/work/verification/setups/boot-v01-v10-organic/out/V09/landed-tests/.build-V09-parent-sgpj0p4o/gradle-dist-9.9.2-bin/gradle-9.9.2/bin/gradle -I /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0.001.8ce048/readiness/7c93186c04ac028e/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0.001.8ce048/work/verification/setups/boot-v01-v10-organic/out/V09/landed-tests/.build-V09-parent-sgpj0p4o/preload.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0.001.8ce048/work/verification/setups/boot-v01-v10-organic/out/V09/landed-tests/.build-V09-parent-sgpj0p4o/runtime.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0.001.8ce048/work/verification/setups/boot-v01-v10-organic/out/V09/landed-tests/.build-V09-parent-sgpj0p4o/mavenlocal-empty -x :buildSrc:test --continue :core:spring-boot-properties-migrator:test --tests org.springframework.boot.context.properties.migrator.PropertiesMigrationListenerTests --tests org.springframework.boot.context.properties.migrator.PropertiesMigrationReporterTests :module:spring-boot-liquibase:jar :core:spring-boot-properties-migrator:jar :module:spring-boot-activemq:jar :module:spring-boot-actuator-autoconfigure:jar :module:spring-boot-artemis:jar :module:spring-boot-data-cassandra:jar :module:spring-boot-groovy-templates:jar :module:spring-boot-reactor:jar :module:spring-boot-web-server:jar :module:spring-boot-liquibase:itlRuntimeClasspath :core:spring-boot-properties-migrator:itlRuntimeClasspath :module:spring-boot-activemq:itlRuntimeClasspath :module:spring-boot-actuator-autoconfigure:itlRuntimeClasspath :module:spring-boot-artemis:itlRuntimeClasspath :module:spring-boot-data-cassandra:itlRuntimeClasspath :module:spring-boot-groovy-templates:itlRuntimeClasspath :module:spring-boot-reactor:itlRuntimeClasspath :module:spring-boot-web-server:itlRuntimeClasspath
+
+Welcome to Gradle 9.9.2!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0.001.8ce048/work/verification/setups/boot-v01-v10-organic/out/V09/landed-tests/.build-V09-parent-sgpj0p4o/tree/buildSrc/src/test/java/org/springframework/boot/build/architecture/resources/noloads/ResourceUtilsWithoutLoading.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-properties-migrator:processResources
+> Task :core:spring-boot-properties-migrator:extractLegalResources
+> Task :core:spring-boot-test:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot:syncJavaTemplates
+> Task :core:spring-boot-properties-migrator:processTestResources
+> Task :core:spring-boot-test:processResources
+> Task :core:spring-boot-test:extractLegalResources
+> Task :core:spring-boot-autoconfigure:processResources
+> Task :core:spring-boot-autoconfigure-processor:compileJava
+> Task :core:spring-boot-autoconfigure-processor:processResources
+> Task :core:spring-boot-autoconfigure-processor:classes
+> Task :core:spring-boot-autoconfigure-processor:extractLegalResources
+> Task :core:spring-boot-autoconfigure-processor:jar
+> Task :core:spring-boot-docker-compose:processResources
+> Task :core:spring-boot-testcontainers:processResources
+> Task :module:spring-boot-actuator:processResources
+> Task :module:spring-boot-web-server:processResources
+> Task :module:spring-boot-actuator-autoconfigure:processResources
+> Task :module:spring-boot-health:processResources
+> Task :module:spring-boot-jdbc:processResources
+> Task :module:spring-boot-micrometer-metrics:processResources
+> Task :module:spring-boot-micrometer-observation:processResources
+> Task :module:spring-boot-opentelemetry:processResources
+> Task :module:spring-boot-persistence:processResources
+> Task :module:spring-boot-sql:processResources
+> Task :module:spring-boot-transaction:processResources
+> Task :module:spring-boot-liquibase:processResources
+> Task :module:spring-boot-liquibase:extractLegalResources
+> Task :module:spring-boot-activemq:processResources
+> Task :module:spring-boot-jms:processResources
+> Task :module:spring-boot-activemq:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-metadata:compileJava
+> Task :module:spring-boot-actuator-autoconfigure:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-metadata:processResources NO-SOURCE
+> Task :configuration-metadata:spring-boot-configuration-metadata:classes
+> Task :configuration-metadata:spring-boot-configuration-metadata:extractLegalResources
+> Task :module:spring-boot-artemis:processResources
+> Task :module:spring-boot-artemis:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-metadata:jar
+> Task :module:spring-boot-cassandra:processResources
+> Task :module:spring-boot-data-commons:processResources
+> Task :module:spring-boot-data-cassandra:processResources
+> Task :module:spring-boot-servlet:processResources
+> Task :module:spring-boot-gson:processResources
+> Task :module:spring-boot-http-converter:processResources
+> Task :module:spring-boot-jackson:processResources
+> Task :module:spring-boot-kotlinx-serialization-json:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :module:spring-boot-jackson2:processResources
+> Task :module:spring-boot-kotlinx-serialization-json:processResources
+> Task :module:spring-boot-tomcat:processResources
+> Task :module:spring-boot-validation:processResources
+> Task :module:spring-boot-reactor:processResources
+> Task :module:spring-boot-webmvc:processResources
+> Task :module:spring-boot-data-cassandra:extractLegalResources
+> Task :module:spring-boot-webmvc-test:processResources
+> Task :module:spring-boot-groovy-templates:processResources
+> Task :module:spring-boot-reactor:extractLegalResources
+> Task :module:spring-boot-groovy-templates:extractLegalResources
+> Task :module:spring-boot-web-server:extractLegalResources
+> Task :core:spring-boot-autoconfigure:extractLegalResources
+> Task :core:spring-boot-docker-compose:extractLegalResources
+> Task :core:spring-boot-testcontainers:extractLegalResources
+> Task :core:spring-boot-test-autoconfigure:processResources
+> Task :module:spring-boot-actuator:extractLegalResources
+> Task :core:spring-boot-test-autoconfigure:extractLegalResources
+> Task :module:spring-boot-jdbc:extractLegalResources
+> Task :module:spring-boot-persistence:extractLegalResources
+> Task :module:spring-boot-sql:extractLegalResources
+> Task :module:spring-boot-transaction:extractLegalResources
+> Task :module:spring-boot-jms:extractLegalResources
+> Task :module:spring-boot-cassandra:extractLegalResources
+> Task :module:spring-boot-data-commons:extractLegalResources
+> Task :module:spring-boot-http-converter:extractLegalResources
+> Task :module:spring-boot-servlet:extractLegalResources
+> Task :module:spring-boot-webmvc:extractLegalResources
+> Task :module:spring-boot-webmvc-test:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 10 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 12 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot-test:compileKotlin NO-SOURCE
+> Task :core:spring-boot:jar
+> Task :core:spring-boot-properties-migrator:compileJava
+> Task :core:spring-boot-properties-migrator:classes
+> Task :core:spring-boot-properties-migrator:jar
+> Task :core:spring-boot-properties-migrator:itlRuntimeClasspath
+> Task :core:spring-boot-autoconfigure:compileJava
+> Task :module:spring-boot-micrometer-observation:compileJava
+> Task :module:spring-boot-persistence:compileJava
+> Task :core:spring-boot-docker-compose:compileJava
+> Task :module:spring-boot-sql:compileJava
+> Task :module:spring-boot-kotlinx-serialization-json:compileKotlin NO-SOURCE
+> Task :module:spring-boot-transaction:compileJava
+> Task :core:spring-boot-testcontainers:compileJava
+> Task :module:spring-boot-kotlinx-serialization-json:compileJava
+> Task :module:spring-boot-validation:compileJava
+> Task :core:spring-boot-autoconfigure:classes
+> Task :module:spring-boot-opentelemetry:compileJava
+> Task :core:spring-boot-docker-compose:classes
+> Task :core:spring-boot-autoconfigure:jar
+> Task :core:spring-boot-testcontainers:classes
+> Task :core:spring-boot-testcontainers:jar
+> Task :module:spring-boot-persistence:classes
+> Task :core:spring-boot-docker-compose:jar
+> Task :module:spring-boot-sql:classes
+> Task :module:spring-boot-persistence:jar
+> Task :module:spring-boot-transaction:classes
+> Task :module:spring-boot-sql:jar
+> Task :module:spring-boot-transaction:jar
+> Task :module:spring-boot-reactor:compileJava
+> Task :module:spring-boot-reactor:classes
+> Task :module:spring-boot-reactor:jar
+> Task :module:spring-boot-reactor:itlRuntimeClasspath
+> Task :core:spring-boot-test:compileJava
+> Task :core:spring-boot-test:classes
+> Task :core:spring-boot-test:jar
+> Task :core:spring-boot-test-autoconfigure:compileJava
+> Task :core:spring-boot-properties-migrator:compileTestJava
+> Task :core:spring-boot-properties-migrator:testClasses
+> Task :module:spring-boot-web-server:compileJava
+> Task :module:spring-boot-gson:compileJava
+> Task :module:spring-boot-jsonb:compileJava
+> Task :module:spring-boot-jackson:compileJava
+> Task :module:spring-boot-web-server:classes
+> Task :module:spring-boot-web-server:jar
+> Task :core:spring-boot-test-autoconfigure:classes
+> Task :core:spring-boot-test-autoconfigure:jar
+> Task :module:spring-boot-web-server:itlRuntimeClasspath
+> Task :core:spring-boot-properties-migrator:test
+> Task :module:spring-boot-jackson2:compileJava
+> Task :module:spring-boot-http-converter:compileJava
+> Task :module:spring-boot-http-converter:classes
+> Task :module:spring-boot-http-converter:jar
+> Task :module:spring-boot-actuator:compileJava
+> Task :module:spring-boot-actuator:classes
+> Task :module:spring-boot-actuator:jar
+> Task :module:spring-boot-actuator-autoconfigure:compileJava
+> Task :module:spring-boot-actuator-autoconfigure:classes
+> Task :module:spring-boot-actuator-autoconfigure:jar
+> Task :module:spring-boot-actuator-autoconfigure:itlRuntimeClasspath
+> Task :module:spring-boot-servlet:compileJava
+> Task :module:spring-boot-servlet:classes
+> Task :module:spring-boot-servlet:jar
+> Task :module:spring-boot-health:compileJava
+> Task :module:spring-boot-jms:compileJava
+> Task :module:spring-boot-cassandra:compileJava
+> Task :module:spring-boot-jms:classes
+> Task :module:spring-boot-jms:jar
+> Task :module:spring-boot-cassandra:classes
+> Task :module:spring-boot-cassandra:jar
+> Task :module:spring-boot-activemq:compileJava
+> Task :module:spring-boot-activemq:classes
+> Task :module:spring-boot-activemq:jar
+> Task :module:spring-boot-activemq:itlRuntimeClasspath
+> Task :module:spring-boot-artemis:compileJava
+> Task :module:spring-boot-artemis:classes
+> Task :module:spring-boot-artemis:jar
+> Task :module:spring-boot-artemis:itlRuntimeClasspath
+> Task :module:spring-boot-micrometer-metrics:compileJava
+> Task :module:spring-boot-tomcat:compileJava
+> Task :module:spring-boot-jdbc:compileJava
+> Task :module:spring-boot-jdbc:classes
+> Task :module:spring-boot-jdbc:jar
+> Task :module:spring-boot-liquibase:compileJava
+> Task :module:spring-boot-liquibase:classes
+> Task :module:spring-boot-liquibase:jar
+> Task :module:spring-boot-liquibase:itlRuntimeClasspath
+> Task :module:spring-boot-webmvc:compileJava
+> Task :module:spring-boot-webmvc:classes
+> Task :module:spring-boot-webmvc:jar
+> Task :module:spring-boot-data-commons:compileJava
+> Task :module:spring-boot-data-commons:classes
+> Task :module:spring-boot-data-commons:jar
+> Task :module:spring-boot-webmvc-test:compileJava
+> Task :module:spring-boot-webmvc-test:classes
+> Task :module:spring-boot-webmvc-test:jar
+> Task :module:spring-boot-data-cassandra:compileJava
+> Task :module:spring-boot-data-cassandra:classes
+> Task :module:spring-boot-groovy-templates:compileJava
+> Task :module:spring-boot-groovy-templates:classes
+> Task :module:spring-boot-data-cassandra:jar
+> Task :module:spring-boot-groovy-templates:jar
+> Task :module:spring-boot-data-cassandra:itlRuntimeClasspath
+> Task :module:spring-boot-groovy-templates:itlRuntimeClasspath
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0.001.8ce048/work/verification/setups/boot-v01-v10-organic/out/V09/landed-tests/.build-V09-parent-sgpj0p4o/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 45s
+169 actionable tasks: 169 executed
+build-exit=0
+{"buildExit": 0, "case": "V09", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "parentSide": {"mode": "tests", "ran": 16}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}], "runtime": {"core/spring-boot-properties-migrator": {"entries": 11, "siblings": ["spring-boot-4.0.11-SNAPSHOT.jar", "spring-boot-configuration-metadata-4.0.11-SNAPSHOT.jar"]}, "module/spring-boot-activemq": {"entries": 46, "siblings": ["spring-boot-4.0.11-SNAPSHOT.jar", "spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar", "spring-boot-docker-compose-4.0.11-SNAPSHOT.jar", "spring-boot-jms-4.0.11-SNAPSHOT.jar", "spring-boot-persistence-4.0.11-SNAPSHOT.jar", "spring-boot-testcontainers-4.0.11-SNAPSHOT.jar", "spring-boot-transaction-4.0.11-SNAPSHOT.jar"]}, "module/spring-boot-actuator-autoconfigure": {"entries": 28, "siblings": ["spring-boot-4.0.11-SNAPSHOT.jar", "spring-boot-actuator-4.0.11-SNAPSHOT.jar", "spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar", "spring-boot-web-server-4.0.11-SNAPSHOT.jar"]}, "module/spring-boot-artemis": {"entries": 80, "siblings": ["spring-boot-4.0.11-SNAPSHOT.jar", "spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar", "spring-boot-docker-compose-4.0.11-SNAPSHOT.jar", "spring-boot-jms-4.0.11-SNAPSHOT.jar", "spring-boot-persistence-4.0.11-SNAPSHOT.jar", "spring-boot-testcontainers-4.0.11-SNAPSHOT.jar", "spring-boot-transaction-4.0.11-SNAPSHOT.jar"]}, "module/spring-boot-data-cassandra": {"entries": 50, "siblings": ["spring-boot-4.0.11-SNAPSHOT.jar", "spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar", "spring-boot-cassandra-4.0.11-SNAPSHOT.jar", "spring-boot-data-commons-4.0.11-SNAPSHOT.jar", "spring-boot-persistence-4.0.11-SNAPSHOT.jar", "spring-boot-reactor-4.0.11-SNAPSHOT.jar"]}, "module/spring-boot-groovy-templates": {"entries": 25, "siblings": ["spring-boot-4.0.11-SNAPSHOT.jar", "spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar", "spring-boot-http-converter-4.0.11-SNAPSHOT.jar", "spring-boot-servlet-4.0.11-SNAPSHOT.jar", "spring-boot-test-4.0.11-SNAPSHOT.jar", "spring-boot-test-autoconfigure-4.0.11-SNAPSHOT.jar", "spring-boot-web-server-4.0.11-SNAPSHOT.jar", "spring-boot-webmvc-4.0.11-SNAPSHOT.jar", "spring-boot-webmvc-test-4.0.11-SNAPSHOT.jar"]}, "module/spring-boot-liquibase": {"entries": 46, "siblings": ["spring-boot-4.0.11-SNAPSHOT.jar", "spring-boot-actuator-4.0.11-SNAPSHOT.jar", "spring-boot-actuator-autoconfigure-4.0.11-SNAPSHOT.jar", "spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar", "spring-boot-docker-compose-4.0.11-SNAPSHOT.jar", "spring-boot-jdbc-4.0.11-SNAPSHOT.jar", "spring-boot-persistence-4.0.11-SNAPSHOT.jar", "spring-boot-sql-4.0.11-SNAPSHOT.jar", "spring-boot-test-4.0.11-SNAPSHOT.jar", "spring-boot-test-autoconfigure-4.0.11-SNAPSHOT.jar", "spring-boot-testcontainers-4.0.11-SNAPSHOT.jar", "spring-boot-transaction-4.0.11-SNAPSHOT.jar"]}, "module/spring-boot-reactor": {"entries": 13, "siblings": ["spring-boot-4.0.11-SNAPSHOT.jar", "spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar"]}, "module/spring-boot-web-server": {"entries": 17, "siblings": ["spring-boot-4.0.11-SNAPSHOT.jar", "spring-boot-autoconfigure-4.0.11-SNAPSHOT.jar", "spring-boot-test-4.0.11-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.boot.context.properties.migrator.PropertiesMigrationListenerTests", "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporterTests"], "reports": 2, "revision": "fbf092964d437bb92ffa7b75c3c6c0f405c8b666", "skipped": 0, "step": "parent", "tests": 16}
+binding control on spring-boot-4.0.11-SNAPSHOT.jar: packed again it is bound at the level of its entries; with META-INF/LICENSE.txt changed it is not bound
+28 jar(s) kept; changed classes found: 0

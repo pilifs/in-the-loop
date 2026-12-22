@@ -1,0 +1,78 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/lz4/lz4-java/pull/181",
+  "revisions": {
+    "parent": "a9c1b3a7d51115694ecee0976884f91cf9053d5a",
+    "fix": "d0106013a0e28ad9b8b70216ff8939ffceddc904"
+  },
+  "trees": {
+    "parent": "36faf4dac8d1155e33e3f1806c2103ba5e95b3d5",
+    "fix": "b05510e26fe824e7529eb582a27917938441b749"
+  },
+  "changedFiles": 3,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "src/java/net/jpountz/lz4/LZ4BlockInputStream.java",
+          "blob": "23fd5e3487cc1792774c1d54626d28ec1ff742a0",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "src/java/net/jpountz/lz4/LZ4BlockInputStream.java",
+          "blob": "53c6b9eb69192fb8ad235258a76cf60b284b9a8f",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "src/java/net/jpountz/lz4/LZ4BlockOutputStream.java",
+          "blob": "623eb1c6f5119fb0f6adaab3945bac70aaf81db0",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "src/java/net/jpountz/lz4/LZ4BlockOutputStream.java",
+          "blob": "898adb2e76a592b503e558fda1d949eaa4e84500",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "parent",
+          "path": "src/java/net/jpountz/xxhash/StreamingXXHash32.java",
+          "blob": "81434331729d448e1466bbf8a6ae886cdced453b",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "src/java/net/jpountz/xxhash/StreamingXXHash32.java",
+          "blob": "eb5f608681ce700f5a66fe8dd59421d43a4c4640",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

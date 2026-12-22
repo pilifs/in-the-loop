@@ -3,6 +3,930 @@
   "shard": "2026/12/22",
   "results": [
     {
+      "id": "20261222-143843-boot-v01-v10-organic-v03-landed-tests-fb3d35ed",
+      "title": "V03: landed-tests on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 3 passed step(s) in 7m06s, peak 6.2 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+      "attention": [
+        "step 1 (fix) was held back by its 4-CPU quota. The cgroup recorded 1m45s of throttling across CPUs in 2m17s elapsed. Potential time savings are unknown.",
+        "step 2 (parent) was held back by its 4-CPU quota. The cgroup recorded 1m51s of throttling across CPUs in 2m25s elapsed. Potential time savings are unknown.",
+        "step 3 (transplant) was held back by its 4-CPU quota. The cgroup recorded 1m54s of throttling across CPUs in 2m22s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "V03",
+      "links": {},
+      "sourceCommit": "3ad45a23d52c2e5695be87e029058cae4987f31d",
+      "finishedAt": "2026-12-22T16:42:21+00:00",
+      "wallSeconds": 426.3,
+      "peakMemoryBytes": 6658236416,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-143843-boot-v01-v10-organic-v03-landed-tests-fb3d35ed/result.json"
+    },
+    {
+      "id": "20261222-162402-resolve-f3942e6c58a6-v03-build-the-jars",
+      "title": "Resolve readiness f3942e6c58a6: V03: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 9m17s, peak 7.5 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) was held back by its 4-CPU quota. The cgroup recorded 7m53s of throttling across CPUs in 9m17s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "V03",
+      "links": {
+        "jobs": [
+          "20261222-143843-boot-v01-v10-organic-v03-landed-tests-fb3d35ed"
+        ],
+        "paths": [
+          "verification/readiness/f3942e6c58a6a97c62a5dda724b260c91e9aae5c3c8fe9202b27a431fb2403ff.json"
+        ]
+      },
+      "sourceCommit": "3ad45a23d52c2e5695be87e029058cae4987f31d",
+      "finishedAt": "2026-12-22T16:34:13+00:00",
+      "wallSeconds": 557.3,
+      "peakMemoryBytes": 8032673792,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-162402-resolve-f3942e6c58a6-v03-build-the-jars/result.json"
+    },
+    {
+      "id": "20261222-153500-checksum-view-pr-181-first-90e65854",
+      "title": "Transfer the validated XXH32 Checksum view mathematics unchanged to lz4-java PR #181 base (28-bit mask), mask-only, and head (32-bit unsigned widening) with zero kernel executions",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 8.0s, peak 51.6 MiB (estimated 3m00s, 2.0 GiB); 24 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "source:provenance"
+      ],
+      "purpose": "verify",
+      "case": "checksum-view-pr-181",
+      "links": {},
+      "sourceCommit": "31d377dfeaac3c0232a81dcf6cab078f844ed02d",
+      "finishedAt": "2026-12-22T16:30:24+00:00",
+      "wallSeconds": 8.0,
+      "peakMemoryBytes": 54132736,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 2147483648,
+        "durationSeconds": 180.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-153500-checksum-view-pr-181-first-90e65854/result.json"
+    },
+    {
+      "id": "20261222-162200-registered-schedule-cli-443-79eba79d",
+      "title": "Commons CLI 443 Appendable.append dispatch and String.split(\\R) proofs",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 9.3s, peak 149.0 MiB (estimated 5m00s, 4.0 GiB); 1 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:prove"
+      ],
+      "purpose": "verify",
+      "case": "registered-schedule-checks",
+      "links": {},
+      "sourceCommit": "c8991e65e0aa30a607aac9a5da6d31dcdab57699",
+      "finishedAt": "2026-12-22T16:25:27+00:00",
+      "wallSeconds": 9.3,
+      "peakMemoryBytes": 156209152,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 300.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-162200-registered-schedule-cli-443-79eba79d/result.json"
+    },
+    {
+      "id": "20261222-153500-checksum-view-pr-181-first-c28a6238",
+      "title": "Transfer the validated XXH32 Checksum view mathematics unchanged to lz4-java PR #181 base (28-bit mask), mask-only, and head (32-bit unsigned widening) with zero kernel executions",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 8.4s, peak 51.9 MiB (estimated 3m00s, 2.0 GiB); 24 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "source:provenance"
+      ],
+      "purpose": "verify",
+      "case": "checksum-view-pr-181",
+      "links": {},
+      "sourceCommit": "c8991e65e0aa30a607aac9a5da6d31dcdab57699",
+      "finishedAt": "2026-12-22T16:25:26+00:00",
+      "wallSeconds": 8.4,
+      "peakMemoryBytes": 54378496,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 2147483648,
+        "durationSeconds": 180.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-153500-checksum-view-pr-181-first-c28a6238/result.json"
+    },
+    {
+      "id": "20261222-143843-boot-v01-v10-organic-v05-landed-tests-d45663b5",
+      "title": "V05: landed-tests on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 3 passed step(s) in 8m04s, peak 6.3 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+      "attention": [
+        "step 1 (fix) was held back by its 4-CPU quota. The cgroup recorded 4m09s of throttling across CPUs in 3m03s elapsed. Potential time savings are unknown.",
+        "step 2 (parent) was held back by its 4-CPU quota. The cgroup recorded 4m07s of throttling across CPUs in 2m52s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "V05",
+      "links": {},
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T16:09:07+00:00",
+      "wallSeconds": 484.9,
+      "peakMemoryBytes": 6731223040,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-143843-boot-v01-v10-organic-v05-landed-tests-d45663b5/result.json"
+    },
+    {
+      "id": "20261222-143843-boot-v01-v10-organic-v06-landed-tests-caa21d22",
+      "title": "V06: landed-tests on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 3 passed step(s) in 7m59s, peak 6.2 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+      "attention": [
+        "step 1 (fix) was held back by its 4-CPU quota. The cgroup recorded 2m18s of throttling across CPUs in 2m35s elapsed. Potential time savings are unknown.",
+        "step 2 (parent) was held back by its 4-CPU quota. The cgroup recorded 2m12s of throttling across CPUs in 2m45s elapsed. Potential time savings are unknown.",
+        "step 3 (transplant) was held back by its 4-CPU quota. The cgroup recorded 1m55s of throttling across CPUs in 2m37s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "V06",
+      "links": {},
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T16:07:18+00:00",
+      "wallSeconds": 479.2,
+      "peakMemoryBytes": 6636236800,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-143843-boot-v01-v10-organic-v06-landed-tests-caa21d22/result.json"
+    },
+    {
+      "id": "20261222-160000-registered-schedule-cli-443-79eba79d",
+      "title": "Commons CLI 443 Appendable.append dispatch and String.split(\\R) proofs",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 8.1s, peak 188.9 MiB (estimated 5m00s, 4.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (Evaluate Commons CLI 443 Appendable.append and split(\\R)) exited 1, expected 0"
+      ],
+      "capabilities": [
+        "jvmcontract:prove"
+      ],
+      "purpose": "verify",
+      "case": "registered-schedule-checks",
+      "links": {},
+      "sourceCommit": "28f2ab75a16d8d9a281da91da56586090f4f5d4e",
+      "finishedAt": "2026-12-22T16:06:58+00:00",
+      "wallSeconds": 8.1,
+      "peakMemoryBytes": 198103040,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 300.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-160000-registered-schedule-cli-443-79eba79d/result.json"
+    },
+    {
+      "id": "20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0",
+      "title": "V09: landed-tests on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 3 passed step(s) in 7m37s, peak 5.7 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+      "attention": [
+        "step 1 (fix) was held back by its 4-CPU quota. The cgroup recorded 3m05s of throttling across CPUs in 2m37s elapsed. Potential time savings are unknown.",
+        "step 2 (parent) was held back by its 4-CPU quota. The cgroup recorded 3m01s of throttling across CPUs in 2m50s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "V09",
+      "links": {},
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T16:06:40+00:00",
+      "wallSeconds": 457.1,
+      "peakMemoryBytes": 6077546496,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0/result.json"
+    },
+    {
+      "id": "20261222-143843-boot-v01-v10-organic-v07-landed-tests-a9987b71",
+      "title": "V07: landed-tests on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 3 passed step(s) in 6m50s, peak 6.6 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+      "attention": [
+        "step 1 (fix) was held back by its 4-CPU quota. The cgroup recorded 3m09s of throttling across CPUs in 2m43s elapsed. Potential time savings are unknown.",
+        "step 2 (parent) was held back by its 4-CPU quota. The cgroup recorded 3m29s of throttling across CPUs in 2m34s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "build",
+      "case": "V07",
+      "links": {},
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:57:38+00:00",
+      "wallSeconds": 410.3,
+      "peakMemoryBytes": 7133769728,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-143843-boot-v01-v10-organic-v07-landed-tests-a9987b71/result.json"
+    },
+    {
+      "id": "20261222-145135-resolve-fc00a6d281e6-v05-build-the-jars",
+      "title": "Resolve readiness fc00a6d281e6: V05: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 11m30s, peak 8.7 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) was held back by its 4-CPU quota. The cgroup recorded 17m47s of throttling across CPUs in 11m30s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "V05",
+      "links": {
+        "jobs": [
+          "20261222-143843-boot-v01-v10-organic-v05-landed-tests-d45663b5"
+        ],
+        "paths": [
+          "verification/readiness/fc00a6d281e6f0066124cb381aa6f6f1544377cf9158eb63d8b174ffa75d92fc.json"
+        ]
+      },
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:57:16+00:00",
+      "wallSeconds": 691.0,
+      "peakMemoryBytes": 9326981120,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-145135-resolve-fc00a6d281e6-v05-build-the-jars/result.json"
+    },
+    {
+      "id": "20261222-154600-registered-schedule-five-archives-afacddfb",
+      "title": "Five-archive XXH32 live Checksum view transfer and 140/42 matrix verification",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 16.7s, peak 99.3 MiB (estimated 3m00s, 2.0 GiB); 1 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "source:provenance"
+      ],
+      "purpose": "verify",
+      "case": "registered-schedule-checks",
+      "links": {},
+      "sourceCommit": "948b1118aa9018ab53b65c9c77ec8440b255f59a",
+      "finishedAt": "2026-12-22T15:52:02+00:00",
+      "wallSeconds": 16.7,
+      "peakMemoryBytes": 104120320,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 2147483648,
+        "durationSeconds": 180.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-154600-registered-schedule-five-archives-afacddfb/result.json"
+    },
+    {
+      "id": "20261222-153500-checksum-view-pr-181-first-2c6e25a8",
+      "title": "Transfer the validated XXH32 Checksum view mathematics unchanged to lz4-java PR #181 base (28-bit mask), mask-only, and head (32-bit unsigned widening) with zero kernel executions",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 10.5s, peak 51.6 MiB (estimated 3m00s, 2.0 GiB); 24 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "source:provenance"
+      ],
+      "purpose": "verify",
+      "case": "checksum-view-pr-181",
+      "links": {},
+      "sourceCommit": "948b1118aa9018ab53b65c9c77ec8440b255f59a",
+      "finishedAt": "2026-12-22T15:52:00+00:00",
+      "wallSeconds": 10.5,
+      "peakMemoryBytes": 54120448,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 2147483648,
+        "durationSeconds": 180.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-153500-checksum-view-pr-181-first-2c6e25a8/result.json"
+    },
+    {
+      "id": "20261222-145135-resolve-d5fd21a4541f-v06-build-the-jars",
+      "title": "Resolve readiness d5fd21a4541f: V06: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 11m19s, peak 8.9 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) was held back by its 4-CPU quota. The cgroup recorded 9m09s of throttling across CPUs in 11m19s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "V06",
+      "links": {
+        "jobs": [
+          "20261222-143843-boot-v01-v10-organic-v06-landed-tests-caa21d22"
+        ],
+        "paths": [
+          "verification/readiness/d5fd21a4541f308b3b8c6e1d7681e67249db47c5d9428530ee9f939bc3d49506.json"
+        ]
+      },
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:48:39+00:00",
+      "wallSeconds": 679.4,
+      "peakMemoryBytes": 9560113152,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-145135-resolve-d5fd21a4541f-v06-build-the-jars/result.json"
+    },
+    {
+      "id": "20261222-145135-resolve-e274a021e3c4-v03-build-the-jars",
+      "title": "Resolve readiness e274a021e3c4: V03: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 5m28s, peak 7.4 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) exited 1, expected 0",
+        "step 1 (resolve) was held back by its 4-CPU quota. The cgroup recorded 4m29s of throttling across CPUs in 5m28s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "V03",
+      "links": {
+        "jobs": [
+          "20261222-143843-boot-v01-v10-organic-v03-landed-tests-77113046"
+        ],
+        "paths": [
+          "verification/readiness/e274a021e3c4ed9d71983b14dd0599b49363aee39b795e07ad45c105562cb571.json"
+        ]
+      },
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:47:35+00:00",
+      "wallSeconds": 328.7,
+      "peakMemoryBytes": 7919374336,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-145135-resolve-e274a021e3c4-v03-build-the-jars/result.json"
+    },
+    {
+      "id": "20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9",
+      "title": "V10: landed-tests on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 3 passed step(s) in 9m35s, peak 6.6 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+      "attention": [
+        "step 1 (fix) was held back by its 4-CPU quota. The cgroup recorded 3m40s of throttling across CPUs in 3m22s elapsed. Potential time savings are unknown.",
+        "step 2 (parent) was held back by its 4-CPU quota. The cgroup recorded 3m16s of throttling across CPUs in 3m00s elapsed. Potential time savings are unknown.",
+        "step 3 (transplant) was held back by its 4-CPU quota. The cgroup recorded 3m31s of throttling across CPUs in 3m12s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "V10",
+      "links": {},
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:47:02+00:00",
+      "wallSeconds": 576.0,
+      "peakMemoryBytes": 7134334976,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9/result.json"
+    },
+    {
+      "id": "20261222-153000-registered-schedule-cold-factory-after-56f5a03c",
+      "title": "VF-118 cold-factory lookup and static reads on lz4-java 1.7.1 and 1.8.0",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 10.1s, peak 145.8 MiB (estimated 5m00s, 4.0 GiB); 1 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:prove"
+      ],
+      "purpose": "verify",
+      "case": "registered-schedule-checks",
+      "links": {},
+      "sourceCommit": "fcd228817e651d363c2177d711e5d33205ac2621",
+      "finishedAt": "2026-12-22T15:40:16+00:00",
+      "wallSeconds": 10.1,
+      "peakMemoryBytes": 152907776,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 300.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-153000-registered-schedule-cold-factory-after-56f5a03c/result.json"
+    },
+    {
+      "id": "20261222-153000-registered-schedule-cli-443-79eba79d",
+      "title": "Commons CLI 443 Appendable.append dispatch and String.split(\\R) proofs",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 6.9s, peak 172.1 MiB (estimated 5m00s, 4.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (Evaluate Commons CLI 443 Appendable.append and split(\\R)) exited 1, expected 0"
+      ],
+      "capabilities": [
+        "jvmcontract:prove"
+      ],
+      "purpose": "verify",
+      "case": "registered-schedule-checks",
+      "links": {},
+      "sourceCommit": "fcd228817e651d363c2177d711e5d33205ac2621",
+      "finishedAt": "2026-12-22T15:40:13+00:00",
+      "wallSeconds": 6.9,
+      "peakMemoryBytes": 180457472,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 300.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-153000-registered-schedule-cli-443-79eba79d/result.json"
+    },
+    {
+      "id": "20261222-143843-boot-v01-v10-organic-v01-landed-tests-9edeca0d",
+      "title": "V01: landed-tests on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 3 passed step(s) in 7m14s, peak 5.6 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+      "attention": [
+        "step 1 (fix) was held back by its 4-CPU quota. The cgroup recorded 1m14s of throttling across CPUs in 2m25s elapsed. Potential time savings are unknown.",
+        "step 2 (parent) was held back by its 4-CPU quota. The cgroup recorded 1m21s of throttling across CPUs in 2m16s elapsed. Potential time savings are unknown.",
+        "step 3 (transplant) was held back by its 4-CPU quota. The cgroup recorded 1m18s of throttling across CPUs in 2m31s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "V01",
+      "links": {},
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:38:13+00:00",
+      "wallSeconds": 434.1,
+      "peakMemoryBytes": 5963681792,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-143843-boot-v01-v10-organic-v01-landed-tests-9edeca0d/result.json"
+    },
+    {
+      "id": "20261222-145135-resolve-cd58faa2feda-v07-build-the-jars",
+      "title": "Resolve readiness cd58faa2feda: V07: build the jars, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 11m42s, peak 7.9 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) was held back by its 4-CPU quota. The cgroup recorded 12m24s of throttling across CPUs in 11m42s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "V07",
+      "links": {
+        "jobs": [
+          "20261222-143843-boot-v01-v10-organic-v07-landed-tests-a9987b71"
+        ],
+        "paths": [
+          "verification/readiness/cd58faa2feda822f2136f81acc4aa84a98a2bf91af26b1f4cd150dfd597d762c.json"
+        ]
+      },
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:32:52+00:00",
+      "wallSeconds": 702.6,
+      "peakMemoryBytes": 8452132864,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-145135-resolve-cd58faa2feda-v07-build-the-jars/result.json"
+    },
+    {
+      "id": "20261222-143843-boot-v01-v10-organic-v02-landed-tests-700d1251",
+      "title": "V02: landed-tests on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 3 passed step(s) in 9m28s, peak 7.0 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+      "attention": [
+        "step 1 (fix) was held back by its 4-CPU quota. The cgroup recorded 3m12s of throttling across CPUs in 3m17s elapsed. Potential time savings are unknown.",
+        "step 2 (parent) was held back by its 4-CPU quota. The cgroup recorded 3m44s of throttling across CPUs in 3m06s elapsed. Potential time savings are unknown.",
+        "step 3 (transplant) was held back by its 4-CPU quota. The cgroup recorded 3m43s of throttling across CPUs in 3m04s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "V02",
+      "links": {},
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:29:50+00:00",
+      "wallSeconds": 568.1,
+      "peakMemoryBytes": 7530668032,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-143843-boot-v01-v10-organic-v02-landed-tests-700d1251/result.json"
+    },
+    {
+      "id": "20261222-145135-resolve-7c93186c04ac-v09-build-the-jars",
+      "title": "Resolve readiness 7c93186c04ac: V09: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 12m05s, peak 7.0 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) was held back by its 4-CPU quota. The cgroup recorded 12m34s of throttling across CPUs in 12m05s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "V09",
+      "links": {
+        "jobs": [
+          "20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0"
+        ],
+        "paths": [
+          "verification/readiness/7c93186c04ac028ee8e029774c69b32dc808df87bf4a46618e52576d2bb075ac.json"
+        ]
+      },
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:27:13+00:00",
+      "wallSeconds": 725.3,
+      "peakMemoryBytes": 7528878080,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-145135-resolve-7c93186c04ac-v09-build-the-jars/result.json"
+    },
+    {
+      "id": "20261222-151800-checksum-view-lz4-re-first-d0a7c6f3",
+      "title": "Live Checksum view (asChecksum) over StreamingXXHash32JavaSafe on lz4-java 1.7.1 and 1.8.0: 28-bit getValue() mask, live delegation, and four negative bytecode controls",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 22.0s, peak 198.2 MiB (estimated 3m00s, 2.0 GiB); 24 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "source:provenance"
+      ],
+      "purpose": "verify",
+      "case": "checksum-view-lz4-releases",
+      "links": {},
+      "sourceCommit": "d7cb0fa5e6d22383cd92ecbcf9a2f53208279220",
+      "finishedAt": "2026-12-22T15:25:44+00:00",
+      "wallSeconds": 22.0,
+      "peakMemoryBytes": 207798272,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 2147483648,
+        "durationSeconds": 180.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/result.json"
+    },
+    {
+      "id": "20261222-151900-registered-schedule-five-archives-afacddfb",
+      "title": "Five-archive XXH32 live Checksum view transfer and 140/42 matrix verification",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 6.7s, peak 98.8 MiB (estimated 3m00s, 2.0 GiB); not fulfilled: required output verification/experiments/registered-schedule-checks/checksum-view-five-archives.json is not there (missing)",
+      "attention": [
+        "declared output verification/experiments/registered-schedule-checks/checksum-view-five-archives.json was not produced",
+        "step 1 (Check live Checksum view across five archives and compatibility matrix) exited 1, expected 0",
+        "required output verification/experiments/registered-schedule-checks/checksum-view-five-archives.json is not there (missing): the job is not fulfilled without it"
+      ],
+      "capabilities": [
+        "source:provenance"
+      ],
+      "purpose": "verify",
+      "case": "registered-schedule-checks",
+      "links": {},
+      "sourceCommit": "d7cb0fa5e6d22383cd92ecbcf9a2f53208279220",
+      "finishedAt": "2026-12-22T15:25:29+00:00",
+      "wallSeconds": 6.7,
+      "peakMemoryBytes": 103575552,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 2147483648,
+        "durationSeconds": 180.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-151900-registered-schedule-five-archives-afacddfb/result.json"
+    },
+    {
+      "id": "20261222-143843-boot-v01-v10-organic-v08-landed-tests-2716feea",
+      "title": "V08: landed-tests on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 3 passed step(s) in 8m44s, peak 6.2 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+      "attention": [
+        "step 1 (fix) was held back by its 4-CPU quota. The cgroup recorded 1m32s of throttling across CPUs in 2m56s elapsed. Potential time savings are unknown.",
+        "step 2 (parent) was held back by its 4-CPU quota. The cgroup recorded 1m42s of throttling across CPUs in 2m51s elapsed. Potential time savings are unknown.",
+        "step 3 (transplant) was held back by its 4-CPU quota. The cgroup recorded 1m30s of throttling across CPUs in 2m56s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "V08",
+      "links": {},
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:23:04+00:00",
+      "wallSeconds": 524.1,
+      "peakMemoryBytes": 6672625664,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-143843-boot-v01-v10-organic-v08-landed-tests-2716feea/result.json"
+    },
+    {
+      "id": "20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b",
+      "title": "V04: landed-tests on the prepared inputs",
+      "status": "passed",
+      "summary": "passed: 3 passed step(s) in 6m42s, peak 5.0 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "test",
+      "case": "V04",
+      "links": {},
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:20:43+00:00",
+      "wallSeconds": 402.3,
+      "peakMemoryBytes": 5329616896,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b/result.json"
+    },
+    {
+      "id": "20261222-145200-registered-schedule-cli-443-79eba79d",
+      "title": "Commons CLI 443 Appendable.append dispatch and String.split(\\R) proofs",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 4.3s, peak 149.6 MiB (estimated 5m00s, 4.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (Evaluate Commons CLI 443 Appendable.append and split(\\R)) exited 1, expected 0"
+      ],
+      "capabilities": [
+        "jvmcontract:prove"
+      ],
+      "purpose": "verify",
+      "case": "registered-schedule-checks",
+      "links": {},
+      "sourceCommit": "d1717f91528067fac2d44d6f5fbfd036e01df193",
+      "finishedAt": "2026-12-22T15:10:52+00:00",
+      "wallSeconds": 4.3,
+      "peakMemoryBytes": 156839936,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 300.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-145200-registered-schedule-cli-443-79eba79d/result.json"
+    },
+    {
+      "id": "20261222-145200-registered-schedule-cold-factory-after-56f5a03c",
+      "title": "VF-118 cold-factory lookup and static reads on lz4-java 1.7.1 and 1.8.0",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 2.4s, peak 81.4 MiB (estimated 5m00s, 4.0 GiB); not fulfilled: required output verification/experiments/registered-schedule-checks/cold-factory-after.json is not there (missing)",
+      "attention": [
+        "declared output verification/experiments/registered-schedule-checks/cold-factory-after.json was not produced",
+        "step 1 (Evaluate Priority 5b cold factory lookup and controls on lz4-java 1.7.1 and 1.8.0) exited 1, expected 0",
+        "required output verification/experiments/registered-schedule-checks/cold-factory-after.json is not there (missing): the job is not fulfilled without it"
+      ],
+      "capabilities": [
+        "jvmcontract:prove"
+      ],
+      "purpose": "verify",
+      "case": "registered-schedule-checks",
+      "links": {},
+      "sourceCommit": "d1717f91528067fac2d44d6f5fbfd036e01df193",
+      "finishedAt": "2026-12-22T15:10:51+00:00",
+      "wallSeconds": 2.4,
+      "peakMemoryBytes": 85352448,
+      "estimate": {
+        "cpus": 2.0,
+        "memoryBytes": 4294967296,
+        "durationSeconds": 300.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-145200-registered-schedule-cold-factory-after-56f5a03c/result.json"
+    },
+    {
+      "id": "20261222-145135-resolve-70852c13b062-v10-build-the-jars",
+      "title": "Resolve readiness 70852c13b062: V10: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 13m22s, peak 8.2 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) was held back by its 4-CPU quota. The cgroup recorded 12m56s of throttling across CPUs in 13m22s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "V10",
+      "links": {
+        "jobs": [
+          "20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9"
+        ],
+        "paths": [
+          "verification/readiness/70852c13b0624912d6f13e2ba9eee70aac04b4e2fe21b863b9f28a52198ff48f.json"
+        ]
+      },
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:10:18+00:00",
+      "wallSeconds": 802.9,
+      "peakMemoryBytes": 8781787136,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-145135-resolve-70852c13b062-v10-build-the-jars/result.json"
+    },
+    {
+      "id": "20261222-145135-resolve-4442145b60ac-v02-build-the-jars",
+      "title": "Resolve readiness 4442145b60ac: V02: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 14m34s, peak 8.5 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [
+        "step 1 (resolve) was held back by its 4-CPU quota. The cgroup recorded 12m17s of throttling across CPUs in 14m34s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "V02",
+      "links": {
+        "jobs": [
+          "20261222-143843-boot-v01-v10-organic-v02-landed-tests-700d1251"
+        ],
+        "paths": [
+          "verification/readiness/4442145b60ac075525450e4b936574966e9d74ccc487a3cb1e80f04450e7902f.json"
+        ]
+      },
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:07:11+00:00",
+      "wallSeconds": 874.4,
+      "peakMemoryBytes": 9149427712,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-145135-resolve-4442145b60ac-v02-build-the-jars/result.json"
+    },
+    {
+      "id": "20261222-145135-resolve-0ef5c64a8d9a-v08-build-the-jars",
+      "title": "Resolve readiness 0ef5c64a8d9a: V08: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 12m38s, peak 7.8 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "V08",
+      "links": {
+        "jobs": [
+          "20261222-143843-boot-v01-v10-organic-v08-landed-tests-2716feea"
+        ],
+        "paths": [
+          "verification/readiness/0ef5c64a8d9a858c99755f89263b2567f0eac385f83f1bdefcb037402cc86a3e.json"
+        ]
+      },
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:05:15+00:00",
+      "wallSeconds": 758.2,
+      "peakMemoryBytes": 8395444224,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-145135-resolve-0ef5c64a8d9a-v08-build-the-jars/result.json"
+    },
+    {
+      "id": "20261222-145135-resolve-624a81355565-v01-build-the-jars",
+      "title": "Resolve readiness 624a81355565: V01: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 12m00s, peak 7.6 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "V01",
+      "links": {
+        "jobs": [
+          "20261222-143843-boot-v01-v10-organic-v01-landed-tests-9edeca0d"
+        ],
+        "paths": [
+          "verification/readiness/624a81355565288a97dcfaaf137882db2ac06b9e75850f3a6676fa82c06a6039.json"
+        ]
+      },
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:04:37+00:00",
+      "wallSeconds": 720.2,
+      "peakMemoryBytes": 8136929280,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-145135-resolve-624a81355565-v01-build-the-jars/result.json"
+    },
+    {
+      "id": "20261222-145135-resolve-3fc6454a32a2-v04-build-the-jars",
+      "title": "Resolve readiness 3fc6454a32a2: V04: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 9m55s, peak 6.8 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed",
+      "attention": [],
+      "capabilities": [],
+      "purpose": "resolve",
+      "case": "V04",
+      "links": {
+        "jobs": [
+          "20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b"
+        ],
+        "paths": [
+          "verification/readiness/3fc6454a32a270f5c4ff3539723e4e4b4dca99178bfaeeed24473789fbb89b9e.json"
+        ]
+      },
+      "sourceCommit": "5ad889ee596831878c64bbc229fe7f558d96cee9",
+      "finishedAt": "2026-12-22T15:02:32+00:00",
+      "wallSeconds": 595.3,
+      "peakMemoryBytes": 7286493184,
+      "estimate": {
+        "cpus": 4.0,
+        "memoryBytes": 6442450944,
+        "durationSeconds": 1200.0,
+        "notes": null
+      },
+      "host": "vm-1",
+      "result": "2026/12/22/20261222-145135-resolve-3fc6454a32a2-v04-build-the-jars/result.json"
+    },
+    {
       "id": "20261222-143843-boot-v01-v10-organic-pin-80d75fed",
       "title": "Pin the inputs of the setup boot-v01-v10-organic",
       "status": "passed",

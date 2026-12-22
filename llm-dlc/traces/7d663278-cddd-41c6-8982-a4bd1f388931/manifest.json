@@ -12,32 +12,33 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-22T18:14:53.546Z",
-  "duration_seconds": 73464,
+  "ended": "2026-12-22T18:59:13.119Z",
+  "duration_seconds": 76124,
   "stats": {
-    "turns": 18,
-    "api_calls": 832,
-    "tool_calls": 1401,
-    "tool_errors": 12,
+    "turns": 20,
+    "api_calls": 861,
+    "tool_calls": 1445,
+    "tool_errors": 13,
     "compactions": 16,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 1692,
-      "output_tokens": 1446693,
-      "cache_read_input_tokens": 244317577,
-      "cache_creation_input_tokens": 7303541
+      "input_tokens": 1756,
+      "output_tokens": 1498870,
+      "cache_read_input_tokens": 253334803,
+      "cache_creation_input_tokens": 7408752
     }
   },
   "tools": {
-    "Bash": 1371,
+    "Bash": 1411,
     "Read": 15,
     "Write": 4,
     "Agent": 3,
-    "ListAgents": 2,
+    "ListAgents": 3,
+    "ToolSearch": 3,
     "SendMessage": 2,
-    "ToolSearch": 2,
-    "Skill": 1,
-    "TaskStop": 1
+    "TaskStop": 2,
+    "AskUserQuestion": 1,
+    "Skill": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/reports/multi-brief-cleanup-plan-2026-12-22.md",
@@ -273,24 +274,24 @@
     {
       "index": 16,
       "started": "2026-12-22T17:42:44.376Z",
-      "ended": "2026-12-22T18:14:53.546Z",
-      "turns": 3,
-      "api_calls": 46,
+      "ended": "2026-12-22T18:59:13.119Z",
+      "turns": 5,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 98,
-        "output_tokens": 64468,
-        "cache_read_input_tokens": 8871841,
-        "cache_creation_input_tokens": 228997
+        "input_tokens": 162,
+        "output_tokens": 116645,
+        "cache_read_input_tokens": 17889067,
+        "cache_creation_input_tokens": 334208
       },
-      "peak_context_tokens": 254184
+      "peak_context_tokens": 359395
     }
   ],
   "log": {
-    "sha256": "7049e2597135f7731d78a2c9bd48f0ed1d6548fc132abbbefe0caadc0a654a60",
-    "bytes": 17082721,
-    "lines": 9640,
+    "sha256": "b8865439fa1a2b48d0d7ab3fb475390c3b7a6acafb933eb87e30fd4d44ea8a80",
+    "bytes": 17383728,
+    "lines": 9941,
     "gzip_bytes": null,
-    "cutId": "852afe38d2f6f4f308e90ac02f91bf228ff796ff07e6da4f06448037dd11abe7",
+    "cutId": "e822dc626174ac059b853c0d67c7c3a79ed0c256ffd6f5035a9b9183126bbadc",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -633,6 +634,22 @@
       "log_sha256": "b65285bd47665260a4bc1b56382a99749d1441c700c26da5850c6930f470cdf4"
     },
     {
+      "change_id": "pupnxowppzuymoywvlxwrtsqoxlpvysp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "3bbde7f714ac944a5a55115261d84a1fba083293e3e9cac3bf89b0749ef12bf2"
+    },
+    {
+      "change_id": "pyqsqmnzvzzqnrtzmkpnylyzqkyqtvku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started, the briefs it finished, and the entries it settled as reported.",
+      "log_sha256": "3bbde7f714ac944a5a55115261d84a1fba083293e3e9cac3bf89b0749ef12bf2"
+    },
+    {
       "change_id": "nmsktrzltukxlwzwzzxuplorpuvmvyyp",
       "commit_id": null,
       "immutable": false,
@@ -703,6 +720,14 @@
       "summary": "Name the last removed queue command in the register",
       "body": "`brief_queue.py rules` counted what a written brief shows of the four case rules. It went with the generation phase, but the register of retired workflows did not name it, so nothing pointed a reader of the old pages to its entry. The register names it now, and its tool added the dated line to the three generation pages that mention the command. A comparison of every subcommand before and after the cleanup found no other missing name.\n\nVerified with the three test files that use the changed files, the check of retired names and the links of all 216 guides. Before this change, every test that the whole series can reach passed on the reviewed merge `c5a9f54fb43e`: 339 targets with 4,328 tests, no second attempts.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7049e2597135f7731d78a2c9bd48f0ed1d6548fc132abbbefe0caadc0a654a60"
+    },
+    {
+      "change_id": "rzklnoqqppoktmkvxwzlrvxkvtrmupuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the landed schedule checks into the queue cleanup",
+      "body": "The line now holds registered-schedule-checks. Merging it here leaves the watcher nothing to resolve by hand when the cleanup lands. The only conflict that needed a decision was the end of `llm-dlc/project-proof.md`. The brief's new text about two Java deployments that share a mathematical model is kept word for word. The section on whole-brief mode right after it is left out, because this series removes that mode. The merge tool joined the session manifests and rendered the generated pages.\n\nVerified with every test that either side can reach. 407 targets passed with 5,251 tests. One failed while the merge was not committed, `jobs/test_script_inventory.py`: the script list still has the row of a test file that this series deletes, and the integration writer removes that row when the series lands. The links of all 216 guides, the check of retired names, the test-cost lint and the runner's fingerprint are fine.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b8865439fa1a2b48d0d7ab3fb475390c3b7a6acafb933eb87e30fd4d44ea8a80"
     }
   ],
   "logs": {
@@ -742,6 +767,15 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
+    "3bbde7f714ac944a5a55115261d84a1fba083293e3e9cac3bf89b0749ef12bf2": {
+      "bytes": 16844498,
+      "lines": 9396,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7f1982f861433f33dafdf52528ba8cc1c0329db5f45429d4a347e8f75654311c",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
     "46c371e45fa7cf71b744c012fbe7ac26aff19594e45657cdcead13f8b3259acb": {
       "bytes": 1788099,
       "lines": 819,
@@ -775,6 +809,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d901f958ea24c2c9e084b75d1eaec8c97612c1127761abeac59fd9f7027968e6",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "7049e2597135f7731d78a2c9bd48f0ed1d6548fc132abbbefe0caadc0a654a60": {
+      "bytes": 17082721,
+      "lines": 9640,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "852afe38d2f6f4f308e90ac02f91bf228ff796ff07e6da4f06448037dd11abe7",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
@@ -922,12 +965,12 @@
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     },
-    "7049e2597135f7731d78a2c9bd48f0ed1d6548fc132abbbefe0caadc0a654a60": {
+    "b8865439fa1a2b48d0d7ab3fb475390c3b7a6acafb933eb87e30fd4d44ea8a80": {
       "url": null,
-      "bytes": 17082721,
-      "lines": 9640,
+      "bytes": 17383728,
+      "lines": 9941,
       "gzip_bytes": null,
-      "cutId": "852afe38d2f6f4f308e90ac02f91bf228ff796ff07e6da4f06448037dd11abe7",
+      "cutId": "e822dc626174ac059b853c0d67c7c3a79ed0c256ffd6f5035a9b9183126bbadc",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

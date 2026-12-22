@@ -10,7 +10,7 @@
 //! | `dispatch pkg/O.m(D)` | the classes whose method a virtual or interface call of `m(D)` on `O` may run: for each application class that is `O` or a subtype of it, the class that declares the method it resolves to | every `invokevirtual` and `invokeinterface`, on an application owner or a JDK one (an application class can override `Object.equals` or implement `Comparable`) |
 //! | `config FILE` | the file's bytes | the application files (`application*.properties`, `application*.yml`, `application*.yaml`, at a resource root or under `config/`), for a closure that touches Spring |
 //! | `missing NAME` | nothing | a class or method the closure names that the class path doesn't have: adding it later changes the closure |
-//! | `config Class.forName runtime class path` | ordered provider paths and contents, selected multi-release feature and observed class bindings | a reachable call to Class.forName can select a class and run its initializer using a computed name |
+//! | `config Class.forName runtime class path` | ordered provider paths and contents, selected multi-release feature and observed class bindings | a reachable call to `Class.forName`, `ClassLoader.loadClass` or reflective member lookup (`Class.getField` / `getDeclaredField` / `getMethod`, `Field.get`) can select a class or member and run its initializer using a computed name |
 //! | `config resource lookup runtime class path` | the same ordered deployment and its bytes | a loader can observe resources and their absence without naming a Java method in their provider |
 //!
 //! Following: from the target, every method a call may run (static and special calls by resolution, virtual and
@@ -256,9 +256,14 @@ impl<'a> Walk<'a> {
     }
 
     fn bind_lookup(&mut self, parts: &mut BTreeMap<String, String>, callee: &MemberRef) {
-        let resource = matches!(callee.owner.as_str(), "java/lang/Class" | "java/lang/ClassLoader")
+        let on_loader = callee.owner == "java/lang/ClassLoader" || self.cp.is_subtype(&callee.owner, "java/lang/ClassLoader");
+        let resource = (callee.owner == "java/lang/Class" || on_loader)
             && matches!(callee.name.as_str(), "getResource" | "getResources" | "getResourceAsStream" | "resources");
-        if !resource && (callee.owner != "java/lang/Class" || callee.name != "forName") {
+        let dynamic_lookup = (callee.owner == "java/lang/Class"
+            && matches!(callee.name.as_str(), "forName" | "getField" | "getDeclaredField" | "getMethod" | "getDeclaredMethod"))
+            || (on_loader && callee.name == "loadClass")
+            || (callee.owner == "java/lang/reflect/Field" && callee.name == "get");
+        if !resource && !dynamic_lookup {
             return;
         }
         if callee.owner == "java/lang/Class" && callee.name == "forName"
@@ -485,4 +490,157 @@ pub fn build_class_path(entries: &[&Path]) -> Result<ClassPath, Error> {
         cp.add(e)?;
     }
     Ok(cp)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::classfile::writer::{ClassWriter, CodeBuilder, MethodWriter};
+    use crate::classfile::{flags, Kind};
+
+    fn write_class(dir: &Path, internal: &str, bytes: &[u8]) {
+        let file = dir.join(format!("{internal}.class"));
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, bytes).unwrap();
+    }
+
+    fn write_jar(path: &Path, internal: &str, bytes: &[u8]) {
+        use std::io::Write;
+        let file = std::fs::File::create(path).unwrap();
+        let mut zip = zip_minimal(file, &format!("{internal}.class"), bytes);
+        zip.flush().unwrap();
+    }
+
+    /// Minimal uncompressed single-entry ZIP archive for in-process unit testing without spawning `jar`.
+    fn zip_minimal<W: std::io::Write>(mut out: W, name: &str, data: &[u8]) -> W {
+        let crc = crc32(data);
+        let nb = name.as_bytes();
+        let len = data.len() as u32;
+        let nlen = nb.len() as u16;
+        // Local file header
+        out.write_all(&0x04034b50u32.to_le_bytes()).unwrap();
+        out.write_all(&20u16.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(&crc.to_le_bytes()).unwrap();
+        out.write_all(&len.to_le_bytes()).unwrap();
+        out.write_all(&len.to_le_bytes()).unwrap();
+        out.write_all(&nlen.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(nb).unwrap();
+        out.write_all(data).unwrap();
+        let cd_offset = (30 + nb.len() + data.len()) as u32;
+        // Central directory file header
+        out.write_all(&0x02014b50u32.to_le_bytes()).unwrap();
+        out.write_all(&20u16.to_le_bytes()).unwrap();
+        out.write_all(&20u16.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(&crc.to_le_bytes()).unwrap();
+        out.write_all(&len.to_le_bytes()).unwrap();
+        out.write_all(&len.to_le_bytes()).unwrap();
+        out.write_all(&nlen.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(&0u32.to_le_bytes()).unwrap();
+        out.write_all(&0u32.to_le_bytes()).unwrap();
+        out.write_all(nb).unwrap();
+        let cd_size = (46 + nb.len()) as u32;
+        // End of central directory
+        out.write_all(&0x06054b50u32.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out.write_all(&1u16.to_le_bytes()).unwrap();
+        out.write_all(&1u16.to_le_bytes()).unwrap();
+        out.write_all(&cd_size.to_le_bytes()).unwrap();
+        out.write_all(&cd_offset.to_le_bytes()).unwrap();
+        out.write_all(&0u16.to_le_bytes()).unwrap();
+        out
+    }
+
+    fn crc32(data: &[u8]) -> u32 {
+        let mut crc = 0xffff_ffffu32;
+        for &b in data {
+            crc ^= u32::from(b);
+            for _ in 0..8 {
+                crc = if crc & 1 != 0 { (crc >> 1) ^ 0xedb8_8320 } else { crc >> 1 };
+            }
+        }
+        !crc
+    }
+
+    fn caller_calling_load_class() -> Vec<u8> {
+        let mut cw = ClassWriter::new("app/Caller");
+        let name_idx = cw.pool.string("app.DynamicTarget");
+        let load_idx = cw.pool.method_ref("java/lang/ClassLoader", "loadClass", "(Ljava/lang/String;)Ljava/lang/Class;");
+        let mut code = CodeBuilder::new();
+        code.load(Kind::Ref, 0);
+        code.op_u16(0x13, name_idx); // ldc_w
+        code.op_u16(0xb6, load_idx); // invokevirtual
+        code.return_(Some(Kind::Ref));
+        code.max_stack = 2;
+        code.max_locals = 1;
+        cw.methods.push(MethodWriter {
+            access: flags::PUBLIC | flags::STATIC,
+            name: "lookup".into(),
+            descriptor: "(Ljava/lang/ClassLoader;)Ljava/lang/Class;".into(),
+            code: Some(code),
+        });
+        cw.to_bytes()
+    }
+
+    fn target_class(tag: i32) -> Vec<u8> {
+        let mut cw = ClassWriter::new("app/DynamicTarget");
+        let mut code = CodeBuilder::new();
+        code.iconst(tag);
+        code.return_(Some(Kind::Int));
+        code.max_stack = 1;
+        code.max_locals = 0;
+        cw.methods.push(MethodWriter {
+            access: flags::PUBLIC | flags::STATIC,
+            name: "id".into(),
+            descriptor: "()I".into(),
+            code: Some(code),
+        });
+        cw.to_bytes()
+    }
+
+    #[test]
+    fn dynamic_loader_and_field_lookup_bind_provider_order_and_target_bytes() {
+        let temp = tempfile::tempdir().unwrap();
+        let caller_dir = temp.path().join("caller");
+        write_class(&caller_dir, "app/Caller", &caller_calling_load_class());
+        let jar_a = temp.path().join("a.jar");
+        let jar_b = temp.path().join("b.jar");
+        write_jar(&jar_a, "app/DynamicTarget", &target_class(1));
+        write_jar(&jar_b, "app/DynamicTarget", &target_class(2));
+
+        let root = [MemberRef::new("app/Caller", "lookup", "(Ljava/lang/ClassLoader;)Ljava/lang/Class;")];
+        let cfg = Configuration::none();
+
+        let mut cp_ab = ClassPath::new();
+        cp_ab.add(&caller_dir).unwrap().add(&jar_a).unwrap().add(&jar_b).unwrap();
+        let c_ab = closure(&cp_ab, &root[0], &cfg);
+        assert!(c_ab.parts.contains_key(LOOKUP_INPUT));
+        let d_ab = cache_version_digest(&cp_ab, &root, &cfg).unwrap();
+
+        // Reordering JARs changes the closure and cache digest.
+        let mut cp_ba = ClassPath::new();
+        cp_ba.add(&caller_dir).unwrap().add(&jar_b).unwrap().add(&jar_a).unwrap();
+        let d_ba = cache_version_digest(&cp_ba, &root, &cfg).unwrap();
+        assert_ne!(d_ab, d_ba);
+
+        // Changing a dynamically loaded target class without touching Caller changes the closure and cache digest.
+        write_jar(&jar_a, "app/DynamicTarget", &target_class(3));
+        let mut cp_ab_changed = ClassPath::new();
+        cp_ab_changed.add(&caller_dir).unwrap().add(&jar_a).unwrap().add(&jar_b).unwrap();
+        let d_ab_changed = cache_version_digest(&cp_ab_changed, &root, &cfg).unwrap();
+        assert_ne!(d_ab, d_ab_changed);
+    }
 }
