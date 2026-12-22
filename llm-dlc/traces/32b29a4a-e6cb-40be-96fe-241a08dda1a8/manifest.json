@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-21T23:37:14.125Z",
-  "duration_seconds": 526432,
+  "ended": "2026-12-22T00:12:50.268Z",
+  "duration_seconds": 528568,
   "stats": {
     "turns": 7,
-    "api_calls": 232,
-    "tool_calls": 242,
-    "tool_errors": 6,
+    "api_calls": 307,
+    "tool_calls": 317,
+    "tool_errors": 8,
     "compactions": 2,
     "peak_context_tokens": 559210,
     "usage": {
-      "input_tokens": 464,
-      "output_tokens": 249153,
-      "cache_read_input_tokens": 60069936,
-      "cache_creation_input_tokens": 1156794
+      "input_tokens": 614,
+      "output_tokens": 451901,
+      "cache_read_input_tokens": 85179755,
+      "cache_creation_input_tokens": 1482518
     }
   },
   "tools": {
-    "Bash": 229,
-    "Read": 7,
+    "Bash": 300,
+    "Read": 11,
     "Edit": 5,
     "Write": 1
   },
@@ -73,24 +73,24 @@
     {
       "index": 2,
       "started": "2026-12-21T12:59:29.077Z",
-      "ended": "2026-12-21T23:37:14.125Z",
+      "ended": "2026-12-22T00:12:50.268Z",
       "turns": 4,
-      "api_calls": 31,
+      "api_calls": 106,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 24580,
-        "cache_read_input_tokens": 4364923,
-        "cache_creation_input_tokens": 247518
+        "input_tokens": 214,
+        "output_tokens": 227328,
+        "cache_read_input_tokens": 29474742,
+        "cache_creation_input_tokens": 573242
       },
-      "peak_context_tokens": 187769
+      "peak_context_tokens": 513493
     }
   ],
   "log": {
-    "sha256": "606bb647868856794acedd45db7e9c1e53bc9d09d1b81c1a03fb8bccc47388ba",
-    "bytes": 2350453,
-    "lines": 1528,
+    "sha256": "c2633019d38bb32a6bb6d0a28631f159d889e8f80a02bc9dff59421ee75b8078",
+    "bytes": 2984724,
+    "lines": 2047,
     "gzip_bytes": null,
-    "cutId": "c3eae5ca679f5b2896057919a3a400705dbc425b1fcfa3ba539a71a0355cf0b9",
+    "cutId": "a33703cf505e82b3da440462692e8f1cb41b2b2cf45719f798f4f58e01df8f0f",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -159,6 +159,14 @@
       "summary": "Pin five Spring Boot logging comparisons",
       "body": "Register the five merge pairs of the brief boot-u16-u20-logging in its order (U16 #50779, U17 #52826, U18 #52434, U19 #53029, U20 #52228) with brief_queue.py project-register on the completed setup request verification/setups/boot-u16-u20-logging/request.json. The command reopened the input lock, found each parent one first-parent step before its landing in the local mirror and reproduced each routing decision from both pinned trees. It wrote comparison.json and routing.json for each pair and the ordered submission record 1f203685f432, and created no queue entry, job or review.\n\nAll five routing digests equal the Decision SHA-256 values of the brief’s comparison index, the changed-file counts match (4, 2, 2, 2, 2), and the implementation blob the brief names is the changed main source on each side (for U16 the Logback one; its Log4j2 system changed too). Nothing was fetched and nothing was measured.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "606bb647868856794acedd45db7e9c1e53bc9d09d1b81c1a03fb8bccc47388ba"
+    },
+    {
+      "change_id": "yvpmolmrmszoukunnrwmpwpkunnuqtxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 36 Spring Boot logging histories (verification pending)",
+      "body": "Freeze the predictions for both revisions of five pull requests before anything is measured: the 22 rows of the brief boot-u16-u20-logging and 14 rows this run adds. Each case has one caller, compiled once against the landing and run on both pinned core/spring-boot archives in a new JVM for each history. Each logging backend has a class path of its own, written from the setup receipt’s runtime scope with the other backends left out and the reason recorded: Logback with jul-to-slf4j (U16, U20), Log4j Core with log4j-jul (U16, U18), and java.util.logging alone (U17, U19). Every case has an unchanged control on the same class path, and every challenge names the alternative it tells apart.\n\nU16 reads the JUL root’s handlers after each step by count, class and identity. U17 and U18 record Boot’s answer as name, configured level and effective level beside the backend’s own reading. U19 compares the installed pattern with the chosen path and with the JDK’s ISO-8859-1 reading of its UTF-8 bytes, and has the harness read the written file from outside the JVM. U20 records complete escape sequences in order. JulState.java (U16 to U19) and Backends.java (U16, U18) are new shared fixtures; Recorder.java (U19, U20) is reused byte for byte from Spring Boot #52179.\n\nThe added rows: a Log4j2 control, a second lifecycle on one system, the replaced bridge on Log4j2 and a cleanup by another system instance (U16.6 to U16.9); a literal logger named ROOT, the listed view, all seven log levels and a reclaimed logger (U17.5 to U17.8); the empty name and all seven levels (U18.5, U18.6); every Unicode scalar value from U+0080, 1,111,936 code points in 1,086 names, and Boot’s packaged file template (U19.5, U19.6); three more restarts and a PatternLayout reload (U20.6, U20.7). Three rows are registered as predicted defects: U16.5 and U20.5 from the brief, and U17.8, where the landing’s getLoggerConfigurations() is predicted to throw NullPointerException once after a logger is reclaimed while the parent returns the list.\n\nRegistered with the documented route: brief_queue.py project-setup wrote each handoff and bound deployment, project_plan.py check accepted the five plans with no first blocker, and project-job wrote each manifest; the five rows are joined under the first header with each projectParent kept. All 36 rows cleared admission. The callers compile against both revisions’ class paths with identical class files, and none was run on a pinned archive. JDK-only stand-ins on the pinned Temurin 25.0.5 confirmed the JDK facts the predictions use (a reclaimed logger’s name stays listed and its lookup gives null, a FileHandler on a missing directory throws NoSuchFileException, properties are read as ISO-8859-1). The resource estimate is 8G and 15 minutes a job, because the five jobs of boot-u06-u10 peaked at 5.4 to 5.7 GiB under 6G. python3 lib/tools/test_costs.py run --changed passed (12 suites, 240 tests).\n\nBatch boot-u16-u20-logging-observations holds 20261221-233646-boot-u16-u20-logging-u16-525504a6, 20261221-233646-boot-u16-u20-logging-u17-7c1b4447, 20261221-233646-boot-u16-u20-logging-u18-7d98bc59, 20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa and 20261221-233646-boot-u16-u20-logging-u20-3473cc72.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "c2633019d38bb32a6bb6d0a28631f159d889e8f80a02bc9dff59421ee75b8078"
     }
   ],
   "logs": {
@@ -231,6 +239,15 @@
       "lines": 1528,
       "gzip_bytes": null,
       "cutId": "c3eae5ca679f5b2896057919a3a400705dbc425b1fcfa3ba539a71a0355cf0b9",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "c2633019d38bb32a6bb6d0a28631f159d889e8f80a02bc9dff59421ee75b8078": {
+      "url": null,
+      "bytes": 2984724,
+      "lines": 2047,
+      "gzip_bytes": null,
+      "cutId": "a33703cf505e82b3da440462692e8f1cb41b2b2cf45719f798f4f58e01df8f0f",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }

@@ -1,0 +1,34 @@
+{
+  "cache": "prepared",
+  "jdk": "25.0.5.0+8-tem",
+  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+  "sha256": {},
+  "deployments": {
+    "log4j2": {
+      "classpath": {
+        "receipt": {
+          "module": "core/spring-boot",
+          "without": [
+            [
+              "ch.qos.logback:logback-classic",
+              "Logback is the other backend: this class path is Log4j Core’s alone, as the upstream Log4j2 tests exclude logback-*.jar."
+            ],
+            [
+              "ch.qos.logback:logback-core",
+              "Logback is the other backend: this class path is Log4j Core’s alone, as the upstream Log4j2 tests exclude logback-*.jar."
+            ],
+            [
+              "org.slf4j:jul-to-slf4j",
+              "The SLF4J bridge for java.util.logging belongs to the Logback backend: here the only bridge is Log4j’s own."
+            ]
+          ]
+        }
+      },
+      "providers": {
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem": 0,
+        "org.apache.logging.log4j.core.LoggerContext": 13
+      },
+      "compileAgainst": "fix"
+    }
+  }
+}

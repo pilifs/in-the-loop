@@ -1,0 +1,306 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52826",
+  "revisions": {
+    "parent": "15845e127061aeb72719ea9dbbd6680a8718c809",
+    "fix": "5367599f12c19caa933e79ccaf1a6dd296219aa0"
+  },
+  "routingSha256": "a1fe6e2b6610a802816a1f697e38f60144ce7aa376ed9475cc6fc16e71375fd3",
+  "brief": "briefs/accepted/boot-u16-u20-logging.md",
+  "summary": "Spring Boot #52826 · Read the JUL root without creating a logger",
+  "entry": "Construct `JavaLoggingSystem` with the application class loader. Call `beforeInitialize()` and `initialize(new LoggingInitializationContext(null), null, null)`, then `setLogLevel(LoggingSystem.ROOT_LOGGER_NAME, LogLevel.DEBUG)`. Read `getLoggerConfiguration(\"ROOT\")` and record `(getName(), getConfiguredLevel(), getEffectiveLevel())` or absence. Independently read the existing native root with `LogManager.getLogManager().getLogger(\"\").getLevel()`.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/public",
+    "module": "core/spring-boot",
+    "provider": "org.springframework.boot.logging.java.JavaLoggingSystem",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "199110f90b4549f370ebf7e30d1217fab53d60ba786b9763703c4dbfd9e27272",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "boot-u16-u20-logging-observations",
+    "row": "u17"
+  },
+  "claims": [
+    {
+      "id": "U17.1",
+      "role": "Intent",
+      "basis": "An inheriting child can have the correct effective level. The actual root owns its assignment.",
+      "deployment": "jul",
+      "control": "U17.3",
+      "expected": {
+        "parent": {
+          "return": "literalBefore=absent / boot=(ROOT, null, DEBUG) / nativeRoot=FINE"
+        },
+        "fix": {
+          "return": "literalBefore=absent / boot=(ROOT, DEBUG, DEBUG) / nativeRoot=FINE"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem"
+      ],
+      "domain": "Read `ROOT` with DEBUG assigned and no literal JUL child named `ROOT`.",
+      "statement": "`(ROOT, null, DEBUG)` → `(ROOT, DEBUG, DEBUG)`. Native root is `FINE` on both.",
+      "falsifier": "The merge still lacks a configured level or disagrees with JUL.",
+      "observerChallenge": {
+        "alternative": "The merge still lacks a configured level or disagrees with JUL.",
+        "observation": "Read `ROOT` with DEBUG assigned and no literal JUL child named `ROOT`. `(ROOT, null, DEBUG)` → `(ROOT, DEBUG, DEBUG)`. Native root is `FINE` on both.",
+        "independentControl": "U17.3 — The JDK names the root with the empty string. Boot presents it as `ROOT`."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U17.2",
+      "role": "Variation",
+      "basis": "The independently inspected root now owns a different level.",
+      "deployment": "jul",
+      "control": "U17.3",
+      "expected": {
+        "parent": {
+          "return": "literalBefore=absent / boot=(ROOT, null, WARN) / nativeRoot=WARNING"
+        },
+        "fix": {
+          "return": "literalBefore=absent / boot=(ROOT, WARN, WARN) / nativeRoot=WARNING"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem"
+      ],
+      "domain": "Change only the assigned level to `WARN`.",
+      "statement": "`(ROOT, null, WARN)` → `(ROOT, WARN, WARN)`. Native root is `WARNING` on both.",
+      "falsifier": "Merged lookup still reports DEBUG or an inherited WARN.",
+      "observerChallenge": {
+        "alternative": "Merged lookup still reports DEBUG or an inherited WARN.",
+        "observation": "Change only the assigned level to `WARN`. `(ROOT, null, WARN)` → `(ROOT, WARN, WARN)`. Native root is `WARNING` on both.",
+        "independentControl": "U17.3 — The JDK names the root with the empty string. Boot presents it as `ROOT`."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U17.3",
+      "role": "Control",
+      "basis": "The JDK names the root with the empty string. Boot presents it as `ROOT`.",
+      "deployment": "jul",
+      "control": "U17.3",
+      "expected": {
+        "parent": {
+          "return": "boot=(ROOT, DEBUG, DEBUG) / nativeRoot=FINE"
+        },
+        "fix": {
+          "return": "boot=(ROOT, DEBUG, DEBUG) / nativeRoot=FINE"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem"
+      ],
+      "domain": "After assigning DEBUG, query the native empty name `\"\"`.",
+      "statement": "Both return `(ROOT, DEBUG, DEBUG)`.",
+      "falsifier": "Either revision loses the assignment or exposes an empty display name.",
+      "observerChallenge": {
+        "alternative": "Either revision loses the assignment or exposes an empty display name.",
+        "observation": "After assigning DEBUG, query the native empty name `\"\"`. Both return `(ROOT, DEBUG, DEBUG)`.",
+        "independentControl": "The JDK names the root with the empty string. Boot presents it as `ROOT`."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U17.4",
+      "role": "Challenge",
+      "basis": "A read should preserve an absent entry. The parent invokes a creating lookup. JUL can reclaim that logger, so its later retention is not required.",
+      "deployment": "jul",
+      "control": "U17.3",
+      "expected": {
+        "parent": {
+          "contains": [
+            "before=absent / boot=(brief.absent, null, DEBUG) / after="
+          ]
+        },
+        "fix": {
+          "return": "before=absent / boot=null / after=absent"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem"
+      ],
+      "domain": "With root DEBUG, confirm `LogManager.getLogger(\"brief.absent\")` on the manager instance returns null, query that name through Boot, then repeat the native lookup.",
+      "statement": "Parent returns `(brief.absent, null, DEBUG)` from Boot. Merge returns null and the native lookup remains null.",
+      "falsifier": "The merged Boot result describes a logger or the native registry gains an entry.",
+      "observerChallenge": {
+        "alternative": "The merge could return the right root and still create a logger for every unknown name it is asked about, as the parent does. The registry would grow with each read, and the Boot result alone would show a plausible record.",
+        "observation": "Record what Spring Boot’s lookup returns as (name, configured level, effective level) or null, and beside it the JDK’s own answer for the same logger: the root’s level read from LogManager, and whether the registry holds the name, read with the lookup that never creates.",
+        "independentControl": "U17.3 — The JDK names the root with the empty string. Boot presents it as `ROOT`."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U17.5",
+      "role": "Challenge",
+      "basis": "Boot’s root name stands for the JDK’s root, whose own name is the empty string. A logger that merely carries the same four letters has a level of its own.",
+      "deployment": "jul",
+      "control": "U17.3",
+      "expected": {
+        "parent": {
+          "return": "boot=(ROOT, ERROR, ERROR) / literal=SEVERE / nativeRoot=FINE"
+        },
+        "fix": {
+          "return": "boot=(ROOT, DEBUG, DEBUG) / literal=SEVERE / nativeRoot=FINE"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem"
+      ],
+      "domain": "Create a JUL logger literally named `ROOT`, set it to SEVERE and keep it. Assign DEBUG to the root through Boot and read `ROOT`.",
+      "statement": "Parent describes the literal logger, `(ROOT, ERROR, ERROR)` → merge describes the root, `(ROOT, DEBUG, DEBUG)`. The literal logger stays SEVERE and the native root is `FINE` on both.",
+      "falsifier": "The merge answers with the literal logger’s level, or the parent with the root’s.",
+      "observerChallenge": {
+        "alternative": "The merge could keep looking up the name `ROOT` and copy the root’s level onto what it finds. Without a logger of that name the answer is the same, and with one it is not.",
+        "observation": "Create a JUL logger literally named `ROOT`, set it to SEVERE and keep it. Assign DEBUG to the root through Boot and read `ROOT`. Parent describes the literal logger, `(ROOT, ERROR, ERROR)` → merge describes the root, `(ROOT, DEBUG, DEBUG)`. The literal logger stays SEVERE and the native root is `FINE` on both.",
+        "independentControl": "U17.3 — The JDK names the root with the empty string. Boot presents it as `ROOT`."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U17.6",
+      "role": "Variation",
+      "basis": "The list is built from the JDK’s own names, where the root is the empty string. The parent’s lookup by that name already reached the real root (U17.3).",
+      "deployment": "jul",
+      "control": "U17.3",
+      "expected": {
+        "parent": {
+          "return": "first=(ROOT, DEBUG, DEBUG) / namedROOT=1 / nativeRoot=FINE"
+        },
+        "fix": {
+          "return": "first=(ROOT, DEBUG, DEBUG) / namedROOT=1 / nativeRoot=FINE"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem"
+      ],
+      "domain": "After assigning DEBUG, read the first record of `getLoggerConfigurations()` and count the records named `ROOT`, before any lookup by name.",
+      "statement": "Both list `(ROOT, DEBUG, DEBUG)` first, and once.",
+      "falsifier": "Either revision lists the root without its level, twice, or not first.",
+      "observerChallenge": {
+        "alternative": "The change could have reached the list as well as the lookup by name. The list is what the Actuator’s loggers endpoint returns, so a change there would reach more callers than the pull request names.",
+        "observation": "After assigning DEBUG, read the first record of `getLoggerConfigurations()` and count the records named `ROOT`, before any lookup by name. Both list `(ROOT, DEBUG, DEBUG)` first, and once.",
+        "independentControl": "U17.3 — The JDK names the root with the empty string. Boot presents it as `ROOT`."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U17.7",
+      "role": "Challenge",
+      "basis": "Boot maps ERROR and FATAL to the one JUL level SEVERE, which reads back as ERROR. Each other level has a JUL level of its own.",
+      "deployment": "jul",
+      "control": "U17.3",
+      "expected": {
+        "parent": {
+          "return": "TRACE:(ROOT, null, TRACE)|FINEST DEBUG:(ROOT, null, DEBUG)|FINE INFO:(ROOT, null, INFO)|INFO WARN:(ROOT, null, WARN)|WARNING ERROR:(ROOT, null, ERROR)|SEVERE FATAL:(ROOT, null, ERROR)|SEVERE OFF:(ROOT, null, OFF)|OFF"
+        },
+        "fix": {
+          "return": "TRACE:(ROOT, TRACE, TRACE)|FINEST DEBUG:(ROOT, DEBUG, DEBUG)|FINE INFO:(ROOT, INFO, INFO)|INFO WARN:(ROOT, WARN, WARN)|WARNING ERROR:(ROOT, ERROR, ERROR)|SEVERE FATAL:(ROOT, ERROR, ERROR)|SEVERE OFF:(ROOT, OFF, OFF)|OFF"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem"
+      ],
+      "domain": "Assign each of the seven `LogLevel` constants to the root in their declared order, and read `ROOT` and the native root after each.",
+      "statement": "Parent: `(ROOT, null, L)` after every assignment → merge: `(ROOT, L, L)`, where L is the level assigned, except that FATAL reads back as ERROR on both. The native root is FINEST, FINE, INFO, WARNING, SEVERE, SEVERE, OFF on both.",
+      "falsifier": "The merge misses the configured level for some level, or the native root differs from the list.",
+      "observerChallenge": {
+        "alternative": "DEBUG and WARN could be the only levels that read back correctly. A lookup wrong for OFF, or for the two levels that share SEVERE, would pass U17.1 and U17.2.",
+        "observation": "Assign each of the seven `LogLevel` constants to the root in their declared order, and read `ROOT` and the native root after each. Parent: `(ROOT, null, L)` after every assignment → merge: `(ROOT, L, L)`, where L is the level assigned, except that FATAL reads back as ERROR on both. The native root is FINEST, FINE, INFO, WARNING, SEVERE, SEVERE, OFF on both.",
+        "independentControl": "U17.3 — The JDK names the root with the empty string. Boot presents it as `ROOT`."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U17.8",
+      "role": "Remaining defect",
+      "basis": "The JDK lists a reclaimed logger’s name until something looks it up, and its documentation tells callers to check that lookup for null. The merged lookup no longer creates a logger, so the list receives a null entry, and its comparator reads every entry’s name. The parent’s creating lookup never returned null.",
+      "deployment": "jul",
+      "control": "U17.3",
+      "expected": {
+        "parent": {
+          "return": "reclaimed=true nameListed=true / list returned (brief.transient, null, DEBUG) / again returned (brief.transient, null, DEBUG)"
+        },
+        "fix": {
+          "return": "reclaimed=true nameListed=true / list threw java.lang.NullPointerException cause=null / again returned entries:0"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem"
+      ],
+      "domain": "Assign DEBUG to the root. Create a logger named `brief.transient`, keep no reference to it, and collect garbage until a weak reference of the caller’s own shows it reclaimed. Confirm the JDK still lists the name, then call `getLoggerConfigurations()` twice.",
+      "statement": "Parent returns the list both times, with `(brief.transient, null, DEBUG)` in it. Merge: the first call is predicted to throw `NullPointerException`, and the second to return a list without the name.",
+      "falsifier": "The merge returns a list on the first call, or the parent fails.",
+      "observerChallenge": {
+        "alternative": "The merged list could skip a name whose logger is gone. Only a logger that was listed and then reclaimed tells the two apart: no row with live loggers can.",
+        "observation": "Assign DEBUG to the root. Create a logger named `brief.transient`, keep no reference to it, and collect garbage until a weak reference of the caller’s own shows it reclaimed. Confirm the JDK still lists the name, then call `getLoggerConfigurations()` twice. Parent returns the list both times, with `(brief.transient, null, DEBUG)` in it. Merge: the first call is predicted to throw `NullPointerException`, and the second to return a list without the name.",
+        "independentControl": "U17.3 — The JDK names the root with the empty string. Boot presents it as `ROOT`."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "examples/624-boot-jul-paused-context/caller/PublicCaller.java (as of c679a48e3aac), the JUL fixture the brief names, isolates JUL state for one history. That is kept as a snapshot and a reset in one JVM for each history (EW-2); its Logback appender and child JVM are not. No observation or verdict of that example is reused. JulState.java is new in this registration and byte-identical in U16, U17, U18 and U19: it reads the JUL root and the system properties before a history and puts them back after its last observation (EW-2 of the brief). The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "limitations": [
+    "Rows U17.1 to U17.4 are the brief’s. Rows U17.5 to U17.8 were added by this run and registered with them, before any measurement. The observations are of JavaLoggingSystem called directly on the two pinned core/spring-boot archives and Temurin 25.0.5+8, on a class path with no other logging backend, with Boot’s packaged JUL defaults. The Actuator endpoint, a JUL level outside the seven Boot maps, and a null level are outside them. U17.4 leaves open whether the logger the parent creates is still registered afterwards, as the brief does. U17.8 needs the JVM to reclaim an unheld logger and checks that it did. Both builds resolved 38 timestamped Spring Framework 7.0.11 snapshot modules (latest 2026-11-20), as setup recorded."
+  ]
+}

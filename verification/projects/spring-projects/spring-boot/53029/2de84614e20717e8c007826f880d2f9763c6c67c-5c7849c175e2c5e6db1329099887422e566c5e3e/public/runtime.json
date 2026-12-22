@@ -1,0 +1,51 @@
+{
+  "cache": "prepared",
+  "jdk": "25.0.5.0+8-tem",
+  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+  "sha256": {},
+  "deployments": {
+    "jul": {
+      "classpath": {
+        "receipt": {
+          "module": "core/spring-boot",
+          "without": [
+            [
+              "ch.qos.logback:logback-classic",
+              "No other backend on the java.util.logging class path: Logback is left out."
+            ],
+            [
+              "ch.qos.logback:logback-core",
+              "No other backend on the java.util.logging class path: Logback is left out."
+            ],
+            [
+              "org.slf4j:jul-to-slf4j",
+              "No other backend on the java.util.logging class path: the SLF4J bridge would route java.util.logging away from its own handlers."
+            ],
+            [
+              "org.slf4j:slf4j-api",
+              "No other backend on the java.util.logging class path: left in without a provider, it would take Spring’s own logging away from java.util.logging."
+            ],
+            [
+              "org.apache.logging.log4j:log4j-core",
+              "No other backend on the java.util.logging class path: Log4j Core is left out."
+            ],
+            [
+              "org.apache.logging.log4j:log4j-jul",
+              "No other backend on the java.util.logging class path: Log4j’s bridge belongs to the Log4j2 backend."
+            ],
+            [
+              "org.apache.logging.log4j:log4j-api",
+              "No other backend on the java.util.logging class path: left in, it would take Spring’s own logging away from java.util.logging."
+            ]
+          ]
+        }
+      },
+      "providers": {
+        "org.springframework.boot.logging.java.JavaLoggingSystem": 0,
+        "org.springframework.boot.logging.LogFile": 0,
+        "org.springframework.mock.env.MockEnvironment": 2
+      },
+      "compileAgainst": "fix"
+    }
+  }
+}

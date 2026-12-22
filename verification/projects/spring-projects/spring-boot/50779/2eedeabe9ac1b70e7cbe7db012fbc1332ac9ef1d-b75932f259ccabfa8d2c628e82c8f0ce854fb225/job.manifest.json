@@ -1,0 +1,80 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-u16-u20-logging-observations",
+  "created": "2026-12-21T23:36:46Z",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/50779 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "u16",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-boot/pull/50779 on the pinned landed change",
+        "description": "Spring Boot #50779 · Preserving an application’s JUL bridge during logging cleanup",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-spring-boot-50779-990cc59aa0ec",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "13cf9ce955c30ab795207ced74d7d2f62a4d12c0d168fafee122ac256216c49f"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225",
+          "key": "7157f563394ce2e2ec7ec56a8e63eb91ebba730aa9df00f7806963ec09060696",
+          "inputs": {
+            "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/comparison.json": "b85f124866f7b0309a9e73daaec1293292c9e3fe695af5482071694ab261f2a3",
+            "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/plan.json": "19e19560297a514adba00596a6a614def1f09bf2e02ed7eb741413dba7c925f4",
+            "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/handoff.json": "7404e7cc594de50888a794b225bc83e29aae4370905c8ab7c014a915e4a9c40e",
+            "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+            "llm-dlc/tools/project_evidence.py": "b1346b84d4f8b8d27b0862eb571e95e80cbfc0f1b1fc35650b4953d6518a134d",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/comparison.json": "f4a2555b49e96b6dc1ea63714b7745b941f4ead09ca53583c37f82ce9017d88c",
+            "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/runtime.json": "ce5c62d1cf5b32f8309b831df2f06439e8293c8f86cbecbe92f5562753c59e65",
+            "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/caller/Backends.java": "edd09cd0e7738c4a17fb0e177ac4faca519915390f74f88b5b3932b6beac3985",
+            "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/caller/JulState.java": "cf55990761075c60c129db0f33887741104727d693973b65267991144953318b",
+            "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/caller/PublicCaller.java": "940d5e43dd26e1d39efa6f8fa05900affea3e70bd930847c2cf140c7ecbefbff"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225 7157f563394ce2e2ec7ec56a8e63eb91ebba730aa9df00f7806963ec09060696",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      },
+      "projectParent": "boot-u16-u20-logging"
+    }
+  ],
+  "submitted": {
+    "run": "single-boot-u16-u20-logging",
+    "phase": "domain"
+  }
+}

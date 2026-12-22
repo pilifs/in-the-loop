@@ -1,0 +1,182 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/53029",
+  "revisions": {
+    "parent": "2de84614e20717e8c007826f880d2f9763c6c67c",
+    "fix": "5c7849c175e2c5e6db1329099887422e566c5e3e"
+  },
+  "entry": "org.springframework.boot.logging.java.JavaLoggingSystem",
+  "questions": [
+    {
+      "id": "U19.1",
+      "role": "Intent",
+      "basis": "Compare with the selected directory joined to `spring.log`. Reading UTF-8 as Latin-1 accounts for the parent's two characters in place of `é`.",
+      "deployment": "jul",
+      "control": "U19.3",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true"
+        },
+        "fix": {
+          "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem",
+        "org.springframework.boot.logging.LogFile",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "args": [
+        "cafe-accent"
+      ],
+      "history": "Read the substituted pattern for directory `café`.",
+      "prediction": "Parent uses `cafÃ©` → merge uses `café`. Both end in `/spring.log` with normalized separators.",
+      "refutation": "The merged pattern is missing, retains a placeholder or differs from the intended path."
+    },
+    {
+      "id": "U19.2",
+      "role": "Variation",
+      "basis": "Neither character belongs to Latin-1. Compare the directory component to the original Java string.",
+      "deployment": "jul",
+      "control": "U19.3",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/\\u00E6\\u0097\\u00A5\\u00E5\\u00BF\\u0097/spring.log / intended=false / latin1Misreading=true"
+        },
+        "fix": {
+          "return": "pattern=<root>/\\u65E5\\u5FD7/spring.log / intended=true / latin1Misreading=false"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem",
+        "org.springframework.boot.logging.LogFile",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "args": [
+        "cjk"
+      ],
+      "history": "Change only the directory component to `日志`, creating it under the same root.",
+      "prediction": "Parent returns the path decoded as Latin-1 from its UTF-8 bytes → merge preserves both characters and `/spring.log`.",
+      "refutation": "The merged pattern contains replacement characters, escaped text or a different directory."
+    },
+    {
+      "id": "U19.3",
+      "role": "Control",
+      "basis": "ASCII path characters survive the properties byte encoding on both sides.",
+      "deployment": "jul",
+      "control": "U19.3",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/cafe/spring.log / intended=true / latin1Misreading=true"
+        },
+        "fix": {
+          "return": "pattern=<root>/cafe/spring.log / intended=true / latin1Misreading=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem",
+        "org.springframework.boot.logging.LogFile",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "args": [
+        "ascii"
+      ],
+      "history": "Use directory `cafe` with the same configuration.",
+      "prediction": "Both produce the normalized path ending `/cafe/spring.log`.",
+      "refutation": "Either revision changes the path or fails to substitute."
+    },
+    {
+      "id": "U19.4",
+      "role": "Challenge",
+      "basis": "A handler consumes the installed pattern. A direct read at the originally chosen path checks the actual destination.",
+      "deployment": "jul",
+      "control": "U19.3",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true / open threw java.nio.file.NoSuchFileException cause=null file=<root>/caf\\u00C3\\u00A9/spring.log.lck / intendedFile=absent / misdecodedDirectory=absent",
+          "files": {
+            "u19/café/spring.log": null,
+            "u19/cafÃ©/spring.log": null
+          }
+        },
+        "fix": {
+          "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false / opened, published 1 record, closed / intendedFile=present text=probe-31\\u000A / misdecodedDirectory=absent",
+          "files": {
+            "u19/café/spring.log": "5776d22db89b628de19a2be46b3b62c7180857f85a8b98d279d887f315d3ae5c",
+            "u19/cafÃ©/spring.log": null
+          }
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem",
+        "org.springframework.boot.logging.LogFile",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "args": [
+        "handler"
+      ],
+      "history": "After reading the `café` pattern, create a default JUL `FileHandler`, publish an INFO `LogRecord` containing `probe-31`, close it and inspect the intended file. Leave the misdecoded directory absent.",
+      "prediction": "Parent should fail to open the misdirected path and leave the intended file absent → merge should write `probe-31` in the requested `spring.log`.",
+      "refutation": "The merged configuration looks correct yet no record reaches that file."
+    },
+    {
+      "id": "U19.5",
+      "role": "Challenge",
+      "basis": "Every code point above U+007F takes two to four bytes in UTF-8, and a reader of single bytes sees each byte as a character of its own. An escaped properties value carries any UTF-16 unit.",
+      "deployment": "jul",
+      "control": "U19.3",
+      "expected": {
+        "parent": {
+          "return": "names=1086 codePoints=1111936 / asIntended=0 codePointsKept=0 / asLatin1Misreading=1086 / other=0 / firstLost=U+0080"
+        },
+        "fix": {
+          "return": "names=1086 codePoints=1111936 / asIntended=1086 codePointsKept=1111936 / asLatin1Misreading=0 / other=0 / firstLost=none"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem",
+        "org.springframework.boot.logging.LogFile",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "args": [
+        "sweep"
+      ],
+      "history": "For every Unicode scalar value from U+0080 to U+10FFFF, 1,024 to a directory name (1,086 names, 1,111,936 code points), set `logging.file.path` to that name under the root, start a new `JavaLoggingSystem` on the same template and read the pattern. No directory is created.",
+      "prediction": "Parent: none of the 1,086 patterns is the intended path and every one is its ISO-8859-1 misreading → merge: all 1,086 are the intended path, so all 1,111,936 code points are kept.",
+      "refutation": "A count differs: a name the merge alters, or one the parent keeps."
+    },
+    {
+      "id": "U19.6",
+      "role": "Variation",
+      "basis": "This is the configuration an application gets by setting `logging.file.path` and nothing else. The packaged template keeps ten files, so the JDK appends a generation number to the name.",
+      "deployment": "jul",
+      "control": "U19.3",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true / rootHandlers=[java.util.logging.ConsoleHandler] / filesInIntendedDirectory=[] probeLines=0 / misdecodedDirectory=absent",
+          "files": {
+            "u19/café/spring.log.0": null,
+            "u19/cafÃ©/spring.log.0": null
+          }
+        },
+        "fix": {
+          "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false / rootHandlers=[java.util.logging.FileHandler, java.util.logging.ConsoleHandler] / filesInIntendedDirectory=[spring.log.0] probeLines=1 / misdecodedDirectory=absent",
+          "files": {
+            "u19/cafÃ©/spring.log.0": null
+          }
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem",
+        "org.springframework.boot.logging.LogFile",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "args": [
+        "packaged"
+      ],
+      "history": "Give no configuration location, so that Boot’s packaged `logging-file.properties` is used with directory `café`. Log `probe-32` at INFO through `Logger.getLogger(\"brief.u19\")`, run the shutdown handler and list the directory.",
+      "prediction": "Parent: the root has a console handler alone and the directory stays empty → merge: the root has a file handler and a console handler, and `spring.log.0` holds one line with `probe-32`.",
+      "refutation": "The merge writes no file there, or the parent does."
+    }
+  ]
+}
