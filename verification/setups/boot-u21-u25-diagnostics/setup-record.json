@@ -1,0 +1,1062 @@
+{
+  "schema": "itl-setup-record/v1",
+  "batch": "boot-u21-u25-diagnostics",
+  "request": "verification/setups/boot-u21-u25-diagnostics/request.json",
+  "folder": "verification/setups/boot-u21-u25-diagnostics",
+  "askedBy": "the setup agent of llm-dlc/loops/boot-u21-u25-diagnostics.md (Claude Opus 5.6), following the /run-setup skill's steps",
+  "lock": {
+    "path": "verification/setups/boot-u21-u25-diagnostics/input-lock.json",
+    "state": "pinned",
+    "entries": 16
+  },
+  "resolveFrom": [
+    "file://~/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "asked": [
+    {
+      "case": "U21",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/49571",
+      "revisions": {
+        "parent": "27b4a3fc343952530e099344d41baaf57484d1b2",
+        "fix": "194250375f4086c3b315ecacd7e843ee29091d78"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U22",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/50303",
+      "revisions": {
+        "parent": "9b00740823bf57ebd96c0c3b854625db39a89581",
+        "fix": "328c65daeaeaa3e821bf0264433fa078325d9922"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U23",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52495",
+      "revisions": {
+        "parent": "85031779a747cdd95626cddf8375319835fc926b",
+        "fix": "b7f4c7d4e08cdd4a7b76b7e1f295f24afbebcb3c"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U24",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52507",
+      "revisions": {
+        "parent": "ada21161199a13bab8044c4898915f6f08af1ddc",
+        "fix": "0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    },
+    {
+      "case": "U25",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52509",
+      "revisions": {
+        "parent": "5ee8f7edb16522881c9b37ae06bdda3d7ddd173b",
+        "fix": "fc1dc39b342644ada72cc43f39ad7abde976ac67"
+      },
+      "task": "landed-tests",
+      "level": "tests-run"
+    }
+  ],
+  "ready": [
+    {
+      "case": "U21",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "70a19e60f96a8f6d6e979c8288bc055c8a8133b3f017e7aa414e8e86dc959b4c",
+      "operation": "verification/readiness/70a19e60f96a8f6d6e979c8288bc055c8a8133b3f017e7aa414e8e86dc959b4c.json",
+      "job": {
+        "id": "20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/70a19e60f96a8f6d6e979c8288bc055c8a8133b3f017e7aa414e8e86dc959b4c.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1013,
+        "bytes": 472067347,
+        "seconds": 9.508,
+        "reused": 984,
+        "reusedBytes": 454362037,
+        "outside": {
+          "files": 23,
+          "bytes": 5761414
+        },
+        "doorAsked": {
+          "questions": 1221,
+          "outside": 33,
+          "cachedAbsent": 12
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0.005
+      },
+      "testsExecuted": 2,
+      "lock": [
+        "revision:spring-boot@194250375f4086c3b315ecacd7e843ee29091d78",
+        "revision:spring-boot@27b4a3fc343952530e099344d41baaf57484d1b2",
+        "tool:gradle-9.4.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "c074c6caf68a5259a9901329022942e6c374f92e29b02d72de5f8906e233af26",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.7.jar",
+                "sha256": "f6ee23290719f72d278e06a0d9c2b213d908f0d00bf4b63009ede35b80c0a06b"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot": {
+              "entries": 33,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-4.1.0-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/ansi/AnsiOutput$Enabled.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 1
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.18.7.jar",
+                "sha256": "f6ee23290719f72d278e06a0d9c2b213d908f0d00bf4b63009ede35b80c0a06b"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot": {
+              "entries": 33,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-4.1.0-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/ansi/AnsiOutput$Enabled.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "passes",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "upstreamTestDiscrimination": false
+        },
+        "upstreamTestDiscrimination": false
+      },
+      "transplant": {
+        "verdict": "passes",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [],
+        "upstreamTestDiscrimination": false
+      },
+      "upstreamTestDiscrimination": false,
+      "retainedArtifacts": {
+        "sha256": "122379287490b680746f9ecb672e1a441c53e139dd0c70c51541456774317936",
+        "files": 2,
+        "bytes": 2775584,
+        "kept": "~/.cache/in-the-loop/readiness/produced/122379287490b680746f9ecb672e1a441c53e139dd0c70c51541456774317936"
+      }
+    },
+    {
+      "case": "U22",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "b0616788cb0dec64adcba7e6ead959ce6c6f22d1bb8241b60e792bb3b5250c20",
+      "operation": "verification/readiness/b0616788cb0dec64adcba7e6ead959ce6c6f22d1bb8241b60e792bb3b5250c20.json",
+      "job": {
+        "id": "20261222-011715-boot-u21-u25-diagnos-u22-landed-tests-9c05b9de",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/b0616788cb0dec64adcba7e6ead959ce6c6f22d1bb8241b60e792bb3b5250c20.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1277,
+        "bytes": 568802245,
+        "seconds": 72.533,
+        "reused": 790,
+        "reusedBytes": 195188479,
+        "outside": {
+          "files": 401,
+          "bytes": 351763896
+        },
+        "doorAsked": {
+          "questions": 1875,
+          "outside": 403,
+          "cachedAbsent": 9
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [
+          {
+            "from": "https://services.gradle.org/distributions/gradle-8.14.4-bin.zip",
+            "to": "https://github.com/gradle/gradle-distributions/releases/download/v8.14.4/gradle-8.14.4-bin.zip",
+            "code": 307
+          },
+          {
+            "from": "https://github.com/gradle/gradle-distributions/releases/download/v8.14.4/gradle-8.14.4-bin.zip",
+            "to": "https://release-assets.githubusercontent.com/github-production-release-asset/696192900/a144fa9d-3f36-4f17-a4d8-0f328cedba8a?…",
+            "code": 302
+          }
+        ],
+        "downloadWaitSeconds": 0.011
+      },
+      "testsExecuted": 38,
+      "lock": [
+        "revision:spring-boot@328c65daeaeaa3e821bf0264433fa078325d9922",
+        "revision:spring-boot@9b00740823bf57ebd96c0c3b854625db39a89581",
+        "tool:gradle-8.14.4",
+        "tool:jdk-17.0.21-9"
+      ],
+      "bundle": "0a6b1c451115fc0c98c2adb8f29f37d71b5b627f7c66aa0ab7d7066cb52db391",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-17.0.21-9",
+          "jdk": "17.0.21+9",
+          "jdks": {
+            "jdk-17.0.21-9": "17.0.21+9"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "spring-boot-project/spring-boot": {
+              "entries": 219,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-3.5.15-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/logging/structured/StructuredLogFormatterFactory$CommonFormatterFactory.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 19
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-17.0.21-9",
+          "jdk": "17.0.21+9",
+          "jdks": {
+            "jdk-17.0.21-9": "17.0.21+9"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "spring-boot-project/spring-boot": {
+              "entries": 219,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 0,
+              "entries": 1
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-3.5.15-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/logging/structured/StructuredLogFormatterFactory$CommonFormatterFactory.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "does-not-build",
+          "tests": 0,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "upstreamTestDiscrimination": false
+        },
+        "upstreamTestDiscrimination": false
+      },
+      "transplant": {
+        "verdict": "does-not-build",
+        "tests": 0,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [],
+        "upstreamTestDiscrimination": false
+      },
+      "upstreamTestDiscrimination": false,
+      "retainedArtifacts": {
+        "sha256": "814711240951b697d551911a78d821a7d965cd7176d0e0274bbcb95f06031e66",
+        "files": 2,
+        "bytes": 3808844,
+        "kept": "~/.cache/in-the-loop/readiness/produced/814711240951b697d551911a78d821a7d965cd7176d0e0274bbcb95f06031e66"
+      }
+    },
+    {
+      "case": "U23",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "bfa986cab764100cf1e00d5a911eb038c8c9bbe3bb3d4c41021b66758bb78989",
+      "operation": "verification/readiness/bfa986cab764100cf1e00d5a911eb038c8c9bbe3bb3d4c41021b66758bb78989.json",
+      "job": {
+        "id": "20261222-011715-boot-u21-u25-diagnos-u23-landed-tests-3766fa37",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/bfa986cab764100cf1e00d5a911eb038c8c9bbe3bb3d4c41021b66758bb78989.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1011,
+        "bytes": 483259606,
+        "seconds": 5.254,
+        "reused": 1011,
+        "reusedBytes": 483259606,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1034,
+          "outside": 0,
+          "cachedAbsent": 18
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 16,
+      "lock": [
+        "revision:spring-boot@85031779a747cdd95626cddf8375319835fc926b",
+        "revision:spring-boot@b7f4c7d4e08cdd4a7b76b7e1f295f24afbebcb3c",
+        "tool:gradle-9.8.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "2f97f011f3b058932336044277f3d52782f908a93ea7f66e80666b44244b4f64",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot": {
+              "entries": 33,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/logging/structured/ElasticCommonSchemaProperties$ElasticCommonSchemaPropertiesRuntimeHints.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 7
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot": {
+              "entries": 33,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/logging/structured/ElasticCommonSchemaProperties$ElasticCommonSchemaPropertiesRuntimeHints.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 9,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.springframework.boot.logging.structured.ElasticCommonSchemaPropertiesTests.addToJsonMembersWhenNoNodeNameDoesNotAddNode()",
+            "org.springframework.boot.logging.structured.ElasticCommonSchemaPropertiesTests.addToJsonMembersWhenNoServiceValuesDoesNotAddService()"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 9,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.springframework.boot.logging.structured.ElasticCommonSchemaPropertiesTests.addToJsonMembersWhenNoNodeNameDoesNotAddNode()",
+          "org.springframework.boot.logging.structured.ElasticCommonSchemaPropertiesTests.addToJsonMembersWhenNoServiceValuesDoesNotAddService()"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "be323c4727a1bfae5381b3f97fbf0be1721319a8190c379ff877feb8740538d5",
+        "files": 2,
+        "bytes": 2747114,
+        "kept": "~/.cache/in-the-loop/readiness/produced/be323c4727a1bfae5381b3f97fbf0be1721319a8190c379ff877feb8740538d5"
+      }
+    },
+    {
+      "case": "U24",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "5254627f6ebae191036bceffc6113306199b4a392baaa2d300a2d79c26ac1b51",
+      "operation": "verification/readiness/5254627f6ebae191036bceffc6113306199b4a392baaa2d300a2d79c26ac1b51.json",
+      "job": {
+        "id": "20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/5254627f6ebae191036bceffc6113306199b4a392baaa2d300a2d79c26ac1b51.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1011,
+        "bytes": 483259606,
+        "seconds": 3.528,
+        "reused": 1011,
+        "reusedBytes": 483259606,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1034,
+          "outside": 0,
+          "cachedAbsent": 18
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 96,
+      "lock": [
+        "revision:spring-boot@0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7",
+        "revision:spring-boot@ada21161199a13bab8044c4898915f6f08af1ddc",
+        "tool:gradle-9.8.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "2f97f011f3b058932336044277f3d52782f908a93ea7f66e80666b44244b4f64",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot": {
+              "entries": 33,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/logging/logback/GraylogExtendedLogFormatStructuredLogFormatter.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 46
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "core/spring-boot": {
+              "entries": 33,
+              "siblings": []
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 1,
+            "levels": {
+              "archive": 1,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/logging/logback/GraylogExtendedLogFormatStructuredLogFormatter.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 50,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatterTests.[1] message = null",
+            "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatterTests.shouldUseBlankPlaceholderWhenMessageIsNullAndThereIsAnException()"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 50,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatterTests.[1] message = null",
+          "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatterTests.shouldUseBlankPlaceholderWhenMessageIsNullAndThereIsAnException()"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "440f4f320a102ca80bfc131665f46c2dcf154240200003b7c735d83f3a7c72e4",
+        "files": 2,
+        "bytes": 2747922,
+        "kept": "~/.cache/in-the-loop/readiness/produced/440f4f320a102ca80bfc131665f46c2dcf154240200003b7c735d83f3a7c72e4"
+      }
+    },
+    {
+      "case": "U25",
+      "task": "landed-tests",
+      "level": "tests-run",
+      "key": "6533b53bc0456ca0809eed310d5bd6f669f24c49be71feafe103ba353f410cb0",
+      "operation": "verification/readiness/6533b53bc0456ca0809eed310d5bd6f669f24c49be71feafe103ba353f410cb0.json",
+      "job": {
+        "id": "20261222-011715-boot-u21-u25-diagnos-u25-landed-tests-338d4dd5",
+        "state": "collected",
+        "status": "passed"
+      },
+      "receipt": "verification/readiness/receipts/6533b53bc0456ca0809eed310d5bd6f669f24c49be71feafe103ba353f410cb0.json",
+      "starts": {
+        "fetchRun": 1,
+        "offline": 1
+      },
+      "fetch": {
+        "files": 1204,
+        "bytes": 511109979,
+        "seconds": 5.424,
+        "reused": 1202,
+        "reusedBytes": 511040863,
+        "outside": {
+          "files": 0,
+          "bytes": 0
+        },
+        "doorAsked": {
+          "questions": 1227,
+          "outside": 0,
+          "cachedAbsent": 18
+        },
+        "unlistedMode": "warn",
+        "unlisted": [],
+        "redirects": [],
+        "downloadWaitSeconds": 0
+      },
+      "testsExecuted": 4,
+      "lock": [
+        "revision:spring-boot@5ee8f7edb16522881c9b37ae06bdda3d7ddd173b",
+        "revision:spring-boot@fc1dc39b342644ada72cc43f39ad7abde976ac67",
+        "tool:gradle-9.8.1",
+        "tool:jdk-25.0.5-8-LTS"
+      ],
+      "bundle": "c0805539dc3484d4133d8c12c804a03f8c91d4ec4cc8221f5e1e862590e80f86",
+      "template": {
+        "profile": [
+          "skip-buildsrc-tests"
+        ],
+        "fromJob": true,
+        "fix": {
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "module/spring-boot-actuator": {
+              "entries": 91,
+              "siblings": [
+                "spring-boot-4.0.10-SNAPSHOT.jar",
+                "spring-boot-web-server-4.0.10-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 3,
+            "levels": {
+              "archive": 3,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-actuator-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/actuate/management/PlainTextThreadDumpFormatter.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "parent": {
+          "parentSide": {
+            "mode": "tests",
+            "ran": 2
+          },
+          "agentPreload": {
+            "agents": [
+              {
+                "jar": "byte-buddy-agent-1.17.8.jar",
+                "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
+              }
+            ],
+            "asked": true,
+            "jvms": 1
+          },
+          "buildOn": "jdk-25.0.5-8-LTS",
+          "jdk": "25.0.5+8-LTS",
+          "jdks": {
+            "jdk-25.0.5-8-LTS": "25.0.5+8-LTS"
+          },
+          "profile": [
+            "skip-buildsrc-tests"
+          ],
+          "runtime": {
+            "module/spring-boot-actuator": {
+              "entries": 91,
+              "siblings": [
+                "spring-boot-4.0.10-SNAPSHOT.jar",
+                "spring-boot-web-server-4.0.10-SNAPSHOT.jar"
+              ]
+            }
+          },
+          "binding": {
+            "bound": true,
+            "archives": 3,
+            "levels": {
+              "archive": 3,
+              "entries": 0
+            }
+          },
+          "bindingControl": {
+            "archive": "spring-boot-actuator-4.0.10-SNAPSHOT.jar",
+            "entry": "org/springframework/boot/actuate/management/PlainTextThreadDumpFormatter.class",
+            "repacked": "entries",
+            "changed": null,
+            "holds": true
+          }
+        },
+        "transplant": {
+          "verdict": "fails",
+          "tests": 2,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [
+            "org.springframework.boot.actuate.management.ThreadDumpEndpointTests.dumpThreadsAsText()"
+          ],
+          "upstreamTestDiscrimination": true
+        },
+        "upstreamTestDiscrimination": true
+      },
+      "transplant": {
+        "verdict": "fails",
+        "tests": 2,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "failing": [
+          "org.springframework.boot.actuate.management.ThreadDumpEndpointTests.dumpThreadsAsText()"
+        ],
+        "upstreamTestDiscrimination": true
+      },
+      "upstreamTestDiscrimination": true,
+      "retainedArtifacts": {
+        "sha256": "0f25bc36720a2d0b92482ebf05b36658f6caf64eb24ccce03ec6740096165345",
+        "files": 6,
+        "bytes": 3799344,
+        "kept": "~/.cache/in-the-loop/readiness/produced/0f25bc36720a2d0b92482ebf05b36658f6caf64eb24ccce03ec6740096165345"
+      }
+    }
+  ],
+  "withheld": [],
+  "judgments": [
+    {
+      "by": "setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6)",
+      "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels U21-U25",
+      "why": "The brief is a durable-brief/v1 entry of kind pull-requests (lineage legacy-import, generate disabled), not a Proof Workflow brief. It has no .routing.json sibling, and none of its five decision digests appears in a JSON record under verification, briefs or llm-dlc/loops. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares pins and tasks by case label, as the Boot U batches before this one did.",
+      "rely": "may",
+      "at": "2026-12-22T01:17:35+00:00",
+      "n": 1
+    },
+    {
+      "by": "setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6)",
+      "what": "Every case uses the task template landed-tests at tests-run and keeps the runtime closure of the changed module: core/spring-boot (U21, U23, U24), spring-boot-project/spring-boot (U22), module/spring-boot-actuator (U25)",
+      "why": "The brief's rows are caller observations on the original module, so the caller needs each side's jar and its resolved runtime scope. The build files at the fixes declare as optional what the callers need beside it: logback-classic, gson and jackson-databind (an independent JSON reader) and spring-test (MockEnvironment) for core/spring-boot and the 3.5 spring-boot module, and api(core:spring-boot) for the actuator. The OptionalDependenciesPlugin puts optional on the runtime class path. None of the landed test classes uses @ClassPathOverrides or @ConfigureClasspathToPreferLog4j2 (read at the fixes), which is what withheld U16 and U18.",
+      "rely": "may",
+      "at": "2026-12-22T01:17:35+00:00",
+      "n": 2
+    },
+    {
+      "by": "setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6)",
+      "what": "U21 names the existing class AnsiOutputTests as its test, because the landing changed AnsiOutput.java alone",
+      "why": "Without a named class the template would set U21 up at builds only. The brief cites AnsiOutputTests as the existing check of the rendering, so running it at both pins shows that Boot's ANSI classes build and run there. It forces ALWAYS, so it passes on both sides by design and says nothing about detection by os.name: no landed test tells the fix from the parent, and U21.1 and U21.2 rest on the domain agent's own observation.",
+      "case": "U21",
+      "rely": "may",
+      "at": "2026-12-22T01:17:35+00:00",
+      "n": 3
+    },
+    {
+      "by": "setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6)",
+      "what": "U22 builds and runs its tests on JDK 17 (17.0.21+9), not on the build profile's JDK 25",
+      "why": "U22 is on the 3.5.x line, whose wrapper names Gradle 8.14.4. Gradle 8.14 does not run on Java 25 (support came in 9.1). The pins' own .sdkmanrc names java=17.0.18-librca, buildSrc compiles at 17, and JavaConventions applies the project's compiler checks only when building with 17. The other four pins' .sdkmanrc name Java 25, which the profile gives. The brief fixes no runtime for U22, so its caller belongs on 17 as well, or its different runtime is to be stated.",
+      "case": "U22",
+      "rely": "may",
+      "at": "2026-12-22T01:17:35+00:00",
+      "n": 4
+    },
+    {
+      "by": "setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6)",
+      "what": "tests-run is enough for setup on all five cases, and no further task is needed: each side's original jar and its runtime class path are kept, and both sides of a case have the same class path entries",
+      "why": "Each task built both pins and ran its landed tests offline with none failing: U21 2, U22 38, U23 16, U24 96, U25 4. The kept closure of core/spring-boot (U21, U23, U24) and of the 3.5 spring-boot module (U22) holds logback-classic, spring-test (MockEnvironment), gson and jackson-databind, so U24's encoder, U22's and U23's environments and an independent JSON reader need nothing more. The actuator's closure (U25) holds core spring-boot. The entries beside the changed module are equal by digest at parent and fix in every case. No dependency was resolved at a SNAPSHOT version, only Boot's own jars carry one, and no source outside the machine's list was asked. On the parent the transplanted tests fail for U23 (2 of 9), U24 (2 of 50) and U25 (1 of 2).",
+      "rely": "may",
+      "at": "2026-12-22T01:58:13+00:00",
+      "n": 5
+    },
+    {
+      "by": "setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6)",
+      "what": "U22 stays at tests-run although its landed test does not compile on the parent: that says the internal factory's signature changed, not how the public factory behaves before the fix",
+      "why": "The transplant stops in the test compiler: the landed StructuredLoggingJsonPropertiesTests passes a MockEnvironment to a method that takes no arguments on the parent. The parent's own copy of the class ran there and passed. The brief already calls the public path and its pre-merge failure predictions, so U22.1, U22.2 and U22.4 rest on the domain agent's caller through StructuredLogFormatterFactory, compiled against both sides. No retry would change this.",
+      "case": "U22",
+      "rely": "may",
+      "at": "2026-12-22T01:58:13+00:00",
+      "n": 6
+    }
+  ],
+  "rely": {
+    "may": [
+      "U21 landed-tests: ready at `tests-run` by receipt `70a19e60f96a`: the task ran through with no network on the base and the bundle the receipt names, and 2 test(s) executed.",
+      "U21 landed-tests: at the fix, the runtime closure was kept: core/spring-boot: 33 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 70a19e60f96a --module MODULE`), not by hand.",
+      "U21 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.18.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U21 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U21 landed-tests: at the parent, the runtime closure was kept: core/spring-boot: 33 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 70a19e60f96a --module MODULE`), not by hand.",
+      "U21 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.18.7.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U21 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U21 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U22 landed-tests: ready at `tests-run` by receipt `b0616788cb0d`: the task ran through with no network on the base and the bundle the receipt names, and 38 test(s) executed.",
+      "U22 landed-tests: at the fix, the runtime closure was kept: spring-boot-project/spring-boot: 219 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write b0616788cb0d --module MODULE`), not by hand.",
+      "U22 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U22 landed-tests: the job's build of the fix is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "U22 landed-tests: at the parent, the runtime closure was kept: spring-boot-project/spring-boot: 219 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write b0616788cb0d --module MODULE`), not by hand.",
+      "U22 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U22 landed-tests: the job's build of the parent is bound to the build its resolution proved: 0 archive(s) by their bytes, 1 by their entries (the same names with the same contents, whatever their times and order).",
+      "U22 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U23 landed-tests: ready at `tests-run` by receipt `bfa986cab764`: the task ran through with no network on the base and the bundle the receipt names, and 16 test(s) executed.",
+      "U23 landed-tests: at the fix, the runtime closure was kept: core/spring-boot: 33 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write bfa986cab764 --module MODULE`), not by hand.",
+      "U23 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U23 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U23 landed-tests: at the parent, the runtime closure was kept: core/spring-boot: 33 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write bfa986cab764 --module MODULE`), not by hand.",
+      "U23 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U23 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U23 landed-tests: landed tests transplanted onto the parent code failed (2 failing out of 9 test(s)): upstream test discrimination confirmed.",
+      "U23 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U24 landed-tests: ready at `tests-run` by receipt `5254627f6eba`: the task ran through with no network on the base and the bundle the receipt names, and 96 test(s) executed.",
+      "U24 landed-tests: at the fix, the runtime closure was kept: core/spring-boot: 33 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 5254627f6eba --module MODULE`), not by hand.",
+      "U24 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U24 landed-tests: the job's build of the fix is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U24 landed-tests: at the parent, the runtime closure was kept: core/spring-boot: 33 entries. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 5254627f6eba --module MODULE`), not by hand.",
+      "U24 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U24 landed-tests: the job's build of the parent is bound to the build its resolution proved: 1 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U24 landed-tests: landed tests transplanted onto the parent code failed (2 failing out of 50 test(s)): upstream test discrimination confirmed.",
+      "U24 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "U25 landed-tests: ready at `tests-run` by receipt `6533b53bc045`: the task ran through with no network on the base and the bundle the receipt names, and 4 test(s) executed.",
+      "U25 landed-tests: at the fix, the runtime closure was kept: module/spring-boot-actuator: 91 entries, with the sibling jar(s) spring-boot-4.0.10-SNAPSHOT.jar, spring-boot-web-server-4.0.10-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 6533b53bc045 --module MODULE`), not by hand.",
+      "U25 landed-tests: at the fix, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U25 landed-tests: the job's build of the fix is bound to the build its resolution proved: 3 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U25 landed-tests: at the parent, the runtime closure was kept: module/spring-boot-actuator: 91 entries, with the sibling jar(s) spring-boot-4.0.10-SNAPSHOT.jar, spring-boot-web-server-4.0.10-SNAPSHOT.jar. A caller's class path is made from the receipt (`python3 jobs/classpath.py write 6533b53bc045 --module MODULE`), not by hand.",
+      "U25 landed-tests: at the parent, Byte Buddy's agent (byte-buddy-agent-1.17.8.jar) was loaded at the start of 1 test JVM(s), by the task template: the build's own argLine was not changed.",
+      "U25 landed-tests: the job's build of the parent is bound to the build its resolution proved: 3 archive(s) by their bytes, 0 by their entries (the same names with the same contents, whatever their times and order).",
+      "U25 landed-tests: landed tests transplanted onto the parent code failed (1 failing out of 2 test(s)): upstream test discrimination confirmed.",
+      "U25 landed-tests: it starts from the build profile of spring-projects/spring-boot (skip-buildsrc-tests); each side's record says which of its settings applied to that tree.",
+      "revision `5ee8f7edb16522881c9b37ae06bdda3d7ddd173b` of spring-boot: in the mirror, and its signature verifies (setup-label-mhalbritter).",
+      "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels U21-U25 (setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6): The brief is a durable-brief/v1 entry of kind pull-requests (lineage legacy-import, generate disabled), not a Proof Workflow brief. It has no .routing.json sibling, and none of its five decision digests appears in a JSON record under verification, briefs or llm-dlc/loops. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares pins and tasks by case label, as the Boot U batches before this one did.)",
+      "Every case uses the task template landed-tests at tests-run and keeps the runtime closure of the changed module: core/spring-boot (U21, U23, U24), spring-boot-project/spring-boot (U22), module/spring-boot-actuator (U25) (setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6): The brief's rows are caller observations on the original module, so the caller needs each side's jar and its resolved runtime scope. The build files at the fixes declare as optional what the callers need beside it: logback-classic, gson and jackson-databind (an independent JSON reader) and spring-test (MockEnvironment) for core/spring-boot and the 3.5 spring-boot module, and api(core:spring-boot) for the actuator. The OptionalDependenciesPlugin puts optional on the runtime class path. None of the landed test classes uses @ClassPathOverrides or @ConfigureClasspathToPreferLog4j2 (read at the fixes), which is what withheld U16 and U18.)",
+      "U21: U21 names the existing class AnsiOutputTests as its test, because the landing changed AnsiOutput.java alone (setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6): Without a named class the template would set U21 up at builds only. The brief cites AnsiOutputTests as the existing check of the rendering, so running it at both pins shows that Boot's ANSI classes build and run there. It forces ALWAYS, so it passes on both sides by design and says nothing about detection by os.name: no landed test tells the fix from the parent, and U21.1 and U21.2 rest on the domain agent's own observation.)",
+      "U22: U22 builds and runs its tests on JDK 17 (17.0.21+9), not on the build profile's JDK 25 (setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6): U22 is on the 3.5.x line, whose wrapper names Gradle 8.14.4. Gradle 8.14 does not run on Java 25 (support came in 9.1). The pins' own .sdkmanrc names java=17.0.18-librca, buildSrc compiles at 17, and JavaConventions applies the project's compiler checks only when building with 17. The other four pins' .sdkmanrc name Java 25, which the profile gives. The brief fixes no runtime for U22, so its caller belongs on 17 as well, or its different runtime is to be stated.)",
+      "tests-run is enough for setup on all five cases, and no further task is needed: each side's original jar and its runtime class path are kept, and both sides of a case have the same class path entries (setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6): Each task built both pins and ran its landed tests offline with none failing: U21 2, U22 38, U23 16, U24 96, U25 4. The kept closure of core/spring-boot (U21, U23, U24) and of the 3.5 spring-boot module (U22) holds logback-classic, spring-test (MockEnvironment), gson and jackson-databind, so U24's encoder, U22's and U23's environments and an independent JSON reader need nothing more. The actuator's closure (U25) holds core spring-boot. The entries beside the changed module are equal by digest at parent and fix in every case. No dependency was resolved at a SNAPSHOT version, only Boot's own jars carry one, and no source outside the machine's list was asked. On the parent the transplanted tests fail for U23 (2 of 9), U24 (2 of 50) and U25 (1 of 2).)",
+      "U22: U22 stays at tests-run although its landed test does not compile on the parent: that says the internal factory's signature changed, not how the public factory behaves before the fix (setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6): The transplant stops in the test compiler: the landed StructuredLoggingJsonPropertiesTests passes a MockEnvironment to a method that takes no arguments on the parent. The parent's own copy of the class ran there and passed. The brief already calls the public path and its pre-merge failure predictions, so U22.1, U22.2 and U22.4 rest on the domain agent's caller through StructuredLogFormatterFactory, compiled against both sides. No retry would change this.)"
+    ],
+    "mayNot": [
+      "U21 landed-tests: landed tests transplanted onto the parent code passed (1 test(s), 0 failing): the landed test(s) alone do not discriminate fix from parent.",
+      "U22 landed-tests: landed tests transplanted onto the parent code did not build (buildExit=1): upstream test discrimination is not established by transplant alone.",
+      "revision `27b4a3fc343952530e099344d41baaf57484d1b2` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `194250375f4086c3b315ecacd7e843ee29091d78` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `9b00740823bf57ebd96c0c3b854625db39a89581` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `328c65daeaeaa3e821bf0264433fa078325d9922` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `85031779a747cdd95626cddf8375319835fc926b` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `b7f4c7d4e08cdd4a7b76b7e1f295f24afbebcb3c` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `ada21161199a13bab8044c4898915f6f08af1ddc` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7` of spring-boot is pinned by its id alone: unsigned (no signature).",
+      "revision `fc1dc39b342644ada72cc43f39ad7abde976ac67` of spring-boot is pinned by its id alone: unsigned (no signature)."
+    ]
+  },
+  "unprofiled": [
+    {
+      "case": "U22",
+      "repository": "spring-projects/spring-boot",
+      "profile": "jobs/profiles/spring-projects/spring-boot.json",
+      "kind": "setting",
+      "lacking": [
+        "jdk: 17"
+      ],
+      "revisions": [
+        "328c65daeaeaa3e821bf0264433fa078325d9922",
+        "9b00740823bf57ebd96c0c3b854625db39a89581"
+      ]
+    }
+  ]
+}

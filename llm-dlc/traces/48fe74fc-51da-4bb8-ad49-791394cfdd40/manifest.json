@@ -12,48 +12,62 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-22T01:15:50.878Z",
-  "ended": "2026-12-22T01:25:20.195Z",
-  "duration_seconds": 569,
+  "ended": "2026-12-22T02:01:17.125Z",
+  "duration_seconds": 2726,
   "stats": {
-    "turns": 1,
-    "api_calls": 17,
-    "tool_calls": 37,
+    "turns": 5,
+    "api_calls": 31,
+    "tool_calls": 67,
     "tool_errors": 1,
-    "compactions": 0,
-    "peak_context_tokens": 177962,
+    "compactions": 1,
+    "peak_context_tokens": 181530,
     "usage": {
-      "input_tokens": 34,
-      "output_tokens": 19076,
-      "cache_read_input_tokens": 2100101,
-      "cache_creation_input_tokens": 166176
+      "input_tokens": 64,
+      "output_tokens": 38123,
+      "cache_read_input_tokens": 3760344,
+      "cache_creation_input_tokens": 323237
     }
   },
   "tools": {
-    "Bash": 37
+    "Bash": 67
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-22T01:15:50.878Z",
-      "ended": "2026-12-22T01:25:20.195Z",
+      "ended": "2026-12-22T01:27:38.101Z",
       "turns": 1,
-      "api_calls": 17,
+      "api_calls": 19,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 19076,
-        "cache_read_input_tokens": 2100101,
-        "cache_creation_input_tokens": 166176
+        "input_tokens": 38,
+        "output_tokens": 20723,
+        "cache_read_input_tokens": 2457959,
+        "cache_creation_input_tokens": 169744
       },
-      "peak_context_tokens": 177962
+      "peak_context_tokens": 181530
+    },
+    {
+      "index": 1,
+      "started": "2026-12-22T01:28:24.368Z",
+      "ended": "2026-12-22T02:01:17.125Z",
+      "turns": 4,
+      "api_calls": 12,
+      "usage": {
+        "input_tokens": 26,
+        "output_tokens": 17400,
+        "cache_read_input_tokens": 1302385,
+        "cache_creation_input_tokens": 153493
+      },
+      "peak_context_tokens": 167610
     }
   ],
   "log": {
-    "sha256": "27b0c512119a1227fdfdffd4870be56eb47f848b06efd33a4a000bf983f5a42b",
-    "bytes": 403984,
-    "lines": 223,
+    "sha256": "e6fe870c4e07adb2f3b2d05922895efc0925e9802bf62daa44e1366fca41f493",
+    "bytes": 747101,
+    "lines": 444,
     "gzip_bytes": null,
-    "cutId": "cb2349c25c58b1a316b1ebee2951e0c691b8afae107555aba7b3a5cf4ebe8399",
+    "cutId": "5c72ed262f1b708a9602145afcbef6638bf94634db3db6e3af9e15d7cdb93e5c",
     "generation": 1,
     "stream": "48fe74fc-51da-4bb8-ad49-791394cfdd40"
   },
@@ -74,6 +88,14 @@
       "summary": "Input lock and task jobs for boot-u21-u25-diagnostics (verification pending)",
       "body": "The pin job passed. The lock holds the ten Spring Boot commits, JDK 25.0.5 and 17.0.21, and Gradle 9.4.1, 8.14.4 and 9.8.1 by the publisher's checksums. One commit has a verified signature and nine have none. Each of the five cases has a readiness operation at tests-run and a job that waits for it. The setup page says what was asked and decided so far.\n\nThe direct tests passed with TMPDIR under the cache folder. The first run for the previous commit had TMPDIR unset, and jobs/test_setup.py failed one test there. It passes with TMPDIR set.\n\n20261222-011715-boot-u21-u25-diagnos-u21-landed-tests-b30e6d23\n20261222-011715-boot-u21-u25-diagnos-u22-landed-tests-9c05b9de\n20261222-011715-boot-u21-u25-diagnos-u23-landed-tests-3766fa37\n20261222-011715-boot-u21-u25-diagnos-u24-landed-tests-079fe456\n20261222-011715-boot-u21-u25-diagnos-u25-landed-tests-338d4dd5\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "27b0c512119a1227fdfdffd4870be56eb47f848b06efd33a4a000bf983f5a42b"
+    },
+    {
+      "change_id": "ypwmkkrpvwzooqvtnorwlmuyurpokvrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Complete the setup record for boot-u21-u25-diagnostics",
+      "body": "All five Spring Boot cases are ready at tests-run and none was withheld. Each task built both pins and ran the landed tests offline. The kept class paths hold what the brief's callers need, with the same entries beside the changed module on both sides.\n\nThe landed tests fail on the parent's code for U23, U24 and U25. U21's existing test passes there, and U22's does not compile there, so those two need the domain agent's own observation. Judgments J5 and J6 record this. profile-proposal.json proposes JDK 17 for the 3.5 line, for a product change to accept.\n\nVerified by the ten passed resolution and task jobs, setup.py check and record, the link check, and the direct tests (58 of 58 files passed).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e6fe870c4e07adb2f3b2d05922895efc0925e9802bf62daa44e1366fca41f493"
     }
   ],
   "logs": {
@@ -92,6 +114,15 @@
       "lines": 223,
       "gzip_bytes": null,
       "cutId": "cb2349c25c58b1a316b1ebee2951e0c691b8afae107555aba7b3a5cf4ebe8399",
+      "stream": "48fe74fc-51da-4bb8-ad49-791394cfdd40",
+      "generation": 1
+    },
+    "e6fe870c4e07adb2f3b2d05922895efc0925e9802bf62daa44e1366fca41f493": {
+      "url": null,
+      "bytes": 747101,
+      "lines": 444,
+      "gzip_bytes": null,
+      "cutId": "5c72ed262f1b708a9602145afcbef6638bf94634db3db6e3af9e15d7cdb93e5c",
       "stream": "48fe74fc-51da-4bb8-ad49-791394cfdd40",
       "generation": 1
     }

@@ -28,5 +28,20 @@
     "case": "U22",
     "rely": "may",
     "at": "2026-12-22T01:17:35+00:00"
+  },
+  {
+    "by": "setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6)",
+    "what": "tests-run is enough for setup on all five cases, and no further task is needed: each side's original jar and its runtime class path are kept, and both sides of a case have the same class path entries",
+    "why": "Each task built both pins and ran its landed tests offline with none failing: U21 2, U22 38, U23 16, U24 96, U25 4. The kept closure of core/spring-boot (U21, U23, U24) and of the 3.5 spring-boot module (U22) holds logback-classic, spring-test (MockEnvironment), gson and jackson-databind, so U24's encoder, U22's and U23's environments and an independent JSON reader need nothing more. The actuator's closure (U25) holds core spring-boot. The entries beside the changed module are equal by digest at parent and fix in every case. No dependency was resolved at a SNAPSHOT version, only Boot's own jars carry one, and no source outside the machine's list was asked. On the parent the transplanted tests fail for U23 (2 of 9), U24 (2 of 50) and U25 (1 of 2).",
+    "rely": "may",
+    "at": "2026-12-22T01:58:13+00:00"
+  },
+  {
+    "by": "setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6)",
+    "what": "U22 stays at tests-run although its landed test does not compile on the parent: that says the internal factory's signature changed, not how the public factory behaves before the fix",
+    "why": "The transplant stops in the test compiler: the landed StructuredLoggingJsonPropertiesTests passes a MockEnvironment to a method that takes no arguments on the parent. The parent's own copy of the class ran there and passed. The brief already calls the public path and its pre-merge failure predictions, so U22.1, U22.2 and U22.4 rest on the domain agent's caller through StructuredLogFormatterFactory, compiled against both sides. No retry would change this.",
+    "case": "U22",
+    "rely": "may",
+    "at": "2026-12-22T01:58:13+00:00"
   }
 ]
