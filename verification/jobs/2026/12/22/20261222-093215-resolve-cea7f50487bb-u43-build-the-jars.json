@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-093215-resolve-cea7f50487bb-u43-build-the-jars",
+  "title": "Resolve readiness cea7f50487bb: U43: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/cea7f50487bbd3be28b9cb61d7cbc662f9fd04580945107bf3c77c5c0524a694.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261222-092219-boot-u41-u45-resourc-u43-landed-tests-b7ba8918.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "cea7f50487bbd3be28b9cb61d7cbc662f9fd04580945107bf3c77c5c0524a694"
+    ],
+    "download-admission": [
+      "on-miss"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261222-092219-boot-u41-u45-resourc-u43-landed-tests-b7ba8918"
+    ],
+    "paths": [
+      "verification/readiness/cea7f50487bbd3be28b9cb61d7cbc662f9fd04580945107bf3c77c5c0524a694.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "U43",
+  "submitted": {
+    "at": "2026-12-22T09:32:15+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the boot-u41-u45-resources-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "7b9d88a71068169189e2913f2252a4d02f29e9bd"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/cea7f50487bbd3be28b9cb61d7cbc662f9fd04580945107bf3c77c5c0524a694.json --receipt verification/readiness/receipts/cea7f50487bbd3be28b9cb61d7cbc662f9fd04580945107bf3c77c5c0524a694.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/cea7f50487bbd3be28b9cb61d7cbc662f9fd04580945107bf3c77c5c0524a694.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
