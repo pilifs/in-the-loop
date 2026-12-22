@@ -1,0 +1,543 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261222-160000-registered-schedule-cli-443-79eba79d",
+  "title": "Commons CLI 443 Appendable.append dispatch and String.split(\\R) proofs",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 8.1s, peak 188.9 MiB (estimated 5m00s, 4.0 GiB); 1 output file(s) changed",
+  "attention": [
+    "step 1 (Evaluate Commons CLI 443 Appendable.append and split(\\R)) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/22/20261222-160000-registered-schedule-cli-443-79eba79d.json",
+    "sha256": "2cd94be0665c7eae6879c59440546924ae7b592b5b8c656e1ac9fe5423816565",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261222-160000-registered-schedule-cli-443-79eba79d",
+      "title": "Commons CLI 443 Appendable.append dispatch and String.split(\\R) proofs",
+      "description": "Rebuild the dependency-free Commons CLI 443 parent and fix jars, verify System.out output-boundary controls (default refusal, explicit sink, observable checkError refusal, supplied PrintWriter preservation), advance unchanged PublicCaller#aligned(int) past Appendable.append(CharSequence) under unchanged scope and bounds, and prove replayed violations, verified positive at 5, replayed false control at 5, and the separate corrected column claim across padding 3..8.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "case": "registered-schedule-checks",
+      "batch": {
+        "id": "registered-schedule-checks-5a-v3",
+        "row": "cli-443",
+        "work": "79eba79d74e7fb1af805455a86b5e75f0739d601ad6ba4d38b5e8fa656ff5593"
+      },
+      "submitted": {
+        "by": "domain agent",
+        "run": "single-registered-schedule-checks",
+        "at": "2026-12-22T16:00:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d"
+        }
+      ],
+      "requires": [
+        "git",
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "4G",
+        "duration": "5m",
+        "timeout": "20m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Evaluate Commons CLI 443 Appendable.append and split(\\R)",
+          "run": "python3 verification/experiments/registered-schedule-checks/cli_443.py",
+          "cwd": ".",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/registered-schedule-checks/commons-cli-443.json"
+      ]
+    }
+  },
+  "sourceCommit": "28f2ab75a16d8d9a281da91da56586090f4f5d4e",
+  "runnerRoles": {
+    "source": "28f2ab75a16d8d9a281da91da56586090f4f5d4e",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3a634aac101b88ee29a80e376efe9d5e20699d82",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261130-003724-resolve-ac3ecfb51729-build-the-two-compl",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3a634aac101b88ee29a80e376efe9d5e20699d82",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-22T16:00:56+00:00",
+  "finishedAt": "2026-12-22T16:06:58+00:00",
+  "wallSeconds": 362.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3881950,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "0c08af2fe6d24db2ae3892a3ab8a46fd",
+      "sequence": 28,
+      "active": [
+        25,
+        26,
+        27
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 25,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 26,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 27,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 70114181120
+        }
+      ]
+    },
+    "code": {
+      "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+      "commit": "3a634aac101b88ee29a80e376efe9d5e20699d82",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 198103040,
+    "wallSeconds": 8.1,
+    "cpuSeconds": 12.9,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 324.1033133100718,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 324.308,
+      "cpuSeconds": 143.394,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1801334784,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 256,
+        "sha256": "325341a61683a34dc9c0d22d95701ff260ddd74ef589017cf8645656b826f566",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261222-160000-registered-schedule-cli-443-79eba79d/20261222-160000-registered-schedule-cli-443-79eba79d.001.ddd24e/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 5m 24s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Evaluate Commons CLI 443 Appendable.append and split(\\R)",
+      "run": "python3 verification/experiments/registered-schedule-checks/cli_443.py",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 7.898585896007717,
+        "truncated": false
+      },
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 8.099,
+      "cpuSeconds": 12.919,
+      "cpuThrottledSeconds": 1.82,
+      "peakMemoryBytes": 198103040,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-evaluate-commons-cli-443-appen.log",
+        "lines": 19,
+        "bytes": 14973,
+        "sha256": "6f6d2e51cd1193fdb73bfdb1b123be1c30e18b791e4e903e5b0ff2db0fed6ee9",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "warning: [options] source value 8 is obsolete and will be removed in a future release",
+        "warning: [options] target value 8 is obsolete and will be removed in a future release",
+        "warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.",
+        "3 warnings",
+        "warning: [options] source value 8 is obsolete and will be removed in a future release",
+        "warning: [options] target value 8 is obsolete and will be removed in a future release",
+        "warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.",
+        "3 warnings",
+        "Note: /srv/in-the-loop/proof-data/work/20261222-160000-registered-schedule-cli-443-79eba79d/20261222-160000-registered-schedule-cli-443-79eba79d.001.ddd24e/work/verification/projects/apache/commons-cli/443/340b50c30ef3774403518e4210c17bbf61572635-b263d66d990f30200ed9e647f7f227d9db784330/public/calle",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "Note: /tmp/tmpaeq5bln_/CompanionClaims.java uses or overrides a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "Traceback (most recent call last):",
+        "  File \"/srv/in-the-loop/proof-data/work/20261222-160000-registered-schedule-cli-443-79eba79d/20261222-160000-registered-schedule-cli-443-79eba79d.001.ddd24e/work/verification/experiments/registered-schedule-checks/cli_443.py\", line 376, in <module>",
+        "    run(Path(tmp), receipt)",
+        "    ~~~^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261222-160000-registered-schedule-cli-443-79eba79d/20261222-160000-registered-schedule-cli-443-79eba79d.001.ddd24e/work/verification/experiments/registered-schedule-checks/cli_443.py\", line 339, in run",
+        "    raise ValueError(f\"original claim did not fully qualify on {side}: explicit={exp_orig_suite}, standard={std_suite}\")",
+        "ValueError: original claim did not fully qualify on parent: explicit={'claim': {'command': ['prove', 'CompanionClaims#explicitNewlineOriginal(int)', '--classes', 'companion', '--classpath', '/tmp/tmpaeq5bln_/parent/original.jar', '--engine', 'native', '--gaps', 'strict', '--assume', 'padding >= 3 &&"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/registered-schedule-checks/commons-cli-443.json",
+      "change": "added",
+      "bytes": 29962,
+      "sha256": "25b4000f2d4265b0d65ef278dedb6208865bd659f8c7455ea767f6e1535efcd9",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-22T16:21:33+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/experiments/registered-schedule-checks/commons-cli-443.json"
+    ],
+    "why": "not applied: the job failed",
+    "staged": "ff221011c360aea811d72ae393d08f4315f08550bcfda0dd1904bb915b8454bb",
+    "disk": {
+      "resultBytes": 131072,
+      "retainedBytes": 4001071104
+    }
+  },
+  "attempt": {
+    "id": "20261222-160000-registered-schedule-cli-443-79eba79d.001.ddd24e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261222-160000-registered-schedule-cli-443-79eba79d/001-ddd24e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "ac3ecfb517294e59396f279a488cc0119c525fef4d975c311615b68f332edc6d",
+      "view": "/srv/in-the-loop/proof-data/work/20261222-160000-registered-schedule-cli-443-79eba79d/20261222-160000-registered-schedule-cli-443-79eba79d.001.ddd24e/readiness/ac3ecfb517294e59",
+      "env": "PR_INPUTS",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261222-160000-registered-schedule-cli-443-79eba79d/20261222-160000-registered-schedule-cli-443-79eba79d.001.ddd24e/readiness/ac3ecfb517294e59/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261222-160000-registered-schedule-cli-443-79eba79d/20261222-160000-registered-schedule-cli-443-79eba79d.001.ddd24e/readiness/ac3ecfb517294e59/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261222-160000-registered-schedule-cli-443-79eba79d/20261222-160000-registered-schedule-cli-443-79eba79d.001.ddd24e/readiness/ac3ecfb517294e59/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-11-30T00:38:56+00:00",
+      "level": "builds",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-cli.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261130-003724-resolve-ac3ecfb51729-build-the-two-compl",
+        "host": "claude-vm"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ccaa9e8c848f7108e07dfd0061a6e294f9ea1b7e",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ccaa9e8c848f7108e07dfd0061a6e294f9ea1b7e/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 353.5,
+  "declared": [
+    {
+      "path": "verification/experiments/registered-schedule-checks/commons-cli-443.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261222-160000-registered-schedule-cli-443-79eba79d.001.ddd24e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Evaluate Commons CLI 443 Appendable.append and split(\\R)",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 56.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 362.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 353.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 8.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 12.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 8.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-22T16:00:25+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-22T16:00:52+00:00",
+      "admittedAt": "2026-12-22T16:00:56+00:00",
+      "startedAt": "2026-12-22T16:00:56+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 4.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 31.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261222T160658Z-640997738a476104",
+      "outputs": "20261222T160658Z-786082c0e4bb3025",
+      "diff": "20261222T160658Z-8968906a325aabd8",
+      "workdir": "20261222T160909Z-3044213e75965ad8"
+    }
+  },
+  "storage": {
+    "allocation": "20261222-160000-registered-schedule-cli-443-79eba79d.001.ddd24e",
+    "generation": "97d4c7c309d0516374731f19ff551122",
+    "access": "ordinary",
+    "review": {
+      "members": 35,
+      "bytes": 77399,
+      "allocation": "d7c53eb50ce9909816136eb7f1710f4e",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 308773957632,
+    "peakBytes": 4001050624,
+    "endBytes": 4001050624,
+    "retainedBytes": 4001050624,
+    "samples": 22,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4001030144,
+        "bytes": 4001030144,
+        "inodes": 147029
+      }
+    }
+  }
+}

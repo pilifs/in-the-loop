@@ -13,28 +13,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-22T16:15:43.035Z",
-  "duration_seconds": 3192496,
+  "ended": "2026-12-22T16:21:07.202Z",
+  "duration_seconds": 3192820,
   "stats": {
     "turns": 4708,
-    "api_calls": 22012,
-    "tool_calls": 19677,
+    "api_calls": 22020,
+    "tool_calls": 19699,
     "tool_errors": 202,
     "compactions": 57,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 53944,
-      "output_tokens": 9631186,
-      "cache_read_input_tokens": 6839646839,
-      "cache_creation_input_tokens": 35483188
+      "input_tokens": 53960,
+      "output_tokens": 9643936,
+      "cache_read_input_tokens": 6842377494,
+      "cache_creation_input_tokens": 35529108
     }
   },
   "tools": {
-    "Bash": 18935,
+    "Bash": 18955,
     "SendMessage": 310,
     "Edit": 117,
     "Read": 63,
-    "ToolSearch": 61,
+    "ToolSearch": 62,
     "AskUserQuestion": 58,
     "Write": 52,
     "TaskStop": 45,
@@ -42,8 +42,8 @@
     "Skill": 7,
     "WebFetch": 5,
     "PushNotification": 4,
+    "WebSearch": 4,
     "Monitor": 3,
-    "WebSearch": 3,
     "Agent": 1,
     "CronList": 1,
     "mcp__plugin_claude-platform_docs__search_docs": 1
@@ -934,24 +934,24 @@
     {
       "index": 57,
       "started": "2026-12-22T14:54:03.736Z",
-      "ended": "2026-12-22T16:15:43.035Z",
+      "ended": "2026-12-22T16:21:07.202Z",
       "turns": 7,
-      "api_calls": 53,
+      "api_calls": 61,
       "usage": {
-        "input_tokens": 122,
-        "output_tokens": 62110,
-        "cache_read_input_tokens": 11931216,
-        "cache_creation_input_tokens": 307357
+        "input_tokens": 138,
+        "output_tokens": 74860,
+        "cache_read_input_tokens": 14661871,
+        "cache_creation_input_tokens": 353277
       },
-      "peak_context_tokens": 321409
+      "peak_context_tokens": 367329
     }
   ],
   "log": {
-    "sha256": "0ca0928b62d6fe4aafd0695d81cea9014ce947684d9088e5e24cfbf0c6f47561",
-    "bytes": 87159543,
-    "lines": 111835,
+    "sha256": "c63b5240f4bb6314f576b0cd554ee73a5f2462992fe954a8701b57fcec75f7a2",
+    "bytes": 87297873,
+    "lines": 111973,
     "gzip_bytes": null,
-    "cutId": "c637241aaeba167a5a8fb668038b3fe8c8b6414082cc3f0a2f60f03b3bfc9c33",
+    "cutId": "1b702380f512e479f9ea1038662120ff4aedbf6a40dd22cee717779c44f1b6c5",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -57026,6 +57026,14 @@
       "summary": "Record that setup works around tests that need the network",
       "body": "The user asked for a finding: when network access would probably solve a setup problem, an agent should not spend much on getting round it, since a person can supply the access later or requeue the case. It uses V03 of boot-v01-v10-organic and the earlier U16 and U18 as evidence, asks for one cheap fallback and a clear report, and leaves open whether a test run with the network on may count as evidence. No setup instruction changes here.\n\nThe guide links resolve and no direct test covers this file.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0ca0928b62d6fe4aafd0695d81cea9014ce947684d9088e5e24cfbf0c6f47561"
+    },
+    {
+      "change_id": "vxqoyutqtsxtzkpyznxzwoyzmumtoptv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 3 passed, 1 failed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261222-143843-boot-v01-v10-organic-v05-landed-tests-d45663b5: passed: 3 passed step(s) in 8m04s, peak 6.3 GiB (estimated 20m00s, 6.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261222-160000-registered-schedule-cli-443-79eba79d: failed: 1 failed step(s) in 8.1s, peak 188.9 MiB (estimated 5m00s, 4.0 GiB); 1 output file(s) changed 2 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261222-143843-boot-v01-v10-organic-v06-landed-tests-caa21d22, 20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0. Collected by the shared verification keeper.",
+      "log_sha256": "c63b5240f4bb6314f576b0cd554ee73a5f2462992fe954a8701b57fcec75f7a2"
     }
   ],
   "logs": {
@@ -80555,6 +80563,15 @@
       "lines": 111835,
       "gzip_bytes": null,
       "cutId": "c637241aaeba167a5a8fb668038b3fe8c8b6414082cc3f0a2f60f03b3bfc9c33",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "c63b5240f4bb6314f576b0cd554ee73a5f2462992fe954a8701b57fcec75f7a2": {
+      "url": null,
+      "bytes": 87297873,
+      "lines": 111973,
+      "gzip_bytes": null,
+      "cutId": "1b702380f512e479f9ea1038662120ff4aedbf6a40dd22cee717779c44f1b6c5",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

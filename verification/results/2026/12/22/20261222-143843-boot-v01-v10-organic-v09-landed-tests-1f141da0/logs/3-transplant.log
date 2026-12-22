@@ -1,0 +1,97 @@
+case=V09 step=transplant revision=fbf092964d437bb92ffa7b75c3c6c0f405c8b666 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: module/spring-boot-activemq module/spring-boot-actuator-autoconfigure module/spring-boot-artemis module/spring-boot-data-cassandra module/spring-boot-groovy-templates module/spring-boot-liquibase module/spring-boot-reactor module/spring-boot-web-server; landed test classes at this pin: org.springframework.boot.context.properties.migrator.PropertiesMigrationListenerTests org.springframework.boot.context.properties.migrator.PropertiesMigrationReporterTests
+profile setting skip-buildsrc-tests: applied
+build: /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0.001.8ce048/work/verification/setups/boot-v01-v10-organic/out/V09/landed-tests/.build-V09-transplant-_a834l3l/gradle-dist-9.9.2-bin/gradle-9.9.2/bin/gradle -I /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0.001.8ce048/readiness/7c93186c04ac028e/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0.001.8ce048/work/verification/setups/boot-v01-v10-organic/out/V09/landed-tests/.build-V09-transplant-_a834l3l/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0.001.8ce048/work/verification/setups/boot-v01-v10-organic/out/V09/landed-tests/.build-V09-transplant-_a834l3l/mavenlocal-empty -x :buildSrc:test --continue :core:spring-boot-properties-migrator:test --tests org.springframework.boot.context.properties.migrator.PropertiesMigrationListenerTests --tests org.springframework.boot.context.properties.migrator.PropertiesMigrationReporterTests
+
+Welcome to Gradle 9.9.2!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0.001.8ce048/work/verification/setups/boot-v01-v10-organic/out/V09/landed-tests/.build-V09-transplant-_a834l3l/tree/buildSrc/src/test/java/org/springframework/boot/build/architecture/resources/noloads/ResourceUtilsWithoutLoading.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :core:spring-boot:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-properties-migrator:processResources
+> Task :core:spring-boot-test:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:spring-boot-properties-migrator:processTestResources
+> Task :core:spring-boot-test:processResources
+> Task :core:spring-boot-test:extractLegalResources
+> Task :core:spring-boot:syncJavaTemplates
+> Task :configuration-metadata:spring-boot-configuration-metadata:compileJava
+> Task :configuration-metadata:spring-boot-configuration-metadata:processResources NO-SOURCE
+> Task :configuration-metadata:spring-boot-configuration-metadata:classes
+> Task :configuration-metadata:spring-boot-configuration-metadata:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-metadata:jar
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:extractLegalResources
+> Task :configuration-metadata:spring-boot-configuration-processor:jar
+> Task :core:spring-boot:processResources
+> Task :core:spring-boot:extractLegalResources
+> Task :core:spring-boot:compileKotlin
+
+> Task :core:spring-boot:compileJava
+Note: GraalVmProcessor: writing GraalVM metadata for 10 Java classes to `META-INF/native-image/log4j-generated/org.springframework.boot/spring-boot-log4j/reflect-config.json`.
+Note: PluginProcessor: writing plugin descriptor for 12 Log4j Plugins to `META-INF/org/apache/logging/log4j/core/config/plugins/Log4j2Plugins.dat`.
+
+> Task :core:spring-boot:classes
+> Task :core:spring-boot-test:compileKotlin NO-SOURCE
+> Task :core:spring-boot:jar
+> Task :core:spring-boot-properties-migrator:compileJava
+> Task :core:spring-boot-properties-migrator:classes
+> Task :core:spring-boot-test:compileJava
+> Task :core:spring-boot-test:classes
+> Task :core:spring-boot-test:jar
+> Task :core:spring-boot-properties-migrator:compileTestJava
+> Task :core:spring-boot-properties-migrator:testClasses
+> Task :core:spring-boot-properties-migrator:test
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0/20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0.001.8ce048/work/verification/setups/boot-v01-v10-organic/out/V09/landed-tests/.build-V09-transplant-_a834l3l/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 3s
+37 actionable tasks: 37 executed
+build-exit=0
+{"buildExit": 0, "case": "V09", "decisions": {"agentPreload": {"agents": [], "asked": true, "jvms": 0}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}]}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.boot.context.properties.migrator.PropertiesMigrationListenerTests", "org.springframework.boot.context.properties.migrator.PropertiesMigrationReporterTests"], "reports": 2, "revision": "fbf092964d437bb92ffa7b75c3c6c0f405c8b666", "skipped": 0, "step": "transplant", "tests": 16, "verdict": "passes"}
