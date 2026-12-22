@@ -2,7 +2,7 @@
 use crate::{events::{ToolDetails, Turns}, observed, resolve, Result};
 use std::io::{self, Write};
 use itl_local::{fresh, MissingPayload, Store, DETAIL};
-use itl_standard::{workflow::{Step, Workflow}, Id, Invocation, Oid, Outcome};
+use itl_standard::{workflow::{Step, Workflow}, Client, Id, Invocation, Oid, Outcome};
 use serde::{Deserialize, Serialize};
 use std::{borrow::Cow, collections::{BTreeMap, BTreeSet, HashMap, HashSet}, path::{Path, PathBuf}};
 
@@ -276,15 +276,19 @@ fn status(outcome: Option<Outcome>, gap: bool) -> String {
 }
 
 fn summary(store: &Store, details: &Details, row: &Invocation) -> String {
-    let client = store.view().session(row.session).unwrap().client;
-    let label = details.labels.get(&row.id).map(|s| format!("  label {s:?}")).unwrap_or_default();
+    // Only an agent has a name worth showing.
+    let client = match store.view().session(row.session).unwrap().client {
+        Client::Other => String::new(),
+        agent => format!("{agent:?}  "),
+    };
+    let label = details.labels.get(&row.id).map(|s| format!("label {s:?}  ")).unwrap_or_default();
     let links = if details.incomplete.contains(&row.id) { "  step links unknown" } else { "" };
-    format!("{client:?}{label}  {}{links}", status(row.outcome, row.gap))
+    format!("{client}{label}{}{links}", status(row.outcome, row.gap))
 }
 
 fn render(out: &mut impl Write, store: &Store, details: &Details, steps: &HashMap<Id, &Step>, row: &Invocation, suffix: &str) -> io::Result<()> {
     writeln!(out, "  {}  {}", row.id, summary(store, details, row))?;
-    writeln!(out, "    started {}  base {}", timestamp(row.at_ms),
+    writeln!(out, "    started {}  on commit {}", timestamp(row.at_ms),
              row.base.as_ref().map_or_else(|| "unknown".to_owned(), ToString::to_string))?;
     let step = steps[&row.id];
     if let Some(pin) = row.instructions {
@@ -686,7 +690,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
     let mut found = false;
     for claim in view.contributors(commit) {
         found = true;
-        writeln!(out, "  {:?} assertion {}  session {}  including later work", claim.source, claim.id, claim.session)?;
+        writeln!(out, "  assertion {}  session {}  including later work", claim.id, claim.session)?;
         writeln!(out, "    → itl show {}{suffix}", claim.session)?;
     }
     for (row, assertions) in rows {
@@ -695,7 +699,7 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
             writeln!(out, "  covered by session {}  → itl show {}{suffix}", row.session, row.id)?;
         }
         for id in assertions {
-            writeln!(out, "  Operator assertion {id}  one invocation  session {}  → itl show {}{suffix}", row.session, row.id)?;
+            writeln!(out, "  assertion {id}  one invocation  session {}  → itl show {}{suffix}", row.session, row.id)?;
         }
         render(out, store, &details, &steps, row, suffix)?;
         if let Some(turns) = &turns { turns.render(out, row.id, true, suffix)?; }
@@ -708,13 +712,13 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
     } else if !suffix.is_empty() {
         if !found { writeln!(out, "no active session evidence  ·  inspect itl sessions{suffix}")?; }
     } else if !found { writeln!(out, "no active session evidence  ·  inspect itl sessions before linking a step")?; }
-    else { writeln!(out, "Correct an operator assertion with itl withdraw ASSERTION")?; }
+    else { writeln!(out, "Take back a link with itl withdraw ASSERTION")?; }
     for claim in view.claims().filter(|claim| &claim.commit == commit && claim.withdrawn_by.is_some()) {
         writeln!(out, "  withdrawn assertion {}  whole session {}", claim.id, claim.session)?;
     }
     if found && details.complete() {
-        writeln!(out, "Follow linked work  → itl events --commit {commit}{suffix}")?;
-        writeln!(out, "Check for automatic work  → itl events reactions --commit {commit}{suffix}")?;
+        writeln!(out, "Events linked to this commit, if any  → itl events --commit {commit}{suffix}")?;
+        writeln!(out, "Reactions to them, if any  → itl events reactions --commit {commit}{suffix}")?;
     }
     if let Why::Suggestions(file) = display {
         // Compare only against outputs observed on a parent. A later step

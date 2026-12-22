@@ -12,30 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-22T20:38:17.697Z",
-  "duration_seconds": 86314,
+  "ended": "2026-12-22T22:46:30.102Z",
+  "duration_seconds": 94007,
   "stats": {
-    "turns": 26,
-    "api_calls": 367,
-    "tool_calls": 715,
-    "tool_errors": 16,
-    "compactions": 7,
+    "turns": 29,
+    "api_calls": 418,
+    "tool_calls": 808,
+    "tool_errors": 17,
+    "compactions": 8,
     "peak_context_tokens": 565225,
     "usage": {
-      "input_tokens": 768,
-      "output_tokens": 1244001,
-      "cache_read_input_tokens": 113482673,
-      "cache_creation_input_tokens": 3337750
+      "input_tokens": 874,
+      "output_tokens": 1364475,
+      "cache_read_input_tokens": 124135832,
+      "cache_creation_input_tokens": 3733742
     }
   },
   "tools": {
-    "Bash": 675,
+    "Bash": 766,
     "Write": 16,
     "Read": 13,
     "Agent": 4,
-    "ToolSearch": 3,
+    "ToolSearch": 4,
+    "SendMessage": 2,
     "WebSearch": 2,
-    "SendMessage": 1,
     "TaskStop": 1
   },
   "files_touched": [
@@ -157,24 +157,38 @@
     {
       "index": 7,
       "started": "2026-12-22T19:58:23.320Z",
-      "ended": "2026-12-22T20:38:17.697Z",
-      "turns": 0,
-      "api_calls": 10,
+      "ended": "2026-12-22T20:47:48.057Z",
+      "turns": 1,
+      "api_calls": 34,
       "usage": {
-        "input_tokens": 20,
-        "output_tokens": 33004,
-        "cache_read_input_tokens": 999143,
-        "cache_creation_input_tokens": 132925
+        "input_tokens": 72,
+        "output_tokens": 65688,
+        "cache_read_input_tokens": 5540687,
+        "cache_creation_input_tokens": 200110
       },
-      "peak_context_tokens": 154476
+      "peak_context_tokens": 221661
+    },
+    {
+      "index": 8,
+      "started": "2026-12-22T21:43:00.264Z",
+      "ended": "2026-12-22T22:46:30.102Z",
+      "turns": 2,
+      "api_calls": 27,
+      "usage": {
+        "input_tokens": 54,
+        "output_tokens": 87790,
+        "cache_read_input_tokens": 6111615,
+        "cache_creation_input_tokens": 328807
+      },
+      "peak_context_tokens": 361356
     }
   ],
   "log": {
-    "sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587",
-    "bytes": 6817940,
-    "lines": 5071,
+    "sha256": "14a559e0f5346df45d4d844b3dd5c01afc666b078dacd8fafe52750fc1d6f841",
+    "bytes": 7808470,
+    "lines": 5735,
     "gzip_bytes": null,
-    "cutId": "ef1ba8363bdd20a4fb203fe4ea6f798a90d2304426d8bcc2d8cc3c5542953cc6",
+    "cutId": "63ff40ef697e62132ca787f8c3193c544a9197e416b76a8a9cbfba1f8a0506e4",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -203,7 +217,7 @@
         "bytes": 82411,
         "lines": 81,
         "gzip_bytes": null,
-        "cutId": "6c24a81336630adb58364b445a275a1efd09c66b6d2f35861d08e0c3349ef930",
+        "cutId": "0ee6b68ff1a39ef7749493fa87910c2cf273fe0537fb626633b5d52fbbb3b9eb",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a045fec52a78a2337"
       }
@@ -232,7 +246,7 @@
         "bytes": 39952,
         "lines": 48,
         "gzip_bytes": null,
-        "cutId": "9cc75464c8c2511af2d08e1aaad3035c7f9550c80201e1378d40ac6f1dd2576d",
+        "cutId": "8bc976810abaf1c7ad0cd32ddba0cc3307b9be765f0336e73bd7768975064db5",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a20e80c05671988c7"
       }
@@ -261,7 +275,7 @@
         "bytes": 41674,
         "lines": 53,
         "gzip_bytes": null,
-        "cutId": "ea003e5660ca93c531683c5bff582546d7b4f821f5aa8019e33c98018b0c033a",
+        "cutId": "5e94a3ed7f46765a32a6f557ebab0291bf55b2b6a13b0fa58fb282645a390cc3",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a4ed45a5949da8eb3"
       }
@@ -290,7 +304,7 @@
         "bytes": 69136,
         "lines": 85,
         "gzip_bytes": null,
-        "cutId": "81779ce35bf3e1161a91707cb29138206eb84c724bfe534245727c2d8db5e6cf",
+        "cutId": "9ecac9a8aa4e3c3334fb3cf3fd4473b61a5c8432cbe8cbbd6968ff27ce9f2e07",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-aea6e4ff30f004e96"
       }
@@ -672,6 +686,14 @@
       "summary": "Let the release test answer an agent's question",
       "body": "The install page tells agents to ask before they install Rust or change the shell's settings. In the release test nobody answered, so the case that starts from nothing failed when the agent did the right thing, and passed when it took the test's general permission to install things as a yes.\n\nThat case is now a short conversation. The agent has to ask before anything on the machine has changed. Sam says yes, and the setup then has to finish. The test compares Sam's home folder, shell files and project before and after the question. The general permission is gone from the instructions, and the report has the whole conversation. The project owner approved this change to the test.\n\nVerified with real agents against 8f0d2913f10e: every check passed in 125 seconds for about 0.29 dollars. Offline tests cover an agent that asks, three that act first, and a client that stops without an answer. The 1,211 tests selected for landing the whole series pass.\n\nFirst committed as 9c91b9469f30.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
+    },
+    {
+      "change_id": "utmnpytrmuukqqnktxpttroplqzwpkwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say what agents misread in itl init and itl why",
+      "body": "In all five release tests, fresh agents quoted the same few phrases as unclear. Projects ask for a check before each commit, but itl init listed the commit first. It now lists the check first and names the line to commit, because a command stands between the two. In a jj checkout, agents did not know whether to type HEAD or @-, so the step now says to type HEAD.\n\nitl why called every link an \"Operator assertion\", showed the word \"Other\" for a command that is no agent, called the starting commit \"base\" and offered to check for \"automatic work\". It now says assertion, shows a name only for an agent, says which commit the command started on and names the two event commands by what they list. The JSON output is unchanged, and no program in the repository reads the text.\n\nVerified with the 52 command tests, and by running init, link, why, sessions and withdraw in new Git and jj projects.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "14a559e0f5346df45d4d844b3dd5c01afc666b078dacd8fafe52750fc1d6f841"
     }
   ],
   "logs": {
@@ -897,6 +919,15 @@
       "lines": 5071,
       "gzip_bytes": null,
       "cutId": "ef1ba8363bdd20a4fb203fe4ea6f798a90d2304426d8bcc2d8cc3c5542953cc6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "14a559e0f5346df45d4d844b3dd5c01afc666b078dacd8fafe52750fc1d6f841": {
+      "url": null,
+      "bytes": 7808470,
+      "lines": 5735,
+      "gzip_bytes": null,
+      "cutId": "63ff40ef697e62132ca787f8c3193c544a9197e416b76a8a9cbfba1f8a0506e4",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

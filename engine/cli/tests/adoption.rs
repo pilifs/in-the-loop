@@ -118,7 +118,7 @@ fn dirty_project_adopts_compares_replays_and_removes_without_a_trace() {
     assert_eq!(snapshot(&path), stored);
     cli(&["link", &two]);
     let why = cli(&["why"]);
-    assert!(why.contains(&one) && why.contains(&two) && why.contains("Operator assertion"));
+    assert!(why.contains(&one) && why.contains(&two) && why.contains(&format!("  assertion {assertion}  session {one}")));
     cli(&["withdraw", &assertion]);
     let links: serde_json::Value = serde_json::from_str(&cli(&["why", "HEAD", "--json"])).unwrap();
     let claims = links["assertions"].as_array().unwrap();
@@ -254,7 +254,7 @@ fn recording_reconciles_an_identical_lost_reply_before_accepting_more_work() {
     assert!(read(&repo, &["link", &session_id]).contains("existing assertion"));
     assert_eq!(read(&repo, &["impact", "--head"]).trim(), pin.sha256);
     assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&tip).unwrap()).unwrap(), after);
-    assert_eq!(read(&repo, &["why"]).matches("Operator assertion").count(), 1);
+    assert_eq!(read(&repo, &["why"]).matches("  assertion ").count(), 1);
 }
 
 #[test]
@@ -1454,31 +1454,33 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     let (record, link) = ("Record a quick check, one that passes in seconds:", "Link the check to the commit it supports:");
     assert_eq!(left[1], "1. Point others to the guide. Add a line like this to AGENTS.md or docs/rules.md:");
     let setup = "Commit only .itl/README.md, .itl/project.toml and";
-    assert_eq!(left[3..7], [&format!("2. {setup} that line. This checkout uses Git, on branch main."), &format!("3. {record}"),
-                            "itl run --label \"NAME\" -- COMMAND", &format!("4. {link}")]);
+    assert_eq!(left[3..7], [&format!("2. {record}"), "itl run --label \"NAME\" -- COMMAND",
+                            &format!("3. {setup} the line that points to the guide. This checkout uses Git, on branch main."),
+                            &format!("4. {link}")]);
 
     // Follow the list. Only Git keeps a branch checked out in a checkout set up for both.
     fs::write(&rules, format!("Rules\n{}\n", left[2])).unwrap();
-    let commit = |tool| format!("1. {setup} the line in docs/rules.md. This checkout uses {tool}.");
-    assert_eq!(init()[1], commit("Git, on branch main"));
+    let commit = |tool| format!("2. {setup} the line in docs/rules.md. This checkout uses {tool}.");
+    assert_eq!(init()[3], commit("Git, on branch main"));
     git(&repo, &["checkout", "-q", "--detach"]);
-    assert_eq!(init()[1], commit("Git, with no branch checked out"));
+    assert_eq!(init()[3], commit("Git, with no branch checked out"));
     fs::create_dir(repo.join(".jj")).unwrap();
     let left = init();
-    assert_eq!((&left[1], left[4].as_str()), (&commit("jj"), "3. Link the check to the commit it supports, where HEAD is jj's @-:"));
+    assert_eq!((&left[3], left[4].as_str()),
+               (&commit("jj"), "3. Link the check to the commit it supports. Type HEAD as shown, it is jj's @-:"));
     git(&repo, &["checkout", "-q", "main"]);
     let save = |files: &[&str]| {
         git(&repo, &[&["add"], files].concat());
         git(&repo, &[&["-c", "user.name=A", "-c", "user.email=a@example.invalid", "commit", "-qm", "setup", "--"], files].concat());
     };
     save(&[".itl/README.md", "CLAUDE.md", "docs"]);
-    assert_eq!(init()[1], commit("Git, on branch main"));
+    assert_eq!(init()[3], commit("Git, on branch main"));
     // A check from just before a commit counts for that commit, but not for the ones after it.
     let check = |label| { read(&repo, &["run", "--label", label, "--", "true"]); };
     check("first");
     assert_eq!(init()[2], "2. Link \"first\" to the commit it supports:");
     save(&["README.md"]);
-    assert_eq!(init()[2], format!("2. {record}"));
+    assert_eq!(init()[1], format!("1. {record}"));
     check("second");
     save(&[".itl"]);
     assert_eq!(init()[1], "1. Link \"second\" to the commit it supports:");
