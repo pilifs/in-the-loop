@@ -1,0 +1,247 @@
+--- /dev/null
++++ b/verification/experiments/registered-schedule-checks/commons-cli-443.json
+@@ -0,0 +1,244 @@
++{
++  "job": "20261222-153000-registered-schedule-cli-443-79eba79d",
++  "libTree": "5335ac77d4cf4d4925bb594a70414ccd01ead090",
++  "checker": "26eb068138264f0a2fed6773513667eadeba450517329db01aaea0842de1486c",
++  "sides": {
++    "parent": {
++      "pin": "340b50c30ef3774403518e4210c17bbf61572635",
++      "jar": "d89b8ce9bff2fd619865c571d4c54efcec62de1f98c4a1f473369c2edfa473dc",
++      "caller": "5d76ce6065b95c8ef08ecc8bc8945ba0513d4bc16923a2c22643b61a5769b4f3",
++      "jvm": [
++        "false",
++        "false",
++        "true",
++        "false",
++        "false",
++        "false"
++      ],
++      "jvmPipeLineSeparatorAt5": "false|"
++    }
++  },
++  "outputControls": {
++    "observedBytes": "7",
++    "suppliedWriterJvmBytes": "7",
++    "default": {
++      "command": [
++        "prove",
++        "Output#write(int)",
++        "--classes",
++        "caller",
++        "--classpath",
++        "/tmp/tmpd97lezss/parent/original.jar",
++        "--engine",
++        "native",
++        "--gaps",
++        "strict",
++        "--assume",
++        "n == 7",
++        "--assert",
++        "result",
++        "--timeout",
++        "60",
++        "--unwind",
++        "32",
++        "--max-array-length",
++        "96",
++        "--json"
++      ],
++      "scope": null,
++      "facts": {
++        "version": 1,
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "proof": null,
++        "fresh": true,
++        "reproduced": null,
++        "replayedBy": null,
++        "assumedGaps": [],
++        "contractGaps": []
++      },
++      "verdict": "unverifiable",
++      "seconds": 0.003583348,
++      "counterexample": null,
++      "problem": "outside the fragment: reads static field java.lang.System.out",
++      "outcomeSha256": "a079233b0789d5ac67a8600a3c791798e846f865c8f1c9a4d03a88dafa2a2071"
++    },
++    "explicit": {
++      "command": [
++        "prove",
++        "Output#write(int)",
++        "--classes",
++        "caller",
++        "--classpath",
++        "/tmp/tmpd97lezss/parent/original.jar",
++        "--engine",
++        "native",
++        "--gaps",
++        "strict",
++        "--assume",
++        "n == 7",
++        "--assert",
++        "result",
++        "--timeout",
++        "60",
++        "--unwind",
++        "32",
++        "--max-array-length",
++        "96",
++        "--assume-system-out-sink",
++        "--json"
++      ],
++      "scope": {
++        "abstractCall": [],
++        "dispatch": "declared invocation owner and name, all descriptors",
++        "requireUnreached": false,
++        "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++        "stopAt": [],
++        "symbolicVisits": {
++          "java/io/PrintStream#print(I)V": 1
++        },
++        "systemOutSink": true,
++        "visitsAreWitnesses": false
++      },
++      "facts": {
++        "version": 1,
++        "verdict": "verified",
++        "complete": true,
++        "vacuity": "non-vacuous",
++        "proof": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state. jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int in 0.0 s; loops unwound 32 times with unwinding assertions",
++        "fresh": true,
++        "reproduced": null,
++        "replayedBy": null,
++        "assumedGaps": [],
++        "contractGaps": []
++      },
++      "verdict": "verified",
++      "seconds": 0.009933165,
++      "counterexample": null,
++      "problem": null,
++      "outcomeSha256": "2dd135be9dc8c73f8782c57cf3b2f587e8bb44eb773977dda45e0df6f8a62f01"
++    },
++    "observable": {
++      "command": [
++        "prove",
++        "Output#observed(int)",
++        "--classes",
++        "caller",
++        "--classpath",
++        "/tmp/tmpd97lezss/parent/original.jar",
++        "--engine",
++        "native",
++        "--gaps",
++        "strict",
++        "--assume",
++        "n == 7",
++        "--assert",
++        "result",
++        "--timeout",
++        "60",
++        "--unwind",
++        "32",
++        "--max-array-length",
++        "96",
++        "--assume-system-out-sink",
++        "--json"
++      ],
++      "scope": {
++        "abstractCall": [],
++        "dispatch": "declared invocation owner and name, all descriptors",
++        "requireUnreached": false,
++        "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++        "stopAt": [],
++        "symbolicVisits": {
++          "java/io/PrintStream#print(I)V": 1
++        },
++        "systemOutSink": true,
++        "visitsAreWitnesses": false
++      },
++      "facts": {
++        "version": 1,
++        "verdict": "unverifiable",
++        "complete": false,
++        "vacuity": null,
++        "proof": null,
++        "fresh": true,
++        "reproduced": null,
++        "replayedBy": null,
++        "assumedGaps": [],
++        "contractGaps": []
++      },
++      "verdict": "unverifiable",
++      "seconds": 0.00773583,
++      "counterexample": null,
++      "problem": "outside the fragment: the output premise does not cover java/io/PrintStream.checkError()Z",
++      "outcomeSha256": "172252370ea7e1e11fa21673f3f8225740c027dc51c27dd94bc0b45c1e5fb207"
++    },
++    "suppliedWriterPreserved": {
++      "command": [
++        "prove",
++        "Output#suppliedWriterPreserved(int)",
++        "--classes",
++        "caller",
++        "--classpath",
++        "/tmp/tmpd97lezss/parent/original.jar",
++        "--engine",
++        "native",
++        "--gaps",
++        "strict",
++        "--assume",
++        "n == 7",
++        "--assert",
++        "result",
++        "--timeout",
++        "60",
++        "--unwind",
++        "32",
++        "--max-array-length",
++        "96",
++        "--assume-system-out-sink",
++        "--json"
++      ],
++      "scope": {
++        "abstractCall": [],
++        "dispatch": "declared invocation owner and name, all descriptors",
++        "requireUnreached": false,
++        "statement": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state",
++        "stopAt": [],
++        "symbolicVisits": {
++          "java/io/PrintStream#print(I)V": 1
++        },
++        "systemOutSink": true,
++        "visitsAreWitnesses": false
++      },
++      "facts": {
++        "version": 1,
++        "verdict": "verified",
++        "complete": true,
++        "vacuity": "non-vacuous",
++        "proof": "--assume-system-out-sink assumes a fixed non-null System.out and unobservable, successful plain writes with no effects on application state. jvmcontract's own checker (CaDiCaL): 1 properties proved over n: int in 0.1 s; loops unwound 32 times with unwinding assertions",
++        "fresh": true,
++        "reproduced": null,
++        "replayedBy": null,
++        "assumedGaps": [],
++        "contractGaps": []
++      },
++      "verdict": "verified",
++      "seconds": 0.056744716,
++      "counterexample": null,
++      "problem": null,
++      "outcomeSha256": "fb450825aeb81e4fc6adf1afbf27c05868403e7c532721eada87628e0e2dd1ae"
++    }
++  },
++  "priorReceipt": {
++    "path": "verification/experiments/jvmcontract-20/commons-cli.json",
++    "sha256": "534d5298408191fe408632a98e5c92feebc7e0d06b8ced4eae621d275b560a92",
++    "job": "20261214-062027-brief-20-cli-443-on-original-jars-and-ob-8b2772f8bc20"
++  },
++  "jdkRelease": "f83f6dcc966043c93cd498ac8e7ee7c310852074970d62c702e4ad2710002898",
++  "deployment": "edc3276bb864673789430b0c8b792e0d83cf58a9726e1aad47273382a0ea28bc",
++  "explicitNewlineOriginal": {},
++  "explicitNewlineCorrected": {},
++  "correctedColumnClaim": {},
++  "standardLinesOriginal": {}
++}
