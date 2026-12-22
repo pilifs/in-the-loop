@@ -509,6 +509,7 @@ Not yet executed.
 | 2026-12-21T13:09:38Z | 3 → 4 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle. |
 | 2026-12-21T23:15:43Z | 4 → 5 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
 | 2026-12-21T23:33:10Z | 5 → 5 | setup-handoff | prep-boot-u16-u20-logging-3ac20591b10b | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u16-u20-logging-setup.md |
+| 2026-12-22T01:12:53Z | 5 → 5 | review-notes | boot-u16-u20-logging-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-u16-u20-logging-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -527,6 +528,18 @@ Not yet executed.
       "kind": "setup-annotation",
       "record": "llm-dlc/loops/boot-u16-u20-logging-setup.md",
       "setupRun": "prep-boot-u16-u20-logging-3ac20591b10b"
+    },
+    {
+      "at": "2026-12-22T01:12:53Z",
+      "causalOrder": [
+        "2026-12-22T01:12:53Z",
+        "review-notes-boot-u16-u20-logging-review-4098839e9d1c"
+      ],
+      "eventId": "review-notes-boot-u16-u20-logging-review-4098839e9d1c",
+      "kind": "review-notes",
+      "reviewRun": "boot-u16-u20-logging-review",
+      "sha256": "4098839e9d1c51ad759ccae972d6e3259afd7a34a817560f739677b7a273fc84",
+      "text": "## Review & Fixer Notes\n\nReviewed commits `63cb212699ca..36631fce8bb7` (`xzolunry..kxonrpkw`, 5 commits, 74 files) against `briefs/accepted/boot-u16-u20-logging.md`.\n\n- **Fixes applied:** None. Audited the tool change in `xzolunry` (`llm-dlc/tools/project_register.py`, `llm-dlc/tools/test_project_routing.py`, `llm-dlc/project-proof.md`, `lib/tests/costs.json`) for copied defaults, lost constraints, misleading comments, and unnecessary required reads: dropping `len(record[\"asked\"]) != len(names)` preserves every case-order, completeness, and pin-identity invariant (`len(by_case) != len(names)`, `names != [name for name, _ in index]`, `set(by_case) != {row[\"case\"] for row in record[\"asked\"]}`, and `identity(row) != by_case[row[\"case\"]]`), with accurate comments, guide text, and unit coverage. Audited all five Spring Boot logging comparisons (`#50779`, `#52826`, `#52434`, `#53029`, `#52228`), all five `PublicCaller.java` files and shared helpers (`JulState.java`, `Backends.java`, `Recorder.java`), all three `evidence-notes.md` files, `verification/findings.md` (VF-065 entry 38), `itl/changes/2026/12/jul-logger-list-reclaimed-logger-c60e1661315fc40e.md`, and `llm-dlc/loops/boot-u16-u20-logging-results.md`. Verified:\n  - Direct changed tests (`python3 lib/tools/test_costs.py run --changed --from 63cb212699ca`): 17 of 17 suites passed (355 tests, clean pass); `python3 lib/tools/test_costs.py lint` (inventory, tags, and sources agree).\n  - Indirect tests (`python3 lib/tools/test_costs.py run --changed --from 63cb212699ca --indirect`): 184 of 209 suites passed on the first run; all 25 failures (`llm-dlc/tools/test_agent_client.py`, 21 `llm-dlc/tools/test_loop_*.py` suites, `llm-dlc/tools/test_runner_history.py`, `llm-dlc/tools/test_shadow_inbox.py`, and `verification/test_workflow_replay.py`) failed solely on a pre-existing stale `engine/target/release/libitl_bridge.so` (older than `466c6a99`, prior to `63cb212699ca`; `engine/` is untouched by this series). After rebuilding `itl-bridge` offline (`cargo build --locked --offline --release --manifest-path engine/Cargo.toml -p itl-bridge --target-dir engine/target`, 12.75s into gitignored `engine/target`), all 25 of 25 suites passed (24/24 via `unittest discover`, plus 57/57 in `test_agent_client.py` with inherited `ITL_*` runner environment variables stripped as `test_costs.py` does).\n  - `python3 llm-dlc/tools/project_plan.py check` across all 5 PRs (5/5 exit 0); all 5 `plan.json`, `routingSha256`, collected receipt (`07d2a150aade`), and staged `review.md` SHA-256 digests match `boot-u16-u20-logging-results.md`.\n  - All 72 collected JVM observations (36 histories x 2 sides: 21 changed, 15 unchanged; brief's 22 rows: 11 changed, 11 unchanged; 6 controls) match pre-measurement `plan.json` and `public/comparison.json` expectations with 0 unexpected differences; all 356 ordered launch classpath entries isolate backends cleanly and differ only at index `0` (14 changed `.class` members across 4,626 total members, 0 added/removed); shared helper byte-identity verified (`JulState.java` across U16–U19, `Backends.java` across U16/U18, `Recorder.java` across U19/U20 and `#52179`); independent recomputation verified U19.4 `probe-31\\n` SHA-256 (`5776d22db89b...`) and U19.5 Unicode sweep arithmetic (1,086 names, 1,111,936 scalar values: 1,920 2-byte / 61,440 3-byte / 1,048,576 4-byte, 0 surviving ISO-8859-1 round-trip).\n  - `python3 llm-dlc/tools/doc_links.py --from 63cb212699ca` (222 guides scanned, 0 unresolved links, 0 prompt errors), full Markdown link/anchor scan across the results page, `evidence-notes.md` files, and change note (0 broken links), `python3 jobs/test_script_inventory.py` (9/9 OK), `python3 llm-dlc/tools/retired.py check` (0 problems), `python3 llm-dlc/tools/finding_numbers.py check` (0 errors), `python3 llm-dlc/tools/change_log.py origin` (`85279d641cf15e103120f32a5ab3c0b0709c698e`) with all evidence SHA-256s matching, and `python3 llm-dlc/tools/brief_queue.py routing-report` (clean pre-publication state for all 5 positions).\n\n- **Notes / follow-ups:**\n  1. **Released-inputs rows in `project_register.py` vs `jobs/setup.py`** (`llm-dlc/tools/project_register.py:105-116`, `jobs/setup.py:3614-3616`): Pre-existing interaction not triggered here. `jobs/setup.py` appends a `\"task\": \"released inputs\"` row to `setup-record.json[\"asked\"]` without a `\"pullRequest\"` field when a case uses a released-inputs fallback, whereas `project_register.py`'s `identity(row)` indexes `row[\"pullRequest\"]`. If a future `as-briefed` setup falls back to released inputs, `project-register` will fail with `KeyError: 'pullRequest'`.\n  2. **Post-landing review publication, `runs/` joins, and candidate recording** (`llm-dlc/loops/boot-u16-u20-logging-results.md`): The 5 `review.md`/`review.json` files are staged under `verification/.state/staged-reviews/` and the 5 `runs/<job>/` directories reside on collector commit `07d2a150aade`; those relative links resolve after landing and maintenance publication. All three frozen confirmation requests under `~/.cache/in-the-loop/u16-u20/confirmation/` (`U16-RC-6c3b5df6bd`, `U17-RC-096bb4d998`, `U20-RC-f5d62f2bdb`) exist with all bound file SHA-256s matching the workspace and `07d2a150aade`, ready for `review_candidates.py record` from integration after landing.\n  3. **U17.8 (`RC-096bb4d998`, VF-065 entry 38) follow-up before any upstream report** (`verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/evidence-notes.md`, `verification/findings.md:1518-1520`): Confirmed on the reconstructed `4.0.11-SNAPSHOT` pin; presence on tags `v4.0.11`, `v4.1.4`, `v4.2.1` and Actuator `LoggersEndpoint.loggers()` reachability are source-read only. Running the witness + U17.3 control on a released archive and started Actuator endpoint remains a separate successor check, and filing upstream remains the user's decision.\n  4. **Pre-existing `sync.py check` unrendered summaries on unrelated sessions:** `python3 llm-dlc/tools/sync.py check` reports `0 warning(s)` for a person to judge and 4 pre-existing `ERROR` lines for missing `summary.md` and `metrics.json` in two earlier sessions (`01a29aa3-1d99-74c3-a09c-1bd86ae8e646` and setup session `c415d5a6-2dc0-420a-ac52-9fcd75fdf5e2`); `63cb212699ca..36631fce8bb7` only wrote its own trace manifest `llm-dlc/traces/32b29a4a-e6cb-40be-96fe-241a08dda1a8/manifest.json`.\n  5. **Byte-identical `Recorder.java` comment & documented setup limits** (`verification/projects/spring-projects/spring-boot/53029/.../public/caller/Recorder.java:4`, `52228/.../public/caller/Recorder.java:4`, `llm-dlc/loops/boot-u16-u20-logging-results.md:114,144,220`): `Recorder.java` retains `#52179`'s class comment naming U06–U09 because it was reused byte-for-byte (left untouched to preserve frozen job/candidate SHA-256 bindings). Setup limits are accurately disclosed: U16/U18 `landed-tests` withheld (test-JVM Maven Resolver via `@ClassPathOverrides`) and replaced by `jars-offline` (`builds`), U17/U19/U20 resolved 38/37/41 timestamped Spring/Reactor/Micrometer snapshots, all 10 Spring Boot pins are unsigned, and scratch `df895ae5b876fc5fb27f6043c82b1c54` remains reviewed and unreleased."
     }
   ],
   "appliedEvents": {
@@ -621,6 +634,14 @@ Not yet executed.
         "cfbc2c9b47c4a4"
       ],
       "kind": "run-recorded"
+    },
+    "review-notes-boot-u16-u20-logging-review-4098839e9d1c": {
+      "at": "2026-12-22T01:12:53Z",
+      "causalOrder": [
+        "2026-12-22T01:12:53Z",
+        "review-notes-boot-u16-u20-logging-review-4098839e9d1c"
+      ],
+      "kind": "annotation"
     },
     "setup-ann-074059b73608d5f3": {
       "at": "2026-12-21T23:33:10Z",
@@ -998,6 +1019,26 @@ Not yet executed.
       "priorDefinitionSha256": "245d8c3be8e6101870c1e5ec157d848295bfe928b0f9e2e1a0039aa5a3b8ae4b",
       "priorRevision": 5,
       "reason": "Attached setup record annotation from llm-dlc/loops/boot-u16-u20-logging-setup.md"
+    },
+    {
+      "actor": "boot-u16-u20-logging-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-22T01:12:53Z",
+      "causalOrder": [
+        "2026-12-22T01:12:53Z",
+        "review-notes-boot-u16-u20-logging-review-4098839e9d1c"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-u16-u20-logging-review-4098839e9d1c",
+      "eventRef": "boot-u16-u20-logging-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "245d8c3be8e6101870c1e5ec157d848295bfe928b0f9e2e1a0039aa5a3b8ae4b",
+      "newRevision": 5,
+      "priorDefinitionSha256": "245d8c3be8e6101870c1e5ec157d848295bfe928b0f9e2e1a0039aa5a3b8ae4b",
+      "priorRevision": 5,
+      "reason": "Recorded pre-landing review & fixer notes from boot-u16-u20-logging-review"
     }
   ],
   "definitionSha256": "245d8c3be8e6101870c1e5ec157d848295bfe928b0f9e2e1a0039aa5a3b8ae4b",

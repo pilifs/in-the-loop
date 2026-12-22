@@ -1,0 +1,79 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52228",
+  "revisions": {
+    "parent": "43dfe6bb61d28ef0a4fae559d3984d77166b5757",
+    "fix": "4b6d48b07c615da0d0cd6a029ffc80307cda6531"
+  },
+  "trees": {
+    "parent": "95d678578e59135369861bec4f320912f3cc6a80",
+    "fix": "8da8d3498aa8a4d75267d908783ca26e6cd284d9"
+  },
+  "changedFiles": 2,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/logback/ColorConverter.java",
+          "blob": "12d489a408633fc52c7eadcf581d2fd4add1d2d8",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/logback/ColorConverter.java",
+          "blob": "b311859f2fc29c34436d776db9199a5721c6acdb",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    },
+    {
+      "id": "subject-c40c0dab7f39",
+      "subject": "repository-test",
+      "consumer": "upstream test authors",
+      "relation": "intent",
+      "method": "pinned-source",
+      "decision": "scope",
+      "minimumInput": "test invocation or oracle in the pinned blobs",
+      "rationale": [
+        "The changed file is an upstream test source or fixture."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/logback/ColorConverterTests.java",
+          "blob": "b9b4d0d2e981c81775f9197b02176d54c2907523",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/logback/ColorConverterTests.java",
+          "blob": "af5187bfd34fcbe3d6dd46177718ef47500f373b",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "Which source contract or test invocation changed?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

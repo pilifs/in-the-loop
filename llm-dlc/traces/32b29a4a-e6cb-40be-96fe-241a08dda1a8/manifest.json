@@ -12,30 +12,33 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-21T12:56:31.335Z",
-  "duration_seconds": 487989,
+  "ended": "2026-12-22T00:41:33.407Z",
+  "duration_seconds": 530291,
   "stats": {
-    "turns": 3,
-    "api_calls": 199,
-    "tool_calls": 207,
-    "tool_errors": 5,
-    "compactions": 1,
-    "peak_context_tokens": 559210,
+    "turns": 7,
+    "api_calls": 418,
+    "tool_calls": 429,
+    "tool_errors": 8,
+    "compactions": 3,
+    "peak_context_tokens": 561656,
     "usage": {
-      "input_tokens": 396,
-      "output_tokens": 222129,
-      "cache_read_input_tokens": 55135686,
-      "cache_creation_input_tokens": 906561
+      "input_tokens": 836,
+      "output_tokens": 581789,
+      "cache_read_input_tokens": 113060408,
+      "cache_creation_input_tokens": 1838961
     }
   },
   "tools": {
-    "Bash": 199,
-    "Read": 5,
-    "Edit": 2,
+    "Bash": 411,
+    "Read": 12,
+    "Edit": 5,
     "Write": 1
   },
   "files_touched": [
     "llm-dlc/loops/boot-u06-u10-json-conversion-results.md",
+    "llm-dlc/project-proof.md",
+    "llm-dlc/tools/project_register.py",
+    "llm-dlc/tools/test_project_routing.py",
     "verification/projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/evidence-notes.md"
   ],
   "context_windows": [
@@ -56,24 +59,52 @@
     {
       "index": 1,
       "started": "2026-12-21T12:33:56.241Z",
-      "ended": "2026-12-21T12:56:31.335Z",
+      "ended": "2026-12-21T12:57:50.233Z",
       "turns": 0,
-      "api_calls": 82,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 164,
-        "output_tokens": 82271,
-        "cache_read_input_tokens": 14959625,
-        "cache_creation_input_tokens": 271921
+        "input_tokens": 168,
+        "output_tokens": 84715,
+        "cache_read_input_tokens": 15528952,
+        "cache_creation_input_tokens": 274636
       },
-      "peak_context_tokens": 283824
+      "peak_context_tokens": 286539
+    },
+    {
+      "index": 2,
+      "started": "2026-12-21T12:59:29.077Z",
+      "ended": "2026-12-22T00:19:01.198Z",
+      "turns": 4,
+      "api_calls": 126,
+      "usage": {
+        "input_tokens": 254,
+        "output_tokens": 252501,
+        "cache_read_input_tokens": 40260977,
+        "cache_creation_input_tokens": 621405
+      },
+      "peak_context_tokens": 561656
+    },
+    {
+      "index": 3,
+      "started": "2026-12-22T00:20:53.089Z",
+      "ended": "2026-12-22T00:41:33.407Z",
+      "turns": 0,
+      "api_calls": 91,
+      "usage": {
+        "input_tokens": 182,
+        "output_tokens": 104715,
+        "cache_read_input_tokens": 17094418,
+        "cache_creation_input_tokens": 308280
+      },
+      "peak_context_tokens": 320183
     }
   ],
   "log": {
-    "sha256": "e13ce352a5c1967292d99e527b8cec14a8d8536e371ad020eb2714b05f59a123",
-    "bytes": 2002412,
-    "lines": 1267,
+    "sha256": "c95b64b693373ee8ee260345cdfb4178baf899f6da8f667043827ae083397b6f",
+    "bytes": 3864010,
+    "lines": 2830,
     "gzip_bytes": null,
-    "cutId": "7ea88c2b496455c15e4e97346cae3e794a07dfb0b2c355a8220558669781da2c",
+    "cutId": "424c43ca53c124dd3cc1195e7e188ac0174aba35215db1c30622aedfc1074f7c",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -126,6 +157,46 @@
       "summary": "Correct why the Spring Boot U06–U10 comparisons were registered through the library",
       "body": "The results page said brief_queue.py prove does not serve a brief run as-briefed. project_submission.submit_project shows what it does there: with no owning parent run it records the case and also queues an entry a pull request on the watcher's queue. The page now says that, and that the queue holds no entry for these five (brief_queue.py reconcile --dry-run lists none). A page alone: no test reads it.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "e13ce352a5c1967292d99e527b8cec14a8d8536e371ad020eb2714b05f59a123"
+    },
+    {
+      "change_id": "xzolunrylsktrzxknzkmuzqtumtyuxll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register a case once when setup prepared it with two tasks",
+      "body": "brief_queue.py project-register refused the completed setup of boot-u16-u20-logging with “setup must match all cases of the admitted comparison index in order”. Its setup record has one row for each task asked, and U16 and U18 have two: the landed-tests task that was withheld and the jars-offline task that replaced it, on the same pins. The check compared the number of record rows with the number of cases, so any case set up again by a second task stopped the whole registration.\n\nThe count is dropped. What it guarded is still checked row by row: every asked row must belong to a requested case and carry that case’s source, pull request and revisions, every requested case must be asked, and the request’s cases must equal the comparison index in order. A second task on other pins, or for a case nobody requested, is still refused.\n\nVerified by the new unit test AsBriefed.test_a_case_set_up_by_two_tasks_registers_once (registers five cases from six rows, reserves five paths, refuses the two bad rows), the four existing AsBriefed tests, and python3 lib/tools/test_costs.py run --changed (5 of 5 suites, 115 tests, clean pass). The test is registered in lib/tests/costs.json (estimate, tag, lint agree). llm-dlc/project-proof.md says a case with several setup tasks is registered once.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "385cb433d69ff684cea791097c543f9bc6aa57c455aeb37b0e236c64971e570b"
+    },
+    {
+      "change_id": "svlpqvqztnkvputwolpvkolvrlvtylky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin five Spring Boot logging comparisons",
+      "body": "Register the five merge pairs of the brief boot-u16-u20-logging in its order (U16 #50779, U17 #52826, U18 #52434, U19 #53029, U20 #52228) with brief_queue.py project-register on the completed setup request verification/setups/boot-u16-u20-logging/request.json. The command reopened the input lock, found each parent one first-parent step before its landing in the local mirror and reproduced each routing decision from both pinned trees. It wrote comparison.json and routing.json for each pair and the ordered submission record 1f203685f432, and created no queue entry, job or review.\n\nAll five routing digests equal the Decision SHA-256 values of the brief’s comparison index, the changed-file counts match (4, 2, 2, 2, 2), and the implementation blob the brief names is the changed main source on each side (for U16 the Logback one; its Log4j2 system changed too). Nothing was fetched and nothing was measured.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "606bb647868856794acedd45db7e9c1e53bc9d09d1b81c1a03fb8bccc47388ba"
+    },
+    {
+      "change_id": "yvpmolmrmszoukunnrwmpwpkunnuqtxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 36 Spring Boot logging histories (verification pending)",
+      "body": "Freeze the predictions for both revisions of five pull requests before anything is measured: the 22 rows of the brief boot-u16-u20-logging and 14 rows this run adds. Each case has one caller, compiled once against the landing and run on both pinned core/spring-boot archives in a new JVM for each history. Each logging backend has a class path of its own, written from the setup receipt’s runtime scope with the other backends left out and the reason recorded: Logback with jul-to-slf4j (U16, U20), Log4j Core with log4j-jul (U16, U18), and java.util.logging alone (U17, U19). Every case has an unchanged control on the same class path, and every challenge names the alternative it tells apart.\n\nU16 reads the JUL root’s handlers after each step by count, class and identity. U17 and U18 record Boot’s answer as name, configured level and effective level beside the backend’s own reading. U19 compares the installed pattern with the chosen path and with the JDK’s ISO-8859-1 reading of its UTF-8 bytes, and has the harness read the written file from outside the JVM. U20 records complete escape sequences in order. JulState.java (U16 to U19) and Backends.java (U16, U18) are new shared fixtures; Recorder.java (U19, U20) is reused byte for byte from Spring Boot #52179.\n\nThe added rows: a Log4j2 control, a second lifecycle on one system, the replaced bridge on Log4j2 and a cleanup by another system instance (U16.6 to U16.9); a literal logger named ROOT, the listed view, all seven log levels and a reclaimed logger (U17.5 to U17.8); the empty name and all seven levels (U18.5, U18.6); every Unicode scalar value from U+0080, 1,111,936 code points in 1,086 names, and Boot’s packaged file template (U19.5, U19.6); three more restarts and a PatternLayout reload (U20.6, U20.7). Three rows are registered as predicted defects: U16.5 and U20.5 from the brief, and U17.8, where the landing’s getLoggerConfigurations() is predicted to throw NullPointerException once after a logger is reclaimed while the parent returns the list.\n\nRegistered with the documented route: brief_queue.py project-setup wrote each handoff and bound deployment, project_plan.py check accepted the five plans with no first blocker, and project-job wrote each manifest; the five rows are joined under the first header with each projectParent kept. All 36 rows cleared admission. The callers compile against both revisions’ class paths with identical class files, and none was run on a pinned archive. JDK-only stand-ins on the pinned Temurin 25.0.5 confirmed the JDK facts the predictions use (a reclaimed logger’s name stays listed and its lookup gives null, a FileHandler on a missing directory throws NoSuchFileException, properties are read as ISO-8859-1). The resource estimate is 8G and 15 minutes a job, because the five jobs of boot-u06-u10 peaked at 5.4 to 5.7 GiB under 6G. python3 lib/tools/test_costs.py run --changed passed (12 suites, 240 tests).\n\nBatch boot-u16-u20-logging-observations holds 20261221-233646-boot-u16-u20-logging-u16-525504a6, 20261221-233646-boot-u16-u20-logging-u17-7c1b4447, 20261221-233646-boot-u16-u20-logging-u18-7d98bc59, 20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa and 20261221-233646-boot-u16-u20-logging-u20-3473cc72.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "c2633019d38bb32a6bb6d0a28631f159d889e8f80a02bc9dff59421ee75b8078"
+    },
+    {
+      "change_id": "rsypyznorzzvstpvsyyltzyzlrmssnkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the investigation of three Spring Boot logging findings",
+      "body": "All five observation jobs of the batch boot-u16-u20-logging-observations passed on their first attempt, and all 72 sides of the 36 registered histories match their predictions. Three rows registered as remaining defects triggered an investigation, each made once on the recorded evidence.\n\nU17.8 (RC-096bb4d998): on the landing of spring-boot #52826, JavaLoggingSystem.getLoggerConfigurations throws NullPointerException once when the JDK still lists the name of a logger it has reclaimed. The parent returns the list. By source reading on 2026-12-22 the 4.0.11, 4.1.4 and 4.2.1 tags carry the same code, and no upstream report was found. It is entry 38 of VF-065, for the user to report or dismiss. No released archive and no Actuator endpoint was run.\n\nU16.5 (RC-6c3b5df6bd): both builds of #50779 remove a JUL bridge the application installed in place of Boot's. U20.5 (RC-f5d62f2bdb): on the landing of #52228 a colour converter started again without options keeps its first style, which a pattern layout does not produce. Both are held: no supported caller was found for either history.\n\nEach case's evidence-notes.md gives the reproduction, the source lines at the pins, the competing reading, the upstream search and the limits. One outcome note records the U17.8 finding. Verified with test_costs.py run --changed (12 suites, 240 tests, clean pass) and doc_links.py --changed (no unresolved link). The three proposals validated in a trial preview against the prepared cases.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "e89eb1dffa370eeabd34382fce3ab959e3fedd65c1687ed7670cb4aac4e18008"
+    },
+    {
+      "change_id": "kxonrpkwplruuyktlvnqzpvwzwnuxtyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report five Spring Boot logging comparisons, all as predicted",
+      "body": "The results page of the brief boot-u16-u20-logging accounts for all five comparisons and all 22 rows of the brief, with the 14 rows this run added before measurement. The five observation jobs passed on their first attempt, and all 72 sides match their registered predictions: 21 histories changed, 15 stayed the same, six of them controls, and nothing differed unexpectedly. Every result is a finite original-JVM observation on both pinned revisions. No bounded proof was tried, and the page says why.\n\nThree rows matched a predicted problem and each was investigated once. U17.8 shows that the landing of spring-boot #52826 makes JavaLoggingSystem.getLoggerConfigurations throw once after a logger is garbage collected, which three release tags carry by source reading. U16.5 and U20.5 are held. The frozen requests for the three assessments are in the private cache named on the page, for the watcher to record after landing.\n\nThe page reports each job's requested step, preparation and total attempt time from its receipt, what each case reused from earlier fixtures and at which revision, the checks on the evidence, and what waits for the watcher or the user. A script compared the collected observations, the execution rows and the staged reviews with the plans, and the 356 launch entries with the setup handoff. Staging the reviews again after the notes commit changed only the three reviews that gained a link to their notes. Verified with test_costs.py run --changed (nothing to run for a page) and doc_links.py --changed (no unresolved link).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "c95b64b693373ee8ee260345cdfb4178baf899f6da8f667043827ae083397b6f"
     }
   ],
   "logs": {
@@ -180,6 +251,51 @@
       "lines": 1267,
       "gzip_bytes": null,
       "cutId": "7ea88c2b496455c15e4e97346cae3e794a07dfb0b2c355a8220558669781da2c",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "385cb433d69ff684cea791097c543f9bc6aa57c455aeb37b0e236c64971e570b": {
+      "url": null,
+      "bytes": 2325734,
+      "lines": 1498,
+      "gzip_bytes": null,
+      "cutId": "3c2cdf1a380c72d31d78187b4c3a7ca1b6f93947f77cf750c87ea5c0ededa30d",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "606bb647868856794acedd45db7e9c1e53bc9d09d1b81c1a03fb8bccc47388ba": {
+      "url": null,
+      "bytes": 2350453,
+      "lines": 1528,
+      "gzip_bytes": null,
+      "cutId": "c3eae5ca679f5b2896057919a3a400705dbc425b1fcfa3ba539a71a0355cf0b9",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "c2633019d38bb32a6bb6d0a28631f159d889e8f80a02bc9dff59421ee75b8078": {
+      "url": null,
+      "bytes": 2984724,
+      "lines": 2047,
+      "gzip_bytes": null,
+      "cutId": "a33703cf505e82b3da440462692e8f1cb41b2b2cf45719f798f4f58e01df8f0f",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "e89eb1dffa370eeabd34382fce3ab959e3fedd65c1687ed7670cb4aac4e18008": {
+      "url": null,
+      "bytes": 3731407,
+      "lines": 2712,
+      "gzip_bytes": null,
+      "cutId": "8b30c6e6bb7203b1f2dac1b74e1642c45bbd2c6c37ae0e32ab27aed3af0fb499",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "c95b64b693373ee8ee260345cdfb4178baf899f6da8f667043827ae083397b6f": {
+      "url": null,
+      "bytes": 3864010,
+      "lines": 2830,
+      "gzip_bytes": null,
+      "cutId": "424c43ca53c124dd3cc1195e7e188ac0174aba35215db1c30622aedfc1074f7c",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }

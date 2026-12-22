@@ -1,0 +1,195 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52228",
+  "revisions": {
+    "parent": "43dfe6bb61d28ef0a4fae559d3984d77166b5757",
+    "fix": "4b6d48b07c615da0d0cd6a029ffc80307cda6531"
+  },
+  "entry": "org.springframework.boot.logging.logback.ColorConverter",
+  "questions": [
+    {
+      "id": "U20.1",
+      "role": "Intent",
+      "basis": "ANSI bold is 1 and red is 31. The option order, literal and trailing reset are observable independently.",
+      "deployment": "logback",
+      "control": "U20.3",
+      "expected": {
+        "parent": {
+          "return": "\\u001B[1;31min\\u001B[0;39m"
+        },
+        "fix": {
+          "return": "\\u001B[1;31min\\u001B[0;39m"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.ColorConverter",
+        "org.springframework.boot.ansi.AnsiOutput",
+        "ch.qos.logback.core.pattern.CompositeConverter"
+      ],
+      "args": [
+        "once",
+        "bold, red"
+      ],
+      "history": "Convert WARN with one option string `bold, red`.",
+      "prediction": "Both return `S(1;31)`.",
+      "refutation": "A missing style, reversed pair, altered payload or missing reset."
+    },
+    {
+      "id": "U20.2",
+      "role": "Variation",
+      "basis": "The converter preserves the supplied token sequence, even when the final visual effect is similar.",
+      "deployment": "logback",
+      "control": "U20.3",
+      "expected": {
+        "parent": {
+          "return": "\\u001B[31;1min\\u001B[0;39m"
+        },
+        "fix": {
+          "return": "\\u001B[31;1min\\u001B[0;39m"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.ColorConverter",
+        "org.springframework.boot.ansi.AnsiOutput",
+        "ch.qos.logback.core.pattern.CompositeConverter"
+      ],
+      "args": [
+        "once",
+        "red, bold"
+      ],
+      "history": "Reverse only the option order to `red, bold`.",
+      "prediction": "Both return `S(31;1)`.",
+      "refutation": "The sequence stays `1;31` or either element vanishes."
+    },
+    {
+      "id": "U20.3",
+      "role": "Control",
+      "basis": "Boot’s unstyled WARN highlight is yellow.",
+      "deployment": "logback",
+      "control": "U20.3",
+      "expected": {
+        "parent": {
+          "return": "\\u001B[33min\\u001B[0;39m"
+        },
+        "fix": {
+          "return": "\\u001B[33min\\u001B[0;39m"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.ColorConverter",
+        "org.springframework.boot.ansi.AnsiOutput",
+        "ch.qos.logback.core.pattern.CompositeConverter"
+      ],
+      "args": [
+        "empty"
+      ],
+      "history": "Start with an empty option list and convert WARN.",
+      "prediction": "Both return `S(33)`.",
+      "refutation": "WARN has a fixed explicit style or no colour."
+    },
+    {
+      "id": "U20.4",
+      "role": "Challenge",
+      "basis": "With no recognized style, the current event determines the highlight. A cached first colour fails on the middle event.",
+      "deployment": "logback",
+      "control": "U20.3",
+      "expected": {
+        "parent": {
+          "return": "[\\u001B[33min\\u001B[0;39m, \\u001B[31min\\u001B[0;39m, \\u001B[33min\\u001B[0;39m]"
+        },
+        "fix": {
+          "return": "[\\u001B[33min\\u001B[0;39m, \\u001B[31min\\u001B[0;39m, \\u001B[33min\\u001B[0;39m]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.ColorConverter",
+        "org.springframework.boot.ansi.AnsiOutput",
+        "ch.qos.logback.core.pattern.CompositeConverter"
+      ],
+      "args": [
+        "successive"
+      ],
+      "history": "Start once with the unrecognized option `unknown`. Convert WARN, ERROR and WARN successively.",
+      "prediction": "Both return `[S(33), S(31), S(33)]` in order.",
+      "refutation": "A repeated yellow result for ERROR or stale red on the final WARN."
+    },
+    {
+      "id": "U20.5",
+      "role": "Remaining defect",
+      "basis": "A fresh empty list gives yellow. Logback replaces the list, but merged startup assigns cached elements only for nonempty options.",
+      "deployment": "logback",
+      "control": "U20.3",
+      "expected": {
+        "parent": {
+          "return": "[\\u001B[1;31min\\u001B[0;39m, \\u001B[33min\\u001B[0;39m]"
+        },
+        "fix": {
+          "return": "[\\u001B[1;31min\\u001B[0;39m, \\u001B[1;31min\\u001B[0;39m]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.ColorConverter",
+        "org.springframework.boot.ansi.AnsiOutput",
+        "ch.qos.logback.core.pattern.CompositeConverter"
+      ],
+      "args": [
+        "restart-empty"
+      ],
+      "history": "After the original conversion, call `stop()`, `setOptionList(List.of())`, `start()` on the same instance and convert WARN again.",
+      "prediction": "`[S(1;31), S(33)]` → `[S(1;31), S(1;31)]` predicted. The second start can retain stale styles.",
+      "refutation": "The restarted merge matches the fresh empty control, or the parent retains the old style."
+    },
+    {
+      "id": "U20.6",
+      "role": "Challenge",
+      "basis": "A second start that names a style, or names none it knows, replaces what the first start cached. A list that is null or empty is the case the merged start skips, and a pattern without options gives a null list.",
+      "deployment": "logback",
+      "control": "U20.3",
+      "expected": {
+        "parent": {
+          "return": "blue=[\\u001B[1;31min\\u001B[0;39m, \\u001B[34min\\u001B[0;39m] unknown=[\\u001B[1;31min\\u001B[0;39m, \\u001B[33min\\u001B[0;39m] null=[\\u001B[1;31min\\u001B[0;39m, \\u001B[33min\\u001B[0;39m]"
+        },
+        "fix": {
+          "return": "blue=[\\u001B[1;31min\\u001B[0;39m, \\u001B[34min\\u001B[0;39m] unknown=[\\u001B[1;31min\\u001B[0;39m, \\u001B[33min\\u001B[0;39m] null=[\\u001B[1;31min\\u001B[0;39m, \\u001B[1;31min\\u001B[0;39m]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.ColorConverter",
+        "org.springframework.boot.ansi.AnsiOutput",
+        "ch.qos.logback.core.pattern.CompositeConverter"
+      ],
+      "args": [
+        "restarts"
+      ],
+      "history": "Repeat U20.5 on three new converters, with the second start on `blue`, on `unknown` and on a null option list.",
+      "prediction": "Both give `[S(1;31), S(34)]` for `blue` and `[S(1;31), S(33)]` for `unknown`. For the null list the parent gives `[S(1;31), S(33)]` → the merge `[S(1;31), S(1;31)]`.",
+      "refutation": "The merge keeps bold red after a restart on `blue` or `unknown`, or drops it after a restart on a null list."
+    },
+    {
+      "id": "U20.7",
+      "role": "Variation",
+      "basis": "A layout compiles its pattern at every start and makes new converters for it, so no converter is started twice on this route.",
+      "deployment": "logback",
+      "control": "U20.3",
+      "expected": {
+        "parent": {
+          "return": "[\\u001B[1;31min\\u001B[0;39m, \\u001B[33min\\u001B[0;39m]"
+        },
+        "fix": {
+          "return": "[\\u001B[1;31min\\u001B[0;39m, \\u001B[33min\\u001B[0;39m]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.ColorConverter",
+        "org.springframework.boot.ansi.AnsiOutput",
+        "ch.qos.logback.core.pattern.CompositeConverter"
+      ],
+      "args": [
+        "layout"
+      ],
+      "history": "Lay out the same two WARN events through a Logback `PatternLayout` whose `clr` word is Boot’s converter: pattern `%clr(%msg){bold, red}`, then `stop()`, `setPattern(\"%clr(%msg)\")` and `start()` on the same layout.",
+      "prediction": "Both return `[S(1;31), S(33)]`.",
+      "refutation": "The second text keeps bold red on the merge, or either revision loses the first style."
+    }
+  ]
+}

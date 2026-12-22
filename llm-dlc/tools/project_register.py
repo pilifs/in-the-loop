@@ -106,8 +106,10 @@ def prepare(root, request_path, body, run):
         return row["case"], row["source"], row["pullRequest"], row["revisions"]
 
     by_case = {case["case"]: identity(case) for case in cases}
+    # The record has one row for each task asked: a case set up again by a second task has two,
+    # both with the case's own pins. Each case is still registered once, in the request's order.
     if (record["request"] != str(request_path) or record["batch"] != request["batch"]
-            or len(by_case) != len(names) or len(record["asked"]) != len(names)
+            or len(by_case) != len(names)
             or names != [name for name, _ in index]
             or set(by_case) != {row["case"] for row in record["asked"]}
             or any(identity(row) != by_case[row["case"]] for row in record["asked"])):

@@ -1,0 +1,162 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52434",
+  "revisions": {
+    "parent": "8ae250cb6798ef6ebd18f71d14a10fd86a48080b",
+    "fix": "e0b90288665c06d4bead5624c61a32c2fa495895"
+  },
+  "entry": "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+  "questions": [
+    {
+      "id": "U18.1",
+      "role": "Intent",
+      "basis": "The native root owns INFO. The first listed name must identify that same record in a direct lookup.",
+      "deployment": "log4j2",
+      "control": "U18.3",
+      "expected": {
+        "parent": {
+          "return": "single=null / first=(ROOT, null, INFO)"
+        },
+        "fix": {
+          "return": "single=(ROOT, INFO, INFO) / first=(ROOT, INFO, INFO)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.core.LoggerContext"
+      ],
+      "args": [
+        "root"
+      ],
+      "history": "Read both views with Boot’s default INFO root.",
+      "prediction": "Before, the single result is null and the first listed record is `(ROOT, null, INFO)`. After, both are `(ROOT, INFO, INFO)`.",
+      "refutation": "The merge resolves only one view, loses the assignment or moves the root from first place."
+    },
+    {
+      "id": "U18.2",
+      "role": "Variation",
+      "basis": "A successful public write supplies an independent expectation for the next read.",
+      "deployment": "log4j2",
+      "control": "U18.3",
+      "expected": {
+        "parent": {
+          "return": "single=null / first=(ROOT, null, DEBUG)"
+        },
+        "fix": {
+          "return": "single=(ROOT, DEBUG, DEBUG) / first=(ROOT, DEBUG, DEBUG)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.core.LoggerContext"
+      ],
+      "args": [
+        "root",
+        "DEBUG"
+      ],
+      "history": "Change only the root level using `setLogLevel(\"ROOT\", LogLevel.DEBUG)` before both reads.",
+      "prediction": "Before, null then `(ROOT, null, DEBUG)`. After, `(ROOT, DEBUG, DEBUG)` twice.",
+      "refutation": "The merge keeps INFO in either view or reports inherited DEBUG."
+    },
+    {
+      "id": "U18.3",
+      "role": "Control",
+      "basis": "A named logger’s explicit assignment is independent of the root alias.",
+      "deployment": "log4j2",
+      "control": "U18.3",
+      "expected": {
+        "parent": {
+          "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
+        },
+        "fix": {
+          "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.core.LoggerContext"
+      ],
+      "args": [
+        "named"
+      ],
+      "history": "Assign `LogLevel.WARN` to `brief.named`. Read that name and its matching list entry.",
+      "prediction": "Both return `(brief.named, WARN, WARN)` in both views.",
+      "refutation": "A named assignment disappears from either result."
+    },
+    {
+      "id": "U18.4",
+      "role": "Challenge",
+      "basis": "A real descendant inherits the effective setting. Only its parent owns the setting.",
+      "deployment": "log4j2",
+      "control": "U18.3",
+      "expected": {
+        "parent": {
+          "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
+        },
+        "fix": {
+          "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.core.LoggerContext"
+      ],
+      "args": [
+        "child"
+      ],
+      "history": "With root INFO, create an otherwise unconfigured child via `LogManager.getLogger(\"brief.child\")` and keep it live. Read it, change the root to DEBUG and read it again.",
+      "prediction": "Both give `(brief.child, null, INFO)` followed by `(brief.child, null, DEBUG)`.",
+      "refutation": "Either read invents a child assignment or the child fails to follow the root."
+    },
+    {
+      "id": "U18.5",
+      "role": "Variation",
+      "basis": "The empty name reaches the root’s record on both revisions. Whether that record carries its assignment does not depend on which name asked.",
+      "deployment": "log4j2",
+      "control": "U18.3",
+      "expected": {
+        "parent": {
+          "return": "single=(ROOT, null, INFO)"
+        },
+        "fix": {
+          "return": "single=(ROOT, INFO, INFO)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.core.LoggerContext"
+      ],
+      "args": [
+        "empty-name"
+      ],
+      "history": "Read the root by Log4j’s own name, the empty string, with Boot’s default INFO root.",
+      "prediction": "Parent returns `(ROOT, null, INFO)` → merge returns `(ROOT, INFO, INFO)`.",
+      "refutation": "The merge reports no configured level for the empty name, or the parent reports one."
+    },
+    {
+      "id": "U18.6",
+      "role": "Challenge",
+      "basis": "Log4j has a level of its own for each of Boot’s seven, so each assignment reads back as itself.",
+      "deployment": "log4j2",
+      "control": "U18.3",
+      "expected": {
+        "parent": {
+          "return": "TRACE:null|(ROOT, null, TRACE) DEBUG:null|(ROOT, null, DEBUG) INFO:null|(ROOT, null, INFO) WARN:null|(ROOT, null, WARN) ERROR:null|(ROOT, null, ERROR) FATAL:null|(ROOT, null, FATAL) OFF:null|(ROOT, null, OFF)"
+        },
+        "fix": {
+          "return": "TRACE:(ROOT, TRACE, TRACE)|(ROOT, TRACE, TRACE) DEBUG:(ROOT, DEBUG, DEBUG)|(ROOT, DEBUG, DEBUG) INFO:(ROOT, INFO, INFO)|(ROOT, INFO, INFO) WARN:(ROOT, WARN, WARN)|(ROOT, WARN, WARN) ERROR:(ROOT, ERROR, ERROR)|(ROOT, ERROR, ERROR) FATAL:(ROOT, FATAL, FATAL)|(ROOT, FATAL, FATAL) OFF:(ROOT, OFF, OFF)|(ROOT, OFF, OFF)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.core.LoggerContext"
+      ],
+      "args": [
+        "every-level"
+      ],
+      "history": "Assign each of the seven `LogLevel` constants to `ROOT` in their declared order, and read both views after each.",
+      "prediction": "Parent: null and `(ROOT, null, L)` after every assignment → merge: `(ROOT, L, L)` twice, for every level L.",
+      "refutation": "Either view misses a level on the merge, or the two views disagree."
+    }
+  ]
+}

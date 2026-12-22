@@ -1,0 +1,35 @@
+{
+  "cache": "prepared",
+  "jdk": "25.0.5.0+8-tem",
+  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+  "sha256": {},
+  "deployments": {
+    "logback": {
+      "classpath": {
+        "receipt": {
+          "module": "core/spring-boot",
+          "without": [
+            [
+              "org.apache.logging.log4j:log4j-core",
+              "Log4j Core is the other backend: this class path is Logback’s alone."
+            ],
+            [
+              "org.apache.logging.log4j:log4j-jul",
+              "Log4j’s bridge for java.util.logging belongs to the Log4j2 backend: here the only bridge is SLF4J’s."
+            ],
+            [
+              "org.apache.logging.log4j:log4j-api",
+              "Without Log4j Core the Log4j API has no provider: left in, it would take Spring’s own logging away from Logback."
+            ]
+          ]
+        }
+      },
+      "providers": {
+        "org.springframework.boot.logging.logback.ColorConverter": 0,
+        "org.springframework.boot.ansi.AnsiOutput": 0,
+        "ch.qos.logback.core.pattern.CompositeConverter": 26
+      },
+      "compileAgainst": "fix"
+    }
+  }
+}

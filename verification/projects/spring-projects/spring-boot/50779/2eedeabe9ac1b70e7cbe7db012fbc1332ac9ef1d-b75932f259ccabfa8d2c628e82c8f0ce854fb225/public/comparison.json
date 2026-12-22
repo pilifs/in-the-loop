@@ -1,0 +1,254 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/50779",
+  "revisions": {
+    "parent": "2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d",
+    "fix": "b75932f259ccabfa8d2c628e82c8f0ce854fb225"
+  },
+  "entry": "org.springframework.boot.logging.LoggingSystem",
+  "questions": [
+    {
+      "id": "U16.1",
+      "role": "Intent",
+      "basis": "Boot had no reason to install a bridge on a root already managed by the application. The saved object identifies the owner.",
+      "deployment": "logback",
+      "control": "U16.3",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize=1[app:SLF4JBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize=1[app:SLF4JBridgeHandler] / cleanUp=1[app:SLF4JBridgeHandler]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.logback.LogbackLoggingSystem",
+        "org.slf4j.bridge.SLF4JBridgeHandler"
+      ],
+      "args": [
+        "logback",
+        "application-first"
+      ],
+      "history": "Install the application bridge before Boot initializes.",
+      "prediction": "One unchanged application handler before cleanup on both. Cleanup leaves no bridge → the original handler remains alone.",
+      "refutation": "The merge removes or replaces the existing handler, or duplicates it."
+    },
+    {
+      "id": "U16.2",
+      "role": "Variation",
+      "basis": "The second installation adds another instance. Both revisions use the class-wide uninstall operation after a Boot installation.",
+      "deployment": "logback",
+      "control": "U16.3",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / install=2[boot:SLF4JBridgeHandler,app:SLF4JBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / install=2[boot:SLF4JBridgeHandler,app:SLF4JBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.logback.LogbackLoggingSystem",
+        "org.slf4j.bridge.SLF4JBridgeHandler"
+      ],
+      "args": [
+        "logback",
+        "boot-first"
+      ],
+      "history": "Reverse only installation order. Call `beforeInitialize()` first, then `SLF4JBridgeHandler.install()`, then clean up.",
+      "prediction": "Both produce one Boot handler then two distinct handlers, followed by no bridge after cleanup.",
+      "refutation": "The second install is ignored or cleanup preserves either handler."
+    },
+    {
+      "id": "U16.3",
+      "role": "Control",
+      "basis": "The logging system owns the bridge created during this lifecycle.",
+      "deployment": "logback",
+      "control": "U16.3",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.logback.LogbackLoggingSystem",
+        "org.slf4j.bridge.SLF4JBridgeHandler"
+      ],
+      "args": [
+        "logback",
+        "boot-alone"
+      ],
+      "history": "Omit the application install.",
+      "prediction": "Both go from zero to one bridge after `beforeInitialize()` and back to zero after `cleanUp()`.",
+      "refutation": "Suppressing cleanup unconditionally leaves the Boot bridge behind."
+    },
+    {
+      "id": "U16.4",
+      "role": "Challenge",
+      "basis": "The alternate logging backend has an independent cleanup path with the same ownership distinction.",
+      "deployment": "log4j2",
+      "control": "U16.6",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / install=1[app:Log4jBridgeHandler] / beforeInitialize=1[app:Log4jBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / install=1[app:Log4jBridgeHandler] / beforeInitialize=1[app:Log4jBridgeHandler] / cleanUp=1[app:Log4jBridgeHandler]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.jul.Log4jBridgeHandler"
+      ],
+      "args": [
+        "log4j2",
+        "application-first"
+      ],
+      "history": "Use `Log4J2LoggingSystem` with `Log4jBridgeHandler.install(false, null, true)` before `beforeInitialize()`. Keep the standard JUL log manager.",
+      "prediction": "Both start cleanup with the sole application bridge. None remains → that exact handler remains.",
+      "refutation": "Only the Logback path preserves the original object."
+    },
+    {
+      "id": "U16.5",
+      "role": "Remaining defect",
+      "basis": "A record that Boot installed something earlier cannot identify the current handler. Class-wide removal still reaches a replacement Boot never installed.",
+      "deployment": "logback",
+      "control": "U16.3",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.logback.LogbackLoggingSystem",
+        "org.slf4j.bridge.SLF4JBridgeHandler"
+      ],
+      "args": [
+        "logback",
+        "replaced"
+      ],
+      "history": "After Boot installs its sole SLF4J bridge, remove that object from the root and install a fresh application bridge before cleanup. Verify there is only the replacement.",
+      "prediction": "Both revisions are predicted to remove the replacement, losing the application’s sole bridge.",
+      "refutation": "Either revision retains the replacement by identity after cleanup."
+    },
+    {
+      "id": "U16.6",
+      "role": "Control",
+      "basis": "The Log4j2 system owns the bridge it installs in this lifecycle, as the Logback system does in U16.3. This is the unchanged behaviour on the path U16.4 and U16.8 take.",
+      "deployment": "log4j2",
+      "control": "U16.6",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.jul.Log4jBridgeHandler"
+      ],
+      "args": [
+        "log4j2",
+        "boot-alone"
+      ],
+      "history": "Use `Log4J2LoggingSystem` with no application install: `beforeInitialize()`, then `cleanUp()`, on the standard JUL log manager.",
+      "prediction": "Both go from zero to one `Log4jBridgeHandler` after `beforeInitialize()` and back to zero after `cleanUp()`.",
+      "refutation": "Either revision installs no bridge on an empty root, or leaves its own behind: U16.4 would then say nothing about ownership on this backend."
+    },
+    {
+      "id": "U16.7",
+      "role": "Challenge",
+      "basis": "After its first cleanup the system owns no bridge. A bridge installed afterwards is the application’s, whatever the system installed before.",
+      "deployment": "logback",
+      "control": "U16.3",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize2=1[app:SLF4JBridgeHandler] / cleanUp2=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize2=1[app:SLF4JBridgeHandler] / cleanUp2=1[app:SLF4JBridgeHandler]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.logback.LogbackLoggingSystem",
+        "org.slf4j.bridge.SLF4JBridgeHandler"
+      ],
+      "args": [
+        "logback",
+        "second-lifecycle"
+      ],
+      "history": "On one `LogbackLoggingSystem`, run a first lifecycle with no application bridge (`beforeInitialize()`, `cleanUp()`), then call `SLF4JBridgeHandler.install()` and run `beforeInitialize()` and `cleanUp()` again.",
+      "prediction": "Both end the first lifecycle with no bridge and enter the second cleanup with the application’s handler alone. None remains → that exact handler remains.",
+      "refutation": "The landing removes the application’s handler in the second cleanup, or the parent keeps it."
+    },
+    {
+      "id": "U16.8",
+      "role": "Variation",
+      "basis": "Once the system has installed a bridge, the Log4j2 cleanup removes every `Log4jBridgeHandler` on the root, as the Logback cleanup uninstalls class-wide.",
+      "deployment": "log4j2",
+      "control": "U16.6",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / replace=1[replacement:Log4jBridgeHandler] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / replace=1[replacement:Log4jBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem",
+        "org.apache.logging.log4j.jul.Log4jBridgeHandler"
+      ],
+      "args": [
+        "log4j2",
+        "replaced"
+      ],
+      "history": "Repeat U16.5 on `Log4J2LoggingSystem`: after Boot installs its sole `Log4jBridgeHandler`, remove that object from the root and call `Log4jBridgeHandler.install(false, null, true)` before `cleanUp()`.",
+      "prediction": "Both revisions are predicted to remove the replacement.",
+      "refutation": "Either revision retains the replacement by identity after cleanup."
+    },
+    {
+      "id": "U16.9",
+      "role": "Challenge",
+      "basis": "The landing records the installation in the system that made it. Another system has no such record, and the parent removed bridges class-wide whoever asked.",
+      "deployment": "logback",
+      "control": "U16.3",
+      "expected": {
+        "parent": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUpByOther=0[] / cleanUp=0[]"
+        },
+        "fix": {
+          "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUpByOther=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.LoggingSystem",
+        "org.springframework.boot.logging.logback.LogbackLoggingSystem",
+        "org.slf4j.bridge.SLF4JBridgeHandler"
+      ],
+      "args": [
+        "logback",
+        "other-instance"
+      ],
+      "history": "Let one `LogbackLoggingSystem` install Boot’s bridge with `beforeInitialize()`. Call `cleanUp()` on a second, new `LogbackLoggingSystem` of the same class loader, read the root, then call `cleanUp()` on the first.",
+      "prediction": "The second system’s cleanup removes Boot’s bridge → leaves it. After the first system’s own cleanup no bridge remains on either.",
+      "refutation": "The landing’s second system removes the bridge, or the first system’s own cleanup leaves it."
+    }
+  ]
+}
