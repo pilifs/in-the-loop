@@ -482,6 +482,7 @@ Not yet executed.
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | setup | 1 | original | established | claude / claude-opus-5-6 (high) | `ac44509a-096` | $4.17 | `930634a4bf37` |
+| domain | 1 | original | running | claude / claude-fable-5-2 (xhigh) | `32b29a4a-e6c` | unknown | `nzzqnswqtwko` |
 
 ### Runtime Bindings
 
@@ -489,7 +490,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | completed | new | phase-start | `ac44509a-0961-42ff-a8f1-ac0e534eff39` | — |
-| domain | deferred | previous | phase-start | `previous` | — |
+| domain | running | previous | phase-start | `32b29a4a-e6cb-40be-96fe-241a08dda1a8` | — |
 | review | inactive | disabled | admission | `—` | — |
 
 ### Durable Changelog
@@ -571,6 +572,15 @@ Not yet executed.
       ],
       "kind": "run-recorded"
     },
+    "launch-bind-2438ea3a47df95": {
+      "at": "2026-12-22T05:47:25Z",
+      "causalOrder": [
+        "2026-12-22T05:47:25Z",
+        "0-launch",
+        "2438ea3a47df95"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-bind-cf87aebbed79fd": {
       "at": "2026-12-22T04:56:20Z",
       "causalOrder": [
@@ -579,6 +589,15 @@ Not yet executed.
         "cf87aebbed79fd"
       ],
       "kind": "runtime-binding"
+    },
+    "launch-run-2438ea3a47df95": {
+      "at": "2026-12-22T05:47:25Z",
+      "causalOrder": [
+        "2026-12-22T05:47:25Z",
+        "0-launch",
+        "2438ea3a47df95"
+      ],
+      "kind": "run-recorded"
     },
     "launch-run-cf87aebbed79fd": {
       "at": "2026-12-22T04:56:20Z",
@@ -1061,6 +1080,29 @@ Not yet executed.
         "usd": 4.1725
       },
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-22T05:47:25Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "nzzqnswqtwkorknmszsslukpptwyktvv",
+      "briefRevision": 7,
+      "causalOrder": [
+        "2026-12-22T05:47:25Z",
+        "0-launch",
+        "2438ea3a47df95"
+      ],
+      "client": "claude",
+      "definitionSha256": "a34e4effaf0a7ef8854240ed3b3db48df6755675a64b8713daf91cfae2e5cf80",
+      "effort": "xhigh",
+      "eventId": "launch-run-2438ea3a47df95",
+      "model": "claude-fable-5-2",
+      "phase": "domain",
+      "runId": "boot-u31-u35-actuator",
+      "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "startedAt": "2026-12-22T05:47:25Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "runtimeBindings": [
@@ -1111,14 +1153,53 @@ Not yet executed.
       "workspace": "foundation-domain-streams"
     },
     {
+      "at": "2026-12-22T05:47:25Z",
+      "attempt": 1,
+      "baseRevision": "nzzqnswqtwkorknmszsslukpptwyktvv",
       "bindingPoint": "phase-start",
-      "client": "codex",
-      "effort": "max",
-      "model": "gpt-6.3-astra",
+      "causalOrder": [
+        "2026-12-22T05:47:25Z",
+        "0-launch",
+        "2438ea3a47df95"
+      ],
+      "client": "claude",
+      "definitionSha256": "a34e4effaf0a7ef8854240ed3b3db48df6755675a64b8713daf91cfae2e5cf80",
+      "effort": "xhigh",
+      "eventId": "launch-bind-2438ea3a47df95",
+      "handover": {
+        "basis": "the usage of its last model call",
+        "compactedSince": false,
+        "contextTokens": 85970,
+        "did": "nothing",
+        "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+        "setting": "compact",
+        "threshold": 450000,
+        "why": "85,970 tokens of context, under the 450,000-token threshold at launch"
+      },
+      "hostAdmission": {
+        "admitted": {
+          "cycles": null,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "0",
+          "memory": "20G"
+        }
+      },
+      "model": "claude-fable-5-2",
       "phase": "domain",
       "requestedSession": "previous",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "client": "claude",
+        "session": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
+      },
+      "revision": 7,
+      "run": "boot-u31-u35-actuator",
       "selectionRule": "previous",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     },
     {
       "bindingPoint": "admission",
