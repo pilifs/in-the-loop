@@ -141,18 +141,20 @@ class Evidence:
             if archive.closed("ordinary", digest, "gzip"):
                 raise WriterError(f"ordinary custody is closed for {session} {digest}")
             try:
-                restored = CaptureStore().restore(session, digest, row["cutId"])
+                # Restore verifies every segment, the digest and the byte count.
+                # A custody receipt needs only the descriptor.
+                restored = CaptureStore().restore(session, digest, row["cutId"], return_plain=False)
             except (OSError, sqlite3.Error) as exc:
                 raise WriterError(
                     f"local capture custody unavailable for {session} {digest} ({type(exc).__name__})"
                 ) from exc
-            if (not restored or row.get("bytes") != len(restored[1])
+            if (not restored or row.get("bytes") != restored[0]["bytes"]
                     or any(k in row and row[k] != restored[0].get(k) for k in ("stream", "generation"))):
                 raise WriterError(f"missing verified segment custody for {session} {digest}")
             return {
                 "session": session,
                 "sha256": digest,
-                "bytes": len(restored[1]),
+                "bytes": restored[0]["bytes"],
                 "policy": policy,
                 "cutId": row["cutId"],
                 "stream": restored[0]["stream"],
