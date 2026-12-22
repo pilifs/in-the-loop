@@ -18,7 +18,6 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 import batch as job_batch
 
 import conductor
-import inbox_policy
 import keeper_receipts
 import managed_recording
 import queue_state
@@ -160,9 +159,7 @@ def closing_phase(root, jobs):
 def collection_due(root, status, *, automatic=True):
     if not status:
         return False
-    staging = Path((status.get("snapshot") or {}).get("stateDir") or root / "verification/.state") / "assembly-staging"
-    if (status.get("collectedNotCommitted") or status.get("stagedForRelease")
-            or (staging.is_dir() and next(staging.glob("*/*/result.json"), None) is not None)):
+    if status.get("collectedNotCommitted") or status.get("stagedForRelease"):
         return True
     return any(_local_finish(row) for row in status["jobs"]) and (
         not automatic or not batch_settling(status) or closing_phase(root, status["jobs"]))
@@ -219,16 +216,15 @@ def commit_collection(root, attribution, *, operation):
     return said, ids, failure
 
 
-def collect(run: Run, *, automatic=False, pending: set[str] | None = None) -> dict | None:
-    """An explicit collect flushes the batch. A watcher receives earlier attempts from its inbox."""
+def collect(run: Run, *, automatic=False) -> dict | None:
+    """An explicit collect flushes the batch."""
     root = run.root
     done = keep(root, run=run, automatic=automatic, actions=("collect",))
     if error := done.get("collectionError") or done.get("queueError"):
         raise Problem(error)
     ids = done.get("collected", [])
     hooks = done.get("hooks", [])
-    attention = list(done.get("integrityFailures") or [])
-    attention.extend(done.get("keeperIssues", []))
+    attention = list(done.get("keeperIssues", []))
     results = []
     for job in ids:
         try:
@@ -248,13 +244,6 @@ def collect(run: Run, *, automatic=False, pending: set[str] | None = None) -> di
     for hook in hooks:
         attention.append({"id": None, "status": "hook failed", "summary": f"after collect: {hook['command']}: exit {hook['exitCode']}",
                           "attention": [hook.get("output") or ""]})
-    if prior := project_deliveries(run, pending=pending):
-        # Never acknowledge a service delivery by discarding it on a look
-        # that has also collected something for this run.
-        for field, items in (("collected", results), ("attention", attention)):
-            reported = {r["id"] for r in prior[field]}
-            items[:] = [r for r in items if r.get("id") not in reported]
-            items.extend(prior[field])
     if not results and not attention and not done.get("commitReported"):
         return None
     out = {"collected": results, "attention": attention, "commit": done.get("commit")}
@@ -262,37 +251,6 @@ def collect(run: Run, *, automatic=False, pending: set[str] | None = None) -> di
         out["commitReported"] = failure
         out["attention"].append({"id": None, "status": "commit check failed", "attention": [failure]})
     return out
-
-
-def acknowledge_deliveries(run, attempts):
-    """Merge just the reported attempts with those acknowledged by other commands."""
-    with writer(run.root):
-        seen = set(run.read().get("assemblyDelivered") or [])
-        run.update(assemblyDelivered=sorted(seen | attempts))
-
-
-def project_deliveries(run, *, history=False, pending: set[str] | None = None):
-    """A watcher can defer acknowledgement across polls. History always includes every attempt."""
-    folder = run.root / "verification/assembly/notifications" / run.name
-    if not folder.is_dir():
-        return None
-    seen = set(run.read().get("assemblyDelivered") or [])
-    if pending is not None:
-        seen.update(pending)
-    reports = [json.loads(p.read_bytes()) for p in sorted(folder.glob("*.json")) if history or p.stem not in seen]
-    if not reports:
-        return None
-    rows = [{"id": r["job"], "attempt": r["attempt"], "case": r["case"], "generation": r["generation"],
-             "status": r["status"], "receipt": r["receiptSha256"], "attention": r.get("attention", []),
-             "integration": r.get("integration", [])} for r in reports]
-    attention = [r for r in rows if inbox_policy.flagged(r["status"], r["attention"], r["integration"])]
-    if not history:
-        attempts = {r["attempt"] for r in rows}
-        if pending is None:
-            acknowledge_deliveries(run, attempts)
-        else:
-            pending.update(attempts)
-    return {"collected": rows, "attention": attention}
 
 
 def _read_watch_runner(root: Path) -> dict:
@@ -435,8 +393,6 @@ def proposals(root, status, *, automatic=True):
         jobs = [i for i, row in rows.items() if _local_finish(row)]
         jobs.extend(status.get("stagedForRelease") or [])
         jobs.extend(status.get("collectedNotCommitted") or [])
-        spool = Path((status.get("snapshot") or {}).get("stateDir") or root / "verification/.state")
-        jobs.extend(p.parent.parent.name for p in (spool / "assembly-staging").glob("*/*/result.json"))
         plans.append(_proposal("collect", rows, jobs))
     if not status.get("drain"):
         waiting = runnable_jobs(status)
@@ -613,11 +569,6 @@ def _owner_allowed(root, plan, run, service, rows):
             record = row and records.get(_identity(row)[0])
             if not record:
                 return False
-            labels = row.get("labels") or {}
-            if labels.get("proof-generation"):
-                generation = record.get("memberGeneration")
-                if generation is None or [str(generation)] != labels["proof-generation"]:
-                    return False
             ticket = (record.get("queue") or {}).get("earlySetup")
             if ticket or job_batch.setup_permits.tagged(row):
                 import early_setup
@@ -644,12 +595,10 @@ def delegated(root, plan, rows, status):
     if action == "collect":
         # An out-of-scope urgent finish cannot pull ordinary successes forward,
         # while waiting dependents and active sibling jobs stay visible.
-        spool = Path((status.get("snapshot") or {}).get("stateDir") or root / "verification/.state")
-        staged = any(p.parent.parent.name in allowed for p in (spool / "assembly-staging").glob("*/*/result.json"))
         selected = {**status, "jobs": [row for row in rows.values() if not _local_finish(row) or row["id"] in allowed]}
         for field in ("stagedForRelease", "collectedNotCommitted"):
             selected[field] = sorted(allowed.intersection(status.get(field) or []))
-        if not staged and batch_settling(selected) and not closing_phase(root, selected["jobs"]):
+        if batch_settling(selected) and not closing_phase(root, selected["jobs"]):
             return None
     return _proposal(action, rows, allowed)
 
@@ -670,8 +619,6 @@ def _perform(operation, status, *, run, service):
                 done["commit"] = said["admitted"]
             if failure:
                 done["commitReported"] = failure
-            if said.get("integrityFailures"):
-                done["integrityFailures"] = said["integrityFailures"]
             if failed := [h for h in said.get("hooks", []) if h.get("exitCode")]:
                 done["hooks"] = failed
             reason = "collected" if ids else "release-checked"
@@ -699,8 +646,7 @@ def _handle(root, operation, status, service, run):
             for row in done["skipped"]:
                 issues.append(_outcome(plan, "blocked", "source-required" if row.get("sources") else "resolution-skipped",
                                        detailDigest=key(row)))
-        for name, code in (("hooks", "hook-failed"), ("integrityFailures", "integrity-failed"),
-                           ("commitReported", "committed-check-failed")):
+        for name, code in (("hooks", "hook-failed"), ("commitReported", "committed-check-failed")):
             if done.get(name):
                 issues.append(_outcome(plan, "failed", code, detailDigest=key(done[name])))
         state = {"no-resolution": "attempted", "runner-scope": "deferred"}.get(reason, "confirmed")
@@ -726,7 +672,7 @@ def _handle(root, operation, status, service, run):
         writer_maintenance.observed(root, plan, outcome)
     fresh = keeper_receipts.observe(root, operation.state, action, issues, audience=not service)
     if issues and not fresh and not service:
-        for field in (ERROR_FIELDS[action], "skipped", "decision", "integrityFailures", "hooks", "commitReported"):
+        for field in (ERROR_FIELDS[action], "skipped", "decision", "hooks", "commitReported"):
             # tend() suppresses repeated alerts itself. Losing the condition
             # here would clear collectFailed and drain undelivered service mail.
             if not (run and field == "collectionError"):
@@ -753,9 +699,9 @@ def _retire_marker(operation, status, tip):
         return
     # Direct collectors use this lock too. Another pass might have replaced
     # the note or staged a different attempt while the keeper was committing.
-    with job_batch.assembly_records.collector_lock(spool):
+    with job_batch.immutable.publication_lock(spool):
         jobs = json.loads(path.read_bytes())
-        if (not isinstance(jobs, list) or not jobs or not all(job_batch.assembly_records.safe(j) for j in jobs)
+        if (not isinstance(jobs, list) or not jobs or not all(job_batch.immutable.safe(j) for j in jobs)
                 or not set(jobs) <= set(pending["effects"])):
             return
         files = {}
@@ -803,7 +749,7 @@ def _setup_mail_candidates(root, state, status):
             summary = row.get("result") if row else None
             if (not row or not batch or row["state"] != "collected" or job_batch.setup_permits.owner(row) != permit
                     or not isinstance(summary, dict) or summary.get("status") != "passed" or summary.get("attention")
-                    or _identity(row) != (owner, batch) or not job_batch.assembly_records.safe(job)):
+                    or _identity(row) != (owner, batch) or not job_batch.immutable.safe(job)):
                 continue
             candidates.append((owner, batch, permit, job, row))
     return candidates
@@ -1040,10 +986,10 @@ def completed_work(run: Run, got: dict | None, early: dict | None, first: dict |
     return None
 
 
-def tend(run: Run, *, drain=False, pending: set[str] | None = None) -> dict | None:
+def tend(run: Run, *, drain=False) -> dict | None:
     """Run the mechanical pass and the watcher's separate dispatch and delivery duties."""
     try:
-        got = collect(run, automatic=not drain, pending=pending)
+        got = collect(run, automatic=not drain)
     except Problem as e:
         if run.read().get("collectFailed") == str(e):
             return None  # said once; the next look tries again

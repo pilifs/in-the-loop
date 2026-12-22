@@ -190,12 +190,10 @@ class MadeUp(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix="plan-tasks-test-"))
         self.addCleanup(shutil.rmtree, self.root, True)
-        for patch in (unittest.mock.patch.object(setup, "ROOT", self.root), unittest.mock.patch.dict(setup.REUSED, clear=True),
-                      unittest.mock.patch.dict(os.environ)):
+        for patch in (unittest.mock.patch.object(setup, "ROOT", self.root), unittest.mock.patch.dict(os.environ)):
             patch.start()
             self.addCleanup(patch.stop)
-        for name in ("ITL_SETUP_COMPARISON", "ITL_SETUP_ROUTING_INDEX"):
-            os.environ.pop(name, None)
+        os.environ.pop("ITL_SETUP_ROUTING_INDEX", None)
         case = self.root / CASE
         case.mkdir(parents=True)
         (case / "comparison.json").write_text(json.dumps({"schema": "project-pr-comparison/v1", "url": URL, "before": PARENT, "after": FIX}))
@@ -708,217 +706,29 @@ class TheRecordReadsThePinsAsTheGateDoes(unittest.TestCase):
             self.skipTest("this checkout holds no setup with a pinned runtime and a handoff")
 
 
-SECOND = CASE + "/assessments/second-1"
+class TheRoutingIndexOfARun(MadeUp):
+    """The classification that decides which of a request's tasks are admitted is the one the run was given."""
 
-
-class ARequestALaterAssessmentReuses(MadeUp):
-    """Jackson Core #1825, 2026-12-06: the third assessment's setup reused the first one's request and receipts, and
-    could run neither `check` nor `record` nor `judge` from its narrowed checkout, which holds neither the first
-    assessment's comparison nor the first brief's routing file."""
-
-    def setUp(self):
-        super().setUp()
-        document = json.loads(self.request.read_text())
-        document["cases"][0]["tasks"] = [{k: v for k, v in self.template.items() if k != "consumer"}]
-        self.write(document)
-        later = self.root / SECOND
-        later.mkdir(parents=True)
-        (later / "comparison.json").write_text(json.dumps({
-            "schema": "project-pr-comparison/v1", "url": URL, "before": PARENT, "after": FIX,
-            "setup": {"request": "verification/setups/made-up/request.json", "case": "pr-7", "created": False}}))
-        (later / "plan.json").write_text(json.dumps(plan("landed-tests")))       # the later assessment's own plan: another task than the first's
-        # What a narrowed view of the later assessment does not hold: the first assessment's comparison and plan.
-        (self.root / CASE / "comparison.json").unlink()
-        (self.root / CASE / "plan.json").unlink()
-
-    def as_worker(self, case=SECOND):
-        marker = self.root / "verification/.state/assembly-worker"
-        marker.parent.mkdir(parents=True, exist_ok=True)
-        marker.write_text(json.dumps({"case": case, "generation": "g" * 64, "producer": "pr-made-up-brief-setup"}))
-
-    def test_member_with_no_original_comparison_retains_family_and_sibling_on_both_outcomes(self):
-        document = json.loads(self.request.read_text())
-        document["cases"][0].pop("comparison")
-        sibling = {**document["cases"][0], "case":"pr-sibling", "comparison":CASE + "/sibling/comparison.json"}
-        document["cases"].append(sibling)
-        self.write(document)
-        self.as_worker()
-        family = [self.request.parent / n for n in ("setup-record.json","setup-record.md")]
-        sibling_outcome = self.request.parent / "sibling-review.json"
-        for path, content in zip([*family,sibling_outcome], ['{"owner":"family"}','Family evidence','{"outcome":"ready"}']):
-            path.write_text(content)
-        originals = {p:setup.sha256(p.read_bytes()) for p in [self.request,*family,sibling_outcome]}
-        valid = {KEYS["landed-tests"]:receipt(KEYS["landed-tests"],"tests-run",tests=12,runtime=True)}
-        for role, expected in (("landed-tests",0),("missing-observer",1)):
-            (self.root/SECOND/"plan.json").write_text(json.dumps(plan(role)))
-            projected = self.record(valid)
-            self.assertTrue(all(r["case"] == "pr-7" for r in projected["asked"]))
-            with unittest.mock.patch.object(setup,"queue_view",return_value={}), unittest.mock.patch.object(setup,"record",return_value=projected):
-                code, _, _ = self.run_command(setup.cmd_record,into=None)
-            self.assertEqual(code,expected)
-            member = json.loads((self.root/SECOND/"member-setup.json").read_text())
-            self.assertEqual(member["plan"]["complete"],expected==0)
-            self.assertEqual({p:setup.sha256(p.read_bytes()) for p in originals},originals)
-            self.assertTrue((self.root/SECOND/"member-setup.md").is_file())
-
-    def test_a_request_is_read_for_the_assessment_whose_worker_runs_the_command(self):
-        self.assertRaisesRegex(setup.Problem, "missing or invalid immutable comparison", setup.load, self.request)
-        self.as_worker()
-        request = setup.load(self.request)
-        self.assertEqual(request["cases"][0]["comparison"], SECOND + "/comparison.json")
-        self.assertEqual(setup.plan_tasks(setup.plan_of(request["cases"][0])), {"landed-tests": ["route", "observation"]})
-        self.assertEqual(setup.reused(request, self.request), {"pr-7": {"filed": CASE + "/comparison.json", "for": SECOND + "/comparison.json"}})
-        self.assertEqual(self.run_command(setup.cmd_check)[0], 0)
-        # The queue names the assessment itself where it runs the command for one entry.
-        (self.root / "verification/.state/assembly-worker").unlink()
-        os.environ["ITL_SETUP_COMPARISON"] = SECOND + "/comparison.json"
-        self.assertEqual(setup.load(self.request)["cases"][0]["comparison"], SECOND + "/comparison.json")
-        # A comparison that does not name this request, or names another pull request's revisions, changes nothing.
-        other = self.root / "verification/projects/made-up/library/8/other"
-        other.mkdir(parents=True)
-        (other / "comparison.json").write_text(json.dumps({"schema": "project-pr-comparison/v1", "url": URL.replace("/7", "/8"), "before": PARENT, "after": FIX,
-                                                           "setup": {"request": "verification/setups/another/request.json", "case": "pr-7"}}))
-        os.environ["ITL_SETUP_COMPARISON"] = str(other.relative_to(self.root)) + "/comparison.json"
-        self.assertRaisesRegex(setup.Problem, "missing or invalid immutable comparison", setup.load, self.request)
-        (other / "comparison.json").write_text(json.dumps({"schema": "project-pr-comparison/v1", "url": URL.replace("/7", "/8"), "before": PARENT, "after": FIX,
-                                                           "setup": {"request": "verification/setups/made-up/request.json", "case": "pr-7"}}))
-        self.assertRaisesRegex(setup.Problem, "setup revisions or URL differ", setup.load, self.request)
-
-    def test_its_record_goes_into_the_assessments_page_and_the_requests_own_record_is_left_as_filed(self):
-        self.as_worker()
-        (self.request.parent / "input-lock.json").write_text("{}")
-        shared = self.request.parent / "setup-record.json"
-        shared.write_text('{"written": "by the setup that made the request"}\n')
-        receipts = {KEYS["landed-tests"]: receipt(KEYS["landed-tests"], "tests-run", tests=40, runtime=True)}
-        written = self.record(receipts)
-        self.assertEqual((written["plan"]["complete"], [(r["planTask"], r["state"]) for r in written["plan"]["tasks"]]), (True, [("landed-tests", "ready")]),
-                         "held to the later assessment's plan, which names the task the request has")
-        page = self.root / "llm-dlc/loops/pr-made-up-brief-setup.md"
-        page.parent.mkdir(parents=True)
-        with unittest.mock.patch.object(setup, "queue_view", lambda: {}), unittest.mock.patch.object(setup, "read_lock", lambda *a: {"state": "pinned", "entries": []}), \
-                unittest.mock.patch.object(setup, "record", lambda *a: written):
-            code, out, _ = self.run_command(setup.cmd_record, into=str(page))
-        said = json.loads(out)
-        self.assertEqual((code, said["record"]), (0, ["llm-dlc/loops/pr-made-up-brief-setup.md"]))
-        self.assertEqual(said["readFor"], {"pr-7": {"comparison": SECOND + "/comparison.json", "requestNames": CASE + "/comparison.json"}})
-        self.assertEqual(said["leftAsFiled"], ["verification/setups/made-up/setup-record.json", "verification/setups/made-up/setup-record.md"])
-        self.assertEqual(shared.read_text(), '{"written": "by the setup that made the request"}\n')
-        self.assertFalse((self.request.parent / "setup-record.md").exists())
-        self.assertEqual(set(setup.sections(page.read_text())), {name for name, _ in setup.SECTIONS})
-
-    def test_a_command_that_edits_a_reused_request_writes_it_with_the_comparison_it_names_on_file(self):
-        self.as_worker()
-        code, _, _ = self.run_command(setup.cmd_staged, case="pr-7", task="landed-tests", at="main")
-        self.assertEqual(code, 0)
-        self.assertEqual((self.case()["comparison"], self.case()["tasks"][0]["staged"]), (CASE + "/comparison.json", "main"))
-
-    def test_expand_for_a_later_assessment_writes_nothing_of_its_plan_into_the_request_on_file(self):
-        # The later assessment's plan pins a release and names a task the request does not have. Its `expand` says
-        # both and writes neither: the request is the first assessment's, and its next `expand` would take them out.
-        later = plan("landed-tests", checker={"task": "caller-runtime", "match": "exact", "version": "21.0.13+9-LTS"})
-        later["environments"]["observation"] = {"task": "landed-tests", "match": "exact", "version": "21.0.13+9-LTS"}
-        (self.root / SECOND / "plan.json").write_text(json.dumps(later))
-        document = json.loads(self.request.read_text())
-        document["cases"][0]["planPins"] = [{"role": "observation", "task": "landed-tests", "match": "compatible", "version": "21", "feature": 21}]
-        document["tools"] = []
-        self.write(document)
-        self.as_worker()
-        given = []
-        made = {"tools": [], "spec": {"schema": "itl-case-task/v1"}, "specPath": "verification/setups/made-up/cases/pr-7.json",
-                "task": json.loads(json.dumps(document["cases"][0]["tasks"][0])), "tasks": [], "specs": {}, "case": {}}
-
-        def expanded(request, case, folder, judgments=None):
-            given.append(case)
-            return made
-        with unittest.mock.patch.object(setup.template, "expanded", expanded):
-            code, out, _ = self.run_command(setup.cmd_expand)
-        said = json.loads(out)
-        self.assertEqual((code, said["changed"]), (0, False))
-        self.assertEqual(json.loads(self.request.read_text()), document, "the request on file is as its own setup wrote it")
-        self.assertEqual(given, [], "a reassessment must never expand the original template")
-        left, = said["leftAsFiled"]
-        self.assertEqual((left["case"], left["readFor"], left["requestNames"]), ("pr-7", SECOND + "/comparison.json", CASE + "/comparison.json"))
-        self.assertEqual([(p["role"], p["version"]) for p in left["planPins"]], [("observation", "21.0.13+9-LTS"), ("checker", "21.0.13+9-LTS")])
-        self.assertEqual(left["planTasksItLacks"], [{"task": "caller-runtime", "roles": ["checker"]}])
-        self.assertNotIn("planPins", said)
-
-    def test_add_and_map_write_a_reused_request_with_the_comparison_it_names_on_file(self):
-        self.as_worker()
-        task = {"name": "caller-runtime", "level": "builds", "steps": [{"run": "true"}]}
-        code, _, _ = self.run_command(setup.cmd_add, case="pr-7", task=json.dumps(task), missing="the caller's runtime", by="a test", replace=False)
-        self.assertEqual((code, self.case()["comparison"], [t["name"] for t in self.case()["tasks"]]), (0, CASE + "/comparison.json", ["landed-tests", "caller-runtime"]))
-        (self.root / SECOND / "plan.json").write_text(json.dumps(plan("observed-runtime")))
-        code, _, _ = self.run_command(setup.cmd_map, case="pr-7", plan_task="observed-runtime", task="caller-runtime", by="a test", why="it is that task")
-        self.assertEqual((code, self.case()["comparison"], [m["planTask"] for m in self.case()["serves"]]), (0, CASE + "/comparison.json", ["observed-runtime"]))
-
-    def test_a_comparison_named_from_outside_the_checkout_names_none(self):
-        self.as_worker()
-        for outside in ("/elsewhere/comparison.json", "../other/comparison.json", "~/comparison.json"):
-            os.environ["ITL_SETUP_COMPARISON"] = outside
-            self.assertIsNone(setup.invoking_comparison(), "and the worker's own case is not read in its place")
-        del os.environ["ITL_SETUP_COMPARISON"]
-        self.assertEqual(setup.invoking_comparison(), SECOND + "/comparison.json")
-
-    def test_a_copy_of_the_index_with_other_bytes_than_the_request_pins_is_no_index_of_it(self):
-        # A run that was given no index reads the later assessment's own copy only when it holds the bytes the
-        # request pins. Until 2026-12-06 the copy was taken with its own digest, whatever it held.
-        positions = {"schema": "project-generation-routing/v1", "positions": [{"position": 1, "url": URL, "revisions": {"parent": PARENT, "fix": FIX},
-                     "routing": {"url": URL, "revisions": {"parent": PARENT, "fix": FIX}, "decision": "scope", "firstBlocker": "out of scope", "rows": []}}]}
-        raw = json.dumps(positions).encode()
-        document = json.loads(self.request.read_text())
-        document["routingIndex"] = {"path": "llm-dlc/loops/pr-first-brief.routing.json", "sha256": setup.sha256(raw)}
-        self.write(document)
-        later = self.root / SECOND / "comparison.json"
-        later.write_text(json.dumps({**json.loads(later.read_text()), "entry": "pr-later"}))
-        mine = self.root / "llm-dlc/loops/pr-later-brief.routing.json"
-        mine.parent.mkdir(parents=True)
-        positions["positions"][0]["routing"]["decision"] = "build-proof"
-        mine.write_bytes(json.dumps(positions).encode())
-        self.as_worker()
-        request = setup.load(self.request)
-        self.assertRaisesRegex(setup.Problem, r"the copy beside this assessment's brief \(llm-dlc/loops/pr-later-brief.routing.json\) holds other bytes than the request pins",
-                               setup.routed_tasks, request)
-        # Where the request's own index is in the checkout, it is the one read.
-        first = self.root / "llm-dlc/loops/pr-first-brief.routing.json"
-        first.write_bytes(raw)
-        self.assertEqual([r["decision"] for r in setup.routed_tasks(request).values()], ["scope"])
-        first.unlink()
-        mine.write_bytes(raw)
-        self.assertEqual([r["decision"] for r in setup.routed_tasks(request).values()], ["scope"])
-
-    def test_the_routing_index_is_the_runs_own_whatever_name_the_same_bytes_were_filed_under(self):
+    def test_the_index_a_run_was_given_counts_whatever_name_the_same_bytes_were_filed_under(self):
         positions = {"schema": "project-generation-routing/v1", "positions": [{"position": 1, "url": URL, "revisions": {"parent": PARENT, "fix": FIX},
                      "routing": {"url": URL, "revisions": {"parent": PARENT, "fix": FIX}, "decision": "build-proof", "rows": []}}]}
         raw = json.dumps(positions).encode()
-        mine = self.root / "llm-dlc/loops/pr-later-brief.routing.json"
+        mine = self.root / "llm-dlc/loops/mine-brief.routing.json"
         mine.parent.mkdir(parents=True)
         mine.write_bytes(raw)
-        filed = {"path": "llm-dlc/loops/pr-first-brief.routing.json", "sha256": setup.sha256(raw)}       # not in this checkout
         document = json.loads(self.request.read_text())
-        document["routingIndex"] = filed
+        document["routingIndex"] = {"path": "llm-dlc/loops/other-brief.routing.json", "sha256": setup.sha256(raw)}       # not in this checkout
         self.write(document)
-        self.as_worker()
         request = setup.load(self.request)
-        self.assertRaisesRegex(setup.Problem, "routing index llm-dlc/loops/pr-first-brief.routing.json is not in this checkout", setup.routed_tasks, request)
-        os.environ["ITL_SETUP_ROUTING_INDEX"] = json.dumps({"path": "llm-dlc/loops/pr-later-brief.routing.json", "sha256": setup.sha256(raw)})
-        self.assertEqual(list(setup.routed_tasks(request)), [(URL, PARENT, FIX)])
-        # A run that was given no index (Jackson's third setup was not): the assessment's own copy, beside its brief.
-        del os.environ["ITL_SETUP_ROUTING_INDEX"]
-        later = self.root / SECOND / "comparison.json"
-        later.write_text(json.dumps({**json.loads(later.read_text()), "entry": "pr-later"}))
-        self.assertEqual(list(setup.routed_tasks(request)), [(URL, PARENT, FIX)])
-        os.environ["ITL_SETUP_ROUTING_INDEX"] = json.dumps({"path": "llm-dlc/loops/pr-later-brief.routing.json", "sha256": setup.sha256(raw)})
-        # Other bytes: a reused request takes the index its run was given; a request of the run's own may not name another.
-        changed = json.dumps({**positions, "note": "another classification"}).encode()
-        mine.write_bytes(changed)
-        os.environ["ITL_SETUP_ROUTING_INDEX"] = json.dumps({"path": "llm-dlc/loops/pr-later-brief.routing.json", "sha256": setup.sha256(changed)})
-        self.assertEqual(list(setup.routed_tasks(request)), [(URL, PARENT, FIX)])
-        setup.REUSED.clear()
-        self.assertRaisesRegex(setup.Problem, "attempts to replace its watcher's frozen routing index", setup.routed_tasks, request)
-        # The same bytes under another name are the same index, for a request of the run's own too.
-        mine.write_bytes(raw)
-        os.environ["ITL_SETUP_ROUTING_INDEX"] = json.dumps({"path": "llm-dlc/loops/pr-later-brief.routing.json", "sha256": setup.sha256(raw)})
-        self.assertEqual(list(setup.routed_tasks(request)), [(URL, PARENT, FIX)])
+        self.assertRaisesRegex(setup.Problem, "routing index llm-dlc/loops/other-brief.routing.json is not in this checkout", setup.routed_tasks, request)
+
+        def given():
+            os.environ["ITL_SETUP_ROUTING_INDEX"] = json.dumps({"path": "llm-dlc/loops/mine-brief.routing.json", "sha256": setup.sha256(mine.read_bytes())})
+            return setup.routed_tasks(request)
+        self.assertEqual(list(given()), [(URL, PARENT, FIX)])
+        # A request may not name other bytes than the run was given.
+        mine.write_bytes(json.dumps({**positions, "note": "another classification"}).encode())
+        self.assertRaisesRegex(setup.Problem, "attempts to replace its watcher's frozen routing index", given)
 
 
 if __name__ == "__main__":

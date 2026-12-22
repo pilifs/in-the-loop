@@ -877,7 +877,7 @@ class Router:
                 "manifestDigest": row["digest"], "files": counts["files"], "bytes": counts["bytes"],
                 "archiveReceipt": row["archive"]}
 
-    def queued(self, job, access):
+    def queued(self, job, access="ordinary"):
         """Pin declared keys and literal local paths through collection, including parked jobs."""
         keys = {entry.get("readiness") for entry in job.get("needs", [])}
         text = json.dumps([job.get("steps"), job.get("environment"), job.get("needs")])
@@ -906,25 +906,7 @@ class Router:
             self.event(db, "review", allocation, disposition)
 
 
-def assigned_readiness(scope, repo):
-    """Ordinary historical keys explicitly given to this assessment by its setup record."""
-    if not scope:
-        return ()
-    case = repo / scope["case"] / "comparison.json"
-    if not case.is_file():
-        return ()
-    setup = json.loads(case.read_bytes()).get("setup") or {}
-    record = (repo / setup.get("record", "")).resolve()
-    if not record.is_relative_to((repo / "verification/setups").resolve()) or not record.is_file():
-        return ()
-    return tuple(row["key"] for row in json.loads(record.read_bytes()).get("ready", [])
-                 if row.get("case") == setup.get("case") and HEX.fullmatch(row.get("key", "")))
-
-
-def worker_access(scope):
-    return "case-" + immutable.digest(immutable.encoded(scope["case"])) if scope else "ordinary"
-
-
+ORDINARY = "ordinary"      # the view of every job. An older allocation can belong to one case of the assembly line
 VIRTUAL = "~/.local/share/in-the-loop/proof-views/projects/"
 PRODUCED = "~/.local/share/in-the-loop/proof-views/produced/"
 

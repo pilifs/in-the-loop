@@ -271,7 +271,7 @@ def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_wo
         result["timing"] = timing.brief(attempt.record or attempt.summary())
         return result
     sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
-    from assembly_records import collector_lock
+    import immutable
     common_store = store(run.root)
     shared = Path(common_store) if common_store else run.root / "verification/.state"
     # One record of where the attempt's time went, whatever its end (landing_timing.py). The queue's land step
@@ -279,7 +279,7 @@ def land(run: Run, workspace: str, message: tuple[str, str] | None = None, at_wo
     # opened when nobody has (`single_run.py land` by hand).
     with timing.attempt(run.dir, run=getattr(run, "name", None) or run.dir.name, workspace=workspace) as attempt:
         attempt.asks()
-        with writer(run.root), collector_lock(shared / "assembly-writer"):
+        with writer(run.root), immutable.checkout_lock(shared):
             attempt.holds()
             try:
                 if writer_workspace.configured(run.root):

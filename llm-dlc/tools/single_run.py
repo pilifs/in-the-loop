@@ -1609,23 +1609,15 @@ def reconcile_capacity(run: Run):
             writer_runs.reconcile_finished_capacity(authority, run)
 
 
-def print_and_acknowledge(run: Run, report: dict, pending: set[str], *, indent=1):
-    """An exit after flushing can repeat a report. A flush gives no evidence that anyone read it."""
-    print(json.dumps(report, indent=indent), flush=True)
-    if pending:
-        queue_keeping.acknowledge_deliveries(run, pending)
-
-
 def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
     interval = interval if interval is not None else run.read().get("interval", INTERVAL)
     until, looked = time.monotonic() + timeout, None
-    pending = set()
     while True:
         thing = next_thing(run, interval)
         if thing is None and (looked is None or time.monotonic() - looked >= queue_keeping.QUEUE_LOOK):
             looked = time.monotonic()
             if keeps_queue(run):
-                thing = queue_keeping.tend(run, pending=pending)
+                thing = queue_keeping.tend(run)
                 if thing is None:
                     import brief_inbox
                     thing = brief_inbox.notice(run.root)
@@ -1643,7 +1635,7 @@ def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
                     print(summary(current))
                     return 0
             else:
-                print_and_acknowledge(run, thing, pending)
+                print(json.dumps(thing, indent=1))
                 return 0
         if time.monotonic() >= until:
             print(json.dumps({"kind": "nothing", "note": "nothing yet: wait again"}))
@@ -1970,12 +1962,11 @@ def cmd_land(run: Run) -> int:
 
 
 def cmd_collect(run: Run) -> int:
-    pending = set()
     try:
-        got = queue_keeping.collect(run, pending=pending)
+        got = queue_keeping.collect(run)
     except run_common.Problem as e:
         raise Problem(str(e))
-    print_and_acknowledge(run, got or {"collected": [], "note": "nothing is back"}, pending)
+    print(json.dumps(got or {"collected": [], "note": "nothing is back"}, indent=1))
     return 0
 
 
@@ -2012,9 +2003,8 @@ def cmd_jobs(run: Run, timeout: float) -> int:
         raise Problem(f"no run {run.name} here ({run.dir})")
     reconcile_capacity(run)
     until, came = time.monotonic() + timeout, []
-    pending = set()
     while True:
-        thing = queue_keeping.tend(run, drain=True, pending=pending) if keeps_queue(run) else None
+        thing = queue_keeping.tend(run, drain=True) if keeps_queue(run) else None
         if thing is not None and thing["kind"] in ("results", "attention"):
             came.append({k: v for k, v in thing.items() if k != "note"})
         status = queue_keeping.queue(run.root)
@@ -2024,16 +2014,16 @@ def cmd_jobs(run: Run, timeout: float) -> int:
         if batch and batch["held"]:
             report = {"kind": "jobs-held", "setupBatch": batch, "came": came,
                       "note": "All remaining setup jobs are held. Read their reasons before continuing."}
-            print_and_acknowledge(run, report, pending)
+            print(json.dumps(report, indent=1))
             return 5
         if left == 0 or (flagged and not batch):
             report = {"kind": "jobs", "left": left, "came": came, **({"setupBatch": batch} if batch else {}),
                       "note": jobs_next(run, batch, came, flagged)}
-            print_and_acknowledge(run, report, pending)
+            print(json.dumps(report, indent=1))
             return 0
         if time.monotonic() >= until:
             report = {"kind": "nothing", "left": left, "came": came, "note": "jobs are still out: wait again"}
-            print_and_acknowledge(run, report, pending, indent=None)
+            print(json.dumps(report))
             return 3
         time.sleep(min(queue_keeping.QUEUE_LOOK, max(1, until - time.monotonic())))
 
@@ -2418,10 +2408,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
         if args.command == "message":
             return cmd_message(run, text_of(args.text, args.file, "the message"))
         if args.command == "status":
-            status = state(run)
-            if notices := queue_keeping.project_deliveries(run, history=True):
-                status["projectNotifications"] = notices
-            print(json.dumps(status, indent=1))
+            print(json.dumps(state(run), indent=1))
             return 0
         if args.command == "summary":
             if args.change_plan:

@@ -63,15 +63,13 @@ class Problem(Exception):
 
 
 def expanded(receipt: dict) -> dict:
-    """Resolve the checkout's compact reference in the caller's assigned storage view."""
+    """Resolve the checkout's compact reference in this machine's storage."""
     if not receipt.get("metadata"):
         return receipt
-    import assembly_records
     import replay_storage
     import storage
     try:
-        access = storage.worker_access(assembly_records.worker(ROOT))
-        full = replay_storage.full_readiness(receipt, storage.configured(), access)
+        full = replay_storage.full_readiness(receipt, storage.configured(), storage.ORDINARY)
     except (OSError, ValueError, KeyError, replay_storage.artifacts.ManifestError,
             replay_storage.artifacts.Unavailable, replay_storage.artifacts.StoreError) as exc:
         raise Problem(f"cannot verify readiness metadata for {receipt.get('key', '')[:12]}: {exc}") from None

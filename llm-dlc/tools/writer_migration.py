@@ -101,12 +101,12 @@ def preparation(services, authority, base):
 @contextlib.contextmanager
 def old_writers(services, root):
     sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
-    from assembly_records import collector_lock
+    import immutable
 
     shared = Path(run_common.store(root) or root / "verification/.state")
     with contextlib.ExitStack() as stack:
         stack.enter_context(queue_lock.writer(root))
-        stack.enter_context(collector_lock(shared / "assembly-writer"))
+        stack.enter_context(immutable.checkout_lock(shared))
         stack.enter_context(services.state.Operation("writer-cutover", exclusive=True))
         # An operator can retry cutover if the existing dispatcher or remote transition is still at work.
         stack.enter_context(queue_state.queue_lock(root, "writer cutover", wait=0))

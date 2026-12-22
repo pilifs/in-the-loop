@@ -51,8 +51,7 @@ def check_owners(authority, expected, candidate, phase=None):
                        'name ++ " " ++ target.parents().map(|p| p.commit_id()).join(" ") ++ "\n"')
             for row in heads.splitlines():
                 workspace, *parents = row.split()
-                if set(parents).intersection(revisions) and (workspace.startswith("proof-line-")
-                                                            or early_setup.is_workspace(workspace)
+                if set(parents).intersection(revisions) and (early_setup.is_workspace(workspace)
                                                             or review_owner(authority.root, workspace)):
                     raise WriterError("producer head is reserved for its watcher's scoped landing")
     oids = []

@@ -1045,8 +1045,8 @@ def render(review, directory=Path(".")):
 
 
 def publication_lock(root, pair):
-    from assembly_records import collector_lock
-    return collector_lock(root / "verification/.state/project-reviews" / digest(str(folder(pair)).encode()))
+    import immutable
+    return immutable.publication_lock(root / "verification/.state/project-reviews" / digest(str(folder(pair)).encode()))
 
 
 def matches_source_handoff(pair, review, admission, handoff, plan, plan_sha256):

@@ -28,7 +28,6 @@ class Hardening(unittest.TestCase):
         self.root = Path(context.enter_context(tempfile.TemporaryDirectory()))
         context.enter_context(patch.object(setup, "ROOT", self.root))
         context.enter_context(patch.object(pipeline, "ROOT", self.root))
-        context.enter_context(patch.dict(setup.REUSED, clear=True))
         context.enter_context(contextlib.redirect_stdout(io.StringIO()))
 
     def test_check_and_tasks_validate_effective_specs_before_publishing_any_task(self):
@@ -136,20 +135,13 @@ class Hardening(unittest.TestCase):
         self.assertIsNone(project_environment.exact_task_jdk(need, None, [{"kind":"jdk","id":"tool:j"}], {"tool:j"}))
 
     def test_setup_can_propose_a_checked_profile_without_editing_the_promoted_copy(self):
-        import assembly_records
         asked = request()
-        folder = setup.folder_of(asked)
-        scope = {"case":"verification/projects/mine","setup":folder,"producer":"mine-brief-setup"}
-        setup.write_json(self.root / scope["case"] / "comparison.json", {"entry":"mine"})
-        path = self.root / folder / "request.json"
+        path = self.root / setup.folder_of(asked) / "request.json"
         setup.write_json(path, asked)
         proposal = path.with_name("profile-proposal.json")
         profile = {"schema":setup.template.PROFILE,"repository":"example/app","tool":"maven","settings":[]}
         setup.write_json(proposal, [profile])
         self.assertEqual(setup.load(path)["batch"], asked["batch"])
-        assembly_records.phase_outputs(self.root, scope, lambda _:None, [str(proposal.relative_to(self.root))])
-        with self.assertRaisesRegex(ValueError, "cannot land"):
-            assembly_records.phase_outputs(self.root, scope, lambda _:None, ["jobs/profiles/example/app.json"])
         setup.write_json(proposal, [{**profile, "base":"../escape"}])
         with self.assertRaisesRegex(setup.Problem, "base must be a relative"):
             setup.load(path)

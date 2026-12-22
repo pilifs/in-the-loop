@@ -480,7 +480,7 @@ class WhatACommitOfResultsNames(unittest.TestCase):
         self.assertNotIn("verification", named, "the folder would take everything in it")
         self.assertEqual([p for p in others if under(p)], [], "nothing a session wrote by hand is named")
         for own in ("verification/results/20261204-000000-made-up/result.json", "verification/jobs/2026/12/04/x.json", "verification/priorities.json",
-                    "verification/assembly/integrity/x.json", "verification/batches/b.json", "verification/readiness/k.json",
+                    "verification/batches/b.json", "verification/readiness/k.json",
                     "verification/projects/o/r/1/a-b/review.md", "lib/applied.txt", "examples/README.md"):
             self.assertTrue(under(own), own)  # what the job tools write, and each output a collect applied, wherever it is
         (repo.dir / FINDINGS).write_text("# Findings\n\nAn advisor's note.\n")

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-22T16:53:37.105Z",
-  "duration_seconds": 68588,
+  "ended": "2026-12-22T17:08:31.311Z",
+  "duration_seconds": 69482,
   "stats": {
     "turns": 15,
-    "api_calls": 589,
-    "tool_calls": 1076,
+    "api_calls": 653,
+    "tool_calls": 1156,
     "tool_errors": 7,
-    "compactions": 13,
+    "compactions": 14,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 1200,
-      "output_tokens": 1119719,
-      "cache_read_input_tokens": 175016390,
-      "cache_creation_input_tokens": 5927736
+      "input_tokens": 1328,
+      "output_tokens": 1198306,
+      "cache_read_input_tokens": 195271905,
+      "cache_creation_input_tokens": 6367100
     }
   },
   "tools": {
-    "Bash": 1055,
+    "Bash": 1135,
     "Read": 9,
     "Agent": 3,
     "SendMessage": 2,
@@ -229,24 +229,38 @@
     {
       "index": 13,
       "started": "2026-12-22T16:51:08.337Z",
-      "ended": "2026-12-22T16:53:37.105Z",
+      "ended": "2026-12-22T17:05:37.278Z",
       "turns": 0,
-      "api_calls": 14,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 10476,
-        "cache_read_input_tokens": 2371855,
-        "cache_creation_input_tokens": 185453
+        "input_tokens": 140,
+        "output_tokens": 74649,
+        "cache_read_input_tokens": 21463260,
+        "cache_creation_input_tokens": 445268
       },
-      "peak_context_tokens": 207004
+      "peak_context_tokens": 466819
+    },
+    {
+      "index": 14,
+      "started": "2026-12-22T17:05:44.274Z",
+      "ended": "2026-12-22T17:08:31.311Z",
+      "turns": 0,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 16,
+        "output_tokens": 14414,
+        "cache_read_input_tokens": 1164110,
+        "cache_creation_input_tokens": 179549
+      },
+      "peak_context_tokens": 201100
     }
   ],
   "log": {
-    "sha256": "b93e318a764a520e212d0f7d3e93e02a540faabbf37fd7e8baabe6d963c5e516",
-    "bytes": 13773243,
-    "lines": 7377,
+    "sha256": "9cee2dced3a92b2889d7d1a622ef6eab5d8eb57cb949184acacfd9bbd3898cb2",
+    "bytes": 14792584,
+    "lines": 7952,
     "gzip_bytes": null,
-    "cutId": "acd931ed16cd3c60d6f9995364cf569cf0fc23a517b2949fe25597d7e8326470",
+    "cutId": "2d6d6af7d62718e8119b96723758a749f417351ab5ff9eae2b527fb1feb5b5be",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -619,6 +633,14 @@
       "summary": "Remove families, rounds, the assembly line and brief generation",
       "body": "Recent briefs all run the same way: admission, setup, domain work, review, landing, one brief at a time, with only the next brief's setup allowed to start early. The older ways of running several things at once no longer matched that and got in the way, so they go before support for several briefs at once is built anew.\n\nRemoved: families and their gate at the job runner; delegated proof rounds, forked sessions and their narrowed views; the assembly line with the commands prove, assembly, reconcile, reassess, reopen, blocked and unblocked; the merged-PR campaign and its effort policy; the phase that wrote briefs from lists of pull requests. Records of finished work stay readable: round_records.py reads old rounds, and old imports still work through it.\n\nqueue_order.py now decides whose turn it is: the first unfinished brief that has begun and is not parked, else the first unfinished one. jobs/setup_permits.py keeps the runner's rule that an early setup needs a permit for its brief, run and generation. The queue file drops the retired fields the first time new code writes it, after saving the old file once as queue.with-families.json. Older workspaces can still read the new file, and new code reads the old one.\n\nBehavior that changes: a brief keeps its turn until it is moved or held. move also works on a started brief with nothing unlanded, or whose domain run was interrupted. hold NAME on a started holdAfter brief holds the queue, and release puts a started brief behind the one at work. A blocked entry is no longer set aside or asked about again by itself. brief_queue.py machine shows and sets the machine's limits. add refuses a list of pull requests with a message that says why. Status views say current and setupPermits instead of naming a family.\n\nChecked: replaying the whole queue log gives the same 1,045 transitions with old and new code. All 23 admitted durable briefs resolve identically, and committed early setups keep their work identity. Of the 140 test files that use the change directly, 139 passed. The last, verification/test_pipeline.py, passed all but one test, which patched a removed method. It is fixed and passes on its own.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b93e318a764a520e212d0f7d3e93e02a540faabbf37fd7e8baabe6d963c5e516"
+    },
+    {
+      "change_id": "lkvtvkxtqzykwxuuqmluwksxruzqmxpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take the assembly line out of the job runner and the setup tool",
+      "body": "The assembly line ran each proof case as a chain of separate worker runs. The job runner still kept a staging folder, sealed manifests, notices and storage access for those workers, and the setup tool could hand one assessment's request to a later one. No live run used any of it: all 213 recorded attempts of the line are acknowledged and nothing is left over.\n\nGone are the worker scopes in jobs/pipeline.py, jobs/storage.py and jobs/batch.py, the reuse of a setup request by a later assessment in jobs/setup.py, the delivery inbox in queue_keeping.py, and the checks in the writer and landing tools that only the line needed. The checkout lock keeps its old folder name, so a process started before this change still waits for the same lock.\n\nOld records stay readable. jobs/assembly_records.py is now a small reader for the labels of an old job, and the reviews of finished runs still use it. An old job of the line shows as invalid with the reason, and starting or resubmitting it is refused, because nothing would take its result.\n\nThe registered identity of all 2,281 committed jobs is the same under the old and the new code. A replay of a real committed job of the line is now a test. The direct tests passed: 101 of 101 files. The runner's fingerprint is recorded as a version that changes no admission or clock.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9cee2dced3a92b2889d7d1a622ef6eab5d8eb57cb949184acacfd9bbd3898cb2"
     }
   ],
   "logs": {
@@ -799,6 +821,15 @@
       "lines": 7377,
       "gzip_bytes": null,
       "cutId": "acd931ed16cd3c60d6f9995364cf569cf0fc23a517b2949fe25597d7e8326470",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "9cee2dced3a92b2889d7d1a622ef6eab5d8eb57cb949184acacfd9bbd3898cb2": {
+      "url": null,
+      "bytes": 14792584,
+      "lines": 7952,
+      "gzip_bytes": null,
+      "cutId": "2d6d6af7d62718e8119b96723758a749f417351ab5ff9eae2b527fb1feb5b5be",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

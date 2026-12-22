@@ -1,11 +1,37 @@
 """Publish a complete record once on a local filesystem, including across processes."""
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import hashlib
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
+
+NAME = re.compile(r"[A-Za-z0-9_.-]+\Z")
+
+
+def safe(name) -> bool:
+    """Whether NAME is one plain part of a path."""
+    return isinstance(name, str) and name not in (".", "..") and bool(NAME.fullmatch(name))
+
+
+@contextlib.contextmanager
+def publication_lock(folder):
+    """One process at a time publishes under FOLDER."""
+    path = Path(folder) / "publication.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def checkout_lock(store):
+    """Held by a collection and by a landing without the canonical writer while they write the default checkout. Its
+    folder keeps the name it had with the assembly line, so that a process of an older version waits for the same lock."""
+    return publication_lock(Path(store) / "assembly-writer")
 
 
 def encoded(value):

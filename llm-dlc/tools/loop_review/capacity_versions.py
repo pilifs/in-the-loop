@@ -213,6 +213,9 @@ _CLOCK_SCOPES = {
     # Permits of early setups replace the family gate, which only said which queued job waits. The same resource
     # charges and clocks.
     "a7566973d7d47daedf689faa7537eecbe0eebf70b8712f7735402e86984d31a7",
+    # The assembly line's jobs, with their own staging folder and core limits, are gone. Other jobs keep the same
+    # admission and clocks.
+    "823433e2eda8bc0d99b38da8faf5632ff0d2ed2a1521ba391a1ecab47430220e",
 }
 
 

@@ -1154,7 +1154,13 @@ def show_many(commit, paths):
     return found
 
 
+RETIRED_LINE = "it is a job of the assembly line, which was removed in December 2026 (llm-dlc/retired.md): nothing would take its result"
+
+
 def project_problems(job, source):
+    if "proof-line" in (job.get("labels") or {}):
+        return [RETIRED_LINE]
+
     def list_files(rev, paths):
         raw = git("--literal-pathspecs", "ls-tree", "-rz", "--full-tree", rev, "--", *paths, binary=True).stdout
         for item in raw.split(b"\0"):
@@ -1320,12 +1326,10 @@ def validate(document, schema_name):
 def job_problems(job):
     problems = []
     try:
-        batch.assembly_records.check_outputs(job)
         if setup_permits.tagged(job) and not setup_permits.owner(job):
             problems.append("invalid early setup identity")
-        elif ((batch.assembly_records.identity(job) or setup_permits.tagged(job)) and job.get("batch") and
-                job["batch"].get("work") != batch.work_identity(job)):
-            problems.append("the project specification changed after its immutable work identity was registered")
+        elif setup_permits.tagged(job) and job.get("batch") and job["batch"].get("work") != batch.work_identity(job):
+            problems.append("the setup specification changed after its immutable work identity was registered")
         if job_spool(job) < 0:
             problems.append("the job's spool allowance must be nonnegative")
     except (KeyError, TypeError, ValueError) as exc:
@@ -1437,7 +1441,7 @@ def foreground_resolutions(permits, jobs):
     """A pending proof can depend on a resolution first requested by early setup.
 
     Recompute on every scan, including later consumers. Only expedite the canonical
-    command, with the same readiness digest and storage access boundary.
+    command, with the same readiness digest.
     """
     if not permits or "unreadable" in permits:
         return set()
@@ -1449,9 +1453,7 @@ def foreground_resolutions(permits, jobs):
         try:
             if (job["environment"] == {"network": "fetch"} and storage_service_step(job, job["steps"][0])
                     and job["steps"][0].get("name") == "resolve"):
-                key = job["labels"]["readiness"][0]
-                access = storage.worker_access(batch.assembly_records.identity(job))
-                candidates.setdefault((key, access), set()).add(job["id"])
+                candidates.setdefault(job["labels"]["readiness"][0], set()).add(job["id"])
         except (ValueError, KeyError, TypeError, AttributeError, IndexError):
             continue  # malformed jobs still undergo ordinary validation
     urgent = set()
@@ -1463,11 +1465,7 @@ def foreground_resolutions(permits, jobs):
             for need in job["needs"]:
                 key = need.get("readiness") if isinstance(need, dict) else None
                 if isinstance(key, str):
-                    try:
-                        access = storage.worker_access(batch.assembly_records.identity(job))
-                    except ValueError:
-                        continue
-                    urgent.update(candidates.get((key, access), ()))
+                    urgent.update(candidates.get(key, ()))
     return urgent
 
 
@@ -1566,8 +1564,7 @@ def job_disk_folders(runner, job, attempt_folder):
     knows before the resolver makes it, so they are looked for at each sample)."""
     folders = [Path(attempt_folder)]
     if workload_name(job) == "resolution":
-        access = storage.worker_access(batch.assembly_records.identity(job))
-        stores = list(readiness_roots(runner, access))
+        stores = list(readiness_roots(runner))
         if runner.get("data_root"):
             stores.append(Path(runner["data_root"]).expanduser())
         for store in stores:
@@ -2007,9 +2004,6 @@ class Runner:
         self.state = self.runner["state_dir"]
         for d in ["claims", "results", "attempts", "tools"]:
             (self.state / d).mkdir(parents=True, exist_ok=True)
-        if (self.state / "assembly-staging").is_dir() or (self.state / "assembly-attempts").is_dir():
-            with batch.assembly_records.collector_lock(self.state):
-                batch.assembly_records.recover_pending(self.state)
         self.lock = threading.Lock()
         self.running = {}      # id -> {"plan", "thread", "steps": [Step]}
         self.instance, self.sequence = uuid.uuid4().hex, 0
@@ -2455,11 +2449,10 @@ class Runner:
         router = storage.Router.from_runner(self.runner)
         if router:
             router.reconcile_leases(lambda aid: attempts.find(self.state, aid))
-            scope = storage.worker_access(batch.assembly_records.identity(job))
             allocated = router.allocate("work", job_id, job["title"], job.get("case"), allocation=attempt.id,
-                                        reserved=job_plan.get("diskReservation", 0), inodes=self.runner["disk_job_inodes"], access=scope)
-            lease = router.lease(attempt.id, job_id, attempt.id, scope)
-            attempt.save(storage={**allocated, "access": scope})
+                                        reserved=job_plan.get("diskReservation", 0), inodes=self.runner["disk_job_inodes"])
+            lease = router.lease(attempt.id, job_id, attempt.id)
+            attempt.save(storage={**allocated, "access": storage.ORDINARY})
             entry["storageLease"] = lease
             (attempt.bulk / "tmp").mkdir()
             (attempt.run_dir / "logs").mkdir(parents=True)
@@ -2555,11 +2548,8 @@ class Runner:
         else:
             attempt.captured("off")
         # The attempt's run folder keeps the whole logs on this machine; the result gets them whole if short, else cut.
-        on_line = batch.assembly_records.identity(job)
-        out = self.state / "assembly-staging" / job_id / attempt.id if on_line else self.state / "results" / job_id
+        out = self.state / "results" / job_id
         if out.exists():
-            if on_line:
-                raise ValueError(f"the staging directory for immutable attempt {attempt.id} already exists")
             shutil.rmtree(out)
         out.mkdir(parents=True)
         if result.get("pipelineError"):
@@ -2582,7 +2572,7 @@ class Runner:
         elif router:
             # Producer review and collection decide when this export can move to recycle.
             review = storage_review.handoff(router, attempt, job, capture, ROOT) if capture else {"state": "capture inventory unavailable"}
-            result["storage"] = {"allocation": attempt.id, "generation": allocated["generation"], "access": scope,
+            result["storage"] = {"allocation": attempt.id, "generation": allocated["generation"], "access": storage.ORDINARY,
                                  "review": review}
         elif result["status"] == "passed" and keep != "always":
             attempt.release("work", "the job passed, and a passed job's work directory is not an original")
@@ -2606,13 +2596,7 @@ class Runner:
                 router.event(db, "reserve collection", attempt.id)
         if (self.runner.get("stall_preview") or {}).get("polls"):
             _bound_poll_history(result)
-        if on_line:
-            batch.immutable.publish(out / "result.json", (json.dumps(result, indent=2, ensure_ascii=False) + "\n").encode())
-            with batch.assembly_records.collector_lock(self.state):
-                out = batch.assembly_records.stage(self.state, out, result)
-                batch.assembly_records.recover_pending(self.state)
-        else:
-            write_json(out / "result.json", result)
+        write_json(out / "result.json", result)
         shutil.copy2(out / "result.json", attempt.folder / "result.json")  # the attempt's own, whatever is staged next
         attempt.finished(result["status"])
         if router:
@@ -2694,9 +2678,7 @@ class Runner:
         is handed to nobody), and laid over the operation's base as a view of this attempt's own, which the steps
         find by the variable the operation names. Whether every one could be laid."""
         router = storage.Router.from_runner(self.runner)
-        scope = batch.assembly_records.identity(job)
-        access = storage.worker_access(scope)
-        store = readiness.Store(self.runner["readiness_dir"], router, access, storage.assigned_readiness(scope, ROOT) if router else ())
+        store = readiness.Store(self.runner["readiness_dir"], router)
         result["readinessStore"] = str(store.root)
         laid = []
         for need in job.get("needs") or []:
@@ -2712,9 +2694,9 @@ class Runner:
                 return False
             receipt = store.receipt(key)
             if receipt.get("storageRef"):
-                if not router or receipt["storageRef"]["access"] != access:
+                if not router or receipt["storageRef"]["access"] != storage.ORDINARY:
                     raise storage.Held("no accessible input")
-                entry.setdefault("inputLeases", []).append(router.lease(key, job["id"], entry["attempt"].id, access))
+                entry.setdefault("inputLeases", []).append(router.lease(key, job["id"], entry["attempt"].id))
                 entry.setdefault("viewAliases", []).extend(storage.mount_views(readiness.reads_of(receipt["operation"])))
             moved = readiness.drift(receipt)
             if moved:
@@ -2723,9 +2705,9 @@ class Runner:
                 return False
             operation, bundle = receipt["operation"], store.bundle(key)
             if router:
-                router.declared_read(operation["base"]["path"], access)
+                router.declared_read(operation["base"]["path"], storage.ORDINARY)
                 for read in readiness.reads_of(operation):
-                    router.declared_read(read["path"], access, digest=read.get("sha256"))
+                    router.declared_read(read["path"], storage.ORDINARY, digest=read.get("sha256"))
             try:      # what the task reads beside its base, against the digests the operation names, as the resolution read it
                 reads = readiness.check_reads(operation)
             except readiness.Withheld as e:
@@ -2748,7 +2730,7 @@ class Runner:
                     raise storage.Held("resolution did not retain the rebuilt inputs")
                 path = storage.host_path(tree["kept"])
                 if router:
-                    router.declared_read(tree["kept"], access, digest=tree["sha256"])
+                    router.declared_read(tree["kept"], storage.ORDINARY, digest=tree["sha256"])
                 if readiness.read_digest(path)[0] != tree["sha256"]:
                     raise storage.Held("rebuilt tree differs from the offline receipt")
                 entry.setdefault("readonly", []).append(str(path))
@@ -2759,7 +2741,7 @@ class Runner:
                 retained_path = storage.host_path(retained_tree["kept"])
                 if retained_path.is_dir():
                     if router:
-                        router.declared_read(retained_tree["kept"], access, digest=retained_tree["sha256"])
+                        router.declared_read(retained_tree["kept"], storage.ORDINARY, digest=retained_tree["sha256"])
                     if readiness.read_digest(retained_path)[0] != retained_tree["sha256"]:
                         raise storage.Held("retained artifacts tree differs from the offline receipt")
                     entry.setdefault("readonly", []).append(str(retained_path))
@@ -2811,11 +2793,6 @@ class Runner:
             env["ITL_READINESS_KEY"] = laid["key"]   # which operation's bundle this is: a step can hold what it reads to what that operation describes
             env.update(laid.get("tools") or {})   # the view's Maven-layout folder, and the init script for a Gradle build
         env.update({k: str(v) for k, v in job_env(job).items()})
-        if batch.assembly_records.identity(job):
-            cpus = str(max(1, int(result["limits"]["cpus"])))
-            env["CARGO_BUILD_JOBS"] = env["RAYON_NUM_THREADS"] = cpus
-            env["GRADLE_OPTS"] = (env.get("GRADLE_OPTS", "") + " -Dorg.gradle.workers.max=" + cpus).strip()
-            env["JAVA_TOOL_OPTIONS"] = (env.get("JAVA_TOOL_OPTIONS", "") + " -XX:ActiveProcessorCount=" + cpus).strip()
         return env
 
     def run_steps(self, job, work, run_dir, result, entry):
@@ -2859,18 +2836,11 @@ class Runner:
                 for argument in arguments:
                     if argument.startswith("verification/") and not (work / argument).resolve().is_relative_to(work.resolve()):
                         raise ValueError("producer input or output leaves the job export")
-                scope = batch.assembly_records.identity(job)
-                if scope and script == "jobs/setup.py":
-                    comparison = json.loads((work / scope["case"] / "comparison.json").read_bytes())
-                    if (comparison.get("setup") or {}).get("request") != arguments[1]:
-                        raise ValueError("storage producer request is outside the assigned setup")
-                if scope and script == "jobs/readiness.py" and job["labels"].get("proof-operation") != job["labels"].get("readiness"):
-                    raise ValueError("storage producer lacks the scoped readiness operation")
                 run = shlex.join([sys.executable, "-I", str(CODE / script), *arguments])
                 step_env = {**os.environ, **{k: v for k, v in env.items() if k.startswith("VERIFY_") and k not in job_env(job)},
                             "VERIFY_REPO": str(work), "ITL_STORAGE_VOLUME": str(Path(self.runner["data_root"]).expanduser()),
                             "ITL_STORAGE_JOURNAL": str(Path(self.runner["storage_journal"]).expanduser()),
-                            "ITL_STORAGE_ACCESS": storage.worker_access(scope),
+                            "ITL_STORAGE_ACCESS": storage.ORDINARY,
                             "VERIFY_JOB_ID": job["id"], "VERIFY_SOURCE_COMMIT": result["sourceCommit"],
                             "VERIFY_ATTEMPT_ID": entry["attempt"].id, "TMPDIR": str(entry["attempt"].bulk / "tmp")}
                 workload_of(job).step_env(self, job, result, work, step_env)
@@ -3874,29 +3844,10 @@ def cmd_resolve(args):
             # requester. Keep the original owners if everyone is waiting.
             consumers = [j for j in consumers if not setup_permits.held(permits, j)] or consumers
         normal_only = marked and not setup_permits.tagged(consumers[0])
-        for consumer in consumers:
-            if marked:
-                original = consumer  # the view carries labels from the consumer's immutable queue file
-                if setup_permits.tagged(original):
-                    if normal_only:
-                        continue
-                    permit = setup_permits.owner(original)
-                    if not permit:
-                        continue
-                    setup_permits.attach(job, permit)
-            else:
-                requesting = consumer["id"]
-                request_path = layout.find_job(ROOT, requesting)
-                original = json.loads(request_path.read_bytes()) if request_path and request_path.is_file() else {}
-                if not original and source:
-                    raw = show(source, str(layout.new_job(ROOT, requesting).relative_to(ROOT)))
-                    original = json.loads(raw) if raw else {}
-            if scope := batch.assembly_records.identity(original):
-                batch.assembly_records.attach(job, scope)
-                job["labels"]["proof-operation"] = [key]
-                job["priority"] = 20 if scope["producer"].endswith("-brief") else 10
-                break
-            if marked and setup_permits.tagged(original):
+        for consumer in consumers if marked else ():
+            # The view carries labels from the consumer's immutable queue file.
+            if setup_permits.tagged(consumer) and not normal_only and (permit := setup_permits.owner(consumer)):
+                setup_permits.attach(job, permit)
                 break
         if marked and not normal_only and not setup_permits.tagged(job):
             skipped.append({"key": key, "why": "early setup consumer has invalid identity"})
@@ -4122,11 +4073,6 @@ def cmd_run(args):
             if problems and any("Additional properties are not allowed" in problem for problem in problems):
                 problems.append("a word this runner's job format does not know: where the job was written on a newer line it needs a runner of that "
                                 "line, and `resubmit --drop FIELD` asks for it again without the word")
-            if not problems and batch.assembly_records.identity(job):
-                try:
-                    batch.assembly_records.check_setup_owner(job, lambda rel: show(source, rel))
-                except (ValueError, OSError) as exc:
-                    problems.append(str(exc))
             job_plan = None if problems else plan(job, config)
             if job.get("needs") and known is None:
                 known = runner.known()
@@ -4897,7 +4843,7 @@ def collection_states(view, ids):
     for ident in ids:
         row = found.get(ident)
         if row and row["state"] == "collected" and (folder := layout.find_result(ROOT, ident)):
-            files[ident] = [folder / "result.json"]
+            files[ident] = folder / "result.json"
     admitted = admitted_receipts(files) if files else {}
     deadline = batch.collection_window_end(view)
     statuses = []
@@ -5234,9 +5180,9 @@ def collectors_own():
 
 def collects_own():
     """The places in this folder that the job tools write and no person or agent writes by hand: the results and
-    their indexes, the jobs (a resubmitted one is the collector's own), the priorities, the Proof Workflow's
-    records of a collect, the batches' maps, the readiness records and the test observations."""
-    return (RESULTS, JOBS, PRIORITIES, batch.assembly_records.ROOT.as_posix(), batch.FOLDER, readiness.FOLDER, f"{HERE}/test-costs")
+    their indexes, the jobs (a resubmitted one is the collector's own), the priorities, the batches' maps, the
+    readiness records and the test observations."""
+    return (RESULTS, JOBS, PRIORITIES, batch.FOLDER, readiness.FOLDER, f"{HERE}/test-costs")
 
 
 def cmd_commit_paths(args):
@@ -5669,7 +5615,7 @@ def cmd_collect(args):
     config = load_config(args)
     state = config["runner"]["state_dir"]
     receipts = []
-    with batch.assembly_records.collector_lock((repo_store() or state) / "assembly-writer"), batch.assembly_records.collector_lock(state):
+    with batch.immutable.checkout_lock(repo_store() or state), batch.immutable.publication_lock(state):
         if getattr(args, "keeper", False):
             if not args.keep_staged or not args.ids or args.reindex:
                 raise ValueError("keeper collection requires an exact nonempty selection with --keep-staged")
@@ -5730,31 +5676,22 @@ def keeper_inventory(report, spool):
             raise ValueError("collected job identity changed")
         paths.update((receipt, dest.parent / "index.json", ROOT / RESULTS / "index.json"))
         stage = src / "result.json"
-        staged = json.loads(stage.read_bytes()) if stage.is_file() else result
-        if receipt in collection_files(src, dest):
-            if stage.is_file() and result["collected"].get("staged") != sha256(stage.read_bytes()):
-                raise ValueError("collected and staged receipts disagree")
-            if result.get("pipelineError"):
-                paths.add(dest / "pipeline-error.json")
-            if result.get("changesDiff"):
-                paths.add(dest / result["changesDiff"])
-            logs = src / "logs" if stage.is_file() else dest / "logs"
-            paths.update(dest / "logs" / p.relative_to(logs) for p in logs.rglob("*") if p.is_file())
-            outputs = {o["path"]: o for o in result.get("outputs", [])}
-            for name in row["applied"]:
-                if sha256((ROOT / name).read_bytes()) != outputs[name]["sha256"]:
-                    raise ValueError("an applied output changed during collection")
-                paths.add(ROOT / name)
-            for name in result["collected"].get("kept", []) + result["collected"].get("conflicts", []):
-                if outputs[name].get("change") != "deleted":
-                    paths.add(dest / "outputs" / name)
-        if scope := batch.assembly_records.identity(staged["job"]["spec"]):
-            token = staged["attempt"]["id"]
-            folder = ROOT / batch.assembly_records.ROOT
-            owner = folder / "attempts" / job / token
-            paths.update(owner / name for name in ("manifest.json", "receipt.json", "spec.json"))
-            paths.update(owner / "outputs" / o["path"] for o in staged["outputs"] if o.get("change") != "deleted")
-            paths.add(folder / "notifications" / scope["producer"] / (token + ".json"))
+        if stage.is_file() and result["collected"].get("staged") != sha256(stage.read_bytes()):
+            raise ValueError("collected and staged receipts disagree")
+        if result.get("pipelineError"):
+            paths.add(dest / "pipeline-error.json")
+        if result.get("changesDiff"):
+            paths.add(dest / result["changesDiff"])
+        logs = src / "logs" if stage.is_file() else dest / "logs"
+        paths.update(dest / "logs" / p.relative_to(logs) for p in logs.rglob("*") if p.is_file())
+        outputs = {o["path"]: o for o in result.get("outputs", [])}
+        for name in row["applied"]:
+            if sha256((ROOT / name).read_bytes()) != outputs[name]["sha256"]:
+                raise ValueError("an applied output changed during collection")
+            paths.add(ROOT / name)
+        for name in result["collected"].get("kept", []) + result["collected"].get("conflicts", []):
+            if outputs[name].get("change") != "deleted":
+                paths.add(dest / "outputs" / name)
     commands = {r["command"] for r in report["hooks"] if r["exitCode"] == 0}
     if "python3 examples/tools/build.py --index-only" in commands:
         paths.update(ROOT / p for p in collectors_own()[1:] if (ROOT / p).is_file())
@@ -5780,8 +5717,6 @@ def ignored_untracked(names):
 
 
 def collect_locked(args, config, receipts):
-    spool = config["runner"]["state_dir"]
-    batch.assembly_records.recover_pending(spool)
     if getattr(args, "reindex", False):
         write_index()
         repaired = batch.rebuild_views(ROOT, sys.modules[__name__])
@@ -5795,8 +5730,7 @@ def collect_locked(args, config, receipts):
     if args.ids:
         ids = [i for i in ids if i in set(args.ids)]
     else:  # a cancelled job runs again; collect it only by name
-        ids = [i for i in ids if (spool / "assembly-attempts" / i).is_dir() or
-               json.loads((state / i / "result.json").read_text()).get("status") != "cancelled"]
+        ids = [i for i in ids if json.loads((state / i / "result.json").read_text()).get("status") != "cancelled"]
     say = (lambda *a, **k: None) if args.json else print   # with --json the report is the one thing printed
     if getattr(args, "release_staged", False):
         return release_admitted(args, ids, state, config, say)
@@ -5823,41 +5757,14 @@ def collect_locked(args, config, receipts):
         dest = layout.new_result(ROOT, job_id)  # beside its job: flat for a flat job, in the day's shard for a sharded one
         capture = originals()
         staged_digest = sha256((src / "result.json").read_bytes())
-        try:
-            record = batch.assembly_records.seal(ROOT, src, result, show) if batch.assembly_records.identity(result["job"]["spec"]) else None
-        except (KeyError, OSError, TypeError, ValueError) as exc:
-            # Leave the original staged bytes and runner claim disposition intact. Other cases can publish.
-            incident = {"job": job_id, "receiptSha256": staged_digest, "status": "integrity failure", "why": str(exc)}
-            batch.immutable.publish(ROOT / batch.assembly_records.ROOT / "integrity" / job_id / (staged_digest + ".json"),
-                                    batch.immutable.encoded(incident))
-            report.setdefault("integrityFailures", []).append(incident)
-            say(f"{job_id}: publication withheld: {exc}")
-            continue
-        if record:
-            if (dest / "result.json").is_file():
-                current = json.loads((dest / "result.json").read_bytes()).get("attempt") or {}
-                if current.get("number", 0) > record["number"]:
-                    notice = ROOT / batch.assembly_records.ROOT / "notifications" / record["producer"] / (record["attempt"] + ".json")
-                    if not notice.is_file():
-                        batch.assembly_records.notify(ROOT, record, result)
-                    batch.assembly_records.acknowledge(spool, record)
-                    if keep_staged:
-                        (src / COLLECTED_MARK).touch()
-                        report["stagedKept"].append(job_id)
-                    else:
-                        release_staged(capture, config, job_id, src, dest, result, result)
-                    note_collected(config["runner"]["state_dir"], job_id)
-                    continue
         if already_collected(dest, staged_digest):
             # An earlier collect wrote this very result and was stopped before it released the staged one (after
             # its files were written, or after they were committed). The tree keeps what it has, to the byte, so
             # nothing is published a second time; only the release is left to do.
             kept_result = json.loads((dest / "result.json").read_text())
-            batch.assembly_records.notify(ROOT, record, kept_result)
             if capture and not (src / COLLECTED_MARK).exists():  # stopped between writing the result and sealing it
                 capture.after_collect(ROOT, config["runner"]["state_dir"], job_id, dest, kept_result)
             note_collected(config["runner"]["state_dir"], job_id)    # in the tree, by a collect stopped before it could say so
-            batch.assembly_records.acknowledge(spool, record)
             if keep_staged:
                 (src / COLLECTED_MARK).write_text(iso(now()) + "\n")
                 report["stagedKept"].append(job_id)
@@ -5898,10 +5805,7 @@ def collect_locked(args, config, receipts):
                 applied.append(rel)
             elif current == source:
                 current_path.parent.mkdir(parents=True, exist_ok=True)
-                if record and rel.startswith("verification/test-costs/observations/"):
-                    batch.immutable.publish(current_path, new)
-                else:
-                    current_path.write_bytes(new)
+                current_path.write_bytes(new)
                 applied.append(rel)
             else:
                 conflicts.append(rel)
@@ -5917,9 +5821,8 @@ def collect_locked(args, config, receipts):
         if diff_kept:
             result["collected"]["changesDiff"] = diff_kept
         if conflicts:
-            action = ("integrate the retained patch against its recorded base" if record else "rerun the job on the newer commit")
             result["attention"].append(f"{len(conflicts)} output(s) changed in the working copy since the job's commit and were "
-                                       f"not applied (kept under outputs/): {action}")
+                                       "not applied (kept under outputs/): rerun the job on the newer commit")
         if "$schema" in result:
             result["$schema"] = schema_ref(dest / "result.json", "result.schema.json", result.get("schema") == RESULT_SCHEMA_V2)
         write_json(dest / "result.json", result)
@@ -5934,12 +5837,10 @@ def collect_locked(args, config, receipts):
             except Exception as e:  # noqa: BLE001  a measurement never fails a collect
                 result["collected"].pop("disk", None)
                 print(f"({job_id}: its disk use was not measured: {e})", file=sys.stderr)
-        batch.assembly_records.notify(ROOT, record, result)
         note_collected(config["runner"]["state_dir"], job_id)    # in the tree from here on, and owed a commit
         if capture:
             capture.after_collect(ROOT, config["runner"]["state_dir"], job_id, dest, result)
         (src / COLLECTED_MARK).write_text(iso(now()) + "\n")  # written and sealed: only the release is left
-        batch.assembly_records.acknowledge(spool, record)
         if keep_staged:
             report["stagedKept"].append(job_id)
         else:
@@ -5958,7 +5859,6 @@ def collect_locked(args, config, receipts):
                                     "conclusion": (result.get("conclusion") or {}).get("verdict"), "attention": result["attention"]})
         say(f"{job_id}: {result['status']}: applied {len(applied)}, conflicts {len(conflicts)}, kept {len(kept)}")
     write_index()
-    batch.assembly_records.recover_pending(spool)
     earlier = []
     for job_id in collected_not_committed(config["runner"]["state_dir"]):
         if keep_requested and args.ids and job_id not in args.ids:
@@ -6027,7 +5927,7 @@ def collect_locked(args, config, receipts):
     if args.json:
         report["pruned"] = {"workDirectories": len(pruned), "bytes": sum(n for _, n in pruned)}
         if keep_requested:
-            report["inventory"] = keeper_inventory(report, spool)
+            report["inventory"] = keeper_inventory(report, config["runner"]["state_dir"])
         print(json.dumps(report, indent=2, ensure_ascii=False))
     if os.environ.get("ITL_EVENT_CLI"):
         try:
@@ -6100,7 +6000,7 @@ def collected_not_committed(state_dir, forget=False):
     for job_id in noted:
         folder = layout.find_result(ROOT, job_id)
         if folder and (folder / "result.json").exists():
-            files[job_id] = collection_files(Path(state_dir) / "results" / job_id, folder)
+            files[job_id] = folder / "result.json"
     committed = admitted_receipts(files)
     owed = [job for job in files if job not in committed]
     if forget and owed != noted:
@@ -6109,30 +6009,6 @@ def collected_not_committed(state_dir, forget=False):
         else:
             path.unlink(missing_ok=True)
     return owed
-
-
-def collection_files(src, dest):
-    """The current receipt, or an older assembly attempt kept beside a newer receipt."""
-    current = dest / "result.json"
-    if (src / AWAITING_ADMISSION).exists() and (src / "result.json").exists():
-        try:
-            staged = json.loads((src / "result.json").read_bytes())
-            attempt = staged.get("attempt") or {}
-            scope = batch.assembly_records.identity(staged["job"]["spec"])
-            latest = (json.loads(current.read_bytes()).get("attempt") or {}).get("number", 0)
-        except (OSError, KeyError, TypeError, ValueError, AttributeError):
-            return []  # incomplete evidence cannot authorize release or hide other jobs
-        if scope:
-            if not batch.assembly_records.safe(attempt.get("id")):
-                return []
-            folder = ROOT / batch.assembly_records.ROOT
-            token = attempt["id"]
-            evidence = [folder / "attempts" / src.name / token / "receipt.json",
-                        folder / "notifications" / scope["producer"] / (token + ".json")]
-            if latest > attempt.get("number", 0):
-                return evidence
-            return [current, *evidence]
-    return [current]
 
 
 def admitted_receipts(files):
@@ -6144,10 +6020,10 @@ def admitted_receipts(files):
                            git("rev-parse", "--verify", "-q", "refs/itl/writer/v1/base", check=False).returncode != 1):
         raise RuntimeError("cannot resolve the writer line for result admission")
     tip = ref.stdout.strip() or default_rev()
-    paths = {path: path.relative_to(ROOT).as_posix() for group in files.values() for path in group}
-    admitted = show_many(tip, paths.values())
-    return {job: admitted[paths[group[0]]] for job, group in files.items()
-            if group and all(p.is_file() and admitted[paths[p]] == p.read_bytes() for p in group)}
+    names = {job: path.relative_to(ROOT).as_posix() for job, path in files.items()}
+    admitted = show_many(tip, names.values())
+    return {job: admitted[names[job]] for job, path in files.items()
+            if path.is_file() and admitted[names[job]] == path.read_bytes()}
 
 
 def release_admitted(args, ids, state, config, say):
@@ -6156,7 +6032,7 @@ def release_admitted(args, ids, state, config, say):
         src = state / job
         dest = layout.find_result(ROOT, job)
         if (src / COLLECTED_MARK).is_file() and dest and (dest / "result.json").is_file():
-            files[job] = collection_files(src, dest)
+            files[job] = dest / "result.json"
     committed = admitted_receipts(files)
     capture = originals()
     failed = False
@@ -6167,12 +6043,9 @@ def release_admitted(args, ids, state, config, say):
         raw = (src / "result.json").read_bytes()
         staged = json.loads(raw)
         if job in committed and staged.get("id") == job:
-            receipt = files[job][0]
             kept = json.loads(committed[job])
-            matches = ((kept.get("collected") or {}).get("staged") == sha256(raw) if receipt.name == "result.json"
-                       else committed[job] == raw)
-            if kept.get("id") == job and matches:
-                released = release_staged(capture, config, job, src, receipt.parent, kept, staged)
+            if kept.get("id") == job and (kept.get("collected") or {}).get("staged") == sha256(raw):
+                released = release_staged(capture, config, job, src, files[job].parent, kept, staged)
                 rows.append({"id": job, "released": bool(released)})
                 say(f"{job}: staged result {'released' if released else 'set aside, not sealed'}")
                 failed |= not released
@@ -6562,7 +6435,7 @@ def register_storage_needs(runner, job):
     router = storage.Router.from_runner(runner)
     if router:
         try:
-            router.queued(job, storage.worker_access(batch.assembly_records.identity(job)))
+            router.queued(job)
         except (storage.Held, OSError) as exc:
             print(f"storage waiting for {job['id']}: {exc}", file=sys.stderr)
 
@@ -6816,36 +6689,26 @@ def cmd_submit(args):
         job["expected"] = "; ".join(expected)
     if args.stop_on_failure is not None:
         job["stopOnFailure"] = args.stop_on_failure == "yes"
-    scope = batch.assembly_records.worker(ROOT)
-    if scope:
-        if not v2:
-            sys.exit("a project worker's job needs a purpose to bind its producer and outputs")
-        batch.assembly_records.attach(job, scope)
     setup_submission(job)
-    scoped = batch.assembly_records.identity(job)
     stamp_format(job)                 # the level of the job format it needs, where that is above the first
     if not supplied_id:
-        stamp = job["id"]
-        if scoped:
-            pair = json.loads((ROOT / scoped["case"] / "comparison.json").read_bytes())
-            stamp = batch.stamp(pair["submittedAt"]) + "-" + slug(title)
         work = (batch.work_identity(job) if v2 else sha256(json.dumps(
             {k: v for k, v in job.items() if k not in ("id", "submitted", "$schema")}, sort_keys=True).encode()))
-        job["id"] = stamp + "-" + work[:12]
+        job["id"] += "-" + work[:12]
     job.pop("$schema", None)
     problems = validate(job, "job.schema.json")
     if problems:
         sys.exit("not a valid job:\n  " + "\n  ".join(problems))
     path = layout.new_job(ROOT, job["id"])
     job = ordered({"$schema": schema_ref(path, "job.schema.json", v2), **job})
-    immutable_id = bool(scoped or not supplied_id)
+    immutable_id = not supplied_id
     if not args.dry_run:
         # Planning can probe the host. Do that before taking the shared publication lock.
         config = load_config()
         p = plan(job, config)
     attempt = None if args.dry_run else begin_submission(job)
     # Check for conflicts before publishing any operations. Keep the job last so a visible request has its inputs.
-    lock = batch.assembly_records.collector_lock(ROOT / "verification/.state/submission")
+    lock = batch.immutable.publication_lock(ROOT / "verification/.state/submission")
     with nullcontext() if args.dry_run else lock:
         existing = path.exists()
         if existing and not immutable_id and not args.force:
@@ -6896,6 +6759,8 @@ def cmd_resubmit(args):
     if old_path is None:
         sys.exit(f"{layout.job_rel(args.id)} not found (nor in its day's shard)")
     old = json.loads(old_path.read_text())
+    if "proof-line" in (old.get("labels") or {}):
+        sys.exit(f"{args.id}: {RETIRED_LINE}. Submit the work as a new job if it is still wanted")
     job = copy.deepcopy(old)
     at = now()
     job["id"] = new_id(job["title"], at)

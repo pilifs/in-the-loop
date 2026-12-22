@@ -358,13 +358,10 @@ def job_rows(root, view, now, owners, runs, service):
 
     local = [row for row in view["jobs"] if keeper._local_finish(row)]
     deadline = None
-    staging = Path((view.get("snapshot") or {}).get("stateDir") or root / "verification/.state") / "assembly-staging"
-    staged = next(staging.glob("*/*/result.json"), None)
-    if local or staged or view.get("collectedNotCommitted") or view.get("stagedForRelease"):
+    if local or view.get("collectedNotCommitted") or view.get("stagedForRelease"):
         stamp = datetime.fromtimestamp(now, timezone.utc)
         # Same predicates as collection_due with the observer's clock.
-        settling = (keeper.batch_settling(view, now=stamp) and not keeper.closing_phase(root, view["jobs"])
-                    and not staged)
+        settling = keeper.batch_settling(view, now=stamp) and not keeper.closing_phase(root, view["jobs"])
         if settling:
             deadline = min(datetime.fromisoformat(j["result"]["finishedAt"]).timestamp()
                            for j in local) + keeper.COLLECTION_WINDOW
@@ -396,10 +393,9 @@ def job_rows(root, view, now, owners, runs, service):
         producer, batch = keeper._identity(job)
         producer = name(producer)
         batch_row = name(job["batch"].get("row")) if isinstance(job.get("batch"), dict) else None
-        member, prep_gen = _one(labels, "proof-generation"), _one(labels, "early-setup")
+        prep_gen = _one(labels, "early-setup")
         owner = owners.get(producer, {})
-        stale = bool(owner and ((member and member != str(owner.get("generation"))) or
-                               (prep_gen and prep_gen != owner.get("preparationGeneration"))))
+        stale = bool(owner and prep_gen and prep_gen != owner.get("preparationGeneration"))
         if stale:
             owner = {}
         result, claim = job.get("result") or {}, job.get("claim") or {}
@@ -416,7 +412,7 @@ def job_rows(root, view, now, owners, runs, service):
         if successors:
             group, reason, who = "settled", "superseded", "producer"
         elif stale:
-            group, reason, who = "attention", "member generation changed", "watcher"
+            group, reason, who = "attention", "setup generation changed", "watcher"
         elif state in ("collected", "recorded-elsewhere"):
             # A receipt from an archived campaign remains discoverable by ID.
             # Only current producers and open keeper issues can alert.
@@ -461,7 +457,7 @@ def job_rows(root, view, now, owners, runs, service):
             reason = "prerequisite"
         rows.append(item("job/" + identity, group, who, state, reason, f"{JOBS} {identity}",
                          job=identity, producer=producer, run=producer, brief=owner.get("brief"),
-                         generation=member or owner.get("generation"),
+                         generation=owner.get("generation"),
                          phase=owner.get("phase"), batch=name(batch), batchRow=batch_row, preparationGeneration=prep_gen,
                          leg=generation(submitted.get("leg")), currentLeg=None if stale else runs.get(producer),
                          attempt=name(attempt.get("id")), attemptNumber=generation(attempt.get("number")),

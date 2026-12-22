@@ -74,21 +74,6 @@ def prepared(root, case, *, extra=(), inputs=None):
     pair = load(root / name / "comparison.json")
     if project_pr.folder(pair) != name:
         raise ValueError("case folder and comparison disagree")
-    # The collector can have received the results on the canonical line while
-    # the agent still owns a private parent. Use the existing two-pin reader.
-    import writer_workspace
-    if ((authority := writer_workspace.configured(root))
-            and writer_workspace.jj(root, "workspace", "list", "-T", "if(current_workspace, name)").startswith("proof-line-")):
-        import writer_staging
-        from commit_writer import LINE
-        prepared_pin, _ = writer_staging.current(authority)
-        with writer_staging.candidate(authority, prepared_pin, authority.ref(LINE), name, inputs=inputs) as (members, review, _):
-            if review.get("state") != "reported":
-                raise ValueError("review pending. Recheck the worklist when the receipts arrive")
-            stage = members.parents[len(name.parts) - 1]
-            with visible_case(root, name, stage, extra=extra) as local:
-                yield local
-        return
     with scratch("finding-preview-") as tmp:
         dest = Path(tmp)
         frozen, stage = dest / "input", dest / "prepared"

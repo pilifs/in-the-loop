@@ -507,7 +507,7 @@ class KeeperDecisions(unittest.TestCase):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.run = run_record.Run(self.root, "boot")
         self.run.update(verification="on", memberGeneration=2, legs=[{}], setup={"record": "setup.md"})
-        self.row = {"id": "one", "state": "queued", "labels": {"proof-producer": ["boot"], "proof-generation": ["2"]}}
+        self.row = {"id": "one", "state": "queued", "labels": {"proof-producer": ["boot"]}}
         self.status = {"jobs": [self.row], "runner": {"atWork": False}}
         self.enterContext(mock.patch.object(queue_keeping, "queue", return_value=self.status))
         self.enterContext(mock.patch.object(queue_keeping, "nudge", return_value="nudged"))
@@ -651,46 +651,8 @@ class KeeperDecisions(unittest.TestCase):
         self.assertEqual([r["id"] for r in out["collected"]], ["one"])
         self.assertEqual(keeper_receipts.read(self.root)["mail"], {"other": {"two": None}})
 
-    def test_a_watcher_acknowledges_only_the_attempts_in_its_flushed_report(self):
-        import single_run
-
-        inbox = self.root / "verification/assembly/notifications/boot"
-        inbox.mkdir(parents=True)
-
-        def deliver(attempt, status):
-            (inbox / f"{attempt}.json").write_text(json.dumps(dict(
-                job="one", case="sample", generation="2", attempt=attempt, status=status, receiptSha256=attempt)))
-
-        deliver("first", "passed")
-        self.status["jobs"] = []
-        with mock.patch.object(sys, "stdout") as broken, self.assertRaises(BrokenPipeError):
-            broken.flush.side_effect = BrokenPipeError
-            single_run.cmd_collect(self.run)
-        self.assertFalse(self.run.read().get("assemblyDelivered"))
-
-        def between_polls(_):
-            self.assertFalse(self.run.read().get("assemblyDelivered"))
-            deliver("second", "failed")
-
-        def flush():
-            self.assertFalse(self.run.read().get("assemblyDelivered"))
-            deliver("later", "passed")
-
-        with (mock.patch.object(sys, "stdout", io.StringIO()) as output,
-              mock.patch.object(output, "flush", side_effect=flush),
-              mock.patch.object(queue_keeping, "left", side_effect=[1, 0]),
-              mock.patch.object(time, "sleep", side_effect=between_polls)):
-            self.assertEqual(single_run.cmd_jobs(self.run, 60), 0)
-        came = json.loads(output.getvalue())["came"]
-        self.assertEqual([r["attempt"] for item in came for r in item["collected"]], ["first", "second"])
-        self.assertEqual(came[1]["attention"][0]["attempt"], "second")
-        self.assertEqual(self.run.read()["assemblyDelivered"], ["first", "second"])
-        self.assertEqual(queue_keeping.collect(self.run)["collected"][0]["attempt"], "later")
-        self.assertIsNone(queue_keeping.collect(self.run))
-
     def test_service_denies_ambiguous_outdated_stopped_and_unowned_work(self):
-        for fields in ({"verification": "off"}, {"verification": "on", "memberGeneration": 3},
-                       {"memberGeneration": 2, "stopAsked": True}):
+        for fields in ({"verification": "off"}, {"verification": "on", "stopAsked": True}):
             self.run.update(**fields)
             self.assertEqual(self.serve()["outcomes"][0]["state"], "deferred")
         self.run.update(stopAsked=False)

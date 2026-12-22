@@ -199,7 +199,7 @@ class Projection(unittest.TestCase):
                              {"id": "running", "state": "running"}, {"id": "queued", "state": "waiting"},
                              {"id": "superseded", "state": "queued", "supersededBy": ["here"]},
                              {"id": "moved", "state": "queued",
-                              "labels": {"proof-producer": ["prep"], "proof-generation": ["stale"]}}]}
+                              "labels": {"proof-producer": ["prep"], "early-setup": ["stale"]}}]}
             def observe():
                 rows, meta = work.job_rows(Path(folder), view, 80, {"prep": {"generation": "new"}}, {}, {})
                 self.assertEqual(meta["runner"], "other workspace")
