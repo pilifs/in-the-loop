@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Tests for the settings a brief has by its kind (brief_queue.py, KINDS: llm-dlc/loops/brief-kinds.json): which
-settings a brief or a Proof Workflow phase is started with when nothing is given with its entry, that an entry's own
-still win, that `previous` is the last session of the same kind and client, that an entry queued before the kinds'
+settings a brief is started with when nothing is given with its entry, that an entry's own still win, that `previous` is the last session of the same kind and client, that an entry queued before the kinds'
 file resolves as it always did, and that a run's record names its kind and its settings.
 Run: python3 llm-dlc/tools/test_queue_kinds.py
 In process: no run is started (the run tool is a stand-in), no model is called, and nothing touches this repository,
@@ -32,32 +31,20 @@ A, B, X = (f"{c * 8}-{c * 4}-{c * 4}-{c * 4}-{c * 12}" for c in "abd")  # made-u
 KINDS = {"schema": brief_queue.KINDS_SCHEMA, "kinds": {
     "pull-requests": {"for": "proving pull requests", "settings": {
         "client": "codex", "model": "gpt-made-up-prs", "effort": "max", "session": "previous", "setup": "claude-made-up-setup",
-        "setupEffort": "medium", "prompt": "aspirational", "generateClient": "codex", "generate": "gpt-made-up-author",
-        "generateEffort": "ultra", "generateSession": "previous", "generateCompactAt": "500k"}},
+        "setupEffort": "medium", "prompt": "aspirational"}},
     "product": {"for": "the tooling", "settings": {
         "client": "claude", "model": "claude-made-up-product", "effort": "high", "session": "previous", "setup": "none",
-        "prompt": "aspirational-product"}},
-    "proof-generate": {"for": "a case's author", "settings": {"generateClient": "codex", "generate": "gpt-made-up-case-author",
-                                                              "generateEffort": "xhigh", "generateCompactAt": "400k"}},
-    "proof-setup": {"for": "a case's setup", "settings": {"setup": "claude-made-up-case-setup", "setupEffort": "low"}},
-    "proof-domain": {"for": "a case's proof", "settings": {"client": "codex", "model": "gpt-made-up-case", "effort": "high",
-                                                          "prompt": "project"}}}}
+        "prompt": "aspirational-product"}}}}
 
 
 def as_before(defaults: dict, entry: dict) -> dict:
     """An entry's settings as brief_queue.effective resolved them until the kinds' file (its code of 2026-12-04, kept
     here as the oracle): the queue's defaults under the entry's own, and nothing between."""
     s = {**brief_queue.DEFAULTS, **defaults, **entry.get("settings", {})}
-    if entry.get("generatedBy"):
-        s.update(prompt="project", generate="none")
-        if entry.get("project") and s["setup"] == "none":
-            s["setup"] = single_run.SETUP_MODEL
-    elif entry.get("project") and s["generate"] == "none":
-        s["generate"] = single_run.GENERATE_MODEL
-    kind = s["kind"] if s.get("kind") in brief_queue.KIND_PROMPT else entry.get("kind")
-    s["kind"] = kind if kind in brief_queue.KIND_PROMPT else "pull-requests"
-    if s["prompt"] == brief_queue.BY_KIND:
-        s["prompt"] = brief_queue.KIND_PROMPT[s["kind"]]
+    kind = s["kind"] if s.get("kind") in brief_queue.queue_settings.KIND_PROMPT else entry.get("kind")
+    s["kind"] = kind if kind in brief_queue.queue_settings.KIND_PROMPT else "pull-requests"
+    if s["prompt"] == brief_queue.queue_settings.BY_KIND:
+        s["prompt"] = brief_queue.queue_settings.KIND_PROMPT[s["kind"]]
     return s
 
 
@@ -79,7 +66,6 @@ class World(unittest.TestCase):
         self.briefs.mkdir()
         (self.briefs / "tool-brief.md").write_text("# Make the tool refuse what it cannot read\n\nIt should say why.\n")
         (self.briefs / "other-brief.md").write_text("# Make the tool say more\n\nIn its report.\n")
-        (self.briefs / "prs.md").write_text("- https://github.com/made/up/pull/1\n- https://github.com/made/up/pull/2\n")
         (self.briefs / "campaign-brief.md").write_text("# A campaign\n\nProve https://github.com/made/up/pull/7 and its neighbours.\n")
         self.started, self.commits = [], []
 
@@ -178,18 +164,8 @@ class ABriefRunsWithItsKindsSettings(World):
         self.assertEqual((reported["run"], reported["ranWith"]["kind"], reported["ranWith"]["settings"]["model"], reported["ranWith"]["from"]["model"]),
                          ("tool", "product", "claude-made-up-product", "kind product"))
 
-    def test_a_list_of_pull_requests_and_a_brief_that_proves_them_run_with_their_own(self):
-        self.add("prs.md")
-        command, run, args, record = self.next()
-        self.assertEqual((command, run), ("generate", "prs-generate"))
-        self.assertEqual(self.given(args, "--client", "--model", "--effort", "--compact-at"),
-                         ("codex", "gpt-made-up-author", "ultra", "500k"))
-        self.assertEqual((record["kind"], record["phase"], record["from"]["generate"]), ("pull-requests", "generate", "kind pull-requests"))
-        self.assertEqual(self.entry("prs")["auto"], ["generate"], "`add` put the model there: nobody gave it")
-        root = self.root
-        self.setUp()  # another queue: a brief that names a pull request in a sentence
-        shutil.rmtree(root, True)
-        self.add("campaign-brief.md")
+    def test_a_brief_that_proves_pull_requests_runs_with_their_own(self):
+        self.add("campaign-brief.md")  # it names a pull request in a sentence
         command, run, args, record = self.next()
         self.assertEqual((command, run, self.given(args, "--client", "--model", "--effort")), ("setup", "campaign-setup", ("claude", "claude-made-up-setup", "medium")))
         self.assertEqual((record["kind"], record["settings"], record["from"]),
@@ -202,12 +178,6 @@ class ABriefRunsWithItsKindsSettings(World):
         self.assertTrue(Path(args[args.index("--prompt-file") + 1]).read_text().startswith("First of aspirational: "))
 
     def test_an_entrys_own_setting_still_wins_and_the_queues_default_stands_under_the_kinds(self):
-        data = brief_queue.read(self.root)
-        data["kinds"]["product"]["proofModes"] = {"named-brief": "two-pr-fork"}
-        named = {"name": "named-brief", "kind": "product", brief_queue.SETTINGS_BY: "kind"}
-        self.assertEqual(brief_queue.resolved(data, named)[0]["proofMode"], "two-pr-fork")
-        self.assertEqual(brief_queue.resolved(data, {**named, "settings": {"proofMode": "single-parent"}})[0]["proofMode"],
-                         "single-parent")
         self.assertEqual(self.queue("defaults", "effort=low", "memory=7G")[0], 0)  # the queue's defaults: under a kind's
         self.add("tool-brief.md", "effort=xhigh", "session=new")
         command, run, args, record = self.next()
@@ -218,13 +188,6 @@ class ABriefRunsWithItsKindsSettings(World):
         data = brief_queue.read(self.root)
         s, origin = brief_queue.resolved(data, {"name": "x", "kind": "product", "settings": {}, brief_queue.SETTINGS_BY: "kind"})
         self.assertEqual((s["effort"], origin["effort"], s["memory"], origin["memory"]), ("high", "kind product", "7G", "queue"))
-        # `generate MODEL` typed with the entry is its own; `--generate` alone, or a list, leaves it to the kind.
-        self.add("prs.md", "generate=gpt-made-up-typed")
-        (self.briefs / "notes.md").write_text("# Notes to plan from\n\nWhat the tool could do next.\n")
-        self.add("notes.md", "--generate", "generateKind=product-planning")
-        typed, planned = self.entry("prs"), self.entry("notes")
-        self.assertEqual((typed.get("auto"), brief_queue.effective(data, typed)["generate"]), (None, "gpt-made-up-typed"))
-        self.assertEqual((planned["auto"], planned["settings"]["generate"]), (["generate"], single_run.GENERATE_MODEL))
 
     def test_a_kinds_change_reaches_an_entry_queued_under_the_kinds_and_none_queued_before(self):
         self.add("tool-brief.md")
@@ -250,9 +213,6 @@ class ABriefRunsWithItsKindsSettings(World):
         self.assertEqual((self.given(args, "--client", "--model"), record["kind"]), (("codex", "gpt-made-up-campaign"), "campaign"))
         self.assertTrue(Path(args[args.index("--prompt-file") + 1]).read_text().startswith("First of aspirational-product: "))
         code, out, err = self.queue("add", self.briefs / "other-brief.md", "kind=research")
-        self.assertEqual(code, 1)
-        self.assertIn("kind is pull-requests, product, campaign or auto", err)
-        code, out, err = self.queue("set", "tool", "kind=proof-domain")  # a phase of the Proof Workflow is not a kind of brief
         self.assertEqual(code, 1)
         self.assertIn("kind is pull-requests, product, campaign or auto", err)
 
@@ -281,12 +241,10 @@ class PreviousIsTheLastSessionOfTheSameKindAndClient(World):
     def test_a_queue_from_before_sessions_were_kept_by_kind_gives_its_session_to_the_kind_that_last_ran_with_the_client(self):
         campaign = {"name": "campaign-before", "state": "done", "source": "c.md", "copy": "c.md", "done": ["domain-start", "domain-land"],
                     "runs": {}, "kind": "pull-requests", "settings": {"client": "claude", "model": "claude-made-up-x"}}
-        # A Proof Workflow phase ran later with the same client: it had a session of its own, and is not counted.
-        case = {**campaign, "name": "case", "project": "verification/projects/made/up/1/abc"}
         (self.root / brief_queue.QUEUE).write_text(json.dumps({"defaults": {}, "lastSession": X, "lastSessionClient": "claude",
-                                                               "lastSessions": {"claude": X}, "entries": [campaign, case]}))
+                                                               "lastSessions": {"claude": X}, "entries": [campaign]}))
         data = brief_queue.read(self.root)
-        self.assertEqual(brief_queue.last_kind_of(data, "claude"), "pull-requests")
+        self.assertEqual(brief_queue.queue_state.last_kind_of(data, "claude"), "pull-requests")
         self.assertEqual((brief_queue.previous_session(data, "claude", "pull-requests"), brief_queue.previous_session(data, "claude", "product")),
                          (X, None))
         self.assertIsNone(self.run_of("tool-brief.md"), "the product brief starts a new session")
@@ -314,9 +272,9 @@ class PreviousIsTheLastSessionOfTheSameKindAndClient(World):
         self.assertEqual(self.queue("defaults", "--last-session", X, "--last-session-client", "claude")[0], 0)
         data = brief_queue.read(self.root)
         self.assertEqual([brief_queue.previous_session(data, "claude", k) for k in ("product", "pull-requests")], [X, X])
-        code, out, err = self.queue("defaults", "--last-session", A, "--kind", "proof-domain")
+        code, out, err = self.queue("defaults", "--last-session", A, "--kind", "campaign")
         self.assertEqual(code, 1)
-        self.assertIn("a phase of the Proof Workflow starts in a session of its own", err)
+        self.assertIn("--last-session --kind names a kind of brief (pull-requests, product)", err)
 
 
 class AnEntryQueuedBeforeKeepsItsSettings(World):
@@ -330,15 +288,8 @@ class AnEntryQueuedBeforeKeepsItsSettings(World):
         {"name": "campaign", "kind": "pull-requests", "settings": {"prompt": "aspirational-product"}},
         {"name": "no-kind", "settings": {}},
         {"name": "no-kind-held", "settings": {"holdAfter": "yes", "session": "new"}},
-        {"name": "planning", "kind": "product", "brief": "llm-dlc/loops/planning-brief.md",
-         "settings": {"generateKind": "product-planning", "generateSession": "new", "generate": "gpt-6.2-astra"}},
-        {"name": "list", "kind": "pull-requests", "brief": "llm-dlc/loops/list-brief.md", "settings": {"generate": "gpt-6.2-astra"}},
-        {"name": "list-brief", "kind": "pull-requests", "generatedBy": "list", "settings": {"generate": "none"}},
-        {"name": "case", "kind": "pull-requests", "project": "verification/projects/made/up/1/abc", "brief": "llm-dlc/loops/case-brief.md",
-         "settings": {"generate": "gpt-6.2-astra"}},
-        {"name": "case-brief", "kind": "pull-requests", "project": "verification/projects/made/up/1/abc", "generatedBy": "case",
-         "settings": {"generate": "none"}},
-        {"name": "case-direct", "project": "verification/projects/made/up/2/abc", "settings": {}},
+        # A brief admitted while generation runs were still there says that it needs none, which means nothing any more.
+        {"name": "says-no-generation", "kind": "product", "settings": {"generate": "none"}},
     ]
 
     def test_every_shape_of_the_real_queue_resolves_to_exactly_what_it_did(self):
@@ -349,82 +300,8 @@ class AnEntryQueuedBeforeKeepsItsSettings(World):
             self.assertEqual(set(data["kinds"]), set(KINDS["kinds"]), "the kinds' file is there, and read")
             for entry in data["entries"]:
                 s, origin = brief_queue.resolved(data, entry)
-                self.assertEqual(s, as_before(defaults, entry), entry["name"])
+                self.assertEqual(s, {k: v for k, v in as_before(defaults, entry).items() if k != "generate"}, entry["name"])
                 self.assertFalse([k for k, v in origin.items() if v.startswith("kind ") and k != "prompt"], entry["name"])
-
-    def test_the_brief_of_a_list_queued_before_resolves_as_its_list_does(self):
-        lists = self.root / "lists"
-        lists.mkdir()
-        (lists / "old.md").write_text("- https://github.com/made/up/pull/1\n")
-        (self.root / "llm-dlc/loops/old-brief.md").write_text("# The brief\n\nhttps://github.com/made/up/pull/1 is proved so.\n")
-        (self.root / brief_queue.QUEUE).write_text(json.dumps({"defaults": {}, "entries": [
-            {"name": "old", "state": "generate", "source": str(lists / "old.md"), "copy": "llm-dlc/loops/old.md", "kind": "pull-requests",
-             "done": ["generate-start", "generate-land"], "runs": {"generate": "old-generate"}, "settings": {"generate": "gpt-6.2-astra"},
-             "brief": "llm-dlc/loops/old-brief.md", "beside": str(lists / "old-brief.md"), "pullRequests": ["made/up#1"]}]}))
-        with brief_queue.locked(self.root) as data:
-            brief_queue.written_brief(self.root, data, data["entries"][0])
-            made = next(e for e in data["entries"] if e["name"] == "old-brief")
-            self.assertNotIn(brief_queue.SETTINGS_BY, made)
-            self.assertEqual(brief_queue.effective(data, made), as_before({}, made))
-
-
-class TheProofWorkflowsPhases(World):
-    def case(self, data: dict, **more) -> dict:
-        seed = self.briefs / "prs.md"
-        made = brief_queue.make_entry(self.root, data, seed, name="case", over={"generate": single_run.GENERATE_MODEL}, auto=("generate",))
-        made.update(project="verification/projects/made/up/1/abc", **more)
-        return made
-
-    def test_a_case_queued_under_the_kinds_has_each_phases_settings_and_a_change_reaches_it(self):
-        with brief_queue.locked(self.root) as data:
-            case = self.case(data)
-            child = {"name": "case-brief", "state": "queued", "source": "c.md", "copy": "c.md", "done": [], "runs": {}, "kind": "pull-requests",
-                     "settings": {"generate": "none"}, "generatedBy": "case", "project": case["project"], brief_queue.SETTINGS_BY: "kind"}
-            data["entries"].append(child)
-        data = brief_queue.read(self.root)
-        s, origin = brief_queue.resolved(data, case)
-        self.assertEqual({k: (s[k], origin[k]) for k in ("generate", "generateClient", "generateEffort", "generateCompactAt")},
-                         {"generate": ("gpt-made-up-case-author", "kind proof-generate"), "generateClient": ("codex", "kind proof-generate"),
-                          "generateEffort": ("xhigh", "kind proof-generate"), "generateCompactAt": ("400k", "kind proof-generate")})
-        s, origin = brief_queue.resolved(data, child)
-        self.assertEqual({k: (s[k], origin[k]) for k in ("setup", "setupEffort", "client", "model", "effort", "prompt", "generate")},
-                         {"setup": ("claude-made-up-case-setup", "kind proof-setup"), "setupEffort": ("low", "kind proof-setup"),
-                          "client": ("codex", "kind proof-domain"), "model": ("gpt-made-up-case", "kind proof-domain"),
-                          "effort": ("high", "kind proof-domain"), "prompt": ("project", "kind proof-domain"), "generate": ("none", "workflow")})
-        # The dispatcher starts each phase in a session of its own: the record says that it, not the kind, set it.
-        record = brief_queue.ran_with(child, {**s, "session": "new"}, s, origin, "domain")
-        self.assertEqual((record["kind"], record["settings"]["session"], record["from"]["session"], record["from"]["model"]),
-                         ("proof-domain", "new", "dispatcher", "kind proof-domain"))
-        self.assertEqual(brief_queue.ran_with(child, s, s, origin, "setup")["kind"], "proof-setup")
-        # One command changes a phase's model for every case not yet started; a setting given with a case stands over it.
-        self.assertEqual(self.queue("defaults", "--kind", "proof-setup", "setup=claude-made-up-later")[0], 0)
-        data = brief_queue.read(self.root)
-        self.assertEqual(brief_queue.effective(data, child)["setup"], "claude-made-up-later")
-        self.assertEqual(brief_queue.effective(data, {**child, "settings": {"generate": "none", "setup": "claude-made-up-own"}})["setup"],
-                         "claude-made-up-own")
-        self.assertEqual(brief_queue.effective(data, {**case, "auto": [], "settings": {"generate": "gpt-made-up-typed"}})["generate"],
-                         "gpt-made-up-typed")
-
-    def test_a_phases_session_is_the_dispatchers_and_not_a_setting(self):
-        for kind, pair in (("proof-domain", "session=previous"), ("proof-generate", "generateSession=previous"), ("proof-setup", "client=codex")):
-            code, out, err = self.queue("defaults", "--kind", kind, pair)
-            self.assertEqual(code, 1, pair)
-            self.assertIn(f"the kind {kind} does not settle {pair.split('=')[0]}", err)
-        self.assertIn("starts in a session of its own", self.queue("defaults", "--kind", "proof-domain", "session=previous")[2])
-        self.assertIn("every Proof Workflow case has a setup phase", self.queue("defaults", "--kind", "proof-setup", "setup=none")[2])
-
-    def test_a_product_planning_generated_brief_keeps_its_kinds_prompt_and_explicit_override(self):
-        data = brief_queue.read(self.root)
-        planned = {"name": "plan-brief", "state": "queued", "source": "p.md", "copy": "p.md", "done": [], "runs": {},
-                   "kind": "product", "settings": {"generate": "none"}, "generatedBy": "plan", brief_queue.SETTINGS_BY: "kind"}
-        s, origin = brief_queue.resolved(data, planned)
-        self.assertEqual((s["prompt"], origin["prompt"]), ("aspirational-product", "kind product"))
-        pr_list = {**planned, "name": "list-brief", "kind": "pull-requests"}
-        s2, origin2 = brief_queue.resolved(data, pr_list)
-        self.assertEqual((s2["prompt"], origin2["prompt"]), ("project", "workflow"))
-        override = {**pr_list, "settings": {"generate": "none", "prompt": "aspirational"}}
-        s3, origin3 = brief_queue.resolved(data, override)
-        self.assertEqual((s3["prompt"], origin3["prompt"]), ("aspirational", "entry"))
 
 
 class TheOneCommand(World):
@@ -439,7 +316,6 @@ class TheOneCommand(World):
                            (("effort=ultra",), "is an effort of Codex's alone"),
                            (("prompt=no-such-template",), "no prompt template"),
                            (("memory=7G",), "the kind product does not settle memory"),
-                           (("generate=none",), "whether an entry has one is the entry's own"),
                            (("handover=sometimes",), "handover is compact, new, off")):
             code, out, err = self.queue("defaults", "--kind", "product", *pairs)
             self.assertEqual((code, (self.root / brief_queue.KINDS).read_text()), (1, before), pairs)
@@ -466,7 +342,7 @@ class TheOneCommand(World):
     def test_a_queue_default_that_a_kind_settles_says_so(self):
         code, out, err = self.queue("defaults", "client=claude", "memory=9G")
         self.assertEqual(code, 0)
-        self.assertIn("note: client is settled by the kind(s) pull-requests, product, proof-domain", err)
+        self.assertIn("note: client is settled by the kind(s) pull-requests, product ", err)
         self.assertNotIn("memory is settled", err)
 
     def test_a_runs_agent_does_not_change_what_later_runs_are_started_with(self):
@@ -490,11 +366,9 @@ class TheOneCommand(World):
             self.assertEqual(code, 1)
             self.assertIn(why, err)
 
-    def test_the_kinds_file_of_this_checkout_can_be_taken_and_covers_the_five_kinds(self):
+    def test_the_kinds_file_of_this_checkout_can_be_taken_and_covers_both_kinds(self):
         kinds = brief_queue.load_kinds(REPO)
-        self.assertGreaterEqual(set(kinds), {"pull-requests", "product", *brief_queue.PROOF_KINDS})
-        for name in brief_queue.PROOF_KINDS:  # every setting a phase reads is settled by its kind
-            self.assertEqual(set(kinds[name]["settings"]), set(brief_queue.PROOF_KINDS[name]), name)
+        self.assertGreaterEqual(set(kinds), {"pull-requests", "product"})
         for name in ("pull-requests", "product"):
             self.assertGreaterEqual(set(kinds[name]["settings"]), {"client", "model", "effort", "session", "handover", "handoverCompactAt",
                                                                    "setup", "setupEffort", "prompt"}, name)

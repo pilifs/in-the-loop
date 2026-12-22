@@ -1656,7 +1656,7 @@ def pin_manifest(request: dict, request_path: str) -> dict:
                                   f"--out {shlex.quote(folder + '/released-' + case['case'] + '.json')} {asked}"}],
                 "outputs": [f"{folder}/released-{case['case']}.json"],
                 "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin"}})
-    return batch.family_gate.bind_manifest({"schema": batch.MANIFEST_SCHEMA, "batch": f"{name}-pin", "title": f"Pin the inputs of the setup {name}", "created": request["created"],
+    return batch.setup_permits.bind_manifest({"schema": batch.MANIFEST_SCHEMA, "batch": f"{name}-pin", "title": f"Pin the inputs of the setup {name}", "created": request["created"],
             "submitted": {"by": request.get("askedBy") or "a setup request"},
             "template": {"purpose": "resolve", "labels": {"setup": [name]}, "requires": ["git"],
                          "resources": request.get("pinResources") or defaults},
@@ -2796,7 +2796,7 @@ def tasks_manifest(request: dict, request_path: str, plan: list[dict]) -> dict:
             # A case's own job may have steps that are expected to go on after one failed (a transplant after the two pins).
             **({"stopOnFailure": consumer["stopOnFailure"]} if "stopOnFailure" in consumer else {}),
             "expected": consumer.get("expected") or f"the task runs through with no network on the prepared inputs, at the level {item['level']}"}})
-    return batch.family_gate.bind_manifest({"schema": batch.MANIFEST_SCHEMA, "batch": request["batch"], "title": request.get("title") or f"The tasks of the setup {request['batch']}",
+    return batch.setup_permits.bind_manifest({"schema": batch.MANIFEST_SCHEMA, "batch": request["batch"], "title": request.get("title") or f"The tasks of the setup {request['batch']}",
             "created": request["created"], "submitted": {"by": request.get("askedBy") or "a setup request"},
             "template": {"labels": {"setup": [request["batch"]]}}, "rows": rows})
 

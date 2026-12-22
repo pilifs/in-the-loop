@@ -23,10 +23,10 @@ class Capacity:
         self.active = set()
         self.jobs_by_run = {}
 
-    def configure(self, rules):
-        pass
+    def limits(self):
+        return {"sessions": 4}
 
-    def reserve(self, run, phase, rules, **kwargs):
+    def reserve(self, run, phase, **kwargs):
         self.active.add(run)
 
     def release(self, run):
@@ -50,8 +50,8 @@ class Advance(unittest.TestCase):
             (q, "run_tool", self.controller), (q, "commit", lambda *a, **kw: None),
             (q, "line", lambda root: "a"*40), (q, "landed_bytes", lambda root, path, rev=None: (root/path).read_bytes()),
             (q, "_review_parents", lambda folder: [self.revisions.get(folder, "b"*40)]),
-            (q, "run_state", self.run_state), (q, "gate_file", lambda root: root/"families.json"),
-            (q.run_common, "enclosing_loop", lambda *a: None), (q.proof_line, "HostBudget", lambda root: self.budget),
+            (q, "run_state", self.run_state), (q, "permits_file", lambda root: root/"permits.json"),
+            (q.run_common, "enclosing_loop", lambda *a: None),
             (q.machine_budget, "HostBudget", lambda root: self.budget),
             (q, "onto_line", lambda root, name: name), (q, "prompt_files", lambda *a: ("first", "continue")),
         ):
@@ -63,8 +63,6 @@ class Advance(unittest.TestCase):
             path = self.root / f"{name}.md"
             path.write_text(f"# {name}\n")
             q.add(self.root, path, name, over={"earlySetup": "no" if name == "active" else "yes", "session": "new"})
-        with q.locked(self.root) as data:
-            queue_state.set_queue_fields(data, assembly={"mode": "pipeline", "setup": 3, "sessions": 4})
 
     def run_state(self, root, run):
         if run in self.alive:
@@ -116,14 +114,11 @@ class Advance(unittest.TestCase):
         self.assertEqual(early_dispatch.accept(q, self.root, run)["prepared"], run)
 
     def test_ready_window_rolls_only_at_foreground_and_replays(self):
-        self.budget.spent = lambda run: {"turns": 1, "cents": 12}
         first = self.prepare()
         self.assertEqual(self.entry("one")["runs"], {})
         self.assertEqual(self.poll(), [])
         self.done(first)
-        ledger = q.read(self.root)["assemblyLedger"]
-        self.assertFalse(ledger["phases"][first]["open"])
-        self.assertEqual(ledger["charges"][first], 12)
+        self.assertNotIn(first, self.budget.active)
         second = self.prepare("two")
         self.done(second)
         self.assertEqual(self.poll(), [])
@@ -179,7 +174,7 @@ class Advance(unittest.TestCase):
         for paused in (True, False):
             with q.locked(self.root) as data:
                 queue_state.set_preparation_policy(data, {**early_setup.DEFAULTS, "paused": paused})
-            self.assertEqual(json.loads((self.root/"families.json").read_text())["early"], [] if paused else [permit])
+            self.assertEqual(json.loads((self.root/"permits.json").read_text())["early"], [] if paused else [permit])
         self.done(run)
         with q.locked(self.root) as data:
             e = data["entries"][1]
@@ -208,7 +203,7 @@ class Advance(unittest.TestCase):
         # The old permission must already have been removed at this point.
         with patch.object(early_dispatch, "_publish", side_effect=OSError("interrupted")):
             self.poll()
-        self.assertEqual(json.loads((self.root/"families.json").read_text())["early"], [])
+        self.assertEqual(json.loads((self.root/"permits.json").read_text())["early"], [])
         self.assertEqual(self.entry("one")["preparation"]["state"], "stale")
         self.assertTrue(self.entry("one")["preparation"]["draining"])
         self.assertEqual(len(self.starts), 1)
@@ -325,7 +320,6 @@ class Advance(unittest.TestCase):
         self.poll()
         self.assertNotIn(run, self.budget.active)
         self.assertEqual(self.entry("one")["preparation"]["state"], "blocked")
-        self.assertFalse(q.read(self.root)["assemblyLedger"]["phases"][run]["open"])
         self.assertTrue(all(name != "one" for name, *_ in self.starts))
 
     def test_changed_job_evidence_stops_reuse_and_skip_runs_ordinary_setup(self):
@@ -367,7 +361,7 @@ class Advance(unittest.TestCase):
 
     def withheld_fixture(self):
         from unittest.mock import Mock
-        import family_gate
+        import setup_permits
         name = self.prepare()
         self.ended(name)
         self.poll()
@@ -377,7 +371,7 @@ class Advance(unittest.TestCase):
         key = readiness.key({})
         task = dict(id="job", case="U1", needs=[dict(readiness=key)], batch=dict(id="setup", row="one"),
                     labels=dict(setup=["setup"]))
-        family_gate.attach(task, early_setup.permit(p))
+        setup_permits.attach(task, early_setup.permit(p))
         path = "verification/jobs/job.json"
         verdict = dict(stage="consumer", outcome="gradle-build", key=key, level="tests-run")
         operation = "verification/readiness/" + key + ".json"
@@ -479,28 +473,20 @@ class Advance(unittest.TestCase):
         permit = early_setup.permit(self.entry("one")["preparation"])
         with q.locked(self.root) as data:
             queue_state.set_preparation_policy(data, {**early_setup.DEFAULTS, "paused": True})
-        self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [])
-        # A crash before the selected turn is saved cannot grant foreground priority.
+        self.assertEqual(json.loads((self.root / "permits.json").read_text())["early"], [])
+        # A crash before the turn is saved cannot grant foreground priority.
         work = q.Working(self.root)
-        data = work.data
-        queue_state.transition(data["entries"][0], "remove", "person", "active finished")
-        q.turn(self.root, data, {})
-        gate = json.loads((self.root / "families.json").read_text())
-        self.assertEqual(gate["foreground"], [])
-        self.assertEqual(gate["early"], [])
+        queue_state.transition(work.data["entries"][0], "remove", "person", "active finished")
+        permits = lambda: {k: v for k, v in json.loads((self.root / "permits.json").read_text()).items() if k in ("early", "foreground")}
+        self.assertEqual(permits(), {"early": [], "foreground": []})
         work.save()
-        gate = json.loads((self.root / "families.json").read_text())
-        self.assertEqual(gate["active"], "one")
-        self.assertEqual(gate["foreground"], [permit])
-        self.assertEqual(gate["early"], [])
-        # A concurrent hold on disk still blocks foreground promotion.
-        with q.locked(self.root) as disk:
-            queue_state.transition(disk, "hold", "person", "concurrent hold",
-                                   record={"since": q.now(), "by": "watcher", "reason": "hold"})
-        q.turn(self.root, data, {})
-        gate = json.loads((self.root / "families.json").read_text())
-        self.assertEqual(gate["foreground"], [])
+        self.assertEqual(permits(), {"early": [], "foreground": [permit]})
         self.assertEqual(run, permit["run"])
+        # A hold set meanwhile by another command withdraws it.
+        with q.locked(self.root) as data:
+            queue_state.transition(data, "hold", "person", "concurrent hold",
+                                   record={"since": q.now(), "by": "watcher", "reason": "hold"})
+        self.assertEqual(permits(), {"early": [], "foreground": []})
 
     def test_accept_allows_landing_retry_after_adoption_and_skip_closes_open_phase(self):
         run = self.prepare()
@@ -526,25 +512,19 @@ class Advance(unittest.TestCase):
         q.cmd_next(self.root, run)
         self.assertEqual(self.entry("one")["preparation"]["state"], "consumed")
         self.assertEqual(self.actions.count(("land", run)), 1)
-        # Skipping a stopped preparation settles its open ledger phase and releases host budget.
-        self.budget.spent = lambda r: {"turns": 1, "cents": 7}
+        # Skipping a stopped preparation releases its share of the machine.
         second = self.entry("two")["preparation"]["run"]
         self.ended(second)
         self.poll()
         self.assertEqual(self.entry("two")["preparation"]["state"], "stopped")
-        self.assertTrue(q.read(self.root)["assemblyLedger"]["phases"][second]["open"])
         self.control("--skip", "two", "--reason", "discard stopped setup")
-        ledger = q.read(self.root)["assemblyLedger"]
-        self.assertFalse(ledger["phases"][second]["open"])
-        self.assertEqual(ledger["charges"][second], 7)
         self.assertNotIn(second, self.budget.active)
 
     def test_dead_letter_frees_window_and_uncommitted_brief_does_not_block_later_briefs(self):
         run = self.prepare()
         self.done(run)
         with q.locked(self.root) as data:
-            q.dead_letter.put(self.root, data, data["entries"][1], {"kind": "person", "why": "hold"},
-                              commit="a" * 40, at=q.now())
+            q.dead_letter.put(data, data["entries"][1], {"kind": "person", "why": "hold"}, commit="a" * 40, at=q.now(), hold={})
         # Quiescent dead-lettered ready preparation must not occupy the ahead window or accept retry.
         self.assertEqual(early_setup.summary(q.read(self.root))["ahead"], [])
         with self.assertRaisesRegex(q.Problem, "dead-lettered"):
@@ -564,11 +544,9 @@ class Advance(unittest.TestCase):
         self.budget.jobs_by_run[started] = {"outstanding": ["held-job"]}
         self.poll()
         with q.locked(self.root) as data:
-            queue_state.set_queue_fields(data, assembly={**data["assembly"], "setup": 1})
             later = next(e for e in data["entries"] if e["name"] == "three")
             self.assertEqual(later["preparation"]["state"], "waiting")
-            q.dead_letter.put(self.root, data, later, {"kind": "person", "why": "hold"},
-                              commit="a" * 40, at=q.now())
+            q.dead_letter.put(data, later, {"kind": "person", "why": "hold"}, commit="a" * 40, at=q.now(), hold={})
         self.assertEqual(early_setup.summary(q.read(self.root))["active"], [])
         self.prepare("two")
         # Legacy names with underscores or uppercase still produce schema-valid run names.
@@ -582,7 +560,7 @@ class Advance(unittest.TestCase):
         self.poll()
         self.assertEqual(self.entry("one")["preparation"]["state"], "waiting")
         self.assertEqual(self.entry("one")["preparation"]["jobs"], ["pin-job"])
-        self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [permit])
+        self.assertEqual(json.loads((self.root / "permits.json").read_text())["early"], [permit])
 
         # A transient pipeline.py view failure (such as git ls-tree against jj's empty root commit)
         # must keep the preparation active with its permit and slot intact so no later brief steals it.
@@ -599,19 +577,18 @@ class Advance(unittest.TestCase):
             self.assertTrue(prep["queueReadRetry"])
             self.assertIn("retrying job queue read:", prep["attention"])
             self.assertNotIn("blockedAt", prep)
-            self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [permit])
+            self.assertEqual(json.loads((self.root / "permits.json").read_text())["early"], [permit])
             self.assertEqual(early_setup.summary(q.read(self.root))["active"], ["one"])
-            self.assertTrue(q.read(self.root)["assemblyLedger"]["phases"][run]["open"])
             self.assertEqual(len(self.starts), 1, "later brief must not steal the early-setup slot")
             # Repeating the same transient failure produces no duplicate queue-change commit.
             self.assertEqual(self.poll(), [])
-            self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [permit])
+            self.assertEqual(json.loads((self.root / "permits.json").read_text())["early"], [permit])
 
         # Returning None from budget.jobs is also a retryable observation failure.
         with patch.object(self.budget, "jobs", return_value=None):
             self.poll()
             self.assertEqual(self.entry("one")["preparation"]["state"], "waiting")
-            self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [permit])
+            self.assertEqual(json.loads((self.root / "permits.json").read_text())["early"], [permit])
 
         # Once the queue read succeeds, the retry flag clears and the preparation advances normally.
         self.budget.jobs_by_run[run] = {"outstanding": [], "returnedSince": ["pin-job"]}
@@ -620,7 +597,7 @@ class Advance(unittest.TestCase):
         self.assertEqual(prep["state"], "stopped")
         self.assertNotIn("queueReadRetry", prep)
         self.assertIn("start " + run, prep["attention"])
-        self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [permit])
+        self.assertEqual(json.loads((self.root / "permits.json").read_text())["early"], [permit])
 
     def test_failed_queue_read_after_first_leg_and_at_foreground_handoff_keeps_preparation(self):
         # First-leg end followed immediately by a queue-read failure moves running -> waiting,
@@ -634,7 +611,7 @@ class Advance(unittest.TestCase):
         self.assertEqual(prep["state"], "waiting")
         self.assertTrue(prep["queueReadRetry"])
         self.assertNotIn(run, self.budget.active)
-        self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [permit])
+        self.assertEqual(json.loads((self.root / "permits.json").read_text())["early"], [permit])
         self.assertEqual(early_setup.summary(q.read(self.root))["active"], ["one"])
         # Once readable, accept succeeds cleanly.
         self.budget.jobs_by_run[run] = {"outstanding": [], "attempts": {}, "returnedSince": []}
@@ -664,13 +641,13 @@ class Advance(unittest.TestCase):
         # Simulate a preparation that was previously marked blocked while waiting on a job.
         with q.locked(self.root) as data:
             early_dispatch._block(data["entries"][1], "stale blocker")
-        self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [])
+        self.assertEqual(json.loads((self.root / "permits.json").read_text())["early"], [])
         self.control("--retry", "one")
         prep = self.entry("one")["preparation"]
         self.assertEqual(prep["state"], "waiting")
         self.assertEqual(prep["jobs"], ["pin-job"])
         self.assertNotIn("blockedAt", prep)
-        self.assertEqual(json.loads((self.root / "families.json").read_text())["early"], [permit])
+        self.assertEqual(json.loads((self.root / "permits.json").read_text())["early"], [permit])
 
 
 class HostBudgetQueueReads(unittest.TestCase):

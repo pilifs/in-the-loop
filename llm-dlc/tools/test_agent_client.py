@@ -30,6 +30,13 @@ from cost_tier import cost  # noqa: E402
 STANDIN = TOOLS / "codex_standin.py"
 
 
+def price_of(path, prices=None):
+    """What all model calls in a client's log cost, as the session metrics price them."""
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    reader = agent_client.agy_transcript if agent_client.agy_transcript.looks_like_agy(rows) else __import__("codex_rollout")
+    return agent_client._price(reader.claude_view(rows), prices)
+
+
 class Resolving(unittest.TestCase):
     """Which model a client runs for the model a brief names."""
 
@@ -187,7 +194,7 @@ class TurnAccounting(unittest.TestCase):
                         self.assertIsNone(split)
                     charges.append(cost)
                 self.assertEqual(charges, [0.001] * 3)
-                self.assertEqual(sum(charges), agent_client.priced_turn(self.path, "2000", self.prices))
+                self.assertEqual(sum(charges), price_of(self.path, self.prices))
 
     def test_ambiguous_new_usage_never_becomes_a_partial_or_duplicate_charge(self):
         for client in ("codex", "agy"):
@@ -1203,7 +1210,7 @@ class Forking(Fixture):
         first = json.loads(self.log_of(thread).read_text().splitlines()[0])
         self.assertEqual(first["payload"]["history_base"]["thread_id"], self.parent)
         self.assertNotIn(f"standin-{self.parent}", self.log_of(thread).read_text())
-        whole = agent_client.priced_turn(self.log_of(thread), "2000-01-01T00:00:00")
+        whole = price_of(self.log_of(thread))
         self.assertGreater(whole, 0)
         self.assertEqual((result["total_cost_usd"], result["turn_cost_usd"]), (whole, whole))
         self.assertIn("the log refers to the history it was forked from (history_base)", result["fork"]["cost"])
@@ -1217,7 +1224,7 @@ class Forking(Fixture):
         thread, result = self.bound(self.new, self.fork_cwd)["thread"], events[-1]
         # The parent's call is in the copy's log under the time of the copy: counted by time, it would be this compaction's.
         self.assertIn(f"standin-{self.parent}", self.log_of(thread).read_text())
-        self.assertGreater(agent_client.priced_turn(self.log_of(thread), "2000-01-01T00:00:00"), 0)
+        self.assertGreater(price_of(self.log_of(thread)), 0)
         self.assertEqual((result["total_cost_usd"], result["turn_cost_usd"]), (None, None), "unknown, which is not nought and not the parent's")
         self.assertIn("names no history_base", result["fork"]["cost"])
         self.untouched()

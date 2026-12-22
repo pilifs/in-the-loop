@@ -7,7 +7,6 @@ from contextvars import ContextVar
 import json
 import os
 from pathlib import PurePosixPath, Path
-import sys
 import tempfile
 
 from commit_writer import Authority, BASE, LINE, WriterError
@@ -54,7 +53,7 @@ def generated_subject(verb, detail):
 
 def review_owner(root, workspace):
     """Resolve ownership from the watcher's active run, never a shared client session."""
-    import families
+    import queue_order
     import queue_state
     from run_record import Run
 
@@ -63,13 +62,13 @@ def review_owner(root, workspace):
     for entry in data.get("entries", ()):
         domain = (entry.get("runs") or {}).get("domain")
         if (not domain or entry.get("state") not in ("domain", "review", "final")
-                or "domain-land" in entry.get("done", ()) or entry.get("project")):
+                or "domain-land" in entry.get("done", ())):
             continue
         record = Run(watcher, domain).read()
         if record.get("workspace") != workspace or record.get("landed"):
             continue
-        if families.deferred_domain(data, entry, record) and families.active(data) != families.key_of(entry):
-            continue
+        if queue_order.waits(data, entry) and queue_order.suspended(entry, record):
+            continue  # another brief has the workspace until this one's interrupted run is continued
         if (not entry["runs"].get("review") and not (record.get("queue") or {}).get("watcherLanding")
                 and queue_state.effective(data, entry).get("review", "none") == "none"):
             continue
@@ -85,7 +84,7 @@ def private_phase(root):
     name = jj(root, "workspace", "list", "-T", "if(current_workspace, name)")
     if early_setup.is_workspace(name):
         return {"workspace": name, "earlySetup": True}
-    return {"workspace": name} if name.startswith("proof-line-") else review_owner(root, name)
+    return review_owner(root, name)
 
 
 _REVIEW_LANDING = ContextVar("review_landing", default=None)
@@ -193,7 +192,7 @@ def refresh(authority):
 
 
 class RevisionPath:
-    """The small path interface phase_outputs reads, bound to a single Git tree."""
+    """The small path interface a merge reads, bound to a single Git tree."""
 
     def __init__(self, authority, revision, path=PurePosixPath()):
         self.authority, self.revision, self.path = authority, revision, path
@@ -217,31 +216,6 @@ class RevisionPath:
         for raw in names.split(b"\0"):
             if raw and PurePosixPath(raw.decode()).match(pattern):
                 yield self / raw.decode()
-
-
-def phase_checks(authority, scope, incoming, expected):
-    sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
-    from assembly_records import phase_outputs
-    import change_log
-
-    base = authority.call("merge-base", incoming, expected).decode().strip()
-
-    def content(rev, path):
-        member = RevisionPath(authority, rev) / path
-        return member.read_bytes() if member.is_file() else None
-
-    changed = authority.changes(base, incoming)
-    # The evidence may return to its initial bytes across several private assessments.
-    notes = (change_log.validate(authority.call, base, incoming)
-             if any(p.startswith(change_log.ROOT) for p in changed) else set())
-    phase_outputs(
-        RevisionPath(authority, incoming),
-        scope,
-        lambda p: content(base, p),
-        changed,
-        lambda p: content(expected, p),
-        verified_notes=notes,
-    )
 
 
 class SourceConflict(WriterError):
@@ -363,7 +337,7 @@ def check_selection(authority, selected):
         return "integration workspace or writer generation changed"
     if name := selected.get("workspace"):
         folder = jj(root, "workspace", "root", "--name", name)
-        if (name.startswith("proof-line-") or early_setup.is_workspace(name) or review_owner(root, name)
+        if (early_setup.is_workspace(name) or review_owner(root, name)
                 or str(folder) != selected["folder"]
                 or run_common.working_parents(Path(folder)) != [selected["incoming"]]):
             return "producer head or ownership changed"
@@ -466,8 +440,7 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
 
     def resolve():
         if target in workspaces:
-            if (not folder or target == "default" or target.startswith("proof-line-")
-                    or early_setup.is_workspace(target) or review_owner(root, target)):
+            if (not folder or target == "default" or early_setup.is_workspace(target) or review_owner(root, target)):
                 raise WriterError("this workspace requires its watcher's scoped landing")
             if jj(root, "workspace", "root", "--name", target) != str(folder):
                 raise WriterError("producer workspace changed")
@@ -546,7 +519,7 @@ def land(run, workspace, message, authority, *, attempts=1):
     incoming = parents[0]
     source_change = jj(folder, "log", "--no-graph", "-r", incoming, "-T", "change_id")
     name = getattr(run, "name", None) or run.dir.name
-    generation = (run.read().get("scope") or {}).get("generation") or len(run.read().get("legs") or [])
+    generation = len(run.read().get("legs") or [])
     submission = f"land/{name}/{generation}/{source_change}"
     result = authority.receipt(submission)
     try:
@@ -557,7 +530,7 @@ def land(run, workspace, message, authority, *, attempts=1):
                 if not early_setup.authorized(root, workspace, name, incoming):
                     raise WriterError("advance setup requires its foreground queue landing")
                 scope = {"workspace": workspace, "earlySetup": True}
-            elif not workspace.startswith("proof-line-") and (scope := review_owner(root, workspace)):
+            elif scope := review_owner(root, workspace):
                 import queue_state
                 owner, waived = _REVIEW_LANDING.get() or (None, None)
                 if (queue_state.watcher_root(root) != root.resolve() or scope["domain"] != name
@@ -578,15 +551,6 @@ def land(run, workspace, message, authority, *, attempts=1):
                 if run_common.working_parents(folder) != [incoming] or authority.mode() != mode:
                     raise WriterError("producer head or writer generation changed before retry")
                 old = authority.ref(LINE)
-                if workspace.startswith("proof-line-"):
-                    sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
-                    if scope and landing.phase_scope(root, run, folder) != scope:
-                        raise WriterError("phase ownership changed before retry")
-                    scope = landing.phase_scope(root, run, folder)
-                    try:
-                        phase_checks(authority, scope, incoming, old)
-                    except ValueError as exc:
-                        raise WriterError(str(exc)) from exc
                 candidate = incoming
                 if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
                     words = message or (generated_subject("Merge", name + " into the line"),)
@@ -603,8 +567,6 @@ def land(run, workspace, message, authority, *, attempts=1):
                     elif scope and "domain" in scope:
                         if (review_owner(root, workspace) != scope or run_common.working_parents(folder) != [incoming]):
                             return "review ownership or workspace head changed during preparation"
-                    elif scope and landing.phase_scope(root, run, folder) != scope:
-                        return "phase ownership or generation changed during preparation"
 
                 result = submit(
                     services,

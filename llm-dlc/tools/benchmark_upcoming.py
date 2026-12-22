@@ -84,7 +84,7 @@ def benchmark(n):
         doc = upcoming.read(writer, args)
         assert doc["state"] == "observed", (doc.get("reason"), doc.get("sources"), doc.get("reasons"))
         assert doc["pipeline"]["jobs"] == 4000 and doc["writer"]["deliveries"] == 3300
-        assert doc["queue"]["activeFamily"] is None and doc["writer"]["consumers"][0]["outstanding"] == 165
+        assert doc["queue"]["current"] == "alpha" and doc["writer"]["consumers"][0]["outstanding"] == 165
         frozen = upcoming._boundary(writer, writer.root, [])
         command = [sys.executable, "llm-dlc/tools/sync.py", "writer", "upcoming"]
 

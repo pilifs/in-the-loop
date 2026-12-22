@@ -122,7 +122,7 @@ def deliver(authority, event, *, poll=None, inspect=None):
                 )
         token = ACTIVE_POLL.set(selected["generation"])
         try:
-            outcome = (poll or (lambda: brief_queue.nonblocking_next(root)))()
+            outcome = (poll or (lambda: brief_queue.cmd_next(root, False, wait=0)))()
         except (TimeoutError, run_common.Problem) as exc:
             raise WriterError("ordinary poll awaits the existing handover: " + str(exc)) from exc
         finally:

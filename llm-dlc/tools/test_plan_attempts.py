@@ -164,7 +164,7 @@ class PlanAttempts(Checkout):
         self.assertIn("PlanChecked", {r["kind"] for r in self.history.rows.values()})
 
     def test_interruption_and_unstable_plan_leave_no_confirmed_outcome(self):
-        with patch("proof_line.registered_questions", side_effect=KeyboardInterrupt):
+        with patch("project_plan.registered_questions", side_effect=KeyboardInterrupt):
             with self.assertRaises(KeyboardInterrupt):
                 project_plan.main(["check", URL], self.root)
 
@@ -172,7 +172,7 @@ class PlanAttempts(Checkout):
             self.write_plan(plan("landed-tests"))
             return {"questions": ["changed"]}
 
-        with patch("proof_line.registered_questions", side_effect=changing):
+        with patch("project_plan.registered_questions", side_effect=changing):
             self.assertEqual(project_plan.main(["check", URL], self.root), 0)
         self.assertEqual([r["kind"] for r in self.operations()], ["PlanOperationAttempted"] * 2)
         self.assertIn("ITL plan outcome gap", self.err.getvalue())

@@ -298,15 +298,8 @@ def unfinished_loop(root: Path, name: str) -> str | None:
     return None
 
 
-def proof_line_workspace(project) -> str:
-    """The workspace the queue gives a case's phases: proof_line.py names it by `digest(project)`, a SHA-256 of the
-    project's canonical JSON (a string with its quotes), not of the bare string."""
-    canonical = json.dumps(project, sort_keys=True, separators=(",", ":"))
-    return "proof-line-" + hashlib.sha256(canonical.encode()).hexdigest()[:18]
-
-
 def active_queue_owners(root: Path) -> dict[str, str]:
-    """Workspaces currently owned by a live brief-queue entry (proof-line-*, early-setup-*, or active proving session).
+    """Workspaces currently owned by a live brief-queue entry, its early setup included.
     An entry set aside in the dead-letter list still owns its workspace until it is archived: a release resumes it there."""
     owners: dict[str, str] = {}
     queue_file = root / "llm-dlc/loop-summaries/queue.json"
@@ -324,8 +317,6 @@ def active_queue_owners(root: Path) -> dict[str, str]:
             continue
         label = (f"{'set-aside' if aside else 'active'} queue entry {entry.get('name') or '?'} "
                  f"({entry.get('state') or 'unknown'})")
-        if project := entry.get("project"):
-            owners.setdefault(proof_line_workspace(project), label)
         if ws_name := (entry.get("settings") or {}).get("workspace"):
             owners.setdefault(str(ws_name), label)
         if isinstance(entry.get("preparation"), dict) and entry["preparation"].get("workspace"):
@@ -340,14 +331,6 @@ def active_queue_owners(root: Path) -> dict[str, str]:
                 ws_name = None
             if ws_name:
                 owners.setdefault(str(ws_name), label)
-    for key, info in (data.get("proving") or {}).items():
-        if not isinstance(info, dict) or info.get("closed"):
-            continue
-        gen = int(info.get("generation") or 0)
-        base = "proof-line-proving-" + hashlib.sha256(str(key).encode()).hexdigest()[:12]
-        owners.setdefault(base if not gen else f"{base}-g{gen}", f"active proving session {key}")
-        if info.get("workspace"):
-            owners.setdefault(str(info["workspace"]), f"active proving session {key}")
     return owners
 
 

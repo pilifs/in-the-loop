@@ -316,8 +316,7 @@ class ALandingsTime(base.Fixture):
         self.assertEqual(record["byKind"]["checks"]["stages"]["decisions"], DECISIONS)
         self.assertEqual(record["byKind"]["checks"]["stages"]["trace-inputs"], ADOPT)
         self.assertEqual(set(record["byKind"]["merge"]["stages"]), {"merge", "return-others-files"})
-        skipped = {(s["kind"], s["name"]): s["why"] for s in record["stages"] if s["state"] == "skipped"}
-        self.assertEqual(set(skipped), {("checks", "phase-outputs"), ("projections", "test-costs")})  # not this workspace's work
+        self.assertFalse([s for s in record["stages"] if s["state"] == "skipped"])
         self.assertGreater(record["overhead"]["underWriterSeconds"], 0)  # the landed commit's name, asked outside every stage
         self.assertLess(record["overhead"]["underWriterSeconds"], 3 * JJ)
 

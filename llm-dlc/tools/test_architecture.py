@@ -32,12 +32,11 @@ TOOLS = Path(__file__).parent
 
 # These are the workflows that operate on a queue entry in memory. Reports of the same
 # shape are built elsewhere; the durable-file check applies to every production module.
-QUEUE_WORKFLOWS = {"brief_queue", "brief_intake", "intake_delivery", "early_setup", "early_dispatch", "project_submission", "proof_line",
-                   "round_handoff", "rounds", "queue_blockers", "queue_merge", "dead_letter", "families",
-                   "proving", "session_record"}
+QUEUE_WORKFLOWS = {"brief_queue", "brief_intake", "intake_delivery", "early_setup", "early_dispatch", "project_register",
+                   "queue_merge", "queue_order", "dead_letter", "session_record"}
 ENTRY_NAMES = {"entry", "e", "child", "parent", "target", "made", "old", "mine"}
 QUEUE_SCHEMA = json.loads((TOOLS / "queue.schema.json").read_bytes())
-ENTRY_FIELDS = set(QUEUE_SCHEMA["$defs"]["entry"]["properties"]) | {"nextStep", "awaitingRound"}
+ENTRY_FIELDS = set(QUEUE_SCHEMA["$defs"]["entry"]["properties"]) | {"nextStep"}
 QUEUE_FIELDS = set(QUEUE_SCHEMA["properties"])
 
 
@@ -514,21 +513,14 @@ class TheCheck(unittest.TestCase):
 
     def test_a_continuation_needs_its_own_inputs_and_output_destinations(self):
         self.assertEqual(prompt_errors(REPO), [])
-        for pair in run_record.GENERATE_KINDS.values():
-            for name in pair:
-                self.put(name, (REPO / name).read_text())
         for name in (queue_settings.KINDS, run_record.SETUP_TEMPLATE, run_record.REVIEW_TEMPLATE):
             self.put(name, (REPO / name).read_text())
         for path in REPO.glob(queue_settings.PROMPT_TEMPLATE.format("*")):
             self.put(path.relative_to(REPO), path.read_text())
-        plan = self.root / run_record.PLANNING_TEMPLATE
-        plan.write_text("## First text\nUse {input} and {handoff}. Write {record} and {output}.\n"
-                        "## Continue message\nResume {output} with {input}, {handoff} and {record}.\n")
         self.put("docs/new-idea.md", "## Continue message\nA partial example with {unknown}.")
         self.assertEqual(prompt_errors(self.root), [])
-        for name, field in ((run_record.PLANNING_TEMPLATE, "output"), (run_record.GENERATE_TEMPLATE, "routing"),
-                            (run_record.GENERATE_TEMPLATE, "lookup"), (run_record.REVIEW_TEMPLATE, "section"),
-                            (run_record.SETUP_TEMPLATE, "record"), ("llm-dlc/loops/domain-prompt-project.md", "brief")):
+        for name, field in ((run_record.REVIEW_TEMPLATE, "section"), (run_record.SETUP_TEMPLATE, "record"),
+                            (queue_settings.PROMPT_TEMPLATE.format("aspirational"), "brief")):
             page = self.root / name
             original = page.read_text()
             before, heading, after = original.partition("## Continue message")
@@ -538,8 +530,8 @@ class TheCheck(unittest.TestCase):
                 self.assertIn("Continue message: missing prompt field(s) {" + field + "}", missing)
                 self.assertIn("unknown prompt field(s) {typo}", unknown)
             page.write_text(original)
-        (self.root / run_record.PLANNING_HANDOFF).unlink()
-        self.assertIn(run_record.PLANNING_HANDOFF, prompt_errors(self.root)[0])
+        (self.root / run_record.SETUP_TEMPLATE).unlink()
+        self.assertIn(run_record.SETUP_TEMPLATE, prompt_errors(self.root)[0])
 
 
 class ThePages(unittest.TestCase):

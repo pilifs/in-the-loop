@@ -239,9 +239,6 @@ class Merges(unittest.TestCase):
         with mock.patch.object(writer_workspace, "review_owner", return_value={"domain": "active"}):
             with self.assertRaisesRegex(commit_writer.WriterError, "scoped landing"):
                 writer_workspace.land_candidate(sync.services(), f.authority, "producer", prepare_on_conflict=True)
-        f.jj("workspace", "add", "--name", "proof-line-x", "-r", f.base, str(f.root.parent / "proof"))
-        with self.assertRaisesRegex(commit_writer.WriterError, "scoped landing"):
-            writer_workspace.land_candidate(sync.services(), f.authority, "proof-line-x")
         generated = "early-setup-" + "a" * 32
         gen_dir = f.root.parent / "early-generated"
         f.jj("workspace", "add", "--name", generated, "-r", f.base, str(gen_dir))

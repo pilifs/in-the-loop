@@ -70,7 +70,7 @@ def journal(api, args, entry, view):
     order = {"position": where, "other": other} if where else {}
     if args.operation == "preview":
         return [{**decision, "action": "add", "copy": entry["copy"], "source": entry["copy"],
-                 "settingsBy": "durable", "kind": entry["kind"], "workflow": api.workflow_name(entry),
+                 "settingsBy": "durable", "kind": entry["kind"],
                  "settings": {"earlySetup": view["settings"]["earlySetup"],
                               **({"ending": "open"} if view["settings"]["ending"] == "open" else {})},
                  "mode": view["mode"], "received": entry["intake"]["received"], **order}]
@@ -181,7 +181,7 @@ def _apply(api, root, args, prepare):
         marker = {**entry["intake"], "documentSha256": db.sha256_bytes(doc["raw"].encode())}
         state.update_entry(entry, intake=marker)
         # The original preparation remains attached while publication is
-        # pending. The gate must stop admitting new work for this entry.
+        # pending. The runner must stop admitting new work for this entry.
         early_setup.reconcile(root, data)
         with contextlib.ExitStack() as stack:
             if authority := writer_workspace.configured(root):
@@ -192,7 +192,7 @@ def _apply(api, root, args, prepare):
             api.revoke_before_save(root, before, data)
             state.write(root, data, before=before, events=events, intake=entry["intake"],
                         records=journal(api, args, entry, current))
-        api.write_gate(root, data)
+        api.write_permits(root, data)
     return _finish(api, root, entry["name"])
 
 
@@ -269,7 +269,7 @@ def _finish(api, root, name):
     if db.sha256_bytes(payload) != marker["documentSha256"]:
         raise Problem("the saved intake definition changed")
     doc = db.parse(payload.decode(), check_plan=True)
-    if db.queue_metadata(doc, copy_path=entry["copy"]) != entry["durableBrief"]:
+    if not db.admitted_as(doc, entry):
         raise Problem("the saved intake and queued definition disagree")
     if path.exists() and inbox.read(path) != payload:
         if db.sha256_bytes(inbox.read(path)) != marker["replaces"]:

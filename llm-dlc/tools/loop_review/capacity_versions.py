@@ -210,6 +210,9 @@ _CLOCK_SCOPES = {
     "d8f49a2b487ee442d6a7a6a65b9ef8191b5b3d20e319356741dc25d7d1ec7cda",
     # Whole-brief mode is gone, with its two checks before a submission. No admission or clock changes.
     "c4422b87c72cd383b6339f93c7448e2908324968bc497655dd2fa906bfc85a32",
+    # Permits of early setups replace the family gate, which only said which queued job waits. The same resource
+    # charges and clocks.
+    "a7566973d7d47daedf689faa7537eecbe0eebf70b8712f7735402e86984d31a7",
 }
 
 

@@ -430,15 +430,6 @@ def reports(rows, *, on_gap=None):
     return sorted(result, key=lambda r: (r["parent"], r["round"]))
 
 
-def on_record(rows, parent=None, *, on_gap=None):
-    for r in reports(rows, on_gap=on_gap):
-        if not parent or r["parent"] == parent:
-            yield dict(**fields(r, "parent round planSha256 positions"), members=len(r["members"]),
-                       declaration=str(round_records.folder(r["parent"], r["round"]) / "declaration.json"),
-                       released=sorted(m["slot"] for m in r["members"] if m["membership"]),
-                       sealed=[r["seal"]["sealSha256"]] if r["seal"] else [])
-
-
 def describe(reports):
     if not reports:
         print("No merge round recorded. Use import-round PARENT ROUND.")

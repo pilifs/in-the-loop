@@ -64,9 +64,6 @@ class MergeRound(unittest.TestCase):
                               ["admitted"] * 3 + ["observation requested"] * 2 + ["refused"] * 3)
         self.assertCountEqual([r["outcome"]["state"] for r in report["members"]],
                               ["observed"] * 2 + ["reported"] * 2 + ["refused"] * 3 + ["blocked"])
-        shown, = round_events.on_record(rows)
-        self.assertEqual((shown["declaration"], shown["positions"], shown["members"], len(shown["released"]), len(shown["sealed"])),
-                         (f"llm-dlc/loops/rounds/{FIRST}/1/declaration.json", 8, 8, 8, 1))
         for field in ("by", "why", "decision", "changedInputs", "prompt", "effective", "title", "reason"):
             self.assertNotIn('"' + field + '":', json.dumps(rows))
         self.assertEqual(workflow_events.cases(rows), [])

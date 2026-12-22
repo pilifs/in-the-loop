@@ -45,9 +45,7 @@ LIVE = (
     "CLAUDE.md", "GEMINI.md", "README.md", "docs/architecture.md", ".gitignore",
     ".claude/settings.json", ".claude/skills/**/*", ".agents/skills/*", ".codex/**/*", ".claude-plugin/**/*", "plugins/**/*",
     "llm-dlc/*.md", "llm-dlc/*.schema.json", "llm-dlc/tools/*",
-    "llm-dlc/loops/product-planning-template.md", "llm-dlc/loops/product-planning-handoff*.md",
-    "llm-dlc/loops/brief-generation-handoff.md",
-    "llm-dlc/loops/brief-generation-template.md", "llm-dlc/loops/setup-agent-template.md",
+    "llm-dlc/loops/product-planning-handoff-v2.md", "llm-dlc/loops/setup-agent-template.md",
     "llm-dlc/loops/review-agent-template.md", "llm-dlc/loops/domain-prompt-*.md",
     "verification/README.md", "verification/*.py", "verification/pipeline.toml",
     "jobs/*.md", "jobs/*.py", "jobs/**/*.py", "jobs/**/*.md", "jobs/schema/*.json",
@@ -58,7 +56,6 @@ LIVE = (
 # Live files that name retired things because that is their work.
 EXEMPT = {
     REGISTER: "the register itself",
-    "llm-dlc/loops/product-planning-handoff.md": "frozen for earlier admissions",
     "llm-dlc/tools/retired.py": "this tool",
     "llm-dlc/tools/test_retired.py": "its test",
     "llm-dlc/tools/loop_stats.py": "adds up every loop the repository ever ran, the retired kinds included",

@@ -262,7 +262,6 @@ class Integration(unittest.TestCase):
         from unittest.mock import patch
         import brief_intake
         import merge_discovery
-        import rounds
         from sync_commands import writer
 
         intake = argparse.ArgumentParser()
@@ -286,12 +285,11 @@ class Integration(unittest.TestCase):
         self.enterContext(patch.object(events.Events, "read", read))
         self.enterContext(patch.object(events.Events, "pages", read))
         self.enterContext(patch.object(merge_discovery, "Journal", side_effect=AssertionError("live discovery")))
-        self.enterContext(patch.object(rounds, "on_record", side_effect=AssertionError("live rounds")))
         for value in (None, "", "itl", "./my-itl", "/fixture/itl"):
             options = [] if value is None else ["--itl", value]
             saved = ["--history", "copy", *options]
             with self.subTest(value=value), redirect_stderr(StringIO()) as err:
-                for run, args in ((merge_discovery.main, ["status", "1"]), (rounds.main, ["show"])):
+                for run, args in ((merge_discovery.main, ["status", "1"]),):
                     if options:
                         with self.assertRaises(SystemExit) as refused, redirect_stderr(StringIO()) as reason:
                             run([*args, *options])

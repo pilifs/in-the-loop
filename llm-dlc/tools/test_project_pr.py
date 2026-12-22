@@ -30,36 +30,6 @@ def api(routes):
 
 
 class ProjectComparison(unittest.TestCase):
-    def test_generation_handover_requires_verified_pins_and_keeps_the_project_prompt(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(queue, "commit"):
-            root = Path(tmp)
-            (root / queue.LOOPS).mkdir(parents=True)
-            routes = {"pulls/17": metadata(), f"compare/{D}...{B}": {"merge_base_commit": {"sha": A}}}
-            row, = queue.submit_project(root, URL, api(routes))
-            data = queue.read(root)
-            entry, = data["entries"]
-            brief = root / entry["brief"]
-            brief.write_text("# The project change\n\n" + row["url"])
-            with self.assertRaisesRegex(queue.Problem, "verified before"):
-                queue.written_brief(root, data, entry)
-            brief.write_text(brief.read_text() + "\n" + row["compare"] + "\n" + row["setup"]["request"])
-            queue.written_brief(root, data, entry)
-            child = data["entries"][1]
-            self.assertEqual(child["project"], entry["project"])
-            self.assertEqual(queue.workflow_name(child), "Proof Workflow")
-            settings = queue.effective({"defaults": {"setup": "none"}}, child)
-            self.assertEqual(settings["prompt"], "project")
-            self.assertEqual(queue.steps_of(settings), queue.STEPS_SETUP + queue.STEPS_DOMAIN)
-            (root / queue.LOOPS / "domain-prompt-project.md").write_text(
-                (Path(__file__).parents[1] / "loops/domain-prompt-project.md").read_text())
-            with patch.object(Path, "home", return_value=root):
-                first, cont = queue.prompt_files(root, child, settings)
-                for prompt in (first, cont):
-                    self.assertIn(row["before"], prompt.read_text())
-                    self.assertIn(row["setup"]["request"], prompt.read_text())
-            with self.assertRaisesRegex(queue.Problem, "registered project plan"):
-                queue.step(root, data, child, settings, "checkpoint", True)
-
     def test_numbered_projects_use_the_explicit_locked_jdk_in_an_empty_job_home(self):
         import os, sys
         sys.path.append(str(Path(__file__).resolve().parents[2] / "examples/tools"))
@@ -72,45 +42,6 @@ class ProjectComparison(unittest.TestCase):
             with patch.dict(os.environ, {"TARGETS_JDK_HOME": tmp}):
                 self.assertEqual(runtime_jdk.home("21"), tmp)
                 self.assertIsNone(runtime_jdk.home("17"))
-
-    def test_a_setup_whose_asked_task_is_ready_is_reused_before_one_with_only_a_fallback(self):
-        pair = {"url": URL.lower(), "before": A, "after": B}
-        asked = {"case": "library-17", "pullRequest": URL, "revisions": {"parent": A, "fix": B}, "task": "landed-tests"}
-        fallback = {"case": "library-17", "task": "released inputs", "level": "released-input"}
-        built = {"case": "library-17", "task": "landed-tests", "level": "builds"}
-
-        def chosen(records):
-            with tempfile.TemporaryDirectory() as tmp:
-                root = Path(tmp)
-                for name, ready in records.items():
-                    project_evidence.write(root / "verification/setups" / name / "setup-record.json",
-                                           {"asked": [asked, {**asked, "task": "released inputs", "pullRequest": None}],
-                                            "ready": ready})
-                got = project_pr.setup_request(root, pair)
-                return Path(got["request"]).parent.name, got["case"], got["created"]
-
-        # The batch that sorts first has the build withheld and a released input ready; the later setup built it.
-        self.assertEqual(chosen({"a-batch": [fallback], "b-again": [built]}), ("b-again", "library-17", False))
-        # With nothing better on record, the setup that has only the fallback is reused as before.
-        self.assertEqual(chosen({"a-batch": [fallback]}), ("a-batch", "library-17", False))
-        # Among setups that each built the asked task, the first by name where no record names a job.
-        self.assertEqual(chosen({"a-batch": [fallback, built], "b-again": [built]}), ("a-batch", "library-17", False))
-        # A setup made again for the pair is the one reused: its task was made ready by the later job.
-        first = {**built, "job": {"id": "20261206-023956-a-batch-library-17-landed-tests-6ef17bc8", "status": "passed"}}
-        again = {**built, "job": {"id": "20261208-172000-b-again-library-17-landed-tests-dc3d84f5", "status": "passed"}}
-        self.assertEqual(chosen({"a-batch": [first], "b-again": [again]}), ("b-again", "library-17", False))
-        self.assertEqual(chosen({"a-batch": [again], "b-again": [first]}), ("a-batch", "library-17", False))
-        # A later job does not make a fallback the better setup.
-        self.assertEqual(chosen({"a-batch": [first], "b-again": [{**fallback, "job": again["job"]}]}), ("a-batch", "library-17", False))
-        # Another case's ready row is no reason to reuse a setup.
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            project_evidence.write(root / "verification/setups/a-batch/setup-record.json",
-                                   {"asked": [asked], "ready": [{**built, "case": "library-18"}]})
-            got = project_pr.setup_request(root, {**pair, "entry": "pr-library-17-0001", "title": "t",
-                                                  "submittedAt": "2026-12-07T22:00:00+00:00"})
-            self.assertTrue(got["created"])
-            self.assertEqual(got["request"], "verification/setups/pr-library-17-0001/request.json")
 
     def test_supplemental_setup_checks_both_revision_locks(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -192,57 +123,30 @@ class ProjectComparison(unittest.TestCase):
         with self.assertRaisesRegex(project_pr.Problem, "does not match"):
             project_pr.comparison(URL, api(routes))
 
-    def test_url_repeat_new_head_and_report_lookup_survive_a_fresh_session(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(queue, "commit"):
-            root = Path(tmp)
-            urls = root / "list.md"
-            urls.write_text(URL + "\n" + URL.lower() + "\n")
-            pr = metadata()
-            routes = {"pulls/17": pr, f"compare/{D}...{B}": {"merge_base_commit": {"sha": A}}}
-            first, = queue.submit_project(root, str(urls), api(routes))
+    def test_the_report_of_each_revision_is_found_without_the_queue(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, pr = Path(tmp), metadata()
+            routes = {"pulls/17": pr, f"compare/{D}...{B}": {"merge_base_commit": {"sha": A}},
+                      f"compare/{D}...{C}": {"merge_base_commit": {"sha": A}},
+                      f"commits/{E}": {"sha": E, "parents": [{"sha": A}]}}
+
+            def registered(at):
+                pair = {**project_pr.comparison(URL, api(routes)), "entry": "campaign", "submittedAt": at}
+                project_evidence.write(root / project_pr.folder(pair) / "comparison.json", pair)
+                return pair
+
+            first = registered("2026-12-01")
             self.assertEqual((first["before"], first["after"], first["targetTip"]), (A, B, D))
-            self.assertEqual(queue.submit_project(root, URL, api(routes))[0]["report"], first["report"])
-            self.assertEqual(len(queue.read(root)["entries"]), 1)
-            request = json.loads((root / first["setup"]["request"]).read_text())
-            self.assertEqual(request["cases"][0]["revisions"], {"parent": A, "fix": B})
-            hint = Path(first["report"]).with_name("hints.md")
-            (root / hint).write_text("Rebind the formatter fixture to the new JAR.")
             pr["head"]["sha"] = C
-            routes[f"compare/{D}...{C}"] = {"merge_base_commit": {"sha": A}}
-            second, = queue.submit_project(root, URL, api(routes))
-            self.assertEqual(second["previousReport"], first["report"])
-            self.assertEqual(second["projectHints"], [str(hint)])
-            (root / queue.QUEUE).unlink()
-            self.assertEqual(queue.project_status(root, URL, B)["report"], first["report"])
-            self.assertNotEqual(first["report"], second["report"])
-            pr.update(merged=True, state="closed", commits=1, merge_commit_sha=C)
-            routes[f"commits/{C}"] = {"sha": C, "parents": [{"sha": A}]}
-            landed, = queue.submit_project(root, URL, api(routes))
-            self.assertNotEqual(landed["report"], second["report"])
-            self.assertEqual(landed["previousReport"], second["report"])
-            self.assertEqual(queue.project_status(root, URL, C)["kind"], "landed")
+            second = registered("2026-12-02")
+            self.assertNotEqual(project_pr.folder(first), project_pr.folder(second))
+            pr.update(merged=True, state="closed", commits=1)
+            landed = registered("2026-12-03")
+            self.assertNotIn(project_pr.folder(landed), (project_pr.folder(first), project_pr.folder(second)))
+            self.assertEqual(queue.project_status(root, URL, B)["report"], str(project_pr.folder(first) / "review.md"))
+            self.assertEqual(queue.project_status(root, URL.lower(), E)["kind"], "landed")
 
-    def test_missing_pin_gets_a_report_and_product_brief_with_link_keeps_its_scope(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(queue, "commit"):
-            root = Path(tmp)
-            pr = metadata()
-            pr["head"] = {}
-            row, = queue.submit_project(root, URL, api({"pulls/17": pr}))
-            self.assertIn("submitted head", (root / row["report"]).read_text())
-            self.assertEqual(queue.describe(root)["queue"][0]["nextStep"], "generate-start")
-            data = queue.read(root)
-            generation, = data["entries"]
-            (root / generation["brief"]).write_text(f"# Open comparison\n\n{row['url']}\n\n{row['firstBlocker']}\n")
-            queue.written_brief(root, data, generation)
-            self.assertEqual(generation["generationStop"], row["firstBlocker"])
-            self.assertEqual(len(data["entries"]), 1, "no head-only setup or proof is queued")
-            brief = root / "product.md"
-            brief.write_text("# Improve the checker\n\nExercise its limitation with " + URL + ".\n")
-            entry = queue.make_entry(root, {"entries": []}, brief, over={"setup": "none"})
-            self.assertEqual(queue.workflow_name(entry), "Brief Workflow")
-            self.assertEqual(queue.steps_of(queue.effective({"defaults": {}}, entry)), queue.STEPS_DOMAIN)
-
-    def test_supplied_product_brief_can_use_the_project_failure_without_generating_a_new_project(self):
+    def test_supplied_product_brief_can_use_the_project_failure(self):
         fixture = Path(__file__).with_name("fixtures") / "project-build-correspondence-brief.md"
         text = fixture.read_text()
         receipt = fixture.parent / text.split("[First execution record](", 1)[1].split(")", 1)[0]
@@ -251,7 +155,6 @@ class ProjectComparison(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.object(queue, "commit"):
             root = Path(tmp)
             entry = queue.add(root, fixture, over={"setup": "none"})
-            self.assertEqual(queue.workflow_name(entry), "Brief Workflow")
             self.assertEqual((root / entry["copy"]).read_text(), text)
             self.assertEqual(queue.effective(queue.read(root), entry)["prompt"], "aspirational")
             self.assertNotIn("project", entry)

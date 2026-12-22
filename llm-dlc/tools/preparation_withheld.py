@@ -32,12 +32,12 @@ def digest(raw):
 
 def evidence(host, folder, head, line, prep, view, job):
     """Check the actual blocked dependency against both immutable histories."""
-    import family_gate
     import readiness
+    import setup_permits
     require(re.fullmatch("[A-Za-z0-9][A-Za-z0-9._-]*", job), "invalid job ID")
     row = single((r for r in view["jobs"] if r["id"] == job), "setup job")
     require(row["state"] == "blocked" and not any(row.get(k) for k in ("attempts", "result", "supersededBy"))
-            and family_gate.owner(row) == early_setup.permit(prep), "expected an unexecuted blocked job of this generation")
+            and setup_permits.owner(row) == early_setup.permit(prep), "expected an unexecuted blocked job of this generation")
     need = single(row["needs"], "readiness dependency")
     key = need.get("readiness", "")
     require(need.get("state") == "failed" and re.fullmatch("[0-9a-f]{64}", key),
@@ -68,7 +68,7 @@ def evidence(host, folder, head, line, prep, view, job):
     batch = single(task["labels"]["setup"], "setup batch")
     require(re.fullmatch("[a-z0-9][a-z0-9-]*", batch) and task["id"] == job and task["batch"] == row["batch"]
             and task["batch"]["id"] == batch and task["needs"] == [{"readiness": key}]
-            and task["case"] == row["case"] and family_gate.owner(task) == early_setup.permit(prep),
+            and task["case"] == row["case"] and setup_permits.owner(task) == early_setup.permit(prep),
             "setup job specification or owner changed")
     rel = "verification/setups/" + batch
     record = committed(head, rel + "/setup-record.json", local=True)
@@ -135,7 +135,7 @@ def command(api, root, args):
             "expected a stopped, unadopted preparation")
     run = run_record.Run(home, p["run"])
     info = run.read()
-    require(info["queue"]["earlySetup"] == early_setup.permit(p) and info["workspace"] == p["workspace"]
+    require(early_setup.owns(info["queue"]["earlySetup"], p) and info["workspace"] == p["workspace"]
             and info["queue"].get("entry") == name and info["queue"].get("phase") == "setup",
             "the run does not own this setup")
     host = writer_workspace.configured(home)

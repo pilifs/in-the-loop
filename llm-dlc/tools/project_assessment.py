@@ -6,8 +6,6 @@ from assessment_evidence import original_bytes, baseline, primary_outcome, paire
 from pathlib import Path
 import json
 import os
-import re
-import subprocess
 
 from frame_evidence import CALLBACK_PROFILE, PUBLIC_RELEASE_PROFILE
 from frame_qualifiers import ENTRIES
@@ -16,35 +14,6 @@ import finite_review
 import project_pr
 import project_routing
 from project_evidence import digest, load, within
-
-
-def recover_inputs(root, pair, revision):
-    """Restore missing collector inputs for explicitly selected evidence on another repository line."""
-    import immutable
-    case, old, plan, _, _ = baseline(root, pair, revision)
-    batch = plan.get("verificationBatch", {"name":old["entry"] + "-proof"})
-    batch_path = within(root / "verification/batches", batch["name"] + ".json").relative_to(root)
-    listing = subprocess.check_output(["git", "-C", str(root), "ls-tree", "-r", "-z", revision, "--",
-                                       case.as_posix(), batch_path.as_posix()])
-    restored = []
-    for entry in listing.split(b"\0"):
-        if not entry:
-            continue
-        header, name = entry.split(b"\t", 1)
-        path = Path(os.fsdecode(name))
-        if path != batch_path:
-            rel = path.relative_to(case)
-            if rel.parts[0] not in ("public", "plan.json", "handoff.json", "caller-target.json", "routing.json",
-                                    "routing-before.json", "routing-correction.json"):
-                continue
-        target = within(root, path)
-        if target.exists():
-            continue
-        if header.split()[:2] != [b"100644", b"blob"]:
-            raise project_pr.Problem(f"inspect the original input's file type before restoring {path}")
-        if immutable.publish(target, original_bytes(root, revision, path)):
-            restored.append(str(path))
-    return restored
 
 
 def subject_for(routing):

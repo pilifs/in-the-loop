@@ -285,7 +285,7 @@ class RunnerWakeupTest(unittest.TestCase):
                                  code_digest=lambda: "landed", handed_over=handover), \
                 mock.patch.object(pipeline.time, "monotonic", clock), mock.patch.object(pipeline.signal, "signal"), \
                 mock.patch.object(pipeline.time, "sleep", side_effect=AssertionError("missed wakeup")), \
-                mock.patch.object(runner, "pending", return_value=[]), mock.patch.object(runner, "family_gate", return_value=None), \
+                mock.patch.object(runner, "pending", return_value=[]), mock.patch.object(runner, "permits", return_value=None), \
                 mock.patch.object(runner, "draining", side_effect=[None, {"at": "now"}, None]) as drain, \
                 mock.patch.object(runner, "say", publish), mock.patch.object(runner.worker_done, "wait", wait), \
                 mock.patch("builtins.print"):

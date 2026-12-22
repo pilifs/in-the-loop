@@ -17,7 +17,6 @@ sys.path.insert(0, str(ROOT / "llm-dlc/tools"))
 import single_run
 import sync
 import brief_queue
-from test_wave_operations import Wave
 
 
 def command(folder, *args, data=None, env=None):
@@ -91,7 +90,9 @@ def pulsar(folder):
 
 
 def replay_jackson():
-    """Withhold the watcher call across the clean end, then reopen its queue and admit the next stage."""
+    """Withhold the watcher call across the clean end, then reopen its queue and admit the next stage. Its stand-in left
+    the tools with the assembly line on 2026-12-22 (llm-dlc/retired.md): run this part in a checkout from before."""
+    from test_wave_operations import Wave
     test = unittest.TestCase()
     try:
         wave = Wave(test, generate=1, setup=1, sessions=1)

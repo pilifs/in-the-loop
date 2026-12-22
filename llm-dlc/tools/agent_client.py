@@ -797,39 +797,6 @@ def _price(view, pricing_file=None):
     return round(total, 6) if calls else None
 
 
-def priced_turn(path: Path | None, since: str, pricing_file: Path | None = None) -> float | None:
-    """Estimate a time range in an isolated log, as used by the ephemeral fork question reader.
-    Timestamps need not distinguish adjacent turns of a shared log. Use TurnLog for live dispatch."""
-    if path is None:
-        return None
-    try:
-        here = Path(__file__).resolve().parent
-        if str(here) not in sys.path:
-            sys.path.insert(0, str(here))
-        import codex_rollout
-        raw_entries = []
-        with open(path, errors="replace") as f:
-            for line in f:
-                try:
-                    entry = json.loads(line)
-                except ValueError:
-                    continue
-                if isinstance(entry, dict):
-                    raw_entries.append(entry)
-        if codex_rollout.looks_like_rollout(raw_entries):
-            filtered = [e for e in raw_entries if str(e.get("timestamp") or "") >= since
-                        or e.get("type") in ("session_meta", "turn_context")]
-            view = codex_rollout.claude_view(filtered)
-        elif agy_transcript is not None and agy_transcript.looks_like_agy(raw_entries):
-            filtered = [e for e in raw_entries if str(e.get("created_at") or "") >= since]
-            view = agy_transcript.claude_view(filtered)
-        else:
-            return None
-        return _price(view, pricing_file)
-    except Exception:
-        return None
-
-
 class Compactions:
     """The compactions Codex makes by itself in the middle of a turn. `exec --json` prints nothing for one (probed
     2026-11-19, CLI 0.170: five in one turn, and the stream held only the turn's items), but the thread's log gets

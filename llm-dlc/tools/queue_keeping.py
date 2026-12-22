@@ -21,7 +21,6 @@ import conductor
 import inbox_policy
 import keeper_receipts
 import managed_recording
-import queue_dispatch
 import queue_state
 from commit_writer import key
 from queue_lock import writer
@@ -321,7 +320,7 @@ def runnable_jobs(status: dict) -> list[str]:
     waiting = []
     for job in status.get("jobs") or []:
         if (job.get("state") not in ("queued", "deferred") or job.get("result")
-                or job_batch.family_gate.held(status.get("families"), job)
+                or job_batch.setup_permits.held(status.get("setupPermits"), job)
                 or job.get("supersededBy") or job["id"] in unanswered):
             continue
         ident = job["id"]
@@ -449,7 +448,7 @@ def proposals(root, status, *, automatic=True):
                 continue
             wanted = sorted(request.get("wantedBy") or [])
             if wanted and all(i in rows and (rows[i].get("supersededBy") or
-                              job_batch.family_gate.held(status.get("families"), rows[i])) for i in wanted):
+                              job_batch.setup_permits.held(status.get("setupPermits"), rows[i])) for i in wanted):
                 continue
             asks[request["key"]] = wanted
         if asks:
@@ -598,15 +597,12 @@ def _owner_allowed(root, plan, run, service, rows):
                     return False
                 if ticket := owner.get("earlySetup"):
                     import early_setup
-                    import families
 
                     # Invalidation preserves the old run name for draining.
                     # Only a matching preparation can still own delegated work.
                     prep = entry.get("preparation") or {}
                     adopted = prep.get("state") == "consumed" and (entry.get("runs") or {}).get("setup") == name
-                    if (not job_batch.family_gate.valid(ticket) or ticket["run"] != name
-                            or ticket["family"] != families.key_of(entry)
-                            or any(prep.get(k) != v for k, v in ticket.items())
+                    if (ticket.get("run") != name or not early_setup.owns(ticket, prep)
                             or (prep.get("state") not in early_setup.OPEN and not adopted)):
                         return False
             elif owner.get("earlySetup"):
@@ -619,12 +615,14 @@ def _owner_allowed(root, plan, run, service, rows):
                 return False
             labels = row.get("labels") or {}
             if labels.get("proof-generation"):
-                generation = (record.get("scope") or {}).get("generation", record.get("memberGeneration"))
+                generation = record.get("memberGeneration")
                 if generation is None or [str(generation)] != labels["proof-generation"]:
                     return False
             ticket = (record.get("queue") or {}).get("earlySetup")
-            if (ticket or job_batch.family_gate.tagged(row)) and (not ticket or job_batch.family_gate.owner(row) != ticket):
-                return False
+            if ticket or job_batch.setup_permits.tagged(row):
+                import early_setup
+                if not early_setup.owns(ticket, job_batch.setup_permits.owner(row)):
+                    return False
     return True
 
 
@@ -803,7 +801,7 @@ def _setup_mail_candidates(root, state, status):
         for job, batch in mail.items():
             row = rows.get(job)
             summary = row.get("result") if row else None
-            if (not row or not batch or row["state"] != "collected" or job_batch.family_gate.owner(row) != permit
+            if (not row or not batch or row["state"] != "collected" or job_batch.setup_permits.owner(row) != permit
                     or not isinstance(summary, dict) or summary.get("status") != "passed" or summary.get("attention")
                     or _identity(row) != (owner, batch) or not job_batch.assembly_records.safe(job)):
                 continue
@@ -832,7 +830,7 @@ def _accepted_setup_mail(root, state, status):
         if (not all(isinstance(v, dict) for v in (spec, recorded, collected, attempt))
                 or result.get("id") != job or spec.get("id") != job
                 or not isinstance(spec.get("submitted") or {}, dict)
-                or job_batch.family_gate.owner(spec) != permit or _identity(spec) != (owner, batch)
+                or job_batch.setup_permits.owner(spec) != permit or _identity(spec) != (owner, batch)
                 or attempt.get("state") != "finished" or attempt.get("status") != "passed"
                 or result.get("status") != "passed" or result.get("attention") or collected.get("conflicts")
                 or not isinstance(recorded.get("id"), str) or not recorded["id"]
@@ -896,7 +894,7 @@ def keep(root, *, run=None, automatic=True, service=False, authorize=None, actio
             if refresh and (action in plans or action in state["pending"] or
                             action == "runner" and report.get("admitted")):
                 # A long collection or a resolution commit may have changed
-                # drain, family, attempt, requester, or the live runner.
+                # drain, attempt, requester or the live runner.
                 status = queue(root)
                 if not status:
                     issue = _outcome(_proposal("view", {}, []), "failed", "pipeline-unavailable")
@@ -1073,74 +1071,6 @@ def tend(run: Run, *, drain=False, pending: set[str] | None = None) -> dict | No
                 **({"started": early} if early else {}),
                 **({"commitReported": work["commitReported"]} if work.get("commitReported") else {}),
                 "note": "Readiness jobs admitted. Waiting jobs resume once a receipt is available."}
-    dispatched = False
-    if (run.read().get("workspace") or "").startswith("proof-line-"):
-        data = queue_state.read(run.root)
-        # The entries the dispatcher works on are the active family's (families.in_scope): until 2026-12-06 this asked
-        # for the entries at the head of the queue, which a brief that waits for its round stands before, so no look
-        # polled the dispatcher while a round was out and a phase that had ended waited until someone ran `next`.
-        reaches = queue_dispatch.polls(data)
-        if data.get("assembly") and (reaches or run.read().get("dispatchPending")):
-            # A look, not a handover of its own: when another `next` is at work (a landing), this one does nothing
-            # and waits for nobody; the next look asks again. With no Proof Workflow entry left for the dispatcher
-            # (the last one was set aside, say) nothing is polled, and what an earlier look kept is still said.
-            dispatched = reaches
-            dispatch = polled = queue_dispatch.poll(run.root) if reaches else {"busy": "nothing to dispatch"}
-            if dispatch.get("busy") is not None:
-                dispatch = {}
-            # next already polled early setups. Keep that observation even if
-            # job collection or a foreground decision wins this look.
-            prepared = {"preparations": dispatch["preparations"]} if dispatch.get("preparations") else {}
-            # What the dispatcher did by itself, and what it leaves to the watcher: a phase that stopped in a way that
-            # takes judgment, a landing that was refused (its phase awaits a decision, its entry is set aside), an
-            # entry with a named blocker set aside, an entry the line unblocked. Each is said once.
-            # A refusal, a set-aside and an unblock are in the report of the one `next` that made them. A look that
-            # has results to hand over says them at the next look: they are kept in the run's state until said.
-            state = run.read()
-            dispatch_pending = dict(state.get("dispatchPending") or {})
-            for key in ("refusedLandings", "deadLettered", "unblocked"):
-                prior = dispatch_pending.get(key) or []
-                dispatch_pending[key] = [*prior, *(r for r in dispatch.get(key) or [] if r not in prior)]
-            if any(dispatch_pending.values()) and dispatch_pending != (state.get("dispatchPending") or {}):
-                run.update(dispatchPending=dispatch_pending)
-            calls = {"attention": dispatch.get("attention") or {}, **dispatch_pending}
-            said = json.dumps(calls["attention"], sort_keys=True)
-            if (any(dispatch_pending.values()) or (calls["attention"] and state.get("dispatchSaid") != said)) and not got:
-                run.update(dispatchSaid=said, dispatchPending=None)
-                return {"kind": "attention", "what": "the Proof Workflow's dispatcher needs you: "
-                        + "; ".join([f"{name}: {why}" for name, why in calls["attention"].items()]
-                                    + [f"the landing of {r['run']} was refused ({r['why']})" for r in calls["refusedLandings"]]
-                                    + [f"{r['name']} is set aside ({r['blocker']['why']})" for r in calls["deadLettered"]]
-                                    + [f"{r['name']} is back in the queue, unblocked by {str(r.get('unblockedBy'))[:12]}" for r in calls["unblocked"]]),
-                        **{k: v for k, v in calls.items() if v}, **prepared,
-                        "note": "a phase that stopped is continued (`single_run.py start RUN`) or landed as it is (`brief_queue.py "
-                                "next --finish RUN GENERATION`); a refused landing waits for the decision it names, then "
-                                "`brief_queue.py release NAME`; an entry that was set aside is in `brief_queue.py list`, and is asked "
-                                "again after each landing. Everything else the dispatcher lands and admits by itself"}
-            if "busy" not in polled and not calls["attention"] and run.read().get("dispatchSaid"):
-                run.update(dispatchSaid=None)
-            # A line with an unresolved conflict: the queue recorded nothing and dispatched nothing. Said once, as
-            # a collection that fails is, and the next look asks again.
-            refused = dispatch.get("refused")
-            if refused and run.read().get("dispatchRefused") != refused and not got:
-                run.update(dispatchRefused=refused)
-                return {"kind": "attention", "what": f"the Proof Workflow dispatched nothing: {refused}",
-                        "conflicted": dispatch.get("conflicted"), "note": dispatch.get("next")}
-            if not refused and run.read().get("dispatchRefused"):
-                run.update(dispatchRefused=None)
-            # `reconciled`: entries settled without a run, their reviews being landed and reported already.
-            started, settled = dispatch.get("startedRuns"), dispatch.get("reconciled")
-            if got:
-                got.update(prepared)
-                if started:
-                    got["dispatch"] = started
-                if settled:
-                    got["reconciled"] = settled
-            elif started or settled:
-                return {"kind": "assembly", **prepared, "startedRuns": started or [], **({"reconciled": settled} if settled else {}),
-                        **({"started": early} if early else {})}
-            elif prepared:
-                return {"kind": "preparation", **prepared, **({"started": early} if early else {})}
     if completed := completed_work(run, got, early, first):
         return completed
     if early or not first:
@@ -1148,7 +1078,7 @@ def tend(run: Run, *, drain=False, pending: set[str] | None = None) -> dict | No
     # Ordinary foreground runs still need an independent look at opted-in
     # setup owners. A setup poll cannot finish the foreground agent.
     import early_setup
-    if not dispatched and (run.root / queue_state.QUEUE).is_file() and early_setup.relevant(queue_state.read(run.root)):
+    if (run.root / queue_state.QUEUE).is_file() and early_setup.relevant(queue_state.read(run.root)):
         import brief_queue
         import early_dispatch
         if events := early_dispatch.poll(brief_queue, run.root):

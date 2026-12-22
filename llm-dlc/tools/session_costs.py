@@ -41,8 +41,7 @@ of its event, so a turn is counted once whoever comes first.
 A row also says where the turn's time went, when someone measured it (`split`, turn-split/v1: the turn's seconds
 in tests, in waits on the job queue, and in the rest, which add up to the turn): the loop's display measures a
 Claude Code turn as its events arrive (TurnClock), and the Codex binding reads a turn's calls off the thread's log
-when the turn ends. `spent` adds the measured turns up, and says how many were not measured. `costly_phases` says
-which phases of a batch cost more than twice the median of the batch's other completed phases of the same stage.
+when the turn ends. `spent` adds the measured turns up, and says how many were not measured.
 
     python3 llm-dlc/tools/session_costs.py run RUN_DIRECTORY [--json]     a run's turns and what they add up to
     python3 llm-dlc/tools/session_costs.py log LOOP_LOG [--client claude|codex] [--json]
@@ -550,45 +549,6 @@ def split_said(split: dict | None) -> str:
     return (f"{minutes('turnSeconds')} min: {minutes('testsSeconds')} in tests, {minutes('jobWaitSeconds')} waiting on jobs, "
             f"{minutes('restSeconds')} the rest"
             + (f" ({split['unmeasuredTurns']} turn(s) not measured)" if split.get("unmeasuredTurns") else ""))
-
-
-# ---------------------------------------------------------------------------------- a phase that cost too much
-
-COSTLY_FACTOR = 2.0   # a phase is flagged when it costs more than this many times the median of its batch's others
-COSTLY_LEAST = 3      # and only against the median of at least this many completed phases of the same stage
-
-
-def costly_phases(phases: list[dict], factor: float = COSTLY_FACTOR, least: int = COSTLY_LEAST) -> list[dict]:
-    """The phases that cost more than FACTOR times the median of their batch: each of PHASES is {"case", "batch",
-    "stage", "run", "cents", "open"} (`cents` None while nothing is reported; `open` while the phase runs). A phase
-    is held against the **other completed** phases of the same stage in the same batch (jsoup #2615's domain phase
-    cost $45.14 against a median of $14.06 for the batch's four other completed domain phases, 3.2 times), and
-    while it runs against what it has cost so far, which only grows. With fewer than LEAST such phases there is no
-    median worth the name, and nothing of that stage is flagged: two phases are always one above and one below.
-    A phase whose batch is not known is held against nothing: the phases with no batch are not one batch.
-    Returns one row for each flagged phase, the costliest ratio first."""
-    flagged = []
-    for phase in phases:
-        cents_ = phase.get("cents")
-        if not isinstance(cents_, (int, float)) or isinstance(cents_, bool) or cents_ <= 0 or phase.get("batch") is None:
-            continue
-        others = sorted(p["cents"] for p in phases
-                        if p is not phase and p.get("batch") == phase.get("batch") and p.get("stage") == phase.get("stage")
-                        and not p.get("open") and isinstance(p.get("cents"), (int, float)) and not isinstance(p.get("cents"), bool)
-                        and p["cents"] > 0 and not (p.get("run") is not None and p.get("run") == phase.get("run")))
-        if len(others) < least:
-            continue
-        middle = len(others) // 2
-        median = others[middle] if len(others) % 2 else (others[middle - 1] + others[middle]) / 2
-        if cents_ > factor * median:
-            ratio = round(cents_ / median, 1)
-            said_so_far = " so far" if phase.get("open") else ""
-            flagged.append({**{k: phase.get(k) for k in ("case", "batch", "stage", "run")}, "cents": cents_, "open": bool(phase.get("open")),
-                            "medianCents": median, "others": len(others), "ratio": ratio,
-                            "said": f"{phase.get('case') or phase.get('run')}: its {phase.get('stage')} phase has cost {money(cents_ / 100)}{said_so_far}, "
-                                    f"{ratio} times the {money(median / 100)} median of its batch's {len(others)} other completed "
-                                    f"{phase.get('stage')} phases"})
-    return sorted(flagged, key=lambda row: -row["ratio"])
 
 
 def money(value: float) -> str:

@@ -421,16 +421,8 @@ class ThePlanAsksForIt(unittest.TestCase):
     """The texts a planner is started with lead it to register a defect it has reason to predict, on each revision,
     and to register none it has no reason for. Lightly: a plan that invents defects is worse than one that misses them."""
 
-    def test_the_brief_authors_two_texts_and_the_proof_workflows_two_say_so(self):
-        loops = HERE.parent / "loops"
-        first, _, later = (loops / "brief-generation-template.md").read_text().partition("## Continue message")
-        for text in (first, later):
-            rule, = [line for line in text.splitlines() if line.startswith("- **A prediction for each defect that remains.**")]
-            for words in ("`Remaining defect`", "still looks wrong", "newly wrong where the parent was right", "what each revision should do"):
-                self.assertIn(words, rule)                          # in the rule's own words: another rule says "each revision" too
-        self.assertIn("predict only what the code gives you reason to", " ".join(first.split()))
-        self.assertIn("None where the code gives you no reason for one", " ".join(later.split()))
-        first, _, later = (loops / "domain-prompt-project.md").read_text().partition("## Continue message")
+    def test_the_proof_workflows_two_texts_say_so(self):
+        first, _, later = (HERE.parent / "loops/domain-prompt-project.md").read_text().partition("## Continue message")
         for words in ("`Remaining defect`", "what each revision should do", "register none you have no reason for", "as a question in the plan",
                       "reaches the register's candidates by itself"):
             self.assertIn(words, first)

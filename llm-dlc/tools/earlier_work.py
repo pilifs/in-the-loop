@@ -8,8 +8,7 @@ fixtures, and Spring #37394 and #37401, whose landed tests are one class; it poi
 index, the Proof Workflow's Commons IO control (#879) or the Log4j 2 class-path discovery results; and it asked the
 run to record nothing of what it reused. The evidence was all committed. Nothing looked it up.
 
-This is that lookup, as a command the generation prompt calls (llm-dlc/loops/brief-generation-template.md), so that
-it can be tested without a generation run:
+This is that lookup, for whoever writes a brief from a list of pull requests:
 
   python3 llm-dlc/tools/earlier_work.py INPUT [--pins PINS.json] [--output FILE] [--json] [--mirrors DIR]
 
@@ -189,102 +188,6 @@ def project_records(root: Path, key: str) -> list[dict]:
                      "asset": route.get("asset") if isinstance(route.get("asset"), str) else None,
                      "runs": listed("runs"), "assessments": listed("assessments")})
     return sorted(rows, key=lambda r: (r["number"], r["folder"]))
-
-
-def comparison_index(root: Path, key: str, revision: str) -> list[dict]:
-    """List prior comparisons and named assessments as the selected cutoff actually held them."""
-    if not re.fullmatch(r"[0-9a-f]{40}", revision):
-        raise ValueError("the earlier-work cutoff requires its full Git revision")
-    base = f"verification/projects/{key}/"
-    listing = subprocess.run(["git", "-C", str(root), "ls-tree", "-rz", revision, "--", base],
-                             capture_output=True, check=True).stdout
-    rows = {}
-    for line in listing.split(b"\0"):
-        if not line:
-            continue
-        header, path = line.decode().split("\t", 1)
-        parts = path.removeprefix(base).split("/")
-        if parts[-1] != "comparison.json" or len(parts) not in (3, 5) or not parts[0].isdigit():
-            continue
-        folder = base + "/".join(parts[:2])
-        row = rows.setdefault(folder, {"number": int(parts[0]), "folder": folder, "assessments": []})
-        if len(parts) == 3:
-            row["comparisonBlob"] = header.split()[-1]
-        elif parts[2] == "assessments":
-            row["assessments"].append(parts[3])
-    return list(rows.values())
-
-
-def catalog_at(root: Path, key: str, revision: str) -> list[dict]:
-    """Catalog examples for repository KEY as held at Git REVISION (cutoff-bound)."""
-    if not re.fullmatch(r"[0-9a-f]{40}", revision):
-        raise ValueError("the earlier-work cutoff requires its full Git revision")
-    wanted = key.lower()
-    grep = subprocess.run(
-        ["git", "-C", str(root), "grep", "-l", "-i", "-F", wanted, revision, "--", ":(glob)examples/[0-9]*/example.json"],
-        capture_output=True, text=True,
-    )
-    if grep.returncode != 0 or not grep.stdout.strip():
-        return []
-    out = []
-    for line in sorted(grep.stdout.splitlines()):
-        _, _, rel = line.partition(":")
-        if not rel:
-            continue
-        blob = subprocess.run(["git", "-C", str(root), "show", f"{revision}:{rel}"], capture_output=True)
-        if blob.returncode != 0:
-            continue
-        try:
-            doc = json.loads(blob.stdout)
-        except ValueError:
-            continue
-        source = doc.get("source") if isinstance(doc, dict) else None
-        if not isinstance(source, dict):
-            continue
-        found_key = repository_key(str(source.get("repository") or "")) or repository_key(str(source.get("url") or ""))
-        if found_key != wanted:
-            continue
-        folder = str(Path(rel).parent)
-        subject = doc.get("subject") if isinstance(doc.get("subject"), dict) else {}
-        out.append({
-            "example": str(doc.get("id") or Path(folder).name.split("-")[0]),
-            "folder": folder,
-            "symbol": subject.get("symbol"),
-            "url": source.get("url"),
-        })
-    return out
-
-
-def profile_at(root: Path, key: str, revision: str) -> str | None:
-    """Git blob SHA of jobs/profiles/OWNER/REPO.json at REVISION, or None."""
-    if not re.fullmatch(r"[0-9a-f]{40}", revision):
-        raise ValueError("the earlier-work cutoff requires its full Git revision")
-    path = f"jobs/profiles/{key.lower()}.json"
-    found = subprocess.run(
-        ["git", "-C", str(root), "rev-parse", "--verify", f"{revision}:{path}"],
-        capture_output=True, text=True,
-    )
-    return found.stdout.strip() if found.returncode == 0 and found.stdout.strip() else None
-
-
-def matches_subject_file(record: dict, path: str) -> str | None:
-    """How closely an indexed prior project record matches a changed source file path."""
-    if path in (record.get("routingFiles") or ()):
-        return "exact-file"
-    stem, suffix = os.path.splitext(os.path.basename(path))
-    if suffix not in SOURCE:
-        return None
-    provider = record.get("provider")
-    if isinstance(provider, str) and "." in provider and names_file(provider, path):
-        return "provider-class"
-    entry = record.get("entry")
-    if isinstance(entry, str):
-        for package, name in symbol_classes(entry):
-            if package and name == stem and ("/" + path).endswith("/" + package + name + suffix):
-                return "entry-class"
-    if stem in (record.get("components") or ()):
-        return "component-name"
-    return None
 
 
 def setup_requests(root: Path) -> list[dict]:
@@ -636,30 +539,6 @@ def evidence_paths(document: dict) -> list[str]:
         paths += [p for entry in repo["other"] for p in entry["paths"] + ([entry["page"]] if entry.get("page") else [])]
         paths += [repo["profile"]] if repo.get("profile") else []
     return list(dict.fromkeys(paths))
-
-
-def named(document: dict, brief: str) -> dict:
-    """How much of a lookup a written brief names: its proposals by their ids, its evidence by path, and the sentence
-    that asks the run to record what it reused. A count for whoever compares the brief, as the count of the four case
-    rules is: whether a case that names a proposal uses it well takes reading the case, and nothing is refused."""
-    proposals = [p["id"] for repo in document.get("repositories", []) for p in repo["sharedFixtures"]]
-    taken = [p for p in proposals if re.search(r"(?<![\w-])" + re.escape(p) + r"(?!\d)", brief)]
-    paths = evidence_paths(document)
-    bearing = list(dict.fromkeys(
-        [e["folder"] for repo in document.get("repositories", []) for e in repo["examples"] if e.get("bearsOn")] +
-        [e["path"] for repo in document.get("repositories", []) for p in repo["sharedFixtures"] for e in p.get("earlier", [])]))
-    return {"proposals": len(proposals), "proposalsNamed": len(taken), "proposalsNotNamed": [p for p in proposals if p not in taken][:20],
-            "evidencePaths": len(paths), "evidencePathsNamed": sum(p in brief for p in paths),
-            "bearingOnACase": len(bearing), "bearingOnACaseNamed": sum(p in brief for p in bearing),
-            "asksTheRunToRecord": " ".join(document.get("askTheRunToRecord", ASK).split()) in " ".join(brief.split())}
-
-
-def named_note(count: dict) -> str:
-    """`named` in a sentence, for a person."""
-    return (f"it names {count['proposalsNamed']} of the lookup's {count['proposals']} shared-fixture proposals, "
-            f"{count['bearingOnACaseNamed']} of the {count['bearingOnACase']} earlier records that bear on a case and "
-            f"{count['evidencePathsNamed']} of its {count['evidencePaths']} evidence paths, and it "
-            f"{'asks' if count['asksTheRunToRecord'] else 'does not ask'} the run to record what it reused")
 
 
 # ---- the page -------------------------------------------------------------------------------------------------------

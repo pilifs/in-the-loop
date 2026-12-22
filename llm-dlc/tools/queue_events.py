@@ -87,7 +87,7 @@ def _state(section, name):
         return "held" if section else "open"
     if section is None:
         return None
-    if section["state"] not in state.ALL_STATES or section["placement"] not in ("entries", "deadLetter"):
+    if section["state"] not in queue_history.RECORDED_STATES or section["placement"] not in ("entries", "deadLetter"):
         raise ValueError("invalid queue state")
     return "dead-letter" if section["placement"] == "deadLetter" else section["state"]
 
@@ -130,7 +130,7 @@ def _item(p, path, raw, prior, seen, notes):
             change = dict(event=op["event"], actor=op["actor"])
             if op["args"].get("phase") in state.PHASES:
                 change["phase"] = op["args"]["phase"]
-            if op["args"].get("step") in state.STEPS:
+            if op["args"].get("step") in queue_history.RECORDED_STEPS:
                 change["step"] = op["args"]["step"]
             if op.get("supersededBy"):
                 change["superseded"] = True

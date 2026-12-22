@@ -51,8 +51,8 @@ if TYPE_CHECKING:
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parent))
 import assembly_records
-import family_gate
 import immutable
+import setup_permits
 
 MANIFEST_SCHEMA = "itl-job-batch/v1"
 MAP_SCHEMA = "itl-job-batch-map/v1"
@@ -135,11 +135,13 @@ def fill(value, variables: dict, where: str, problems: list[str]):
 
 def work_identity(job: dict) -> str:
     work = {k: job[k] for k in WORK_KEYS if k in job}
-    if family_gate.tagged(job):
-        permit = family_gate.owner(job)
+    if setup_permits.tagged(job):
+        permit = setup_permits.owner(job)
         if not permit:
-            raise Problem(["an early setup job needs one valid family, producer and generation"])
-        work["earlySetup"] = permit
+            raise Problem(["an early setup job needs one valid producer and generation"])
+        # A job written before 2026-12-22 also names its brief's family, and its registered identity includes it.
+        family = job["labels"].get("proof-family")
+        work["earlySetup"] = {**permit, **({"family": family[0]} if family else {})}
     if scope := assembly_records.identity(job):
         work["assembly"] = scope
     return hashlib.sha256(json.dumps(work, sort_keys=True).encode()).hexdigest()
@@ -351,7 +353,7 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
         observation = None
     root = p.ROOT
     try:
-        manifest = family_gate.bind_manifest(manifest)
+        manifest = setup_permits.bind_manifest(manifest)
     except (KeyError, ValueError, TypeError, AttributeError) as exc:
         raise Problem([f"invalid setup manifest: {exc}"]) from None
     jobs = expand(manifest, p)          # the whole batch, before anything is written

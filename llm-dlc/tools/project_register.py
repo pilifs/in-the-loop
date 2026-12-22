@@ -8,12 +8,43 @@ import durable_brief
 import project_evidence as evidence
 import project_pr
 import project_routing as routing
-import project_submission as submission
-import proof_line
+import queue_state
 import run_record
 from queue_settings import Problem
 
 import immutable
+
+
+def owns_phase(entry, run):
+    queued = run["queue"]
+    stage = queued["phase"]
+    if entry.get("name") != queued["entry"] or entry.get("deadLetter") or entry.get("state") in ("done", "removed"):
+        return False
+    return entry.get("runs", {}).get(stage) == run["name"] and entry.get("state") == stage
+
+
+def reserve_cases(data, cases, run):
+    """Check the whole set under the watcher lock before extending the brief's ownership."""
+    name = run["queue"]["entry"]
+    for case in cases:
+        other = next((e for e in queue_state.everywhere(data) if case in e.get("ownedCases", [])
+                      and e["name"] != name and e["state"] not in ("removed", "done")), None)
+        if other:
+            raise Problem(f"{case} already belongs to {other['name']}")
+    entry = next((e for e in data["entries"] if owns_phase(e, run)), None)
+    if entry is None:
+        raise Problem(f"the {run['queue']['phase']} run {run['name']} no longer owns {name}")
+    owned = entry.get("ownedCases", [])
+    if added := [case for case in cases if case not in owned]:
+        queue_state.update_entry(entry, ownedCases=[*owned, *added])
+
+
+def batch_record(batch_id, urls, records):
+    """Keep the input positions at their resolved case identities."""
+    by_url = {r["url"]: r for r in records}
+    members = [{"position": i, "url": url, "case": str(project_pr.folder(by_url[url]))} for i, url in enumerate(urls, 1)]
+    path = Path("verification/project-submissions") / batch_id / (queue_state.digest(members) + ".json")
+    return path, immutable.encoded({"schema": "project-submission/v1", "members": members})
 
 
 def owner(root, home, run, data):
@@ -30,11 +61,11 @@ def owner(root, home, run, data):
         if (intent != loop.get("launchIntent") or not loop.get("processIdentity") or not loop.get("pid")
                 or loop["processIdentity"] != process_identity(loop["pid"])):
             raise Problem("the selected domain controller is stale")
-    entries = [e for e in data["entries"] if submission.owns_phase(e, record)]
+    entries = [e for e in data["entries"] if owns_phase(e, record)]
     if len(entries) != 1:
         raise Problem("the domain no longer owns this queue entry")
     entry = entries[0]
-    if (entry.get("project") or "domain-start" not in entry["done"] or "domain-land" in entry["done"]
+    if ("domain-start" not in entry["done"] or "domain-land" in entry["done"]
             or (entry.get("generation") or 0) != (record.get("memberGeneration") or 0)
             or entry.get("durableBrief", {}).get("definitionSha256") != queued["definitionSha256"]):
         raise Problem("the domain generation or brief changed")
@@ -145,9 +176,9 @@ def publish(root, run, data, prepared, submitted):
     urls = [pair["url"] for pair, _ in prepared]
     if len(set(urls)) != len(urls):
         raise Problem("expected distinct PRs for the ordered setup cases")
-    batch = proof_line.digest(urls)
+    batch = queue_state.digest(urls)
     records = [pair for pair, _ in prepared]
-    path, content = submission.batch_record(batch, urls, records)
+    path, content = batch_record(batch, urls, records)
     files = {path: content}
     for pair, decision in prepared:
         case = project_pr.folder(pair)
@@ -170,7 +201,7 @@ def publish(root, run, data, prepared, submitted):
             raise Problem(f"registration conflicts with an existing path or comparison at {name}")
         if not path.exists():
             missing.append(name)
-    submission.reserve_cases(data, [str(project_pr.folder(r)) for r in records], run)
+    reserve_cases(data, [str(project_pr.folder(r)) for r in records], run)
     for name in missing:
         immutable.publish(root / name, files[name])
     return batch, records

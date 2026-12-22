@@ -121,8 +121,8 @@ import project_inputs
 import admission_history
 
 assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
-# Which families of the brief queue are parked: a queued job that names one waits (the queue admits one family at a time).
-family_gate = records.load("jobs_family_gate", Path(__file__).resolve().parent / "family_gate.py")
+# Which early setups the brief queue permits now: a job of any other one waits.
+setup_permits = records.load("jobs_setup_permits", Path(__file__).resolve().parent / "setup_permits.py")
 # What is free where the runner writes, and what a job's folders hold while it runs (the free-disk floor, VF-099).
 disk = records.load("jobs_disk", Path(__file__).resolve().parent / "disk.py")
 # When a job was written, announced, first seen by a runner and admitted, each by the clock of the command that did it.
@@ -1321,9 +1321,9 @@ def job_problems(job):
     problems = []
     try:
         batch.assembly_records.check_outputs(job)
-        if family_gate.tagged(job) and not family_gate.owner(job):
+        if setup_permits.tagged(job) and not setup_permits.owner(job):
             problems.append("invalid early setup identity")
-        elif ((batch.assembly_records.identity(job) or family_gate.tagged(job)) and job.get("batch") and
+        elif ((batch.assembly_records.identity(job) or setup_permits.tagged(job)) and job.get("batch") and
                 job["batch"].get("work") != batch.work_identity(job)):
             problems.append("the project specification changed after its immutable work identity was registered")
         if job_spool(job) < 0:
@@ -1424,26 +1424,26 @@ def storage_service_step(job, step):
 def setup_submission(job):
     """Ordinary single-job submissions and retries keep the same scope as setup batches."""
     try:
-        if permit := family_gate.current():
+        if permit := setup_permits.current():
             if not is_v2(job):
                 sys.exit("early setup jobs must declare a purpose")
-            family_gate.attach(job, permit)
-            job["submitted"] = family_gate.bind_submission(job["submitted"], permit["run"], "setup")
+            setup_permits.attach(job, permit)
+            job["submitted"] = setup_permits.bind_submission(job["submitted"], permit["run"], "setup")
     except ValueError as exc:
         sys.exit(str(exc))
 
 
-def foreground_resolutions(gate, jobs):
+def foreground_resolutions(permits, jobs):
     """A pending proof can depend on a resolution first requested by early setup.
 
     Recompute on every scan, including later consumers. Only expedite the canonical
     command, with the same readiness digest and storage access boundary.
     """
-    if not gate or "unreadable" in gate:
+    if not permits or "unreadable" in permits:
         return set()
     candidates = {}
     for job in jobs:
-        if (job.get("workload") != "resolution" or not family_gate.owner(job)
+        if (job.get("workload") != "resolution" or not setup_permits.owner(job)
                 or not isinstance(job.get("steps"), list) or len(job["steps"]) != 1):
             continue
         try:
@@ -1457,8 +1457,8 @@ def foreground_resolutions(gate, jobs):
     urgent = set()
     if candidates:
         for job in jobs:
-            if (not isinstance(job.get("needs"), list) or family_gate.lane(gate, job) != "normal"
-                    or family_gate.held(gate, job) or job.get("supersededBy")):
+            if (not isinstance(job.get("needs"), list) or setup_permits.lane(permits, job) != "normal"
+                    or job.get("supersededBy")):
                 continue
             for need in job["needs"]:
                 key = need.get("readiness") if isinstance(need, dict) else None
@@ -1471,13 +1471,13 @@ def foreground_resolutions(gate, jobs):
     return urgent
 
 
-def setup_order(gate, queue):
-    """Stable partition of the runner's priority order, recomputed after each gate change."""
-    if not any(family_gate.tagged(job) for job, _, _ in queue):
+def setup_order(permits, queue):
+    """Stable partition of the runner's priority order, recomputed after each change of the permits."""
+    if not any(setup_permits.tagged(job) for job, _, _ in queue):
         return list(queue), set(), set()
     jobs = [job for job, _, _ in queue]
-    early = {job.get("id") for job in jobs if family_gate.lane(gate, job) == "early"}
-    urgent = foreground_resolutions(gate, jobs)
+    early = {job.get("id") for job in jobs if setup_permits.lane(permits, job) == "early"}
+    urgent = foreground_resolutions(permits, jobs)
     early -= urgent
     return sorted(queue, key=lambda row: row[0].get("id") in early), early, urgent
 
@@ -1588,13 +1588,13 @@ def drain_file(state_dir) -> Path:
     return store / DRAIN_SHARED if store is not None else Path(state_dir) / DRAIN_LOCAL
 
 
-def family_gate_file(state_dir) -> Path:
-    """Where the brief queue writes which families are parked (jobs/family_gate.py): beside the drain mark."""
-    return family_gate.file(repo_store(), state_dir)
+def permits_file(state_dir) -> Path:
+    """Where the brief queue writes which early setups are permitted (jobs/setup_permits.py): beside the drain mark."""
+    return setup_permits.file(repo_store(), state_dir)
 
 
-def family_gate_now(state_dir) -> dict | None:
-    return family_gate.read(family_gate_file(state_dir))
+def permits_now(state_dir) -> dict | None:
+    return setup_permits.read(permits_file(state_dir))
 
 
 def drain_mark(state_dir) -> dict | None:
@@ -2026,7 +2026,7 @@ class Runner:
         # each job, and how many admissions were reported or deferred, for `status`.
         self.disk_held, self.disk_told, self.disk_counts = None, {}, {"reported": 0, "deferred": 0}
         self.drain_seen = (None, None)    # the drain mark as last read, and what its file was then (draining)
-        self.gate_seen = (None, None)     # the family gate, likewise (family_gate)
+        self.permits_seen = (None, None)  # the setup permits, likewise (permits)
         self.wrapper = self.state / "step-wrapper.sh"
         self.wrapper.write_text(WRAPPER)
 
@@ -2132,14 +2132,14 @@ class Runner:
             if decision.get("state") != "deferred" or decision.get("resourceWait"):
                 continue
             job = getattr(self, "specs", {}).get(ident, {})
-            if permit := family_gate.owner(job):
+            if permit := setup_permits.owner(job):
                 row = counts(permit)
                 row["deferred"] += 1
                 reasons = row["reasonCounts"]
                 key = decision.get("earlyReason", "other")
                 reasons[key] = reasons.get(key, 0) + 1
         for active in list(self.running.values()):
-            if active.get("earlySetup") and (permit := family_gate.owner(active["job"])):
+            if active.get("earlySetup") and (permit := setup_permits.owner(active["job"])):
                 row = counts(permit)
                 row["running"] += 1
                 row["foregroundWaiting"] = waiting
@@ -2292,26 +2292,26 @@ class Runner:
             self.drain_seen = (stamp, drain_mark(self.state) if stamp else None)
         return self.drain_seen[1]
 
-    def family_gate(self):
-        """The family gate (jobs/family_gate.py), or None: read when its file changed, as the drain mark is."""
-        path = family_gate_file(self.state)
+    def permits(self):
+        """The setup permits (jobs/setup_permits.py), or None: read when their file changed, as the drain mark is."""
+        path = permits_file(self.state)
         try:
             st = path.stat()
             stamp = (st.st_mtime_ns, st.st_size, st.st_ino)
         except OSError:
             stamp = None
-        if stamp != self.gate_seen[0]:
-            self.gate_seen = (stamp, family_gate_now(self.state) if stamp else None)
-        return self.gate_seen[1]
+        if stamp != self.permits_seen[0]:
+            self.permits_seen = (stamp, permits_now(self.state) if stamp else None)
+        return self.permits_seen[1]
 
     @contextmanager
-    def family_claim(self, job, snapshot):
-        """Keep a family park or permit change from racing the last check and claim."""
-        if not family_gate.tagged(job) and family_gate.family_of(job) is None:
+    def permit_claim(self, job, snapshot):
+        """Keep a change of the permits from racing the last check and claim of an early setup's job."""
+        if not setup_permits.tagged(job):
             yield True
             return
-        with family_gate.locked(family_gate_file(self.state)):
-            yield self.family_gate() == snapshot
+        with setup_permits.locked(permits_file(self.state)):
+            yield self.permits() == snapshot
 
     # The machine's memory comes first: a job goes before an agent, a watcher or a terminal.
 
@@ -3800,12 +3800,12 @@ def cmd_resolve(args):
                      and not j.get("supersededBy") and j["state"] != "superseded"]
         # The resolution belongs to the first eligible requester. Preserve the
         # existing order when none of them is an early setup.
-        marked = any(family_gate.tagged(j) for j in consumers)
+        marked = any(setup_permits.tagged(j) for j in consumers)
+        permits = view.get("setupPermits")
         if marked:
-            gate = view.get("families")
-            consumers.sort(key=lambda j: (bool(family_gate.held(gate, j)), family_gate.lane(gate, j) == "early"))
+            consumers.sort(key=lambda j: (bool(setup_permits.held(permits, j)), setup_permits.lane(permits, j) == "early"))
         if keeper:
-            consumers = [j for j in consumers if not family_gate.held(view.get("families"), j)]
+            consumers = [j for j in consumers if not setup_permits.held(permits, j)]
         forced = getattr(args, "source", None)
         asking = [resolve(forced)] if forced else list(dict.fromkeys(
             j["source"] for j in consumers if isinstance(j.get("source"), str)))
@@ -3870,20 +3870,20 @@ def cmd_resolve(args):
                        "run": f"python3 jobs/readiness.py resolve {readiness.FOLDER}/{key}.json --receipt {readiness.FOLDER}/receipts/{key}.json"}],
             "outputs": [{"path": f"{readiness.FOLDER}/receipts/{key}.json", "required": False, "consumer": "the record of the resolution"}]})
         if marked:
-            # A parked proof cannot own the only resolver for an active
+            # A setup without a permit cannot own the only resolver for an active
             # requester. Keep the original owners if everyone is waiting.
-            consumers = [j for j in consumers if not family_gate.held(gate, j)] or consumers
-        normal_only = marked and not family_gate.tagged(consumers[0])
+            consumers = [j for j in consumers if not setup_permits.held(permits, j)] or consumers
+        normal_only = marked and not setup_permits.tagged(consumers[0])
         for consumer in consumers:
             if marked:
                 original = consumer  # the view carries labels from the consumer's immutable queue file
-                if family_gate.tagged(original):
+                if setup_permits.tagged(original):
                     if normal_only:
                         continue
-                    permit = family_gate.owner(original)
+                    permit = setup_permits.owner(original)
                     if not permit:
                         continue
-                    family_gate.attach(job, permit)
+                    setup_permits.attach(job, permit)
             else:
                 requesting = consumer["id"]
                 request_path = layout.find_job(ROOT, requesting)
@@ -3896,9 +3896,9 @@ def cmd_resolve(args):
                 job["labels"]["proof-operation"] = [key]
                 job["priority"] = 20 if scope["producer"].endswith("-brief") else 10
                 break
-            if marked and family_gate.tagged(original):
+            if marked and setup_permits.tagged(original):
                 break
-        if marked and not normal_only and not family_gate.tagged(job):
+        if marked and not normal_only and not setup_permits.tagged(job):
             skipped.append({"key": key, "why": "early setup consumer has invalid identity"})
             continue
         if keeper and not job["labels"].get("proof-producer"):
@@ -3911,9 +3911,6 @@ def cmd_resolve(args):
                 owner = [run.removeprefix("single-")]
             if len(owner) == 1:
                 job["labels"]["proof-producer"] = owner
-                for label in ("proof-family", "proof-generation"):
-                    if label in labels:
-                        job["labels"][label] = labels[label]
         stamp_format(job)
         wrong = validate(job, "job.schema.json")
         if wrong:
@@ -4100,8 +4097,8 @@ def cmd_run(args):
             print(f"{drain_why(drain)}. Running jobs finish; nothing new starts" if drain else "admission resumed: the drain was lifted", flush=True)
             drained = drain
         decisions, known, stuck = {}, None, []
-        gate = runner.family_gate()
-        ordered_queue, background, urgent = setup_order(gate, queue)
+        permits = runner.permits()
+        ordered_queue, background, urgent = setup_order(permits, queue)
         foreground_waiting = None
         for position, (job, path, source) in enumerate(ordered_queue):
             job_id = job["id"]
@@ -4164,14 +4161,12 @@ def cmd_run(args):
                 decisions[job_id] = {"state": "deferred", "why": drain_why(drain)}
                 stuck.append(job_id)
                 continue
-            if job_id not in urgent and (parked := family_gate.held(gate, job)):
-                # Its family is parked (the brief queue admits one family at a time): it would start behind the
-                # watcher's back. It holds nobody up; a job that names no family is never asked.
-                if (job_id, parked) not in told:
-                    print(f"{job_id}: deferred: {parked}", flush=True)
-                    told.add((job_id, parked))
-                decisions[job_id] = {"state": "deferred", "why": parked,
-                                     **({"earlyReason": "permit"} if family_gate.tagged(job) else {})}
+            if job_id not in urgent and (unpermitted := setup_permits.held(permits, job)):
+                # The queue withdrew its early setup, or never permitted it. It holds nobody up.
+                if (job_id, unpermitted) not in told:
+                    print(f"{job_id}: deferred: {unpermitted}", flush=True)
+                    told.add((job_id, unpermitted))
+                decisions[job_id] = {"state": "deferred", "why": unpermitted, "earlyReason": "permit"}
                 stuck.append(job_id)
                 continue
             if landed and steady and wants_landed:
@@ -4229,11 +4224,11 @@ def cmd_run(args):
                 blocked = why
                 started = False
                 if why is None:
-                    with runner.family_claim(job, gate) as current:
-                        if not current or (family_gate.tagged(job) and
+                    with runner.permit_claim(job, permits) as current:
+                        if not current or (setup_permits.tagged(job) and
                                            (runner.draining() or nudge_time(runner.state) != nudged)):
-                            decisions[job_id] = {"state": "deferred", "why": "queue changed before family job claim",
-                                                 **({"earlyReason": "refresh"} if family_gate.tagged(job) else {})}
+                            decisions[job_id] = {"state": "deferred", "why": "queue changed before the setup job's claim",
+                                                 "earlyReason": "refresh"}
                             stuck.append(job_id)
                             continue
                         started = runner.start(job, path, source, job_plan, memory, look, early=early, probes=probes)
@@ -4426,11 +4421,11 @@ def lifecycle_view(config, revs, full=()):
         if owner.resolve() == starting_checkout().resolve():
             previous = admission_history.last(owner / "verification/.state", lambda: code_digest(owner))
     drain = drain_mark(state)
-    gate = family_gate_now(state)
+    permits = permits_now(state)
     priorities = load_priorities(rev) if available["queue"] == "available" else {}
     specs = {job.get("id") or Path(path).stem: job for job, path, _ in queue}
     known = scheduling.Known(specs, Statuses(state), set(claims) | away)
-    ordered_queue, _, urgent = setup_order(gate, sorted(queue, key=queue_order(priorities)))
+    ordered_queue, _, urgent = setup_order(permits, sorted(queue, key=queue_order(priorities)))
     capture = originals()
     try:    # when each job was written, announced, first seen by a runner and admitted, as recorded (jobs/job_times.py)
         timed, asked_at = job_times.by_job(times_file(state)), iso(now())
@@ -4563,8 +4558,8 @@ def lifecycle_view(config, revs, full=()):
             elif verdict == "queued" and drain:
                 # No runner here says so (one at work defers it, above), and it will not start all the same: the reason is the drain's.
                 why = drain_why(drain)
-            elif verdict == "queued" and job_id not in urgent and (parked := family_gate.held(gate, job)):
-                why = parked   # likewise: no runner would start it while its family is parked
+            elif verdict == "queued" and job_id not in urgent and (unpermitted := setup_permits.held(permits, job)):
+                why = unpermitted   # likewise: no runner would start it without its permit
             elif verdict == "queued" and runner_away:
                 why = f"the runner of {runner_away['root']} (pid {runner_away['pid']}) is at work and has not claimed it: it starts it when it next reads the queue and has room"
             if storage_wait and verdict in ("queued", "deferred", "waiting"):
@@ -4690,9 +4685,9 @@ def lifecycle_view(config, revs, full=()):
                    "stale": bool(mine) and bool(mine.get("code", {}).get("digest")) and mine["code"]["digest"] != code_digest()},
         # Admission stopped for the whole repository (`drain`; `admit` resumes it), or null: running jobs finish, none starts.
         "drain": drain,
-        # Which families of the brief queue are parked, as the queue wrote it (jobs/family_gate.py), or null: a queued
-        # job that names a parked family does not start; a job that names none is never held by it.
-        "families": gate,
+        # The early setups the brief queue permits now, as it wrote them (jobs/setup_permits.py), or null: a queued job
+        # of any other early setup does not start.
+        "setupPermits": permits,
         **({"earlySetup": early_setup} if early_setup else {}),
         # The free-disk floor as this checkout's settings give it, what is free now, and what the runner at work did
         # about it since it started (null counts when none is at work here).

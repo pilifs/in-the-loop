@@ -3718,24 +3718,6 @@ def nudge_queue(committed: str = "@-") -> None:
         log(traceback.format_exc())
 
 
-def adopt_outside_view() -> None:
-    """In the workspace of a case that a round's view narrowed (worker_view.py), jj does not look outside the view's
-    patterns: what this session wrote there (a new folder, its own session's trace folder) would be in no commit, and
-    nothing would say so. Before the commit is closed the patterns are widened by exactly those paths. A path the
-    line holds and the view hides is not taken, and is named. Any other workspace has no marker, and nothing is asked."""
-    marker = REPO / "verification/.state/assembly-worker"
-    try:
-        if not marker.is_file() or "view" not in json.loads(marker.read_text() or "{}"):
-            return
-        import worker_view
-        done = worker_view.adopt(REPO)
-    except Exception as e:   # the commit goes on: what could not be widened is found again at the run's next start
-        print(f"warn: this workspace holds only a view, and what was written outside it could not be taken into the commit: {e}", file=sys.stderr)
-        return
-    for path in done.get("hidden") or []:
-        print(f"NOT in the commit: {path} is not part of this run's view, and what was written there is left out", file=sys.stderr)
-
-
 def cmd_commit(args: list[str]) -> int:
     """Finish @ with a message whose trailers match the manifest in its tree, then start a new change. With
     `--only PATH ...` before the message, the commit takes those files and folders alone and is made beside the
@@ -5209,7 +5191,7 @@ def services() -> sync_interfaces.Services:
         ),
         operations=sync_interfaces.Operations(
             checked_files=checked_files, journal_update=journal_update,
-            adopt_logs=adopt_logs, adopt_outside_view=adopt_outside_view, beside=beside,
+            adopt_logs=adopt_logs, beside=beside,
             check_global_files=check_global_files, check_sessions=check_sessions, check_trailers=check_trailers,
             cmd_check=cmd_check, cmd_sync=cmd_sync, hook_commit=hook_commit, hook_export=hook_export, listed=listed,
             note_commit_made=note_commit_made, nudge_queue=nudge_queue, only_report=only_report,

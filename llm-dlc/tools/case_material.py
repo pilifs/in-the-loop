@@ -150,23 +150,6 @@ def said(path: str, rows: list[dict]) -> list[str]:
     return [f"{path}{':' + str(row['line']) if row['line'] else ''}: {row['what']}: {CHECKS[row['check']]}" for row in rows]
 
 
-def declared(root: Path, declaration: dict) -> list[str]:
-    """What the hints of a round's declaration hold that CHECKS name: each asset a view lists with the role `hint`,
-    read where the parent wrote it (ROOT, its run's checkout). A hint that is not there yet says nothing: the
-    release refuses a view whose asset the line lacks, with the reason."""
-    lines = []
-    for view in (declaration.get("views") or {}).values():
-        for asset in (view or {}).get("assets") or []:
-            if asset.get("role") != "hint":
-                continue
-            try:
-                text = (Path(root) / asset["path"]).read_text(errors="replace")
-            except OSError:
-                continue
-            lines += said(asset["path"], findings(text, asset["path"]))
-    return list(dict.fromkeys(lines))
-
-
 def given(root: Path, paths: list[str]) -> list[dict]:
     """What a session was given, for a record that outlives it: each of PATHS that is there, with its digest, its
     size and how often each check names something in it. Nothing of the text itself. A session a provider's filter

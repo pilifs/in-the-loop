@@ -275,16 +275,6 @@ def prompt_errors(root: Path) -> list[str]:
                     tokens = ", ".join("{" + key + "}" for key in sorted(keys))
                     errors.append(f"{name}:{line}: {title}: {issue} prompt field(s) {tokens}")
 
-    for kind, (name, handoff) in run_record.GENERATE_KINDS.items():
-        # A planner writes a brief and a record. PR generation also owes the
-        # sidecars checked by the phase's landing scope.
-        outputs = single_run.phase_files("generate", "brief.md") if kind == "pull-requests" else ("output", "record")
-        check(name, {"input", "handoff", *outputs})
-        try:
-            if not (root / handoff).read_text().strip():
-                errors.append(f"{name}: empty generation handoff {handoff}")
-        except (OSError, ValueError) as exc:
-            errors.append(f"{name}: cannot read generation handoff {handoff}: {exc}")
     check(run_record.SETUP_TEMPLATE, queue_settings.TEXT_KEYS["setupFirst"])
     check(run_record.REVIEW_TEMPLATE, set(queue_settings.TEXT_KEYS["reviewFirst"]) - {"commits"}, {"commits"})
     domains = set(root.glob(queue_settings.PROMPT_TEMPLATE.format("*")))

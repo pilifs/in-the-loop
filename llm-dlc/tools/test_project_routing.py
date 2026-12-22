@@ -352,22 +352,13 @@ class Routes(unittest.TestCase):
         self.assertEqual(routing.classify(packet(executable))["decision"], "open")
         import setup
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        url_list = root/"input.md"
-        url_list.write_text(URL+"\n")
-        (root/"brief.md").write_text("# Frozen documentation scope\n\n"+URL+"\n")
         routing_file = root/"brief.routing.json"
         aggregate = {"schema":"project-generation-routing/v1","positions":[
             {"position":1,"url":URL,"revisions":scope["revisions"],"routing":scope,"routingSha256":routing.digest(scope)}]}
         routing_file.write_text(json.dumps(aggregate))
-        entry = {"name":"aggregate","source":str(url_list),"copy":"input.md","brief":"brief.md","routingFile":"brief.routing.json",
-                 "pullRequests":["example/library#1"],"done":[],"runs":{}}
-        with patch.object(brief_queue,"commit"), patch.object(routing,"tree_packet",return_value=packet(DOC)):
-            brief_queue.written_brief(root,{"entries":[entry]},entry)
-        self.assertEqual(entry["disposition"],"pinned-source")
         with patch.object(setup,"ROOT",root):
             routes = setup.routed_tasks({"routingIndex":{"path":"brief.routing.json","sha256":project_evidence.digest(routing_file.read_bytes())}})
         self.assertIn("no setup task",setup.routing_stop(routes,{"pullRequest":URL,"revisions":scope["revisions"]},{"name":"test"}))
-
 
     def test_missing_inventory_and_rename_cannot_conclude_documentation(self):
         path = "guide/modules/reference/partials/lifecycle.adoc"
@@ -467,20 +458,6 @@ class Routes(unittest.TestCase):
             altered = {**prior, "rows":[{**old_subject, "method":"controlled-schedule"}]}
             self.assertIsNone(project_assessment.register(Path.cwd(), selected, altered, "1"*40)["claims"][0]["subjectId"])
 
-        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        names = [case / n for n in ("plan.json", "public/comparison.json", "review.md", "runs/old.json")]
-        names.append(Path("verification/batches/old-proof.json"))
-        (root / case).mkdir(parents=True)
-        (root / names[0]).write_bytes(b"existing plan")
-        listing = b"".join(b"100644 blob " + b"1"*40 + b"\t" + str(p).encode() + b"\0" for p in names)
-        with patch.object(project_assessment, "baseline", return_value=archived), \
-                patch.object(project_assessment.subprocess, "check_output", return_value=listing), \
-                patch.object(project_assessment, "original_bytes", return_value=b"sealed input"):
-            self.assertEqual(project_assessment.recover_inputs(root, selected, "1"*40), [str(names[1]), str(names[4])])
-            self.assertEqual(project_assessment.recover_inputs(root, selected, "1"*40), [])
-        self.assertEqual((root / names[0]).read_bytes(), b"existing plan")
-        self.assertFalse((root / names[2]).exists())
-
     def test_mixed_routing_withholds_only_unqualified_subjects_and_their_consumers(self):
         import project_assessment
         import project_environment
@@ -540,165 +517,46 @@ class Routes(unittest.TestCase):
         with self.assertRaisesRegex(project_pr.Problem, "pin the missing parent tree"):
             project_assessment.register(root, pair, incomplete, ref["commit"])
 
-    def test_single_parent_registers_and_reopens_cases_without_worker_entries(self):
-        home = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        workspace = home / "parent"
-        workspace.mkdir()
-        run = brief_queue.single_run.Run(home, "campaign")
-        with brief_queue.locked(home) as data:
-            data["entries"].append({**brief_queue.queue_state.new_entry("campaign"), "state": "domain",
-                                    "runs": {"domain": "campaign"}, "done": ["domain-start"]})
-        run.update(name="campaign", folder=str(workspace), session="parent-session", queue={
-            "entry": "campaign", "phase": "domain", "kind": "product", "settings": {"proofMode": "single-parent"}})
-        self.enterContext(patch.object(brief_queue, "watcher_root", return_value=home))
-        self.enterContext(patch.object(brief_queue, "enclosing_run", return_value={"run": "campaign"}))
-        enqueue = self.enterContext(patch.object(brief_queue, "make_entry", side_effect=AssertionError("child start")))
-        self.enterContext(patch.object(project_pr, "comparison", side_effect=lambda *_: dict(PAIR)))
-        self.enterContext(patch.object(routing, "tree_packet", return_value=packet(DOC)))
-        publish = self.enterContext(patch.object(project_review, "publish", side_effect=AssertionError("review")))
-        original, = brief_queue.submit_project(workspace, URL)
-        executable, = brief_queue.submit_project(workspace, URL, assessment="behavior", audit=True)
-        self.assertTrue((workspace / executable["setup"]["request"]).is_file())
-        for case in (original, executable):
-            self.assertEqual((case["queueEntry"], case["parentRun"]), (None, "campaign"))
-            self.assertFalse((workspace / case["report"]).exists())
-        self.assertEqual(brief_queue.submit_project(workspace, URL), [original])
-        self.assertEqual(brief_queue.submit_project(workspace, URL, assessment="behavior", audit=True), [executable])
-        self.assertFalse((home / project_pr.PROJECTS).exists())
-        parent, = brief_queue.read(home)["entries"]
-        self.assertEqual(parent["ownedCases"], [str(project_pr.folder(original)), str(project_pr.folder(executable))])
-        # An open proof with no review has no effect on the parent's ordinary checkpoint.
-        with patch.object(brief_queue, "checkpoint", return_value={"checkpoint": "tip"}):
-            self.assertIsNone(brief_queue.step(home, {}, parent, {}, "checkpoint", False))
-        publish.assert_not_called()
-        enqueue.assert_not_called()
-
-    def test_intake_links_its_synchronous_source_publication_on_first_and_duplicate_delivery(self):
-        import merge_intake
-        import rounds
-
+    def test_a_source_only_review_is_published_from_its_own_registration(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        (root / brief_queue.LOOPS).mkdir(parents=True)
-        self.enterContext(patch.object(brief_queue, "commit"))
         self.enterContext(patch.object(routing, "tree_packet", return_value=packet(DOC)))
-        self.enterContext(patch.object(merge_intake, "reopen", return_value=PAIR))
-        declaration = rounds.declared({"parent": "sample", "round": "1", "decision": "Check source delivery",
-                                       "positions": [{"position": "doc", "url": URL, "revisions": packet()["revisions"]}]})
-        member, = rounds.memberships(declaration)
-        member["mergeIntake"] = {"subscription": "github:7"}
-        facts = self.enterContext(patch.object(brief_queue.round_handoff, "Facts")).return_value
-        facts.reported.return_value = None
-        first = brief_queue.submit_member(root, declaration, member)["linked"]
-        outcome = lambda link: rounds.outcome_of({"existingIntake": link}, None, None, facts)
-        self.assertEqual(outcome(first)["state"], "pending")
-        path = Path(first["case"]) / "review.json"
-        facts.reported.return_value = {"review": str(path), "commit": "a" * 40,
-                                       "reviewSha256": hashlib.sha256((root / path).read_bytes()).hexdigest()}
-        self.assertEqual(outcome(first)["state"], "reported")
-        with patch.object(brief_queue, "submit_project", side_effect=AssertionError("duplicate submission")):
-            repeat = brief_queue.submit_member(root, declaration, member)["linked"]
-        self.assertEqual(outcome(repeat), outcome(first))
-        self.assertEqual(outcome(repeat)["newStarts"], 0)
-        self.assertEqual(len(brief_queue.read(root)["entries"]), 1)
-        facts.reported.return_value = {**facts.reported.return_value, "reviewSha256": "b" * 64}
-        self.assertEqual(outcome(first)["state"], "blocked")
+        decision = routing.classify(packet(DOC))
 
-    def test_source_submission_retry_audit_and_original_lookup(self):
-        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        (root / brief_queue.LOOPS).mkdir(parents=True)
-        self.enterContext(patch.object(brief_queue, "commit"))
-        self.enterContext(patch.object(project_pr, "comparison", side_effect=lambda *_: dict(PAIR)))
-        self.enterContext(patch.object(routing, "tree_packet", return_value=packet(DOC)))
-        original, = brief_queue.submit_project(root, URL)
-        base = root / project_pr.folder(original)
+        def registered(**more):
+            pair = {**PAIR, "routingSha256": routing.digest(decision), **more}
+            folder = root / project_pr.folder(pair)
+            for name, value in (("comparison", pair), ("routing", decision), ("plan", routing.source_plan(pair, decision))):
+                project_evidence.write(folder / (name + ".json"), value)
+            project_evidence.write(folder / "handoff.json", routing.source_handoff(folder, pair))
+            return pair, folder
+
+        def published(pair, folder):
+            project_review.publish(root, pair, {"jobs": []})
+            return json.loads((folder / "review.json").read_bytes())
+
+        original, base = registered(submittedAt="earlier")
+        first = published(original, base)
+        self.assertEqual((first["state"], first["metrics"]["proofAdmissions"]), ("reported", 0))
         saved = (base / "review.json").read_bytes()
-        self.assertEqual(json.loads(saved)["metrics"]["proofAdmissions"], 0)
-        self.assertNotIn("setup", original)
-        self.assertEqual(brief_queue.read(root)["entries"][0]["done"], ["classify", "source-handoff", "publish"])
-        new, = brief_queue.submit_project(root, URL, assessment="second", revision=PAIR["after"])
-        with patch.object(routing, "source_handoff", side_effect=AssertionError("reopened the source mirror")):
-            again, = brief_queue.submit_project(root, URL, assessment="second", revision=PAIR["after"])
-        self.assertEqual(new, again)
-        self.assertNotEqual(new["entry"], original["entry"])
-        self.assertEqual(project_pr.lookup(root, URL, PAIR["after"], "second")["entry"], new["entry"])
-        self.assertEqual(project_pr.lookup(root, URL)["entry"], original["entry"])
-        different, = brief_queue.submit_project(root, URL, assessment="behavior", audit=True)
-        self.assertIn("setup", different)
-        with self.assertRaisesRegex(brief_queue.Problem, "audit choice"):
-            brief_queue.submit_project(root, URL, assessment="second", audit=True)
-        directory = root / project_pr.folder(new)
-        (directory / "plan.json").write_bytes((base / "plan.json").read_bytes())
+        second, folder = registered(assessment="second", submittedAt="later")
+        self.assertEqual(project_pr.lookup(root, URL, PAIR["after"], "second"), second)
+        self.assertEqual(project_pr.lookup(root, URL), original)
+        # A stop on record stays in the review that replaced it.
+        stop = {"url": URL, "assessment": "second", "firstBlocker": "source mirror unavailable"}
+        project_evidence.write(folder / "first-publication-stop.json", stop)
+        self.assertEqual(published(second, folder)["firstPublicationStop"]["reason"], "source mirror unavailable")
+        project_evidence.write(folder / "first-publication-stop.json", {**stop, "assessment": "third"})
+        with self.assertRaisesRegex(project_pr.Problem, "belongs to another assessment"):
+            published(second, folder)
+        (folder / "plan.json").write_bytes((base / "plan.json").read_bytes())
         with self.assertRaisesRegex(project_pr.Problem, "exact routing"):
-            project_review.publish(root, new, {"jobs": []})
-        self.assertEqual(saved, (base / "review.json").read_bytes())
-        previous = json.loads(saved)
-        previous["attempts"] = [{"job":"completed-job","receiptSha256":"sealed"}]
-        (base/"review.json").write_text(json.dumps(previous))
-        with self.assertRaisesRegex(project_pr.Problem,"predates a published receipt"):
-            project_review.publish(root,original,{"jobs":[]})
-        self.assertEqual(json.loads((base/"review.json").read_bytes())["attempts"],previous["attempts"])
-
-    def test_a_missing_comparison_and_a_stale_reuse_delivery_leave_ready_peers_published(self):
-        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        (root / brief_queue.LOOPS).mkdir(parents=True)
-        self.enterContext(patch.object(brief_queue, "commit"))
-        self.enterContext(patch.object(project_pr, "comparison", side_effect=lambda *_: dict(PAIR)))
-        self.enterContext(patch.object(routing, "tree_packet", return_value=packet(DOC)))
-        brief_queue.submit_project(root, URL)
-        missing = URL.replace("/1", "/2")
-        inputs = root / "input.md"
-        inputs.write_text(f"{missing}\n{missing}\n{URL}\n")
-        stopped, ready = brief_queue.submit_project(root, str(inputs), assessment="next")
-        self.assertEqual((stopped["state"], ready["state"]), ("blocked", "reported"))
-        self.assertIn("no recorded comparison", stopped["firstBlocker"])
-        open_pair = project_pr.lookup(root, missing, assessment="next")
-        missing_dir = root / project_pr.folder(open_pair)
-        self.assertFalse((missing_dir / "plan.json").exists())
-        first = (missing_dir / "first-publication-stop.json").read_bytes()
-        edition, = (root / "verification/project-submissions" / stopped["submissionBatch"]).glob("*.json")
-        import project_assessment
-        totals = project_assessment.rollup(root, json.loads(edition.read_bytes())["members"])
-        self.assertEqual((totals["received"], totals["classified"], totals["unresolvedOrBlocked"]), (3, 1, 2))
-        entry = next(e for e in brief_queue.read(root)["entries"] if e["name"] == ready["entry"])
-        self.assertEqual(entry["submission"]["position"], 3)
-        again, _ = brief_queue.submit_project(root, str(inputs), assessment="next")
-        self.assertEqual(again, stopped)
-        self.assertEqual((missing_dir / "first-publication-stop.json").read_bytes(), first)
-        directory = root / project_pr.folder(ready)
-        sealed = {p: (directory / p).read_bytes() for p in ("review.json", "review.md", "admission.json")}
-        # What `prove` itself rendered at a review's path is in the queue's log with its digest, so that the landing
-        # of a run that publishes there can tell the submission's own text from anybody's work (landing.py).
-        def wrote(folder):
-            return [e["files"] for e in map(json.loads, brief_queue.queue_state.journal_bytes(root).decode().splitlines())
-                    if e["action"] == "wrote" and e["project"] == str(folder)]
-        self.assertEqual(wrote(project_pr.folder(ready)), [project_pr.wrote(directory)], "once: the redelivery rewrote nothing")
-        self.assertEqual(wrote(project_pr.folder(open_pair))[-1], project_pr.wrote(missing_dir), "a first stop is its own too")
-        self.assertEqual(set(wrote(project_pr.folder(ready))[0]), {"review.json", "review.md"})
-        self.assertFalse(project_review.record_publication_stop(root, ready, "older collector has no receipt"))
-        self.assertEqual(sealed, {p: (directory / p).read_bytes() for p in sealed})
-        self.assertFalse((directory / "first-publication-stop.json").exists())
-        with patch.object(routing, "source_handoff", side_effect=project_pr.Problem("source mirror unavailable")):
-            no_handoff, = brief_queue.submit_project(root, URL, assessment="recover")
-        stopped_dir = root / project_pr.folder(no_handoff)
-        self.assertEqual(no_handoff["state"], "blocked")
-        self.assertFalse((stopped_dir / "admission.json").exists())
-        first = (stopped_dir / "first-publication-stop.json").read_bytes()
-        recovered, = brief_queue.submit_project(root, URL, assessment="recover")
-        self.assertEqual(recovered["state"], "reported")
-        self.assertEqual((stopped_dir / "first-publication-stop.json").read_bytes(), first)
-        self.assertEqual(json.loads((stopped_dir / "review.json").read_bytes())["firstPublicationStop"]["reason"],
-                         "source mirror unavailable")
-        self.assertEqual(len(wrote(project_pr.folder(no_handoff))), 2, "the stop, then the review that replaced it")
-        self.assertEqual(wrote(project_pr.folder(no_handoff))[-1], project_pr.wrote(stopped_dir))
-        with patch.object(project_pr, "comparison", return_value={**PAIR, "url": missing}), \
-                patch.object(routing, "tree_packet", return_value={**packet(DOC), "url": missing}):
-            brief_queue.submit_project(root, missing)
-            found, = brief_queue.submit_project(root, missing, assessment="next")
-        self.assertEqual(found["state"], "reported")
-        found_dir = root / project_pr.folder(found)
-        published = json.loads((found_dir / "review.json").read_bytes())
-        self.assertEqual((found_dir / published["firstPublicationStop"]["receipt"]).resolve(),
-                         missing_dir / "first-publication-stop.json")
+            published(second, folder)
+        self.assertEqual((base / "review.json").read_bytes(), saved)
+        attempts = [{"job": "completed-job", "receiptSha256": "sealed"}]
+        project_evidence.write(base / "review.json", {**first, "attempts": attempts})
+        with self.assertRaisesRegex(project_pr.Problem, "predates a published receipt"):
+            published(original, base)
+        self.assertEqual(json.loads((base / "review.json").read_bytes())["attempts"], attempts)
 
     def test_role_specific_jdk_flavor_and_paired_qualification(self):
         import project_assessment
@@ -832,7 +690,7 @@ class AsBriefed(unittest.TestCase):
         self.enterContext(patch.object(brief_queue, "watcher_root", return_value=self.home))
         self.enterContext(patch.object(brief_queue, "enclosing_run", return_value={"run": self.run.name}))
         for module, name in ((brief_queue, "commit"), (brief_queue, "make_entry"), (project_pr, "github"),
-                             (project_pr, "comparison"), (project_pr, "setup_request"), (project_review, "publish")):
+                             (project_pr, "comparison"), (project_review, "publish")):
             self.enterContext(patch.object(module, name, side_effect=AssertionError(name)))
         self.path = Path("verification/setups/campaign/request.json")
         cases, entries, index = [], [], []
@@ -981,11 +839,10 @@ class AsBriefed(unittest.TestCase):
             self.assertEqual(job["submitted"], dict(manifest["submitted"], at=manifest["created"]))
             self.assertEqual(job["labels"], {"capability": ["public:jvm"]})
             job.update(state="running", claim={"pid": 1})
-        owners = {"campaign": dict(brief="brief", family="family", phase="domain")}
+        owners = {"campaign": dict(brief="brief", phase="domain")}
         def forecast():
             return upcoming_work.job_rows(self.root, dict(jobs=jobs), 0, owners, {}, {})[0]
-        self.assertEqual([(r["brief"], r["run"], r["family"], r["group"]) for r in forecast()],
-                         [("brief", "campaign", "family", "running")] * 5)
+        self.assertEqual([(r["brief"], r["run"], r["group"]) for r in forecast()], [("brief", "campaign", "running")] * 5)
         jobs[-1].update(state="collected", result={"status": "failed"},
                         operationalReasons=[dict(level="action", reason="job-failed")])
         self.assertEqual(forecast()[-1]["group"], "attention")

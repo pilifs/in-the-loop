@@ -69,13 +69,10 @@ class Cutover(unittest.TestCase):
         from test_run_operations import Operations
 
         host = Outage(self)
-        example = Operations("test_action_edges_survive_reopen_and_leave_ordinary_waits_quiet")
+        example = Operations("test_a_watch_says_each_standing_thing_once_and_again_when_it_returns")
         try:
             with mock.patch.object(writer_workspace, "configured", return_value=host.authority):
-                example.test_action_edges_survive_reopen_and_leave_ordinary_waits_quiet()
-            self.assertEqual(example.observed["falseWaitAlerts"], 0)
-            self.assertEqual(example.observed["alertsAfterReopen"], 0)
-            self.assertEqual(example.observed["firstBlockerAlerts"], 1)
+                example.test_a_watch_says_each_standing_thing_once_and_again_when_it_returns()
             with host.authority.ledger() as ledger:
                 old = [(f["kind"], f["blocker"]) for f in ledger.lookup() if "blocker" in f]
                 self.assertEqual(len([r for r in old if r[0] == "JobActionObserved"]), 3)

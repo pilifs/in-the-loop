@@ -13,7 +13,6 @@ import review_history
 import sync
 from test_checkpoint import Sandbox
 import writer_commit
-import writer_workspace
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "jobs"))
 import assembly_records
@@ -170,7 +169,6 @@ class History(Sandbox):
         notes.validate(authority.call, base, parent)
         self.assertEqual(len(notes.tree(authority.call, parent)), 3)
         self.assertNotIn(REVIEW, authority.changes(first, parent))
-        writer_workspace.phase_checks(authority, {"case": CASE, "producer": "sample"}, parent, first)
         name, data = notes.render(authored("wrong"), "2027/01")
         bad = self.commit("Wrong evidence", {"lib/a.txt": "new", name: data})
         with self.assertRaisesRegex(ValueError, "evidence differs"):

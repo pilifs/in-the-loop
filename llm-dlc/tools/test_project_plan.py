@@ -787,11 +787,6 @@ class ASetupLanding(Checkout):
         with self.assertRaisesRegex(project_pr.Problem, r"the setup is not complete: the plan names the task `caller-runtime` \(`route`, `observation`\), and this "
                                                         r"setup has no task of that name and no mapping for it \(ready here: `landed-tests` at `tests-run`\)"):
             self.land()
-        # The landing writes the stop where the handoff would be, with the reason: the entry then waits on its setup.
-        with unittest.mock.patch.object(project_evidence, "handoff", lambda *a: self.land()):
-            written = project_evidence.write_handoff(self.root, PAIR, {})
-        self.assertEqual(Path(written).name, "setup-stop.json")
-        self.assertIn("`caller-runtime`", json.loads((self.root / written).read_text())["firstBlocker"])
         # A short setup cycle records the mapping; the same landing then writes the handoff, with the mapping in it.
         mapping = self.mapped()
         handoff = self.land(serves=[mapping], staged="main")

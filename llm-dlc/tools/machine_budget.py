@@ -16,7 +16,8 @@ import time
 import run_common
 import run_record
 
-# `sessions` agent sessions at once, each reserving `sessionCPUs`, `sessionGiB` and `sessionSpoolGiB`. Setup leaves
+# Each agent session reserves `sessionCPUs`, `sessionGiB` and `sessionSpoolGiB`. An early setup starts only while fewer
+# than `sessions` agents are at work, one of them kept for the brief whose turn it is (early_dispatch.py). Setup leaves
 # `proofReserveCPUs` and `proofReserveGiB` free for jobs. `memoryFloorGiB` of physical memory always stays free.
 LIMITS = {"sessions": 3, "cpus": 8, "memoryGiB": 48, "memoryFloorGiB": 8, "downloads": 5, "spoolGiB": 24,
           "sessionCPUs": 2, "sessionGiB": 8, "sessionSpoolGiB": 1, "proofReserveCPUs": 1, "proofReserveGiB": 2}

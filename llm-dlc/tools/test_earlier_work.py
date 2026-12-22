@@ -11,8 +11,6 @@ import contextlib
 import io
 import json
 import os
-import re
-import shlex
 import subprocess
 import sys
 import tempfile
@@ -21,7 +19,6 @@ from pathlib import Path
 from unittest import mock
 
 import earlier_work
-import single_run
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -261,59 +258,12 @@ class WhatTwoCasesShare(unittest.TestCase):
         # #9's own record is no earlier record of #9: a pull request of the list is not proposed to itself.
 
 
-class WhatABriefNames(Checkout):
-    def test_the_proposals_by_id_the_evidence_by_path_and_the_sentence_are_counted(self):
-        document = self.lookup()
-        self.assertEqual(earlier_work.evidence_paths(document), [
+class WhatALookupNames(Checkout):
+    def test_every_path_of_earlier_evidence_once(self):
+        self.assertEqual(earlier_work.evidence_paths(self.lookup()), [
             "examples/403-made-index", f"verification/projects/made/up/5/{A}-{B}", f"verification/projects/made/up/7/{B}-{C}",
             "verification/setups/made-batch/request.json", "llm-dlc/loops/made-brief-results.md", "verification/discovery/up-ranking.json",
             "verification/discovery/gone.json", "jobs/profiles/made/up.json"])
-        alone = earlier_work.named(document, "# A brief\n\nEach case alone, and EW-10 is another's id.\n")
-        self.assertEqual((alone["proposals"], alone["proposalsNamed"], alone["proposalsNotNamed"], alone["evidencePaths"],
-                          alone["evidencePathsNamed"], alone["asksTheRunToRecord"]), (1, 0, ["EW-1"], 8, 0, False))
-        brief = (f"# A brief\n\nBoth cases use one fixture (EW-1): see [the control](../../verification/projects/made/up/5/{A}-{B}/review.md) "
-                 f"and `examples/403-made-index`.\n\n{earlier_work.ASK.replace(' from which', chr(10) + 'from which')}\n")
-        count = earlier_work.named(document, brief)
-        self.assertEqual((count["proposalsNamed"], count["proposalsNotNamed"], count["evidencePathsNamed"], count["asksTheRunToRecord"]), (1, [], 2, True))
-        self.assertIn("it names 1 of the lookup's 1 shared-fixture proposals", earlier_work.named_note(count))
-        self.assertIn("it asks the run to record what it reused", earlier_work.named_note(count))
-        self.assertIn("does not ask the run to record", earlier_work.named_note(alone))
-
-
-class TheGenerationTexts(unittest.TestCase):
-    """The two texts a brief author is given, as `generate` renders them: both call the lookup and say what the brief
-    takes from it, since a later cycle starts after a compaction with the continue message alone."""
-
-    def test_both_texts_run_the_lookup_and_ask_for_the_three_things_it_is_for(self):
-        template = (TOOLS.parent / "loops/brief-generation-template.md").read_text()
-        beside = single_run.phase_files("generate", "out.md")  # as `generate` names them: the landing's own declaration
-        fills = {"input": "`in.md`", "output": "`out.md`", "record": "`rec.md`", "handoff": f"`{single_run.GENERATE_HANDOFF}`",
-                 "routing": f"`{beside['routing']}`", "lookup": f"`{beside['lookup']}`"}
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            (root / "in.md").write_text(LIST)
-            (root / "pins.json").write_text("[]")
-            for text in single_run.template_texts(template, fills, single_run.GENERATE_TEMPLATE):
-                # Parse the command through the actual reader. Neither turn can
-                # depend on a lookup left by the other or a machine's mirrors.
-                recipe, = re.findall(r"`python3 llm-dlc/tools/earlier_work.py ([^`]+)`", text)
-                lookup = root / beside["lookup"]
-                values = {"LIST": root / "in.md", "PINS": root / "pins.json", "LOOKUP": lookup}
-                words = shlex.split(recipe)
-                self.assertCountEqual(words, [*values, "--pins", "--output"])
-                args = [str(values.get(word, word)) for word in words]
-                with contextlib.redirect_stdout(io.StringIO()):
-                    self.assertEqual(earlier_work.main([*args, "--root", folder, "--mirrors", folder]), 0)
-                document = json.loads(lookup.read_bytes())
-                lookup.unlink()
-                self.assertEqual(document["pullRequests"], 3)
-                self.assertIn("askTheRunToRecord", document)
-                self.assertTrue(all("sharedFixtures" in repo for repo in document["repositories"]))
-                flat = " ".join(text.split())
-                for obligation in (fills["input"], fills["lookup"], "bears on the case", "none does", "`sharedFixtures`",
-                                   "EW-1", "adds", "say why", "`askTheRunToRecord`", "word for word"):
-                    self.assertIn(obligation, flat)
-        self.assertTrue((TOOLS / "earlier_work.py").is_file())
 
 
 def git(where: Path, *args: str) -> str:
@@ -397,8 +347,6 @@ class FromTheMirror(Checkout):
                                                                                     "src/main/java/org/made/Reader.java"}])
         self.assertIn("* examples/403-made-index", earlier_work.page({"pullRequests": 2, "repositories": [up], "registry": {"problems": []},
                                                                     "askTheRunToRecord": earlier_work.ASK}))
-        count = earlier_work.named({"repositories": [up]}, "The case starts from `examples/403-made-index`.")
-        self.assertEqual((count["bearingOnACase"], count["bearingOnACaseNamed"]), (2, 1))
 
     @cost("tool")
     def test_a_revision_the_mirror_lacks_is_named_and_a_mirror_of_another_owner_is_not_read(self):

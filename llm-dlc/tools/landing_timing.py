@@ -296,11 +296,6 @@ def skip(kind: str, name: str, why: str) -> None:
         active().skip(kind, name, why)
 
 
-def identify(**fields) -> None:
-    if active() is not None:
-        active().identify(**fields)
-
-
 def note_landed(how: str) -> None:
     if active() is not None:
         active().note_landed(how)
