@@ -1,0 +1,867 @@
+{
+  "schema": "project-pr-review/v1",
+  "evidenceKind": "lean-kernel/v1",
+  "kind": "release",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/lz4/lz4-java/compare/45639f68a3c46df4ddb17ec28ce05738272e3349...78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+  "assessment": "checksum-view-lz4-releases",
+  "revisions": {
+    "parent": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+    "fix": "78eae489e8163e4df56735a79dd8ef9c4f4ec056"
+  },
+  "recipe": "xxh32-checksum-view/v1",
+  "attempts": [
+    {
+      "job": "20261222-151800-checksum-view-lz4-re-first-d0a7c6f3",
+      "attempt": "20261222-151800-checksum-view-lz4-re-first-d0a7c6f3.001.fbfb72",
+      "source": "d7cb0fa5e6d22383cd92ecbcf9a2f53208279220",
+      "collectorSha256": "17eef00e27556df20f3fe169f5500d1454405c8ea9c7e9f0582f70d0f72c767f",
+      "collector": "verification/results/2026/12/22/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/result.json",
+      "startedAt": "2026-12-22T15:24:30+00:00",
+      "finishedAt": "2026-12-22T15:25:44+00:00",
+      "run": "completed",
+      "firstBlocker": null,
+      "receipts": {
+        "model": {
+          "path": "proofs/models/08cc8ae853072d9b1bd8b1292e485d7cdb75f44b7f69e6975ae7eb861290b73b.json",
+          "sha256": "08cc8ae853072d9b1bd8b1292e485d7cdb75f44b7f69e6975ae7eb861290b73b"
+        },
+        "parent": {
+          "path": "proofs/applications/bfac6995ba804bf9c72b08f684066b497eb5e783e9276b32492a3267f696bf2f.json",
+          "sha256": "bfac6995ba804bf9c72b08f684066b497eb5e783e9276b32492a3267f696bf2f"
+        },
+        "fix": {
+          "path": "proofs/applications/296f192af107b7fade10f37ff33b120b4285e530e088f10853cfdec4dc7d6788.json",
+          "sha256": "296f192af107b7fade10f37ff33b120b4285e530e088f10853cfdec4dc7d6788"
+        }
+      },
+      "raw": "runs/20261222-151800-checksum-view-lz4-re-first-d0a7c6f3/model.json"
+    }
+  ],
+  "state": "reported",
+  "metrics": {
+    "attempts": 1,
+    "declarations": 71,
+    "checked": 71,
+    "qualifiedSides": 2
+  },
+  "previous": {
+    "path": "verification/projects/lz4/lz4-java/releases/45639f68a3c46df4ddb17ec28ce05738272e3349-78eae489e8163e4df56735a79dd8ef9c4f4ec056/assessments/stripe-boundary-lz4-warm/review.json",
+    "sha256": "14dd5df1548cbbd45f5ddac2461338387d541cd0934e3f575bac9b49fe40f36c"
+  },
+  "run": "completed",
+  "model": {
+    "path": "proofs/models/08cc8ae853072d9b1bd8b1292e485d7cdb75f44b7f69e6975ae7eb861290b73b.json",
+    "sha256": "08cc8ae853072d9b1bd8b1292e485d7cdb75f44b7f69e6975ae7eb861290b73b",
+    "id": "79bec26fc44aef3873a9f5d34443c63ed8bc8572c12269183339a9da16a701b3"
+  },
+  "declarations": [
+    {
+      "name": "StripeStream.fold_stripes",
+      "module": "StripeStream",
+      "type": "∀ (xs : List Byte) (l : Lanes) (f : Bool), xs.foldl push ⟨l, f, []⟩ = ⟨(stripes l xs).1, f || decide (16 ≤ xs.length), (stripes l xs).2⟩",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeStream.update_scan",
+      "module": "StripeStream",
+      "type": "∀ (seed : Word) (l : Lanes) (f : Bool) (total : Nat) (t xs : List Byte), t.length < 16 → update ⟨seed, ⟨l, f, t⟩, total⟩ xs = ⟨seed, ⟨(stripes l (t ++ xs)).1, f || decide (16 ≤ (t ++ xs).length), (stripes l (t ++ xs)).2⟩, total + xs.length⟩",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeStream.all_partitions",
+      "module": "StripeStream",
+      "type": "∀ (s : State) (parts : List (List Byte)), parts.foldl update s = update s parts.flatten",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeStream.stream_digest",
+      "module": "StripeStream",
+      "type": "∀ (parts : List (List Byte)) (seed : Word), value (parts.foldl update (start seed)) = oneShot parts.flatten seed",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeStream.reset_digest",
+      "module": "StripeStream",
+      "type": "∀ (before : State) (parts : List (List Byte)), value (parts.foldl update (reset before)) = oneShot parts.flatten before.seed",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeStream.folded_iff_length",
+      "module": "StripeStream",
+      "type": "∀ (xs : List Byte) (seed : Word), (update (start seed) xs).core.folded = decide (16 ≤ xs.length) ∧ (update (start seed) xs).total = xs.length",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeStream.lane_digest",
+      "module": "StripeStream",
+      "type": "∀ (parts : List (List Byte)) (seed : Word), laneValue (parts.foldl update (start seed)) = oneShot parts.flatten seed",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeStream.total_digest",
+      "module": "StripeStream",
+      "type": "∀ (parts : List (List Byte)) (seed : Word), totalValue (parts.foldl update (start seed)) = oneShot parts.flatten seed",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeStream.length_test_digest",
+      "module": "StripeStream",
+      "type": "∀ (parts : List (List Byte)) (seed : Word), parts.flatten.length ≠ 16 → parts.flatten.length < 2 ^ 31 → lengthValue (parts.foldl update (start seed)) = oneShot parts.flatten seed",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeStream.empty_vector",
+      "module": "StripeStream",
+      "type": "oneShot [] 0 = 0x02cc5d05",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeStream.boundary_vector",
+      "module": "StripeStream",
+      "type": "oneShot (payload 16) 0 = 0xf4379fd5 ∧ lengthValue (update (start 0) (payload 16)) = 0x7e130e81",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeStream.neighbour_vectors",
+      "module": "StripeStream",
+      "type": "oneShot (payload 15) 0 = 0xd42dac75 ∧ oneShot (payload 17) 0 = 0x7b6fd715",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.byte_mask",
+      "module": "StripeWords",
+      "type": "∀ b : Byte, (b.signExtend 32) &&& (0x000000ff : BitVec 32) = b.zeroExtend 32",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.byte_store",
+      "module": "StripeWords",
+      "type": "∀ b : Byte, (b.signExtend 32).setWidth 8 = b",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.long_byte_mask",
+      "module": "StripeWords",
+      "type": "∀ b : Byte, (b.signExtend 64) &&& (0x00000000000000ff : BitVec 64) = b.zeroExtend 64",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.sign_twice",
+      "module": "StripeWords",
+      "type": "∀ b : Byte, (b.signExtend 32).signExtend 64 = b.signExtend 64",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.unsigned_widening",
+      "module": "StripeWords",
+      "type": "∀ (h : Word), (h.signExtend 64) &&& (0x00000000ffffffff : BitVec 64) = h.zeroExtend 64",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.long_count",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t : BitVec 64), ((h.signExtend 64) + t).setWidth 32 = h + t.setWidth 32",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.low_mask",
+      "module": "StripeWords",
+      "type": "∀ (x : BitVec 64), (x &&& (0x00000000ffffffff : BitVec 64)).setWidth 32 = x.setWidth 32",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.low_or",
+      "module": "StripeWords",
+      "type": "∀ (x y : BitVec 64), (x ||| y).setWidth 32 = x.setWidth 32 ||| y.setWidth 32",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.low_shift",
+      "module": "StripeWords",
+      "type": "∀ (x : BitVec 64) (k : Nat), (x <<< k).setWidth 32 = x.setWidth 32 <<< k",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.low_zext",
+      "module": "StripeWords",
+      "type": "∀ (b : Byte), (b.zeroExtend 64).setWidth 32 = b.zeroExtend 32",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.count_width",
+      "module": "StripeWords",
+      "type": "∀ (n : Nat), (BitVec.ofNat 64 n).setWidth 32 = BitVec.ofNat 32 n",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.count_step",
+      "module": "StripeWords",
+      "type": "∀ (t n : Nat), BitVec.ofNat 32 (t + n) = BitVec.ofNat 32 t + BitVec.ofNat 32 n",
+      "status": "checked",
+      "dependencies": {
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.unit_laws_32",
+      "module": "StripeWords",
+      "type": "∀ (x : BitVec 32), x + 0 = x ∧ x - 0 = x ∧ (x ||| 0) = x ∧ (x ^^^ 0) = x ∧ x <<< 0 = x ∧ x >>> 0 = x ∧ x.sshiftRight 0 = x ∧ 0 + x = x ∧ (0 ||| x) = x ∧ (0 ^^^ x) = x",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.unit_laws_64",
+      "module": "StripeWords",
+      "type": "∀ (x : BitVec 64), x + 0 = x ∧ x - 0 = x ∧ (x ||| 0) = x ∧ (x ^^^ 0) = x ∧ x <<< 0 = x ∧ x >>> 0 = x ∧ x.sshiftRight 0 = x ∧ 0 + x = x ∧ (0 ||| x) = x ∧ (0 ^^^ x) = x",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.widening_differs",
+      "module": "StripeWords",
+      "type": "(0x80000000 : BitVec 32).signExtend 64 ≠ (0x80000000 : BitVec 32).zeroExtend 64",
+      "status": "checked",
+      "dependencies": {
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.rotation",
+      "module": "StripeWords",
+      "type": "∀ (h : Word), ((h <<< 13) ||| (h >>> 19)) = h.rotateLeft 13",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.load_shape",
+      "module": "StripeWords",
+      "type": "∀ (b0 b1 b2 b3 : Byte), ((((b0.zeroExtend 32) ||| ((b1.zeroExtend 32) <<< 8)) ||| ((b2.zeroExtend 32) <<< 16)) ||| ((b3.zeroExtend 32) <<< 24)) = le32 b0 b1 b2 b3",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.round_shape",
+      "module": "StripeWords",
+      "type": "∀ (acc w : Word), ((((acc + (w * (0x85ebca77 : BitVec 32))) <<< 13) ||| ((acc + (w * (0x85ebca77 : BitVec 32))) >>> 19)) * (0x9e3779b1 : BitVec 32)) = round acc w",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.stripe_shape",
+      "module": "StripeWords",
+      "type": "∀ (l : Lanes) (b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 : Byte), stripe l [b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15] = ⟨round l.a (le32 b0 b1 b2 b3), round l.b (le32 b4 b5 b6 b7), round l.c (le32 b8 b9 b10 b11), round l.d (le32 b12 b13 b14 b15)⟩",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.seeded_shape",
+      "module": "StripeWords",
+      "type": "∀ (seed : Word), (⟨((seed + (0x9e3779b1 : BitVec 32)) + (0x85ebca77 : BitVec 32)), (seed + (0x85ebca77 : BitVec 32)), seed, (seed - (0x9e3779b1 : BitVec 32))⟩ : Lanes) = seeded seed",
+      "status": "checked",
+      "dependencies": {}
+    },
+    {
+      "name": "StripeWords.converge_shape",
+      "module": "StripeWords",
+      "type": "∀ (a b c d : Word), (((((a <<< 1) ||| (a >>> 31)) + ((b <<< 7) ||| (b >>> 25))) + ((c <<< 12) ||| (c >>> 20))) + ((d <<< 18) ||| (d >>> 14))) = converge ⟨a, b, c, d⟩",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.unfolded_shape",
+      "module": "StripeWords",
+      "type": "∀ (seed : Word), (seed + (0x165667b1 : BitVec 32)) = seed + P5",
+      "status": "checked",
+      "dependencies": {}
+    },
+    {
+      "name": "StripeWords.tail_word_shape",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (b0 b1 b2 b3 : Byte), ((((h + (((((b0.zeroExtend 32) ||| ((b1.zeroExtend 32) <<< 8)) ||| ((b2.zeroExtend 32) <<< 16)) ||| ((b3.zeroExtend 32) <<< 24)) * (0xc2b2ae3d : BitVec 32))) <<< 17) ||| ((h + (((((b0.zeroExtend 32) ||| ((b1.zeroExtend 32) <<< 8)) ||| ((b2.zeroExtend 32) <<< 16)) ||| ((b3.zeroExtend 32) <<< 24)) * (0xc2b2ae3d : BitVec 32))) >>> 15)) * (0x27d4eb2f : BitVec 32)) = tailWord h b0 b1 b2 b3",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.tail_byte_shape",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (b0 : Byte), ((((h + ((b0.zeroExtend 32) * (0x165667b1 : BitVec 32))) <<< 11) ||| ((h + ((b0.zeroExtend 32) * (0x165667b1 : BitVec 32))) >>> 21)) * (0x9e3779b1 : BitVec 32)) = tailByte h b0",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.avalanche_shape",
+      "module": "StripeWords",
+      "type": "∀ (h : Word), (((((h ^^^ (h >>> 15)) * (0x85ebca77 : BitVec 32)) ^^^ (((h ^^^ (h >>> 15)) * (0x85ebca77 : BitVec 32)) >>> 13)) * (0xc2b2ae3d : BitVec 32)) ^^^ (((((h ^^^ (h >>> 15)) * (0x85ebca77 : BitVec 32)) ^^^ (((h ^^^ (h >>> 15)) * (0x85ebca77 : BitVec 32)) >>> 13)) * (0xc2b2ae3d : BitVec 32)) >>> 16)) = avalanche h",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_0",
+      "module": "StripeWords",
+      "type": "∀ (h : Word), consume h [] = h",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_1",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 : Byte), consume h [t0] = (tailByte h t0)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_2",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 : Byte), consume h [t0, t1] = (tailByte (tailByte h t0) t1)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_3",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 : Byte), consume h [t0, t1, t2] = (tailByte (tailByte (tailByte h t0) t1) t2)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_4",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 : Byte), consume h [t0, t1, t2, t3] = (tailWord h t0 t1 t2 t3)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_5",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 : Byte), consume h [t0, t1, t2, t3, t4] = (tailByte (tailWord h t0 t1 t2 t3) t4)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_6",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 : Byte), consume h [t0, t1, t2, t3, t4, t5] = (tailByte (tailByte (tailWord h t0 t1 t2 t3) t4) t5)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_7",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6] = (tailByte (tailByte (tailByte (tailWord h t0 t1 t2 t3) t4) t5) t6)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_8",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7] = (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_9",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 t8 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7, t8] = (tailByte (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7) t8)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_10",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9] = (tailByte (tailByte (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7) t8) t9)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_11",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10] = (tailByte (tailByte (tailByte (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7) t8) t9) t10)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_12",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11] = (tailWord (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7) t8 t9 t10 t11)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_13",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 t12 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12] = (tailByte (tailWord (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7) t8 t9 t10 t11) t12)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_14",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 t12 t13 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13] = (tailByte (tailByte (tailWord (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7) t8 t9 t10 t11) t12) t13)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.consume_shape_15",
+      "module": "StripeWords",
+      "type": "∀ (h : Word) (t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 t12 t13 t14 : Byte), consume h [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14] = (tailByte (tailByte (tailByte (tailWord (tailWord (tailWord h t0 t1 t2 t3) t4 t5 t6 t7) t8 t9 t10 t11) t12) t13) t14)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.stripes_shape_16",
+      "module": "StripeWords",
+      "type": "∀ (l : Lanes) (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 : Byte), stripes l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15] = ((stripe l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15]), [])",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.stripes_shape_17",
+      "module": "StripeWords",
+      "type": "∀ (l : Lanes) (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 : Byte), stripes l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16] = ((stripe l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15]), [x16])",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.stripes_shape_32",
+      "module": "StripeWords",
+      "type": "∀ (l : Lanes) (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : Byte), stripes l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31] = ((stripe (stripe l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15]) [x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31]), [])",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.stripes_shape_33",
+      "module": "StripeWords",
+      "type": "∀ (l : Lanes) (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 x32 : Byte), stripes l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31, x32] = ((stripe (stripe l [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15]) [x16, x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31]), [x32])",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.lane_read",
+      "module": "StripeWords",
+      "type": "∀ (seed : Word) (l : Lanes) (f : Bool) (total : Nat) (tail : List Byte), laneValue ⟨seed, ⟨l, f, tail⟩, total⟩ = avalanche (consume ((if f then converge l else l.c + P5) + BitVec.ofNat 32 total) tail)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.flag_read",
+      "module": "StripeWords",
+      "type": "∀ (seed : Word) (l : Lanes) (f : Bool) (total : Nat) (tail : List Byte), value ⟨seed, ⟨l, f, tail⟩, total⟩ = avalanche (consume ((if f then converge l else seed + P5) + BitVec.ofNat 32 total) tail)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.total_read",
+      "module": "StripeWords",
+      "type": "∀ (seed : Word) (l : Lanes) (f : Bool) (total : Nat) (tail : List Byte), totalValue ⟨seed, ⟨l, f, tail⟩, total⟩ = avalanche (consume ((if 16 ≤ total then converge l else seed + P5) + BitVec.ofNat 32 total) tail)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "StripeWords.length_read",
+      "module": "StripeWords",
+      "type": "∀ (seed : Word) (l : Lanes) (f : Bool) (total : Nat) (tail : List Byte), lengthValue ⟨seed, ⟨l, f, tail⟩, total⟩ = avalanche (consume ((if BitVec.slt 16 (BitVec.ofNat 32 total) then converge l else l.c + P5) + BitVec.ofNat 32 total) tail)",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ChecksumView.view32_widening",
+      "module": "ChecksumView",
+      "type": "∀ (h : Word), (h.signExtend 64) &&& (0x00000000ffffffff : BitVec 64) = h.zeroExtend 64",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ChecksumView.low_sext32",
+      "module": "ChecksumView",
+      "type": "∀ (x : Word), (x.signExtend 64).setWidth 32 = x",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ChecksumView.mask28_widening",
+      "module": "ChecksumView",
+      "type": "∀ (h : Word), (h.signExtend 64) &&& (0x000000000fffffff : BitVec 64) = (h &&& (0x0fffffff : Word)).zeroExtend 64",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ChecksumView.view32_digest",
+      "module": "ChecksumView",
+      "type": "∀ (parts : List (List Byte)) (seed : Word), view32 (parts.foldl update (start seed)) = (oneShot parts.flatten seed).zeroExtend 64",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ChecksumView.view28_digest",
+      "module": "ChecksumView",
+      "type": "∀ (parts : List (List Byte)) (seed : Word), view28 (parts.foldl update (start seed)) = ((oneShot parts.flatten seed) &&& (0x0fffffff : Word)).zeroExtend 64",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ChecksumView.high_nibble_preserved_iff",
+      "module": "ChecksumView",
+      "type": "∀ (h : Word), ((h.signExtend 64) &&& (0x000000000fffffff : BitVec 64) = h.zeroExtend 64) ↔ h >>> 28 = 0",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ChecksumView.update_int_low_byte",
+      "module": "ChecksumView",
+      "type": "∀ (s : State) (arg : Word), updateByte s arg = update s [(arg &&& (0x000000ff : Word)).setWidth 8]",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ChecksumView.view_reset_digest",
+      "module": "ChecksumView",
+      "type": "∀ (before : State) (parts : List (List Byte)), view32 (parts.foldl update (reset before)) = (oneShot parts.flatten before.seed).zeroExtend 64 ∧ view28 (parts.foldl update (reset before)) = ((oneShot parts.flatten before.seed) &&& (0x0fffffff : Word)).zeroExtend 64",
+      "status": "checked",
+      "dependencies": {
+        "Classical.choice": "foundational",
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ChecksumView.vector_seed0_byte00",
+      "module": "ChecksumView",
+      "type": "oneShot [0x00] 0 = 0xcf65b03e ∧ view28 (update (start 0) [0x00]) = 0x000000000f65b03e ∧ view32 (update (start 0) [0x00]) = 0x00000000cf65b03e",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    },
+    {
+      "name": "ChecksumView.vector_seed0_byte07",
+      "module": "ChecksumView",
+      "type": "oneShot [0x07] 0 = 0x002e0d32 ∧ view28 (update (start 0) [0x07]) = 0x00000000002e0d32 ∧ view32 (update (start 0) [0x07]) = 0x00000000002e0d32",
+      "status": "checked",
+      "dependencies": {
+        "Quot.sound": "foundational",
+        "propext": "foundational"
+      }
+    }
+  ],
+  "control": {
+    "module": "ChecksumView",
+    "imports": [
+      "StripeStream"
+    ],
+    "proposition": "ChecksumView.view28 (StripeStream.update (StripeStream.start 0) [0x00]) = 0x00000000cf65b03e",
+    "status": "false proposition rejected"
+  },
+  "sides": {
+    "parent": {
+      "path": "proofs/applications/bfac6995ba804bf9c72b08f684066b497eb5e783e9276b32492a3267f696bf2f.json",
+      "sha256": "bfac6995ba804bf9c72b08f684066b497eb5e783e9276b32492a3267f696bf2f",
+      "applicationId": "bd68bf90c87e049d0d2bdecec2388299f43a94dc3febdc01d297dbb9b7bc28ef",
+      "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+      "domain": "every StreamingXXHash32JavaSafe receiver constructed after XXHashFactory.safeInstance(), its live StreamingXXHash32$1 Checksum view from asChecksum(), all 16 tail lengths, chunk updates 0..33 at offsets 0..1, single-byte update(int), interleaved stream/view updates, and bidirectional resets",
+      "status": "qualified",
+      "firstBlocker": null
+    },
+    "fix": {
+      "path": "proofs/applications/296f192af107b7fade10f37ff33b120b4285e530e088f10853cfdec4dc7d6788.json",
+      "sha256": "296f192af107b7fade10f37ff33b120b4285e530e088f10853cfdec4dc7d6788",
+      "applicationId": "d433efb827354fcb4f2ea1b829773e3ff6660ae2e0785bf9df020f0d2a2ecd28",
+      "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+      "domain": "every StreamingXXHash32JavaSafe receiver constructed after XXHashFactory.safeInstance(), its live StreamingXXHash32$1 Checksum view from asChecksum(), all 16 tail lengths, chunk updates 0..33 at offsets 0..1, single-byte update(int), interleaved stream/view updates, and bidirectional resets",
+      "status": "qualified",
+      "firstBlocker": null
+    }
+  },
+  "firstBlocker": null,
+  "claims": [
+    {
+      "id": "checksum-view-28bit-mask",
+      "role": "Formal obligation",
+      "statement": "StreamingXXHash32.asChecksum() wraps the live StreamingXXHash32JavaSafe receiver in StreamingXXHash32$1 without copying state, delegates single-byte and slice updates and resets in both directions without mutating inputs or reads, and masks getValue() with 0x0fffffffL (clearing the top nibble whenever h >>> 28 != 0, reading 0f65b03e for stream cf65b03e at seed 0 byte 00 and 002e0d32 on both at byte 07).",
+      "basis": "verification/projects/lz4/lz4-java/181/a9c1b3a7d51115694ecee0976884f91cf9053d5a-d0106013a0e28ad9b8b70216ff8939ffceddc904/compatibility/matrix.json",
+      "domain": "every StreamingXXHash32JavaSafe receiver constructed after XXHashFactory.safeInstance(), its live StreamingXXHash32$1 Checksum view from asChecksum(), all 16 tail lengths, chunk updates 0..33 at offsets 0..1, single-byte update(int), interleaved stream/view updates, and bidirectional resets",
+      "falsifier": "ChecksumView.view28 (StripeStream.update (StripeStream.start 0) [0x00]) = 0x00000000cf65b03e",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/bfac6995ba804bf9c72b08f684066b497eb5e783e9276b32492a3267f696bf2f.json",
+          "sha256": "bfac6995ba804bf9c72b08f684066b497eb5e783e9276b32492a3267f696bf2f",
+          "applicationId": "bd68bf90c87e049d0d2bdecec2388299f43a94dc3febdc01d297dbb9b7bc28ef",
+          "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+          "domain": "every StreamingXXHash32JavaSafe receiver constructed after XXHashFactory.safeInstance(), its live StreamingXXHash32$1 Checksum view from asChecksum(), all 16 tail lengths, chunk updates 0..33 at offsets 0..1, single-byte update(int), interleaved stream/view updates, and bidirectional resets",
+          "status": "qualified",
+          "firstBlocker": null
+        },
+        "fix": {
+          "path": "proofs/applications/296f192af107b7fade10f37ff33b120b4285e530e088f10853cfdec4dc7d6788.json",
+          "sha256": "296f192af107b7fade10f37ff33b120b4285e530e088f10853cfdec4dc7d6788",
+          "applicationId": "d433efb827354fcb4f2ea1b829773e3ff6660ae2e0785bf9df020f0d2a2ecd28",
+          "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+          "domain": "every StreamingXXHash32JavaSafe receiver constructed after XXHashFactory.safeInstance(), its live StreamingXXHash32$1 Checksum view from asChecksum(), all 16 tail lengths, chunk updates 0..33 at offsets 0..1, single-byte update(int), interleaved stream/view updates, and bidirectional resets",
+          "status": "qualified",
+          "firstBlocker": null
+        }
+      }
+    }
+  ],
+  "qualifiedQuestions": [
+    {
+      "id": "checksum-view-28bit-mask",
+      "role": "Formal obligation",
+      "statement": "StreamingXXHash32.asChecksum() wraps the live StreamingXXHash32JavaSafe receiver in StreamingXXHash32$1 without copying state, delegates single-byte and slice updates and resets in both directions without mutating inputs or reads, and masks getValue() with 0x0fffffffL (clearing the top nibble whenever h >>> 28 != 0, reading 0f65b03e for stream cf65b03e at seed 0 byte 00 and 002e0d32 on both at byte 07).",
+      "domain": "every StreamingXXHash32JavaSafe receiver constructed after XXHashFactory.safeInstance(), its live StreamingXXHash32$1 Checksum view from asChecksum(), all 16 tail lengths, chunk updates 0..33 at offsets 0..1, single-byte update(int), interleaved stream/view updates, and bidirectional resets",
+      "sides": {
+        "parent": {
+          "path": "proofs/applications/bfac6995ba804bf9c72b08f684066b497eb5e783e9276b32492a3267f696bf2f.json",
+          "sha256": "bfac6995ba804bf9c72b08f684066b497eb5e783e9276b32492a3267f696bf2f",
+          "applicationId": "bd68bf90c87e049d0d2bdecec2388299f43a94dc3febdc01d297dbb9b7bc28ef",
+          "revision": "45639f68a3c46df4ddb17ec28ce05738272e3349",
+          "domain": "every StreamingXXHash32JavaSafe receiver constructed after XXHashFactory.safeInstance(), its live StreamingXXHash32$1 Checksum view from asChecksum(), all 16 tail lengths, chunk updates 0..33 at offsets 0..1, single-byte update(int), interleaved stream/view updates, and bidirectional resets",
+          "status": "qualified",
+          "firstBlocker": null
+        },
+        "fix": {
+          "path": "proofs/applications/296f192af107b7fade10f37ff33b120b4285e530e088f10853cfdec4dc7d6788.json",
+          "sha256": "296f192af107b7fade10f37ff33b120b4285e530e088f10853cfdec4dc7d6788",
+          "applicationId": "d433efb827354fcb4f2ea1b829773e3ff6660ae2e0785bf9df020f0d2a2ecd28",
+          "revision": "78eae489e8163e4df56735a79dd8ef9c4f4ec056",
+          "domain": "every StreamingXXHash32JavaSafe receiver constructed after XXHashFactory.safeInstance(), its live StreamingXXHash32$1 Checksum view from asChecksum(), all 16 tail lengths, chunk updates 0..33 at offsets 0..1, single-byte update(int), interleaved stream/view updates, and bidirectional resets",
+          "status": "qualified",
+          "firstBlocker": null
+        }
+      },
+      "verdict": "established",
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "findings": []
+}
