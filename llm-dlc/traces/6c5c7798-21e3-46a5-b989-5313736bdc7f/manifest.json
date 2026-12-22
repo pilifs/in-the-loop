@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-22T14:56:29.620Z",
-  "duration_seconds": 3187743,
+  "ended": "2026-12-22T14:57:09.100Z",
+  "duration_seconds": 3187782,
   "stats": {
     "turns": 4701,
-    "api_calls": 21963,
-    "tool_calls": 19600,
+    "api_calls": 21965,
+    "tool_calls": 19603,
     "tool_errors": 201,
     "compactions": 57,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 53830,
-      "output_tokens": 9575250,
-      "cache_read_input_tokens": 6828214256,
-      "cache_creation_input_tokens": 35329381
+      "input_tokens": 53834,
+      "output_tokens": 9579355,
+      "cache_read_input_tokens": 6828551637,
+      "cache_creation_input_tokens": 35335304
     }
   },
   "tools": {
-    "Bash": 18861,
+    "Bash": 18864,
     "SendMessage": 310,
     "Edit": 117,
     "Read": 63,
@@ -934,24 +934,24 @@
     {
       "index": 57,
       "started": "2026-12-22T14:54:03.736Z",
-      "ended": "2026-12-22T14:56:29.620Z",
+      "ended": "2026-12-22T14:57:09.100Z",
       "turns": 0,
-      "api_calls": 4,
+      "api_calls": 6,
       "usage": {
-        "input_tokens": 8,
-        "output_tokens": 6174,
-        "cache_read_input_tokens": 498633,
-        "cache_creation_input_tokens": 153550
+        "input_tokens": 12,
+        "output_tokens": 10279,
+        "cache_read_input_tokens": 836014,
+        "cache_creation_input_tokens": 159473
       },
-      "peak_context_tokens": 167602
+      "peak_context_tokens": 173525
     }
   ],
   "log": {
-    "sha256": "0c5418c9779e483e3afbe19cf6883ae8105462b1250ced3221987d8e44127ff8",
-    "bytes": 86642630,
-    "lines": 111310,
+    "sha256": "00f420f96b713c22f44de052e68931eb098eac505ce8b1d5114eea8a5ae5ee01",
+    "bytes": 86661400,
+    "lines": 111327,
     "gzip_bytes": null,
-    "cutId": "c103acf254301d739ff3be8a10f8ee9ba753c9d305f771e4908560338991f391",
+    "cutId": "5f2b2883c08100462b1c4a01427713291edbd3491dd3c18afb99e7a68b581298",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -56778,6 +56778,14 @@
       "summary": "Record advance setup activity",
       "body": "Record only the selected preparations. The ordinary queue retains its turn.",
       "log_sha256": "0c5418c9779e483e3afbe19cf6883ae8105462b1250ced3221987d8e44127ff8"
+    },
+    {
+      "change_id": "xtpppuoxxvsnsuotlnxuxvtwkqmtlpls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that a hold after a running brief needs a workaround",
+      "body": "The user asked to hold the queue once the running brief is done, and to record how poorly the tools express that. holdAfter is refused while a domain runs. A plain hold works, but no refusal mentions it, and it ends the permit of an early setup under way until that setup is exempted by name. The finding describes both routes and asks for one command that records the intent.\n\nThe guide links resolve and no direct test covers this file.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "00f420f96b713c22f44de052e68931eb098eac505ce8b1d5114eea8a5ae5ee01"
     }
   ],
   "logs": {
@@ -80208,6 +80216,15 @@
       "lines": 111310,
       "gzip_bytes": null,
       "cutId": "c103acf254301d739ff3be8a10f8ee9ba753c9d305f771e4908560338991f391",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "00f420f96b713c22f44de052e68931eb098eac505ce8b1d5114eea8a5ae5ee01": {
+      "url": null,
+      "bytes": 86661400,
+      "lines": 111327,
+      "gzip_bytes": null,
+      "cutId": "5f2b2883c08100462b1c4a01427713291edbd3491dd3c18afb99e7a68b581298",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
