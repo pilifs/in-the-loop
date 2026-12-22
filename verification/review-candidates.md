@@ -6,9 +6,9 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**158 candidates** from 91 reviews of 83 pull requests: 39 regression candidate(s) on a merged revision, 88 more to classify, 8 classified, 17 in the register, 4 registered prediction(s) that nothing observed.
+**158 candidates** from 91 reviews of 83 pull requests: 39 regression candidate(s) on a merged revision, 88 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
 
-**Confirmation coverage** · 2 of 129 eligible candidates reviewed · 1 confirmed external findings from 1 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
+**Confirmation coverage** · 3 of 129 eligible candidates reviewed · 2 confirmed external findings from 2 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
 
 ## Assessed candidates
 
@@ -19,6 +19,12 @@ Each decision names its scope. A review may leave impact open.
   Parent `14793c32c8e1` returned `inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false`. Merge `ff4b7a2f6004` returned `inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false`.
   [Review](projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/review.md#remaining-defect--u075) · [Evidence](projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json)
   **external** · 2026-12-21 · Both builds return the five characters u007b where JSON means an opening brace. The quoted-brace change neither caused nor repaired it. The project repaired every remaining escape in a separate change twelve days later. (The list reader of Spring Boot's basic JSON parser on the two #52182 builds, called directly with a 16-character text whose first element is the six-character escape of an opening brace.)
+- <a id="rc-096bb4d998"></a>**`RC-096bb4d998`** · [spring-projects/spring-boot #52826](https://github.com/spring-projects/spring-boot/pull/52826) · `U17.8` (Remaining defect) · registered as a defect; the two revisions differ
+  Parent returns the list both times, with `(brief.transient, null, DEBUG)` in it. Merge: the first call is predicted to throw `NullPointerException`, and the second to return a list without the name.
+  Parent `15845e127061` returned `reclaimed=true nameListed=true / list returned (brief.transient, null, DEBUG) / again returned (brief.transient, null, DEBUG)`. Merge `5367599f12c1` returned `reclaimed=true nameListed=true / list threw java.lang.NullPointerException cause=null / again returned entries:0`.
+  [Review](projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/review.md#remaining-defect--u178) · [Evidence](projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/runs/20261221-233646-boot-u16-u20-logging-u17-7c1b4447/observations.json)
+  In the register: [VF-065](findings.md), entry 38.
+  **external** · 2026-12-22 · The landing's list throws NullPointerException once and then returns without the name. The parent returns its list both times. The change made the single lookup answer null for a name without a logger and left the list calling it without a null check. The same code is in the 4.0.11, 4.1.4 and 4.2.1 tags by source reading. (The logger list of Spring Boot's JUL logging system on the two #52826 builds, called directly after a logger that nobody holds has been reclaimed while the JDK still lists its name.)
 - <a id="rc-1962e6ae62"></a>**`RC-1962e6ae62`** · [spring-projects/spring-boot #52829](https://github.com/spring-projects/spring-boot/pull/52829) · `U13.5` (Remaining defect) · registered as a defect; the two revisions differ
   `[old, missing]` → `[old, old]` predicted. Reconfiguration may leave a stale key.
   Parent `bab1d6ef5906` returned `encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+00…`. Merge `00eb79cfdf1e` returned `encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064`.
@@ -678,11 +684,6 @@ VF-065 holds these already.
   Parent `35e7b45f1a98` returned `[title.raw ASC]`. Merge `42383624eadc` returned `[title ASC]`.
   [Review](projects/spring-projects/spring-data-elasticsearch/3074/35e7b45f1a988133c7b70a968ca673fc7ac233b0-42383624eadc79cdee0f564ad30c89d3eb486ae2/review.md#remaining-defect--d055) · [Evidence](projects/spring-projects/spring-data-elasticsearch/3074/35e7b45f1a988133c7b70a968ca673fc7ac233b0-42383624eadc79cdee0f564ad30c89d3eb486ae2/runs/20261215-023957-spring-05-data-obser-d05-8ed08d89/observations.json)
   In the register: [VF-065](findings.md), entry 37.
-- <a id="rc-096bb4d998"></a>**`RC-096bb4d998`** · [spring-projects/spring-boot #52826](https://github.com/spring-projects/spring-boot/pull/52826) · `U17.8` (Remaining defect) · registered as a defect; the two revisions differ
-  Parent returns the list both times, with `(brief.transient, null, DEBUG)` in it. Merge: the first call is predicted to throw `NullPointerException`, and the second to return a list without the name.
-  Parent `15845e127061` returned `reclaimed=true nameListed=true / list returned (brief.transient, null, DEBUG) / again returned (brief.transient, null, DEBUG)`. Merge `5367599f12c1` returned `reclaimed=true nameListed=true / list threw java.lang.NullPointerException cause=null / again returned entries:0`.
-  [Review](projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/review.md#remaining-defect--u178) · [Evidence](projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/runs/20261221-233646-boot-u16-u20-logging-u17-7c1b4447/observations.json)
-  In the register: [VF-065](findings.md), entry 38.
 
 ## Registered predictions that nothing observed
 

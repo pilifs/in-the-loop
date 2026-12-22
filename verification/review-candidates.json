@@ -13,6 +13,157 @@
     "entry": 31
    }
   },
+  "RC-096bb4d998": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+     "at": "2026-12-22T00:37:33.883045+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "draft-issue",
+      "assessor": "Claude Fable 5.2, domain session of boot-u16-u20-logging, review of recorded evidence",
+      "basis": "LoggingSystem.getLoggerConfigurations is documented to return the current configuration of all loggers and allows no failure. The JDK documents that a name from LogManager.getLoggerNames does not keep its logger alive and that a caller passing it to LogManager.getLogger must check for null. The strongest reading against a defect is that the pull request did what issue #52646 asked, a single lookup that answers null for a name without a logger. That reading covers the single lookup and not the list, which neither the issue nor the pull request discusses.",
+      "checks": [
+       {
+        "detail": "Both calls return the list. The reclaimed name is in it as brief.transient with no configured level and effective DEBUG, because the parent's lookup creates the logger again.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/runs/20261221-233646-boot-u16-u20-logging-u17-7c1b4447/observations.json",
+        "result": "absent",
+        "target": "Parent 15845e127061"
+       },
+       {
+        "detail": "The first call throws java.lang.NullPointerException with no cause. The second returns a list with no entry of that name.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/runs/20261221-233646-boot-u16-u20-logging-u17-7c1b4447/observations.json",
+        "result": "reproduced",
+        "target": "Merge 5367599f12c1"
+       },
+       {
+        "detail": "The list adds the single lookup's answer for every listed name and sorts. The lookup returns null when the JDK has no logger, and the comparator reads every entry's name.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/5367599f12c19caa933e79ccaf1a6dd296219aa0/core/spring-boot/src/main/java/org/springframework/boot/logging/java/JavaLoggingSystem.java#L123-L144",
+        "result": "source-only",
+        "target": "List and lookup at the merge"
+       },
+       {
+        "detail": "A listed name does not keep its logger from being garbage collected, and a caller of the non-creating lookup must check for null.",
+        "evidence": "https://docs.oracle.com/en/java/javase/25/docs/api/java.logging/java/util/logging/LogManager.html",
+        "result": "source-only",
+        "target": "JDK contract for listed names"
+       },
+       {
+        "detail": "The read operation calls the same list method. No endpoint was started.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/5367599f12c19caa933e79ccaf1a6dd296219aa0/module/spring-boot-actuator/src/main/java/org/springframework/boot/actuate/logging/LoggersEndpoint.java#L62-L69",
+        "result": "source-only",
+        "target": "Actuator loggers endpoint at the merge"
+       },
+       {
+        "detail": "Each tag has the non-creating lookup and the list without a null check. Tag 4.0.10 has the creating lookup. Tag 4.0.11 is 199 commits ahead of the merge and none behind.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/v4.0.11/core/spring-boot/src/main/java/org/springframework/boot/logging/java/JavaLoggingSystem.java#L140-L161",
+        "result": "source-only",
+        "target": "Tags 4.0.11, 4.1.4 and 4.2.1"
+       },
+       {
+        "detail": "The witness was not run on a released archive. That needs its own setup and a successor assessment.",
+        "evidence": "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/plan.json",
+        "result": "not-run",
+        "target": "Released archives"
+       }
+      ],
+      "control": "U17.3 reads the root by the JDK's empty name and returns ROOT with DEBUG twice on both pins. U17.6 returns the list with live loggers alone on both pins. The caller checks through its own weak reference that the logger was reclaimed and that the JDK still listed the name before the first call.",
+      "date": "2026-12-22",
+      "fixes": [],
+      "id": "RC-096bb4d998",
+      "impact": "demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/plan.json",
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/original-deployment.json",
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/public/comparison.json",
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/public/caller/JulState.java",
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/evidence-notes.md"
+      ],
+      "interpretation": "breach",
+      "issues": [],
+      "lastTested": "2026-12-22",
+      "limits": "One witness with one reclaimed logger on Temurin 25.0.5+8 and the two reconstructed 4.0.11-SNAPSHOT archives. The row forces the collection and does not measure how soon a collector reclaims a logger in service. The receipt holds the exception's class and that it has no cause, not its stack: the comparator as the throwing frame is read from source. No released artifact and no Actuator endpoint was run. The 4.0.11, 4.1.4 and 4.2.1 tags and main at 4f153f065644 were read, not run.",
+      "obligation": "Does the list of logger configurations return when the JDK still lists the name of a logger it has reclaimed?",
+      "origin": "introduced",
+      "prediction": "Registered before any run as a remaining defect that this change introduces: the parent returns the list twice with the reclaimed name in it, and the landing throws NullPointerException on the first call and returns a list without the name on the second. Both observations matched.",
+      "public": true,
+      "rationale": "A change merged as a bug fix makes a documented public method throw on an input the JDK's documentation names, the parent returned on the same input, and the code shipped in three releases on 2026-12-18 with no upstream report. Recommend an issue for the user to file once the witness has been run on a released archive.",
+      "reach": "A caller of the public getLoggerConfigurations on the public JavaLoggingSystem. Actuator's LoggersEndpoint.loggers calls the same method for the loggers endpoint, and issue #52646 describes that deployment with JUL chosen as the logging system. The input needs a logger that code obtained and did not keep, and a garbage collection before the read. Boot keeps the loggers whose level it set. The receipt is of the direct call. No application or endpoint was started.",
+      "review": "reviewed",
+      "revisit": "A successor assessment runs the same witness and the U17.3 control on the released 4.0.11, 4.1.4 or 4.2.1 archives, and reads the loggers endpoint of a started application on JUL. Reopen also if upstream adds a null check to the list.",
+      "scope": "The logger list of Spring Boot's JUL logging system on the two #52826 builds, called directly after a logger that nobody holds has been reclaimed while the JDK still lists its name.",
+      "search": "Searched open and closed issues and pull requests of spring-projects/spring-boot on 2026-12-22 for getLoggerConfigurations, LoggerConfigurationComparator, getLoggerNames, JavaLoggingSystem with NullPointerException and with garbage collected, and every thread naming JavaLoggingSystem since July 2026. No exact match. Related and distinct: #52646 with its forward ports #52839 and #52840, #53029 with #53170 and #53171, #8639 (a different failure of the loggers endpoint, 2017) and #51910. The file's later commits on main are a header change and the two commits of #53029. Release notes were not searched.",
+      "subject": "spring-projects/spring-boot #52826 · U17.8 · RC-096bb4d998 · original · 15845e127061 → 5367599f12c1",
+      "summary": "The landing's list throws NullPointerException once and then returns without the name. The parent returns its list both times. The change made the single lookup answer null for a name without a logger and left the list calling it without a null check. The same code is in the 4.0.11, 4.1.4 and 4.2.1 tags by source reading.",
+      "surface": "public-api",
+      "title": "JavaLoggingSystem.getLoggerConfigurations throws NullPointerException after a JUL logger is garbage collected",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-096bb4d998",
+      "revisions": {
+       "parent": "15845e127061aeb72719ea9dbbd6680a8718c809",
+       "fix": "5367599f12c19caa933e79ccaf1a6dd296219aa0"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/52826",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/review.json",
+      "claim": "U17.8",
+      "kind": "remaining-defect",
+      "statement": "Parent returns the list both times, with `(brief.transient, null, DEBUG)` in it. Merge: the first call is predicted to throw `NullPointerException`, and the second to return a list without the name.",
+      "question": null,
+      "domain": "Assign DEBUG to the root. Create a logger named `brief.transient`, keep no reference to it, and collect garbage until a weak reference of the caller’s own shows it reclaimed. Confirm the JDK still lists the name, then call `getLoggerConfigurations()` twice.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "reclaimed=true nameListed=true / list returned (brief.transient, null, DEBUG) / again returned (brief.transient, null, DEBUG)"
+       },
+       "fix": {
+        "return": "reclaimed=true nameListed=true / list threw java.lang.NullPointerException cause=null / again returned entries:0"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "e5cae65b2c07c8f00c9e9d1b7746ca4b5edc8deeb32869cec740e3c50a7c99a9",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "ae76f36fdd5fcfe89a02ba9061b35ca1539d5337b433c1797d56d0d0162efcfa",
+      "controlHeld": true,
+      "controls": "77701c66978b704e77feca1fd5e69298b0b014ad7bdd2ac3b14a2de62dabcb78",
+      "deployment": "858079a48c0323db0104e16da6526ea0021317a6998f377ac1b2325707d117b1",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/runs/20261221-233646-boot-u16-u20-logging-u17-7c1b4447/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/runs/20261221-233646-boot-u16-u20-logging-u17-7c1b4447/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/evidence-notes.md": "ebc290edd7bac2a0dc49401e95d0057e529ce8cbe6877f3dcade27da9ae25a5c",
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/original-deployment.json": "59ccc04e12c6bd6766c1ff64987577321b76b6f5a4b4efa4e7e86e6a4e187cc7",
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/plan.json": "282beb11c1f898f31f81922e7c25294286dad78145e652eba64feedf0c8e163a",
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/public/caller/JulState.java": "cf55990761075c60c129db0f33887741104727d693973b65267991144953318b",
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/public/caller/PublicCaller.java": "d6656e04cf1e6faaf3b18dd42a97bfed3b60b229a0dec805981a0ccb58881131",
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/public/comparison.json": "b08750cd9968130fe7fc7377e95be3293c4be9e1f9b50b42c827a7ee7449c528",
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/public/runtime.json": "199110f90b4549f370ebf7e30d1217fab53d60ba786b9763703c4dbfd9e27272",
+       "verification/projects/spring-projects/spring-boot/52826/15845e127061aeb72719ea9dbbd6680a8718c809-5367599f12c19caa933e79ccaf1a6dd296219aa0/runs/20261221-233646-boot-u16-u20-logging-u17-7c1b4447/observations.json": "20209a542ad828186b955503e5b2fcc462902c8bdcbecfd5b1f51cac6b2b7a5e"
+      }
+     },
+     "evidenceSha256": "a29e10eeba2d491a08fcb84faca18588043b82a2bc69022a6c346fc62637a721",
+     "revision": "4e24bff998fcc2a5e6f8e5aab07d5b5f80988df9a81a33db93aff92bbc350fbe"
+    }
+   ]
+  },
   "RC-1962e6ae62": {
    "assessments": [
     {
