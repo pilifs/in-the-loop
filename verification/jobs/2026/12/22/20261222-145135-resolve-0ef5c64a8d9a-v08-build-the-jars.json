@@ -1,0 +1,70 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-145135-resolve-0ef5c64a8d9a-v08-build-the-jars",
+  "title": "Resolve readiness 0ef5c64a8d9a: V08: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/0ef5c64a8d9a858c99755f89263b2567f0eac385f83f1bdefcb037402cc86a3e.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261222-143843-boot-v01-v10-organic-v08-landed-tests-2716feea.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "0ef5c64a8d9a858c99755f89263b2567f0eac385f83f1bdefcb037402cc86a3e"
+    ],
+    "download-admission": [
+      "on-miss"
+    ],
+    "proof-producer": [
+      "prep-boot-v01-v10-organic-7e07bfde013f"
+    ],
+    "proof-family": [
+      "boot-v01-v10-organic"
+    ],
+    "early-setup": [
+      "7e07bfde013f467686911abdbd0baa37"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261222-143843-boot-v01-v10-organic-v08-landed-tests-2716feea"
+    ],
+    "paths": [
+      "verification/readiness/0ef5c64a8d9a858c99755f89263b2567f0eac385f83f1bdefcb037402cc86a3e.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "V08",
+  "submitted": {
+    "at": "2026-12-22T14:51:35+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the registered-schedule-checks run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "5ad889ee596831878c64bbc229fe7f558d96cee9"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/0ef5c64a8d9a858c99755f89263b2567f0eac385f83f1bdefcb037402cc86a3e.json --receipt verification/readiness/receipts/0ef5c64a8d9a858c99755f89263b2567f0eac385f83f1bdefcb037402cc86a3e.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/0ef5c64a8d9a858c99755f89263b2567f0eac385f83f1bdefcb037402cc86a3e.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ],
+  "format": 9
+}
