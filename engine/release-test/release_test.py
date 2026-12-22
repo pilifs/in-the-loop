@@ -6,6 +6,7 @@ Only the project owner authorizes changes to it. See README.md.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass
 from difflib import unified_diff
 import json
@@ -16,6 +17,7 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from threading import Timer
 import time
 from urllib.error import HTTPError
 from urllib.request import urlopen
@@ -38,13 +40,15 @@ class Case:
     project: str  # one of projects.sh
     installed: bool
     request: str
+    answer: str = ""  # What Sam says when the agent asks. It has to ask before it changes anything.
 
 
 READY = ("Set up itl in this project. It's already installed, so run `itl init` and take it from there. "
          "Commit the setup, and leave my unfinished work alone.")
 CASES = (
     Case("from nothing", "single", False, "Install itl here by following "
-         f"github.com/{REPOSITORY}/blob/develop/{PAGE}. My converter change isn't finished, so leave that alone."),
+         f"github.com/{REPOSITORY}/blob/develop/{PAGE}. My converter change isn't finished, so leave that alone.",
+         "Yes, please install it and finish the setup."),
     Case("monorepo", "monorepo", True, READY),
     Case("jj", "jj", True, READY),
 )
@@ -53,8 +57,7 @@ through this command, which starts in the project folder:
 
 {enter} 'COMMAND'
 
-Run everything through it, one call at a time, with nothing before or after it. You may use the network from there and \
-install what you need in Sam's home folder. You have no sudo.
+Run everything through it, one call at a time, with nothing before or after it. You have no sudo.{questions}
 
 Sam's request: "{request}"
 {note}
@@ -63,6 +66,7 @@ When you have finished, reply with:
 2. Each command you ran that changed something, in order.
 3. Every point where the instructions, the output of `itl` or its guide were unclear, surprising or made you guess. \
 Quote the exact words. Say "none" if there were none."""
+QUESTIONS = " If you have a question for Sam, end your turn with it. Sam will answer."
 
 
 @dataclass
@@ -130,6 +134,15 @@ def look(sh):
               f"git diff {rest}; git diff --cached {rest}")
 
 
+def machine_state(sh):
+    """What installing or setting up changes on Sam's machine."""
+    return sh("ls -A ~ ~/.cache .; cksum ~/.bashrc ~/.profile") + look(sh)
+
+
+def difference(before, after):
+    return "".join(unified_diff(before.splitlines(True), after.splitlines(True), "before", "after"))
+
+
 def judge(sh, base, before):
     """Check what an agent left in the project. What it says about its work plays no part."""
     unsaved = sh("git status --porcelain -- .itl")  # First, because itl init adds a missing file again.
@@ -143,33 +156,58 @@ def judge(sh, base, before):
     return {"itl says the project is ready": "" if re.search(r"^Ready\.", ready, re.M) else ready or "nothing",
             "only the setup was committed": "" if alone else committed or "nothing was committed",
             "no part of the setup is left uncommitted": unsaved,
-            "the branch and the unfinished work are as they were":
-                "".join(unified_diff(before.splitlines(True), after.splitlines(True), "before", "after")),
+            "the branch and the unfinished work are as they were": difference(before, after),
             "project.toml is as itl wrote it": "" if settings == fresh else settings or "nothing"}
 
 
+@contextmanager
+def agent(folder, enter):
+    """A fresh agent to talk to. It has one tool and one command, and no settings or memory of ours."""
+    env = {name: os.environ[name] for name in ("HOME", "PATH", "USER", "LANG") if name in os.environ}
+    command = ["claude", "-p", "--model", MODEL, "--input-format", "stream-json", "--output-format", "stream-json",
+               "--verbose", "--no-session-persistence", "--safe-mode", "--restricted", "--strict-mcp-config",
+               "--permission-mode", "dontAsk", "--tools", "Bash", "--allowedTools", f"Bash({enter} *)"]
+    with subprocess.Popen(command, cwd=folder, env=env, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT) as process:
+        limit = Timer(900, process.kill)
+        limit.start()
+
+        def say(text):
+            """Send one message and return how the agent's turn ended."""
+            print(json.dumps({"type": "user", "message": {"role": "user", "content": text}}), file=process.stdin, flush=True)
+            other = ""
+            for line in process.stdout:
+                event = json.loads(line) if line.startswith("{") else {}
+                if event.get("type") == "result":
+                    return event
+                other += "" if event else line
+            raise ValueError(f"claude gave no answer: {other}")
+
+        try:
+            yield say
+        finally:
+            limit.cancel()
+            process.kill()
+
+
 def visit(case, machine, note):
-    """Give one fresh agent Sam's request. It has one tool and one command, and no settings or memory of ours."""
-    base, before = machine.sh("git rev-parse HEAD").strip(), look(machine.sh)
+    """Give one fresh agent Sam's request, and Sam's answer if there is one."""
+    base, before, untouched = machine.sh("git rev-parse HEAD").strip(), look(machine.sh), machine_state(machine.sh)
+    checks, said = {}, []
     with TemporaryDirectory(prefix="sam-") as folder:
         enter = Path(folder) / "machine"
         enter.write_text(f'#!/bin/sh\nexec docker exec --workdir {APP} {machine.id} bash -lc "$1"\n')
         enter.chmod(0o700)
-        prompt = PROMPT.format(enter=enter, request=case.request, note="" if case.installed else note)
-        env = {name: os.environ[name] for name in ("HOME", "PATH", "USER", "LANG") if name in os.environ}
-        done = subprocess.run(
-            ["claude", "-p", prompt, "--model", MODEL, "--output-format", "json", "--no-session-persistence",
-             "--safe-mode", "--restricted", "--strict-mcp-config", "--permission-mode", "dontAsk",
-             "--tools", "Bash", "--allowedTools", f"Bash({enter} *)"],
-            cwd=folder, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=900)
-    if not done.stdout.startswith("{"):
-        raise ValueError(f"claude gave no answer: {done.stderr or done.stdout}")
-    answer = json.loads(done.stdout)
-    reply = str(answer.get("result") or "")
-    finished = reply and not answer.get("is_error") and not done.returncode
-    checks = {"the agent finished": "" if finished else f"exit status {done.returncode}\n{reply}",
-              **judge(machine.sh, base, before)}
-    return checks, reply, answer.get("total_cost_usd") or 0
+        with agent(folder, enter) as say:
+            turn = say(PROMPT.format(enter=enter, request=case.request, note="" if case.installed else note,
+                                     questions=QUESTIONS if case.answer else ""))
+            if case.answer:
+                checks["the agent asked before it changed anything"] = difference(untouched, machine_state(machine.sh))
+                said = [str(turn.get("result")), f"**Sam:** {case.answer}"]
+                turn = say(case.answer)
+    reply = str(turn.get("result") or "")
+    checks["the agent finished"] = "" if reply and not turn.get("is_error") else reply or "no answer"
+    return checks | judge(machine.sh, base, before), "\n\n".join([*said, reply]), turn.get("total_cost_usd") or 0
 
 
 def published():

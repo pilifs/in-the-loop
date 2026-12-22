@@ -21,7 +21,7 @@ It needs Docker, the network and a signed-in `claude`. It takes two to three min
 
    | Project | The agent starts with |
    |---|---|
-   | One project on `main` | Only the link to the install page. It installs Rust and `itl` itself |
+   | One project on `main` | Only the link to the install page. It has to ask before it installs Rust. Sam says yes, and it does the rest |
    | A monorepo on a feature branch | `itl` installed |
    | A project worked on with jj | `itl` installed |
 

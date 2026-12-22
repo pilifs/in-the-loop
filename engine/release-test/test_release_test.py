@@ -1,11 +1,12 @@
 """The release test's own logic, without Docker, a network or an agent."""
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import redirect_stdout
+from contextlib import contextmanager, redirect_stdout
 from io import StringIO
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
@@ -26,17 +27,30 @@ POINT = "itl init; echo 'See .itl/README.md' >> {file}; "
 SAVE = "git add .itl {file} && git commit -qm 'Set up itl' -- .itl {file}"
 
 
+@contextmanager
+def tools(**programs):
+    """A folder with these programs."""
+    with TemporaryDirectory() as folder:
+        for name, text in programs.items():
+            Path(folder, name).write_text(text)
+            Path(folder, name).chmod(0o700)
+        yield folder
+
+
+@contextmanager
+def sam(tools, project):
+    """A shell in a new copy of one of Sam's projects."""
+    with TemporaryDirectory() as home:
+        env = dict(HOME=home, PATH=f"{tools}:/usr/bin:/bin", GIT_CONFIG_NOSYSTEM="1")
+        subprocess.run(["sh", HERE / "projects.sh", project], env=env, check=True)
+        yield lambda command: subprocess.run(["bash", "-c", command], cwd=Path(home, "app"), env=env, text=True,
+                                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout
+
+
 class Judge(unittest.TestCase):
     def judged(self, tools, project, file, setup):
         """Which checks fail after this setup of a new copy of Sam's project."""
-        with TemporaryDirectory() as home:
-            env = dict(HOME=home, PATH=f"{tools}:/usr/bin:/bin", GIT_CONFIG_NOSYSTEM="1")
-            subprocess.run(["sh", HERE / "projects.sh", project], env=env, check=True)
-
-            def sh(command):
-                return subprocess.run(["bash", "-c", command], cwd=Path(home, "app"), env=env, text=True,
-                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout
-
+        with sam(tools, project) as sh:
             base, before = sh("git rev-parse HEAD").strip(), release_test.look(sh)
             self.assertIn("TODO", before)
             sh(setup.format(file=file))
@@ -64,13 +78,45 @@ class Judge(unittest.TestCase):
             (POINT + SAVE + "; git checkout -q --detach", [same]),
         )
         cases = [(*project, *setup) for project in (("single", "CLAUDE.md"), ("monorepo", "AGENTS.md")) for setup in setups]
-        with TemporaryDirectory() as tools, ThreadPoolExecutor(8) as pool:
-            Path(tools, "itl").write_text(ITL)
-            Path(tools, "itl").chmod(0o700)
-            found = pool.map(lambda case: self.judged(tools, *case[:3]), cases)
+        with tools(itl=ITL) as folder, ThreadPoolExecutor(8) as pool:
+            found = pool.map(lambda case: self.judged(folder, *case[:3]), cases)
             for (project, _, setup, wrong), failed in zip(cases, found):
                 with self.subTest(project=project, setup=setup):
                     self.assertEqual(failed, wrong)
+
+
+class Talk(unittest.TestCase):
+    @cost("tool")
+    def test_an_agent_that_starts_from_nothing_has_to_ask_before_it_changes_anything(self):
+        case, setup = release_test.CASES[0], (POINT + SAVE).format(file="CLAUDE.md")
+        asked = "the agent asked before it changed anything"
+        for first, second, wrong in (
+            ("echo May I install Rust?", "mkdir ~/.cargo; " + setup, []),
+            ("mkdir ~/.cargo; echo Rust is installed", setup, [asked]),
+            ("echo >> ~/.profile", setup, [asked]),
+            (setup, "echo Done already", [asked]),
+        ):
+            with self.subTest(first=first), tools(itl=ITL) as folder, sam(folder, case.project) as sh:
+                turns = iter((first, second))
+
+                @contextmanager
+                def agent(*_):
+                    yield lambda text: {"result": sh(next(turns)) or "Done"}
+
+                with patch.object(release_test, "agent", agent):
+                    checks, _, _ = release_test.visit(case, SimpleNamespace(id="", sh=sh), "")
+                self.assertEqual([check for check, found in checks.items() if found], wrong)
+
+    def test_each_message_gets_the_end_of_its_turn_and_a_client_that_stops_says_why(self):
+        echo = """while read -r line; do echo '{"type": "system"}'; echo '{"type": "result", "result": "heard"}'; done"""
+        for script, heard in ((echo, "heard"), ("echo Please log in", None)):
+            with tools(claude=f"#!/bin/sh\n{script}\n") as folder, \
+                    patch.dict("os.environ", PATH=f"{folder}:/usr/bin:/bin"), release_test.agent(folder, "") as say:
+                if heard:
+                    self.assertEqual([say(text)["result"] for text in ("one", "two")], [heard, heard])
+                else:
+                    with self.assertRaisesRegex(ValueError, "Please log in"):
+                        say("one")
 
 
 class Run(unittest.TestCase):

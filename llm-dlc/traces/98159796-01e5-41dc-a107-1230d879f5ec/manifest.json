@@ -664,6 +664,14 @@
       "summary": "Ask before setup changes the user's machine",
       "body": "The install page did not say what an agent should do if Rust is missing. Agents installed it on their own, and its installer also edits the shell's startup files. The project owner decided that an agent asks first, says what will change, and offers to do it or to let the user do it and start again. The list that itl init prints now also tells agents to ask when they are not sure the user wants a step.\n\nSix fresh agents without advance permission all asked first and had changed nothing by then. Two of those conversations went on to the end, one where the user let the agent install Rust and one where the user installed it. Both setups passed every check of the release test.\n\nThe release test itself is unchanged. Its case that starts from nothing has no one to answer, so it now fails when the agent asks. It passes only if the agent takes the test's general permission to install things as the answer. What to do about that is the project owner's decision.\n\nFirst committed as 8f0d2913f10e.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
+    },
+    {
+      "change_id": "nlzprzowrwnxlyqsyyvnyruzwouokwns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the release test answer an agent's question",
+      "body": "The install page tells agents to ask before they install Rust or change the shell's settings. In the release test nobody answered, so the case that starts from nothing failed when the agent did the right thing, and passed when it took the test's general permission to install things as a yes.\n\nThat case is now a short conversation. The agent has to ask before anything on the machine has changed. Sam says yes, and the setup then has to finish. The test compares Sam's home folder, shell files and project before and after the question. The general permission is gone from the instructions, and the report has the whole conversation. The project owner approved this change to the test.\n\nVerified with real agents against 8f0d2913f10e: every check passed in 125 seconds for about 0.29 dollars. Offline tests cover an agent that asks, three that act first, and a client that stops without an answer. The 1,211 tests selected for landing the whole series pass.\n\nFirst committed as 9c91b9469f30.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
     }
   ],
   "logs": {
