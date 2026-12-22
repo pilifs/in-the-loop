@@ -1,0 +1,50 @@
+{
+  "schema": "project-routing/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/49571",
+  "revisions": {
+    "parent": "27b4a3fc343952530e099344d41baaf57484d1b2",
+    "fix": "194250375f4086c3b315ecacd7e843ee29091d78"
+  },
+  "trees": {
+    "parent": "92fffde50cd9e904c8adefb52b32c8b0a8e2c5de",
+    "fix": "ed6a0cc501e6f4d2bf430df516c8812be96c30e6"
+  },
+  "changedFiles": 1,
+  "complete": true,
+  "rows": [
+    {
+      "id": "subject-af0190bfc1b8",
+      "subject": "shipped-runtime",
+      "consumer": "callers of the shipped API",
+      "relation": "intent",
+      "method": "original-jvm",
+      "decision": "build-proof",
+      "minimumInput": "original module, ordered dependencies and observation JVM",
+      "rationale": [
+        "The changed Java source belongs to the module's main implementation."
+      ],
+      "files": [
+        {
+          "side": "parent",
+          "path": "core/spring-boot/src/main/java/org/springframework/boot/ansi/AnsiOutput.java",
+          "blob": "22f7afffd107fe7a73651fd256ae9b2d34d656a0",
+          "mode": "100644",
+          "change": "M"
+        },
+        {
+          "side": "fix",
+          "path": "core/spring-boot/src/main/java/org/springframework/boot/ansi/AnsiOutput.java",
+          "blob": "c0d9f272f0b0e239ce2ebff65fb5e8772efbb176",
+          "mode": "100644",
+          "change": "M"
+        }
+      ],
+      "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+    }
+  ],
+  "decision": "build-proof",
+  "auditRequested": false,
+  "decidedBy": "pinned Git tree classifier",
+  "firstBlocker": null,
+  "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+}

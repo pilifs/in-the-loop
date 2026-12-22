@@ -1,0 +1,167 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/49571",
+  "revisions": {
+    "parent": "27b4a3fc343952530e099344d41baaf57484d1b2",
+    "fix": "194250375f4086c3b315ecacd7e843ee29091d78"
+  },
+  "entry": "org.springframework.boot.ansi.AnsiOutput",
+  "questions": [
+    {
+      "id": "U21.1",
+      "role": "Intent",
+      "basis": "The PR identifies the new client OS. Red is code `31` and the existing encoding example ends with reset `0;39`.",
+      "deployment": "runtime",
+      "control": "U21.3",
+      "expected": {
+        "parent": {
+          "return": "os.name=Windows 11 / detect=ok"
+        },
+        "fix": {
+          "return": "os.name=Windows 11 / detect=\\u001B[31mok\\u001B[0;39m"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.ansi.AnsiOutput",
+        "org.springframework.util.Assert"
+      ],
+      "args": [
+        "detect",
+        "Windows 11"
+      ],
+      "history": "Use `os.name=Windows 11`.",
+      "prediction": "Plain `ok` → the exact colored result.",
+      "refutation": "The merge still emits plain text, chooses a different color or omits the trailing reset."
+    },
+    {
+      "id": "U21.2",
+      "role": "Variation",
+      "basis": "The second explicitly recognized name must yield the same rendering for the same console input.",
+      "deployment": "runtime",
+      "control": "U21.3",
+      "expected": {
+        "parent": {
+          "return": "os.name=Windows Server 2025 / detect=ok"
+        },
+        "fix": {
+          "return": "os.name=Windows Server 2025 / detect=\\u001B[31mok\\u001B[0;39m"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.ansi.AnsiOutput",
+        "org.springframework.util.Assert"
+      ],
+      "args": [
+        "detect",
+        "Windows Server 2025"
+      ],
+      "history": "Change only `os.name` to `Windows Server 2025`.",
+      "prediction": "Plain `ok` → the same colored result.",
+      "refutation": "Only the desktop name produces color on the merge."
+    },
+    {
+      "id": "U21.3",
+      "role": "Control",
+      "basis": "This name lies outside the two cases selected by the landed change.",
+      "deployment": "runtime",
+      "control": "U21.3",
+      "expected": {
+        "parent": {
+          "return": "os.name=Windows 10 / detect=ok"
+        },
+        "fix": {
+          "return": "os.name=Windows 10 / detect=ok"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.ansi.AnsiOutput",
+        "org.springframework.util.Assert"
+      ],
+      "args": [
+        "detect",
+        "Windows 10"
+      ],
+      "history": "Use `os.name=Windows 10`.",
+      "prediction": "Both return exactly `ok`.",
+      "refutation": "Either revision adds an escape sequence or loses the payload."
+    },
+    {
+      "id": "U21.4",
+      "role": "Challenge",
+      "basis": "Console absence suppresses automatic styling. Explicit modes independently supply reference strings for enabled and disabled output.",
+      "deployment": "runtime",
+      "control": "U21.3",
+      "expected": {
+        "parent": {
+          "return": "os.name=Windows 11 / detect=ok / always=\\u001B[31mok\\u001B[0;39m / never=ok"
+        },
+        "fix": {
+          "return": "os.name=Windows 11 / detect=ok / always=\\u001B[31mok\\u001B[0;39m / never=ok"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.ansi.AnsiOutput",
+        "org.springframework.util.Assert"
+      ],
+      "args": [
+        "modes",
+        "Windows 11"
+      ],
+      "history": "Keep `Windows 11` but mark the console unavailable before first detection. Render in `DETECT`, then `ALWAYS`, then `NEVER`.",
+      "prediction": "Both produce plain, colored, plain in that order.",
+      "refutation": "An OS match overrides the unavailable console, or a cached decision overrides a later explicit mode."
+    },
+    {
+      "id": "U21.5",
+      "role": "Control",
+      "basis": "A name without `win` in it takes the branch the change left as it was. It gives the reference string for a detected console on both revisions.",
+      "deployment": "runtime",
+      "control": "U21.5",
+      "expected": {
+        "parent": {
+          "return": "os.name=Linux / detect=\\u001B[31mok\\u001B[0;39m"
+        },
+        "fix": {
+          "return": "os.name=Linux / detect=\\u001B[31mok\\u001B[0;39m"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.ansi.AnsiOutput",
+        "org.springframework.util.Assert"
+      ],
+      "args": [
+        "detect",
+        "Linux"
+      ],
+      "history": "Use `os.name=Linux`, with the console declared available.",
+      "prediction": "Both return the exact colored result.",
+      "refutation": "Either revision returns plain text. The plain results of U21.1 and U21.2 on the parent would then say nothing about Windows."
+    },
+    {
+      "id": "U21.6",
+      "role": "Challenge",
+      "basis": "The landed list holds two whole names. A server name that differs from one of them in its last digit is not in the list.",
+      "deployment": "runtime",
+      "control": "U21.3",
+      "expected": {
+        "parent": {
+          "return": "os.name=Windows Server 2022 / detect=ok"
+        },
+        "fix": {
+          "return": "os.name=Windows Server 2022 / detect=ok"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.ansi.AnsiOutput",
+        "org.springframework.util.Assert"
+      ],
+      "args": [
+        "detect",
+        "Windows Server 2022"
+      ],
+      "history": "Use `os.name=Windows Server 2022`.",
+      "prediction": "Both return exactly `ok`.",
+      "refutation": "The merge colors a name that it does not list."
+    }
+  ]
+}

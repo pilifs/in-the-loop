@@ -509,6 +509,7 @@ Not yet executed.
 | 2026-12-21T22:20:39Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 | 2026-12-21T23:16:45Z | 6 → 7 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
 | 2026-12-22T02:04:10Z | 7 → 7 | setup-handoff | boot-u21-u25-diagnostics-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u21-u25-diagnostics-setup.md |
+| 2026-12-22T03:05:45Z | 7 → 7 | review-notes | boot-u21-u25-diagnostics-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from boot-u21-u25-diagnostics-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -527,6 +528,18 @@ Not yet executed.
       "kind": "setup-annotation",
       "record": "llm-dlc/loops/boot-u21-u25-diagnostics-setup.md",
       "setupRun": "boot-u21-u25-diagnostics-setup"
+    },
+    {
+      "at": "2026-12-22T03:05:45Z",
+      "causalOrder": [
+        "2026-12-22T03:05:45Z",
+        "review-notes-boot-u21-u25-diagnostics-review-6361df12c3de"
+      ],
+      "eventId": "review-notes-boot-u21-u25-diagnostics-review-6361df12c3de",
+      "kind": "review-notes",
+      "reviewRun": "boot-u21-u25-diagnostics-review",
+      "sha256": "6361df12c3dec11a476731fe9a3e25e78eef91ab8563ffcfba3327e70ce5c9e6",
+      "text": "## Review & Fixer Notes\n\nReviewed commits `0a45ac899dcc..b49cbbae20cb` (`yvtxnkwl..vxptlwtz`, 4 commits, 69 files) against `briefs/accepted/boot-u21-u25-diagnostics.md`.\n\n- **Fixes applied:** None. All 69 changed files remain strictly inside the PR-verification batch boundary (zero edits to `lib/`, `jobs/`, `llm-dlc/tools/`, `docs/`, or `lib/tests/costs.json`). Audited all five Spring Boot diagnostics comparisons (`#49571`, `#50303`, `#52495`, `#52507`, `#52509`), all five `PublicCaller.java` files and shared helpers (`Recorder.java`, `EncodedEvent.java`, `JsonPaths.java`, `ThreadFixture.java`), both `evidence-notes.md` files (U24, U25), and `llm-dlc/loops/boot-u21-u25-diagnostics-results.md`. Verified:\n  - Indirect and direct tests (`python3 lib/tools/test_costs.py run --changed --from 0a45ac899dcc --indirect`): 12 of 12 suites passed (240 tests, clean pass); `python3 lib/tools/test_costs.py lint` (OK).\n  - `python3 llm-dlc/tools/project_plan.py check` across all 5 PRs (5/5 exit 0); all 5 `plan.json`, `routingSha256`, collected receipt (`2bdc77683238`), and staged `review.md` SHA-256 digests match `boot-u21-u25-diagnostics-results.md`.\n  - All 62 collected JVM observations (31 histories x 2 sides: 19 changed, 12 unchanged; brief's 20 rows: 12 changed, 8 unchanged; 7 controls) match pre-measurement `plan.json` and `public/comparison.json` expectations with 0 unexpected differences; all 828 ordered launch classpath entries (34, 220, 34, 34, 92 per side) differ only at index `0` (13 changed `.class` members across 4,366 total members, 0 added/removed); U22's `fresh-builds.json` in `2bdc77683238` confirms member-by-member equality (`memberChanges: {}`) across all 1,269 members on both `parent` and `fix` builds.\n  - Shared helper byte-identity verified (`Recorder.java` across `#52179` and U21–U25; `EncodedEvent.java` and `JsonPaths.java` across U23–U24), and both frozen confirmation requests under `~/.cache/in-the-loop/u21-u25/confirmation/` (`U24-RC-3f71ce296c`, `U25-RC-19e660450e`) have all bound file SHA-256s matching the workspace and `2bdc77683238`.\n  - `python3 llm-dlc/tools/doc_links.py --from 0a45ac899dcc` (222 guides scanned, 0 unresolved links, 0 prompt errors), full local Markdown link/anchor scan across the results page and both `evidence-notes.md` files (0 broken links), `python3 jobs/test_script_inventory.py` (9/9 OK), `python3 llm-dlc/tools/retired.py check` (0 problems), `python3 llm-dlc/tools/finding_numbers.py check` (0 errors), and `python3 llm-dlc/tools/brief_queue.py routing-report` (clean pre-publication state for all 5 positions).\n\n- **Notes / follow-ups:**\n  1. **Post-landing review publication, `runs/` joins, and candidate recording** (`llm-dlc/loops/boot-u21-u25-diagnostics-results.md`): The 5 `review.md`/`review.json` files are staged locally under `verification/.state/staged-reviews/` and the 5 `runs/<job>/` outputs (including U22's `fresh-builds.json`) live on collector commit `2bdc77683238`; those relative links resolve after watcher landing and maintenance publication. Both frozen `held` assessments (`U24-RC-3f71ce296c`, `U25-RC-19e660450e`) are ready for `review_candidates.py record` from integration after landing.\n  2. **Follow-ups outside these five comparisons** (`llm-dlc/loops/boot-u21-u25-diagnostics-results.md:182,212-215`): Neither U24.6 nor U25.6 is recommended for an upstream bug report (both held; U25.6 remains available if the user wishes to raise a suggestion with maintainers). Unrun checks documented as future work: U25.6 on a JDK older than 19, U24.6 read by a live Graylog server, and the 81-point finite sweep of U23's four service fields. Setup's `verification/setups/boot-u21-u25-diagnostics/profile-proposal.json` (JDK 17 for Spring Boot 3.5.x) awaits a separate product change to promote into `jobs/profiles/spring-projects/spring-boot.json`.\n  3. **Pre-existing `sync.py check` unrendered summary on an earlier session:** `python3 llm-dlc/tools/sync.py check` reports `0 warning(s)` for a person to judge and 2 pre-existing `ERROR` lines for missing `summary.md` and `metrics.json` in earlier session `48fe74fc-51da-4bb8-ad49-791394cfdd40`; `0a45ac899dcc..b49cbbae20cb` only touched `llm-dlc/traces/32b29a4a-e6cb-40be-96fe-241a08dda1a8/manifest.json`.\n  4. **Reused `Recorder.java` comment & documented limits** (`verification/projects/spring-projects/spring-boot/*/public/caller/Recorder.java:4`, `llm-dlc/loops/boot-u21-u25-diagnostics-results.md:45,173,215`): `Recorder.java` retains `#52179`'s class Javadoc naming U06–U09 because it was reused byte-for-byte across U21–U25 (left untouched to preserve frozen job/candidate digests). U21 runs each row in a fresh JVM in place of an isolated class loader, 9 of 10 Spring Boot commits are unsigned (`5ee8f7edb165` verified), U22's 3.5.x jar bytes are non-reproducible and bound by member digests, and scratch `eace0f10ab7c2836a3f352a5a8efcd30` remains reviewed and unreleased."
     }
   ],
   "appliedEvents": {
@@ -629,6 +642,14 @@ Not yet executed.
         "a72c2f9a4674fe"
       ],
       "kind": "run-recorded"
+    },
+    "review-notes-boot-u21-u25-diagnostics-review-6361df12c3de": {
+      "at": "2026-12-22T03:05:45Z",
+      "causalOrder": [
+        "2026-12-22T03:05:45Z",
+        "review-notes-boot-u21-u25-diagnostics-review-6361df12c3de"
+      ],
+      "kind": "annotation"
     },
     "setup-ann-40bd133763b09fdf": {
       "at": "2026-12-22T02:04:10Z",
@@ -1056,6 +1077,26 @@ Not yet executed.
       "priorDefinitionSha256": "438ede3db88e9931379cfc8af75e6ea2cb377e49fb633dec3938c48079c8a579",
       "priorRevision": 7,
       "reason": "Attached setup record annotation from llm-dlc/loops/boot-u21-u25-diagnostics-setup.md"
+    },
+    {
+      "actor": "boot-u21-u25-diagnostics-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-22T03:05:45Z",
+      "causalOrder": [
+        "2026-12-22T03:05:45Z",
+        "review-notes-boot-u21-u25-diagnostics-review-6361df12c3de"
+      ],
+      "changes": [],
+      "eventId": "review-notes-boot-u21-u25-diagnostics-review-6361df12c3de",
+      "eventRef": "boot-u21-u25-diagnostics-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "438ede3db88e9931379cfc8af75e6ea2cb377e49fb633dec3938c48079c8a579",
+      "newRevision": 7,
+      "priorDefinitionSha256": "438ede3db88e9931379cfc8af75e6ea2cb377e49fb633dec3938c48079c8a579",
+      "priorRevision": 7,
+      "reason": "Recorded pre-landing review & fixer notes from boot-u21-u25-diagnostics-review"
     }
   ],
   "definitionSha256": "438ede3db88e9931379cfc8af75e6ea2cb377e49fb633dec3938c48079c8a579",

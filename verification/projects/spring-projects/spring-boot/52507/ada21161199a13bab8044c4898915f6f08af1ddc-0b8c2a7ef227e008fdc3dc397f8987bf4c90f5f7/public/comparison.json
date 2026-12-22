@@ -1,0 +1,179 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52507",
+  "revisions": {
+    "parent": "ada21161199a13bab8044c4898915f6f08af1ddc",
+    "fix": "0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7"
+  },
+  "entry": "org.springframework.boot.logging.logback.StructuredLogEncoder",
+  "questions": [
+    {
+      "id": "U24.1",
+      "role": "Intent",
+      "basis": "The PR records Graylog rejecting null. The existing blank-text policy supplies a specific nonempty fallback.",
+      "deployment": "runtime",
+      "control": "U24.3",
+      "expected": {
+        "parent": {
+          "return": "formatted=null / $={8} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        },
+        "fix": {
+          "return": "formatted=null / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.StructuredLogEncoder",
+        "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatter",
+        "ch.qos.logback.classic.LoggerContext",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "args": [
+        "null"
+      ],
+      "history": "Encode an event with a null formatted message and no exception.",
+      "prediction": "Parent emits a present `short_message` with JSON null → merge emits the string `(blank)`.",
+      "refutation": "The merged key is absent, null, empty or a string other than `(blank)`."
+    },
+    {
+      "id": "U24.2",
+      "role": "Variation",
+      "basis": "Whitespace contains no message text and already qualifies for the fallback.",
+      "deployment": "runtime",
+      "control": "U24.3",
+      "expected": {
+        "parent": {
+          "return": "formatted=String(1)=  / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        },
+        "fix": {
+          "return": "formatted=String(1)=  / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.StructuredLogEncoder",
+        "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatter",
+        "ch.qos.logback.classic.LoggerContext",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "args": [
+        "space"
+      ],
+      "history": "Change only the message from null to one space.",
+      "prediction": "Both serialize `short_message` as `(blank)`.",
+      "refutation": "Either keeps a space or emits a null field."
+    },
+    {
+      "id": "U24.3",
+      "role": "Control",
+      "basis": "A user-provided string has content even if its spelling resembles a JSON token.",
+      "deployment": "runtime",
+      "control": "U24.3",
+      "expected": {
+        "parent": {
+          "return": "formatted=String(4)=null / $={8} / $.version=\"1.1\" / $.short_message=\"null\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        },
+        "fix": {
+          "return": "formatted=String(4)=null / $={8} / $.version=\"1.1\" / $.short_message=\"null\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.StructuredLogEncoder",
+        "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatter",
+        "ch.qos.logback.classic.LoggerContext",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "args": [
+        "literal-null"
+      ],
+      "history": "Set the message to the literal four-character string `null`.",
+      "prediction": "Both preserve the JSON string `null` as text.",
+      "refutation": "Either substitutes `(blank)` or writes a JSON null value."
+    },
+    {
+      "id": "U24.4",
+      "role": "Challenge",
+      "basis": "Exception metadata is independent of whether the caller supplied text. The throwable class gives the trace a known marker.",
+      "deployment": "runtime",
+      "control": "U24.3",
+      "expected": {
+        "parent": {
+          "return": "formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        },
+        "fix": {
+          "return": "formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.StructuredLogEncoder",
+        "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatter",
+        "ch.qos.logback.classic.LoggerContext",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "args": [
+        "null-with-exception"
+      ],
+      "history": "Keep the null message and attach a `ThrowableProxy` for a message-less `RuntimeException`.",
+      "prediction": "Parent emits null → merge emits `(blank)` for `short_message`. Both retain `_error_type` equal to `java.lang.RuntimeException` and a stack trace in `full_message`.",
+      "refutation": "The merge loses the error type or trace, or emits a null short message only with an exception."
+    },
+    {
+      "id": "U24.5",
+      "role": "Variation",
+      "basis": "Neither message has text. The existing policy already covers a string that is not null and has no text.",
+      "deployment": "runtime",
+      "control": "U24.3",
+      "expected": {
+        "parent": {
+          "return": "empty: formatted=String(0)= / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" || tab and line feed: formatted=String(2)=\\u0009\\u000A / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        },
+        "fix": {
+          "return": "empty: formatted=String(0)= / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" || tab and line feed: formatted=String(2)=\\u0009\\u000A / $={8} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\""
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.StructuredLogEncoder",
+        "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatter",
+        "ch.qos.logback.classic.LoggerContext",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "args": [
+        "empty-and-tab"
+      ],
+      "history": "Encode an event whose message is the empty string, then one whose message is a tab and a line feed.",
+      "prediction": "Both serialize `short_message` as `(blank)` for each event.",
+      "refutation": "Either revision keeps the empty or whitespace string, or emits null."
+    },
+    {
+      "id": "U24.6",
+      "role": "Remaining defect",
+      "basis": "The full message joins the formatted message to the stack trace as text, and the merge changed `short_message` alone. The error message is the exception’s own, which is null here.",
+      "deployment": "runtime",
+      "control": "U24.3",
+      "expected": {
+        "parent": {
+          "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=null / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        },
+        "fix": {
+          "return": "null message, exception with a message: formatted=null / $={12} / $.version=\"1.1\" / $.short_message=\"(blank)\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"null\\u000A\\u000Ajava.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException: boom\" first frame in the caller=true] / $._error_message=\"boom\" || message, exception without one: formatted=String(4)=hold / $={12} / $.version=\"1.1\" / $.short_message=\"hold\" / $.timestamp=number:1767323045.678 / $.level=number:6 / $._level_name=\"INFO\" / $._process_thread_name=\"main\" / $.host=\"cart\" / $._log_logger=\"example.Cart\" / $.full_message=trace[before the first frame=\"hold\\u000A\\u000Ajava.lang.RuntimeException\" first frame in the caller=true] / $._error_type=\"java.lang.RuntimeException\" / $._error_stack_trace=trace[before the first frame=\"java.lang.RuntimeException\" first frame in the caller=true] / $._error_message=null"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.logback.StructuredLogEncoder",
+        "org.springframework.boot.logging.logback.GraylogExtendedLogFormatStructuredLogFormatter",
+        "ch.qos.logback.classic.LoggerContext",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "args": [
+        "leftover"
+      ],
+      "history": "Encode an event with a null message and `new RuntimeException(\"boom\")`, then one with message `hold` and a message-less `RuntimeException`.",
+      "prediction": "First event: `short_message` is null → `(blank)`, and on both `full_message` begins with the text `null` before the exception line. Second event: on both `_error_message` is present with JSON null.",
+      "refutation": "The merged `full_message` does not begin with `null`, or `_error_message` is absent or a string."
+    }
+  ]
+}

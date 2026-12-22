@@ -1,0 +1,80 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-u21-u25-diagnostics-observations",
+  "created": "2026-12-22T02:05:56Z",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/52509 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "u25",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-boot/pull/52509 on the pinned landed change",
+        "description": "Spring Boot #52509 · Distinguish monitor waits from parking in Actuator text dumps",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-spring-boot-52509-be834a0d1e23",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "6533b53bc0456ca0809eed310d5bd6f669f24c49be71feafe103ba353f410cb0"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67",
+          "key": "fb277a4dcd18a5590e2ca6f07b5495d891b405c94afb930c7a99f1ead8cace8a",
+          "inputs": {
+            "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/comparison.json": "69e10979dffb73929bf99b30c3fad80a28e0d2252ce883ef6cee4178113d398d",
+            "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/plan.json": "7365b4faca7d30dc9e239d4c6542b31172403739e57d539c498eeba541333bb8",
+            "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/handoff.json": "51038f5e86fdd2216bc9540b246acbcc295f96121dbbe80f14286604430e22d7",
+            "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+            "llm-dlc/tools/project_evidence.py": "b1346b84d4f8b8d27b0862eb571e95e80cbfc0f1b1fc35650b4953d6518a134d",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+            "examples/tools/targets/public_comparison.py": "9ef1ea367b0a205f758686e56683dadd39b5598b3ad1897e2544cc432b44a806",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/comparison.json": "e9990f161c38e9fb4361f45ecc97c04f70506725c587dbec058fc5e1a4e9cda0",
+            "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/runtime.json": "34365e6f165b21d0fcadaceb38ebd90f66dd1b794ab25540a8fc50984b71b787",
+            "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/caller/PublicCaller.java": "ec83f29d8e19e08df342c1eff38dfa018d6a9cbfa4a62d36a1d6b7b97dbe8755",
+            "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+            "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/public/caller/ThreadFixture.java": "37ef462eb9518ea7a9fc9423f15d1bea8d8263aad7b25ed5ed48a5e4321a5baa"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67 fb277a4dcd18a5590e2ca6f07b5495d891b405c94afb930c7a99f1ead8cace8a",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-boot/52509/5ee8f7edb16522881c9b37ae06bdda3d7ddd173b-fc1dc39b342644ada72cc43f39ad7abde976ac67/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      },
+      "projectParent": "boot-u21-u25-diagnostics"
+    }
+  ],
+  "submitted": {
+    "run": "single-boot-u21-u25-diagnostics",
+    "phase": "domain"
+  }
+}

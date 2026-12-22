@@ -1,0 +1,944 @@
+{
+  "schema": "project-original-deployment/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52509",
+  "revisions": {
+    "parent": "5ee8f7edb16522881c9b37ae06bdda3d7ddd173b",
+    "fix": "fc1dc39b342644ada72cc43f39ad7abde976ac67"
+  },
+  "inputLockSha256": "69c36f84334cf305ef85a688ef859f41534699b49ac7e6b6a380a39fe1e95c04",
+  "jdk": {
+    "id": "tool:jdk-25.0.5-8-LTS",
+    "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+    "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+  },
+  "readiness": "6533b53bc0456ca0809eed310d5bd6f669f24c49be71feafe103ba353f410cb0",
+  "setupJob": "20261222-011715-boot-u21-u25-diagnos-u25-landed-tests-338d4dd5",
+  "orderedClasspaths": {
+    "runtime": {
+      "fix": [
+        {
+          "file": "fix/spring-boot-actuator-4.0.10-SNAPSHOT.jar",
+          "role": "original",
+          "sha256": "0ed30870c09a0168ae69af7b42960f69ad9588934402ce51a3b6d097308e3973"
+        },
+        {
+          "file": "fix/spring-boot-web-server-4.0.10-SNAPSHOT.jar",
+          "role": "original",
+          "sha256": "a2e973c131c57bb4ce7db89a8090a6dce61f278b78eb7fc06d975b75f8ada330"
+        },
+        {
+          "file": "fix/spring-boot-4.0.10-SNAPSHOT.jar",
+          "role": "original",
+          "sha256": "ab95350d7aae5f308ad4f4ae6ba245d415dfbb3dead63200c89049d108fc73f7"
+        },
+        {
+          "file": "dependencies/jackson-datatype-jsr310-2.21.7.jar",
+          "role": "dependency",
+          "sha256": "5989b937f0aa5b6407e7a061077c9bfcac0590dc0a32e54b2fac6a3e2d49e812"
+        },
+        {
+          "file": "dependencies/jackson-core-2.21.7.jar",
+          "role": "dependency",
+          "sha256": "8c5623b98f32d5f7e1287ff61ed50e08ab7b11381e991fff89327faabba42261"
+        },
+        {
+          "file": "dependencies/jackson-databind-2.21.7.jar",
+          "role": "dependency",
+          "sha256": "1290c2795e93e8a6861a6c4d9ff0d844d32f5ea178362cb2721edf5561e828b1"
+        },
+        {
+          "file": "dependencies/caffeine-3.2.4.jar",
+          "role": "dependency",
+          "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224"
+        },
+        {
+          "file": "dependencies/jsr305-3.0.2.jar",
+          "role": "dependency",
+          "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+        },
+        {
+          "file": "dependencies/HikariCP-7.0.2.jar",
+          "role": "dependency",
+          "sha256": "f1e612fa27345be3107a85431e8a8aeb205c15364ab2f2d411e40a9d7bb08095"
+        },
+        {
+          "file": "dependencies/lettuce-core-6.8.2.RELEASE.jar",
+          "role": "dependency",
+          "sha256": "40a55075d5f26fdb204063a33e74b36dc04adc4843ffec2458dcddc150a9fd01"
+        },
+        {
+          "file": "dependencies/micrometer-tracing-1.6.8.jar",
+          "role": "dependency",
+          "sha256": "0f1c8dbefb76517ee22fb4a1d11821fb8ba07035b0c579c52ab43b43634b769a"
+        },
+        {
+          "file": "dependencies/spring-graphql-2.0.6.jar",
+          "role": "dependency",
+          "sha256": "7db7b7a078571c770dc7581a3ee30e7c61ffe6fd270b260f1da2c99ce164e012"
+        },
+        {
+          "file": "dependencies/spring-context-support-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "7fe3d85f5a5e20ef2476d964ff6f42bf94b447ba99550e1d404d577427e5260c"
+        },
+        {
+          "file": "dependencies/spring-security-web-7.0.8.jar",
+          "role": "dependency",
+          "sha256": "9f194320c45940dfec09bde9ff756e1a913e8f6a16acb86e612413c7cdb15f72"
+        },
+        {
+          "file": "dependencies/spring-security-core-7.0.8.jar",
+          "role": "dependency",
+          "sha256": "c486acbaaf36577cd9fc29edef36e7ce3fabc776de0f5b8b7aef53b75ab7a3d6"
+        },
+        {
+          "file": "dependencies/spring-context-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "f0065166b6a5101a871ab8702d6c4011cf39faed370a64e7ef14a3ad2bf2a99a"
+        },
+        {
+          "file": "dependencies/micrometer-jakarta9-1.16.8.jar",
+          "role": "dependency",
+          "sha256": "d974d6d428281d48cc2f3fe5284be9b7acdc89adee4e1981f2c105d3583358ca"
+        },
+        {
+          "file": "dependencies/spring-web-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "76ddb03d236547f6852def8cb303e1cf2cd2c1954dec5bf2abd87d11b89dfee7"
+        },
+        {
+          "file": "dependencies/micrometer-registry-prometheus-1.16.8.jar",
+          "role": "dependency",
+          "sha256": "318fd61c6bcbf592499f4a226fc8819d1107ae7f2ddaeb42e19c14359ac88d0d"
+        },
+        {
+          "file": "dependencies/micrometer-registry-prometheus-simpleclient-1.16.8.jar",
+          "role": "dependency",
+          "sha256": "0aa5267fecd0f41feeb3078417bddf55975cb0a40daaa59db65340a9a1e46db2"
+        },
+        {
+          "file": "dependencies/micrometer-core-1.16.8.jar",
+          "role": "dependency",
+          "sha256": "8a93d16b1f67ca9db42619cd85d5910900a61982af07b058a3a07358d0556b5b"
+        },
+        {
+          "file": "dependencies/micrometer-observation-1.16.8.jar",
+          "role": "dependency",
+          "sha256": "e9640e8a4c77fe458deada6db9b8e1c094e519ebc333a3d005c15eebb1be942c"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exporter-pushgateway-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "4e869b682051ff3dbee87898b908112fbb1d87b26d244afebd41eacb771c9694"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exporter-common-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "6c4476f592a35e1d5c74d75276ef7f42e536999ffde36d20c0beb5c267aba815"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exposition-formats-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "502ad6b37c44b1a6311f6070a18fc921ffa2e26abb43eaaaf7626aa1b97984b6"
+        },
+        {
+          "file": "dependencies/jakarta.servlet-api-6.1.0.jar",
+          "role": "dependency",
+          "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
+        },
+        {
+          "file": "dependencies/cache-api-1.1.1.jar",
+          "role": "dependency",
+          "sha256": "9f34e007edfa82a7b2a2e1b969477dcf5099ce7f4f926fb54ce7e27c4a0cd54b"
+        },
+        {
+          "file": "dependencies/aspectjweaver-1.9.25.1.jar",
+          "role": "dependency",
+          "sha256": "4fe86fdc18faea571f29129c70eaad5d121363504a06d7907be88f6c60ba3116"
+        },
+        {
+          "file": "dependencies/angus-mail-2.0.5.jar",
+          "role": "dependency",
+          "sha256": "b4d8c30d35f455def6c7a05fe595a1e62ea2b80cac3efec1e9ccf4118b23168a"
+        },
+        {
+          "file": "dependencies/hibernate-validator-9.0.2.Final.jar",
+          "role": "dependency",
+          "sha256": "eca96fd8ba7a2044cad5e7e5f621fb17b54af53818954092a55afed3a53130f5"
+        },
+        {
+          "file": "dependencies/influxdb-java-2.25.jar",
+          "role": "dependency",
+          "sha256": "0d57112df4c9882252bcf0f1f87fb1fe5e0ce39f2f455ae36933fbb3fb5f9bbb"
+        },
+        {
+          "file": "dependencies/spring-jdbc-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "bc4ba6bd242f2db2642938960ae27589b53dd6a611d700a260af7b3383cd0c6c"
+        },
+        {
+          "file": "dependencies/spring-messaging-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "0ec4a7d7293a220ba4aa0b29ba6d5b5d0fe088caa9722599fbbd2fcfa8c3cc60"
+        },
+        {
+          "file": "dependencies/jackson-core-3.1.7.jar",
+          "role": "dependency",
+          "sha256": "7608c367fd8a92666d28711519599543c180298259963184ce04d2947a8f71e7"
+        },
+        {
+          "file": "dependencies/jackson-databind-3.1.7.jar",
+          "role": "dependency",
+          "sha256": "48c781de87e2016e1f0d973748a27130f11643e7ac080173f40e2d9669d84be3"
+        },
+        {
+          "file": "dependencies/spring-aop-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "babf50a645f4f788e1267078cf891e472f657cabf65518055cf5214220574e3f"
+        },
+        {
+          "file": "dependencies/spring-tx-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "9442610a8ed3d44e70fa97f49896ea810c831da62620101450f0feb522edb4cd"
+        },
+        {
+          "file": "dependencies/spring-beans-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "bd67c6fc887afa30cbcb489ff4f82bf19f818e79ab1cf1bef98dff8a289108ec"
+        },
+        {
+          "file": "dependencies/spring-expression-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "12067b66548f7613fa8938ca6051a6d1dd8c397bf478e0bb1adb9936358ec81d"
+        },
+        {
+          "file": "dependencies/spring-core-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "a236f31a7c07e3a1a8e7839ec5c0d47b5cc75709132db50416d5dad320341f12"
+        },
+        {
+          "file": "dependencies/classmate-1.7.3.jar",
+          "role": "dependency",
+          "sha256": "75fbda45456f123fb6e2028a6189442d8d0730b357adce4c0a6d7e789f70669b"
+        },
+        {
+          "file": "dependencies/commons-logging-1.3.6.jar",
+          "role": "dependency",
+          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+        },
+        {
+          "file": "dependencies/graphql-java-25.1.jar",
+          "role": "dependency",
+          "sha256": "f9e1933eec7d67cdf02b21140c9a93f902df13ba281cfa6251329815c951aa14"
+        },
+        {
+          "file": "dependencies/angus-activation-2.0.3.jar",
+          "role": "dependency",
+          "sha256": "a6bd35c538cf90fff941ad6258c40c08fca0b5c9c3f536c657114f27ce0527a7"
+        },
+        {
+          "file": "dependencies/jakarta.mail-api-2.1.5.jar",
+          "role": "dependency",
+          "sha256": "aa493753acb7a8c45ba8f4c9cf1230a74e20237056dd5b5c8bc86c583e8cfa0e"
+        },
+        {
+          "file": "dependencies/jakarta.activation-api-2.1.4.jar",
+          "role": "dependency",
+          "sha256": "c9db52100ce6c8aac95cc39075f95720d2e561b11f8051b81c121ad4effd7004"
+        },
+        {
+          "file": "dependencies/jakarta.validation-api-3.1.1.jar",
+          "role": "dependency",
+          "sha256": "63ce00156388c365f3ac1be71fcfaf114682fc0c452020b5df6e7ec236e142ab"
+        },
+        {
+          "file": "dependencies/jboss-logging-3.6.3.Final.jar",
+          "role": "dependency",
+          "sha256": "7c12ee575508f81e22b1db9334b969d0ec54ef0fd1dcba24eeab1a44235fc366"
+        },
+        {
+          "file": "dependencies/context-propagation-1.2.1.jar",
+          "role": "dependency",
+          "sha256": "5b69e2100640879ccf4b20673ced86de560b8e217b55542f85a53d3563b72aaa"
+        },
+        {
+          "file": "dependencies/reactor-core-3.8.8.jar",
+          "role": "dependency",
+          "sha256": "0a4987b728de02b097ca4707493b12771a3b126013c7e25353be32383ede8f12"
+        },
+        {
+          "file": "dependencies/micrometer-commons-1.16.8.jar",
+          "role": "dependency",
+          "sha256": "66ebb98b23ec65300b5b670f8ff49e1cc1400e71ebb7881390cd10bc6ed492ad"
+        },
+        {
+          "file": "dependencies/java-dataloader-6.0.0.jar",
+          "role": "dependency",
+          "sha256": "1c9ef058308381312c350f943d185c9e451b0eee0acab74b7b80fc4f56625501"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "role": "dependency",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "file": "dependencies/reactive-streams-1.0.4.jar",
+          "role": "dependency",
+          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
+        },
+        {
+          "file": "dependencies/redis-authx-core-0.1.1-beta2.jar",
+          "role": "dependency",
+          "sha256": "cc56edb08b3df8562cddac108dca61907d21cc4ad04de05e9f5d1b01058390af"
+        },
+        {
+          "file": "dependencies/slf4j-api-2.0.20.jar",
+          "role": "dependency",
+          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+        },
+        {
+          "file": "dependencies/error_prone_annotations-2.49.0.jar",
+          "role": "dependency",
+          "sha256": "3b1003e51b8ae56fdbd7c71073e81d1683b97e6c4dff5a9151164d59b769d13c"
+        },
+        {
+          "file": "dependencies/converter-moshi-2.9.0.jar",
+          "role": "dependency",
+          "sha256": "e26cf1256afa208e13ab6d8fbfd458faa448f24b72799d8de55c0363f619be43"
+        },
+        {
+          "file": "dependencies/retrofit-2.9.0.jar",
+          "role": "dependency",
+          "sha256": "e6ea1929c46852f5bec66ab3357da383476cef4e8d1deefdbf195b79cc4d6581"
+        },
+        {
+          "file": "dependencies/msgpack-core-0.9.8.jar",
+          "role": "dependency",
+          "sha256": "1d3a616b9d392447d26f6b223ecbfbe6276bf287f81f5490b0c49ff55b686f7c"
+        },
+        {
+          "file": "dependencies/logging-interceptor-4.12.0.jar",
+          "role": "dependency",
+          "sha256": "f3e8d5f0903c250c2b55d2f47fcfe008e80634385da8385161c7a63aaed0c74c"
+        },
+        {
+          "file": "dependencies/okhttp-4.12.0.jar",
+          "role": "dependency",
+          "sha256": "b1050081b14bb7a3a7e55a4d3ef01b5dcfabc453b4573a4fc019767191d5f4e0"
+        },
+        {
+          "file": "dependencies/netty-resolver-dns-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "417aaf5cf25cd07865ea91d2e08916b6974995c54aa83730264fc0e06dd4ea90"
+        },
+        {
+          "file": "dependencies/netty-handler-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "8b469cf23ddf21ba84291f4dff470d2277a28deac95e7084b0ff2ce853e58276"
+        },
+        {
+          "file": "dependencies/netty-transport-native-unix-common-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "341e91b8e69e6b7d92c353c845ffd91f34e921b7186254c176a64c7089b3e721"
+        },
+        {
+          "file": "dependencies/netty-codec-dns-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "d8177c55f0864807f6ab02d0af7c72a6b88dd6bfd1a39f3a17e5954e0942fcad"
+        },
+        {
+          "file": "dependencies/netty-codec-base-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "5702c8097cc81e939dd12e5b39ac2e81f83737c320f6f4d88553577842f9ceb6"
+        },
+        {
+          "file": "dependencies/netty-transport-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "d82d4e200456b8c5d8a1647a3724603f80616e5b35b9ada6e7a20d048f175075"
+        },
+        {
+          "file": "dependencies/netty-resolver-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "3ded47536faeb3c4c544a84871d82f461511589afb2a892a180ca425f281363e"
+        },
+        {
+          "file": "dependencies/netty-buffer-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "863f09b46cfe7d83872c9499086b9681cd9878c30a319d9f1f3a681bbfb0b12f"
+        },
+        {
+          "file": "dependencies/netty-common-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "22fa74761f6e35c8c88972f35cf65664566b922dd73d3424528e97c34278fa79"
+        },
+        {
+          "file": "dependencies/aopalliance-1.0.jar",
+          "role": "dependency",
+          "sha256": "0addec670fedcd3f113c5c8091d783280d23f75e3acb841b61a9cdb079376a08"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.21.jar",
+          "role": "dependency",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "dependencies/okio-jvm-3.6.0.jar",
+          "role": "dependency",
+          "sha256": "67543f0736fc422ae927ed0e504b98bc5e269fda0d3500579337cb713da28412"
+        },
+        {
+          "file": "dependencies/kotlin-stdlib-jdk8-2.2.21.jar",
+          "role": "dependency",
+          "sha256": "c62275c50ee591ca2f82c7ba42696b791600c25844f47e84bd9460302a0d5238"
+        },
+        {
+          "file": "dependencies/kotlin-stdlib-jdk7-2.2.21.jar",
+          "role": "dependency",
+          "sha256": "b785922f11e6d91a6dd1d75cb0aef1ce37b83f8de0e3a2139139dfb823bb8a2c"
+        },
+        {
+          "file": "dependencies/kotlin-stdlib-2.2.21.jar",
+          "role": "dependency",
+          "sha256": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-core-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "7ecd546d5238e3d3f5f312f580eaaab10cb05d147597978ab90b78080cc58255"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exposition-textformats-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "4aeee30d937ae5baf34ca9daced0f84400ec0f034e7beaa8331d9c519d84e3d7"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-model-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "bc3f1825014a14006626086ea779b62893e647e71d1eab075c0bb65057c245f8"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-config-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "3da2d5f0123af9e313bcf26f04c1248afeacd1b0d5c3a35f220034604ac0ec47"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-tracer-common-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "b816aaf84e45d591e5f66c5b94c7a789dedf2d705e5bf3eec2ae8730f76c68cd"
+        },
+        {
+          "file": "dependencies/simpleclient_common-0.16.0.jar",
+          "role": "dependency",
+          "sha256": "eba6ec26ce7e40cbb8725e05fb83247a9f4f44945b9e7522e3375dde67b9f059"
+        },
+        {
+          "file": "dependencies/simpleclient-0.16.0.jar",
+          "role": "dependency",
+          "sha256": "22c374f237f7bc4fdb1f0ec2da379c0ba00e69ad2ffe8b6ade543d73062d377f"
+        },
+        {
+          "file": "dependencies/simpleclient_tracer_otel-0.16.0.jar",
+          "role": "dependency",
+          "sha256": "a2a84c59bef3796bb7f9c6f2ae8b7de8b905313ef28180ac3de7ff61dd68df3f"
+        },
+        {
+          "file": "dependencies/simpleclient_tracer_otel_agent-0.16.0.jar",
+          "role": "dependency",
+          "sha256": "7ad2bb40df74a772d9f5445a3d03579b49d6b37a47d5e90f6cf3f59ecf41ad06"
+        },
+        {
+          "file": "dependencies/simpleclient_tracer_common-0.16.0.jar",
+          "role": "dependency",
+          "sha256": "e84a784ac8e24f182ee62da80b6b5c8140774b75bfa4bf9cc3d3b8390db625f6"
+        },
+        {
+          "file": "dependencies/spring-security-crypto-7.0.8.jar",
+          "role": "dependency",
+          "sha256": "346e084a5c4df9f5d6837c7579307b7de10ae7a19d661806b1818f0fcb0353b1"
+        },
+        {
+          "file": "dependencies/moshi-1.8.0.jar",
+          "role": "dependency",
+          "sha256": "42fe746d2694ea11fe6a02becd9da2ca3dafe97c9efd50a0f9af5c4596e74a6a"
+        },
+        {
+          "file": "dependencies/HdrHistogram-2.2.2.jar",
+          "role": "dependency",
+          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
+        },
+        {
+          "file": "dependencies/LatencyUtils-2.0.3.jar",
+          "role": "dependency",
+          "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec"
+        },
+        {
+          "file": "dependencies/annotations-13.0.jar",
+          "role": "dependency",
+          "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+        }
+      ],
+      "parent": [
+        {
+          "file": "parent/spring-boot-actuator-4.0.10-SNAPSHOT.jar",
+          "role": "original",
+          "sha256": "e4868f1a78447f5a400e35e90d626211ebf7d0013eb64b7ec979dbe34a4d47dd"
+        },
+        {
+          "file": "parent/spring-boot-web-server-4.0.10-SNAPSHOT.jar",
+          "role": "original",
+          "sha256": "a2e973c131c57bb4ce7db89a8090a6dce61f278b78eb7fc06d975b75f8ada330"
+        },
+        {
+          "file": "parent/spring-boot-4.0.10-SNAPSHOT.jar",
+          "role": "original",
+          "sha256": "ab95350d7aae5f308ad4f4ae6ba245d415dfbb3dead63200c89049d108fc73f7"
+        },
+        {
+          "file": "dependencies/jackson-datatype-jsr310-2.21.7.jar",
+          "role": "dependency",
+          "sha256": "5989b937f0aa5b6407e7a061077c9bfcac0590dc0a32e54b2fac6a3e2d49e812"
+        },
+        {
+          "file": "dependencies/jackson-core-2.21.7.jar",
+          "role": "dependency",
+          "sha256": "8c5623b98f32d5f7e1287ff61ed50e08ab7b11381e991fff89327faabba42261"
+        },
+        {
+          "file": "dependencies/jackson-databind-2.21.7.jar",
+          "role": "dependency",
+          "sha256": "1290c2795e93e8a6861a6c4d9ff0d844d32f5ea178362cb2721edf5561e828b1"
+        },
+        {
+          "file": "dependencies/caffeine-3.2.4.jar",
+          "role": "dependency",
+          "sha256": "9d9d2cfd681fd9272ded3d27c9930db12f89f732345975aa113ebc223bbf1224"
+        },
+        {
+          "file": "dependencies/jsr305-3.0.2.jar",
+          "role": "dependency",
+          "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+        },
+        {
+          "file": "dependencies/HikariCP-7.0.2.jar",
+          "role": "dependency",
+          "sha256": "f1e612fa27345be3107a85431e8a8aeb205c15364ab2f2d411e40a9d7bb08095"
+        },
+        {
+          "file": "dependencies/lettuce-core-6.8.2.RELEASE.jar",
+          "role": "dependency",
+          "sha256": "40a55075d5f26fdb204063a33e74b36dc04adc4843ffec2458dcddc150a9fd01"
+        },
+        {
+          "file": "dependencies/micrometer-tracing-1.6.8.jar",
+          "role": "dependency",
+          "sha256": "0f1c8dbefb76517ee22fb4a1d11821fb8ba07035b0c579c52ab43b43634b769a"
+        },
+        {
+          "file": "dependencies/spring-graphql-2.0.6.jar",
+          "role": "dependency",
+          "sha256": "7db7b7a078571c770dc7581a3ee30e7c61ffe6fd270b260f1da2c99ce164e012"
+        },
+        {
+          "file": "dependencies/spring-context-support-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "7fe3d85f5a5e20ef2476d964ff6f42bf94b447ba99550e1d404d577427e5260c"
+        },
+        {
+          "file": "dependencies/spring-security-web-7.0.8.jar",
+          "role": "dependency",
+          "sha256": "9f194320c45940dfec09bde9ff756e1a913e8f6a16acb86e612413c7cdb15f72"
+        },
+        {
+          "file": "dependencies/spring-security-core-7.0.8.jar",
+          "role": "dependency",
+          "sha256": "c486acbaaf36577cd9fc29edef36e7ce3fabc776de0f5b8b7aef53b75ab7a3d6"
+        },
+        {
+          "file": "dependencies/spring-context-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "f0065166b6a5101a871ab8702d6c4011cf39faed370a64e7ef14a3ad2bf2a99a"
+        },
+        {
+          "file": "dependencies/micrometer-jakarta9-1.16.8.jar",
+          "role": "dependency",
+          "sha256": "d974d6d428281d48cc2f3fe5284be9b7acdc89adee4e1981f2c105d3583358ca"
+        },
+        {
+          "file": "dependencies/spring-web-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "76ddb03d236547f6852def8cb303e1cf2cd2c1954dec5bf2abd87d11b89dfee7"
+        },
+        {
+          "file": "dependencies/micrometer-registry-prometheus-1.16.8.jar",
+          "role": "dependency",
+          "sha256": "318fd61c6bcbf592499f4a226fc8819d1107ae7f2ddaeb42e19c14359ac88d0d"
+        },
+        {
+          "file": "dependencies/micrometer-registry-prometheus-simpleclient-1.16.8.jar",
+          "role": "dependency",
+          "sha256": "0aa5267fecd0f41feeb3078417bddf55975cb0a40daaa59db65340a9a1e46db2"
+        },
+        {
+          "file": "dependencies/micrometer-core-1.16.8.jar",
+          "role": "dependency",
+          "sha256": "8a93d16b1f67ca9db42619cd85d5910900a61982af07b058a3a07358d0556b5b"
+        },
+        {
+          "file": "dependencies/micrometer-observation-1.16.8.jar",
+          "role": "dependency",
+          "sha256": "e9640e8a4c77fe458deada6db9b8e1c094e519ebc333a3d005c15eebb1be942c"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exporter-pushgateway-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "4e869b682051ff3dbee87898b908112fbb1d87b26d244afebd41eacb771c9694"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exporter-common-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "6c4476f592a35e1d5c74d75276ef7f42e536999ffde36d20c0beb5c267aba815"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exposition-formats-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "502ad6b37c44b1a6311f6070a18fc921ffa2e26abb43eaaaf7626aa1b97984b6"
+        },
+        {
+          "file": "dependencies/jakarta.servlet-api-6.1.0.jar",
+          "role": "dependency",
+          "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
+        },
+        {
+          "file": "dependencies/cache-api-1.1.1.jar",
+          "role": "dependency",
+          "sha256": "9f34e007edfa82a7b2a2e1b969477dcf5099ce7f4f926fb54ce7e27c4a0cd54b"
+        },
+        {
+          "file": "dependencies/aspectjweaver-1.9.25.1.jar",
+          "role": "dependency",
+          "sha256": "4fe86fdc18faea571f29129c70eaad5d121363504a06d7907be88f6c60ba3116"
+        },
+        {
+          "file": "dependencies/angus-mail-2.0.5.jar",
+          "role": "dependency",
+          "sha256": "b4d8c30d35f455def6c7a05fe595a1e62ea2b80cac3efec1e9ccf4118b23168a"
+        },
+        {
+          "file": "dependencies/hibernate-validator-9.0.2.Final.jar",
+          "role": "dependency",
+          "sha256": "eca96fd8ba7a2044cad5e7e5f621fb17b54af53818954092a55afed3a53130f5"
+        },
+        {
+          "file": "dependencies/influxdb-java-2.25.jar",
+          "role": "dependency",
+          "sha256": "0d57112df4c9882252bcf0f1f87fb1fe5e0ce39f2f455ae36933fbb3fb5f9bbb"
+        },
+        {
+          "file": "dependencies/spring-jdbc-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "bc4ba6bd242f2db2642938960ae27589b53dd6a611d700a260af7b3383cd0c6c"
+        },
+        {
+          "file": "dependencies/spring-messaging-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "0ec4a7d7293a220ba4aa0b29ba6d5b5d0fe088caa9722599fbbd2fcfa8c3cc60"
+        },
+        {
+          "file": "dependencies/jackson-core-3.1.7.jar",
+          "role": "dependency",
+          "sha256": "7608c367fd8a92666d28711519599543c180298259963184ce04d2947a8f71e7"
+        },
+        {
+          "file": "dependencies/jackson-databind-3.1.7.jar",
+          "role": "dependency",
+          "sha256": "48c781de87e2016e1f0d973748a27130f11643e7ac080173f40e2d9669d84be3"
+        },
+        {
+          "file": "dependencies/spring-aop-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "babf50a645f4f788e1267078cf891e472f657cabf65518055cf5214220574e3f"
+        },
+        {
+          "file": "dependencies/spring-tx-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "9442610a8ed3d44e70fa97f49896ea810c831da62620101450f0feb522edb4cd"
+        },
+        {
+          "file": "dependencies/spring-beans-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "bd67c6fc887afa30cbcb489ff4f82bf19f818e79ab1cf1bef98dff8a289108ec"
+        },
+        {
+          "file": "dependencies/spring-expression-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "12067b66548f7613fa8938ca6051a6d1dd8c397bf478e0bb1adb9936358ec81d"
+        },
+        {
+          "file": "dependencies/spring-core-7.0.10.jar",
+          "role": "dependency",
+          "sha256": "a236f31a7c07e3a1a8e7839ec5c0d47b5cc75709132db50416d5dad320341f12"
+        },
+        {
+          "file": "dependencies/classmate-1.7.3.jar",
+          "role": "dependency",
+          "sha256": "75fbda45456f123fb6e2028a6189442d8d0730b357adce4c0a6d7e789f70669b"
+        },
+        {
+          "file": "dependencies/commons-logging-1.3.6.jar",
+          "role": "dependency",
+          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
+        },
+        {
+          "file": "dependencies/graphql-java-25.1.jar",
+          "role": "dependency",
+          "sha256": "f9e1933eec7d67cdf02b21140c9a93f902df13ba281cfa6251329815c951aa14"
+        },
+        {
+          "file": "dependencies/angus-activation-2.0.3.jar",
+          "role": "dependency",
+          "sha256": "a6bd35c538cf90fff941ad6258c40c08fca0b5c9c3f536c657114f27ce0527a7"
+        },
+        {
+          "file": "dependencies/jakarta.mail-api-2.1.5.jar",
+          "role": "dependency",
+          "sha256": "aa493753acb7a8c45ba8f4c9cf1230a74e20237056dd5b5c8bc86c583e8cfa0e"
+        },
+        {
+          "file": "dependencies/jakarta.activation-api-2.1.4.jar",
+          "role": "dependency",
+          "sha256": "c9db52100ce6c8aac95cc39075f95720d2e561b11f8051b81c121ad4effd7004"
+        },
+        {
+          "file": "dependencies/jakarta.validation-api-3.1.1.jar",
+          "role": "dependency",
+          "sha256": "63ce00156388c365f3ac1be71fcfaf114682fc0c452020b5df6e7ec236e142ab"
+        },
+        {
+          "file": "dependencies/jboss-logging-3.6.3.Final.jar",
+          "role": "dependency",
+          "sha256": "7c12ee575508f81e22b1db9334b969d0ec54ef0fd1dcba24eeab1a44235fc366"
+        },
+        {
+          "file": "dependencies/context-propagation-1.2.1.jar",
+          "role": "dependency",
+          "sha256": "5b69e2100640879ccf4b20673ced86de560b8e217b55542f85a53d3563b72aaa"
+        },
+        {
+          "file": "dependencies/reactor-core-3.8.8.jar",
+          "role": "dependency",
+          "sha256": "0a4987b728de02b097ca4707493b12771a3b126013c7e25353be32383ede8f12"
+        },
+        {
+          "file": "dependencies/micrometer-commons-1.16.8.jar",
+          "role": "dependency",
+          "sha256": "66ebb98b23ec65300b5b670f8ff49e1cc1400e71ebb7881390cd10bc6ed492ad"
+        },
+        {
+          "file": "dependencies/java-dataloader-6.0.0.jar",
+          "role": "dependency",
+          "sha256": "1c9ef058308381312c350f943d185c9e451b0eee0acab74b7b80fc4f56625501"
+        },
+        {
+          "file": "dependencies/jspecify-1.0.1.jar",
+          "role": "dependency",
+          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        },
+        {
+          "file": "dependencies/reactive-streams-1.0.4.jar",
+          "role": "dependency",
+          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
+        },
+        {
+          "file": "dependencies/redis-authx-core-0.1.1-beta2.jar",
+          "role": "dependency",
+          "sha256": "cc56edb08b3df8562cddac108dca61907d21cc4ad04de05e9f5d1b01058390af"
+        },
+        {
+          "file": "dependencies/slf4j-api-2.0.20.jar",
+          "role": "dependency",
+          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+        },
+        {
+          "file": "dependencies/error_prone_annotations-2.49.0.jar",
+          "role": "dependency",
+          "sha256": "3b1003e51b8ae56fdbd7c71073e81d1683b97e6c4dff5a9151164d59b769d13c"
+        },
+        {
+          "file": "dependencies/converter-moshi-2.9.0.jar",
+          "role": "dependency",
+          "sha256": "e26cf1256afa208e13ab6d8fbfd458faa448f24b72799d8de55c0363f619be43"
+        },
+        {
+          "file": "dependencies/retrofit-2.9.0.jar",
+          "role": "dependency",
+          "sha256": "e6ea1929c46852f5bec66ab3357da383476cef4e8d1deefdbf195b79cc4d6581"
+        },
+        {
+          "file": "dependencies/msgpack-core-0.9.8.jar",
+          "role": "dependency",
+          "sha256": "1d3a616b9d392447d26f6b223ecbfbe6276bf287f81f5490b0c49ff55b686f7c"
+        },
+        {
+          "file": "dependencies/logging-interceptor-4.12.0.jar",
+          "role": "dependency",
+          "sha256": "f3e8d5f0903c250c2b55d2f47fcfe008e80634385da8385161c7a63aaed0c74c"
+        },
+        {
+          "file": "dependencies/okhttp-4.12.0.jar",
+          "role": "dependency",
+          "sha256": "b1050081b14bb7a3a7e55a4d3ef01b5dcfabc453b4573a4fc019767191d5f4e0"
+        },
+        {
+          "file": "dependencies/netty-resolver-dns-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "417aaf5cf25cd07865ea91d2e08916b6974995c54aa83730264fc0e06dd4ea90"
+        },
+        {
+          "file": "dependencies/netty-handler-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "8b469cf23ddf21ba84291f4dff470d2277a28deac95e7084b0ff2ce853e58276"
+        },
+        {
+          "file": "dependencies/netty-transport-native-unix-common-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "341e91b8e69e6b7d92c353c845ffd91f34e921b7186254c176a64c7089b3e721"
+        },
+        {
+          "file": "dependencies/netty-codec-dns-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "d8177c55f0864807f6ab02d0af7c72a6b88dd6bfd1a39f3a17e5954e0942fcad"
+        },
+        {
+          "file": "dependencies/netty-codec-base-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "5702c8097cc81e939dd12e5b39ac2e81f83737c320f6f4d88553577842f9ceb6"
+        },
+        {
+          "file": "dependencies/netty-transport-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "d82d4e200456b8c5d8a1647a3724603f80616e5b35b9ada6e7a20d048f175075"
+        },
+        {
+          "file": "dependencies/netty-resolver-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "3ded47536faeb3c4c544a84871d82f461511589afb2a892a180ca425f281363e"
+        },
+        {
+          "file": "dependencies/netty-buffer-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "863f09b46cfe7d83872c9499086b9681cd9878c30a319d9f1f3a681bbfb0b12f"
+        },
+        {
+          "file": "dependencies/netty-common-4.2.19.Final.jar",
+          "role": "dependency",
+          "sha256": "22fa74761f6e35c8c88972f35cf65664566b922dd73d3424528e97c34278fa79"
+        },
+        {
+          "file": "dependencies/aopalliance-1.0.jar",
+          "role": "dependency",
+          "sha256": "0addec670fedcd3f113c5c8091d783280d23f75e3acb841b61a9cdb079376a08"
+        },
+        {
+          "file": "dependencies/jackson-annotations-2.21.jar",
+          "role": "dependency",
+          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        },
+        {
+          "file": "dependencies/okio-jvm-3.6.0.jar",
+          "role": "dependency",
+          "sha256": "67543f0736fc422ae927ed0e504b98bc5e269fda0d3500579337cb713da28412"
+        },
+        {
+          "file": "dependencies/kotlin-stdlib-jdk8-2.2.21.jar",
+          "role": "dependency",
+          "sha256": "c62275c50ee591ca2f82c7ba42696b791600c25844f47e84bd9460302a0d5238"
+        },
+        {
+          "file": "dependencies/kotlin-stdlib-jdk7-2.2.21.jar",
+          "role": "dependency",
+          "sha256": "b785922f11e6d91a6dd1d75cb0aef1ce37b83f8de0e3a2139139dfb823bb8a2c"
+        },
+        {
+          "file": "dependencies/kotlin-stdlib-2.2.21.jar",
+          "role": "dependency",
+          "sha256": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-core-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "7ecd546d5238e3d3f5f312f580eaaab10cb05d147597978ab90b78080cc58255"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-exposition-textformats-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "4aeee30d937ae5baf34ca9daced0f84400ec0f034e7beaa8331d9c519d84e3d7"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-model-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "bc3f1825014a14006626086ea779b62893e647e71d1eab075c0bb65057c245f8"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-config-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "3da2d5f0123af9e313bcf26f04c1248afeacd1b0d5c3a35f220034604ac0ec47"
+        },
+        {
+          "file": "dependencies/prometheus-metrics-tracer-common-1.4.3.jar",
+          "role": "dependency",
+          "sha256": "b816aaf84e45d591e5f66c5b94c7a789dedf2d705e5bf3eec2ae8730f76c68cd"
+        },
+        {
+          "file": "dependencies/simpleclient_common-0.16.0.jar",
+          "role": "dependency",
+          "sha256": "eba6ec26ce7e40cbb8725e05fb83247a9f4f44945b9e7522e3375dde67b9f059"
+        },
+        {
+          "file": "dependencies/simpleclient-0.16.0.jar",
+          "role": "dependency",
+          "sha256": "22c374f237f7bc4fdb1f0ec2da379c0ba00e69ad2ffe8b6ade543d73062d377f"
+        },
+        {
+          "file": "dependencies/simpleclient_tracer_otel-0.16.0.jar",
+          "role": "dependency",
+          "sha256": "a2a84c59bef3796bb7f9c6f2ae8b7de8b905313ef28180ac3de7ff61dd68df3f"
+        },
+        {
+          "file": "dependencies/simpleclient_tracer_otel_agent-0.16.0.jar",
+          "role": "dependency",
+          "sha256": "7ad2bb40df74a772d9f5445a3d03579b49d6b37a47d5e90f6cf3f59ecf41ad06"
+        },
+        {
+          "file": "dependencies/simpleclient_tracer_common-0.16.0.jar",
+          "role": "dependency",
+          "sha256": "e84a784ac8e24f182ee62da80b6b5c8140774b75bfa4bf9cc3d3b8390db625f6"
+        },
+        {
+          "file": "dependencies/spring-security-crypto-7.0.8.jar",
+          "role": "dependency",
+          "sha256": "346e084a5c4df9f5d6837c7579307b7de10ae7a19d661806b1818f0fcb0353b1"
+        },
+        {
+          "file": "dependencies/moshi-1.8.0.jar",
+          "role": "dependency",
+          "sha256": "42fe746d2694ea11fe6a02becd9da2ca3dafe97c9efd50a0f9af5c4596e74a6a"
+        },
+        {
+          "file": "dependencies/HdrHistogram-2.2.2.jar",
+          "role": "dependency",
+          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
+        },
+        {
+          "file": "dependencies/LatencyUtils-2.0.3.jar",
+          "role": "dependency",
+          "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec"
+        },
+        {
+          "file": "dependencies/annotations-13.0.jar",
+          "role": "dependency",
+          "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+        }
+      ]
+    }
+  }
+}
