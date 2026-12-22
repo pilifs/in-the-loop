@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-030954-boot-u26-u30-transac-u30-landed-tests-13c0b0e2",
+  "title": "U30: landed-tests on the prepared inputs",
+  "description": "A task of the setup boot-u26-u30-transactions (request verification/setups/boot-u26-u30-transactions/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/7d9880359683064cfec57d9cef7ca2bbbe86fa4d7415f2c2181da02ba3db1cff.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "test",
+  "labels": {
+    "setup": [
+      "boot-u26-u30-transactions"
+    ]
+  },
+  "expected": "the task runs through with no network on the prepared inputs, at the level tests-run",
+  "case": "U30",
+  "batch": {
+    "id": "boot-u26-u30-transactions",
+    "row": "U30-landed-tests",
+    "work": "13c0b0e2b666afce06ef38d84eb7660538b96688564b01c6e72a04648619b0d5"
+  },
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u26-u30-transactions.md (Claude Opus 5.6), following the /run-setup skill's steps",
+    "at": "2026-12-22T03:09:54+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "7d9880359683064cfec57d9cef7ca2bbbe86fa4d7415f2c2181da02ba3db1cff"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "fix",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U30.json fix verification/setups/boot-u26-u30-transactions/out/U30/landed-tests",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reports": [
+            "verification/setups/boot-u26-u30-transactions/out/U30/landed-tests/reports/fix/**/TEST-*.xml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "parent",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U30.json parent verification/setups/boot-u26-u30-transactions/out/U30/landed-tests",
+      "phase": "test"
+    },
+    {
+      "name": "transplant",
+      "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u26-u30-transactions/cases/U30.json transplant verification/setups/boot-u26-u30-transactions/out/U30/landed-tests",
+      "phase": "test"
+    }
+  ],
+  "stopOnFailure": false,
+  "outputs": [
+    "verification/setups/boot-u26-u30-transactions/out/U30/landed-tests/tests-fix.json",
+    "verification/setups/boot-u26-u30-transactions/out/U30/landed-tests/artifacts-fix.json",
+    "verification/setups/boot-u26-u30-transactions/out/U30/landed-tests/tests-parent.json",
+    "verification/setups/boot-u26-u30-transactions/out/U30/landed-tests/artifacts-parent.json",
+    "verification/setups/boot-u26-u30-transactions/out/U30/landed-tests/tests-transplant.json"
+  ]
+}

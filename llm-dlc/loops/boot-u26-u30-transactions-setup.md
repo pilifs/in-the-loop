@@ -30,3 +30,11 @@ There is one request for the five cases
 - **Where to resolve from**, in order: the S batch's full mirror on this machine, Maven Central, the Gradle plugin
   portal, and repo.spring.io's milestone and snapshot repositories, all behind a Gradle door.
 - **Keys:** the folder the S01–S50 Spring Boot setup retained.
+
+## What was decided
+
+The record holds the judgment calls and their reasons. In short:
+
+- **J1:** no routing index and no registered comparison. The cases go by the brief's labels.
+- **J2:** every case uses the task template at `tests-run`. It keeps the closure of the changed module and that of
+  `core/spring-boot-test`, because the changed modules take the context runner and Mockito for their tests only.

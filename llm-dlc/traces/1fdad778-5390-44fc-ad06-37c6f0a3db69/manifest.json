@@ -12,48 +12,48 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-22T03:08:39.286Z",
-  "ended": "2026-12-22T03:14:07.874Z",
-  "duration_seconds": 329,
+  "ended": "2026-12-22T03:18:56.495Z",
+  "duration_seconds": 617,
   "stats": {
     "turns": 1,
-    "api_calls": 11,
-    "tool_calls": 19,
+    "api_calls": 14,
+    "tool_calls": 24,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 142247,
+    "peak_context_tokens": 149857,
     "usage": {
-      "input_tokens": 22,
-      "output_tokens": 10105,
-      "cache_read_input_tokens": 1014442,
-      "cache_creation_input_tokens": 130461
+      "input_tokens": 28,
+      "output_tokens": 12388,
+      "cache_read_input_tokens": 1449016,
+      "cache_creation_input_tokens": 138071
     }
   },
   "tools": {
-    "Bash": 19
+    "Bash": 24
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-22T03:08:39.286Z",
-      "ended": "2026-12-22T03:14:07.874Z",
+      "ended": "2026-12-22T03:18:56.495Z",
       "turns": 1,
-      "api_calls": 11,
+      "api_calls": 14,
       "usage": {
-        "input_tokens": 22,
-        "output_tokens": 10105,
-        "cache_read_input_tokens": 1014442,
-        "cache_creation_input_tokens": 130461
+        "input_tokens": 28,
+        "output_tokens": 12388,
+        "cache_read_input_tokens": 1449016,
+        "cache_creation_input_tokens": 138071
       },
-      "peak_context_tokens": 142247
+      "peak_context_tokens": 149857
     }
   ],
   "log": {
-    "sha256": "262e59bfbd449fa90c4a3541809f39dc9f0fb5c59f2e8220e1f26a9c4a668c47",
-    "bytes": 291529,
-    "lines": 117,
+    "sha256": "a3ff95014a631ba3b6e8ca1df9ffad05e84dfdd02a88ffa8eb73b833cb2f6dd5",
+    "bytes": 320375,
+    "lines": 144,
     "gzip_bytes": null,
-    "cutId": "8e0269a4e319734b8456359f501ec31b441a17a4197b206305a3544f241b7112",
+    "cutId": "a14b96e53575a06a6c4632f94912477e827cb4f51b70644230a73972842339e6",
     "generation": 1,
     "stream": "1fdad778-5390-44fc-ad06-37c6f0a3db69"
   },
@@ -66,6 +66,14 @@
       "summary": "Setup request and pin job for boot-u26-u30-transactions (verification pending)",
       "body": "One request for both pins of five merged Spring Boot pull requests to transaction managers and Kafka Streams, cases U26 to U30 of the brief. Each case uses the task template at tests-run and keeps the runtime closures of its changed module and of spring-boot-test, whose scope holds the context runner and Mockito that the brief's callers use. All five build on JDK 25.\n\nNothing was fetched or built in the session. setup.py check and expand passed, and so did the link check and the direct tests (51 of 51 files). The pin job checks the ten commits, the JDK and three Gradle distributions: 20261222-030954-boot-u26-u30-transac-pin-c4ded797\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "262e59bfbd449fa90c4a3541809f39dc9f0fb5c59f2e8220e1f26a9c4a668c47"
+    },
+    {
+      "change_id": "ozyrxnqvszukswuuvzmsowsqunvpvumw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Input lock and task jobs for boot-u26-u30-transactions (verification pending)",
+      "body": "The pin job passed. The lock holds the ten Spring Boot commits, JDK 25.0.5, and Gradle 9.8.1, 9.9.1 and 9.6.1 by the publisher's checksums. None of the ten commits has a signature, so each is pinned by its id alone. Each of the five cases has a readiness operation at tests-run and a job that waits for it. The setup page says what was asked and decided so far.\n\nThe direct tests passed (34 of 34 files), and so did the link check and setup.py check.\n\n20261222-030954-boot-u26-u30-transac-u26-landed-tests-cccd301e\n20261222-030954-boot-u26-u30-transac-u27-landed-tests-06ce4d47\n20261222-030954-boot-u26-u30-transac-u28-landed-tests-c56898ea\n20261222-030954-boot-u26-u30-transac-u29-landed-tests-1ced54a7\n20261222-030954-boot-u26-u30-transac-u30-landed-tests-13c0b0e2\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a3ff95014a631ba3b6e8ca1df9ffad05e84dfdd02a88ffa8eb73b833cb2f6dd5"
     }
   ],
   "logs": {
@@ -75,6 +83,15 @@
       "lines": 117,
       "gzip_bytes": null,
       "cutId": "8e0269a4e319734b8456359f501ec31b441a17a4197b206305a3544f241b7112",
+      "stream": "1fdad778-5390-44fc-ad06-37c6f0a3db69",
+      "generation": 1
+    },
+    "a3ff95014a631ba3b6e8ca1df9ffad05e84dfdd02a88ffa8eb73b833cb2f6dd5": {
+      "url": null,
+      "bytes": 320375,
+      "lines": 144,
+      "gzip_bytes": null,
+      "cutId": "a14b96e53575a06a6c4632f94912477e827cb4f51b70644230a73972842339e6",
       "stream": "1fdad778-5390-44fc-ad06-37c6f0a3db69",
       "generation": 1
     }
