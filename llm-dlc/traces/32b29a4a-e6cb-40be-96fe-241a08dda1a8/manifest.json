@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T12:30:10.970Z",
-  "duration_seconds": 572808,
+  "ended": "2026-12-22T12:47:42.782Z",
+  "duration_seconds": 573860,
   "stats": {
     "turns": 35,
-    "api_calls": 1182,
-    "tool_calls": 1266,
+    "api_calls": 1213,
+    "tool_calls": 1298,
     "tool_errors": 13,
     "compactions": 12,
     "peak_context_tokens": 563857,
     "usage": {
-      "input_tokens": 2374,
-      "output_tokens": 1993348,
-      "cache_read_input_tokens": 338773364,
-      "cache_creation_input_tokens": 5664347
+      "input_tokens": 2436,
+      "output_tokens": 2097630,
+      "cache_read_input_tokens": 351721727,
+      "cache_creation_input_tokens": 5800433
     }
   },
   "tools": {
-    "Bash": 1182,
+    "Bash": 1208,
     "Read": 39,
-    "Write": 32,
+    "Write": 38,
     "Edit": 13
   },
   "files_touched": [
@@ -63,6 +63,12 @@
     "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/page.py",
     "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/page.template.md",
     "/srv/in-the-loop/proof-data/scratch/boot-u41-u45-resources/d5c4eca45095978d38f78970b1f6137e/texts.py",
+    "/srv/in-the-loop/proof-data/scratch/boot-u46-u50-customization/596794ab5bb94b279ae7afc1cf3a99ac/U46/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u46-u50-customization/596794ab5bb94b279ae7afc1cf3a99ac/U47/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u46-u50-customization/596794ab5bb94b279ae7afc1cf3a99ac/U48/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u46-u50-customization/596794ab5bb94b279ae7afc1cf3a99ac/U49/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u46-u50-customization/596794ab5bb94b279ae7afc1cf3a99ac/U50/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u46-u50-customization/596794ab5bb94b279ae7afc1cf3a99ac/answers.py",
     "examples/tools/targets/test_upgrade_review.py",
     "llm-dlc/loops/boot-u06-u10-json-conversion-results.md",
     "llm-dlc/loops/boot-u36-u40-loading-tests-results.md",
@@ -246,24 +252,24 @@
     {
       "index": 12,
       "started": "2026-12-22T11:06:31.025Z",
-      "ended": "2026-12-22T12:30:10.970Z",
+      "ended": "2026-12-22T12:47:42.782Z",
       "turns": 4,
-      "api_calls": 51,
+      "api_calls": 82,
       "usage": {
-        "input_tokens": 104,
-        "output_tokens": 75899,
-        "cache_read_input_tokens": 10901992,
-        "cache_creation_input_tokens": 386999
+        "input_tokens": 166,
+        "output_tokens": 180181,
+        "cache_read_input_tokens": 23850355,
+        "cache_creation_input_tokens": 523085
       },
-      "peak_context_tokens": 342054
+      "peak_context_tokens": 478140
     }
   ],
   "log": {
-    "sha256": "7a6bc1195b225b9dd434d10d2d5f4e9d18a523cc8d0c4a20864acd37c06fad1c",
-    "bytes": 11688099,
-    "lines": 8803,
+    "sha256": "9f78574ae5da2c5d6a58c75358afded5bd1370f018ac3d6e6329e0c87f3a89d0",
+    "bytes": 11979197,
+    "lines": 9028,
     "gzip_bytes": null,
-    "cutId": "7210388f2d8043193bdb60b806094ff1da4856a560eeb75aa417368f6d642892",
+    "cutId": "b8c0a075ea0ea65dfc60e7c3f8ecaef366689adba5bceec31405720245881f7b",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -556,6 +562,14 @@
       "summary": "Let a deployment set environment variables for its histories",
       "body": "A public comparison starts every history in a new JVM whose environment holds the launcher's own PATH, HOME, TMPDIR, TZ and LANG, a service's variables and nothing of the machine's. A claim about a setting the product reads with System.getenv could therefore not be observed: for U50 of boot-u46-u50-customization (spring-boot #52878) the public constructor of OpenTelemetryEnvironmentVariableEnvironmentPostProcessor reads OTEL_BLRP_EXPORT_TIMEOUT and its neighbours from the process environment and offers no other public way in.\n\nA deployment in runtime.json may now carry \"environment\": {\"NAME\": \"value\"}. Its histories start with those variables beside the launcher's own; a deployment without the option is the control that has none. comparison_plan refuses an empty or non-object value, a malformed name, a value that is not text, and any name the launch itself depends on: the launcher's five, CLASSPATH, _JAVA_OPTIONS, LANGUAGE and the prefixes JAVA_, JDK_, LD_, LC_ and PUBLIC_COMPARISON_. Any of those could change which classes run on an unchanged class path, or shadow what a service hands to the caller. Schedule exploration refuses a deployment with the option, as it does for the other extra launch inputs, because it does not reproduce them. llm-dlc/project-proof.md says when to use the option and that the caller returns what System.getenv gave it.\n\nVerified by the new tool test test_a_deployment_names_the_environment_variables_its_histories_start_with (two deployments on one class path: the plain one sees none of three names, the other sees its two and not a variable set on the machine alone; fourteen malformed registrations are refused), by test_costs.py run --changed (6 suites, 120 tests, clean pass, run d9d569244eda4ef5a4a77f6095ba186f), by test_costs.py lint and by doc_links.py --changed (222 guides, 0 unresolved links).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "7a6bc1195b225b9dd434d10d2d5f4e9d18a523cc8d0c4a20864acd37c06fad1c"
+    },
+    {
+      "change_id": "zkonvwrkprmupntkrmunxvxvznpxutrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 34 predictions on five Spring Boot customizer comparisons (verification pending)",
+      "body": "The domain run of boot-u46-u50-customization freezes its plans before any measurement: for each of the five merged pull requests a public caller, the deployments it runs on, and the predicted answer of every history on the parent and on the landing. 20 rows are the brief's and 14 are added by this run; 25 predict a difference between the two revisions and 9 predict none.\n\nU46 (#50908) traces the order in which the servlet GraphQL WebSocket handler calls converter customizers, with the builder each call was handed. Added rows read which JSON converter the handler is built with when two customizers each set one, the landed test's form with @Order on bean methods, and customizers of equal or no order. U47 (#49730) reads the beans of the concrete gRPC observation interceptor type and compares them by identity with a supplied instance; an added row sends one call through the default interceptor and reads the name its observation starts under. U48 (#51509) passes a null callback to withCustomizer on the JDK builders and on lambda builders, and in added rows on the seven other builders and between two valid callbacks. U49 (#50225) records what a scheduler's two setters receive, on JDK 17; added rows read what the executor is asked to wait for at shutdown, a period under one millisecond, and the neighbouring executor builder. U50 (#52878) runs the OpenTelemetry post-processor in JVMs whose environment holds the brief's variables, OTEL_EXPORTER_OTLP_TIMEOUT=0 alone, or none, using the launcher option of the previous commit; the mapped text is handed to the SDK's batch processor and, in an added row, to its OTLP HTTP exporter.\n\nNothing has been measured. Every caller compiles against both sides' pinned class paths with no warning, the JDK facts the predictions use were checked with the JDK alone on both releases, project_plan.py check passes for all five, and the domain gate admits all 34 claims. test_costs.py run --changed passed (12 suites, 240 tests, run a4eec6336bf74c0a8bcdcd3d6c797f5e). The jobs of batch boot-u46-u50-customization-observations wait for the runner: 20261222-121722-boot-u46-u50-customi-u46-7fdd3a92, 20261222-121722-boot-u46-u50-customi-u47-0b4944e3, 20261222-121722-boot-u46-u50-customi-u48-912e8a03, 20261222-121722-boot-u46-u50-customi-u49-675acc1b and 20261222-121722-boot-u46-u50-customi-u50-76d73b79.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "9f78574ae5da2c5d6a58c75358afded5bd1370f018ac3d6e6329e0c87f3a89d0"
     }
   ],
   "logs": {
@@ -880,6 +894,15 @@
       "lines": 8803,
       "gzip_bytes": null,
       "cutId": "7210388f2d8043193bdb60b806094ff1da4856a560eeb75aa417368f6d642892",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "9f78574ae5da2c5d6a58c75358afded5bd1370f018ac3d6e6329e0c87f3a89d0": {
+      "url": null,
+      "bytes": 11979197,
+      "lines": 9028,
+      "gzip_bytes": null,
+      "cutId": "b8c0a075ea0ea65dfc60e7c3f8ecaef366689adba5bceec31405720245881f7b",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }

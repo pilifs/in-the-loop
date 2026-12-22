@@ -1,0 +1,64 @@
+{
+  "cache": "prepared",
+  "jdk": "25.0.5.0+8-tem",
+  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+  "sha256": {},
+  "deployments": {
+    "brief-variables": {
+      "classpath": {
+        "receipt": {
+          "module": "module/spring-boot-opentelemetry",
+          "without": [],
+          "scope": "testRuntimeClasspath"
+        }
+      },
+      "providers": {
+        "io.opentelemetry.sdk.logs.export.BatchLogRecordProcessorBuilder": 15,
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariableEnvironmentPostProcessor": 0,
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariables": 0,
+        "org.springframework.boot.opentelemetry.autoconfigure.logging.OpenTelemetryLoggingAutoConfiguration": 0
+      },
+      "compileAgainst": "fix",
+      "environment": {
+        "OTEL_BLRP_EXPORT_TIMEOUT": "0",
+        "OTEL_BSP_EXPORT_TIMEOUT": "0",
+        "OTEL_EXPORTER_OTLP_LOGS_TIMEOUT": "250"
+      }
+    },
+    "exporter-timeout-zero": {
+      "classpath": {
+        "receipt": {
+          "module": "module/spring-boot-opentelemetry",
+          "without": [],
+          "scope": "testRuntimeClasspath"
+        }
+      },
+      "providers": {
+        "io.opentelemetry.exporter.otlp.http.logs.OtlpHttpLogRecordExporterBuilder": 7,
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariableEnvironmentPostProcessor": 0,
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariables": 0,
+        "org.springframework.boot.opentelemetry.autoconfigure.logging.otlp.OtlpLoggingConfigurations$Exporters": 0
+      },
+      "compileAgainst": "fix",
+      "environment": {
+        "OTEL_EXPORTER_OTLP_TIMEOUT": "0"
+      }
+    },
+    "no-variables": {
+      "classpath": {
+        "receipt": {
+          "module": "module/spring-boot-opentelemetry",
+          "without": [],
+          "scope": "testRuntimeClasspath"
+        }
+      },
+      "providers": {
+        "io.opentelemetry.sdk.logs.export.BatchLogRecordProcessorBuilder": 15,
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariableEnvironmentPostProcessor": 0,
+        "org.springframework.boot.opentelemetry.autoconfigure.OpenTelemetryEnvironmentVariables": 0,
+        "org.springframework.boot.opentelemetry.autoconfigure.logging.OpenTelemetryLoggingAutoConfiguration": 0
+      },
+      "compileAgainst": "fix"
+    }
+  }
+}

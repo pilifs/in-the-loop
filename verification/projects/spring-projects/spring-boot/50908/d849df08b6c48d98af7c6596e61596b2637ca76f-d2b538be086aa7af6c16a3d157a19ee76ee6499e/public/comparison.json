@@ -1,0 +1,192 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/50908",
+  "revisions": {
+    "parent": "d849df08b6c48d98af7c6596e61596b2637ca76f",
+    "fix": "d2b538be086aa7af6c16a3d157a19ee76ee6499e"
+  },
+  "entry": "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfiguration",
+  "questions": [
+    {
+      "id": "U46.1",
+      "role": "Intent",
+      "basis": "Spring assigns lower order values higher priority. A provider iterated in registration order observes the opposite sequence in this fixture.",
+      "deployment": "runtime",
+      "control": "U46.3",
+      "expected": {
+        "parent": {
+          "return": "customize called [late, early] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+        },
+        "fix": {
+          "return": "customize called [early, late] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfiguration",
+        "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfiguration$WebSocketConfiguration",
+        "org.springframework.boot.http.converter.autoconfigure.ServerHttpMessageConvertersCustomizer"
+      ],
+      "args": [
+        "late then early"
+      ],
+      "history": "Register `late` with order 20 then `early` with order −10.",
+      "prediction": "`[late, early]` → `[early, late]`, exactly once each on one builder, with one WebSocket handler on both.",
+      "refutation": "The merge produces the original sequence, repeats a callback or never creates the handler."
+    },
+    {
+      "id": "U46.2",
+      "role": "Variation",
+      "basis": "Registration and requested precedence now coincide.",
+      "deployment": "runtime",
+      "control": "U46.3",
+      "expected": {
+        "parent": {
+          "return": "customize called [early, late] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+        },
+        "fix": {
+          "return": "customize called [early, late] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfiguration",
+        "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfiguration$WebSocketConfiguration",
+        "org.springframework.boot.http.converter.autoconfigure.ServerHttpMessageConvertersCustomizer"
+      ],
+      "args": [
+        "early then late"
+      ],
+      "history": "Reverse only registration to `early` then `late`.",
+      "prediction": "Both call `[early, late]` on one builder and create the handler.",
+      "refutation": "The merge reverses all input indiscriminately or drops one bean."
+    },
+    {
+      "id": "U46.3",
+      "role": "Control",
+      "basis": "Only the WebSocket configuration in this fixture needs this converter builder.",
+      "deployment": "runtime",
+      "control": "U46.3",
+      "expected": {
+        "parent": {
+          "return": "customize called [] on 0 builders; GraphQlWebSocketHandler beans 0; GraphQlHttpHandler beans 1"
+        },
+        "fix": {
+          "return": "customize called [] on 0 builders; GraphQlWebSocketHandler beans 0; GraphQlHttpHandler beans 1"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfiguration",
+        "org.springframework.boot.http.converter.autoconfigure.ServerHttpMessageConvertersCustomizer"
+      ],
+      "args": [
+        "late then early, no WebSocket path"
+      ],
+      "history": "Leave out the WebSocket path with the original two beans.",
+      "prediction": "Both expose the HTTP handler, no WebSocket handler and an empty callback trace in the isolated context.",
+      "refutation": "A callback fires without a WebSocket path or the HTTP handler disappears."
+    },
+    {
+      "id": "U46.4",
+      "role": "Challenge",
+      "basis": "Three distinct priorities distinguish true ordering from just reversing the sequence.",
+      "deployment": "runtime",
+      "control": "U46.3",
+      "expected": {
+        "parent": {
+          "return": "customize called [late, early, middle] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1; the context's orderedStream() gives [early, middle, late]; afterwards customize called [late, early, middle] on 1 builder"
+        },
+        "fix": {
+          "return": "customize called [early, middle, late] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1; the context's orderedStream() gives [early, middle, late]; afterwards customize called [early, middle, late] on 1 builder"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfiguration",
+        "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfiguration$WebSocketConfiguration",
+        "org.springframework.boot.http.converter.autoconfigure.ServerHttpMessageConvertersCustomizer"
+      ],
+      "args": [
+        "late, early, then middle"
+      ],
+      "history": "Register a third bean `middle` of order 0 after `late` and `early`. Compare callback order with the context’s `getBeanProvider(ServerHttpMessageConvertersCustomizer.class).orderedStream()` labels.",
+      "prediction": "Trace `[late, early, middle]` → `[early, middle, late]`. The provider independently gives `[early, middle, late]` on both.",
+      "refutation": "The merge puts `middle` first or last, or the trace diverges from the provider."
+    },
+    {
+      "id": "U46.5",
+      "role": "Challenge",
+      "basis": "The builder keeps one JSON converter, so the customizer that is called last decides it. The auto-configuration gives the handler the first converter on the built list that reads a `Map` from JSON.",
+      "deployment": "runtime",
+      "control": "U46.3",
+      "expected": {
+        "parent": {
+          "return": "customize called [late, early] on 1 builder; converters asked whether they read a JSON Map: [early]; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+        },
+        "fix": {
+          "return": "customize called [early, late] on 1 builder; converters asked whether they read a JSON Map: [late]; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfiguration",
+        "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfiguration$WebSocketConfiguration",
+        "org.springframework.boot.http.converter.autoconfigure.ServerHttpMessageConvertersCustomizer"
+      ],
+      "args": [
+        "each sets a JSON converter"
+      ],
+      "history": "Register `late` and then `early` as in U46.1. Each customizer also calls `withJsonConverter` on the builder with a converter that carries its label. Read which converter is asked whether it reads a JSON `Map` when the handler is built.",
+      "prediction": "The converter that `early` set is asked, once → the converter that `late` set is asked, once. One WebSocket handler on both.",
+      "refutation": "Both revisions pick the same converter, a converter is asked twice, or both converters are asked."
+    },
+    {
+      "id": "U46.6",
+      "role": "Variation",
+      "basis": "Spring reads a priority from an `@Order` annotation on a bean method as well as from the `Ordered` interface. The bean methods of a class are registered in the order they are declared.",
+      "deployment": "runtime",
+      "control": "U46.3",
+      "expected": {
+        "parent": {
+          "return": "customize called [after, before] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+        },
+        "fix": {
+          "return": "customize called [before, after] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfiguration",
+        "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfiguration$WebSocketConfiguration",
+        "org.springframework.boot.http.converter.autoconfigure.ServerHttpMessageConvertersCustomizer"
+      ],
+      "args": [
+        "order on bean methods"
+      ],
+      "history": "Declare the two customizers as bean methods of one configuration class, as the landed test does: `after` with `@Order(1)` first and `before` with `@Order(-1)` second. Neither class implements `Ordered`.",
+      "prediction": "`[after, before]` → `[before, after]`, on one builder, with one WebSocket handler on both.",
+      "refutation": "The merge calls `after` first, or the parent calls `before` first."
+    },
+    {
+      "id": "U46.7",
+      "role": "Variation",
+      "basis": "A bean without an order has the lowest priority. A sort of an ordered stream is stable, so beans of equal priority keep the order of their registration.",
+      "deployment": "runtime",
+      "control": "U46.3",
+      "expected": {
+        "parent": {
+          "return": "customize called [plainB, tieB, tieA, plainA] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+        },
+        "fix": {
+          "return": "customize called [tieB, tieA, plainB, plainA] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfiguration",
+        "org.springframework.boot.graphql.autoconfigure.servlet.GraphQlWebMvcAutoConfiguration$WebSocketConfiguration",
+        "org.springframework.boot.http.converter.autoconfigure.ServerHttpMessageConvertersCustomizer"
+      ],
+      "args": [
+        "equal and absent orders"
+      ],
+      "history": "Register `plainB`, `tieB`, `tieA` and `plainA` in this sequence. `tieB` and `tieA` both have order 5, and the two `plain` customizers state no order.",
+      "prediction": "`[plainB, tieB, tieA, plainA]` → `[tieB, tieA, plainB, plainA]`.",
+      "refutation": "The merge puts a customizer without an order first, or changes the order of two customizers of equal priority."
+    }
+  ]
+}

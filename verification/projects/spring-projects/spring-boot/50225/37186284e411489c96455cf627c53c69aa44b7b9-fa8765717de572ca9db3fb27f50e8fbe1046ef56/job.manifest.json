@@ -1,0 +1,78 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-u46-u50-customization-observations",
+  "created": "2026-12-22T12:17:22Z",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/50225 on the pinned landed change",
+  "template": {},
+  "rows": [
+    {
+      "row": "u49",
+      "override": {
+        "title": "Review https://github.com/spring-projects/spring-boot/pull/50225 on the pinned landed change",
+        "description": "Spring Boot #50225 · Preserve milliseconds in scheduler shutdown limits",
+        "purpose": "test",
+        "workload": "generic",
+        "case": "pr-spring-boot-50225-009fb93470bf",
+        "labels": {
+          "capability": [
+            "public:jvm"
+          ]
+        },
+        "requires": [
+          "java",
+          "javac"
+        ],
+        "needs": [
+          {
+            "readiness": "4df4919fa5675f82167840eeda93b451e336fbaf3b5b9bd4239b7ad59835c333"
+          }
+        ],
+        "projectWork": {
+          "directory": "verification/projects/spring-projects/spring-boot/50225/37186284e411489c96455cf627c53c69aa44b7b9-fa8765717de572ca9db3fb27f50e8fbe1046ef56",
+          "key": "e8263c452cd9ceda4cc1adab317b9fa9182c871720fde7aacd283e90be87bd16",
+          "inputs": {
+            "verification/projects/spring-projects/spring-boot/50225/37186284e411489c96455cf627c53c69aa44b7b9-fa8765717de572ca9db3fb27f50e8fbe1046ef56/comparison.json": "2be1beb13352cb22f7b128f419187e5bea7e99a8b66bb8e9eb6c170ee08dd70d",
+            "verification/projects/spring-projects/spring-boot/50225/37186284e411489c96455cf627c53c69aa44b7b9-fa8765717de572ca9db3fb27f50e8fbe1046ef56/plan.json": "b39db2ecc32375f1fc617033578e0de10589dfbdab0c1fe5b51194798bc61f69",
+            "verification/projects/spring-projects/spring-boot/50225/37186284e411489c96455cf627c53c69aa44b7b9-fa8765717de572ca9db3fb27f50e8fbe1046ef56/handoff.json": "7ac8a66ac921bcf18ff2a211296e19f8f87631d3a6e9879897787093e267f1af",
+            "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+            "llm-dlc/tools/project_evidence.py": "5cb68108d853fe9efd1cf866be1217d6ffdb1fa23d83a3a5f444c6096c540228",
+            "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+            "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+            "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+            "examples/tools/targets/public_comparison.py": "f4db6d648d235537f7fe9a8d45c3f165e6844cc7926ad010936fd38cc5e21b98",
+            "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+            "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+            "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+            "verification/projects/spring-projects/spring-boot/50225/37186284e411489c96455cf627c53c69aa44b7b9-fa8765717de572ca9db3fb27f50e8fbe1046ef56/public/comparison.json": "1ff8c950a125c09d407d28844ba487c418c329e8c868fb312653fa64b72e838b",
+            "verification/projects/spring-projects/spring-boot/50225/37186284e411489c96455cf627c53c69aa44b7b9-fa8765717de572ca9db3fb27f50e8fbe1046ef56/public/runtime.json": "09c875bb19c352d0d27053634b67abb4b2b8c93ca780cf9757ee4546776bc1c7",
+            "verification/projects/spring-projects/spring-boot/50225/37186284e411489c96455cf627c53c69aa44b7b9-fa8765717de572ca9db3fb27f50e8fbe1046ef56/public/caller/PublicCaller.java": "edbcbf59712114142743421b952e3f8feb9d0d7fca0e928ad847d6c49fe14259"
+          }
+        },
+        "environment": {
+          "network": "none"
+        },
+        "resources": {
+          "cpus": 3,
+          "memory": "6G",
+          "duration": "10m"
+        },
+        "steps": [
+          {
+            "name": "Check registered project claims",
+            "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/50225/37186284e411489c96455cf627c53c69aa44b7b9-fa8765717de572ca9db3fb27f50e8fbe1046ef56 e8263c452cd9ceda4cc1adab317b9fa9182c871720fde7aacd283e90be87bd16",
+            "phase": "other"
+          }
+        ],
+        "outputs": [
+          "verification/projects/spring-projects/spring-boot/50225/37186284e411489c96455cf627c53c69aa44b7b9-fa8765717de572ca9db3fb27f50e8fbe1046ef56/runs"
+        ],
+        "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker."
+      },
+      "projectParent": "boot-u46-u50-customization"
+    }
+  ],
+  "submitted": {
+    "run": "single-boot-u46-u50-customization",
+    "phase": "domain"
+  }
+}
