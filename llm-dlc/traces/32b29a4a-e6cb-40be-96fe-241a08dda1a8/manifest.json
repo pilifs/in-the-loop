@@ -12,33 +12,35 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T02:34:17.027Z",
-  "duration_seconds": 537054,
+  "ended": "2026-12-22T02:49:24.372Z",
+  "duration_seconds": 537962,
   "stats": {
     "turns": 11,
-    "api_calls": 497,
-    "tool_calls": 519,
+    "api_calls": 547,
+    "tool_calls": 569,
     "tool_errors": 10,
     "compactions": 4,
     "peak_context_tokens": 561656,
     "usage": {
-      "input_tokens": 996,
-      "output_tokens": 756118,
-      "cache_read_input_tokens": 132851415,
-      "cache_creation_input_tokens": 2296087
+      "input_tokens": 1096,
+      "output_tokens": 800360,
+      "cache_read_input_tokens": 155525542,
+      "cache_creation_input_tokens": 2402939
     }
   },
   "tools": {
-    "Bash": 487,
-    "Read": 19,
-    "Write": 8,
-    "Edit": 5
+    "Bash": 532,
+    "Read": 21,
+    "Write": 10,
+    "Edit": 6
   },
   "files_touched": [
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/U23/PublicCaller.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/U24/PublicCaller.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/U25/PublicCaller.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/answers.py",
+    "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/notes/U24.evidence-notes.md",
+    "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/notes/U25.evidence-notes.md",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/plans.py",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/shared/EncodedEvent.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/shared/JsonPaths.java",
@@ -108,24 +110,24 @@
     {
       "index": 4,
       "started": "2026-12-22T00:49:33.208Z",
-      "ended": "2026-12-22T02:34:17.027Z",
+      "ended": "2026-12-22T02:49:24.372Z",
       "turns": 4,
-      "api_calls": 72,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 146,
-        "output_tokens": 169671,
-        "cache_read_input_tokens": 17521940,
-        "cache_creation_input_tokens": 448357
+        "input_tokens": 246,
+        "output_tokens": 213913,
+        "cache_read_input_tokens": 40196067,
+        "cache_creation_input_tokens": 555209
       },
-      "peak_context_tokens": 398139
+      "peak_context_tokens": 504991
     }
   ],
   "log": {
-    "sha256": "c8b29243c3ad6de4a910714ef66e297ef50ce4852d2f3d2ca137ae37775fdc33",
-    "bytes": 4671402,
-    "lines": 3476,
+    "sha256": "8720479eb3880942ef0f6039b04e1e1b9a92c53b020bd2ad8db4082b79794abf",
+    "bytes": 5016694,
+    "lines": 3820,
     "gzip_bytes": null,
-    "cutId": "43b96d8b9b17c77181586243e4be52ee47306c914b4d284d1d655507477ab20f",
+    "cutId": "13dfc8c350ca11770e05f64cc482f6141e57589e4a145bf04f8dc0db3bff3349",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -234,6 +236,14 @@
       "summary": "Register 31 Spring Boot diagnostics histories (verification pending)",
       "body": "Freeze the predictions for both revisions of five pull requests before anything is measured: the 20 rows of the brief boot-u21-u25-diagnostics and 11 rows this run adds. Each case has one caller, compiled once against the landing and run on both pinned archives in a new JVM for each history. Each class path is the whole runtime scope that setup recorded for the changed module, with nothing left out: 34 entries for core/spring-boot (U21, U23, U24), 220 for the 3.5.x spring-boot module (U22) and 92 for the actuator (U25). U22 compiles and runs on Temurin 17.0.21+9, the JDK setup used for that line, and the other four on 25.0.5+8. Every case has an unchanged control, and every challenge names the alternative it tells apart.\n\nU21 sets os.name before the first use of AnsiOutput and records one red ok with the escape character as its code unit. U22 records what the formatter factory returned or threw, with the class and message of each cause and what the same factory does next. U23 and U24 record the raw text beside an independent reading of every path, where an object shows its member count and a JSON null differs from a missing path and from the string null. U25 first brings a worker thread to a state the JDK's management bean reports three times in a row, then reads the worker's own block of the text dump. JsonPaths.java and EncodedEvent.java (U23, U24) and ThreadFixture.java (U25) are new fixtures. The strict Jackson reader follows examples/626-boot-ecs-nonfinite-values, and Recorder.java is reused byte for byte from Spring Boot #52179.\n\nThe added rows: a Linux control and Windows Server 2022 (U21.5, U21.6); a printer that asks for the environment alone and one that offers both constructors (U22.5, U22.6); four empty strings and one whole ECS log line through the Logback encoder (U23.5, U23.6); an empty and a whitespace message, and the fields beside short_message when an exception is attached (U24.5, U24.6); a thread contending for a monitor, a notified thread that waits to get its monitor back, and a waiting thread whose monitor another thread holds (U25.5 to U25.7). Two rows are registered as predicted defects. In U24.6 the merged GELF record is predicted to keep the text null at the start of full_message and a JSON null at _error_message. In U25.6 the merged dump is predicted to say waiting on for a thread that is BLOCKED after a notify, where the parent names the thread that holds the monitor.\n\nRegistered with the documented route: brief_queue.py project-setup wrote each handoff, project_plan.py check accepted the five plans, and project-job wrote each manifest and bound deployment. The five rows are joined under the first header with each projectParent kept and the generated resource estimate (3 CPUs, 6G, 10 minutes) unchanged. All 31 rows cleared admission. The callers compile against both revisions' class paths, and none was run on a pinned archive. Three checks ran without any Spring Boot class: the six thread fixture states on Temurin 25.0.5+8, the JSON reader on 13 hand-written documents, and a reading of the Logback 1.5.38 sources for the first line of an exception without a message. python3 lib/tools/test_costs.py run --changed passed (12 suites, 240 tests).\n\nBatch boot-u21-u25-diagnostics-observations holds 20261222-020556-boot-u21-u25-diagnos-u21-680911f3, 20261222-020556-boot-u21-u25-diagnos-u22-ae4e03c5, 20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e, 20261222-020556-boot-u21-u25-diagnos-u24-e0ee4313 and 20261222-020556-boot-u21-u25-diagnos-u25-528d68ce.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "c8b29243c3ad6de4a910714ef66e297ef50ce4852d2f3d2ca137ae37775fdc33"
+    },
+    {
+      "change_id": "ovkrtpnowsnttuzzsmxzorxuptrtkkwy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the investigation of two Spring Boot diagnostics findings",
+      "body": "The five observation jobs of boot-u21-u25-diagnostics passed on their first attempt, and all 62 sides of the 31 registered histories returned the registered value. Two rows this run added were registered as predicted defects, matched, and are investigated here once each, on the recorded evidence. Each case gets an evidence-notes.md with the reproduction, the source lines at both pins, the readings for and against a defect, who can reach the behaviour and what was not run.\n\nU24.6 (RC-3f71ce296c), Spring Boot #52507: the merged GELF record carries the placeholder in short_message, and beside it full_message still begins with the text null for a null log message and _error_message is still a JSON null for an exception without a message, on both pins. The pull request states the first leftover itself. Read from the source of graylog2-server 7.2.1, its decoder skips a null additional field. No Graylog server was run.\n\nU25.6 (RC-19e660450e), Spring Boot #52509: for a thread that was notified and is BLOCKED until it gets its monitor back, the parent's text dump on Java 25 says waiting to lock and names the owning thread, and the landing says waiting on and names no owner. The pull request says the output matches Java 17 again, where both revisions already wrote that line. The JDK's own stack printer says waiting to re-lock in wait() for this state. U25.5 and U25.7 bound the row.\n\nUpstream main at 4f153f065644 has the same lines for both, and a search of the project's issues and pull requests on 2026-12-22 found no report of either. Neither is prepared for upstream. python3 lib/tools/test_costs.py run --changed and doc_links.py --changed passed.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "8720479eb3880942ef0f6039b04e1e1b9a92c53b020bd2ad8db4082b79794abf"
     }
   ],
   "logs": {
@@ -351,6 +361,15 @@
       "lines": 3476,
       "gzip_bytes": null,
       "cutId": "43b96d8b9b17c77181586243e4be52ee47306c914b4d284d1d655507477ab20f",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "8720479eb3880942ef0f6039b04e1e1b9a92c53b020bd2ad8db4082b79794abf": {
+      "url": null,
+      "bytes": 5016694,
+      "lines": 3820,
+      "gzip_bytes": null,
+      "cutId": "13dfc8c350ca11770e05f64cc482f6141e57589e4a145bf04f8dc0db3bff3349",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
