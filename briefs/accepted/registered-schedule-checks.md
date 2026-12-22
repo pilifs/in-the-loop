@@ -362,6 +362,7 @@ Not yet executed.
 |---|---|---|---|---|---|---|---|
 | domain | 1 | original | running | agy / gemini-4-carbon (xhigh) | `9a057f35-c19` | unknown | `woluvkvpwyks` |
 | review | 1 | original | running | codex / gpt-6.3-astra (xhigh) | `c88146a7-11c` | unknown | `wpmzwlvoyxmv` |
+| final | 1 | original | running | agy / gemini-4-carbon (xhigh) | `9a057f35-c19` | unknown | `suxokyzrqnvp` |
 
 ### Runtime Bindings
 
@@ -371,6 +372,7 @@ Not yet executed.
 | setup | inactive | disabled | admission | `—` | — |
 | domain | running | previous | phase-start | `9a057f35-c194-4906-bc67-6470f826665b` | — |
 | review | running | previous | phase-start | `c88146a7-11cb-481d-bd5b-2c9ac27d2cd5` | — |
+| final | running | fixed | phase-start | `9a057f35-c194-4906-bc67-6470f826665b` | — |
 
 ### Durable Changelog
 
@@ -409,6 +411,15 @@ Not yet executed.
       "at": "2026-12-20T22:22:52Z",
       "kind": "settings-change"
     },
+    "launch-bind-324368f55c3fe7": {
+      "at": "2026-12-22T17:56:33Z",
+      "causalOrder": [
+        "2026-12-22T17:56:33Z",
+        "0-launch",
+        "324368f55c3fe7"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-bind-43f1b1fa9084b4": {
       "at": "2026-12-22T17:20:59Z",
       "causalOrder": [
@@ -426,6 +437,15 @@ Not yet executed.
         "8c1f8dc87ca5f1"
       ],
       "kind": "runtime-binding"
+    },
+    "launch-run-324368f55c3fe7": {
+      "at": "2026-12-22T17:56:33Z",
+      "causalOrder": [
+        "2026-12-22T17:56:33Z",
+        "0-launch",
+        "324368f55c3fe7"
+      ],
+      "kind": "run-recorded"
     },
     "launch-run-43f1b1fa9084b4": {
       "at": "2026-12-22T17:20:59Z",
@@ -944,6 +964,29 @@ Not yet executed.
       "startedAt": "2026-12-22T17:20:59Z",
       "status": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-22T17:56:33Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "suxokyzrqnvprynvzzvxuuzotkzxlxxw",
+      "briefRevision": 5,
+      "causalOrder": [
+        "2026-12-22T17:56:33Z",
+        "0-launch",
+        "324368f55c3fe7"
+      ],
+      "client": "agy",
+      "definitionSha256": "4f1873c4ed62abbf0221119335f003b8d71edd1d9bf81d96412e91095187ef28",
+      "effort": "xhigh",
+      "eventId": "launch-run-324368f55c3fe7",
+      "model": "gemini-4-carbon",
+      "phase": "final",
+      "runId": "registered-schedule-checks-final",
+      "session": "9a057f35-c194-4906-bc67-6470f826665b",
+      "startedAt": "2026-12-22T17:56:33Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "runtimeBindings": [
@@ -1066,6 +1109,50 @@ Not yet executed.
       "revision": 5,
       "run": "registered-schedule-checks-review",
       "selectionRule": "previous",
+      "state": "running",
+      "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-22T17:56:33Z",
+      "attempt": 1,
+      "baseRevision": "suxokyzrqnvprynvzzvxuuzotkzxlxxw",
+      "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-22T17:56:33Z",
+        "0-launch",
+        "324368f55c3fe7"
+      ],
+      "client": "agy",
+      "definitionSha256": "4f1873c4ed62abbf0221119335f003b8d71edd1d9bf81d96412e91095187ef28",
+      "effort": "xhigh",
+      "eventId": "launch-bind-324368f55c3fe7",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 1,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "1",
+          "memory": "20G"
+        }
+      },
+      "model": "gemini-4-carbon",
+      "phase": "final",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "bindingFile": "llm-dlc/loop-summaries/agent-sessions/9a057f35-c194-4906-bc67-6470f826665b.json",
+        "client": "agy",
+        "parent": {
+          "client": "claude",
+          "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+        },
+        "session": "9a057f35-c194-4906-bc67-6470f826665b",
+        "threadOrConversationId": "46286424-a39d-4ccd-b96d-0dcce912cec6"
+      },
+      "revision": 5,
+      "run": "registered-schedule-checks-final",
+      "selectionRule": "fixed",
       "state": "running",
       "workspace": "foundation-domain-streams"
     }
