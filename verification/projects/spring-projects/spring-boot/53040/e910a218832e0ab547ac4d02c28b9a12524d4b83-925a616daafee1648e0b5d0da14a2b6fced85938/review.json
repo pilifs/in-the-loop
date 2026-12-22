@@ -1,0 +1,934 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/53040",
+  "kind": "landed",
+  "summary": "Spring Boot #53040 · Read UTF-8 config tree text on a Latin-1 JVM",
+  "revisions": {
+    "parent": "e910a218832e0ab547ac4d02c28b9a12524d4b83",
+    "fix": "925a616daafee1648e0b5d0da14a2b6fced85938"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/e910a218832e0ab547ac4d02c28b9a12524d4b83...925a616daafee1648e0b5d0da14a2b6fced85938",
+  "submittedHead": "00125487d4f0fe70dd22caa4d57926e21c331cab",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U45.1",
+      "role": "Intent",
+      "basis": "The two UTF-8 bytes for `é` decode separately as U+00C3 and U+00A9 under Latin-1. The source string fixes the intended text.",
+      "deployment": "latin-1",
+      "control": "U45.3",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.ConfigTreePropertySource",
+        "org.springframework.boot.env.ConfigTreePropertySource$PropertyFileContent"
+      ],
+      "domain": "Read `toString()` on the value for `café`.",
+      "statement": "Parent yields `cafÃ©` → merge yields `café`.",
+      "falsifier": "The merge returns five characters, substitutes a character or drops the accent.",
+      "observerChallenge": {
+        "alternative": "The merge returns five characters, substitutes a character or drops the accent.",
+        "observation": "Read `toString()` on the value for `café`. Parent yields `cafÃ©` → merge yields `café`.",
+        "independentControl": "U45.3 — All four characters share the same encoding in both charsets."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U45.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; getInputStream() equals the file: true"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "deployment": "latin-1"
+        },
+        "fix": {
+          "claim": "U45.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "deployment": "latin-1"
+        }
+      }
+    },
+    {
+      "id": "U45.2",
+      "role": "Variation",
+      "basis": "The UTF-8 encoding of the euro sign spans three bytes. Compare to the independently supplied one-character string.",
+      "deployment": "latin-1",
+      "control": "U45.3",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (3)=E2 82 AC; toString() gives String(3)=\\u00E2\\u0082\\u00AC code points U+00E2 U+0082 U+00AC; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (3)=E2 82 AC; toString() gives String(1)=\\u20AC code points U+20AC; getInputStream() equals the file: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.ConfigTreePropertySource",
+        "org.springframework.boot.env.ConfigTreePropertySource$PropertyFileContent"
+      ],
+      "domain": "Change only the file text to `€`.",
+      "statement": "Parent yields three characters matching the Latin-1 decoding of the file → merge yields just U+20AC.",
+      "falsifier": "The merged string has any other length or code point.",
+      "observerChallenge": {
+        "alternative": "The merged string has any other length or code point.",
+        "observation": "Change only the file text to `€`. Parent yields three characters matching the Latin-1 decoding of the file → merge yields just U+20AC.",
+        "independentControl": "U45.3 — All four characters share the same encoding in both charsets."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U45.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (3)=E2 82 AC; toString() gives String(3)=\\u00E2\\u0082\\u00AC code points U+00E2 U+0082 U+00AC; getInputStream() equals the file: true"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "deployment": "latin-1"
+        },
+        "fix": {
+          "claim": "U45.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (3)=E2 82 AC; toString() gives String(1)=\\u20AC code points U+20AC; getInputStream() equals the file: true"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "deployment": "latin-1"
+        }
+      }
+    },
+    {
+      "id": "U45.3",
+      "role": "Control",
+      "basis": "All four characters share the same encoding in both charsets.",
+      "deployment": "latin-1",
+      "control": "U45.3",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 65; toString() gives String(4)=cafe code points U+0063 U+0061 U+0066 U+0065; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 65; toString() gives String(4)=cafe code points U+0063 U+0061 U+0066 U+0065; getInputStream() equals the file: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.ConfigTreePropertySource",
+        "org.springframework.boot.env.ConfigTreePropertySource$PropertyFileContent"
+      ],
+      "domain": "Store only ASCII `cafe`.",
+      "statement": "Both return exactly `cafe`.",
+      "falsifier": "Either revision changes the spelling or adds whitespace.",
+      "observerChallenge": {
+        "alternative": "Either revision changes the spelling or adds whitespace.",
+        "observation": "Store only ASCII `cafe`. Both return exactly `cafe`.",
+        "independentControl": "All four characters share the same encoding in both charsets."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U45.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 65; toString() gives String(4)=cafe code points U+0063 U+0061 U+0066 U+0065; getInputStream() equals the file: true"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "deployment": "latin-1"
+        },
+        "fix": {
+          "claim": "U45.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 65; toString() gives String(4)=cafe code points U+0063 U+0061 U+0066 U+0065; getInputStream() equals the file: true"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "deployment": "latin-1"
+        }
+      }
+    },
+    {
+      "id": "U45.4",
+      "role": "Challenge",
+      "basis": "A `CharSequence` must agree with its text. A separate UTF-8 reader over the original file distinguishes correct decoding from altered storage.",
+      "deployment": "latin-1",
+      "control": "U45.3",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; length() 5; charAt(3) U+00C3; getInputStream() reads (5)=63 61 66 C3 A9, equal to the file: true; a UTF-8 reader of the file gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; length() 4; charAt(3) U+00E9; getInputStream() reads (5)=63 61 66 C3 A9, equal to the file: true; a UTF-8 reader of the file gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.ConfigTreePropertySource",
+        "org.springframework.boot.env.ConfigTreePropertySource$PropertyFileContent"
+      ],
+      "domain": "For `café`, follow the text read with `length()`, `charAt(3)` and a full read of `getInputStream()` on the same value.",
+      "statement": "Parent reports 5 and U+00C3 → merge reports 4 and U+00E9. On both, the stream equals the original file byte for byte.",
+      "falsifier": "Text looks correct but the character access disagrees, or reading the value changes the stream content.",
+      "observerChallenge": {
+        "alternative": "The merge could correct `toString()` and leave the other `CharSequence` methods on the old decoding, or could correct the text by storing other bytes. Reading the characters and the stream of one value tells these apart.",
+        "observation": "Write `café` as UTF-8, read the value’s text, and then read `length()`, `charAt(3)` and every byte of `getInputStream()` on the same value. Compare the bytes with the file, and the text with what a UTF-8 reader of the file gives.",
+        "independentControl": "U45.3 — All four characters share the same encoding in both charsets."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U45.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; length() 5; charAt(3) U+00C3; getInputStream() reads (5)=63 61 66 C3 A9, equal to the file: true; a UTF-8 reader of the file gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "deployment": "latin-1"
+        },
+        "fix": {
+          "claim": "U45.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; length() 4; charAt(3) U+00E9; getInputStream() reads (5)=63 61 66 C3 A9, equal to the file: true; a UTF-8 reader of the file gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "deployment": "latin-1"
+        }
+      }
+    },
+    {
+      "id": "U45.5",
+      "role": "Variation",
+      "basis": "Boot’s binder is where an application reads a config tree. It converts the value to text with `toString()` and to bytes from the stream, which is why the value offers both.",
+      "deployment": "latin-1",
+      "control": "U45.3",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; Binder binds label as String: String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; as byte[]: (5)=63 61 66 C3 A9, equal to the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; Binder binds label as String: String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; as byte[]: (5)=63 61 66 C3 A9, equal to the file: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.ConfigTreePropertySource",
+        "org.springframework.boot.env.ConfigTreePropertySource$PropertyFileContent",
+        "org.springframework.boot.context.properties.bind.Binder",
+        "org.springframework.core.env.StandardEnvironment"
+      ],
+      "domain": "Put the tree of U45.1 in front of the sources of a `StandardEnvironment` and bind `label` with `Binder`, once as `String` and once as `byte[]`.",
+      "statement": "As `String` the parent binds `cafÃ©` → the merge binds `café`. As `byte[]` both bind the five bytes of the file.",
+      "falsifier": "The bound text is right on the parent or wrong on the merge, or the bytes differ from the file.",
+      "observerChallenge": {
+        "alternative": "The direct read could differ from what an application gets: the binder could decode the bytes itself, with a charset of its own. The row follows the value to its first consumer in Boot.",
+        "observation": "Put the tree of U45.1 in front of the sources of a `StandardEnvironment` and bind `label` with `Binder`, once as `String` and once as `byte[]`. As `String` the parent binds `cafÃ©` → the merge binds `café`. As `byte[]` both bind the five bytes of the file.",
+        "independentControl": "U45.3 — All four characters share the same encoding in both charsets."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U45.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; Binder binds label as String: String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; as byte[]: (5)=63 61 66 C3 A9, equal to the file: true"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "deployment": "latin-1"
+        },
+        "fix": {
+          "claim": "U45.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; Binder binds label as String: String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; as byte[]: (5)=63 61 66 C3 A9, equal to the file: true"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "deployment": "latin-1"
+        }
+      }
+    },
+    {
+      "id": "U45.6",
+      "role": "Challenge",
+      "basis": "The parent decodes with the JVM’s default, which is the charset this file was written in. The merge decodes as UTF-8, where a lone `E9` is malformed, and Java replaces malformed input and does not fail.",
+      "deployment": "latin-1",
+      "control": "U45.3",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 E9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 E9; toString() gives String(4)=caf\\uFFFD code points U+0063 U+0061 U+0066 U+FFFD; getInputStream() equals the file: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.ConfigTreePropertySource",
+        "org.springframework.boot.env.ConfigTreePropertySource$PropertyFileContent"
+      ],
+      "domain": "Write `café` to the file in ISO-8859-1, four bytes ending in `E9`, and read `toString()`.",
+      "statement": "Parent yields `café` → merge yields `caf` followed by U+FFFD. On both, the stream equals the file.",
+      "falsifier": "The merge still returns `café`, or it throws.",
+      "observerChallenge": {
+        "alternative": "The merge could be read as making every config tree read correctly. A tree written in the JVM’s own charset was read correctly before and is not afterwards, and nothing reports it.",
+        "observation": "Write `café` to the file in ISO-8859-1, four bytes ending in `E9`, and read `toString()`. Parent yields `café` → merge yields `caf` followed by U+FFFD. On both, the stream equals the file.",
+        "independentControl": "U45.3 — All four characters share the same encoding in both charsets."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U45.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 E9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "deployment": "latin-1"
+        },
+        "fix": {
+          "claim": "U45.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 E9; toString() gives String(4)=caf\\uFFFD code points U+0063 U+0061 U+0066 U+FFFD; getInputStream() equals the file: true"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "deployment": "latin-1"
+        }
+      }
+    },
+    {
+      "id": "U45.7",
+      "role": "Variation",
+      "basis": "UTF-8 bytes decoded with a UTF-8 default are the text that was written, whichever revision decodes them.",
+      "deployment": "utf-8",
+      "control": "U45.3",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset UTF-8; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset UTF-8; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.env.ConfigTreePropertySource",
+        "org.springframework.boot.env.ConfigTreePropertySource$PropertyFileContent"
+      ],
+      "domain": "Run the history of U45.1 in a JVM whose default charset is UTF-8, on the same class path.",
+      "statement": "Both yield `café`, four characters.",
+      "falsifier": "The parent differs from the merge under a UTF-8 default.",
+      "observerChallenge": {
+        "alternative": "The difference in U45.1 could come from the file or the caller and not from the default charset. Under the launcher’s usual UTF-8 default the two revisions agree, which is also why the landed test passed on the parent’s code at setup.",
+        "observation": "Run the history of U45.1 in a JVM whose default charset is UTF-8, on the same class path. Both yield `café`, four characters.",
+        "independentControl": "U45.3 — All four characters share the same encoding in both charsets."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U45.7",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JDK 17, default charset UTF-8; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "deployment": "utf-8"
+        },
+        "fix": {
+          "claim": "U45.7",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "JDK 17, default charset UTF-8; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+          },
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "deployment": "utf-8"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261222-101238-boot-u41-u45-resourc-u45-bf26f113",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "356682fc7c576a1c28ab1b0fc550bec7c1af0aeb",
+      "finishedAt": "2026-12-22T10:45:47+00:00",
+      "receiptSha256": "3e6e5ec2177b453bfe41702ab37411eabf76ad39e712997cfc3eab261d3d0cec",
+      "specification": "../../../../../jobs/2026/12/22/20261222-101238-boot-u41-u45-resourc-u45-bf26f113.json",
+      "wallSeconds": 6.4,
+      "evidence": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-u41-u45-resources/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-17.0.21-9",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+      "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/82bbe78779c1279d6a59dba614593a962b890fcb51cd81dd1dd26bc72927d902.json",
+        "job": "20261222-092219-boot-u41-u45-resourc-u45-landed-tests-1ba12563",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U45.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 14
+    },
+    "timeToFirstUsefulSeconds": 1989.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "examples/594-boot-config-tree-root-spelling/caller/PublicCaller.java (as of 6b3d80f838e6), the fixture the brief names in EW-1, makes a temporary directory `cfg` with one file, constructs `ConfigTreePropertySource` on it and reads the property directly with `getProperty` and `getInputStream`. What is kept is that directory and that direct read. The directory is spelled one way throughout, which that example varied, and the text of the file varies, which it held fixed. The reads of `toString()`, `length()` and `charAt` are added. No observation or verdict of it is reused. Recorder.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52179/686fa06c0e1d285a87dc13c8669f04b1fb7716f3-a6332d94a1f07bbe302db96c7e03022f95f238c9/public/caller/Recorder.java (registered at 94c1a335194c, SHA-256 b68e670b1c15): it writes a text with every character outside printable ASCII as its code unit, and bytes as hex. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the conditional buildSrc rule at setup.",
+  "planSha256": "6f474ba167b35817ae5c6a2e918ad139c530dbf49a7ffe8a47e1fdc809fbbcf4",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/53040",
+    "revisions": {
+      "parent": "e910a218832e0ab547ac4d02c28b9a12524d4b83",
+      "fix": "925a616daafee1648e0b5d0da14a2b6fced85938"
+    },
+    "trees": {
+      "parent": "c8730fadcff3bb41d6ab2019c5e8cd0994bc9645",
+      "fix": "d80a9026275c012231671b1045adfba054173813"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/env/ConfigTreePropertySource.java",
+            "blob": "b7e0288a46361e81398c666c3efd41d5d420e905",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/env/ConfigTreePropertySource.java",
+            "blob": "df77ce01b86be437a47efe2e91e07092146a5773",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/env/ConfigTreePropertySourceTests.java",
+            "blob": "c752c73767a68aa8a69428a77f3377606578a858",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/env/ConfigTreePropertySourceTests.java",
+            "blob": "b086dc04d5e23278252939fd1b3c1f36194917aa",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U45.1",
+      "domain": "Read `toString()` on the value for `café`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent yields `cafÃ©` → merge yields `café`.",
+      "basis": "The two UTF-8 bytes for `é` decode separately as U+00C3 and U+00A9 under Latin-1. The source string fixes the intended text.",
+      "falsifier": "The merge returns five characters, substitutes a character or drops the accent.",
+      "control": "U45.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "observed": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; getInputStream() equals the file: true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "observed": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U45.2",
+      "domain": "Change only the file text to `€`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent yields three characters matching the Latin-1 decoding of the file → merge yields just U+20AC.",
+      "basis": "The UTF-8 encoding of the euro sign spans three bytes. Compare to the independently supplied one-character string.",
+      "falsifier": "The merged string has any other length or code point.",
+      "control": "U45.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (3)=E2 82 AC; toString() gives String(3)=\\u00E2\\u0082\\u00AC code points U+00E2 U+0082 U+00AC; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (3)=E2 82 AC; toString() gives String(1)=\\u20AC code points U+20AC; getInputStream() equals the file: true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "observed": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (3)=E2 82 AC; toString() gives String(3)=\\u00E2\\u0082\\u00AC code points U+00E2 U+0082 U+00AC; getInputStream() equals the file: true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "observed": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (3)=E2 82 AC; toString() gives String(1)=\\u20AC code points U+20AC; getInputStream() equals the file: true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U45.3",
+      "domain": "Store only ASCII `cafe`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return exactly `cafe`.",
+      "basis": "All four characters share the same encoding in both charsets.",
+      "falsifier": "Either revision changes the spelling or adds whitespace.",
+      "control": "U45.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 65; toString() gives String(4)=cafe code points U+0063 U+0061 U+0066 U+0065; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 65; toString() gives String(4)=cafe code points U+0063 U+0061 U+0066 U+0065; getInputStream() equals the file: true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "observed": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 65; toString() gives String(4)=cafe code points U+0063 U+0061 U+0066 U+0065; getInputStream() equals the file: true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "observed": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 65; toString() gives String(4)=cafe code points U+0063 U+0061 U+0066 U+0065; getInputStream() equals the file: true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U45.4",
+      "domain": "For `café`, follow the text read with `length()`, `charAt(3)` and a full read of `getInputStream()` on the same value.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent reports 5 and U+00C3 → merge reports 4 and U+00E9. On both, the stream equals the original file byte for byte.",
+      "basis": "A `CharSequence` must agree with its text. A separate UTF-8 reader over the original file distinguishes correct decoding from altered storage.",
+      "falsifier": "Text looks correct but the character access disagrees, or reading the value changes the stream content.",
+      "control": "U45.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; length() 5; charAt(3) U+00C3; getInputStream() reads (5)=63 61 66 C3 A9, equal to the file: true; a UTF-8 reader of the file gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; length() 4; charAt(3) U+00E9; getInputStream() reads (5)=63 61 66 C3 A9, equal to the file: true; a UTF-8 reader of the file gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "observed": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; length() 5; charAt(3) U+00C3; getInputStream() reads (5)=63 61 66 C3 A9, equal to the file: true; a UTF-8 reader of the file gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "observed": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; length() 4; charAt(3) U+00E9; getInputStream() reads (5)=63 61 66 C3 A9, equal to the file: true; a UTF-8 reader of the file gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U45.5",
+      "domain": "Put the tree of U45.1 in front of the sources of a `StandardEnvironment` and bind `label` with `Binder`, once as `String` and once as `byte[]`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "As `String` the parent binds `cafÃ©` → the merge binds `café`. As `byte[]` both bind the five bytes of the file.",
+      "basis": "Boot’s binder is where an application reads a config tree. It converts the value to text with `toString()` and to bytes from the stream, which is why the value offers both.",
+      "falsifier": "The bound text is right on the parent or wrong on the merge, or the bytes differ from the file.",
+      "control": "U45.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; Binder binds label as String: String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; as byte[]: (5)=63 61 66 C3 A9, equal to the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; Binder binds label as String: String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; as byte[]: (5)=63 61 66 C3 A9, equal to the file: true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "observed": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; Binder binds label as String: String(5)=caf\\u00C3\\u00A9 code points U+0063 U+0061 U+0066 U+00C3 U+00A9; as byte[]: (5)=63 61 66 C3 A9, equal to the file: true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "observed": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (5)=63 61 66 C3 A9; Binder binds label as String: String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; as byte[]: (5)=63 61 66 C3 A9, equal to the file: true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U45.6",
+      "domain": "Write `café` to the file in ISO-8859-1, four bytes ending in `E9`, and read `toString()`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent yields `café` → merge yields `caf` followed by U+FFFD. On both, the stream equals the file.",
+      "basis": "The parent decodes with the JVM’s default, which is the charset this file was written in. The merge decodes as UTF-8, where a lone `E9` is malformed, and Java replaces malformed input and does not fail.",
+      "falsifier": "The merge still returns `café`, or it throws.",
+      "control": "U45.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 E9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 E9; toString() gives String(4)=caf\\uFFFD code points U+0063 U+0061 U+0066 U+FFFD; getInputStream() equals the file: true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "observed": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 E9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "observed": {
+            "return": "JDK 17, default charset ISO-8859-1; the file holds (4)=63 61 66 E9; toString() gives String(4)=caf\\uFFFD code points U+0063 U+0061 U+0066 U+FFFD; getInputStream() equals the file: true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U45.7",
+      "domain": "Run the history of U45.1 in a JVM whose default charset is UTF-8, on the same class path.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Both yield `café`, four characters.",
+      "basis": "UTF-8 bytes decoded with a UTF-8 default are the text that was written, whichever revision decodes them.",
+      "falsifier": "The parent differs from the merge under a UTF-8 default.",
+      "control": "U45.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "JDK 17, default charset UTF-8; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+        },
+        "fix": {
+          "return": "JDK 17, default charset UTF-8; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "observed": {
+            "return": "JDK 17, default charset UTF-8; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-101238-boot-u41-u45-resourc-u45-bf26f113/observations.json",
+          "observed": {
+            "return": "JDK 17, default charset UTF-8; the file holds (5)=63 61 66 C3 A9; toString() gives String(4)=caf\\u00E9 code points U+0063 U+0061 U+0066 U+00E9; getInputStream() equals the file: true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 7
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U45.1",
+      "U45.2",
+      "U45.3",
+      "U45.4",
+      "U45.5",
+      "U45.6",
+      "U45.7"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "82bbe78779c1279d6a59dba614593a962b890fcb51cd81dd1dd26bc72927d902",
+        "jobReceiptSha256": "8062c5ead5c1e63589dca2b62a119b81dc3dc2afb8f4e60bc990a2999c808c89",
+        "revisions": {
+          "parent": "e910a218832e0ab547ac4d02c28b9a12524d4b83",
+          "fix": "925a616daafee1648e0b5d0da14a2b6fced85938"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "17.0.21+9",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "17.0.21+9",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003"
+        },
+        "receiptKey": "82bbe78779c1279d6a59dba614593a962b890fcb51cd81dd1dd26bc72927d902",
+        "jobReceiptSha256": "8062c5ead5c1e63589dca2b62a119b81dc3dc2afb8f4e60bc990a2999c808c89",
+        "revisions": {
+          "parent": "e910a218832e0ab547ac4d02c28b9a12524d4b83",
+          "fix": "925a616daafee1648e0b5d0da14a2b6fced85938"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U45.1 to U45.4 are the brief’s. Rows U45.5 to U45.7 were added by this run and registered with them, before any measurement. The observations are of `ConfigTreePropertySource` in the two pinned core/spring-boot archives (4.0.11-SNAPSHOT) with Spring Framework 7.0.12-SNAPSHOT on Temurin 17.0.21+9, in JVMs started with `-Dfile.encoding=ISO-8859-1`. Setup built the archives on Temurin 25.0.5+8 for release 17 and pinned the JDK 17 beside it (its J4); the caller is compiled and run on that JDK 17, which the brief asks for. Every answer begins with the release and the default charset that the JVM reports about itself, read before the file is written. The launcher option that starts a history with another default charset was added for this case (`fileEncoding` in runtime.json, commit 024a6d645a28). U45.7 runs the history of U45.1 on the same class path with the launcher’s usual UTF-8 default. The class path is the module’s runtime scope as setup recorded it. The snapshot dependencies are the files setup resolved, the same on both sides (its J10). No option is passed to the property source, so nothing is trimmed and the content is read once and kept. U45.5 binds through `Binder.get` on a `StandardEnvironment` that holds the tree in front of its own sources; `@ConfigurationProperties`, a `configtree:` import and a running application are outside the rows. U45.6 writes the file in ISO-8859-1: it records what the change means for a tree that was written in the JVM’s own charset, and says nothing about which encoding a tree should use. The landed test, which uses other text, ran at setup: it fails on the parent’s code under an ISO-8859-1 default and passes under UTF-8 (setup’s J8).",
+  "findings": []
+}
