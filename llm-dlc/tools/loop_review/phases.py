@@ -4,7 +4,8 @@ import re
 import sys
 
 import agent_client
-from proof_line import STAGES, digest as event_key
+from queue_state import digest as event_key
+from round_records import STAGES
 from . import ROOT, digest, encode, phase_replay
 from .pinned import LocalTree
 from viewer_snapshot import job_history

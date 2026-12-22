@@ -6,10 +6,8 @@ from unittest.mock import patch
 
 import discovery_events
 import factory_events as events
-import merge_intake
 import round_events
-import round_handoff
-import rounds
+import round_records
 import workflow_events
 
 FIRST = "in-the-loop-continuous-merged-pr-verific"
@@ -44,8 +42,7 @@ class MergeRound(unittest.TestCase):
                 self.fail("a membership read the case")
             return read(path)
 
-        with patch.object(merge_intake, "live_gate", side_effect=AssertionError("live state")), \
-                patch("subprocess.run", side_effect=AssertionError("external command")), \
+        with patch("subprocess.run", side_effect=AssertionError("external command")), \
                 patch.object(Path, "read_bytes", without_projects):
             with patch.object(Path, "glob", return_value=[]):
                 with patch.object(Path, "is_file", lambda p: p.parent.name != "members" and is_file(p)):
@@ -67,7 +64,9 @@ class MergeRound(unittest.TestCase):
                               ["admitted"] * 3 + ["observation requested"] * 2 + ["refused"] * 3)
         self.assertCountEqual([r["outcome"]["state"] for r in report["members"]],
                               ["observed"] * 2 + ["reported"] * 2 + ["refused"] * 3 + ["blocked"])
-        self.assertEqual(list(round_events.on_record(rows)), [r for r in rounds.on_record(events.ROOT, FIRST) if r["round"] == "1"])
+        shown, = round_events.on_record(rows)
+        self.assertEqual((shown["declaration"], shown["positions"], shown["members"], len(shown["released"]), len(shown["sealed"])),
+                         (f"llm-dlc/loops/rounds/{FIRST}/1/declaration.json", 8, 8, 8, 1))
         for field in ("by", "why", "decision", "changedInputs", "prompt", "effective", "title", "reason"):
             self.assertNotIn('"' + field + '":', json.dumps(rows))
         self.assertEqual(workflow_events.cases(rows), [])
@@ -132,13 +131,6 @@ class MergeRound(unittest.TestCase):
         with patch.object(Path, "read_bytes", return_value=json.dumps(dict(original, settings={"prompt": "private"})).encode()):
             with self.assertRaisesRegex(ValueError, "membership"):
                 wave.membership(member)
-        with patch.dict("os.environ", ITL_EVENT_CLI="/unused"), patch.object(round_events, "record") as record:
-            record.side_effect = ValueError("private details")
-            with patch("sys.stderr.write") as diagnostic:
-                round_handoff.observe_round(events.ROOT, wave.plan)
-            self.assertNotIn("private details", str(diagnostic.call_args_list))
-            self.assertIn("import-round", str(diagnostic.call_args_list))
-            record.assert_called_once_with(events.ROOT, wave.plan, "/unused")
 
     def test_existing_owner_is_distinct_from_new_delegation(self):
         wave = round_events.Wave(events.ROOT, FIRST, "2")
@@ -159,11 +151,8 @@ class MergeRound(unittest.TestCase):
             single = events.Group(None)
             wave.release(single, report["members"][0]["selection"], record, pin)
             self.assertEqual(single.rows[0]["kind"], "RoundMemberLinked")
-            outcome = rounds.outcome_of(record, None, None, self)
-            self.assertEqual(round_events.outcome(record, outcome)["state"], "observed" if published else "blocked")
-
-    def reported(self, entry):
-        return None
+            outcome = {"state": "observed", "evidence": manual["publication"]} if published else {"state": "blocked", "entry": manual["entry"]}
+            self.assertEqual(round_events.outcome(record, outcome)["state"], outcome["state"])
 
     def test_linked_source_reopens_one_whole_edition_only_for_round_replay(self):
         wave = round_events.Wave(events.ROOT, FIRST, "2")
@@ -293,7 +282,7 @@ class MergeRound(unittest.TestCase):
                 patch.object(events.Events, "append", side_effect=append), \
                 patch("subprocess.run", side_effect=AssertionError("external command")):
             args = events.ROOT, case.directory, case.force["planSha256"], "PlanChecked"
-            with patch.object(merge_intake, "frozen_snapshot", side_effect=OSError("private path")), \
+            with patch.object(round_records, "frozen_snapshot", side_effect=OSError("private path")), \
                     patch("sys.stderr.write") as diagnostic:
                 claim_events.record(*args)
             self.assertIn("--plan-only --workflow", str(diagnostic.call_args_list))

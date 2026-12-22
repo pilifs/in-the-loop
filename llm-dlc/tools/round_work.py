@@ -4,9 +4,8 @@ from pathlib import Path
 import re
 
 from factory_events import fields, key
-from proof_line import STAGES
-import merge_intake
-import rounds
+import round_records
+from round_records import STAGES
 
 
 def phase_start(group, row, start, prior):
@@ -27,9 +26,9 @@ def observe(group, root, member, membership, receipt, result, at, *, check):
     runs = effective.get("runs") or {}
     if not outcome.get("entry") and not runs:
         return
-    if (not result["case"] or not rounds.KEY.fullmatch(outcome["entry"]) or set(runs).difference(STAGES)
-            or (runs and (not rounds.SHA256.fullmatch(effective["generation"])
-                          or not rounds.SHA.fullmatch(effective["toolRevision"])))):
+    if (not result["case"] or not round_records.KEY.fullmatch(outcome["entry"]) or set(runs).difference(STAGES)
+            or (runs and (not round_records.SHA256.fullmatch(effective["generation"])
+                          or not round_records.SHA.fullmatch(effective["toolRevision"])))):
         raise ValueError("unbound round execution")
     # The admission can name a generator and the terminal outcome its generated brief.
     # Only the results file records that distinction. Its digest also pins the runs,
@@ -37,13 +36,13 @@ def observe(group, root, member, membership, receipt, result, at, *, check):
     data = dict(resultsSha256=receipt, slot=member["slot"], case=result["case"], entry=outcome["entry"],
                 **fields(effective, "generation toolRevision"), runs={})
     for field in ("stage", "blocker", "policy"):
-        if isinstance(outcome.get(field), str) and rounds.KEY.fullmatch(outcome[field]):
+        if isinstance(outcome.get(field), str) and round_records.KEY.fullmatch(outcome[field]):
             data[field] = outcome[field]
     for stage in STAGES:
         if stage not in runs:
             continue
         run = runs[stage]
-        if (not rounds.KEY.fullmatch(run["run"]) or run["client"] not in rounds.CLIENTS
+        if (not round_records.KEY.fullmatch(run["run"]) or run["client"] not in round_records.CLIENTS
                 or not re.fullmatch(r"[a-zA-Z0-9._/-]+", run["model"])
                 or type(run["legs"]) is not int or run["legs"] < 0):
             raise ValueError("invalid phase run")
@@ -55,12 +54,11 @@ def observe(group, root, member, membership, receipt, result, at, *, check):
 
 def check_runs(group, root, member, membership, data, work):
     """No plan, handoff or review is needed to check the launch itself."""
-    import merge_wave_view
     from loop_review import phases
     case, generation = Path(data["case"]), data["generation"]
     folder = case / "assembly" / generation
-    directory = merge_intake.local(root, folder)
-    events = {str(folder / p.name): merge_intake.local(root, folder / p.name).read_bytes()
+    directory = round_records.local(root, folder)
+    events = {str(folder / p.name): round_records.local(root, folder / p.name).read_bytes()
               for p in directory.glob("*.json") if phases.EVENT.fullmatch(str(folder / p.name))}
     records = phases.phase_groups(events)[str(case), generation]
     # The assembly can continue after settlement. An omitted predecessor
@@ -71,10 +69,10 @@ def check_runs(group, root, member, membership, data, work):
     prior = membership
     for stage, run in data["runs"].items():
         path, start = records[stage, "start"]
-        effort = merge_intake.local(root, folder / f"effort-{stage}.json")
+        effort = round_records.local(root, folder / f"effort-{stage}.json")
         decision = json.loads(effort.read_bytes())
-        launch = merge_wave_view.checked_launch(case, member, generation, path, start, decision)
-        merge_wave_view.check_run(case, stage, run, launch)
+        launch = round_records.checked_launch(case, member, generation, start, decision)
+        round_records.check_run(case, stage, run, launch)
         if (launch["toolRevision"] != data["toolRevision"]
                 or decision["schema"] != "merge-intake-effort/v1"
                 or not decision["observation"] == member["mergeIntake"]["observation"] == decision["evidence"]["merge"]
