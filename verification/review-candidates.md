@@ -6,9 +6,9 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**158 candidates** from 91 reviews of 83 pull requests: 39 regression candidate(s) on a merged revision, 87 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
+**158 candidates** from 91 reviews of 83 pull requests: 38 regression candidate(s) on a merged revision, 87 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
 
-**Confirmation coverage** · 4 of 129 eligible candidates reviewed · 2 confirmed external findings from 2 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
+**Confirmation coverage** · 5 of 129 eligible candidates reviewed · 2 confirmed external findings from 2 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
 
 ## Assessed candidates
 
@@ -24,6 +24,11 @@ Each decision names its scope. A review may leave impact open.
   Parent `14793c32c8e1` returned `inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false`. Merge `ff4b7a2f6004` returned `inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false`.
   [Review](projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/review.md#remaining-defect--u075) · [Evidence](projects/spring-projects/spring-boot/52182/14793c32c8e17333b38dbc52b751054ed1ad0951-ff4b7a2f6004207d08693c8115dacb47a9e1f758/runs/20261221-120827-boot-u06-u10-json-co-u07-9a1003c9/observations.json)
   **external** · 2026-12-21 · Both builds return the five characters u007b where JSON means an opening brace. The quoted-brace change neither caused nor repaired it. The project repaired every remaining escape in a separate change twelve days later. (The list reader of Spring Boot's basic JSON parser on the two #52182 builds, called directly with a 16-character text whose first element is the six-character escape of an opening brace.)
+- <a id="rc-f5d62f2bdb"></a>**`RC-f5d62f2bdb`** · [spring-projects/spring-boot #52228](https://github.com/spring-projects/spring-boot/pull/52228) · `U20.5` (Remaining defect) · registered as a defect; the two revisions differ
+  `[S(1;31), S(33)]` → `[S(1;31), S(1;31)]` predicted. The second start can retain stale styles.
+  Parent `43dfe6bb61d2` returned `[\u001B[1;31min\u001B[0;39m, \u001B[33min\u001B[0;39m]`. Merge `4b6d48b07c61` returned `[\u001B[1;31min\u001B[0;39m, \u001B[1;31min\u001B[0;39m]`.
+  [Review](projects/spring-projects/spring-boot/52228/43dfe6bb61d28ef0a4fae559d3984d77166b5757-4b6d48b07c615da0d0cd6a029ffc80307cda6531/review.md#remaining-defect--u205) · [Evidence](projects/spring-projects/spring-boot/52228/43dfe6bb61d28ef0a4fae559d3984d77166b5757-4b6d48b07c615da0d0cd6a029ffc80307cda6531/runs/20261221-233646-boot-u16-u20-logging-u20-3473cc72/observations.json)
+  **unresolved** · 2026-12-22 · After the second start the landing still gives bold red where the parent gives the yellow of WARN. The landing parses options at start and stores them only when there are some. A pattern layout restarted on a pattern without options gives yellow on both builds, because it makes new converters. (Spring Boot's Logback colour converter on the two #52228 builds, called directly: one conversion on the options bold and red, then stop, an empty or null option list, a second start and a second conversion of a WARN event.)
 - <a id="rc-096bb4d998"></a>**`RC-096bb4d998`** · [spring-projects/spring-boot #52826](https://github.com/spring-projects/spring-boot/pull/52826) · `U17.8` (Remaining defect) · registered as a defect; the two revisions differ
   Parent returns the list both times, with `(brief.transient, null, DEBUG)` in it. Merge: the first call is predicted to throw `NullPointerException`, and the second to return a list without the name.
   Parent `15845e127061` returned `reclaimed=true nameListed=true / list returned (brief.transient, null, DEBUG) / again returned (brief.transient, null, DEBUG)`. Merge `5367599f12c1` returned `reclaimed=true nameListed=true / list threw java.lang.NullPointerException cause=null / again returned entries:0`.
@@ -40,7 +45,7 @@ Each decision names its scope. A review may leave impact open.
 
 The merge changed each of these. One classified a regression is ready to be confirmed and written up for the register; one nobody has classified may be a regression or the change the pull request intended.
 
-### Changed by the merge, not yet classified (39)
+### Changed by the merge, not yet classified (38)
 
 - <a id="rc-754380be4d"></a>**`RC-754380be4d`** · [apache/commons-collections #696](https://github.com/apache/commons-collections/pull/696) · `q5` (Remaining defect) · registered as a defect; the two revisions differ
   Parent iterates both ordered keys and returns "first". Predict the merge returns "second" because copying into LinkedHashMap coalesces these keys.
@@ -174,10 +179,6 @@ The merge changed each of these. One classified a regression is ready to be conf
   Parent should give once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true. Landed should give once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true.
   Parent `158b64c235ec` returned `once=10[AB] base=10[ABB] first=10[ABB] second=10[ABB] firstIsSecond=true`. Merge `cec580d01b3f` returned `once=10[AB] base=10[A] first=10[ABB] second=10[ABB] firstIsSecond=true`.
   [Review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/review.md#remaining-defect--q7) · [Evidence](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/runs/20261203-224308-pr-resilience4j-2507-review-8bedd101/observations.json) · not revisited, not in the [newest review](projects/resilience4j/resilience4j/2507/158b64c235ecec44791923e4155d7e74e1217c30-cec580d01b3fc33dcb501043463f18ca881b9779/assessments/first-evidence-v1/review.md) of this pair of revisions
-- <a id="rc-f5d62f2bdb"></a>**`RC-f5d62f2bdb`** · [spring-projects/spring-boot #52228](https://github.com/spring-projects/spring-boot/pull/52228) · `U20.5` (Remaining defect) · registered as a defect; the two revisions differ
-  `[S(1;31), S(33)]` → `[S(1;31), S(1;31)]` predicted. The second start can retain stale styles.
-  Parent `43dfe6bb61d2` returned `[\u001B[1;31min\u001B[0;39m, \u001B[33min\u001B[0;39m]`. Merge `4b6d48b07c61` returned `[\u001B[1;31min\u001B[0;39m, \u001B[1;31min\u001B[0;39m]`.
-  [Review](projects/spring-projects/spring-boot/52228/43dfe6bb61d28ef0a4fae559d3984d77166b5757-4b6d48b07c615da0d0cd6a029ffc80307cda6531/review.md#remaining-defect--u205) · [Evidence](projects/spring-projects/spring-boot/52228/43dfe6bb61d28ef0a4fae559d3984d77166b5757-4b6d48b07c615da0d0cd6a029ffc80307cda6531/runs/20261221-233646-boot-u16-u20-logging-u20-3473cc72/observations.json)
 - <a id="rc-7fec332c3a"></a>**`RC-7fec332c3a`** · [spring-projects/spring-boot #52282](https://github.com/spring-projects/spring-boot/pull/52282) · `B08.5` (Remaining defect) · registered as a defect; the two revisions differ
   The lazy owner changes from text/html to text/x-demo. Expect the view to return null then text/x-demo on the parent, and text/html twice on the landing. Under live view semantics each revision misses one read.
   Parent `6e3602f4a3d2` returned `view=null -> text/x-demo / owner=text/html -> text/x-demo / previous=text/html original=text/html`. Merge `aaca41eb4262` returned `view=text/html -> text/html / owner=text/html -> text/x-demo / previous=text/html original=text/html`.
