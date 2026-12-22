@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-22T16:29:12Z",
-  "duration_seconds": 650723,
+  "ended": "2026-12-22T16:40:59Z",
+  "duration_seconds": 651430,
   "stats": {
     "turns": 13,
-    "api_calls": 1757,
-    "tool_calls": 2538,
+    "api_calls": 1769,
+    "tool_calls": 2549,
     "tool_errors": 110,
     "compactions": 14,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 11171106,
-      "output_tokens": 1580661,
-      "cache_read_input_tokens": 506314999,
+      "input_tokens": 11229320,
+      "output_tokens": 1602342,
+      "cache_read_input_tokens": 511954064,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 1171,
-    "Bash": 805,
+    "Read": 1174,
+    "Bash": 811,
     "manage_task": 300,
-    "Edit": 210,
-    "Write": 52
+    "Edit": 211,
+    "Write": 53
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -80,6 +80,7 @@
     "llm-dlc/loops/boolean-predicates-and-word-lemmas-results.md",
     "llm-dlc/loops/finite-words-and-schedule-checks-results.md",
     "llm-dlc/loops/in-the-loop-concurrency-transfer-10-brief-results.md",
+    "llm-dlc/loops/registered-schedule-checks-results.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/attempt_events.py",
     "llm-dlc/tools/project_assessment.py",
@@ -340,24 +341,24 @@
     {
       "index": 14,
       "started": "2026-12-22T15:18:37Z",
-      "ended": "2026-12-22T16:29:12Z",
+      "ended": "2026-12-22T16:40:59Z",
       "turns": 0,
-      "api_calls": 142,
+      "api_calls": 154,
       "usage": {
-        "input_tokens": 591784,
-        "output_tokens": 95865,
-        "cache_read_input_tokens": 38109198,
+        "input_tokens": 649998,
+        "output_tokens": 117546,
+        "cache_read_input_tokens": 43748263,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 444722
+      "peak_context_tokens": 493600
     }
   ],
   "log": {
-    "sha256": "bae36ae5dec9b641b8422d8e296e71623ae0474576ed090afff0e1ad4e46fbf7",
-    "bytes": 21338549,
-    "lines": 4505,
+    "sha256": "a2a31afae39da46563b0989b1675af94c2c588ddd5e3441c443453e34228ac69",
+    "bytes": 21439007,
+    "lines": 4531,
     "gzip_bytes": null,
-    "cutId": "0857c736af614e875c52d384315eb4ef49ab55959fd04445c9f70828d1ad09f8",
+    "cutId": "26bc78ce09d93b6f540ce4091bb0582218cb5496b02620ce606e6ffb9b06930d",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -626,6 +627,14 @@
       "summary": "Isolate checksum-view-pr-181-routed batch history for staged review (verification pending)",
       "body": "Point checksum-view-pr-181/plan.json at fresh batch checksum-view-pr-181-routed so project-publish --stage validates only the routed plan's attempt without mixing the pre-routed history entry (test_costs.py run --changed: 3 targets, 29 tests clean-pass).",
       "log_sha256": "bae36ae5dec9b641b8422d8e296e71623ae0474576ed090afff0e1ad4e46fbf7"
+    },
+    {
+      "change_id": "wpmzwlvoyxmvspzuvpnspltstwtyzpmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record results and script inventory for registered-schedule-checks",
+      "body": "Add llm-dlc/loops/registered-schedule-checks-results.md covering Priorities 5a, 5b, and 6 with matched before/after timings, collected canonical receipts, staged JSON/Markdown review readbacks for checksum-view-lz4-releases and checksum-view-pr-181 (reuseModel with zero kernel executions), remaining case-author code footprint, unchanged second consumers, and first remaining blockers, and refresh verification/scripts.{json,md}.\n\nVerified via doc_links.py --changed (222 guides, 0 unresolved links), doc_links.py --result briefs/accepted/registered-schedule-checks.md, test_costs.py lint, retired.py check, sync.py scan (0 errors), and test_costs.py run --changed (run 8b2fa97704fe4d1487b0d01ea3882cdc: 19 targets, 354 tests clean-pass).",
+      "log_sha256": "a2a31afae39da46563b0989b1675af94c2c588ddd5e3441c443453e34228ac69"
     }
   ],
   "logs": {
@@ -905,6 +914,15 @@
       "lines": 4505,
       "gzip_bytes": null,
       "cutId": "0857c736af614e875c52d384315eb4ef49ab55959fd04445c9f70828d1ad09f8",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "a2a31afae39da46563b0989b1675af94c2c588ddd5e3441c443453e34228ac69": {
+      "url": null,
+      "bytes": 21439007,
+      "lines": 4531,
+      "gzip_bytes": null,
+      "cutId": "26bc78ce09d93b6f540ce4091bb0582218cb5496b02620ce606e6ffb9b06930d",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
