@@ -482,6 +482,7 @@ Not yet executed.
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | setup | 1 | original | running | claude / claude-opus-5-6 (high) | `48fe74fc-51d` | unknown | `ynzzlulkwulu` |
+| setup | 2 | original | established | ? / ? (?) | `—` | $4.99 | `0f07cd6b62c2` |
 
 ### Runtime Bindings
 
@@ -489,6 +490,7 @@ Not yet executed.
 |---|---|---|---|---|---|
 | generate | inactive | disabled | admission | `—` | — |
 | setup | running | new | phase-start | `48fe74fc-51da-4bb8-ad49-791394cfdd40` | — |
+| setup | completed | — | — | `—` | — |
 | domain | deferred | previous | phase-start | `previous` | — |
 | review | inactive | disabled | admission | `—` | — |
 
@@ -503,13 +505,27 @@ Not yet executed.
 | 2026-12-21T13:09:16Z | 4 → 5 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | The user added a pre-landing review to the remaining Boot briefs: Gemini 4 Neon at xhigh on agy, one cycle. |
 | 2026-12-21T22:20:39Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 | 2026-12-21T23:16:45Z | 6 → 7 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
+| 2026-12-22T02:04:10Z | 7 → 7 | setup-handoff | boot-u21-u25-diagnostics-setup | annotations.setupRecord | Attached setup record annotation from llm-dlc/loops/boot-u21-u25-diagnostics-setup.md |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-22T02:04:10Z",
+      "causalOrder": [
+        "2026-12-22T02:04:10Z",
+        "setup-ann-40bd133763b09fdf"
+      ],
+      "digest": "40bd133763b09fdfc0009d258ccfa153a24675c3fd9e2328a3f624f011606f6d",
+      "eventId": "setup-ann-40bd133763b09fdf",
+      "kind": "setup-annotation",
+      "record": "llm-dlc/loops/boot-u21-u25-diagnostics-setup.md",
+      "setupRun": "boot-u21-u25-diagnostics-setup"
+    }
+  ],
   "appliedEvents": {
     "ev-419f7fa9d9e13f78": {
       "at": "2026-12-15T17:57:41Z",
@@ -539,6 +555,24 @@ Not yet executed.
       "at": "2026-12-21T22:20:39Z",
       "kind": "settings-change"
     },
+    "land-bind-644fbbf1897c02": {
+      "at": "2026-12-22T02:04:09Z",
+      "causalOrder": [
+        "2026-12-22T02:04:09Z",
+        "1-land",
+        "644fbbf1897c02"
+      ],
+      "kind": "runtime-binding"
+    },
+    "land-run-644fbbf1897c02": {
+      "at": "2026-12-22T02:04:09Z",
+      "causalOrder": [
+        "2026-12-22T02:04:09Z",
+        "1-land",
+        "644fbbf1897c02"
+      ],
+      "kind": "run-recorded"
+    },
     "launch-bind-366ac6d083f6f4": {
       "at": "2026-12-22T01:15:49Z",
       "causalOrder": [
@@ -556,6 +590,14 @@ Not yet executed.
         "366ac6d083f6f4"
       ],
       "kind": "run-recorded"
+    },
+    "setup-ann-40bd133763b09fdf": {
+      "at": "2026-12-22T02:04:10Z",
+      "causalOrder": [
+        "2026-12-22T02:04:10Z",
+        "setup-ann-40bd133763b09fdf"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "boot-u21-u25-diagnostics",
@@ -955,6 +997,26 @@ Not yet executed.
       "priorDefinitionSha256": "9d2af2e417b14de2b72bf4e91b67ac5f470ba4659fe8e4b9aa70bff5f57b4e89",
       "priorRevision": 6,
       "reason": "Use the current reviewer instructions, which run the indirect tests once before a landing."
+    },
+    {
+      "actor": "boot-u21-u25-diagnostics-setup",
+      "affected": [
+        "annotations.setupRecord"
+      ],
+      "at": "2026-12-22T02:04:10Z",
+      "causalOrder": [
+        "2026-12-22T02:04:10Z",
+        "setup-ann-40bd133763b09fdf"
+      ],
+      "changes": [],
+      "eventId": "setup-ann-40bd133763b09fdf",
+      "eventRef": "40bd133763b09fdfc0009d258ccfa153a24675c3fd9e2328a3f624f011606f6d",
+      "kind": "setup-handoff",
+      "newDefinitionSha256": "438ede3db88e9931379cfc8af75e6ea2cb377e49fb633dec3938c48079c8a579",
+      "newRevision": 7,
+      "priorDefinitionSha256": "438ede3db88e9931379cfc8af75e6ea2cb377e49fb633dec3938c48079c8a579",
+      "priorRevision": 7,
+      "reason": "Attached setup record annotation from llm-dlc/loops/boot-u21-u25-diagnostics-setup.md"
     }
   ],
   "definitionSha256": "438ede3db88e9931379cfc8af75e6ea2cb377e49fb633dec3938c48079c8a579",
@@ -994,6 +1056,28 @@ Not yet executed.
       "startedAt": "2026-12-22T01:15:49Z",
       "status": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-22T02:04:09Z",
+      "attempt": 2,
+      "briefRevision": 7,
+      "causalOrder": [
+        "2026-12-22T02:04:09Z",
+        "1-land",
+        "644fbbf1897c02"
+      ],
+      "definitionSha256": "438ede3db88e9931379cfc8af75e6ea2cb377e49fb633dec3938c48079c8a579",
+      "endedAt": "2026-12-22T02:03:43Z",
+      "eventId": "land-run-644fbbf1897c02",
+      "landedRevision": "0f07cd6b62c2a6bfac89c0fae8de3a46bd174af1",
+      "phase": "setup",
+      "runId": "boot-u21-u25-diagnostics-setup",
+      "status": "established",
+      "usage": {
+        "source": "single-boot-u21-u25-diagnostics-setup/turns.jsonl",
+        "unknownTurns": 0,
+        "usd": 4.9874
+      }
     }
   ],
   "runtimeBindings": [
@@ -1041,6 +1125,22 @@ Not yet executed.
       "selectionRule": "new",
       "state": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-22T02:04:09Z",
+      "attempt": 2,
+      "causalOrder": [
+        "2026-12-22T02:04:09Z",
+        "1-land",
+        "644fbbf1897c02"
+      ],
+      "definitionSha256": "438ede3db88e9931379cfc8af75e6ea2cb377e49fb633dec3938c48079c8a579",
+      "eventId": "land-bind-644fbbf1897c02",
+      "landedRevision": "0f07cd6b62c2a6bfac89c0fae8de3a46bd174af1",
+      "phase": "setup",
+      "revision": 7,
+      "run": "boot-u21-u25-diagnostics-setup",
+      "state": "completed"
     },
     {
       "bindingPoint": "phase-start",
