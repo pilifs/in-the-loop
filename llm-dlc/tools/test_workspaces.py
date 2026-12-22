@@ -64,13 +64,17 @@ class ManifestUnion(unittest.TestCase):
         host.ref.return_value = "line"
         checker.manifest.side_effect = lambda revision, _: {"line": later, "private": loose}[revision]
         merged = writer_commit.merge_inputs(host, checker, ["line", "private"], {})["s"]
+        self.assertEqual(checker.manifest.call_count, 2)
         self.assertEqual(merged["logs"].keys(), loose["logs"].keys() | later["logs"].keys())
         self.assertEqual(merged["logs"][historical], loose["logs"][historical])
         self.assertEqual(merged["logs"][c], later["logs"][c])
         # A producer that brings the line in names its own commit first. The line's cut stands all the same.
         loose["logs"][c] = {**later["logs"][c], "cutId": "two"}
+        checker.manifest.reset_mock()
         host.call.side_effect = [b"base\n", b"llm-dlc/traces/s/manifest.json\0", b"llm-dlc/traces/s/manifest.json\0"]
-        merged = writer_commit.merge_inputs(host, checker, ["private", "line"], {})["s"]
+        merged = writer_commit.merge_inputs(host, checker, ["private", "line"], {}, line="line")["s"]
+        host.ref.assert_called_once()
+        self.assertEqual(checker.manifest.call_count, 2)
         self.assertEqual(merged["logs"][c], later["logs"][c])
         del loose["logs"][c]
         # A change one side saw published is the published entry; a withdrawal on either side stands.

@@ -596,6 +596,9 @@ and rechecks ownership, the selected head and the writer generation after the sc
 If the canonical line moves, the preview retries against the new tip up to the same three attempts as a landing.
 The writer prepares a private merge against the canonical line, joining cut-only bindings even when text merged cleanly.
 If both sides sealed the same public bytes under two cut IDs, as happens to finished logs when the scanner changes, the line's binding stands.
+When two current snapshots tie, the writer can settle a main or subagent log reference only if one of those
+references matches the admitted cut and the rest of the descriptions agree. A digest from a legacy log
+does not by itself admit the first segmented capture. The writer must still verify its custody.
 Contradictory metadata and competing edits under one finding heading stop the request.
 The admission fence rechecks the selected head, writer generation and ownership.
 Review, early setup and proof owners require the queue, including when a candidate carries their work as an ancestor.

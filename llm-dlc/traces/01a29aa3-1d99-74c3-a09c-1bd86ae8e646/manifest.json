@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-22T23:11:20.736Z",
-  "duration_seconds": 90308,
+  "ended": "2026-12-22T23:15:42.852Z",
+  "duration_seconds": 90570,
   "stats": {
     "turns": 3,
-    "api_calls": 527,
-    "tool_calls": 1051,
-    "tool_errors": 18,
+    "api_calls": 551,
+    "tool_calls": 1099,
+    "tool_errors": 19,
     "compactions": 1,
-    "peak_context_tokens": 361939,
+    "peak_context_tokens": 395822,
     "usage": {
-      "input_tokens": 1005750,
-      "output_tokens": 163021,
-      "cache_read_input_tokens": 107870049,
+      "input_tokens": 1039912,
+      "output_tokens": 172721,
+      "cache_read_input_tokens": 116969594,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 516,
-    "Bash": 464,
-    "apply_patch": 63,
+    "exec": 540,
+    "Bash": 487,
+    "apply_patch": 64,
     "sleep": 7,
     "send_message_to_user_async": 1
   },
@@ -92,7 +92,9 @@
     "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/test_capture_store.py",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/test_commit_writer.py",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/test_writer_merges.py",
+    "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/trace_publication.py",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/writer_checks.py",
+    "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/writer_commit.py",
     "~/code/in-the-loop-main4-writer-review/llm-dlc/tools/writer_workspace.py"
   ],
   "context_windows": [
@@ -113,24 +115,24 @@
     {
       "index": 1,
       "started": "2026-12-22T16:26:13.451Z",
-      "ended": "2026-12-22T23:11:20.736Z",
+      "ended": "2026-12-22T23:15:42.852Z",
       "turns": 2,
-      "api_calls": 243,
+      "api_calls": 267,
       "usage": {
-        "input_tokens": 354900,
-        "output_tokens": 83872,
-        "cache_read_input_tokens": 50194190,
+        "input_tokens": 389062,
+        "output_tokens": 93572,
+        "cache_read_input_tokens": 59293735,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 361939
+      "peak_context_tokens": 395822
     }
   ],
   "log": {
-    "sha256": "c6e9dd156fb869615d7f467ca95682b1c0b924dd62b0d545fa5823cb1532e7b3",
-    "bytes": 5768460,
-    "lines": 4319,
+    "sha256": "6a5ddbe8f3aab1b53288f935b55bc478288af4b72ece4935390ca7464f3d28e9",
+    "bytes": 6051099,
+    "lines": 4530,
     "gzip_bytes": null,
-    "cutId": "1401a0be6ba1ec29ddca80c3b377ff3e631c1ea84fb4d15ed442599a58046f98",
+    "cutId": "f4bd255b31cec26e2ee50f854e2779d196e61bc20faa8bf36c11ebe4ef298b33",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -239,6 +241,14 @@
       "summary": "Keep landing previews from archiving legacy logs",
       "body": "A preview used the same sealing operation as admission for logs that predate segmented capture. It could register a permanent occurrence against a disposable merge and queue transfer. Use a read-only journal or an empty in-memory schema to inspect closure, encoding, content, length and space. Actual admission keeps the existing custody path.\n\nThe reproduction went from one new occurrence and two objects per first preview to no records or retained bytes. Actual admission still sealed the log. All 740 tests across 37 selected suites and the guide checks passed.",
       "log_sha256": "c6e9dd156fb869615d7f467ca95682b1c0b924dd62b0d545fa5823cb1532e7b3"
+    },
+    {
+      "change_id": "uupzkuzpqnsnwrzunwmsvlsyxtvqkllw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep admitted cuts in full session and subagent references",
+      "body": "Resolve competing capture identities in current log references as well as the inventory. Use an admitted reference only when all other fields agree and every cut has a consistent generation and stream. Reuse the pinned line manifest when it is a parent. A legacy digest without a segment binding still needs verification before admission.\n\nFour regression controls failed before the change. Two disposable landings preserved the admitted descriptors and both underlying captures. A 144-case matrix checked both parent orders, generations, conflicting metadata and missing authority. The direct and indirect series run passed all 2,975 tests across 197 suites with zero skips. Inventory lint and 218 guide checks passed.",
+      "log_sha256": "6a5ddbe8f3aab1b53288f935b55bc478288af4b72ece4935390ca7464f3d28e9"
     }
   ],
   "logs": {
@@ -356,6 +366,15 @@
       "lines": 4319,
       "gzip_bytes": null,
       "cutId": "1401a0be6ba1ec29ddca80c3b377ff3e631c1ea84fb4d15ed442599a58046f98",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "6a5ddbe8f3aab1b53288f935b55bc478288af4b72ece4935390ca7464f3d28e9": {
+      "url": null,
+      "bytes": 6051099,
+      "lines": 4530,
+      "gzip_bytes": null,
+      "cutId": "f4bd255b31cec26e2ee50f854e2779d196e61bc20faa8bf36c11ebe4ef298b33",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

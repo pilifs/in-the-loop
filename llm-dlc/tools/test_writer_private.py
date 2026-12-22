@@ -175,6 +175,15 @@ class Private(unittest.TestCase):
                 return {"logs": first[sid]} if revision == host.base else manifest(check, revision, session)
             with mock.patch.object(writer_checks.Evidence, "manifest", admitted):
                 self.assertEqual(cuts(), {})
+            # A historical entry can establish the digest without the first
+            # segment binding. Admission still has to verify the new cut.
+            def legacy(check, revision, session):
+                result = manifest(check, revision, session)
+                if session == sid and revision in (host.base, prior):
+                    return {"logs": {sha: {"bytes": row["bytes"]} for sha, row in first[sid].items()}}
+                return result
+            with mock.patch.object(writer_checks.Evidence, "manifest", legacy):
+                self.assertEqual(cuts(), first)
             # A squash can list a different change in the same evolution log.
             history = f"{rebased} change-one\n{original} change-two"
             with mock.patch.object(writer_workspace, "jj", return_value=history):

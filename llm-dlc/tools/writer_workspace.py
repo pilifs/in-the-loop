@@ -259,7 +259,7 @@ def merge_candidate(root, expected, incoming, message):
 
     authority = Authority(root)
     parents = [expected, incoming]
-    joined = merge_inputs(authority, Evidence(authority, sync.services()), parents, set())
+    joined = merge_inputs(authority, Evidence(authority, sync.services()), parents, set(), line=expected)
     updates = {
         f"llm-dlc/traces/{sid}/manifest.json": json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
         for sid, doc in joined.items()

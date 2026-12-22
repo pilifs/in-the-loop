@@ -60,6 +60,27 @@ class Merges(unittest.TestCase):
             other = json.loads(json.dumps(again))
             other["logs"][digest][field] = "different"
             self.assertIsNone(trace_publication.union(one, other, bound=one["logs"]))
+        # A competing cut must not hide a missing or contradictory descriptor.
+        broken = json.loads(json.dumps(one))
+        broken["logs"][digest]["generation"] += 1
+        self.assertIsNone(trace_publication.union(broken, again, bound=one["logs"]))
+        del broken["logs"][digest]["generation"]
+        self.assertIsNone(trace_publication.union(again, broken, bound=again["logs"]))
+
+        # When the main log is unchanged, a subagent can be sealed again.
+        # Its pointer includes the cut fields too. Only those fields may differ.
+        def subagent(side):
+            return {**two, "logs": {**two["logs"], digest: side["logs"][digest]}, "subagents": [
+                {"agent": "worker", "log": {"sha256": digest, **side["logs"][digest]}, "turns": 1}]}
+
+        first, second = subagent(one), subagent(again)
+        for sides in ((first, second), (second, first)):
+            self.assertIsNone(trace_publication.union(*sides))
+            result = trace_publication.union(*sides, bound=one["logs"])
+            self.assertEqual(result["subagents"], first["subagents"])
+            self.assertEqual(cut(result), cut(one))
+        second["subagents"][0]["turns"] = 2
+        self.assertIsNone(trace_publication.union(first, second, bound=one["logs"]))
 
         # A stored cut can be rendered by a second workspace. Only its own
         # exact prefix can explain a difference in the derived file list.

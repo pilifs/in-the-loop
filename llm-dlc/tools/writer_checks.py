@@ -309,13 +309,16 @@ def prepared_cuts(services):
                 session = match[1]
                 current = evidence.manifest(revision, session).get("logs", {})
                 prior = evidence.manifest(before, session).get("logs", {})
-                for sha in current.keys() - prior.keys():
-                    if current[sha].get("cutId"):
-                        found.setdefault(session, {})[sha] = current[sha]
-    # A log that the line binds is admitted. A merge keeps that binding, whatever cut this workspace sealed.
+                for sha, row in current.items():
+                    if row.get("cutId") and not prior.get(sha, {}).get("cutId"):
+                        found.setdefault(session, {})[sha] = row
+    # A merge keeps an admitted cut. A legacy digest without a cut ID still
+    # needs its first binding checked, just as in Evidence.bindings.
     for session in found:
-        for sha in found[session].keys() & evidence.manifest(tip, session).get("logs", {}).keys():
-            del found[session][sha]
+        admitted = evidence.manifest(tip, session).get("logs", {})
+        for sha in found[session].keys() & admitted.keys():
+            if admitted[sha].get("cutId"):
+                del found[session][sha]
     return {session: cuts for session, cuts in found.items() if cuts}
 
 
