@@ -1,0 +1,841 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52495",
+  "kind": "landed",
+  "summary": "Spring Boot #52495 · Omit empty ECS service objects while preserving named nodes",
+  "revisions": {
+    "parent": "85031779a747cdd95626cddf8375319835fc926b",
+    "fix": "b7f4c7d4e08cdd4a7b76b7e1f295f24afbebcb3c"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/85031779a747cdd95626cddf8375319835fc926b...b7f4c7d4e08cdd4a7b76b7e1f295f24afbebcb3c",
+  "submittedHead": "bc9b3a151aa45b70ea5f00064ef2e0da57fb47cb",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U23.1",
+      "role": "Intent",
+      "basis": "The supplied name is the only nonempty value. An object with no node name carries no node detail.",
+      "deployment": "runtime",
+      "control": "U23.3",
+      "expected": {
+        "parent": {
+          "return": "raw={\"service\":{\"name\":\"cart\",\"node\":{}}} / $={1} / $.service={2} / $.service.name=\"cart\" / $.service.node={0}"
+        },
+        "fix": {
+          "return": "raw={\"service\":{\"name\":\"cart\"}} / $={1} / $.service={1} / $.service.name=\"cart\""
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.structured.ElasticCommonSchemaProperties",
+        "org.springframework.boot.json.JsonWriter",
+        "tools.jackson.databind.json.JsonMapper"
+      ],
+      "domain": "Write `Service(\"cart\", null, null, null)`.",
+      "statement": "Parent emits `service.name` equal to `cart` followed by an empty `service.node` → merge emits only `service.name` under `service`.",
+      "falsifier": "The merge emits a null or empty node, or loses `cart`.",
+      "observerChallenge": {
+        "alternative": "The merge emits a null or empty node, or loses `cart`.",
+        "observation": "Write `Service(\"cart\", null, null, null)`. Parent emits `service.name` equal to `cart` followed by an empty `service.node` → merge emits only `service.name` under `service`.",
+        "independentControl": "U23.3 — The existing full-output regression fixes the nesting and writer sequence. Nonempty strings provide the value oracle."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U23.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "raw={\"service\":{\"name\":\"cart\",\"node\":{}}} / $={1} / $.service={2} / $.service.name=\"cart\" / $.service.node={0}"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U23.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "raw={\"service\":{\"name\":\"cart\"}} / $={1} / $.service={1} / $.service.name=\"cart\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U23.2",
+      "role": "Variation",
+      "basis": "No supplied service field remains. The reader can check the root member count independently.",
+      "deployment": "runtime",
+      "control": "U23.3",
+      "expected": {
+        "parent": {
+          "return": "raw={\"service\":{\"node\":{}}} / $={1} / $.service={1} / $.service.node={0}"
+        },
+        "fix": {
+          "return": "raw={} / $={0}"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.structured.ElasticCommonSchemaProperties",
+        "org.springframework.boot.json.JsonWriter",
+        "tools.jackson.databind.json.JsonMapper"
+      ],
+      "domain": "Change only the service name from `cart` to null.",
+      "statement": "Parent writes `service` containing only an empty `node` → merge writes the empty root object `{}`.",
+      "falsifier": "The merge retains a `service` key in any form.",
+      "observerChallenge": {
+        "alternative": "The merge retains a `service` key in any form.",
+        "observation": "Change only the service name from `cart` to null. Parent writes `service` containing only an empty `node` → merge writes the empty root object `{}`.",
+        "independentControl": "U23.3 — The existing full-output regression fixes the nesting and writer sequence. Nonempty strings provide the value oracle."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U23.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "raw={\"service\":{\"node\":{}}} / $={1} / $.service={1} / $.service.node={0}"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U23.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "raw={} / $={0}"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U23.3",
+      "role": "Control",
+      "basis": "The existing full-output regression fixes the nesting and writer sequence. Nonempty strings provide the value oracle.",
+      "deployment": "runtime",
+      "control": "U23.3",
+      "expected": {
+        "parent": {
+          "return": "raw={\"service\":{\"name\":\"cart\",\"version\":\"2\",\"environment\":\"test\",\"node\":{\"name\":\"west\"}}} / $={1} / $.service={4} / $.service.name=\"cart\" / $.service.version=\"2\" / $.service.environment=\"test\" / $.service.node={1} / $.service.node.name=\"west\""
+        },
+        "fix": {
+          "return": "raw={\"service\":{\"name\":\"cart\",\"version\":\"2\",\"environment\":\"test\",\"node\":{\"name\":\"west\"}}} / $={1} / $.service={4} / $.service.name=\"cart\" / $.service.version=\"2\" / $.service.environment=\"test\" / $.service.node={1} / $.service.node.name=\"west\""
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.structured.ElasticCommonSchemaProperties",
+        "org.springframework.boot.json.JsonWriter",
+        "tools.jackson.databind.json.JsonMapper"
+      ],
+      "domain": "Populate all four fields with `cart`, `2`, `test`, `west`.",
+      "statement": "Both write `service` members in order `name`, `version`, `environment`, `node` with the first three strings unchanged and `node.name` equal to `west`.",
+      "falsifier": "Any value disappears, moves to a different path or appears in a different emitted order.",
+      "observerChallenge": {
+        "alternative": "Any value disappears, moves to a different path or appears in a different emitted order.",
+        "observation": "Populate all four fields with `cart`, `2`, `test`, `west`. Both write `service` members in order `name`, `version`, `environment`, `node` with the first three strings unchanged and `node.name` equal to `west`.",
+        "independentControl": "The existing full-output regression fixes the nesting and writer sequence. Nonempty strings provide the value oracle."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U23.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "raw={\"service\":{\"name\":\"cart\",\"version\":\"2\",\"environment\":\"test\",\"node\":{\"name\":\"west\"}}} / $={1} / $.service={4} / $.service.name=\"cart\" / $.service.version=\"2\" / $.service.environment=\"test\" / $.service.node={1} / $.service.node.name=\"west\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U23.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "raw={\"service\":{\"name\":\"cart\",\"version\":\"2\",\"environment\":\"test\",\"node\":{\"name\":\"west\"}}} / $={1} / $.service={4} / $.service.name=\"cart\" / $.service.version=\"2\" / $.service.environment=\"test\" / $.service.node={1} / $.service.node.name=\"west\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U23.4",
+      "role": "Challenge",
+      "basis": "A node alone is meaningful service data. Property binding and serialization must agree on the nested path.",
+      "deployment": "runtime",
+      "control": "U23.3",
+      "expected": {
+        "parent": {
+          "return": "bound=Service[name=null, version=null, environment=null, nodeName=west] / raw={\"service\":{\"node\":{\"name\":\"west\"}}} / $={1} / $.service={1} / $.service.node={1} / $.service.node.name=\"west\""
+        },
+        "fix": {
+          "return": "bound=Service[name=null, version=null, environment=null, nodeName=west] / raw={\"service\":{\"node\":{\"name\":\"west\"}}} / $={1} / $.service={1} / $.service.node={1} / $.service.node.name=\"west\""
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.structured.ElasticCommonSchemaProperties",
+        "org.springframework.boot.json.JsonWriter",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "domain": "Bind only `logging.structured.ecs.service.node-name=west` via `ElasticCommonSchemaProperties.get(environment)`, then serialize the result.",
+      "statement": "Both emit only `service.node.name` with string `west`, retaining both containing objects.",
+      "falsifier": "The merge drops a node-only service, flattens the path or adds an unset service name.",
+      "observerChallenge": {
+        "alternative": "The merge could decide that a service is empty from its name, version and environment alone. A service with only a node name would then disappear, and no row that sets a name would show it.",
+        "observation": "Record the raw text `JsonWriter` returns and beside it an independent reading of that text: every path in the order written, each object with its member count, a string in quotes and a JSON null as the bare word. A path that is not listed is missing.",
+        "independentControl": "U23.3 — The existing full-output regression fixes the nesting and writer sequence. Nonempty strings provide the value oracle."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U23.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound=Service[name=null, version=null, environment=null, nodeName=west] / raw={\"service\":{\"node\":{\"name\":\"west\"}}} / $={1} / $.service={1} / $.service.node={1} / $.service.node.name=\"west\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U23.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "bound=Service[name=null, version=null, environment=null, nodeName=west] / raw={\"service\":{\"node\":{\"name\":\"west\"}}} / $={1} / $.service={1} / $.service.node={1} / $.service.node.name=\"west\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U23.5",
+      "role": "Variation",
+      "basis": "An empty string has no length, like null, and each service member is written only when it has length.",
+      "deployment": "runtime",
+      "control": "U23.3",
+      "expected": {
+        "parent": {
+          "return": "raw={\"service\":{\"node\":{}}} / $={1} / $.service={1} / $.service.node={0}"
+        },
+        "fix": {
+          "return": "raw={} / $={0}"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.structured.ElasticCommonSchemaProperties",
+        "org.springframework.boot.json.JsonWriter",
+        "tools.jackson.databind.json.JsonMapper"
+      ],
+      "domain": "Write `Service(\"\", \"\", \"\", \"\")`.",
+      "statement": "Parent writes `service` containing only an empty `node` → merge writes the empty root object `{}`.",
+      "falsifier": "The merge keeps a `service` key, or an empty string appears as a value.",
+      "observerChallenge": {
+        "alternative": "The merge could test for null where the members test for length. Four empty strings would then give a `service` object with no member at all, a new empty container.",
+        "observation": "Write `Service(\"\", \"\", \"\", \"\")`. Parent writes `service` containing only an empty `node` → merge writes the empty root object `{}`.",
+        "independentControl": "U23.3 — The existing full-output regression fixes the nesting and writer sequence. Nonempty strings provide the value oracle."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U23.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "raw={\"service\":{\"node\":{}}} / $={1} / $.service={1} / $.service.node={0}"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U23.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "raw={} / $={0}"
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    },
+    {
+      "id": "U23.6",
+      "role": "Challenge",
+      "basis": "The ECS formatter writes these properties into every log line, between `process` and `message`. A log consumer reads the line and never the properties alone.",
+      "deployment": "runtime",
+      "control": "U23.3",
+      "expected": {
+        "parent": {
+          "return": "no service property: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={0} / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\" || node name only: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={1} / $.service.node.name=\"west\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\""
+        },
+        "fix": {
+          "return": "no service property: $={5} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\" || node name only: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={1} / $.service.node.name=\"west\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\""
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.structured.ElasticCommonSchemaProperties",
+        "org.springframework.boot.json.JsonWriter",
+        "tools.jackson.databind.json.JsonMapper",
+        "org.springframework.mock.env.MockEnvironment",
+        "org.springframework.boot.logging.logback.StructuredLogEncoder",
+        "ch.qos.logback.classic.LoggerContext"
+      ],
+      "domain": "Encode one Logback event with message `hold` through `StructuredLogEncoder` with format `ecs`: first with an environment that sets no property, then with only `logging.structured.ecs.service.node-name=west`.",
+      "statement": "Without properties the parent line has `service` containing only an empty `node` → the merged line has no `service` member, and its five other members are unchanged. With the node name both lines carry `service.node.name` equal to `west`.",
+      "falsifier": "The merged line keeps a `service` key without properties, drops the node-only service, or changes another member.",
+      "observerChallenge": {
+        "alternative": "The repair could hold when the properties are written alone and fail inside a log line, where they share one object with the other members. Only the encoded line shows what a log consumer receives.",
+        "observation": "Encode one Logback event with message `hold` through `StructuredLogEncoder` with format `ecs`: first with an environment that sets no property, then with only `logging.structured.ecs.service.node-name=west`. Without properties the parent line has `service` containing only an empty `node` → the merged line has no `service` member, and its five other members are unchanged. With the node name both lines carry `service.node.name` equal to `west`.",
+        "independentControl": "U23.3 — The existing full-output regression fixes the nesting and writer sequence. Nonempty strings provide the value oracle."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U23.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "no service property: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={0} / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\" || node name only: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={1} / $.service.node.name=\"west\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "deployment": "runtime"
+        },
+        "fix": {
+          "claim": "U23.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "no service property: $={5} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\" || node name only: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={1} / $.service.node.name=\"west\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\""
+          },
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "deployment": "runtime"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "68d1f575a5d0f23d60d90955af68813d666ac699",
+      "finishedAt": "2026-12-22T02:35:50+00:00",
+      "receiptSha256": "9130495b28dbf92a88b5fcf560ea4a9701129cd0799c1e4fa85f59acb1406e86",
+      "specification": "../../../../../jobs/2026/12/22/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e.json",
+      "wallSeconds": 6.7,
+      "evidence": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-u21-u25-diagnostics/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/bfa986cab764100cf1e00d5a911eb038c8c9bbe3bb3d4c41021b66758bb78989.json",
+        "job": "20261222-011715-boot-u21-u25-diagnos-u23-landed-tests-3766fa37",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U23.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12
+    },
+    "timeToFirstUsefulSeconds": 1794.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "examples/626-boot-ecs-nonfinite-values/caller/PublicCaller.java (as of 6b3d80f838e6), the fixture the brief names, has the independent ECS reader the brief names. JsonPaths.java is new in this registration and byte-identical in U23 and U24. It keeps that example’s strict Jackson reader, which fails on trailing tokens and tells a string from a number and from a missing member. It adds that a repeated member name is refused, a decimal number is kept as written, and every path is listed in the order written with the member count of each object. The Spring application and console capture of that example are not used: U23.1 to U23.5 write the properties directly and U23.6 encodes one event. No observation or verdict of that example is reused. EncodedEvent.java is new in this registration and byte-identical in U23 and U24: one hand-built Logback event with fixed values through Boot’s encoder, in a Logback context of its own. Recorder.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52179/686fa06c0e1d285a87dc13c8669f04b1fb7716f3-a6332d94a1f07bbe302db96c7e03022f95f238c9/public/caller/Recorder.java (registered at 94c1a335194c, SHA-256 b68e670b1c15): it writes every character outside printable ASCII as its code unit. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "planSha256": "776fa2b94903315058ed46325d07295df7b6f0cebec87b4716e0e34550518aa5",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52495",
+    "revisions": {
+      "parent": "85031779a747cdd95626cddf8375319835fc926b",
+      "fix": "b7f4c7d4e08cdd4a7b76b7e1f295f24afbebcb3c"
+    },
+    "trees": {
+      "parent": "9789bb630639971da04d939ed3599c7d188ad5a9",
+      "fix": "c2092cf89385511ec172834a9c56005a8b27c719"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/structured/ElasticCommonSchemaProperties.java",
+            "blob": "ea033b2cff0a486a36375bc56ee6293d56a9b1e9",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/structured/ElasticCommonSchemaProperties.java",
+            "blob": "6191481c6b02dd6416c2ef83afbe47899bbd7e0c",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/structured/ElasticCommonSchemaPropertiesTests.java",
+            "blob": "d72318648c41c95f811b66f54ceae97357f35a9e",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/structured/ElasticCommonSchemaPropertiesTests.java",
+            "blob": "6d7a81e540412322813ec43e0b2ec5f60f4ce2a6",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U23.1",
+      "domain": "Write `Service(\"cart\", null, null, null)`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent emits `service.name` equal to `cart` followed by an empty `service.node` → merge emits only `service.name` under `service`.",
+      "basis": "The supplied name is the only nonempty value. An object with no node name carries no node detail.",
+      "falsifier": "The merge emits a null or empty node, or loses `cart`.",
+      "control": "U23.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "raw={\"service\":{\"name\":\"cart\",\"node\":{}}} / $={1} / $.service={2} / $.service.name=\"cart\" / $.service.node={0}"
+        },
+        "fix": {
+          "return": "raw={\"service\":{\"name\":\"cart\"}} / $={1} / $.service={1} / $.service.name=\"cart\""
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "observed": {
+            "return": "raw={\"service\":{\"name\":\"cart\",\"node\":{}}} / $={1} / $.service={2} / $.service.name=\"cart\" / $.service.node={0}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "observed": {
+            "return": "raw={\"service\":{\"name\":\"cart\"}} / $={1} / $.service={1} / $.service.name=\"cart\""
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U23.2",
+      "domain": "Change only the service name from `cart` to null.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent writes `service` containing only an empty `node` → merge writes the empty root object `{}`.",
+      "basis": "No supplied service field remains. The reader can check the root member count independently.",
+      "falsifier": "The merge retains a `service` key in any form.",
+      "control": "U23.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "raw={\"service\":{\"node\":{}}} / $={1} / $.service={1} / $.service.node={0}"
+        },
+        "fix": {
+          "return": "raw={} / $={0}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "observed": {
+            "return": "raw={\"service\":{\"node\":{}}} / $={1} / $.service={1} / $.service.node={0}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "observed": {
+            "return": "raw={} / $={0}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U23.3",
+      "domain": "Populate all four fields with `cart`, `2`, `test`, `west`.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both write `service` members in order `name`, `version`, `environment`, `node` with the first three strings unchanged and `node.name` equal to `west`.",
+      "basis": "The existing full-output regression fixes the nesting and writer sequence. Nonempty strings provide the value oracle.",
+      "falsifier": "Any value disappears, moves to a different path or appears in a different emitted order.",
+      "control": "U23.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "raw={\"service\":{\"name\":\"cart\",\"version\":\"2\",\"environment\":\"test\",\"node\":{\"name\":\"west\"}}} / $={1} / $.service={4} / $.service.name=\"cart\" / $.service.version=\"2\" / $.service.environment=\"test\" / $.service.node={1} / $.service.node.name=\"west\""
+        },
+        "fix": {
+          "return": "raw={\"service\":{\"name\":\"cart\",\"version\":\"2\",\"environment\":\"test\",\"node\":{\"name\":\"west\"}}} / $={1} / $.service={4} / $.service.name=\"cart\" / $.service.version=\"2\" / $.service.environment=\"test\" / $.service.node={1} / $.service.node.name=\"west\""
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "observed": {
+            "return": "raw={\"service\":{\"name\":\"cart\",\"version\":\"2\",\"environment\":\"test\",\"node\":{\"name\":\"west\"}}} / $={1} / $.service={4} / $.service.name=\"cart\" / $.service.version=\"2\" / $.service.environment=\"test\" / $.service.node={1} / $.service.node.name=\"west\""
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "observed": {
+            "return": "raw={\"service\":{\"name\":\"cart\",\"version\":\"2\",\"environment\":\"test\",\"node\":{\"name\":\"west\"}}} / $={1} / $.service={4} / $.service.name=\"cart\" / $.service.version=\"2\" / $.service.environment=\"test\" / $.service.node={1} / $.service.node.name=\"west\""
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U23.4",
+      "domain": "Bind only `logging.structured.ecs.service.node-name=west` via `ElasticCommonSchemaProperties.get(environment)`, then serialize the result.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both emit only `service.node.name` with string `west`, retaining both containing objects.",
+      "basis": "A node alone is meaningful service data. Property binding and serialization must agree on the nested path.",
+      "falsifier": "The merge drops a node-only service, flattens the path or adds an unset service name.",
+      "control": "U23.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "bound=Service[name=null, version=null, environment=null, nodeName=west] / raw={\"service\":{\"node\":{\"name\":\"west\"}}} / $={1} / $.service={1} / $.service.node={1} / $.service.node.name=\"west\""
+        },
+        "fix": {
+          "return": "bound=Service[name=null, version=null, environment=null, nodeName=west] / raw={\"service\":{\"node\":{\"name\":\"west\"}}} / $={1} / $.service={1} / $.service.node={1} / $.service.node.name=\"west\""
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "observed": {
+            "return": "bound=Service[name=null, version=null, environment=null, nodeName=west] / raw={\"service\":{\"node\":{\"name\":\"west\"}}} / $={1} / $.service={1} / $.service.node={1} / $.service.node.name=\"west\""
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "observed": {
+            "return": "bound=Service[name=null, version=null, environment=null, nodeName=west] / raw={\"service\":{\"node\":{\"name\":\"west\"}}} / $={1} / $.service={1} / $.service.node={1} / $.service.node.name=\"west\""
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U23.5",
+      "domain": "Write `Service(\"\", \"\", \"\", \"\")`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent writes `service` containing only an empty `node` → merge writes the empty root object `{}`.",
+      "basis": "An empty string has no length, like null, and each service member is written only when it has length.",
+      "falsifier": "The merge keeps a `service` key, or an empty string appears as a value.",
+      "control": "U23.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "raw={\"service\":{\"node\":{}}} / $={1} / $.service={1} / $.service.node={0}"
+        },
+        "fix": {
+          "return": "raw={} / $={0}"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "observed": {
+            "return": "raw={\"service\":{\"node\":{}}} / $={1} / $.service={1} / $.service.node={0}"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "observed": {
+            "return": "raw={} / $={0}"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U23.6",
+      "domain": "Encode one Logback event with message `hold` through `StructuredLogEncoder` with format `ecs`: first with an environment that sets no property, then with only `logging.structured.ecs.service.node-name=west`.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Without properties the parent line has `service` containing only an empty `node` → the merged line has no `service` member, and its five other members are unchanged. With the node name both lines carry `service.node.name` equal to `west`.",
+      "basis": "The ECS formatter writes these properties into every log line, between `process` and `message`. A log consumer reads the line and never the properties alone.",
+      "falsifier": "The merged line keeps a `service` key without properties, drops the node-only service, or changes another member.",
+      "control": "U23.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "no service property: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={0} / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\" || node name only: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={1} / $.service.node.name=\"west\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\""
+        },
+        "fix": {
+          "return": "no service property: $={5} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\" || node name only: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={1} / $.service.node.name=\"west\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\""
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "observed": {
+            "return": "no service property: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={0} / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\" || node name only: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={1} / $.service.node.name=\"west\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\""
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261222-020556-boot-u21-u25-diagnos-u23-d5afcd3e/observations.json",
+          "observed": {
+            "return": "no service property: $={5} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\" || node name only: $={6} / $.@timestamp=\"2026-01-02T03:04:05.678Z\" / $.log={2} / $.log.level=\"INFO\" / $.log.logger=\"example.Cart\" / $.process={1} / $.process.thread={1} / $.process.thread.name=\"main\" / $.service={1} / $.service.node={1} / $.service.node.name=\"west\" / $.message=\"hold\" / $.ecs={1} / $.ecs.version=\"8.11\""
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 6
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U23.1",
+      "U23.2",
+      "U23.3",
+      "U23.4",
+      "U23.5",
+      "U23.6"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "bfa986cab764100cf1e00d5a911eb038c8c9bbe3bb3d4c41021b66758bb78989",
+        "jobReceiptSha256": "34907e88bad46317c1f17e33e32f0248eb4e8bddb263fdf0a68e249508e16c63",
+        "revisions": {
+          "parent": "85031779a747cdd95626cddf8375319835fc926b",
+          "fix": "b7f4c7d4e08cdd4a7b76b7e1f295f24afbebcb3c"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "bfa986cab764100cf1e00d5a911eb038c8c9bbe3bb3d4c41021b66758bb78989",
+        "jobReceiptSha256": "34907e88bad46317c1f17e33e32f0248eb4e8bddb263fdf0a68e249508e16c63",
+        "revisions": {
+          "parent": "85031779a747cdd95626cddf8375319835fc926b",
+          "fix": "b7f4c7d4e08cdd4a7b76b7e1f295f24afbebcb3c"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U23.1 to U23.4 are the brief’s. Rows U23.5 to U23.6 were added by this run and registered with them, before any measurement. The observations are of ElasticCommonSchemaProperties and, in U23.6, of the Logback StructuredLogEncoder, on the two pinned core/spring-boot archives (4.0.10-SNAPSHOT), Logback 1.5.38 and Temurin 25.0.5+8. The Log4j2 formatter, which writes the same properties, an event with an exception, MDC values or markers, and `logging.structured.json` settings are outside them. Both builds resolved released Spring Framework 7.0.10 jars.",
+  "findings": []
+}
