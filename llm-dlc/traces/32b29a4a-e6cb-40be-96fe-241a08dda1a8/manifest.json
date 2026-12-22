@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T12:47:42.782Z",
-  "duration_seconds": 573860,
+  "ended": "2026-12-22T13:03:50.244Z",
+  "duration_seconds": 574828,
   "stats": {
     "turns": 35,
-    "api_calls": 1213,
-    "tool_calls": 1298,
+    "api_calls": 1270,
+    "tool_calls": 1356,
     "tool_errors": 13,
-    "compactions": 12,
-    "peak_context_tokens": 563857,
+    "compactions": 13,
+    "peak_context_tokens": 566631,
     "usage": {
-      "input_tokens": 2436,
-      "output_tokens": 2097630,
-      "cache_read_input_tokens": 351721727,
-      "cache_creation_input_tokens": 5800433
+      "input_tokens": 2550,
+      "output_tokens": 2167524,
+      "cache_read_input_tokens": 368128121,
+      "cache_creation_input_tokens": 5986609
     }
   },
   "tools": {
-    "Bash": 1208,
+    "Bash": 1264,
+    "Write": 40,
     "Read": 39,
-    "Write": 38,
     "Edit": 13
   },
   "files_touched": [
@@ -69,6 +69,8 @@
     "/srv/in-the-loop/proof-data/scratch/boot-u46-u50-customization/596794ab5bb94b279ae7afc1cf3a99ac/U49/PublicCaller.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u46-u50-customization/596794ab5bb94b279ae7afc1cf3a99ac/U50/PublicCaller.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u46-u50-customization/596794ab5bb94b279ae7afc1cf3a99ac/answers.py",
+    "/srv/in-the-loop/proof-data/scratch/boot-u46-u50-customization/596794ab5bb94b279ae7afc1cf3a99ac/page.template.md",
+    "/srv/in-the-loop/proof-data/scratch/boot-u46-u50-customization/596794ab5bb94b279ae7afc1cf3a99ac/texts.py",
     "examples/tools/targets/test_upgrade_review.py",
     "llm-dlc/loops/boot-u06-u10-json-conversion-results.md",
     "llm-dlc/loops/boot-u36-u40-loading-tests-results.md",
@@ -252,24 +254,38 @@
     {
       "index": 12,
       "started": "2026-12-22T11:06:31.025Z",
-      "ended": "2026-12-22T12:47:42.782Z",
+      "ended": "2026-12-22T12:57:18.897Z",
       "turns": 4,
-      "api_calls": 82,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 166,
-        "output_tokens": 180181,
-        "cache_read_input_tokens": 23850355,
-        "cache_creation_input_tokens": 523085
+        "input_tokens": 218,
+        "output_tokens": 225591,
+        "cache_read_input_tokens": 37578657,
+        "cache_creation_input_tokens": 611576
       },
-      "peak_context_tokens": 478140
+      "peak_context_tokens": 566631
+    },
+    {
+      "index": 13,
+      "started": "2026-12-22T12:59:28.012Z",
+      "ended": "2026-12-22T13:03:50.244Z",
+      "turns": 0,
+      "api_calls": 31,
+      "usage": {
+        "input_tokens": 62,
+        "output_tokens": 24484,
+        "cache_read_input_tokens": 2678092,
+        "cache_creation_input_tokens": 97685
+      },
+      "peak_context_tokens": 113061
     }
   ],
   "log": {
-    "sha256": "9f78574ae5da2c5d6a58c75358afded5bd1370f018ac3d6e6329e0c87f3a89d0",
-    "bytes": 11979197,
-    "lines": 9028,
+    "sha256": "e8b909943773c578634bc1eac87cc60984898c28a614fe6ae954d5e15a2adac8",
+    "bytes": 12420178,
+    "lines": 9441,
     "gzip_bytes": null,
-    "cutId": "b8c0a075ea0ea65dfc60e7c3f8ecaef366689adba5bceec31405720245881f7b",
+    "cutId": "c2394e11187e7d64a4c5ae5b4ab42e8fff3a5ae4d8f7eaaebefd498af75870c8",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -570,6 +586,14 @@
       "summary": "Register 34 predictions on five Spring Boot customizer comparisons (verification pending)",
       "body": "The domain run of boot-u46-u50-customization freezes its plans before any measurement: for each of the five merged pull requests a public caller, the deployments it runs on, and the predicted answer of every history on the parent and on the landing. 20 rows are the brief's and 14 are added by this run; 25 predict a difference between the two revisions and 9 predict none.\n\nU46 (#50908) traces the order in which the servlet GraphQL WebSocket handler calls converter customizers, with the builder each call was handed. Added rows read which JSON converter the handler is built with when two customizers each set one, the landed test's form with @Order on bean methods, and customizers of equal or no order. U47 (#49730) reads the beans of the concrete gRPC observation interceptor type and compares them by identity with a supplied instance; an added row sends one call through the default interceptor and reads the name its observation starts under. U48 (#51509) passes a null callback to withCustomizer on the JDK builders and on lambda builders, and in added rows on the seven other builders and between two valid callbacks. U49 (#50225) records what a scheduler's two setters receive, on JDK 17; added rows read what the executor is asked to wait for at shutdown, a period under one millisecond, and the neighbouring executor builder. U50 (#52878) runs the OpenTelemetry post-processor in JVMs whose environment holds the brief's variables, OTEL_EXPORTER_OTLP_TIMEOUT=0 alone, or none, using the launcher option of the previous commit; the mapped text is handed to the SDK's batch processor and, in an added row, to its OTLP HTTP exporter.\n\nNothing has been measured. Every caller compiles against both sides' pinned class paths with no warning, the JDK facts the predictions use were checked with the JDK alone on both releases, project_plan.py check passes for all five, and the domain gate admits all 34 claims. test_costs.py run --changed passed (12 suites, 240 tests, run a4eec6336bf74c0a8bcdcd3d6c797f5e). The jobs of batch boot-u46-u50-customization-observations wait for the runner: 20261222-121722-boot-u46-u50-customi-u46-7fdd3a92, 20261222-121722-boot-u46-u50-customi-u47-0b4944e3, 20261222-121722-boot-u46-u50-customi-u48-912e8a03, 20261222-121722-boot-u46-u50-customi-u49-675acc1b and 20261222-121722-boot-u46-u50-customi-u50-76d73b79.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "9f78574ae5da2c5d6a58c75358afded5bd1370f018ac3d6e6329e0c87f3a89d0"
+    },
+    {
+      "change_id": "mxqrkmsunloqulsvummutwvttnqloyop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report five Spring Boot customizer comparisons, 34 rows as predicted",
+      "body": "Adds the results page of the brief boot-u46-u50-customization and one outcome note. The five observation jobs of the batch boot-u46-u50-customization-observations passed on their first attempt and were collected in c71a9c83e1ef. All 68 observations equal the predictions registered at e3be2a63befc before measurement: 34 histories on both original revisions of Spring Boot #50908, #49730, #51509, #50225 and #52878, the brief's 20 rows and 14 added. Twenty-five histories changed, nine stayed the same, five of them controls, and no review lists a finding or an unexpected difference.\n\nThe page reports each comparison with its rows, scope and reuse, the checks on the evidence, the reasons no bounded proof was tried, and what waits for the watcher or the user. One row ran with a hand-written convention where the brief says a mock. One candidate outside the rows is named for a successor: by source and class-file reading, with one fact run on the JDK alone, a task executor keep-alive under one second becomes zero seconds, which the JDK refuses when core threads may time out. It was not run on Boot.\n\nVerified by a script that compared the collected observations, the execution rows and the twice-staged reviews with the registered values (68 of 68 equal, 1,874 launch entries bound), by recomputing the plan and staged review digests the page names, and by checking every local link of the page by existence: 31 resolve here, ten are run records in the collector's commit, and the five review pages resolve once maintenance publishes them after landing. doc_links.py --changed reports 222 guides and no unresolved link. The direct test selection had nothing to run for these two files. The outcome note records the launcher's environment option added in 8ecaf490ce2f.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "e8b909943773c578634bc1eac87cc60984898c28a614fe6ae954d5e15a2adac8"
     }
   ],
   "logs": {
@@ -903,6 +927,15 @@
       "lines": 9028,
       "gzip_bytes": null,
       "cutId": "b8c0a075ea0ea65dfc60e7c3f8ecaef366689adba5bceec31405720245881f7b",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "e8b909943773c578634bc1eac87cc60984898c28a614fe6ae954d5e15a2adac8": {
+      "url": null,
+      "bytes": 12420178,
+      "lines": 9441,
+      "gzip_bytes": null,
+      "cutId": "c2394e11187e7d64a4c5ae5b4ab42e8fff3a5ae4d8f7eaaebefd498af75870c8",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
