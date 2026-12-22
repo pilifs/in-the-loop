@@ -1,0 +1,134 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "1ff8c950a125c09d407d28844ba487c418c329e8c868fb312653fa64b72e838b",
+  "runtimeSha256": "b6db3ed2a1f1b069dedd9693422d84f22d770d4a13e73fa6eac6b049516d6f95",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "edbcbf59712114142743421b952e3f8feb9d0d7fca0e928ad847d6c49fe14259"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller$Recorded$1.class": "9f152d3566f59ecf4ddaee49205ccdf0530a0121496789837e4d101ef81012fa",
+        "PublicCaller$Recorded.class": "19c518bd5e751dab2dd1cf0df6b68734f4596e89dab27f9d8962152bdfd45aa2",
+        "PublicCaller$RecordedExecutor.class": "01c156e6ada955150696c97a83ee986beb6f2c5a9013c172ffb536533dc9c222",
+        "PublicCaller.class": "d7d2278f4b1b7e4624c77fa2567da23889d8b1d63115844a8ccfd49913b9f146",
+        "UpgradeObservation.class": "231dd57596e8289c539eaf3c529f8601284ae07944e3470ef374cfab7abb8a13"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U49.1",
+          "outcome": {
+            "return": "awaitTerminationPeriod 50 ms: the scheduler received 1 setter call(s), an effective limit of 0 ms; configure returned the supplied scheduler: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U49.2",
+          "outcome": {
+            "return": "awaitTerminationPeriod 1050 ms: the scheduler received 1 setter call(s), an effective limit of 1000 ms; configure returned the supplied scheduler: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U49.3",
+          "outcome": {
+            "return": "awaitTerminationPeriod 2000 ms: the scheduler received 1 setter call(s), an effective limit of 2000 ms; configure returned the supplied scheduler: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U49.4",
+          "outcome": {
+            "return": "awaitTerminationPeriod returned another builder: true; configured from the derived builder (2050 ms) and then from the kept one (50 ms): effective limits [2000 ms, 0 ms]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U49.5",
+          "outcome": {
+            "return": "on shutdown, by configured period: 50 ms: the executor is not asked to wait | 1050 ms: the executor is asked [awaitTermination(1000, MILLISECONDS) = 1000 ms] | 2000 ms: the executor is asked [awaitTermination(2000, MILLISECONDS) = 2000 ms]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U49.6",
+          "outcome": {
+            "return": "a period of 999999 ns: the scheduler received 1 setter call(s), an effective limit of 0 ms; on shutdown the executor is not asked to wait"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U49.7",
+          "outcome": {
+            "return": "awaitTerminationPeriod 50 ms on both builders: ThreadPoolTaskExecutorBuilder gave its executor 1 setter call(s), an effective limit of 50 ms; ThreadPoolTaskSchedulerBuilder gave its scheduler 1 setter call(s), an effective limit of 0 ms"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U49.1",
+          "outcome": {
+            "return": "awaitTerminationPeriod 50 ms: the scheduler received 1 setter call(s), an effective limit of 50 ms; configure returned the supplied scheduler: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U49.2",
+          "outcome": {
+            "return": "awaitTerminationPeriod 1050 ms: the scheduler received 1 setter call(s), an effective limit of 1050 ms; configure returned the supplied scheduler: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U49.3",
+          "outcome": {
+            "return": "awaitTerminationPeriod 2000 ms: the scheduler received 1 setter call(s), an effective limit of 2000 ms; configure returned the supplied scheduler: true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U49.4",
+          "outcome": {
+            "return": "awaitTerminationPeriod returned another builder: true; configured from the derived builder (2050 ms) and then from the kept one (50 ms): effective limits [2050 ms, 50 ms]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U49.5",
+          "outcome": {
+            "return": "on shutdown, by configured period: 50 ms: the executor is asked [awaitTermination(50, MILLISECONDS) = 50 ms] | 1050 ms: the executor is asked [awaitTermination(1050, MILLISECONDS) = 1050 ms] | 2000 ms: the executor is asked [awaitTermination(2000, MILLISECONDS) = 2000 ms]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U49.6",
+          "outcome": {
+            "return": "a period of 999999 ns: the scheduler received 1 setter call(s), an effective limit of 0 ms; on shutdown the executor is not asked to wait"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U49.7",
+          "outcome": {
+            "return": "awaitTerminationPeriod 50 ms on both builders: ThreadPoolTaskExecutorBuilder gave its executor 1 setter call(s), an effective limit of 50 ms; ThreadPoolTaskSchedulerBuilder gave its scheduler 1 setter call(s), an effective limit of 50 ms"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "1406c82a971e396e691220d62c0fbcfb0861ea357db03a3f390707c3ca07131e",
+  "runtimeSha256": "f9f21a86b9f95f0bd35bd7eb0a91a8d884a17316ac23673b70048f76f8433356",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "43e0c5f5e5d926e49275960864741ad4267ca12fcf1b5ae9d029db99d053e755",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+    "caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller$1.class": "e5ae7858a4e6a15a4ec7172ecf8c0de58d0b54e3760d149eb3ab0945ead197bd",
+        "PublicCaller$Call.class": "3bfbd513e3ad8389c460d679e0dfd15a39278a81bbb98cd910bf97432bafb056",
+        "PublicCaller$CallerConvention.class": "95a87a93664a6fd49c8cbf6d58f876c64a540b69ec5f26044f2c910eb261925d",
+        "PublicCaller$Started.class": "6c4a3cce3177da58075667015c71f03933e82b65858741ba59a6cd2d053d6186",
+        "PublicCaller$Text.class": "cdf0d383ed771fe3e146af9d515c5baa1e6cf78efcdbd2f07b7c860a2790cde6",
+        "PublicCaller.class": "5f2ccf8f616ba69f1a01f7c28df6da2ae4d323ecddaf9a19ce91e602d82397aa",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "Starts.class": "ae1b7a00ef1b6828e86c786737b60caea21101264eae5ef83b2f0f83731168ac",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U47.1",
+          "outcome": {
+            "return": "ObservationGrpcServerInterceptor beans [customMetrics = the supplied instance, grpcServerObservationInterceptor = an instance Boot created]; getBean by type throws org.springframework.beans.factory.NoUniqueBeanDefinitionException for 2 beans [customMetrics, grpcServerObservationInterceptor]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U47.2",
+          "outcome": {
+            "return": "ObservationGrpcServerInterceptor beans [grpcServerObservationInterceptor = an instance Boot created, manualObservation = the supplied instance]; getBean by type throws org.springframework.beans.factory.NoUniqueBeanDefinitionException for 2 beans [grpcServerObservationInterceptor, manualObservation]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U47.3",
+          "outcome": {
+            "return": "ObservationGrpcServerInterceptor beans [grpcServerObservationInterceptor = an instance Boot created]; getBean by type returns the bean grpcServerObservationInterceptor, an instance Boot created; the same object as getBean(\"grpcServerObservationInterceptor\"): true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U47.4",
+          "outcome": {
+            "return": "ObservationGrpcServerInterceptor beans [grpcServerObservationInterceptor = an instance Boot created]; getBean by type returns the bean grpcServerObservationInterceptor, an instance Boot created; the convention's supplier ran 0 time(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U47.5",
+          "outcome": {
+            "return": "ObservationGrpcServerInterceptor beans [customMetrics = the supplied instance, grpcServerObservationInterceptor = an instance Boot created]; getBean by type throws org.springframework.beans.factory.NoUniqueBeanDefinitionException for 2 beans [customMetrics, grpcServerObservationInterceptor]; the convention's supplier ran 0 time(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U47.6",
+          "outcome": {
+            "return": "ObservationGrpcServerInterceptor beans [grpcServerObservationInterceptor = an instance Boot created]; one call to caller.Echo/Say returned a listener: true; observations started under the names [grpc.server]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U47.1",
+          "outcome": {
+            "return": "ObservationGrpcServerInterceptor beans [customMetrics = the supplied instance]; getBean by type returns the bean customMetrics, the supplied instance"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U47.2",
+          "outcome": {
+            "return": "ObservationGrpcServerInterceptor beans [manualObservation = the supplied instance]; getBean by type returns the bean manualObservation, the supplied instance"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U47.3",
+          "outcome": {
+            "return": "ObservationGrpcServerInterceptor beans [grpcServerObservationInterceptor = an instance Boot created]; getBean by type returns the bean grpcServerObservationInterceptor, an instance Boot created; the same object as getBean(\"grpcServerObservationInterceptor\"): true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U47.4",
+          "outcome": {
+            "return": "ObservationGrpcServerInterceptor beans [grpcServerObservationInterceptor = an instance Boot created]; getBean by type returns the bean grpcServerObservationInterceptor, an instance Boot created; the convention's supplier ran 1 time(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U47.5",
+          "outcome": {
+            "return": "ObservationGrpcServerInterceptor beans [customMetrics = the supplied instance]; getBean by type returns the bean customMetrics, the supplied instance; the convention's supplier ran 0 time(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U47.6",
+          "outcome": {
+            "return": "ObservationGrpcServerInterceptor beans [grpcServerObservationInterceptor = an instance Boot created]; one call to caller.Echo/Say returned a listener: true; observations started under the names [caller.convention]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

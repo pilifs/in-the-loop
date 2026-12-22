@@ -1,0 +1,118 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "02c0fd43e7ac1e07fabbf3df6c17f883a0c08e8862ad7420d8ed377aa9bcb6ec",
+  "runtimeSha256": "3852e14f471af6159e5c1e8a83781b974eeb96be5b7fd75326ac83afee3e6e43",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "2a0a0ea3c1ffb30671c8d3c63e6c1e10bf50758436e3990059395508493fb217",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller$FactoryRecording.class": "ae48eecb2376c6ec8f12670dfefa5760182c6cdea383270db8151912444c91d7",
+        "PublicCaller.class": "df99b6e19f6789e266f3897f92ee0a92356b53256428d680e97ac5179e0081d8",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U48.1",
+          "outcome": {
+            "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; nothing was built before that; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U48.2",
+          "outcome": {
+            "return": "withCustomizer(consumer) returns another builder: true; callbacks during registration 0; the returned builder builds org.springframework.http.client.JdkClientHttpRequestFactory and the consumer has been called 1 time(s), with that factory: true; the original builder then builds another factory: true, and the consumer has been called 1 time(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U48.3",
+          "outcome": {
+            "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizers(singletonList(null)) throws java.lang.IllegalArgumentException('customizers' must not contain null elements), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U48.4",
+          "outcome": {
+            "return": "ClientHttpConnectorBuilder.jdk().withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | a lambda ClientHttpRequestFactoryBuilder.withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in ClientHttpRequestFactoryBuilder.withCustomizer, and its build(settings) ran 0 time(s) | a lambda ClientHttpConnectorBuilder.withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in ClientHttpConnectorBuilder.withCustomizer, and its build(settings) ran 0 time(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U48.5",
+          "outcome": {
+            "return": "request factory httpComponents() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory jetty() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory reactor() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory simple() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | connector httpComponents() throws java.lang.NullPointerException(no message), no cause, refused in ClientHttpConnectorBuilder.withCustomizer | connector jetty() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | connector reactor() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U48.6",
+          "outcome": {
+            "return": "on a builder that holds the customizer first, withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; withCustomizer(second) on the same builder, then build: callbacks [first, second], each with the built factory: true; the builder that holds first alone then builds another factory: true, with callbacks [first]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U48.1",
+          "outcome": {
+            "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; nothing was built before that; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U48.2",
+          "outcome": {
+            "return": "withCustomizer(consumer) returns another builder: true; callbacks during registration 0; the returned builder builds org.springframework.http.client.JdkClientHttpRequestFactory and the consumer has been called 1 time(s), with that factory: true; the original builder then builds another factory: true, and the consumer has been called 1 time(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U48.3",
+          "outcome": {
+            "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizers(singletonList(null)) throws java.lang.IllegalArgumentException('customizers' must not contain null elements), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U48.4",
+          "outcome": {
+            "return": "ClientHttpConnectorBuilder.jdk().withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | a lambda ClientHttpRequestFactoryBuilder.withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in ClientHttpRequestFactoryBuilder.withCustomizer, and its build(settings) ran 0 time(s) | a lambda ClientHttpConnectorBuilder.withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in ClientHttpConnectorBuilder.withCustomizer, and its build(settings) ran 0 time(s)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U48.5",
+          "outcome": {
+            "return": "request factory httpComponents() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory jetty() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory reactor() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory simple() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | connector httpComponents() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in ClientHttpConnectorBuilder.withCustomizer | connector jetty() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | connector reactor() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U48.6",
+          "outcome": {
+            "return": "on a builder that holds the customizer first, withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; withCustomizer(second) on the same builder, then build: callbacks [first, second], each with the built factory: true; the builder that holds first alone then builds another factory: true, with callbacks [first]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,525 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261222-121722-boot-u46-u50-customi-u50-76d73b79",
+  "title": "Review https://github.com/spring-projects/spring-boot/pull/52878 on the pinned landed change",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 13.2s, peak 277.9 MiB (estimated 10m00s, 6.0 GiB); 3 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/22/20261222-121722-boot-u46-u50-customi-u50-76d73b79.json",
+    "sha256": "4411597e186848e4f07cebf8fcf2d51a9f17a736b5a3c9efd821891ecbb9708a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261222-121722-boot-u46-u50-customi-u50-76d73b79",
+      "title": "Review https://github.com/spring-projects/spring-boot/pull/52878 on the pinned landed change",
+      "description": "Spring Boot #52878 · Pass an unlimited export timeout to OpenTelemetry",
+      "purpose": "test",
+      "workload": "generic",
+      "labels": {
+        "capability": [
+          "public:jvm"
+        ]
+      },
+      "expected": "Fresh original-JVM or checker records for the registered claims, including any first blocker.",
+      "case": "pr-spring-boot-52878-3a22611aadd9",
+      "batch": {
+        "id": "boot-u46-u50-customization-observations",
+        "row": "u50",
+        "work": "76d73b79c1db822cad696f58a3bc04ff64940e9dbaa40b57d89a241acf514b8d"
+      },
+      "submitted": {
+        "run": "single-boot-u46-u50-customization",
+        "phase": "domain",
+        "at": "2026-12-22T12:17:22Z"
+      },
+      "needs": [
+        {
+          "readiness": "d74799477f511d8f437d85f68d6c0da02ad03cca4a0728bd6747ba7c32592d10"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac"
+      ],
+      "resources": {
+        "cpus": 3,
+        "memory": "6G",
+        "duration": "10m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check registered project claims",
+          "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953 4ab951e916c005899bb5dc069685eddcfb798199a37a7f14dc50dc67a5872231",
+          "phase": "other"
+        }
+      ],
+      "outputs": [
+        "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/runs"
+      ],
+      "projectWork": {
+        "directory": "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953",
+        "key": "4ab951e916c005899bb5dc069685eddcfb798199a37a7f14dc50dc67a5872231",
+        "inputs": {
+          "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/comparison.json": "f5085ebd83ae5658e3709e05aebf441159b4761bcd2b3786bf8e7af02c9b36d3",
+          "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/plan.json": "703c4aab26c34b6b7afba11aaff18a73e2f888684eb938085b197ed010fb5493",
+          "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/handoff.json": "a94b766ed6bc53161571ded962f49f6713522475524a6d0ef7d6a4ef8e94e6ff",
+          "llm-dlc/tools/project_worker.py": "482ec8d101ef8d2d1af352545a64dff06bcec706e4ea2680efa2bd3059753b56",
+          "llm-dlc/tools/project_evidence.py": "5cb68108d853fe9efd1cf866be1217d6ffdb1fa23d83a3a5f444c6096c540228",
+          "llm-dlc/tools/project_reuse.py": "7fc5e1bee8af446bf888718b5f1f30f11c7f0e0111ccf4b760d19fdcb94dc6f9",
+          "llm-dlc/tools/case_helpers.py": "ea2b99768329fc5f654d359496d640e61b184f6beae80b8c1932ce73b0304f30",
+          "jobs/project_inputs.py": "5796d7fda8ba8668d296eb31eb5cddb6caf8344996eaac014d730299458a8873",
+          "examples/tools/targets/public_comparison.py": "f4db6d648d235537f7fe9a8d45c3f165e6844cc7926ad010936fd38cc5e21b98",
+          "examples/tools/targets/java/UpgradeObservation.java": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+          "llm-dlc/tools/project_environment.py": "70b041f9bb0bc77659e191bded2c27987b7e30da184e7fab246a71873d3769e7",
+          "llm-dlc/tools/project_routing.py": "75e95efa23e54268b7a6a1819d3541155505592b0123f9285fde5da988514b8b",
+          "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/public/comparison.json": "b4de472a58e762570c912e7384c2a55c3ca4594af624bbe0a864ff6447ff3675",
+          "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/public/runtime.json": "a1f8b7c10b2d09e1bdc26ed27609e55c9b368b3010831bb382f5c6b08d9afe37",
+          "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/public/caller/PublicCaller.java": "352d582844932ebf45f04b57b39bbf449df0d06c369eb396a5eebed95a47e4c6"
+        }
+      },
+      "format": 6
+    }
+  },
+  "sourceCommit": "e3be2a63befc4cf61b7c65dda544a187c2b442f6",
+  "runnerRoles": {
+    "source": "e3be2a63befc4cf61b7c65dda544a187c2b442f6",
+    "requiredLevel": 6,
+    "capabilities": [
+      "projectWork"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d00b722bdf2a6fd696031eeaa3c1ee439e21ce28",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      },
+      "inputs": [
+        {
+          "key": "d74799477f511d8f437d85f68d6c0da02ad03cca4a0728bd6747ba7c32592d10",
+          "bundleDigest": "cc23cb9f43addff067645da932ab4ef2b78497ab1e397335eb51044e89c1af9b",
+          "resolvedBy": {
+            "job": "20261222-113728-resolve-d74799477f51-u50-build-the-jars",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d00b722bdf2a6fd696031eeaa3c1ee439e21ce28",
+        "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+        "formatLevel": 11
+      }
+    }
+  },
+  "startedAt": "2026-12-22T12:48:23+00:00",
+  "finishedAt": "2026-12-22T12:49:22+00:00",
+  "wallSeconds": 59.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 1460675,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "f4c7e21cf73c4835b488c32b1b9e86f5",
+      "sequence": 5,
+      "active": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 2,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 3,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 4,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 3.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 84202270720
+        }
+      ]
+    },
+    "code": {
+      "digest": "f96487ae1291506bd794966737bad42648afda7578c62d4de3fbe9ced59c7dce",
+      "commit": "d00b722bdf2a6fd696031eeaa3c1ee439e21ce28",
+      "formatLevel": 11
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 291352576,
+    "wallSeconds": 13.2,
+    "cpuSeconds": 24.5,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792416256,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check registered project claims",
+      "run": "python3 llm-dlc/tools/project_worker.py verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953 4ab951e916c005899bb5dc069685eddcfb798199a37a7f14dc50dc67a5872231",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 13.04125380399637,
+        "truncated": false
+      },
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 13.243,
+      "cpuSeconds": 24.517,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 291352576,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-registered-project-claim.log",
+        "lines": 16,
+        "bytes": 6651,
+        "sha256": "039195e712945e43a534bb4a47f4e7c5fe09020064f585ae1b0470daafad0556",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "brief-variables parent U50.1 {'return': 'OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.timeout = PT2562047788015215H30M7S; Duration.parse gives 9223372036854775807 s and 0 ns; toNanos(",
+        "brief-variables parent U50.2 {'return': 'OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.tracing.export.timeout = PT2562047788015215H30M7S; Duration.parse gives 9223372036854775807 s and 0 ns; toNanos(",
+        "brief-variables parent U50.3 {'return': 'OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.otlp.timeout = PT0.25S; Duration.parse gives 0 s and 250000000 ns; toNanos() returns 250000000'}",
+        "brief-variables parent U50.4 {'return': 'OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.timeout = PT2562047788015215H30M7S handed to a context; the context failed to start; root cause j",
+        "brief-variables parent U50.5 {'return': 'OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.timeout = PT2562047788015215H30M7S handed to a context; the context failed to start; root cause j",
+        "brief-variables fix U50.1 {'return': 'OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.timeout = PT2562047H47M16.854775807S; Duration.parse gives 9223372036 s and 854775807 ns; toNanos() ",
+        "brief-variables fix U50.2 {'return': 'OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.tracing.export.timeout = PT2562047H47M16.854775807S; Duration.parse gives 9223372036 s and 854775807 ns; toNanos() ",
+        "brief-variables fix U50.3 {'return': 'OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.otlp.timeout = PT0.25S; Duration.parse gives 0 s and 250000000 ns; toNanos() returns 250000000'}",
+        "brief-variables fix U50.4 {'return': 'OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.timeout = PT2562047H47M16.854775807S handed to a context; the context started; BatchLogRecordProcess",
+        "brief-variables fix U50.5 {'return': 'OTEL_ variables of this JVM {OTEL_BLRP_EXPORT_TIMEOUT=0, OTEL_BSP_EXPORT_TIMEOUT=0, OTEL_EXPORTER_OTLP_LOGS_TIMEOUT=250}; management.opentelemetry.logging.export.timeout = PT2562047H47M16.854775807S handed to a context; the context started; BatchLogRecordProcess",
+        "exporter-timeout-zero parent U50.6 {'return': 'OTEL_ variables of this JVM {OTEL_EXPORTER_OTLP_TIMEOUT=0}; management.opentelemetry.tracing.export.otlp.timeout = PT2562047788015215H30M7S; Duration.parse gives 9223372036854775807 s and 0 ns; toNanos() throws java.lang.ArithmeticException(long overflo",
+        "exporter-timeout-zero parent U50.7 {'return': 'OTEL_ variables of this JVM {OTEL_EXPORTER_OTLP_TIMEOUT=0}; management.opentelemetry.logging.export.otlp.timeout = PT2562047788015215H30M7S handed to a context; the context failed to start; root cause java.lang.ArithmeticException(long overflow); the in",
+        "exporter-timeout-zero fix U50.6 {'return': 'OTEL_ variables of this JVM {OTEL_EXPORTER_OTLP_TIMEOUT=0}; management.opentelemetry.tracing.export.otlp.timeout = PT2562047H47M16.854775807S; Duration.parse gives 9223372036 s and 854775807 ns; toNanos() returns 9223372036854775807 | management.openteleme",
+        "exporter-timeout-zero fix U50.7 {'return': 'OTEL_ variables of this JVM {OTEL_EXPORTER_OTLP_TIMEOUT=0}; management.opentelemetry.logging.export.otlp.timeout = PT2562047H47M16.854775807S handed to a context; the context started; OtlpHttpLogRecordExporter beans 1; the exporter reports timeoutNanos=922",
+        "no-variables parent U50.8 {'return': 'OTEL_ variables of this JVM {}; management.opentelemetry.logging.export.timeout: getRequiredProperty throws java.lang.IllegalStateException | management.opentelemetry.tracing.export.timeout: getRequiredProperty throws java.lang.IllegalStateException | management",
+        "no-variables fix U50.8 {'return': 'OTEL_ variables of this JVM {}; management.opentelemetry.logging.export.timeout: getRequiredProperty throws java.lang.IllegalStateException | management.opentelemetry.tracing.export.timeout: getRequiredProperty throws java.lang.IllegalStateException | management.op"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/runs/20261222-121722-boot-u46-u50-customi-u50-76d73b79/execution.json",
+      "change": "added",
+      "bytes": 123422,
+      "sha256": "2a42955114270a5e95fbab1fe559ca1c1819c9c801a407c39828062c797bf4da",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/runs/20261222-121722-boot-u46-u50-customi-u50-76d73b79/observations.json",
+      "change": "added",
+      "bytes": 9977,
+      "sha256": "cd0f6f458d29325d9351fea25e570c51ad779966813d2109eaa17253c204bd10",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/runs/20261222-121722-boot-u46-u50-customi-u50-76d73b79/runtime.json",
+      "change": "added",
+      "bytes": 51157,
+      "sha256": "064d68a81436973c7a963ea263f9ef0c36622a0ee1493acd3d97ebbcaeb19b50",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-22T12:54:44+00:00",
+    "applied": [
+      "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/runs/20261222-121722-boot-u46-u50-customi-u50-76d73b79/execution.json",
+      "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/runs/20261222-121722-boot-u46-u50-customi-u50-76d73b79/observations.json",
+      "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/runs/20261222-121722-boot-u46-u50-customi-u50-76d73b79/runtime.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "why": null,
+    "staged": "9027091fcd5289315ba562b98a6b6ef02c4e6a5e480bce61a771b7a32181e43b",
+    "disk": {
+      "resultBytes": 233472,
+      "retainedBytes": 4031045632
+    }
+  },
+  "attempt": {
+    "id": "20261222-121722-boot-u46-u50-customi-u50-76d73b79.001.2de605",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261222-121722-boot-u46-u50-customi-u50-76d73b79/001-2de605",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "d74799477f511d8f437d85f68d6c0da02ad03cca4a0728bd6747ba7c32592d10",
+      "view": "/srv/in-the-loop/proof-data/work/20261222-121722-boot-u46-u50-customi-u50-76d73b79/20261222-121722-boot-u46-u50-customi-u50-76d73b79.001.2de605/readiness/d74799477f511d8f",
+      "env": "BOOTU46_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261222-121722-boot-u46-u50-customi-u50-76d73b79/20261222-121722-boot-u46-u50-customi-u50-76d73b79.001.2de605/readiness/d74799477f511d8f/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261222-121722-boot-u46-u50-customi-u50-76d73b79/20261222-121722-boot-u46-u50-customi-u50-76d73b79.001.2de605/readiness/d74799477f511d8f/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261222-121722-boot-u46-u50-customi-u50-76d73b79/20261222-121722-boot-u46-u50-customi-u50-76d73b79.001.2de605/readiness/d74799477f511d8f/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/c99d9e10ffbe50b85cc09881a0c16c68c87cb7075430afc125bc9b8fe4300cee",
+        "ITL_RETAINED_JARS_DIGEST": "c99d9e10ffbe50b85cc09881a0c16c68c87cb7075430afc125bc9b8fe4300cee"
+      },
+      "bundleDigest": "cc23cb9f43addff067645da932ab4ef2b78497ab1e397335eb51044e89c1af9b",
+      "receiptAt": "2026-12-22T11:48:49+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261222-113728-resolve-d74799477f51-u50-build-the-jars",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0.064,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 45.3,
+  "declared": [
+    {
+      "path": "verification/projects/spring-projects/spring-boot/52878/cfdaceca6eba4bc587ef71950ef6f9e48068babc-7af5fd93030caeb1216c75819b49ee162bf73953/runs",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 3
+      },
+      "producer": "20261222-121722-boot-u46-u50-customi-u50-76d73b79.001.2de605"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1861.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 59.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 45.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 13.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 24.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 13.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-22T12:46:19+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-22T12:48:20+00:00",
+      "admittedAt": "2026-12-22T12:48:23+00:00",
+      "startedAt": "2026-12-22T12:48:23+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 3.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 124.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261222T124922Z-323724f9a49d2e1a",
+      "outputs": "20261222T124922Z-41115595a49d8533",
+      "diff": "20261222T124922Z-565458b3c76bd19a"
+    }
+  },
+  "storage": {
+    "allocation": "20261222-121722-boot-u46-u50-customi-u50-76d73b79.001.2de605",
+    "generation": "68638ea88034731a3a7f5183a87ae83e",
+    "access": "ordinary",
+    "review": {
+      "members": 86,
+      "bytes": 2847794,
+      "allocation": "40ef3bbca86806fcff013361cf8ff910",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 327384150016,
+    "peakBytes": 4031021056,
+    "endBytes": 4031021056,
+    "retainedBytes": 4031021056,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4031000576,
+        "bytes": 4031000576,
+        "inodes": 154018
+      }
+    }
+  }
+}

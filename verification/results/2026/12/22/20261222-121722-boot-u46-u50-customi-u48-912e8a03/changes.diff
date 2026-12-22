@@ -1,0 +1,1720 @@
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/51509/fea4844b1a9893e164568957db2063460d3d3f03-f0e7cd9c5e997173bda5d13720e299833933d6dd/runs/20261222-121722-boot-u46-u50-customi-u48-912e8a03/execution.json
+@@ -0,0 +1,1188 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/spring-projects/spring-boot/pull/51509",
++  "revisions": {
++    "parent": "fea4844b1a9893e164568957db2063460d3d3f03",
++    "fix": "f0e7cd9c5e997173bda5d13720e299833933d6dd"
++  },
++  "job": "20261222-121722-boot-u46-u50-customi-u48-912e8a03",
++  "planSha256": "d5394fedcd383c029d98430da9bd86e97520c17375fa9a36265247111a69527a",
++  "handoffSha256": "703eb0a960e6c79910eebdcb7bd53279fc2711a51f45b0e469a7470a8a1654f5",
++  "rows": [
++    {
++      "claim": "U48.1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; nothing was built before that; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
++      }
++    },
++    {
++      "claim": "U48.2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "withCustomizer(consumer) returns another builder: true; callbacks during registration 0; the returned builder builds org.springframework.http.client.JdkClientHttpRequestFactory and the consumer has been called 1 time(s), with that factory: true; the original builder then builds another factory: true, and the consumer has been called 1 time(s)"
++      }
++    },
++    {
++      "claim": "U48.3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizers(singletonList(null)) throws java.lang.IllegalArgumentException('customizers' must not contain null elements), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
++      }
++    },
++    {
++      "claim": "U48.4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "ClientHttpConnectorBuilder.jdk().withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | a lambda ClientHttpRequestFactoryBuilder.withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in ClientHttpRequestFactoryBuilder.withCustomizer, and its build(settings) ran 0 time(s) | a lambda ClientHttpConnectorBuilder.withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in ClientHttpConnectorBuilder.withCustomizer, and its build(settings) ran 0 time(s)"
++      }
++    },
++    {
++      "claim": "U48.5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "request factory httpComponents() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory jetty() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory reactor() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory simple() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | connector httpComponents() throws java.lang.NullPointerException(no message), no cause, refused in ClientHttpConnectorBuilder.withCustomizer | connector jetty() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | connector reactor() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers"
++      }
++    },
++    {
++      "claim": "U48.6",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "on a builder that holds the customizer first, withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; withCustomizer(second) on the same builder, then build: callbacks [first, second], each with the built factory: true; the builder that holds first alone then builds another factory: true, with callbacks [first]"
++      }
++    },
++    {
++      "claim": "U48.1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; nothing was built before that; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
++      }
++    },
++    {
++      "claim": "U48.2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "withCustomizer(consumer) returns another builder: true; callbacks during registration 0; the returned builder builds org.springframework.http.client.JdkClientHttpRequestFactory and the consumer has been called 1 time(s), with that factory: true; the original builder then builds another factory: true, and the consumer has been called 1 time(s)"
++      }
++    },
++    {
++      "claim": "U48.3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizers(singletonList(null)) throws java.lang.IllegalArgumentException('customizers' must not contain null elements), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
++      }
++    },
++    {
++      "claim": "U48.4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "ClientHttpConnectorBuilder.jdk().withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | a lambda ClientHttpRequestFactoryBuilder.withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in ClientHttpRequestFactoryBuilder.withCustomizer, and its build(settings) ran 0 time(s) | a lambda ClientHttpConnectorBuilder.withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in ClientHttpConnectorBuilder.withCustomizer, and its build(settings) ran 0 time(s)"
++      }
++    },
++    {
++      "claim": "U48.5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "request factory httpComponents() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory jetty() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory reactor() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory simple() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | connector httpComponents() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in ClientHttpConnectorBuilder.withCustomizer | connector jetty() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | connector reactor() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers"
++      }
++    },
++    {
++      "claim": "U48.6",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "on a builder that holds the customizer first, withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; withCustomizer(second) on the same builder, then build: callbacks [first, second], each with the built factory: true; the builder that holds first alone then builds another factory: true, with callbacks [first]"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "U48.1",
++      "U48.2",
++      "U48.3",
++      "U48.4",
++      "U48.5",
++      "U48.6"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "vendor": "Eclipse Adoptium"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "b6292c3b197ad250ce5b64b00a38fdb4621e6220a7e601a1ae6430457aed2075",
++        "jobReceiptSha256": "ff5f03a086113154daf81b45c5464ac4146f99b9cf65383425e39243889b901a",
++        "revisions": {
++          "parent": "fea4844b1a9893e164568957db2063460d3d3f03",
++          "fix": "f0e7cd9c5e997173bda5d13720e299833933d6dd"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "landed-tests",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "vendor": "Eclipse Adoptium"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "b6292c3b197ad250ce5b64b00a38fdb4621e6220a7e601a1ae6430457aed2075",
++        "jobReceiptSha256": "ff5f03a086113154daf81b45c5464ac4146f99b9cf65383425e39243889b901a",
++        "revisions": {
++          "parent": "fea4844b1a9893e164568957db2063460d3d3f03",
++          "fix": "f0e7cd9c5e997173bda5d13720e299833933d6dd"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpathFrom": {
++    "runtime": {
++      "receipt": "b6292c3b197ad250ce5b64b00a38fdb4621e6220a7e601a1ae6430457aed2075",
++      "module": "module/spring-boot-http-client",
++      "scope": "testRuntimeClasspath",
++      "exceptions": []
++    }
++  },
++  "retainedArtifacts": {
++    "reused": true,
++    "digest": "1275fc37cf8ecfd85197ea4fd3071607440bd5d7e7d0ef0de6e12c46ad854bfe"
++  },
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "708b83ad49b08cb9e3293a652cf866a2ef8aa41b36a31e60445d79b28c2e69e0",
++    "fields": {
++      "plan": "7fc78b181cd8cfbaf34b50d6643621b47319ede7a15532bbf8d67068d46f8fcd",
++      "handoff": "3aaa7cde3f0cecf649f213859d326e26183e01805c8ba45195f5e9e095d2caa8",
++      "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
++      "orderedClasspaths": "06ff7a07e3b76441cd3d6664fd52cdb0875eee345b69c590eaed1883e57a7cd2",
++      "caller": "5de9486a2337fa9561b4123e825cf267a12b21c5d89403c680b157f0b8228380",
++      "inputs": "2a4dfbd6dcafdd959bee42cea8b04653bd1ecf6007abffceaec5b174c086f35d",
++      "runtime": "3da7e755fbf626643cc8ad00142f3494f3f9d3e2e344e3729564b76f34636003",
++      "classOrigins": "f642bb8754ac1f2ce6c97f83e69c2bd364f8c2de85286258f567d06f272dd8e3",
++      "measurement": "db6bd1c0b685ccb583434092dc835bbcb1b4c5b113d2da48fa9ceb7a7f9cbd72"
++    },
++    "records": {
++      "observations.json": "71113876b22a37491684160c3b60e78d41e2ed366e6362d50c1c0d6368c350c1",
++      "runtime.json": "3852e14f471af6159e5c1e8a83781b974eeb96be5b7fd75326ac83afee3e6e43"
++    }
++  },
++  "classpath": {
++    "runtime": {
++      "fix": [
++        {
++          "file": "fix/spring-boot-http-client-4.0.9-SNAPSHOT.jar",
++          "sha256": "b3e5c4d171a7c0057b71ce21c4c1eab38573ab8ed273ee96a639b88997621038"
++        },
++        {
++          "file": "fix/spring-boot-test-support-4.0.9-SNAPSHOT.jar",
++          "sha256": "531efb8893cccca0bfe8b0a4ec015bfc49a13a2065fb2bcea325f76423c74162"
++        },
++        {
++          "file": "fix/spring-boot-http-converter-4.0.9-SNAPSHOT.jar",
++          "sha256": "c74e569e28dfd01d8afdfb41f3e00a69b0b76e5d2c83116bfedcb328527baea7"
++        },
++        {
++          "file": "fix/spring-boot-autoconfigure-4.0.9-SNAPSHOT.jar",
++          "sha256": "1dd2e1f76b03bc68ad25b75116dcd878e602971edcdf988ebea2134eb02fe30f"
++        },
++        {
++          "file": "fix/spring-boot-micrometer-metrics-4.0.9-SNAPSHOT.jar",
++          "sha256": "10d0c0697d877523607968348a3586a86f3e166f9250052935f278a446fec7ca"
++        },
++        {
++          "file": "fix/spring-boot-test-4.0.9-SNAPSHOT.jar",
++          "sha256": "b505bf903a081e704bbe216621879b0f0954e41469e2a7984342a5b61da779a6"
++        },
++        {
++          "file": "fix/spring-boot-micrometer-observation-4.0.9-SNAPSHOT.jar",
++          "sha256": "c80bec4a8a6cbeb4377d4ab72339be4b79a8080b3b1e3a21284b7bca1856c07c"
++        },
++        {
++          "file": "fix/spring-boot-reactor-netty-4.0.9-SNAPSHOT.jar",
++          "sha256": "9f3b313d6105f598328da8d41d17c12367fb9f83957c124e12e4ed5e6f8eb9c6"
++        },
++        {
++          "file": "fix/spring-boot-tomcat-4.0.9-SNAPSHOT.jar",
++          "sha256": "f2a46dd7c6c985cc866d00e6119a7a09e363b5493fc71218edd911bc5f96068e"
++        },
++        {
++          "file": "fix/spring-boot-web-server-4.0.9-SNAPSHOT.jar",
++          "sha256": "d8db1f2e58b13f37aab0c313f15a03456ba5a6ee54ededf58c9246134f3d0aed"
++        },
++        {
++          "file": "fix/spring-boot-netty-4.0.9-SNAPSHOT.jar",
++          "sha256": "fc7cb5363be5a55f7199c05f0e80fe937907c7008feb19d33f5dc3e1a932f413"
++        },
++        {
++          "file": "fix/spring-boot-4.0.9-SNAPSHOT.jar",
++          "sha256": "c7b9bc3fef94a0739b3dc937e950479b33e6cc0bd58766e9ad1bd05bbc6500a8"
++        },
++        {
++          "file": "dependencies/spring-webflux-7.0.9.jar",
++          "sha256": "70ce35b3b507c2b5711daf78afccdb5d78142fdd3fc1ad0790257655bd6794da"
++        },
++        {
++          "file": "dependencies/spring-web-7.0.9.jar",
++          "sha256": "941ced476427bde2533872f293da535fd0258de3f3a650a7f1bfe01ed2927302"
++        },
++        {
++          "file": "dependencies/httpclient5-5.5.2.jar",
++          "sha256": "5aec3f3447ec816e593e380b59fbe3e42083318af6b215bc177386f7742f6146"
++        },
++        {
++          "file": "dependencies/httpcore5-reactive-5.3.6.jar",
++          "sha256": "cbb95ca1c49c92b85dfd50a98d3b68c8d19d89b89765a9bc9b99221ad72500bf"
++        },
++        {
++          "file": "dependencies/jetty-reactive-httpclient-4.1.5.jar",
++          "sha256": "4b6d69da870cc6c7b22bba5d5d7d93e104eaeee25bbf1076d38976d6aae33087"
++        },
++        {
++          "file": "dependencies/jetty-client-12.1.12.jar",
++          "sha256": "d3888e13a893faafda80863c4ef8ea6f9fc3d4a59435997a600407c2d8b2b3d6"
++        },
++        {
++          "file": "dependencies/micrometer-observation-test-1.16.7.jar",
++          "sha256": "f633d45824cc7ee9a39610c0ed29ff79b6a235bbe756c8ce0a885c3991964fca"
++        },
++        {
++          "file": "dependencies/junit-jupiter-6.0.3.jar",
++          "sha256": "784b65815f479a0c99a9d3a573b142e2a525efb6025d97f751b19e72f90aeda3"
++        },
++        {
++          "file": "dependencies/mockito-junit-jupiter-5.20.0.jar",
++          "sha256": "fd6c703c2b00b914f3adbc27b18077a708f3d6992f19242c444e737c6cce024e"
++        },
++        {
++          "file": "dependencies/junit-jupiter-engine-6.0.3.jar",
++          "sha256": "1e2fab61ad27ea08fc7c70dd9677cf8c6d1ae5434d42dcfdd633b12c7e7c04d0"
++        },
++        {
++          "file": "dependencies/junit-jupiter-params-6.0.3.jar",
++          "sha256": "cf2947e2302b9f8c8a059259a277881c1cadae8fbc2514c16a925cfeb7beb2e5"
++        },
++        {
++          "file": "dependencies/junit-jupiter-api-6.0.3.jar",
++          "sha256": "d655d7e6f0c7ae07f10a2f3bbaaebb6d30e9b26204a068ad9e9b3950aa28792c"
++        },
++        {
++          "file": "dependencies/junit-platform-engine-6.0.3.jar",
++          "sha256": "491e9e4f745f161b8a8e4186a1a7c6a450ea12c70930c9aedae427215301d947"
++        },
++        {
++          "file": "dependencies/junit-platform-commons-6.0.3.jar",
++          "sha256": "39f262d09c3d52719fe0b77f080e90a3695e285d779a41b232e17963ae5da200"
++        },
++        {
++          "file": "dependencies/junit-platform-launcher-6.0.3.jar",
++          "sha256": "315608372e4dc44bca0ccb3ae8a07ecc206b3367033fa05748a03ccd563f1301"
++        },
++        {
++          "file": "dependencies/logback-classic-1.5.38.jar",
++          "sha256": "afb439c61fa287c9e1925523b13baab03617e724406a389d48b61c2c3e46b700"
++        },
++        {
++          "file": "dependencies/spring-context-7.0.9.jar",
++          "sha256": "7552a2fcfa30cea53eb14d7a65a7a8e1b1dd82e832a7164fb7e6fb105f438858"
++        },
++        {
++          "file": "dependencies/spring-core-test-7.0.9.jar",
++          "sha256": "227f9034cf4b70d68a1c537cd5a2f18612a6243d16d40ce6af3419c1006cd4b4"
++        },
++        {
++          "file": "dependencies/spring-test-7.0.9.jar",
++          "sha256": "6ce8fc116f5d309b9ac50a6738bd1b15ea4012a4a5563c0ee89b795bfc9af0dc"
++        },
++        {
++          "file": "dependencies/spring-aop-7.0.9.jar",
++          "sha256": "b8c5d6bfcb1f4993f2cc124f7ab7fac40edf5256b9e43c2f7250a733cb5510e9"
++        },
++        {
++          "file": "dependencies/spring-beans-7.0.9.jar",
++          "sha256": "ff218b827a25c9e8929b0cd56dfb56916cea9d5b669ed97dc7cb262508ff548b"
++        },
++        {
++          "file": "dependencies/spring-expression-7.0.9.jar",
++          "sha256": "046434c40f43819729b9b1db0e6c659dfa68184c1c2c2efa5f7b3a5b27c4e2e2"
++        },
++        {
++          "file": "dependencies/spring-core-7.0.9.jar",
++          "sha256": "5195f4722699b39878d99a832549fe65df2890b159d063b88fff31b1ca65ae36"
++        },
++        {
++          "file": "dependencies/maven-resolver-supplier-1.9.27.jar",
++          "sha256": "2da980ca88e8e15f2951a32a50768f0a5e202f075718f8ddbd558123e8594dcd"
++        },
++        {
++          "file": "dependencies/maven-resolver-provider-3.9.13.jar",
++          "sha256": "a487fcf3f8212ab1830004eda4907cad51b6e218625edab5e1424b07a78cfef6"
++        },
++        {
++          "file": "dependencies/maven-model-builder-3.9.13.jar",
++          "sha256": "58c9bd23281da49f66ffa55184aad62329e6f26deddb2f626b533406d66ef4eb"
++        },
++        {
++          "file": "dependencies/maven-resolver-impl-1.9.27.jar",
++          "sha256": "295d48ea2a8bb3aef51888967f105fb6251997d111f13c32d28919fd9b1c951e"
++        },
++        {
++          "file": "dependencies/maven-resolver-connector-basic-1.9.27.jar",
++          "sha256": "3bd98e3a426f9adcae39e3786db229e2be77e08a743ecd9be15c5ed77be3a625"
++        },
++        {
++          "file": "dependencies/maven-resolver-transport-file-1.9.27.jar",
++          "sha256": "3988261bd31e2e79eda802b3971992fce44756b0029557a05c7b871d3c3ddef7"
++        },
++        {
++          "file": "dependencies/maven-resolver-transport-http-1.9.27.jar",
++          "sha256": "723f3d9d717a693d0aac589e266b995f76e9c63edd48ecc8a0cf9e86a77e459c"
++        },
++        {
++          "file": "dependencies/maven-resolver-spi-1.9.27.jar",
++          "sha256": "1cab02f45bc58d5f4d8e084eaf032f13ea1a5fc9021d8bd74f8360ebb6593e5a"
++        },
++        {
++          "file": "dependencies/maven-resolver-util-1.9.27.jar",
++          "sha256": "74a12548f0d6aad13c728666288c1e81201c24bd05bb4e4ec8c1558517b379a7"
++        },
++        {
++          "file": "dependencies/maven-resolver-api-1.9.27.jar",
++          "sha256": "a895d222283666a7320ddc76615e2e93a41fabd93ce9a6bf9ddee39272bb87b4"
++        },
++        {
++          "file": "dependencies/micrometer-core-1.16.7.jar",
++          "sha256": "6a1971bc92310cf8e387118a79d0b9146695d6f8d89d03990e180f9dcb374284"
++        },
++        {
++          "file": "dependencies/reactor-netty-http-1.3.7.jar",
++          "sha256": "f351ff98022e1b73dd93aa59283c3e69cdbb11e21ba217bed732cc0a7d9b83fa"
++        },
++        {
++          "file": "dependencies/tomcat-embed-core-11.0.24.jar",
++          "sha256": "e7b966dcaac8c5ffa4f10e44031ebf5b71f2123560c08ac8b7120028615aea08"
++        },
++        {
++          "file": "dependencies/jakarta.annotation-api-3.0.0.jar",
++          "sha256": "b01f55552284cfb149411e64eabca75e942d26d2e1786b32914250e4330afaa2"
++        },
++        {
++          "file": "dependencies/json-path-2.10.0.jar",
++          "sha256": "890daa95dd3892d34d9fabc27cd5153656e6f369358625c88f4dc7b79cbd6c5a"
++        },
++        {
++          "file": "dependencies/assertj-core-3.27.7.jar",
++          "sha256": "c4a445426c3c2861666863b842cc4ec7bbb1c4226fefd370b6d2fe83d6c4ff0f"
++        },
++        {
++          "file": "dependencies/awaitility-4.3.0.jar",
++          "sha256": "ee58568ea5945dcf988551501655183dc184e23e45a8e013fdfd9036194e6f7b"
++        },
++        {
++          "file": "dependencies/hamcrest-library-3.0.jar",
++          "sha256": "9d084005ad1dfbb3b020039c89f496e66d3fc0431e8eab6b5a497406013d09bb"
++        },
++        {
++          "file": "dependencies/hamcrest-core-3.0.jar",
++          "sha256": "b78a3a81692f421cc01fc17ded9a45e9fb6f3949c712f8ec4d01da6b8c06bc6e"
++        },
++        {
++          "file": "dependencies/mockito-core-5.20.0.jar",
++          "sha256": "d1a96d252128d3a4247cfd8a2e76412efa3cc103977be17933c942117a24f374"
++        },
++        {
++          "file": "dependencies/jsonassert-1.5.3.jar",
++          "sha256": "719095c07d4203961320da593441d8b3b643c18eb1d81aa98ea933bb7eb351ba"
++        },
++        {
++          "file": "dependencies/jakarta.inject-api-2.0.1.jar",
++          "sha256": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c"
++        },
++        {
++          "file": "dependencies/byte-buddy-1.17.8.jar",
++          "sha256": "2b5ddc8c1f4234bdb7cb45338a8e10a13e0e3ca473e91d5d821d681127ea8ba1"
++        },
++        {
++          "file": "dependencies/byte-buddy-agent-1.17.8.jar",
++          "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
++        },
++        {
++          "file": "dependencies/commons-codec-1.19.0.jar",
++          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++        },
++        {
++          "file": "dependencies/commons-logging-1.3.6.jar",
++          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
++        },
++        {
++          "file": "dependencies/gson-2.13.2.jar",
++          "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
++        },
++        {
++          "file": "dependencies/hamcrest-3.0.jar",
++          "sha256": "5d66b6a4a680755cb6ed7cb104fa7835ef644667586ff0737adeb977c39ecdbc"
++        },
++        {
++          "file": "dependencies/httpclient-4.5.14.jar",
++          "sha256": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6"
++        },
++        {
++          "file": "dependencies/httpcore-4.4.16.jar",
++          "sha256": "6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f"
++        },
++        {
++          "file": "dependencies/httpcore5-h2-5.3.6.jar",
++          "sha256": "479a8aa5e6f99030a2a446a68d1f62320698932746f811fc656a1ea06b94184d"
++        },
++        {
++          "file": "dependencies/httpcore5-5.3.6.jar",
++          "sha256": "8fb4528d3e970aca440523a1bd698a389fa710ecfea4c5c6096698b86d1669ce"
++        },
++        {
++          "file": "dependencies/json-smart-2.6.0.jar",
++          "sha256": "1ae4b561458afb540be8ec5c6dbb4f2e715a319a7ae64854998aaf924770d61b"
++        },
++        {
++          "file": "dependencies/micrometer-observation-1.16.7.jar",
++          "sha256": "74f9e4d51ef30c141de8a2409879282e572eef98665e033e8922c2fbee16862d"
++        },
++        {
++          "file": "dependencies/micrometer-commons-1.16.7.jar",
++          "sha256": "cd1ad64a94650a2ed3988a4ab48c9a7fad40c4986a81e328194dd757b5170273"
++        },
++        {
++          "file": "dependencies/reactor-netty-core-1.3.7.jar",
++          "sha256": "8bf232cbaef9ee7445adecc714999aa8ccc8f027d00d881a686cc99c1a4952e9"
++        },
++        {
++          "file": "dependencies/reactor-core-3.8.7.jar",
++          "sha256": "9a5f1bfc5ad0416a410ff63beaa279cc30c2da3ae9b111a678c83c99298a1551"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/logback-core-1.5.38.jar",
++          "sha256": "a855a0fc97b1d06f4efb1c3bba5ebd0eb508d8b58e68e89e4bbc23a85135c883"
++        },
++        {
++          "file": "dependencies/reactive-streams-1.0.4.jar",
++          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++        },
++        {
++          "file": "dependencies/maven-resolver-named-locks-1.9.27.jar",
++          "sha256": "b39ecd4da98fdac5068e6f5d16910a71f4e4d48e95e17d107f6603e18f2b3fdf"
++        },
++        {
++          "file": "dependencies/jetty-alpn-client-12.1.12.jar",
++          "sha256": "24a38f8a33903ffc9379a22982bb66f0d0b27d1a932ebe7eed323f91353a4513"
++        },
++        {
++          "file": "dependencies/jetty-compression-gzip-12.1.12.jar",
++          "sha256": "71315ebfed13187554daaa7fdc41b143f7d3eebdebc8b230b41a96bcb1bc7d04"
++        },
++        {
++          "file": "dependencies/jetty-compression-common-12.1.12.jar",
++          "sha256": "a563077b2d760022fc0de241fec29ebd5b31ed629060235c395b0389f304a148"
++        },
++        {
++          "file": "dependencies/jetty-http-12.1.12.jar",
++          "sha256": "5476e16ef7e28883dba3669ee06491021e4a9aeba9a76f901a3f5c2bb5252a3e"
++        },
++        {
++          "file": "dependencies/jetty-io-12.1.12.jar",
++          "sha256": "a809a6a534adccfaa08bca94aa54328e3ac858973ccddbda770f7e9e0f5099fc"
++        },
++        {
++          "file": "dependencies/jetty-util-12.1.12.jar",
++          "sha256": "f6fbfa61cfcca032ff82ad8ff3b66a14374047f15486521dbc89a6c0df19ccf2"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.18.jar",
++          "sha256": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55"
++        },
++        {
++          "file": "dependencies/netty-codec-http2-4.2.17.Final.jar",
++          "sha256": "450af97424cf58d2d72ad4d476d9e290f2fdf69fa181c289a6e6dd176bb86a7b"
++        },
++        {
++          "file": "dependencies/netty-codec-http3-4.2.17.Final.jar",
++          "sha256": "9fcf9873e31b2899c407b42d320aaf6afeb69807e63d9a865c391b4339fa24c7"
++        },
++        {
++          "file": "dependencies/netty-handler-proxy-4.2.17.Final.jar",
++          "sha256": "94089bea6ba6f3248725f2bf233aa2bc70ac1547c21b9bdfc7548f710a845aa0"
++        },
++        {
++          "file": "dependencies/netty-codec-http-4.2.17.Final.jar",
++          "sha256": "a5bde91ac82ab90579df6559c0bd7ea6ae37460e3f18116ab4122194283b3669"
++        },
++        {
++          "file": "dependencies/netty-resolver-dns-native-macos-4.2.17.Final-osx-x86_64.jar",
++          "sha256": "69ba9124d88cde3c5d96237aabd7cadcdf416200e52f2933c275863d5ee8831e"
++        },
++        {
++          "file": "dependencies/netty-resolver-dns-classes-macos-4.2.17.Final.jar",
++          "sha256": "e5708301fe173ce03d31f1a76ac0682d0a7b955451c968314a13e661855b33c5"
++        },
++        {
++          "file": "dependencies/netty-resolver-dns-4.2.17.Final.jar",
++          "sha256": "d332481c22136a68c2ee9e45e86212174932587d93a5dd4d201e196828bf9f91"
++        },
++        {
++          "file": "dependencies/netty-transport-native-epoll-4.2.17.Final-linux-x86_64.jar",
++          "sha256": "c295b1d7f46e3c7375c93fa4c8abcc3944398c5e4eb53e31587cbbf0bf559d4f"
++        },
++        {
++          "file": "dependencies/netty-codec-compression-4.2.17.Final.jar",
++          "sha256": "425b287a1f36986a5c8edd76379a49decdf99d284f3454f3fa607a073bfb2c18"
++        },
++        {
++          "file": "dependencies/netty-codec-native-quic-4.2.17.Final-linux-x86_64.jar",
++          "sha256": "9225b069850e2238126359b6d3ad00df1c8c528ce5123682b8090c09ec37bdbf"
++        },
++        {
++          "file": "dependencies/netty-codec-native-quic-4.2.17.Final-linux-aarch_64.jar",
++          "sha256": "350ba4c87cb8d2066d895f511605e1479da2c25e2bf5c2cf5dcb4cd34fcaae75"
++        },
++        {
++          "file": "dependencies/netty-codec-native-quic-4.2.17.Final-osx-x86_64.jar",
++          "sha256": "d8c48589adfafd798d1c4b3996d9b19dc7bd9f1785524b821388e2db73a52dd2"
++        },
++        {
++          "file": "dependencies/netty-codec-native-quic-4.2.17.Final-osx-aarch_64.jar",
++          "sha256": "a6b5bee555259e6b955ecc45f0425a000332d35d545a9a97e5730f0e939c0065"
++        },
++        {
++          "file": "dependencies/netty-codec-native-quic-4.2.17.Final-windows-x86_64.jar",
++          "sha256": "1540888c76d55eff98899d7f1cd109fddda137992e170ee4096871886e15f4b8"
++        },
++        {
++          "file": "dependencies/netty-codec-classes-quic-4.2.17.Final.jar",
++          "sha256": "542e718fdd8fa4f6d57bef9f91a5fa01200940cb8b381fd4c21fb5c170276c71"
++        },
++        {
++          "file": "dependencies/netty-handler-4.2.17.Final.jar",
++          "sha256": "4df11c7520b556c5e2c84b939182699d48fcbb09e97a6bb5e1c0b6835227d126"
++        },
++        {
++          "file": "dependencies/netty-codec-dns-4.2.17.Final.jar",
++          "sha256": "394f4649a824683735f28b299d0a48caff059ae30e654e2abf8b3f392af4d374"
++        },
++        {
++          "file": "dependencies/netty-codec-socks-4.2.17.Final.jar",
++          "sha256": "6b5760cc512cee1f7515e25010892471f3995045f84cd6c1d1b6e6cee534733c"
++        },
++        {
++          "file": "dependencies/netty-codec-base-4.2.17.Final.jar",
++          "sha256": "3b92bc3b7d231fa6f4889b2b9281cae6b634428b8121fb1b9b5fccba1543d352"
++        },
++        {
++          "file": "dependencies/netty-transport-classes-epoll-4.2.17.Final.jar",
++          "sha256": "4e21d8a2e3429d9de967a716d58119f57585786bd2f7213bf5b27770425269de"
++        },
++        {
++          "file": "dependencies/netty-transport-native-unix-common-4.2.17.Final.jar",
++          "sha256": "e01aa467b9104de54a57c08c290f70b22e53ec97cf5583c87c112170ef5832cc"
++        },
++        {
++          "file": "dependencies/netty-transport-4.2.17.Final.jar",
++          "sha256": "d2409ce3a735cbab4188d0ea5d82abed823a6a07a8389f49af4a9e1243a562bc"
++        },
++        {
++          "file": "dependencies/netty-buffer-4.2.17.Final.jar",
++          "sha256": "0d249178ec0204b35a6ad3e5ac8a6c2ecb3eb496c6cdae40b8eca4fa3cb6a0c7"
++        },
++        {
++          "file": "dependencies/netty-resolver-4.2.17.Final.jar",
++          "sha256": "7a4b599b9c0c29a505d3b7311f142df883fb27d0f67495a7cbaf533b0e456623"
++        },
++        {
++          "file": "dependencies/netty-common-4.2.17.Final.jar",
++          "sha256": "502aae2a6680e9bca3558a3fa098f06dc4d87340b8b714e925a6d690871c092a"
++        },
++        {
++          "file": "dependencies/android-json-0.0.20131108.vaadin1.jar",
++          "sha256": "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79"
++        },
++        {
++          "file": "dependencies/maven-model-3.9.13.jar",
++          "sha256": "2aa59f0571c3d6de88d290a3e97aec6174ca0ce68522c58bcd17920a25b2aa7e"
++        },
++        {
++          "file": "dependencies/maven-repository-metadata-3.9.13.jar",
++          "sha256": "44ea1cc9f67dbc8719784ff8a46c5c3a3e3a325d692409b76940849b5009a9f0"
++        },
++        {
++          "file": "dependencies/maven-artifact-3.9.13.jar",
++          "sha256": "0f36114d92c38ab18413b2487372a2eed4fdbd91b201cf01f720772857faf2c8"
++        },
++        {
++          "file": "dependencies/plexus-utils-3.6.0.jar",
++          "sha256": "27ef130e32c236090e408fb5498d94cb9ea26d14070fb1c8985d607b62d098d1"
++        },
++        {
++          "file": "dependencies/plexus-interpolation-1.29.jar",
++          "sha256": "088d444dbcedfb384630d8686697ece3c401d6f33c8f8b3aa7259ea1c6996878"
++        },
++        {
++          "file": "dependencies/maven-builder-support-3.9.13.jar",
++          "sha256": "c7f268dcf1a44cb4b37d44bd3ec2da074578978e2d1d0280116bed38cbe7c645"
++        },
++        {
++          "file": "dependencies/accessors-smart-2.6.0.jar",
++          "sha256": "222c9f547bb20a99fc486403a398352d1306fb671b38abd7ecab6401df170e61"
++        },
++        {
++          "file": "dependencies/asm-9.9.1.jar",
++          "sha256": "6f3828a215c920059a5efa2fb55c233d6c54ec5cadca99ce1b1bdd10077c7ddd"
++        },
++        {
++          "file": "dependencies/HdrHistogram-2.2.2.jar",
++          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
++        },
++        {
++          "file": "dependencies/LatencyUtils-2.0.3.jar",
++          "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec"
++        },
++        {
++          "file": "dependencies/objenesis-3.3.jar",
++          "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++        },
++        {
++          "file": "dependencies/qdox-2.2.0.jar",
++          "sha256": "c260c3230b2340af97d54bf01f7f67ebc57c901922736c881bb11cb981302be2"
++        },
++        {
++          "file": "dependencies/error_prone_annotations-2.41.0.jar",
++          "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
++        },
++        {
++          "file": "dependencies/opentest4j-1.3.0.jar",
++          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/spring-boot-http-client-4.0.9-SNAPSHOT.jar",
++          "sha256": "ce6d0b6cf0c0f1492e78b31f346bd352b8e6682e3ef7b987441f1aee9ac12969"
++        },
++        {
++          "file": "parent/spring-boot-test-support-4.0.9-SNAPSHOT.jar",
++          "sha256": "531efb8893cccca0bfe8b0a4ec015bfc49a13a2065fb2bcea325f76423c74162"
++        },
++        {
++          "file": "parent/spring-boot-http-converter-4.0.9-SNAPSHOT.jar",
++          "sha256": "c74e569e28dfd01d8afdfb41f3e00a69b0b76e5d2c83116bfedcb328527baea7"
++        },
++        {
++          "file": "parent/spring-boot-autoconfigure-4.0.9-SNAPSHOT.jar",
++          "sha256": "1dd2e1f76b03bc68ad25b75116dcd878e602971edcdf988ebea2134eb02fe30f"
++        },
++        {
++          "file": "parent/spring-boot-micrometer-metrics-4.0.9-SNAPSHOT.jar",
++          "sha256": "10d0c0697d877523607968348a3586a86f3e166f9250052935f278a446fec7ca"
++        },
++        {
++          "file": "parent/spring-boot-test-4.0.9-SNAPSHOT.jar",
++          "sha256": "b505bf903a081e704bbe216621879b0f0954e41469e2a7984342a5b61da779a6"
++        },
++        {
++          "file": "parent/spring-boot-micrometer-observation-4.0.9-SNAPSHOT.jar",
++          "sha256": "c80bec4a8a6cbeb4377d4ab72339be4b79a8080b3b1e3a21284b7bca1856c07c"
++        },
++        {
++          "file": "parent/spring-boot-reactor-netty-4.0.9-SNAPSHOT.jar",
++          "sha256": "9f3b313d6105f598328da8d41d17c12367fb9f83957c124e12e4ed5e6f8eb9c6"
++        },
++        {
++          "file": "parent/spring-boot-tomcat-4.0.9-SNAPSHOT.jar",
++          "sha256": "f2a46dd7c6c985cc866d00e6119a7a09e363b5493fc71218edd911bc5f96068e"
++        },
++        {
++          "file": "parent/spring-boot-web-server-4.0.9-SNAPSHOT.jar",
++          "sha256": "d8db1f2e58b13f37aab0c313f15a03456ba5a6ee54ededf58c9246134f3d0aed"
++        },
++        {
++          "file": "parent/spring-boot-netty-4.0.9-SNAPSHOT.jar",
++          "sha256": "fc7cb5363be5a55f7199c05f0e80fe937907c7008feb19d33f5dc3e1a932f413"
++        },
++        {
++          "file": "parent/spring-boot-4.0.9-SNAPSHOT.jar",
++          "sha256": "c7b9bc3fef94a0739b3dc937e950479b33e6cc0bd58766e9ad1bd05bbc6500a8"
++        },
++        {
++          "file": "dependencies/spring-webflux-7.0.9.jar",
++          "sha256": "70ce35b3b507c2b5711daf78afccdb5d78142fdd3fc1ad0790257655bd6794da"
++        },
++        {
++          "file": "dependencies/spring-web-7.0.9.jar",
++          "sha256": "941ced476427bde2533872f293da535fd0258de3f3a650a7f1bfe01ed2927302"
++        },
++        {
++          "file": "dependencies/httpclient5-5.5.2.jar",
++          "sha256": "5aec3f3447ec816e593e380b59fbe3e42083318af6b215bc177386f7742f6146"
++        },
++        {
++          "file": "dependencies/httpcore5-reactive-5.3.6.jar",
++          "sha256": "cbb95ca1c49c92b85dfd50a98d3b68c8d19d89b89765a9bc9b99221ad72500bf"
++        },
++        {
++          "file": "dependencies/jetty-reactive-httpclient-4.1.5.jar",
++          "sha256": "4b6d69da870cc6c7b22bba5d5d7d93e104eaeee25bbf1076d38976d6aae33087"
++        },
++        {
++          "file": "dependencies/jetty-client-12.1.12.jar",
++          "sha256": "d3888e13a893faafda80863c4ef8ea6f9fc3d4a59435997a600407c2d8b2b3d6"
++        },
++        {
++          "file": "dependencies/micrometer-observation-test-1.16.7.jar",
++          "sha256": "f633d45824cc7ee9a39610c0ed29ff79b6a235bbe756c8ce0a885c3991964fca"
++        },
++        {
++          "file": "dependencies/junit-jupiter-6.0.3.jar",
++          "sha256": "784b65815f479a0c99a9d3a573b142e2a525efb6025d97f751b19e72f90aeda3"
++        },
++        {
++          "file": "dependencies/mockito-junit-jupiter-5.20.0.jar",
++          "sha256": "fd6c703c2b00b914f3adbc27b18077a708f3d6992f19242c444e737c6cce024e"
++        },
++        {
++          "file": "dependencies/junit-jupiter-engine-6.0.3.jar",
++          "sha256": "1e2fab61ad27ea08fc7c70dd9677cf8c6d1ae5434d42dcfdd633b12c7e7c04d0"
++        },
++        {
++          "file": "dependencies/junit-jupiter-params-6.0.3.jar",
++          "sha256": "cf2947e2302b9f8c8a059259a277881c1cadae8fbc2514c16a925cfeb7beb2e5"
++        },
++        {
++          "file": "dependencies/junit-jupiter-api-6.0.3.jar",
++          "sha256": "d655d7e6f0c7ae07f10a2f3bbaaebb6d30e9b26204a068ad9e9b3950aa28792c"
++        },
++        {
++          "file": "dependencies/junit-platform-engine-6.0.3.jar",
++          "sha256": "491e9e4f745f161b8a8e4186a1a7c6a450ea12c70930c9aedae427215301d947"
++        },
++        {
++          "file": "dependencies/junit-platform-commons-6.0.3.jar",
++          "sha256": "39f262d09c3d52719fe0b77f080e90a3695e285d779a41b232e17963ae5da200"
++        },
++        {
++          "file": "dependencies/junit-platform-launcher-6.0.3.jar",
++          "sha256": "315608372e4dc44bca0ccb3ae8a07ecc206b3367033fa05748a03ccd563f1301"
++        },
++        {
++          "file": "dependencies/logback-classic-1.5.38.jar",
++          "sha256": "afb439c61fa287c9e1925523b13baab03617e724406a389d48b61c2c3e46b700"
++        },
++        {
++          "file": "dependencies/spring-context-7.0.9.jar",
++          "sha256": "7552a2fcfa30cea53eb14d7a65a7a8e1b1dd82e832a7164fb7e6fb105f438858"
++        },
++        {
++          "file": "dependencies/spring-core-test-7.0.9.jar",
++          "sha256": "227f9034cf4b70d68a1c537cd5a2f18612a6243d16d40ce6af3419c1006cd4b4"
++        },
++        {
++          "file": "dependencies/spring-test-7.0.9.jar",
++          "sha256": "6ce8fc116f5d309b9ac50a6738bd1b15ea4012a4a5563c0ee89b795bfc9af0dc"
++        },
++        {
++          "file": "dependencies/spring-aop-7.0.9.jar",
++          "sha256": "b8c5d6bfcb1f4993f2cc124f7ab7fac40edf5256b9e43c2f7250a733cb5510e9"
++        },
++        {
++          "file": "dependencies/spring-beans-7.0.9.jar",
++          "sha256": "ff218b827a25c9e8929b0cd56dfb56916cea9d5b669ed97dc7cb262508ff548b"
++        },
++        {
++          "file": "dependencies/spring-expression-7.0.9.jar",
++          "sha256": "046434c40f43819729b9b1db0e6c659dfa68184c1c2c2efa5f7b3a5b27c4e2e2"
++        },
++        {
++          "file": "dependencies/spring-core-7.0.9.jar",
++          "sha256": "5195f4722699b39878d99a832549fe65df2890b159d063b88fff31b1ca65ae36"
++        },
++        {
++          "file": "dependencies/maven-resolver-supplier-1.9.27.jar",
++          "sha256": "2da980ca88e8e15f2951a32a50768f0a5e202f075718f8ddbd558123e8594dcd"
++        },
++        {
++          "file": "dependencies/maven-resolver-provider-3.9.13.jar",
++          "sha256": "a487fcf3f8212ab1830004eda4907cad51b6e218625edab5e1424b07a78cfef6"
++        },
++        {
++          "file": "dependencies/maven-model-builder-3.9.13.jar",
++          "sha256": "58c9bd23281da49f66ffa55184aad62329e6f26deddb2f626b533406d66ef4eb"
++        },
++        {
++          "file": "dependencies/maven-resolver-impl-1.9.27.jar",
++          "sha256": "295d48ea2a8bb3aef51888967f105fb6251997d111f13c32d28919fd9b1c951e"
++        },
++        {
++          "file": "dependencies/maven-resolver-connector-basic-1.9.27.jar",
++          "sha256": "3bd98e3a426f9adcae39e3786db229e2be77e08a743ecd9be15c5ed77be3a625"
++        },
++        {
++          "file": "dependencies/maven-resolver-transport-file-1.9.27.jar",
++          "sha256": "3988261bd31e2e79eda802b3971992fce44756b0029557a05c7b871d3c3ddef7"
++        },
++        {
++          "file": "dependencies/maven-resolver-transport-http-1.9.27.jar",
++          "sha256": "723f3d9d717a693d0aac589e266b995f76e9c63edd48ecc8a0cf9e86a77e459c"
++        },
++        {
++          "file": "dependencies/maven-resolver-spi-1.9.27.jar",
++          "sha256": "1cab02f45bc58d5f4d8e084eaf032f13ea1a5fc9021d8bd74f8360ebb6593e5a"
++        },
++        {
++          "file": "dependencies/maven-resolver-util-1.9.27.jar",
++          "sha256": "74a12548f0d6aad13c728666288c1e81201c24bd05bb4e4ec8c1558517b379a7"
++        },
++        {
++          "file": "dependencies/maven-resolver-api-1.9.27.jar",
++          "sha256": "a895d222283666a7320ddc76615e2e93a41fabd93ce9a6bf9ddee39272bb87b4"
++        },
++        {
++          "file": "dependencies/micrometer-core-1.16.7.jar",
++          "sha256": "6a1971bc92310cf8e387118a79d0b9146695d6f8d89d03990e180f9dcb374284"
++        },
++        {
++          "file": "dependencies/reactor-netty-http-1.3.7.jar",
++          "sha256": "f351ff98022e1b73dd93aa59283c3e69cdbb11e21ba217bed732cc0a7d9b83fa"
++        },
++        {
++          "file": "dependencies/tomcat-embed-core-11.0.24.jar",
++          "sha256": "e7b966dcaac8c5ffa4f10e44031ebf5b71f2123560c08ac8b7120028615aea08"
++        },
++        {
++          "file": "dependencies/jakarta.annotation-api-3.0.0.jar",
++          "sha256": "b01f55552284cfb149411e64eabca75e942d26d2e1786b32914250e4330afaa2"
++        },
++        {
++          "file": "dependencies/json-path-2.10.0.jar",
++          "sha256": "890daa95dd3892d34d9fabc27cd5153656e6f369358625c88f4dc7b79cbd6c5a"
++        },
++        {
++          "file": "dependencies/assertj-core-3.27.7.jar",
++          "sha256": "c4a445426c3c2861666863b842cc4ec7bbb1c4226fefd370b6d2fe83d6c4ff0f"
++        },
++        {
++          "file": "dependencies/awaitility-4.3.0.jar",
++          "sha256": "ee58568ea5945dcf988551501655183dc184e23e45a8e013fdfd9036194e6f7b"
++        },
++        {
++          "file": "dependencies/hamcrest-library-3.0.jar",
++          "sha256": "9d084005ad1dfbb3b020039c89f496e66d3fc0431e8eab6b5a497406013d09bb"
++        },
++        {
++          "file": "dependencies/hamcrest-core-3.0.jar",
++          "sha256": "b78a3a81692f421cc01fc17ded9a45e9fb6f3949c712f8ec4d01da6b8c06bc6e"
++        },
++        {
++          "file": "dependencies/mockito-core-5.20.0.jar",
++          "sha256": "d1a96d252128d3a4247cfd8a2e76412efa3cc103977be17933c942117a24f374"
++        },
++        {
++          "file": "dependencies/jsonassert-1.5.3.jar",
++          "sha256": "719095c07d4203961320da593441d8b3b643c18eb1d81aa98ea933bb7eb351ba"
++        },
++        {
++          "file": "dependencies/jakarta.inject-api-2.0.1.jar",
++          "sha256": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c"
++        },
++        {
++          "file": "dependencies/byte-buddy-1.17.8.jar",
++          "sha256": "2b5ddc8c1f4234bdb7cb45338a8e10a13e0e3ca473e91d5d821d681127ea8ba1"
++        },
++        {
++          "file": "dependencies/byte-buddy-agent-1.17.8.jar",
++          "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"
++        },
++        {
++          "file": "dependencies/commons-codec-1.19.0.jar",
++          "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
++        },
++        {
++          "file": "dependencies/commons-logging-1.3.6.jar",
++          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
++        },
++        {
++          "file": "dependencies/gson-2.13.2.jar",
++          "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
++        },
++        {
++          "file": "dependencies/hamcrest-3.0.jar",
++          "sha256": "5d66b6a4a680755cb6ed7cb104fa7835ef644667586ff0737adeb977c39ecdbc"
++        },
++        {
++          "file": "dependencies/httpclient-4.5.14.jar",
++          "sha256": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6"
++        },
++        {
++          "file": "dependencies/httpcore-4.4.16.jar",
++          "sha256": "6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f"
++        },
++        {
++          "file": "dependencies/httpcore5-h2-5.3.6.jar",
++          "sha256": "479a8aa5e6f99030a2a446a68d1f62320698932746f811fc656a1ea06b94184d"
++        },
++        {
++          "file": "dependencies/httpcore5-5.3.6.jar",
++          "sha256": "8fb4528d3e970aca440523a1bd698a389fa710ecfea4c5c6096698b86d1669ce"
++        },
++        {
++          "file": "dependencies/json-smart-2.6.0.jar",
++          "sha256": "1ae4b561458afb540be8ec5c6dbb4f2e715a319a7ae64854998aaf924770d61b"
++        },
++        {
++          "file": "dependencies/micrometer-observation-1.16.7.jar",
++          "sha256": "74f9e4d51ef30c141de8a2409879282e572eef98665e033e8922c2fbee16862d"
++        },
++        {
++          "file": "dependencies/micrometer-commons-1.16.7.jar",
++          "sha256": "cd1ad64a94650a2ed3988a4ab48c9a7fad40c4986a81e328194dd757b5170273"
++        },
++        {
++          "file": "dependencies/reactor-netty-core-1.3.7.jar",
++          "sha256": "8bf232cbaef9ee7445adecc714999aa8ccc8f027d00d881a686cc99c1a4952e9"
++        },
++        {
++          "file": "dependencies/reactor-core-3.8.7.jar",
++          "sha256": "9a5f1bfc5ad0416a410ff63beaa279cc30c2da3ae9b111a678c83c99298a1551"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/logback-core-1.5.38.jar",
++          "sha256": "a855a0fc97b1d06f4efb1c3bba5ebd0eb508d8b58e68e89e4bbc23a85135c883"
++        },
++        {
++          "file": "dependencies/reactive-streams-1.0.4.jar",
++          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++        },
++        {
++          "file": "dependencies/maven-resolver-named-locks-1.9.27.jar",
++          "sha256": "b39ecd4da98fdac5068e6f5d16910a71f4e4d48e95e17d107f6603e18f2b3fdf"
++        },
++        {
++          "file": "dependencies/jetty-alpn-client-12.1.12.jar",
++          "sha256": "24a38f8a33903ffc9379a22982bb66f0d0b27d1a932ebe7eed323f91353a4513"
++        },
++        {
++          "file": "dependencies/jetty-compression-gzip-12.1.12.jar",
++          "sha256": "71315ebfed13187554daaa7fdc41b143f7d3eebdebc8b230b41a96bcb1bc7d04"
++        },
++        {
++          "file": "dependencies/jetty-compression-common-12.1.12.jar",
++          "sha256": "a563077b2d760022fc0de241fec29ebd5b31ed629060235c395b0389f304a148"
++        },
++        {
++          "file": "dependencies/jetty-http-12.1.12.jar",
++          "sha256": "5476e16ef7e28883dba3669ee06491021e4a9aeba9a76f901a3f5c2bb5252a3e"
++        },
++        {
++          "file": "dependencies/jetty-io-12.1.12.jar",
++          "sha256": "a809a6a534adccfaa08bca94aa54328e3ac858973ccddbda770f7e9e0f5099fc"
++        },
++        {
++          "file": "dependencies/jetty-util-12.1.12.jar",
++          "sha256": "f6fbfa61cfcca032ff82ad8ff3b66a14374047f15486521dbc89a6c0df19ccf2"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.18.jar",
++          "sha256": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55"
++        },
++        {
++          "file": "dependencies/netty-codec-http2-4.2.17.Final.jar",
++          "sha256": "450af97424cf58d2d72ad4d476d9e290f2fdf69fa181c289a6e6dd176bb86a7b"
++        },
++        {
++          "file": "dependencies/netty-codec-http3-4.2.17.Final.jar",
++          "sha256": "9fcf9873e31b2899c407b42d320aaf6afeb69807e63d9a865c391b4339fa24c7"
++        },
++        {
++          "file": "dependencies/netty-handler-proxy-4.2.17.Final.jar",
++          "sha256": "94089bea6ba6f3248725f2bf233aa2bc70ac1547c21b9bdfc7548f710a845aa0"
++        },
++        {
++          "file": "dependencies/netty-codec-http-4.2.17.Final.jar",
++          "sha256": "a5bde91ac82ab90579df6559c0bd7ea6ae37460e3f18116ab4122194283b3669"
++        },
++        {
++          "file": "dependencies/netty-resolver-dns-native-macos-4.2.17.Final-osx-x86_64.jar",
++          "sha256": "69ba9124d88cde3c5d96237aabd7cadcdf416200e52f2933c275863d5ee8831e"
++        },
++        {
++          "file": "dependencies/netty-resolver-dns-classes-macos-4.2.17.Final.jar",
++          "sha256": "e5708301fe173ce03d31f1a76ac0682d0a7b955451c968314a13e661855b33c5"
++        },
++        {
++          "file": "dependencies/netty-resolver-dns-4.2.17.Final.jar",
++          "sha256": "d332481c22136a68c2ee9e45e86212174932587d93a5dd4d201e196828bf9f91"
++        },
++        {
++          "file": "dependencies/netty-transport-native-epoll-4.2.17.Final-linux-x86_64.jar",
++          "sha256": "c295b1d7f46e3c7375c93fa4c8abcc3944398c5e4eb53e31587cbbf0bf559d4f"
++        },
++        {
++          "file": "dependencies/netty-codec-compression-4.2.17.Final.jar",
++          "sha256": "425b287a1f36986a5c8edd76379a49decdf99d284f3454f3fa607a073bfb2c18"
++        },
++        {
++          "file": "dependencies/netty-codec-native-quic-4.2.17.Final-linux-x86_64.jar",
++          "sha256": "9225b069850e2238126359b6d3ad00df1c8c528ce5123682b8090c09ec37bdbf"
++        },
++        {
++          "file": "dependencies/netty-codec-native-quic-4.2.17.Final-linux-aarch_64.jar",
++          "sha256": "350ba4c87cb8d2066d895f511605e1479da2c25e2bf5c2cf5dcb4cd34fcaae75"
++        },
++        {
++          "file": "dependencies/netty-codec-native-quic-4.2.17.Final-osx-x86_64.jar",
++          "sha256": "d8c48589adfafd798d1c4b3996d9b19dc7bd9f1785524b821388e2db73a52dd2"
++        },
++        {
++          "file": "dependencies/netty-codec-native-quic-4.2.17.Final-osx-aarch_64.jar",
++          "sha256": "a6b5bee555259e6b955ecc45f0425a000332d35d545a9a97e5730f0e939c0065"
++        },
++        {
++          "file": "dependencies/netty-codec-native-quic-4.2.17.Final-windows-x86_64.jar",
++          "sha256": "1540888c76d55eff98899d7f1cd109fddda137992e170ee4096871886e15f4b8"
++        },
++        {
++          "file": "dependencies/netty-codec-classes-quic-4.2.17.Final.jar",
++          "sha256": "542e718fdd8fa4f6d57bef9f91a5fa01200940cb8b381fd4c21fb5c170276c71"
++        },
++        {
++          "file": "dependencies/netty-handler-4.2.17.Final.jar",
++          "sha256": "4df11c7520b556c5e2c84b939182699d48fcbb09e97a6bb5e1c0b6835227d126"
++        },
++        {
++          "file": "dependencies/netty-codec-dns-4.2.17.Final.jar",
++          "sha256": "394f4649a824683735f28b299d0a48caff059ae30e654e2abf8b3f392af4d374"
++        },
++        {
++          "file": "dependencies/netty-codec-socks-4.2.17.Final.jar",
++          "sha256": "6b5760cc512cee1f7515e25010892471f3995045f84cd6c1d1b6e6cee534733c"
++        },
++        {
++          "file": "dependencies/netty-codec-base-4.2.17.Final.jar",
++          "sha256": "3b92bc3b7d231fa6f4889b2b9281cae6b634428b8121fb1b9b5fccba1543d352"
++        },
++        {
++          "file": "dependencies/netty-transport-classes-epoll-4.2.17.Final.jar",
++          "sha256": "4e21d8a2e3429d9de967a716d58119f57585786bd2f7213bf5b27770425269de"
++        },
++        {
++          "file": "dependencies/netty-transport-native-unix-common-4.2.17.Final.jar",
++          "sha256": "e01aa467b9104de54a57c08c290f70b22e53ec97cf5583c87c112170ef5832cc"
++        },
++        {
++          "file": "dependencies/netty-transport-4.2.17.Final.jar",
++          "sha256": "d2409ce3a735cbab4188d0ea5d82abed823a6a07a8389f49af4a9e1243a562bc"
++        },
++        {
++          "file": "dependencies/netty-buffer-4.2.17.Final.jar",
++          "sha256": "0d249178ec0204b35a6ad3e5ac8a6c2ecb3eb496c6cdae40b8eca4fa3cb6a0c7"
++        },
++        {
++          "file": "dependencies/netty-resolver-4.2.17.Final.jar",
++          "sha256": "7a4b599b9c0c29a505d3b7311f142df883fb27d0f67495a7cbaf533b0e456623"
++        },
++        {
++          "file": "dependencies/netty-common-4.2.17.Final.jar",
++          "sha256": "502aae2a6680e9bca3558a3fa098f06dc4d87340b8b714e925a6d690871c092a"
++        },
++        {
++          "file": "dependencies/android-json-0.0.20131108.vaadin1.jar",
++          "sha256": "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79"
++        },
++        {
++          "file": "dependencies/maven-model-3.9.13.jar",
++          "sha256": "2aa59f0571c3d6de88d290a3e97aec6174ca0ce68522c58bcd17920a25b2aa7e"
++        },
++        {
++          "file": "dependencies/maven-repository-metadata-3.9.13.jar",
++          "sha256": "44ea1cc9f67dbc8719784ff8a46c5c3a3e3a325d692409b76940849b5009a9f0"
++        },
++        {
++          "file": "dependencies/maven-artifact-3.9.13.jar",
++          "sha256": "0f36114d92c38ab18413b2487372a2eed4fdbd91b201cf01f720772857faf2c8"
++        },
++        {
++          "file": "dependencies/plexus-utils-3.6.0.jar",
++          "sha256": "27ef130e32c236090e408fb5498d94cb9ea26d14070fb1c8985d607b62d098d1"
++        },
++        {
++          "file": "dependencies/plexus-interpolation-1.29.jar",
++          "sha256": "088d444dbcedfb384630d8686697ece3c401d6f33c8f8b3aa7259ea1c6996878"
++        },
++        {
++          "file": "dependencies/maven-builder-support-3.9.13.jar",
++          "sha256": "c7f268dcf1a44cb4b37d44bd3ec2da074578978e2d1d0280116bed38cbe7c645"
++        },
++        {
++          "file": "dependencies/accessors-smart-2.6.0.jar",
++          "sha256": "222c9f547bb20a99fc486403a398352d1306fb671b38abd7ecab6401df170e61"
++        },
++        {
++          "file": "dependencies/asm-9.9.1.jar",
++          "sha256": "6f3828a215c920059a5efa2fb55c233d6c54ec5cadca99ce1b1bdd10077c7ddd"
++        },
++        {
++          "file": "dependencies/HdrHistogram-2.2.2.jar",
++          "sha256": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
++        },
++        {
++          "file": "dependencies/LatencyUtils-2.0.3.jar",
++          "sha256": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec"
++        },
++        {
++          "file": "dependencies/objenesis-3.3.jar",
++          "sha256": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb"
++        },
++        {
++          "file": "dependencies/qdox-2.2.0.jar",
++          "sha256": "c260c3230b2340af97d54bf01f7f67ebc57c901922736c881bb11cb981302be2"
++        },
++        {
++          "file": "dependencies/error_prone_annotations-2.41.0.jar",
++          "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
++        },
++        {
++          "file": "dependencies/opentest4j-1.3.0.jar",
++          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "25.0.5"
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/51509/fea4844b1a9893e164568957db2063460d3d3f03-f0e7cd9c5e997173bda5d13720e299833933d6dd/runs/20261222-121722-boot-u46-u50-customi-u48-912e8a03/observations.json
+@@ -0,0 +1,118 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "02c0fd43e7ac1e07fabbf3df6c17f883a0c08e8862ad7420d8ed377aa9bcb6ec",
++  "runtimeSha256": "3852e14f471af6159e5c1e8a83781b974eeb96be5b7fd75326ac83afee3e6e43",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/PublicCaller.java": "2a0a0ea3c1ffb30671c8d3c63e6c1e10bf50758436e3990059395508493fb217",
++    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
++  },
++  "deployments": {
++    "runtime": {
++      "callerClasses": {
++        "PublicCaller$FactoryRecording.class": "ae48eecb2376c6ec8f12670dfefa5760182c6cdea383270db8151912444c91d7",
++        "PublicCaller.class": "df99b6e19f6789e266f3897f92ee0a92356b53256428d680e97ac5179e0081d8",
++        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "U48.1",
++          "outcome": {
++            "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; nothing was built before that; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U48.2",
++          "outcome": {
++            "return": "withCustomizer(consumer) returns another builder: true; callbacks during registration 0; the returned builder builds org.springframework.http.client.JdkClientHttpRequestFactory and the consumer has been called 1 time(s), with that factory: true; the original builder then builds another factory: true, and the consumer has been called 1 time(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U48.3",
++          "outcome": {
++            "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizers(singletonList(null)) throws java.lang.IllegalArgumentException('customizers' must not contain null elements), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U48.4",
++          "outcome": {
++            "return": "ClientHttpConnectorBuilder.jdk().withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | a lambda ClientHttpRequestFactoryBuilder.withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in ClientHttpRequestFactoryBuilder.withCustomizer, and its build(settings) ran 0 time(s) | a lambda ClientHttpConnectorBuilder.withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in ClientHttpConnectorBuilder.withCustomizer, and its build(settings) ran 0 time(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U48.5",
++          "outcome": {
++            "return": "request factory httpComponents() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory jetty() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory reactor() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory simple() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | connector httpComponents() throws java.lang.NullPointerException(no message), no cause, refused in ClientHttpConnectorBuilder.withCustomizer | connector jetty() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | connector reactor() throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U48.6",
++          "outcome": {
++            "return": "on a builder that holds the customizer first, withCustomizer(null) throws java.lang.NullPointerException(no message), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; withCustomizer(second) on the same builder, then build: callbacks [first, second], each with the built factory: true; the builder that holds first alone then builds another factory: true, with callbacks [first]"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U48.1",
++          "outcome": {
++            "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; nothing was built before that; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U48.2",
++          "outcome": {
++            "return": "withCustomizer(consumer) returns another builder: true; callbacks during registration 0; the returned builder builds org.springframework.http.client.JdkClientHttpRequestFactory and the consumer has been called 1 time(s), with that factory: true; the original builder then builds another factory: true, and the consumer has been called 1 time(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U48.3",
++          "outcome": {
++            "return": "ClientHttpRequestFactoryBuilder.jdk().withCustomizers(singletonList(null)) throws java.lang.IllegalArgumentException('customizers' must not contain null elements), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; the saved builder then builds org.springframework.http.client.JdkClientHttpRequestFactory"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U48.4",
++          "outcome": {
++            "return": "ClientHttpConnectorBuilder.jdk().withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | a lambda ClientHttpRequestFactoryBuilder.withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in ClientHttpRequestFactoryBuilder.withCustomizer, and its build(settings) ran 0 time(s) | a lambda ClientHttpConnectorBuilder.withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in ClientHttpConnectorBuilder.withCustomizer, and its build(settings) ran 0 time(s)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U48.5",
++          "outcome": {
++            "return": "request factory httpComponents() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory jetty() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory reactor() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | request factory simple() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers | connector httpComponents() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in ClientHttpConnectorBuilder.withCustomizer | connector jetty() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers | connector reactor() throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpConnectorBuilder.mergedCustomizers"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U48.6",
++          "outcome": {
++            "return": "on a builder that holds the customizer first, withCustomizer(null) throws java.lang.IllegalArgumentException('customizer' must not be null), no cause, refused in AbstractClientHttpRequestFactoryBuilder.mergedCustomizers; withCustomizer(second) on the same builder, then build: callbacks [first, second], each with the built factory: true; the builder that holds first alone then builds another factory: true, with callbacks [first]"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/51509/fea4844b1a9893e164568957db2063460d3d3f03-f0e7cd9c5e997173bda5d13720e299833933d6dd/runs/20261222-121722-boot-u46-u50-customi-u48-912e8a03/runtime.json
+@@ -0,0 +1,405 @@
++{
++  "cache": "prepared",
++  "jdk": "25.0.5.0+8-tem",
++  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "sha256": {
++    "fix/spring-boot-http-client-4.0.9-SNAPSHOT.jar": "b3e5c4d171a7c0057b71ce21c4c1eab38573ab8ed273ee96a639b88997621038",
++    "fix/spring-boot-test-support-4.0.9-SNAPSHOT.jar": "531efb8893cccca0bfe8b0a4ec015bfc49a13a2065fb2bcea325f76423c74162",
++    "fix/spring-boot-http-converter-4.0.9-SNAPSHOT.jar": "c74e569e28dfd01d8afdfb41f3e00a69b0b76e5d2c83116bfedcb328527baea7",
++    "fix/spring-boot-autoconfigure-4.0.9-SNAPSHOT.jar": "1dd2e1f76b03bc68ad25b75116dcd878e602971edcdf988ebea2134eb02fe30f",
++    "fix/spring-boot-micrometer-metrics-4.0.9-SNAPSHOT.jar": "10d0c0697d877523607968348a3586a86f3e166f9250052935f278a446fec7ca",
++    "fix/spring-boot-test-4.0.9-SNAPSHOT.jar": "b505bf903a081e704bbe216621879b0f0954e41469e2a7984342a5b61da779a6",
++    "fix/spring-boot-micrometer-observation-4.0.9-SNAPSHOT.jar": "c80bec4a8a6cbeb4377d4ab72339be4b79a8080b3b1e3a21284b7bca1856c07c",
++    "fix/spring-boot-reactor-netty-4.0.9-SNAPSHOT.jar": "9f3b313d6105f598328da8d41d17c12367fb9f83957c124e12e4ed5e6f8eb9c6",
++    "fix/spring-boot-tomcat-4.0.9-SNAPSHOT.jar": "f2a46dd7c6c985cc866d00e6119a7a09e363b5493fc71218edd911bc5f96068e",
++    "fix/spring-boot-web-server-4.0.9-SNAPSHOT.jar": "d8db1f2e58b13f37aab0c313f15a03456ba5a6ee54ededf58c9246134f3d0aed",
++    "fix/spring-boot-netty-4.0.9-SNAPSHOT.jar": "fc7cb5363be5a55f7199c05f0e80fe937907c7008feb19d33f5dc3e1a932f413",
++    "fix/spring-boot-4.0.9-SNAPSHOT.jar": "c7b9bc3fef94a0739b3dc937e950479b33e6cc0bd58766e9ad1bd05bbc6500a8",
++    "dependencies/spring-webflux-7.0.9.jar": "70ce35b3b507c2b5711daf78afccdb5d78142fdd3fc1ad0790257655bd6794da",
++    "dependencies/spring-web-7.0.9.jar": "941ced476427bde2533872f293da535fd0258de3f3a650a7f1bfe01ed2927302",
++    "dependencies/httpclient5-5.5.2.jar": "5aec3f3447ec816e593e380b59fbe3e42083318af6b215bc177386f7742f6146",
++    "dependencies/httpcore5-reactive-5.3.6.jar": "cbb95ca1c49c92b85dfd50a98d3b68c8d19d89b89765a9bc9b99221ad72500bf",
++    "dependencies/jetty-reactive-httpclient-4.1.5.jar": "4b6d69da870cc6c7b22bba5d5d7d93e104eaeee25bbf1076d38976d6aae33087",
++    "dependencies/jetty-client-12.1.12.jar": "d3888e13a893faafda80863c4ef8ea6f9fc3d4a59435997a600407c2d8b2b3d6",
++    "dependencies/micrometer-observation-test-1.16.7.jar": "f633d45824cc7ee9a39610c0ed29ff79b6a235bbe756c8ce0a885c3991964fca",
++    "dependencies/junit-jupiter-6.0.3.jar": "784b65815f479a0c99a9d3a573b142e2a525efb6025d97f751b19e72f90aeda3",
++    "dependencies/mockito-junit-jupiter-5.20.0.jar": "fd6c703c2b00b914f3adbc27b18077a708f3d6992f19242c444e737c6cce024e",
++    "dependencies/junit-jupiter-engine-6.0.3.jar": "1e2fab61ad27ea08fc7c70dd9677cf8c6d1ae5434d42dcfdd633b12c7e7c04d0",
++    "dependencies/junit-jupiter-params-6.0.3.jar": "cf2947e2302b9f8c8a059259a277881c1cadae8fbc2514c16a925cfeb7beb2e5",
++    "dependencies/junit-jupiter-api-6.0.3.jar": "d655d7e6f0c7ae07f10a2f3bbaaebb6d30e9b26204a068ad9e9b3950aa28792c",
++    "dependencies/junit-platform-engine-6.0.3.jar": "491e9e4f745f161b8a8e4186a1a7c6a450ea12c70930c9aedae427215301d947",
++    "dependencies/junit-platform-commons-6.0.3.jar": "39f262d09c3d52719fe0b77f080e90a3695e285d779a41b232e17963ae5da200",
++    "dependencies/junit-platform-launcher-6.0.3.jar": "315608372e4dc44bca0ccb3ae8a07ecc206b3367033fa05748a03ccd563f1301",
++    "dependencies/logback-classic-1.5.38.jar": "afb439c61fa287c9e1925523b13baab03617e724406a389d48b61c2c3e46b700",
++    "dependencies/spring-context-7.0.9.jar": "7552a2fcfa30cea53eb14d7a65a7a8e1b1dd82e832a7164fb7e6fb105f438858",
++    "dependencies/spring-core-test-7.0.9.jar": "227f9034cf4b70d68a1c537cd5a2f18612a6243d16d40ce6af3419c1006cd4b4",
++    "dependencies/spring-test-7.0.9.jar": "6ce8fc116f5d309b9ac50a6738bd1b15ea4012a4a5563c0ee89b795bfc9af0dc",
++    "dependencies/spring-aop-7.0.9.jar": "b8c5d6bfcb1f4993f2cc124f7ab7fac40edf5256b9e43c2f7250a733cb5510e9",
++    "dependencies/spring-beans-7.0.9.jar": "ff218b827a25c9e8929b0cd56dfb56916cea9d5b669ed97dc7cb262508ff548b",
++    "dependencies/spring-expression-7.0.9.jar": "046434c40f43819729b9b1db0e6c659dfa68184c1c2c2efa5f7b3a5b27c4e2e2",
++    "dependencies/spring-core-7.0.9.jar": "5195f4722699b39878d99a832549fe65df2890b159d063b88fff31b1ca65ae36",
++    "dependencies/maven-resolver-supplier-1.9.27.jar": "2da980ca88e8e15f2951a32a50768f0a5e202f075718f8ddbd558123e8594dcd",
++    "dependencies/maven-resolver-provider-3.9.13.jar": "a487fcf3f8212ab1830004eda4907cad51b6e218625edab5e1424b07a78cfef6",
++    "dependencies/maven-model-builder-3.9.13.jar": "58c9bd23281da49f66ffa55184aad62329e6f26deddb2f626b533406d66ef4eb",
++    "dependencies/maven-resolver-impl-1.9.27.jar": "295d48ea2a8bb3aef51888967f105fb6251997d111f13c32d28919fd9b1c951e",
++    "dependencies/maven-resolver-connector-basic-1.9.27.jar": "3bd98e3a426f9adcae39e3786db229e2be77e08a743ecd9be15c5ed77be3a625",
++    "dependencies/maven-resolver-transport-file-1.9.27.jar": "3988261bd31e2e79eda802b3971992fce44756b0029557a05c7b871d3c3ddef7",
++    "dependencies/maven-resolver-transport-http-1.9.27.jar": "723f3d9d717a693d0aac589e266b995f76e9c63edd48ecc8a0cf9e86a77e459c",
++    "dependencies/maven-resolver-spi-1.9.27.jar": "1cab02f45bc58d5f4d8e084eaf032f13ea1a5fc9021d8bd74f8360ebb6593e5a",
++    "dependencies/maven-resolver-util-1.9.27.jar": "74a12548f0d6aad13c728666288c1e81201c24bd05bb4e4ec8c1558517b379a7",
++    "dependencies/maven-resolver-api-1.9.27.jar": "a895d222283666a7320ddc76615e2e93a41fabd93ce9a6bf9ddee39272bb87b4",
++    "dependencies/micrometer-core-1.16.7.jar": "6a1971bc92310cf8e387118a79d0b9146695d6f8d89d03990e180f9dcb374284",
++    "dependencies/reactor-netty-http-1.3.7.jar": "f351ff98022e1b73dd93aa59283c3e69cdbb11e21ba217bed732cc0a7d9b83fa",
++    "dependencies/tomcat-embed-core-11.0.24.jar": "e7b966dcaac8c5ffa4f10e44031ebf5b71f2123560c08ac8b7120028615aea08",
++    "dependencies/jakarta.annotation-api-3.0.0.jar": "b01f55552284cfb149411e64eabca75e942d26d2e1786b32914250e4330afaa2",
++    "dependencies/json-path-2.10.0.jar": "890daa95dd3892d34d9fabc27cd5153656e6f369358625c88f4dc7b79cbd6c5a",
++    "dependencies/assertj-core-3.27.7.jar": "c4a445426c3c2861666863b842cc4ec7bbb1c4226fefd370b6d2fe83d6c4ff0f",
++    "dependencies/awaitility-4.3.0.jar": "ee58568ea5945dcf988551501655183dc184e23e45a8e013fdfd9036194e6f7b",
++    "dependencies/hamcrest-library-3.0.jar": "9d084005ad1dfbb3b020039c89f496e66d3fc0431e8eab6b5a497406013d09bb",
++    "dependencies/hamcrest-core-3.0.jar": "b78a3a81692f421cc01fc17ded9a45e9fb6f3949c712f8ec4d01da6b8c06bc6e",
++    "dependencies/mockito-core-5.20.0.jar": "d1a96d252128d3a4247cfd8a2e76412efa3cc103977be17933c942117a24f374",
++    "dependencies/jsonassert-1.5.3.jar": "719095c07d4203961320da593441d8b3b643c18eb1d81aa98ea933bb7eb351ba",
++    "dependencies/jakarta.inject-api-2.0.1.jar": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c",
++    "dependencies/byte-buddy-1.17.8.jar": "2b5ddc8c1f4234bdb7cb45338a8e10a13e0e3ca473e91d5d821d681127ea8ba1",
++    "dependencies/byte-buddy-agent-1.17.8.jar": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f",
++    "dependencies/commons-codec-1.19.0.jar": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f",
++    "dependencies/commons-logging-1.3.6.jar": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357",
++    "dependencies/gson-2.13.2.jar": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0",
++    "dependencies/hamcrest-3.0.jar": "5d66b6a4a680755cb6ed7cb104fa7835ef644667586ff0737adeb977c39ecdbc",
++    "dependencies/httpclient-4.5.14.jar": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6",
++    "dependencies/httpcore-4.4.16.jar": "6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f",
++    "dependencies/httpcore5-h2-5.3.6.jar": "479a8aa5e6f99030a2a446a68d1f62320698932746f811fc656a1ea06b94184d",
++    "dependencies/httpcore5-5.3.6.jar": "8fb4528d3e970aca440523a1bd698a389fa710ecfea4c5c6096698b86d1669ce",
++    "dependencies/json-smart-2.6.0.jar": "1ae4b561458afb540be8ec5c6dbb4f2e715a319a7ae64854998aaf924770d61b",
++    "dependencies/micrometer-observation-1.16.7.jar": "74f9e4d51ef30c141de8a2409879282e572eef98665e033e8922c2fbee16862d",
++    "dependencies/micrometer-commons-1.16.7.jar": "cd1ad64a94650a2ed3988a4ab48c9a7fad40c4986a81e328194dd757b5170273",
++    "dependencies/reactor-netty-core-1.3.7.jar": "8bf232cbaef9ee7445adecc714999aa8ccc8f027d00d881a686cc99c1a4952e9",
++    "dependencies/reactor-core-3.8.7.jar": "9a5f1bfc5ad0416a410ff63beaa279cc30c2da3ae9b111a678c83c99298a1551",
++    "dependencies/jspecify-1.0.1.jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++    "dependencies/logback-core-1.5.38.jar": "a855a0fc97b1d06f4efb1c3bba5ebd0eb508d8b58e68e89e4bbc23a85135c883",
++    "dependencies/reactive-streams-1.0.4.jar": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
++    "dependencies/maven-resolver-named-locks-1.9.27.jar": "b39ecd4da98fdac5068e6f5d16910a71f4e4d48e95e17d107f6603e18f2b3fdf",
++    "dependencies/jetty-alpn-client-12.1.12.jar": "24a38f8a33903ffc9379a22982bb66f0d0b27d1a932ebe7eed323f91353a4513",
++    "dependencies/jetty-compression-gzip-12.1.12.jar": "71315ebfed13187554daaa7fdc41b143f7d3eebdebc8b230b41a96bcb1bc7d04",
++    "dependencies/jetty-compression-common-12.1.12.jar": "a563077b2d760022fc0de241fec29ebd5b31ed629060235c395b0389f304a148",
++    "dependencies/jetty-http-12.1.12.jar": "5476e16ef7e28883dba3669ee06491021e4a9aeba9a76f901a3f5c2bb5252a3e",
++    "dependencies/jetty-io-12.1.12.jar": "a809a6a534adccfaa08bca94aa54328e3ac858973ccddbda770f7e9e0f5099fc",
++    "dependencies/jetty-util-12.1.12.jar": "f6fbfa61cfcca032ff82ad8ff3b66a14374047f15486521dbc89a6c0df19ccf2",
++    "dependencies/slf4j-api-2.0.18.jar": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55",
++    "dependencies/netty-codec-http2-4.2.17.Final.jar": "450af97424cf58d2d72ad4d476d9e290f2fdf69fa181c289a6e6dd176bb86a7b",
++    "dependencies/netty-codec-http3-4.2.17.Final.jar": "9fcf9873e31b2899c407b42d320aaf6afeb69807e63d9a865c391b4339fa24c7",
++    "dependencies/netty-handler-proxy-4.2.17.Final.jar": "94089bea6ba6f3248725f2bf233aa2bc70ac1547c21b9bdfc7548f710a845aa0",
++    "dependencies/netty-codec-http-4.2.17.Final.jar": "a5bde91ac82ab90579df6559c0bd7ea6ae37460e3f18116ab4122194283b3669",
++    "dependencies/netty-resolver-dns-native-macos-4.2.17.Final-osx-x86_64.jar": "69ba9124d88cde3c5d96237aabd7cadcdf416200e52f2933c275863d5ee8831e",
++    "dependencies/netty-resolver-dns-classes-macos-4.2.17.Final.jar": "e5708301fe173ce03d31f1a76ac0682d0a7b955451c968314a13e661855b33c5",
++    "dependencies/netty-resolver-dns-4.2.17.Final.jar": "d332481c22136a68c2ee9e45e86212174932587d93a5dd4d201e196828bf9f91",
++    "dependencies/netty-transport-native-epoll-4.2.17.Final-linux-x86_64.jar": "c295b1d7f46e3c7375c93fa4c8abcc3944398c5e4eb53e31587cbbf0bf559d4f",
++    "dependencies/netty-codec-compression-4.2.17.Final.jar": "425b287a1f36986a5c8edd76379a49decdf99d284f3454f3fa607a073bfb2c18",
++    "dependencies/netty-codec-native-quic-4.2.17.Final-linux-x86_64.jar": "9225b069850e2238126359b6d3ad00df1c8c528ce5123682b8090c09ec37bdbf",
++    "dependencies/netty-codec-native-quic-4.2.17.Final-linux-aarch_64.jar": "350ba4c87cb8d2066d895f511605e1479da2c25e2bf5c2cf5dcb4cd34fcaae75",
++    "dependencies/netty-codec-native-quic-4.2.17.Final-osx-x86_64.jar": "d8c48589adfafd798d1c4b3996d9b19dc7bd9f1785524b821388e2db73a52dd2",
++    "dependencies/netty-codec-native-quic-4.2.17.Final-osx-aarch_64.jar": "a6b5bee555259e6b955ecc45f0425a000332d35d545a9a97e5730f0e939c0065",
++    "dependencies/netty-codec-native-quic-4.2.17.Final-windows-x86_64.jar": "1540888c76d55eff98899d7f1cd109fddda137992e170ee4096871886e15f4b8",
++    "dependencies/netty-codec-classes-quic-4.2.17.Final.jar": "542e718fdd8fa4f6d57bef9f91a5fa01200940cb8b381fd4c21fb5c170276c71",
++    "dependencies/netty-handler-4.2.17.Final.jar": "4df11c7520b556c5e2c84b939182699d48fcbb09e97a6bb5e1c0b6835227d126",
++    "dependencies/netty-codec-dns-4.2.17.Final.jar": "394f4649a824683735f28b299d0a48caff059ae30e654e2abf8b3f392af4d374",
++    "dependencies/netty-codec-socks-4.2.17.Final.jar": "6b5760cc512cee1f7515e25010892471f3995045f84cd6c1d1b6e6cee534733c",
++    "dependencies/netty-codec-base-4.2.17.Final.jar": "3b92bc3b7d231fa6f4889b2b9281cae6b634428b8121fb1b9b5fccba1543d352",
++    "dependencies/netty-transport-classes-epoll-4.2.17.Final.jar": "4e21d8a2e3429d9de967a716d58119f57585786bd2f7213bf5b27770425269de",
++    "dependencies/netty-transport-native-unix-common-4.2.17.Final.jar": "e01aa467b9104de54a57c08c290f70b22e53ec97cf5583c87c112170ef5832cc",
++    "dependencies/netty-transport-4.2.17.Final.jar": "d2409ce3a735cbab4188d0ea5d82abed823a6a07a8389f49af4a9e1243a562bc",
++    "dependencies/netty-buffer-4.2.17.Final.jar": "0d249178ec0204b35a6ad3e5ac8a6c2ecb3eb496c6cdae40b8eca4fa3cb6a0c7",
++    "dependencies/netty-resolver-4.2.17.Final.jar": "7a4b599b9c0c29a505d3b7311f142df883fb27d0f67495a7cbaf533b0e456623",
++    "dependencies/netty-common-4.2.17.Final.jar": "502aae2a6680e9bca3558a3fa098f06dc4d87340b8b714e925a6d690871c092a",
++    "dependencies/android-json-0.0.20131108.vaadin1.jar": "dfb7bae2f404cfe0b72b4d23944698cb716b7665171812a0a4d0f5926c0fac79",
++    "dependencies/maven-model-3.9.13.jar": "2aa59f0571c3d6de88d290a3e97aec6174ca0ce68522c58bcd17920a25b2aa7e",
++    "dependencies/maven-repository-metadata-3.9.13.jar": "44ea1cc9f67dbc8719784ff8a46c5c3a3e3a325d692409b76940849b5009a9f0",
++    "dependencies/maven-artifact-3.9.13.jar": "0f36114d92c38ab18413b2487372a2eed4fdbd91b201cf01f720772857faf2c8",
++    "dependencies/plexus-utils-3.6.0.jar": "27ef130e32c236090e408fb5498d94cb9ea26d14070fb1c8985d607b62d098d1",
++    "dependencies/plexus-interpolation-1.29.jar": "088d444dbcedfb384630d8686697ece3c401d6f33c8f8b3aa7259ea1c6996878",
++    "dependencies/maven-builder-support-3.9.13.jar": "c7f268dcf1a44cb4b37d44bd3ec2da074578978e2d1d0280116bed38cbe7c645",
++    "dependencies/accessors-smart-2.6.0.jar": "222c9f547bb20a99fc486403a398352d1306fb671b38abd7ecab6401df170e61",
++    "dependencies/asm-9.9.1.jar": "6f3828a215c920059a5efa2fb55c233d6c54ec5cadca99ce1b1bdd10077c7ddd",
++    "dependencies/HdrHistogram-2.2.2.jar": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
++    "dependencies/LatencyUtils-2.0.3.jar": "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec",
++    "dependencies/objenesis-3.3.jar": "02dfd0b0439a5591e35b708ed2f5474eb0948f53abf74637e959b8e4ef69bfeb",
++    "dependencies/qdox-2.2.0.jar": "c260c3230b2340af97d54bf01f7f67ebc57c901922736c881bb11cb981302be2",
++    "dependencies/error_prone_annotations-2.41.0.jar": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc",
++    "dependencies/opentest4j-1.3.0.jar": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
++    "parent/spring-boot-http-client-4.0.9-SNAPSHOT.jar": "ce6d0b6cf0c0f1492e78b31f346bd352b8e6682e3ef7b987441f1aee9ac12969",
++    "parent/spring-boot-test-support-4.0.9-SNAPSHOT.jar": "531efb8893cccca0bfe8b0a4ec015bfc49a13a2065fb2bcea325f76423c74162",
++    "parent/spring-boot-http-converter-4.0.9-SNAPSHOT.jar": "c74e569e28dfd01d8afdfb41f3e00a69b0b76e5d2c83116bfedcb328527baea7",
++    "parent/spring-boot-autoconfigure-4.0.9-SNAPSHOT.jar": "1dd2e1f76b03bc68ad25b75116dcd878e602971edcdf988ebea2134eb02fe30f",
++    "parent/spring-boot-micrometer-metrics-4.0.9-SNAPSHOT.jar": "10d0c0697d877523607968348a3586a86f3e166f9250052935f278a446fec7ca",
++    "parent/spring-boot-test-4.0.9-SNAPSHOT.jar": "b505bf903a081e704bbe216621879b0f0954e41469e2a7984342a5b61da779a6",
++    "parent/spring-boot-micrometer-observation-4.0.9-SNAPSHOT.jar": "c80bec4a8a6cbeb4377d4ab72339be4b79a8080b3b1e3a21284b7bca1856c07c",
++    "parent/spring-boot-reactor-netty-4.0.9-SNAPSHOT.jar": "9f3b313d6105f598328da8d41d17c12367fb9f83957c124e12e4ed5e6f8eb9c6",
++    "parent/spring-boot-tomcat-4.0.9-SNAPSHOT.jar": "f2a46dd7c6c985cc866d00e6119a7a09e363b5493fc71218edd911bc5f96068e",
++    "parent/spring-boot-web-server-4.0.9-SNAPSHOT.jar": "d8db1f2e58b13f37aab0c313f15a03456ba5a6ee54ededf58c9246134f3d0aed",
++    "parent/spring-boot-netty-4.0.9-SNAPSHOT.jar": "fc7cb5363be5a55f7199c05f0e80fe937907c7008feb19d33f5dc3e1a932f413",
++    "parent/spring-boot-4.0.9-SNAPSHOT.jar": "c7b9bc3fef94a0739b3dc937e950479b33e6cc0bd58766e9ad1bd05bbc6500a8"
++  },
++  "deployments": {
++    "runtime": {
++      "classpath": {
++        "fix": [
++          "fix/spring-boot-http-client-4.0.9-SNAPSHOT.jar",
++          "fix/spring-boot-test-support-4.0.9-SNAPSHOT.jar",
++          "fix/spring-boot-http-converter-4.0.9-SNAPSHOT.jar",
++          "fix/spring-boot-autoconfigure-4.0.9-SNAPSHOT.jar",
++          "fix/spring-boot-micrometer-metrics-4.0.9-SNAPSHOT.jar",
++          "fix/spring-boot-test-4.0.9-SNAPSHOT.jar",
++          "fix/spring-boot-micrometer-observation-4.0.9-SNAPSHOT.jar",
++          "fix/spring-boot-reactor-netty-4.0.9-SNAPSHOT.jar",
++          "fix/spring-boot-tomcat-4.0.9-SNAPSHOT.jar",
++          "fix/spring-boot-web-server-4.0.9-SNAPSHOT.jar",
++          "fix/spring-boot-netty-4.0.9-SNAPSHOT.jar",
++          "fix/spring-boot-4.0.9-SNAPSHOT.jar",
++          "dependencies/spring-webflux-7.0.9.jar",
++          "dependencies/spring-web-7.0.9.jar",
++          "dependencies/httpclient5-5.5.2.jar",
++          "dependencies/httpcore5-reactive-5.3.6.jar",
++          "dependencies/jetty-reactive-httpclient-4.1.5.jar",
++          "dependencies/jetty-client-12.1.12.jar",
++          "dependencies/micrometer-observation-test-1.16.7.jar",
++          "dependencies/junit-jupiter-6.0.3.jar",
++          "dependencies/mockito-junit-jupiter-5.20.0.jar",
++          "dependencies/junit-jupiter-engine-6.0.3.jar",
++          "dependencies/junit-jupiter-params-6.0.3.jar",
++          "dependencies/junit-jupiter-api-6.0.3.jar",
++          "dependencies/junit-platform-engine-6.0.3.jar",
++          "dependencies/junit-platform-commons-6.0.3.jar",
++          "dependencies/junit-platform-launcher-6.0.3.jar",
++          "dependencies/logback-classic-1.5.38.jar",
++          "dependencies/spring-context-7.0.9.jar",
++          "dependencies/spring-core-test-7.0.9.jar",
++          "dependencies/spring-test-7.0.9.jar",
++          "dependencies/spring-aop-7.0.9.jar",
++          "dependencies/spring-beans-7.0.9.jar",
++          "dependencies/spring-expression-7.0.9.jar",
++          "dependencies/spring-core-7.0.9.jar",
++          "dependencies/maven-resolver-supplier-1.9.27.jar",
++          "dependencies/maven-resolver-provider-3.9.13.jar",
++          "dependencies/maven-model-builder-3.9.13.jar",
++          "dependencies/maven-resolver-impl-1.9.27.jar",
++          "dependencies/maven-resolver-connector-basic-1.9.27.jar",
++          "dependencies/maven-resolver-transport-file-1.9.27.jar",
++          "dependencies/maven-resolver-transport-http-1.9.27.jar",
++          "dependencies/maven-resolver-spi-1.9.27.jar",
++          "dependencies/maven-resolver-util-1.9.27.jar",
++          "dependencies/maven-resolver-api-1.9.27.jar",
++          "dependencies/micrometer-core-1.16.7.jar",
++          "dependencies/reactor-netty-http-1.3.7.jar",
++          "dependencies/tomcat-embed-core-11.0.24.jar",
++          "dependencies/jakarta.annotation-api-3.0.0.jar",
++          "dependencies/json-path-2.10.0.jar",
++          "dependencies/assertj-core-3.27.7.jar",
++          "dependencies/awaitility-4.3.0.jar",
++          "dependencies/hamcrest-library-3.0.jar",
++          "dependencies/hamcrest-core-3.0.jar",
++          "dependencies/mockito-core-5.20.0.jar",
++          "dependencies/jsonassert-1.5.3.jar",
++          "dependencies/jakarta.inject-api-2.0.1.jar",
++          "dependencies/byte-buddy-1.17.8.jar",
++          "dependencies/byte-buddy-agent-1.17.8.jar",
++          "dependencies/commons-codec-1.19.0.jar",
++          "dependencies/commons-logging-1.3.6.jar",
++          "dependencies/gson-2.13.2.jar",
++          "dependencies/hamcrest-3.0.jar",
++          "dependencies/httpclient-4.5.14.jar",
++          "dependencies/httpcore-4.4.16.jar",
++          "dependencies/httpcore5-h2-5.3.6.jar",
++          "dependencies/httpcore5-5.3.6.jar",
++          "dependencies/json-smart-2.6.0.jar",
++          "dependencies/micrometer-observation-1.16.7.jar",
++          "dependencies/micrometer-commons-1.16.7.jar",
++          "dependencies/reactor-netty-core-1.3.7.jar",
++          "dependencies/reactor-core-3.8.7.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/logback-core-1.5.38.jar",
++          "dependencies/reactive-streams-1.0.4.jar",
++          "dependencies/maven-resolver-named-locks-1.9.27.jar",
++          "dependencies/jetty-alpn-client-12.1.12.jar",
++          "dependencies/jetty-compression-gzip-12.1.12.jar",
++          "dependencies/jetty-compression-common-12.1.12.jar",
++          "dependencies/jetty-http-12.1.12.jar",
++          "dependencies/jetty-io-12.1.12.jar",
++          "dependencies/jetty-util-12.1.12.jar",
++          "dependencies/slf4j-api-2.0.18.jar",
++          "dependencies/netty-codec-http2-4.2.17.Final.jar",
++          "dependencies/netty-codec-http3-4.2.17.Final.jar",
++          "dependencies/netty-handler-proxy-4.2.17.Final.jar",
++          "dependencies/netty-codec-http-4.2.17.Final.jar",
++          "dependencies/netty-resolver-dns-native-macos-4.2.17.Final-osx-x86_64.jar",
++          "dependencies/netty-resolver-dns-classes-macos-4.2.17.Final.jar",
++          "dependencies/netty-resolver-dns-4.2.17.Final.jar",
++          "dependencies/netty-transport-native-epoll-4.2.17.Final-linux-x86_64.jar",
++          "dependencies/netty-codec-compression-4.2.17.Final.jar",
++          "dependencies/netty-codec-native-quic-4.2.17.Final-linux-x86_64.jar",
++          "dependencies/netty-codec-native-quic-4.2.17.Final-linux-aarch_64.jar",
++          "dependencies/netty-codec-native-quic-4.2.17.Final-osx-x86_64.jar",
++          "dependencies/netty-codec-native-quic-4.2.17.Final-osx-aarch_64.jar",
++          "dependencies/netty-codec-native-quic-4.2.17.Final-windows-x86_64.jar",
++          "dependencies/netty-codec-classes-quic-4.2.17.Final.jar",
++          "dependencies/netty-handler-4.2.17.Final.jar",
++          "dependencies/netty-codec-dns-4.2.17.Final.jar",
++          "dependencies/netty-codec-socks-4.2.17.Final.jar",
++          "dependencies/netty-codec-base-4.2.17.Final.jar",
++          "dependencies/netty-transport-classes-epoll-4.2.17.Final.jar",
++          "dependencies/netty-transport-native-unix-common-4.2.17.Final.jar",
++          "dependencies/netty-transport-4.2.17.Final.jar",
++          "dependencies/netty-buffer-4.2.17.Final.jar",
++          "dependencies/netty-resolver-4.2.17.Final.jar",
++          "dependencies/netty-common-4.2.17.Final.jar",
++          "dependencies/android-json-0.0.20131108.vaadin1.jar",
++          "dependencies/maven-model-3.9.13.jar",
++          "dependencies/maven-repository-metadata-3.9.13.jar",
++          "dependencies/maven-artifact-3.9.13.jar",
++          "dependencies/plexus-utils-3.6.0.jar",
++          "dependencies/plexus-interpolation-1.29.jar",
++          "dependencies/maven-builder-support-3.9.13.jar",
++          "dependencies/accessors-smart-2.6.0.jar",
++          "dependencies/asm-9.9.1.jar",
++          "dependencies/HdrHistogram-2.2.2.jar",
++          "dependencies/LatencyUtils-2.0.3.jar",
++          "dependencies/objenesis-3.3.jar",
++          "dependencies/qdox-2.2.0.jar",
++          "dependencies/error_prone_annotations-2.41.0.jar",
++          "dependencies/opentest4j-1.3.0.jar"
++        ],
++        "parent": [
++          "parent/spring-boot-http-client-4.0.9-SNAPSHOT.jar",
++          "parent/spring-boot-test-support-4.0.9-SNAPSHOT.jar",
++          "parent/spring-boot-http-converter-4.0.9-SNAPSHOT.jar",
++          "parent/spring-boot-autoconfigure-4.0.9-SNAPSHOT.jar",
++          "parent/spring-boot-micrometer-metrics-4.0.9-SNAPSHOT.jar",
++          "parent/spring-boot-test-4.0.9-SNAPSHOT.jar",
++          "parent/spring-boot-micrometer-observation-4.0.9-SNAPSHOT.jar",
++          "parent/spring-boot-reactor-netty-4.0.9-SNAPSHOT.jar",
++          "parent/spring-boot-tomcat-4.0.9-SNAPSHOT.jar",
++          "parent/spring-boot-web-server-4.0.9-SNAPSHOT.jar",
++          "parent/spring-boot-netty-4.0.9-SNAPSHOT.jar",
++          "parent/spring-boot-4.0.9-SNAPSHOT.jar",
++          "dependencies/spring-webflux-7.0.9.jar",
++          "dependencies/spring-web-7.0.9.jar",
++          "dependencies/httpclient5-5.5.2.jar",
++          "dependencies/httpcore5-reactive-5.3.6.jar",
++          "dependencies/jetty-reactive-httpclient-4.1.5.jar",
++          "dependencies/jetty-client-12.1.12.jar",
++          "dependencies/micrometer-observation-test-1.16.7.jar",
++          "dependencies/junit-jupiter-6.0.3.jar",
++          "dependencies/mockito-junit-jupiter-5.20.0.jar",
++          "dependencies/junit-jupiter-engine-6.0.3.jar",
++          "dependencies/junit-jupiter-params-6.0.3.jar",
++          "dependencies/junit-jupiter-api-6.0.3.jar",
++          "dependencies/junit-platform-engine-6.0.3.jar",
++          "dependencies/junit-platform-commons-6.0.3.jar",
++          "dependencies/junit-platform-launcher-6.0.3.jar",
++          "dependencies/logback-classic-1.5.38.jar",
++          "dependencies/spring-context-7.0.9.jar",
++          "dependencies/spring-core-test-7.0.9.jar",
++          "dependencies/spring-test-7.0.9.jar",
++          "dependencies/spring-aop-7.0.9.jar",
++          "dependencies/spring-beans-7.0.9.jar",
++          "dependencies/spring-expression-7.0.9.jar",
++          "dependencies/spring-core-7.0.9.jar",
++          "dependencies/maven-resolver-supplier-1.9.27.jar",
++          "dependencies/maven-resolver-provider-3.9.13.jar",
++          "dependencies/maven-model-builder-3.9.13.jar",
++          "dependencies/maven-resolver-impl-1.9.27.jar",
++          "dependencies/maven-resolver-connector-basic-1.9.27.jar",
++          "dependencies/maven-resolver-transport-file-1.9.27.jar",
++          "dependencies/maven-resolver-transport-http-1.9.27.jar",
++          "dependencies/maven-resolver-spi-1.9.27.jar",
++          "dependencies/maven-resolver-util-1.9.27.jar",
++          "dependencies/maven-resolver-api-1.9.27.jar",
++          "dependencies/micrometer-core-1.16.7.jar",
++          "dependencies/reactor-netty-http-1.3.7.jar",
++          "dependencies/tomcat-embed-core-11.0.24.jar",
++          "dependencies/jakarta.annotation-api-3.0.0.jar",
++          "dependencies/json-path-2.10.0.jar",
++          "dependencies/assertj-core-3.27.7.jar",
++          "dependencies/awaitility-4.3.0.jar",
++          "dependencies/hamcrest-library-3.0.jar",
++          "dependencies/hamcrest-core-3.0.jar",
++          "dependencies/mockito-core-5.20.0.jar",
++          "dependencies/jsonassert-1.5.3.jar",
++          "dependencies/jakarta.inject-api-2.0.1.jar",
++          "dependencies/byte-buddy-1.17.8.jar",
++          "dependencies/byte-buddy-agent-1.17.8.jar",
++          "dependencies/commons-codec-1.19.0.jar",
++          "dependencies/commons-logging-1.3.6.jar",
++          "dependencies/gson-2.13.2.jar",
++          "dependencies/hamcrest-3.0.jar",
++          "dependencies/httpclient-4.5.14.jar",
++          "dependencies/httpcore-4.4.16.jar",
++          "dependencies/httpcore5-h2-5.3.6.jar",
++          "dependencies/httpcore5-5.3.6.jar",
++          "dependencies/json-smart-2.6.0.jar",
++          "dependencies/micrometer-observation-1.16.7.jar",
++          "dependencies/micrometer-commons-1.16.7.jar",
++          "dependencies/reactor-netty-core-1.3.7.jar",
++          "dependencies/reactor-core-3.8.7.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/logback-core-1.5.38.jar",
++          "dependencies/reactive-streams-1.0.4.jar",
++          "dependencies/maven-resolver-named-locks-1.9.27.jar",
++          "dependencies/jetty-alpn-client-12.1.12.jar",
++          "dependencies/jetty-compression-gzip-12.1.12.jar",
++          "dependencies/jetty-compression-common-12.1.12.jar",
++          "dependencies/jetty-http-12.1.12.jar",
++          "dependencies/jetty-io-12.1.12.jar",
++          "dependencies/jetty-util-12.1.12.jar",
++          "dependencies/slf4j-api-2.0.18.jar",
++          "dependencies/netty-codec-http2-4.2.17.Final.jar",
++          "dependencies/netty-codec-http3-4.2.17.Final.jar",
++          "dependencies/netty-handler-proxy-4.2.17.Final.jar",
++          "dependencies/netty-codec-http-4.2.17.Final.jar",
++          "dependencies/netty-resolver-dns-native-macos-4.2.17.Final-osx-x86_64.jar",
++          "dependencies/netty-resolver-dns-classes-macos-4.2.17.Final.jar",
++          "dependencies/netty-resolver-dns-4.2.17.Final.jar",
++          "dependencies/netty-transport-native-epoll-4.2.17.Final-linux-x86_64.jar",
++          "dependencies/netty-codec-compression-4.2.17.Final.jar",
++          "dependencies/netty-codec-native-quic-4.2.17.Final-linux-x86_64.jar",
++          "dependencies/netty-codec-native-quic-4.2.17.Final-linux-aarch_64.jar",
++          "dependencies/netty-codec-native-quic-4.2.17.Final-osx-x86_64.jar",
++          "dependencies/netty-codec-native-quic-4.2.17.Final-osx-aarch_64.jar",
++          "dependencies/netty-codec-native-quic-4.2.17.Final-windows-x86_64.jar",
++          "dependencies/netty-codec-classes-quic-4.2.17.Final.jar",
++          "dependencies/netty-handler-4.2.17.Final.jar",
++          "dependencies/netty-codec-dns-4.2.17.Final.jar",
++          "dependencies/netty-codec-socks-4.2.17.Final.jar",
++          "dependencies/netty-codec-base-4.2.17.Final.jar",
++          "dependencies/netty-transport-classes-epoll-4.2.17.Final.jar",
++          "dependencies/netty-transport-native-unix-common-4.2.17.Final.jar",
++          "dependencies/netty-transport-4.2.17.Final.jar",
++          "dependencies/netty-buffer-4.2.17.Final.jar",
++          "dependencies/netty-resolver-4.2.17.Final.jar",
++          "dependencies/netty-common-4.2.17.Final.jar",
++          "dependencies/android-json-0.0.20131108.vaadin1.jar",
++          "dependencies/maven-model-3.9.13.jar",
++          "dependencies/maven-repository-metadata-3.9.13.jar",
++          "dependencies/maven-artifact-3.9.13.jar",
++          "dependencies/plexus-utils-3.6.0.jar",
++          "dependencies/plexus-interpolation-1.29.jar",
++          "dependencies/maven-builder-support-3.9.13.jar",
++          "dependencies/accessors-smart-2.6.0.jar",
++          "dependencies/asm-9.9.1.jar",
++          "dependencies/HdrHistogram-2.2.2.jar",
++          "dependencies/LatencyUtils-2.0.3.jar",
++          "dependencies/objenesis-3.3.jar",
++          "dependencies/qdox-2.2.0.jar",
++          "dependencies/error_prone_annotations-2.41.0.jar",
++          "dependencies/opentest4j-1.3.0.jar"
++        ]
++      },
++      "providers": {
++        "org.springframework.boot.http.client.AbstractClientHttpRequestFactoryBuilder": 0,
++        "org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder": 0,
++        "org.springframework.boot.http.client.reactive.AbstractClientHttpConnectorBuilder": 0,
++        "org.springframework.boot.http.client.reactive.ClientHttpConnectorBuilder": 0
++      },
++      "compileAgainst": "fix"
++    }
++  }
++}

@@ -1,0 +1,142 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "5de6059a4fc0d819e540a526630ba8a18004b2ea6a67d231f4f4f9f0aad4adfa",
+  "runtimeSha256": "c298e78b473f711b16d8aa37049736a48393c1178727a341964b9bc583d5af7a",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/PublicCaller.java": "135e89d0a685d49b66dd807107cdffe5b015d38c4821c5547895a8c0f524e4d5",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+    "caller/Starts.java": "e8e2f75d597a5de676fc628ac8ae8e0841b828b72ece8c61f0940b2a61a3a289"
+  },
+  "deployments": {
+    "runtime": {
+      "callerClasses": {
+        "PublicCaller$AnnotatedCustomizers.class": "2c66f28a1a26df081bf7992fb20ec7a9c98a0b56399802084cb22235c683595d",
+        "PublicCaller$BoundProperties.class": "baa3444ea1c3d486931ef399f87314a71bf377b7a80aa6f03972bd2d89aa372c",
+        "PublicCaller$Marked.class": "1f414dddaf4947f3f0996c0d68cd23fd974f2dc6d976a516b1ee1e677b2cd2ee",
+        "PublicCaller$Named.class": "92ea83fdd155322614896c11184c20b6c56ddb14eb74954b8acc9a9af49ed04d",
+        "PublicCaller$Plain.class": "67b2e037f4e0d9685ffdc88416ae7041f6c204a1933f1d6186afb4f1d7a5d43d",
+        "PublicCaller$Prioritized.class": "50a2d40c452156ed393764f144703aed9ebfb435319b3863146f4e8efd0b40d5",
+        "PublicCaller$Trace.class": "39dbaf5554455e8d2ee23c265c071a81607e8f9a8596740b10a93945bcccb5e7",
+        "PublicCaller.class": "ed7c39b16f60e63274a1ca867dc83f3af4d04eab2d91bcdfa9eaf83b669f2bf4",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "Starts.class": "ae1b7a00ef1b6828e86c786737b60caea21101264eae5ef83b2f0f83731168ac",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U46.1",
+          "outcome": {
+            "return": "customize called [late, early] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U46.2",
+          "outcome": {
+            "return": "customize called [early, late] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U46.3",
+          "outcome": {
+            "return": "customize called [] on 0 builders; GraphQlWebSocketHandler beans 0; GraphQlHttpHandler beans 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U46.4",
+          "outcome": {
+            "return": "customize called [late, early, middle] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1; the context's orderedStream() gives [early, middle, late]; afterwards customize called [late, early, middle] on 1 builder"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U46.5",
+          "outcome": {
+            "return": "customize called [late, early] on 1 builder; converters asked whether they read a JSON Map: [early]; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U46.6",
+          "outcome": {
+            "return": "customize called [after, before] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U46.7",
+          "outcome": {
+            "return": "customize called [plainB, tieB, tieA, plainA] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U46.1",
+          "outcome": {
+            "return": "customize called [early, late] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U46.2",
+          "outcome": {
+            "return": "customize called [early, late] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U46.3",
+          "outcome": {
+            "return": "customize called [] on 0 builders; GraphQlWebSocketHandler beans 0; GraphQlHttpHandler beans 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U46.4",
+          "outcome": {
+            "return": "customize called [early, middle, late] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1; the context's orderedStream() gives [early, middle, late]; afterwards customize called [early, middle, late] on 1 builder"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U46.5",
+          "outcome": {
+            "return": "customize called [early, late] on 1 builder; converters asked whether they read a JSON Map: [late]; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U46.6",
+          "outcome": {
+            "return": "customize called [before, after] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U46.7",
+          "outcome": {
+            "return": "customize called [tieB, tieA, plainB, plainA] on 1 builder; GraphQlWebSocketHandler beans 1; GraphQlHttpHandler beans 1"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
