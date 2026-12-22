@@ -1,0 +1,12 @@
+jul parent U19.1 {'return': 'pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true'}
+jul parent U19.2 {'return': 'pattern=<root>/\\u00E6\\u0097\\u00A5\\u00E5\\u00BF\\u0097/spring.log / intended=false / latin1Misreading=true'}
+jul parent U19.3 {'return': 'pattern=<root>/cafe/spring.log / intended=true / latin1Misreading=true'}
+jul parent U19.4 {'return': 'pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true / open threw java.nio.file.NoSuchFileException cause=null file=<root>/caf\\u00C3\\u00A9/spring.log.lck / intendedFile=absent / misdecodedDirectory=absent', 'files': {'u19/café/spring.log': None, 'u19/cafÃ©/spring.log': None}}
+jul parent U19.5 {'return': 'names=1086 codePoints=1111936 / asIntended=0 codePointsKept=0 / asLatin1Misreading=1086 / other=0 / firstLost=U+0080'}
+jul parent U19.6 {'return': 'pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true / rootHandlers=[java.util.logging.ConsoleHandler] / filesInIntendedDirectory=[] probeLines=0 / misdecodedDirectory=absent', 'files': {'u19/café/spring.log.0': None, 'u19/cafÃ©/spring.log.0': None}}
+jul fix U19.1 {'return': 'pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false'}
+jul fix U19.2 {'return': 'pattern=<root>/\\u65E5\\u5FD7/spring.log / intended=true / latin1Misreading=false'}
+jul fix U19.3 {'return': 'pattern=<root>/cafe/spring.log / intended=true / latin1Misreading=true'}
+jul fix U19.4 {'return': 'pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false / opened, published 1 record, closed / intendedFile=present text=probe-31\\u000A / misdecodedDirectory=absent', 'files': {'u19/café/spring.log': '5776d22db89b628de19a2be46b3b62c7180857f85a8b98d279d887f315d3ae5c', 'u19/cafÃ©/spring.log': None}}
+jul fix U19.5 {'return': 'names=1086 codePoints=1111936 / asIntended=1086 codePointsKept=1111936 / asLatin1Misreading=0 / other=0 / firstLost=none'}
+jul fix U19.6 {'return': 'pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false / rootHandlers=[java.util.logging.FileHandler, java.util.logging.ConsoleHandler] / filesInIntendedDirectory=[spring.log.0] probeLines=1 / misdecodedDirectory=absent', 'files': {'u19/cafÃ©/spring.log.0': None}}

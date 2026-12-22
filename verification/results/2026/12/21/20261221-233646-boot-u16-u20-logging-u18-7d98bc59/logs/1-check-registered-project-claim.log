@@ -1,0 +1,12 @@
+log4j2 parent U18.1 {'return': 'single=null / first=(ROOT, null, INFO)'}
+log4j2 parent U18.2 {'return': 'single=null / first=(ROOT, null, DEBUG)'}
+log4j2 parent U18.3 {'return': 'single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)'}
+log4j2 parent U18.4 {'return': 'rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG'}
+log4j2 parent U18.5 {'return': 'single=(ROOT, null, INFO)'}
+log4j2 parent U18.6 {'return': 'TRACE:null|(ROOT, null, TRACE) DEBUG:null|(ROOT, null, DEBUG) INFO:null|(ROOT, null, INFO) WARN:null|(ROOT, null, WARN) ERROR:null|(ROOT, null, ERROR) FATAL:null|(ROOT, null, FATAL) OFF:null|(ROOT, null, OFF)'}
+log4j2 fix U18.1 {'return': 'single=(ROOT, INFO, INFO) / first=(ROOT, INFO, INFO)'}
+log4j2 fix U18.2 {'return': 'single=(ROOT, DEBUG, DEBUG) / first=(ROOT, DEBUG, DEBUG)'}
+log4j2 fix U18.3 {'return': 'single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)'}
+log4j2 fix U18.4 {'return': 'rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG'}
+log4j2 fix U18.5 {'return': 'single=(ROOT, INFO, INFO)'}
+log4j2 fix U18.6 {'return': 'TRACE:(ROOT, TRACE, TRACE)|(ROOT, TRACE, TRACE) DEBUG:(ROOT, DEBUG, DEBUG)|(ROOT, DEBUG, DEBUG) INFO:(ROOT, INFO, INFO)|(ROOT, INFO, INFO) WARN:(ROOT, WARN, WARN)|(ROOT, WARN, WARN) ERROR:(ROOT, ERROR, ERROR)|(ROOT, ERROR, ERROR) FATAL:(ROOT, FATAL, FATAL)|(ROOT, FATAL, FATAL) OFF:(ROOT, OFF, OFF)|(ROOT, OFF, OFF)'}

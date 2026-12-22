@@ -1,0 +1,149 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "b08750cd9968130fe7fc7377e95be3293c4be9e1f9b50b42c827a7ee7449c528",
+  "runtimeSha256": "51e014aeaeee0941a60ab3341e0d0d062b61c314719d8f4d60b4ffad10d208a6",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/JulState.java": "cf55990761075c60c129db0f33887741104727d693973b65267991144953318b",
+    "caller/PublicCaller.java": "d6656e04cf1e6faaf3b18dd42a97bfed3b60b229a0dec805981a0ccb58881131"
+  },
+  "deployments": {
+    "jul": {
+      "callerClasses": {
+        "JulState.class": "1ddbc007a75523c7df83ce34e96b1022323b4cfef2a2aef7dc9c5a5aa3a681bc",
+        "PublicCaller.class": "7d06e3f3557c15695b7d102ffbc0e9d6e91057dcca2523eb8889d8cc7383bae2",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U17.1",
+          "outcome": {
+            "return": "literalBefore=absent / boot=(ROOT, null, DEBUG) / nativeRoot=FINE"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U17.2",
+          "outcome": {
+            "return": "literalBefore=absent / boot=(ROOT, null, WARN) / nativeRoot=WARNING"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U17.3",
+          "outcome": {
+            "return": "boot=(ROOT, DEBUG, DEBUG) / nativeRoot=FINE"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U17.4",
+          "outcome": {
+            "return": "before=absent / boot=(brief.absent, null, DEBUG) / after=present"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U17.5",
+          "outcome": {
+            "return": "boot=(ROOT, ERROR, ERROR) / literal=SEVERE / nativeRoot=FINE"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U17.6",
+          "outcome": {
+            "return": "first=(ROOT, DEBUG, DEBUG) / namedROOT=1 / nativeRoot=FINE"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U17.7",
+          "outcome": {
+            "return": "TRACE:(ROOT, null, TRACE)|FINEST DEBUG:(ROOT, null, DEBUG)|FINE INFO:(ROOT, null, INFO)|INFO WARN:(ROOT, null, WARN)|WARNING ERROR:(ROOT, null, ERROR)|SEVERE FATAL:(ROOT, null, ERROR)|SEVERE OFF:(ROOT, null, OFF)|OFF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U17.8",
+          "outcome": {
+            "return": "reclaimed=true nameListed=true / list returned (brief.transient, null, DEBUG) / again returned (brief.transient, null, DEBUG)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U17.1",
+          "outcome": {
+            "return": "literalBefore=absent / boot=(ROOT, DEBUG, DEBUG) / nativeRoot=FINE"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U17.2",
+          "outcome": {
+            "return": "literalBefore=absent / boot=(ROOT, WARN, WARN) / nativeRoot=WARNING"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U17.3",
+          "outcome": {
+            "return": "boot=(ROOT, DEBUG, DEBUG) / nativeRoot=FINE"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U17.4",
+          "outcome": {
+            "return": "before=absent / boot=null / after=absent"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U17.5",
+          "outcome": {
+            "return": "boot=(ROOT, DEBUG, DEBUG) / literal=SEVERE / nativeRoot=FINE"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U17.6",
+          "outcome": {
+            "return": "first=(ROOT, DEBUG, DEBUG) / namedROOT=1 / nativeRoot=FINE"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U17.7",
+          "outcome": {
+            "return": "TRACE:(ROOT, TRACE, TRACE)|FINEST DEBUG:(ROOT, DEBUG, DEBUG)|FINE INFO:(ROOT, INFO, INFO)|INFO WARN:(ROOT, WARN, WARN)|WARNING ERROR:(ROOT, ERROR, ERROR)|SEVERE FATAL:(ROOT, ERROR, ERROR)|SEVERE OFF:(ROOT, OFF, OFF)|OFF"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U17.8",
+          "outcome": {
+            "return": "reclaimed=true nameListed=true / list threw java.lang.NullPointerException cause=null / again returned entries:0"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

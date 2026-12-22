@@ -1,0 +1,711 @@
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/52434/8ae250cb6798ef6ebd18f71d14a10fd86a48080b-e0b90288665c06d4bead5624c61a32c2fa495895/runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/execution.json
+@@ -0,0 +1,467 @@
++{
++  "schema": "project-execution/v1",
++  "url": "https://github.com/spring-projects/spring-boot/pull/52434",
++  "revisions": {
++    "parent": "8ae250cb6798ef6ebd18f71d14a10fd86a48080b",
++    "fix": "e0b90288665c06d4bead5624c61a32c2fa495895"
++  },
++  "job": "20261221-233646-boot-u16-u20-logging-u18-7d98bc59",
++  "planSha256": "4f350d4626a3b7b0fb8da475d4084f28d40a736de8350c84a4aa1aef9a57551d",
++  "handoffSha256": "b5f73afa4397f78034dea270c3d932ecd33a7f00b55bb2d9cda09f2faf0ef207",
++  "rows": [
++    {
++      "claim": "U18.1",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "single=null / first=(ROOT, null, INFO)"
++      }
++    },
++    {
++      "claim": "U18.2",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "single=null / first=(ROOT, null, DEBUG)"
++      }
++    },
++    {
++      "claim": "U18.3",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
++      }
++    },
++    {
++      "claim": "U18.4",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
++      }
++    },
++    {
++      "claim": "U18.5",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "single=(ROOT, null, INFO)"
++      }
++    },
++    {
++      "claim": "U18.6",
++      "kind": "finite",
++      "side": "parent",
++      "outcome": {
++        "return": "TRACE:null|(ROOT, null, TRACE) DEBUG:null|(ROOT, null, DEBUG) INFO:null|(ROOT, null, INFO) WARN:null|(ROOT, null, WARN) ERROR:null|(ROOT, null, ERROR) FATAL:null|(ROOT, null, FATAL) OFF:null|(ROOT, null, OFF)"
++      }
++    },
++    {
++      "claim": "U18.1",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "single=(ROOT, INFO, INFO) / first=(ROOT, INFO, INFO)"
++      }
++    },
++    {
++      "claim": "U18.2",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "single=(ROOT, DEBUG, DEBUG) / first=(ROOT, DEBUG, DEBUG)"
++      }
++    },
++    {
++      "claim": "U18.3",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
++      }
++    },
++    {
++      "claim": "U18.4",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
++      }
++    },
++    {
++      "claim": "U18.5",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "single=(ROOT, INFO, INFO)"
++      }
++    },
++    {
++      "claim": "U18.6",
++      "kind": "finite",
++      "side": "fix",
++      "outcome": {
++        "return": "TRACE:(ROOT, TRACE, TRACE)|(ROOT, TRACE, TRACE) DEBUG:(ROOT, DEBUG, DEBUG)|(ROOT, DEBUG, DEBUG) INFO:(ROOT, INFO, INFO)|(ROOT, INFO, INFO) WARN:(ROOT, WARN, WARN)|(ROOT, WARN, WARN) ERROR:(ROOT, ERROR, ERROR)|(ROOT, ERROR, ERROR) FATAL:(ROOT, FATAL, FATAL)|(ROOT, FATAL, FATAL) OFF:(ROOT, OFF, OFF)|(ROOT, OFF, OFF)"
++      }
++    }
++  ],
++  "roleAdmission": {
++    "eligible": [
++      "U18.1",
++      "U18.2",
++      "U18.3",
++      "U18.4",
++      "U18.5",
++      "U18.6"
++    ],
++    "blocked": {},
++    "prepared": {
++      "compile": {
++        "requested": {
++          "task": "jars-offline",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "vendor": "Eclipse Adoptium"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b",
++        "jobReceiptSha256": "70478efde1c17d0d40fd0a9212fc64de33c72577d45d2fc3883e70cee26ae46f",
++        "revisions": {
++          "parent": "8ae250cb6798ef6ebd18f71d14a10fd86a48080b",
++          "fix": "e0b90288665c06d4bead5624c61a32c2fa495895"
++        }
++      },
++      "observation": {
++        "requested": {
++          "task": "jars-offline",
++          "match": "exact",
++          "version": "25.0.5+8-LTS",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++          "vendor": "Eclipse Adoptium"
++        },
++        "resolved": {
++          "version": "25.0.5+8-LTS",
++          "vendor": "Eclipse Adoptium",
++          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++        },
++        "receiptKey": "5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b",
++        "jobReceiptSha256": "70478efde1c17d0d40fd0a9212fc64de33c72577d45d2fc3883e70cee26ae46f",
++        "revisions": {
++          "parent": "8ae250cb6798ef6ebd18f71d14a10fd86a48080b",
++          "fix": "e0b90288665c06d4bead5624c61a32c2fa495895"
++        }
++      }
++    },
++    "roleStops": {}
++  },
++  "classpathFrom": {
++    "log4j2": {
++      "receipt": "5163561cbb351330330f60cb003d3f52246809d66e424ce28cbb068b2fa85d9b",
++      "module": "core/spring-boot",
++      "exceptions": [
++        {
++          "how": "without",
++          "what": "ch.qos.logback:logback-classic",
++          "why": "Logback is the other backend: this class path is Log4j Core’s alone, as the upstream Log4j2 tests exclude logback-*.jar."
++        },
++        {
++          "how": "without",
++          "what": "ch.qos.logback:logback-core",
++          "why": "Logback is the other backend: this class path is Log4j Core’s alone, as the upstream Log4j2 tests exclude logback-*.jar."
++        },
++        {
++          "how": "without",
++          "what": "org.slf4j:jul-to-slf4j",
++          "why": "The SLF4J bridge for java.util.logging belongs to the Logback backend: here the only bridge is Log4j’s own."
++        }
++      ]
++    }
++  },
++  "retainedArtifacts": {
++    "reused": true,
++    "digest": "6fa629bc0b061de56c5e9733cff8b4c5aacb3f2045015e91cdd43d36995487ed"
++  },
++  "measurement": {
++    "schema": "project-measurement/v1",
++    "key": "e5ca7367a76cdef8dfc6d721ad2257a69154436e1dad2ba42b8ff445b76e4ff9",
++    "fields": {
++      "plan": "cf386191290d1204bbf86db350dd97b55569397a185fc6f0198cef29246bad7f",
++      "handoff": "3f067edf371967232d3819ee02b493ea999ae80e8b9d1145ee96f379813477df",
++      "jdk": "01388e3c529b7c7315e1337653b56a338777a87bea8b420c83ddef0489d740b1",
++      "orderedClasspaths": "9367d3709e0c909e092411a32e0c8cfa649dbf4c4aabced19ec977647dd1a1e6",
++      "caller": "f8f9adbf0144f28967bdf61036d2df4ddeea377596be67db4aef763c52334bc6",
++      "inputs": "0984dae7ea0209d2b0dc50df35e5854d219a147c66130d6aaf99bc03a79084f3",
++      "runtime": "d928d7caac9143b30a208999cb8462cac0c42f14b3c9cced4d2b45ab4b84e1df",
++      "classOrigins": "589bb276fd3daf7ceba8fe184bdfb0ddcbc19fd2170c78d22d6dc72d2debbade",
++      "measurement": "2a0dce4c5f3adaacf44e233658cf359a53c79af3c6f0c6680635491acf17011a"
++    },
++    "records": {
++      "observations.json": "cbdae1b6eef6678c021de9e5f21125dd4df70861ba2113587c8d52e44b77aca9",
++      "runtime.json": "f3b905e76cfa6e68dee29ed1f535023de6ca148a25061301ecd6fffc1ebc07a4"
++    }
++  },
++  "classpath": {
++    "log4j2": {
++      "fix": [
++        {
++          "file": "fix/spring-boot-4.0.10-SNAPSHOT.jar",
++          "sha256": "e60c1ce9cec8d0908b3d20da870ae387d3266234cf7301d4deb0a6b307c42e45"
++        },
++        {
++          "file": "dependencies/spring-context-7.0.10.jar",
++          "sha256": "f0065166b6a5101a871ab8702d6c4011cf39faed370a64e7ef14a3ad2bf2a99a"
++        },
++        {
++          "file": "dependencies/spring-test-7.0.10.jar",
++          "sha256": "73c18292b63e814c415c1c470fcc47be1e21442b80ee31a0bcd949e53d0c49bd"
++        },
++        {
++          "file": "dependencies/spring-web-7.0.10.jar",
++          "sha256": "76ddb03d236547f6852def8cb303e1cf2cd2c1954dec5bf2abd87d11b89dfee7"
++        },
++        {
++          "file": "dependencies/spring-aop-7.0.10.jar",
++          "sha256": "babf50a645f4f788e1267078cf891e472f657cabf65518055cf5214220574e3f"
++        },
++        {
++          "file": "dependencies/spring-beans-7.0.10.jar",
++          "sha256": "bd67c6fc887afa30cbcb489ff4f82bf19f818e79ab1cf1bef98dff8a289108ec"
++        },
++        {
++          "file": "dependencies/spring-expression-7.0.10.jar",
++          "sha256": "12067b66548f7613fa8938ca6051a6d1dd8c397bf478e0bb1adb9936358ec81d"
++        },
++        {
++          "file": "dependencies/spring-core-7.0.10.jar",
++          "sha256": "a236f31a7c07e3a1a8e7839ec5c0d47b5cc75709132db50416d5dad320341f12"
++        },
++        {
++          "file": "dependencies/gson-2.13.2.jar",
++          "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
++        },
++        {
++          "file": "dependencies/reactor-core-3.8.8.jar",
++          "sha256": "0a4987b728de02b097ca4707493b12771a3b126013c7e25353be32383ede8f12"
++        },
++        {
++          "file": "dependencies/jakarta.servlet-api-6.1.0.jar",
++          "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
++        },
++        {
++          "file": "dependencies/jakarta.validation-api-3.1.1.jar",
++          "sha256": "63ce00156388c365f3ac1be71fcfaf114682fc0c452020b5df6e7ec236e142ab"
++        },
++        {
++          "file": "dependencies/groovy-5.0.8.jar",
++          "sha256": "942993eee2a6a8f5fcbc1bc76c1ab18d179d598c9b29c8fc96a0138b162e0fa8"
++        },
++        {
++          "file": "dependencies/log4j-core-2.25.5.jar",
++          "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072"
++        },
++        {
++          "file": "dependencies/log4j-jul-2.25.5.jar",
++          "sha256": "23c0b34c3c31811bea7716a33137d1e9e8e228f9f8c240b69f30cdca9afe9a7a"
++        },
++        {
++          "file": "dependencies/log4j-api-2.25.5.jar",
++          "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863"
++        },
++        {
++          "file": "dependencies/crac-1.5.0.jar",
++          "sha256": "f4426e1641c8f0fa2f025a4cd7c40c285abaf265930e6717adfcaef03d034850"
++        },
++        {
++          "file": "dependencies/kotlin-reflect-2.2.21.jar",
++          "sha256": "44380abf37d245ce5c0f294f43512d1c39a59642bfa463922c74e96877cf49f8"
++        },
++        {
++          "file": "dependencies/kotlin-stdlib-2.2.21.jar",
++          "sha256": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
++        },
++        {
++          "file": "dependencies/snakeyaml-2.5.jar",
++          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++        },
++        {
++          "file": "dependencies/jackson-core-3.1.7.jar",
++          "sha256": "7608c367fd8a92666d28711519599543c180298259963184ce04d2947a8f71e7"
++        },
++        {
++          "file": "dependencies/jackson-databind-3.1.7.jar",
++          "sha256": "48c781de87e2016e1f0d973748a27130f11643e7ac080173f40e2d9669d84be3"
++        },
++        {
++          "file": "dependencies/annotations-13.0.jar",
++          "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
++        },
++        {
++          "file": "dependencies/commons-logging-1.3.6.jar",
++          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
++        },
++        {
++          "file": "dependencies/micrometer-observation-1.16.8.jar",
++          "sha256": "e9640e8a4c77fe458deada6db9b8e1c094e519ebc333a3d005c15eebb1be942c"
++        },
++        {
++          "file": "dependencies/micrometer-commons-1.16.8.jar",
++          "sha256": "66ebb98b23ec65300b5b670f8ff49e1cc1400e71ebb7881390cd10bc6ed492ad"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/reactive-streams-1.0.4.jar",
++          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "dependencies/error_prone_annotations-2.41.0.jar",
++          "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++        }
++      ],
++      "parent": [
++        {
++          "file": "parent/spring-boot-4.0.10-SNAPSHOT.jar",
++          "sha256": "1c83c0e62aa48eff62c0263f64bf1a0c574ee1d3cc1ab1cb7efc39a43f99819a"
++        },
++        {
++          "file": "dependencies/spring-context-7.0.10.jar",
++          "sha256": "f0065166b6a5101a871ab8702d6c4011cf39faed370a64e7ef14a3ad2bf2a99a"
++        },
++        {
++          "file": "dependencies/spring-test-7.0.10.jar",
++          "sha256": "73c18292b63e814c415c1c470fcc47be1e21442b80ee31a0bcd949e53d0c49bd"
++        },
++        {
++          "file": "dependencies/spring-web-7.0.10.jar",
++          "sha256": "76ddb03d236547f6852def8cb303e1cf2cd2c1954dec5bf2abd87d11b89dfee7"
++        },
++        {
++          "file": "dependencies/spring-aop-7.0.10.jar",
++          "sha256": "babf50a645f4f788e1267078cf891e472f657cabf65518055cf5214220574e3f"
++        },
++        {
++          "file": "dependencies/spring-beans-7.0.10.jar",
++          "sha256": "bd67c6fc887afa30cbcb489ff4f82bf19f818e79ab1cf1bef98dff8a289108ec"
++        },
++        {
++          "file": "dependencies/spring-expression-7.0.10.jar",
++          "sha256": "12067b66548f7613fa8938ca6051a6d1dd8c397bf478e0bb1adb9936358ec81d"
++        },
++        {
++          "file": "dependencies/spring-core-7.0.10.jar",
++          "sha256": "a236f31a7c07e3a1a8e7839ec5c0d47b5cc75709132db50416d5dad320341f12"
++        },
++        {
++          "file": "dependencies/gson-2.13.2.jar",
++          "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"
++        },
++        {
++          "file": "dependencies/reactor-core-3.8.8.jar",
++          "sha256": "0a4987b728de02b097ca4707493b12771a3b126013c7e25353be32383ede8f12"
++        },
++        {
++          "file": "dependencies/jakarta.servlet-api-6.1.0.jar",
++          "sha256": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4"
++        },
++        {
++          "file": "dependencies/jakarta.validation-api-3.1.1.jar",
++          "sha256": "63ce00156388c365f3ac1be71fcfaf114682fc0c452020b5df6e7ec236e142ab"
++        },
++        {
++          "file": "dependencies/groovy-5.0.8.jar",
++          "sha256": "942993eee2a6a8f5fcbc1bc76c1ab18d179d598c9b29c8fc96a0138b162e0fa8"
++        },
++        {
++          "file": "dependencies/log4j-core-2.25.5.jar",
++          "sha256": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072"
++        },
++        {
++          "file": "dependencies/log4j-jul-2.25.5.jar",
++          "sha256": "23c0b34c3c31811bea7716a33137d1e9e8e228f9f8c240b69f30cdca9afe9a7a"
++        },
++        {
++          "file": "dependencies/log4j-api-2.25.5.jar",
++          "sha256": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863"
++        },
++        {
++          "file": "dependencies/crac-1.5.0.jar",
++          "sha256": "f4426e1641c8f0fa2f025a4cd7c40c285abaf265930e6717adfcaef03d034850"
++        },
++        {
++          "file": "dependencies/kotlin-reflect-2.2.21.jar",
++          "sha256": "44380abf37d245ce5c0f294f43512d1c39a59642bfa463922c74e96877cf49f8"
++        },
++        {
++          "file": "dependencies/kotlin-stdlib-2.2.21.jar",
++          "sha256": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd"
++        },
++        {
++          "file": "dependencies/snakeyaml-2.5.jar",
++          "sha256": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd"
++        },
++        {
++          "file": "dependencies/jackson-core-3.1.7.jar",
++          "sha256": "7608c367fd8a92666d28711519599543c180298259963184ce04d2947a8f71e7"
++        },
++        {
++          "file": "dependencies/jackson-databind-3.1.7.jar",
++          "sha256": "48c781de87e2016e1f0d973748a27130f11643e7ac080173f40e2d9669d84be3"
++        },
++        {
++          "file": "dependencies/annotations-13.0.jar",
++          "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
++        },
++        {
++          "file": "dependencies/commons-logging-1.3.6.jar",
++          "sha256": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357"
++        },
++        {
++          "file": "dependencies/micrometer-observation-1.16.8.jar",
++          "sha256": "e9640e8a4c77fe458deada6db9b8e1c094e519ebc333a3d005c15eebb1be942c"
++        },
++        {
++          "file": "dependencies/micrometer-commons-1.16.8.jar",
++          "sha256": "66ebb98b23ec65300b5b670f8ff49e1cc1400e71ebb7881390cd10bc6ed492ad"
++        },
++        {
++          "file": "dependencies/jspecify-1.0.1.jar",
++          "sha256": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
++        },
++        {
++          "file": "dependencies/reactive-streams-1.0.4.jar",
++          "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
++        },
++        {
++          "file": "dependencies/slf4j-api-2.0.20.jar",
++          "sha256": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
++        },
++        {
++          "file": "dependencies/error_prone_annotations-2.41.0.jar",
++          "sha256": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
++        },
++        {
++          "file": "dependencies/jackson-annotations-2.21.jar",
++          "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
++        }
++      ]
++    }
++  },
++  "observations": "observations.json",
++  "jdk": "25.0.5"
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/52434/8ae250cb6798ef6ebd18f71d14a10fd86a48080b-e0b90288665c06d4bead5624c61a32c2fa495895/runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/observations.json
+@@ -0,0 +1,119 @@
++{
++  "schema": "public-observations/v1",
++  "comparisonSha256": "5fbe0959e284e436a74ce2c20023b6e518764f6a0fdeb15d392dfcaf4abbdbf2",
++  "runtimeSha256": "f3b905e76cfa6e68dee29ed1f535023de6ca148a25061301ecd6fffc1ebc07a4",
++  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
++  "inputs": {
++    "caller/Backends.java": "edd09cd0e7738c4a17fb0e177ac4faca519915390f74f88b5b3932b6beac3985",
++    "caller/JulState.java": "cf55990761075c60c129db0f33887741104727d693973b65267991144953318b",
++    "caller/PublicCaller.java": "10f356820f392005810740d1aa32a56c2ac59df606f2fd7ee1449e65499d3274"
++  },
++  "deployments": {
++    "log4j2": {
++      "callerClasses": {
++        "Backends.class": "19af66d1330b027a0899022a14eccfd60e8b86c7c6c7716f4d6962460686fac7",
++        "JulState.class": "1ddbc007a75523c7df83ce34e96b1022323b4cfef2a2aef7dc9c5a5aa3a681bc",
++        "PublicCaller.class": "ce1e058f95651643d6391ce58f0e320be34ebdc237909795a40cdd7ab85bc970",
++        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
++      },
++      "observations": [
++        {
++          "side": "parent",
++          "id": "U18.1",
++          "outcome": {
++            "return": "single=null / first=(ROOT, null, INFO)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U18.2",
++          "outcome": {
++            "return": "single=null / first=(ROOT, null, DEBUG)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U18.3",
++          "outcome": {
++            "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U18.4",
++          "outcome": {
++            "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U18.5",
++          "outcome": {
++            "return": "single=(ROOT, null, INFO)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "parent",
++          "id": "U18.6",
++          "outcome": {
++            "return": "TRACE:null|(ROOT, null, TRACE) DEBUG:null|(ROOT, null, DEBUG) INFO:null|(ROOT, null, INFO) WARN:null|(ROOT, null, WARN) ERROR:null|(ROOT, null, ERROR) FATAL:null|(ROOT, null, FATAL) OFF:null|(ROOT, null, OFF)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U18.1",
++          "outcome": {
++            "return": "single=(ROOT, INFO, INFO) / first=(ROOT, INFO, INFO)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U18.2",
++          "outcome": {
++            "return": "single=(ROOT, DEBUG, DEBUG) / first=(ROOT, DEBUG, DEBUG)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U18.3",
++          "outcome": {
++            "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U18.4",
++          "outcome": {
++            "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U18.5",
++          "outcome": {
++            "return": "single=(ROOT, INFO, INFO)"
++          },
++          "prediction": "matched"
++        },
++        {
++          "side": "fix",
++          "id": "U18.6",
++          "outcome": {
++            "return": "TRACE:(ROOT, TRACE, TRACE)|(ROOT, TRACE, TRACE) DEBUG:(ROOT, DEBUG, DEBUG)|(ROOT, DEBUG, DEBUG) INFO:(ROOT, INFO, INFO)|(ROOT, INFO, INFO) WARN:(ROOT, WARN, WARN)|(ROOT, WARN, WARN) ERROR:(ROOT, ERROR, ERROR)|(ROOT, ERROR, ERROR) FATAL:(ROOT, FATAL, FATAL)|(ROOT, FATAL, FATAL) OFF:(ROOT, OFF, OFF)|(ROOT, OFF, OFF)"
++          },
++          "prediction": "matched"
++        }
++      ]
++    }
++  }
++}
+--- /dev/null
++++ b/verification/projects/spring-projects/spring-boot/52434/8ae250cb6798ef6ebd18f71d14a10fd86a48080b-e0b90288665c06d4bead5624c61a32c2fa495895/runs/20261221-233646-boot-u16-u20-logging-u18-7d98bc59/runtime.json
+@@ -0,0 +1,116 @@
++{
++  "cache": "prepared",
++  "jdk": "25.0.5.0+8-tem",
++  "jdkReleaseSha256": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
++  "sha256": {
++    "fix/spring-boot-4.0.10-SNAPSHOT.jar": "e60c1ce9cec8d0908b3d20da870ae387d3266234cf7301d4deb0a6b307c42e45",
++    "dependencies/spring-context-7.0.10.jar": "f0065166b6a5101a871ab8702d6c4011cf39faed370a64e7ef14a3ad2bf2a99a",
++    "dependencies/spring-test-7.0.10.jar": "73c18292b63e814c415c1c470fcc47be1e21442b80ee31a0bcd949e53d0c49bd",
++    "dependencies/spring-web-7.0.10.jar": "76ddb03d236547f6852def8cb303e1cf2cd2c1954dec5bf2abd87d11b89dfee7",
++    "dependencies/spring-aop-7.0.10.jar": "babf50a645f4f788e1267078cf891e472f657cabf65518055cf5214220574e3f",
++    "dependencies/spring-beans-7.0.10.jar": "bd67c6fc887afa30cbcb489ff4f82bf19f818e79ab1cf1bef98dff8a289108ec",
++    "dependencies/spring-expression-7.0.10.jar": "12067b66548f7613fa8938ca6051a6d1dd8c397bf478e0bb1adb9936358ec81d",
++    "dependencies/spring-core-7.0.10.jar": "a236f31a7c07e3a1a8e7839ec5c0d47b5cc75709132db50416d5dad320341f12",
++    "dependencies/gson-2.13.2.jar": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0",
++    "dependencies/reactor-core-3.8.8.jar": "0a4987b728de02b097ca4707493b12771a3b126013c7e25353be32383ede8f12",
++    "dependencies/jakarta.servlet-api-6.1.0.jar": "8a31f465f3593bf2351531a5c952014eb839da96a605b5825b93dd54714c48c4",
++    "dependencies/jakarta.validation-api-3.1.1.jar": "63ce00156388c365f3ac1be71fcfaf114682fc0c452020b5df6e7ec236e142ab",
++    "dependencies/groovy-5.0.8.jar": "942993eee2a6a8f5fcbc1bc76c1ab18d179d598c9b29c8fc96a0138b162e0fa8",
++    "dependencies/log4j-core-2.25.5.jar": "050c4f85deb48b055e9c041ac39043fbb79ce477841a11a1eb2969c86c6a0072",
++    "dependencies/log4j-jul-2.25.5.jar": "23c0b34c3c31811bea7716a33137d1e9e8e228f9f8c240b69f30cdca9afe9a7a",
++    "dependencies/log4j-api-2.25.5.jar": "64777f73ea0b3104c04eb82befbdccc30a425a19e83ad06cb2f93aa303511863",
++    "dependencies/crac-1.5.0.jar": "f4426e1641c8f0fa2f025a4cd7c40c285abaf265930e6717adfcaef03d034850",
++    "dependencies/kotlin-reflect-2.2.21.jar": "44380abf37d245ce5c0f294f43512d1c39a59642bfa463922c74e96877cf49f8",
++    "dependencies/kotlin-stdlib-2.2.21.jar": "6558a3d233da56a20934b32159f9db5f86ed5816ef098f78a2c223dc6abb79dd",
++    "dependencies/snakeyaml-2.5.jar": "e6682acf1ace77508ef13649cbf4f8d09d2cf5457bdb61d25ffb6ac0233d78dd",
++    "dependencies/jackson-core-3.1.7.jar": "7608c367fd8a92666d28711519599543c180298259963184ce04d2947a8f71e7",
++    "dependencies/jackson-databind-3.1.7.jar": "48c781de87e2016e1f0d973748a27130f11643e7ac080173f40e2d9669d84be3",
++    "dependencies/annotations-13.0.jar": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
++    "dependencies/commons-logging-1.3.6.jar": "f8ead8943401081dea0aa824b5b1ba40a0e4ed297a572a0f02258150a0b62357",
++    "dependencies/micrometer-observation-1.16.8.jar": "e9640e8a4c77fe458deada6db9b8e1c094e519ebc333a3d005c15eebb1be942c",
++    "dependencies/micrometer-commons-1.16.8.jar": "66ebb98b23ec65300b5b670f8ff49e1cc1400e71ebb7881390cd10bc6ed492ad",
++    "dependencies/jspecify-1.0.1.jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
++    "dependencies/reactive-streams-1.0.4.jar": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
++    "dependencies/slf4j-api-2.0.20.jar": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
++    "dependencies/error_prone_annotations-2.41.0.jar": "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc",
++    "dependencies/jackson-annotations-2.21.jar": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
++    "parent/spring-boot-4.0.10-SNAPSHOT.jar": "1c83c0e62aa48eff62c0263f64bf1a0c574ee1d3cc1ab1cb7efc39a43f99819a"
++  },
++  "deployments": {
++    "log4j2": {
++      "classpath": {
++        "fix": [
++          "fix/spring-boot-4.0.10-SNAPSHOT.jar",
++          "dependencies/spring-context-7.0.10.jar",
++          "dependencies/spring-test-7.0.10.jar",
++          "dependencies/spring-web-7.0.10.jar",
++          "dependencies/spring-aop-7.0.10.jar",
++          "dependencies/spring-beans-7.0.10.jar",
++          "dependencies/spring-expression-7.0.10.jar",
++          "dependencies/spring-core-7.0.10.jar",
++          "dependencies/gson-2.13.2.jar",
++          "dependencies/reactor-core-3.8.8.jar",
++          "dependencies/jakarta.servlet-api-6.1.0.jar",
++          "dependencies/jakarta.validation-api-3.1.1.jar",
++          "dependencies/groovy-5.0.8.jar",
++          "dependencies/log4j-core-2.25.5.jar",
++          "dependencies/log4j-jul-2.25.5.jar",
++          "dependencies/log4j-api-2.25.5.jar",
++          "dependencies/crac-1.5.0.jar",
++          "dependencies/kotlin-reflect-2.2.21.jar",
++          "dependencies/kotlin-stdlib-2.2.21.jar",
++          "dependencies/snakeyaml-2.5.jar",
++          "dependencies/jackson-core-3.1.7.jar",
++          "dependencies/jackson-databind-3.1.7.jar",
++          "dependencies/annotations-13.0.jar",
++          "dependencies/commons-logging-1.3.6.jar",
++          "dependencies/micrometer-observation-1.16.8.jar",
++          "dependencies/micrometer-commons-1.16.8.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/reactive-streams-1.0.4.jar",
++          "dependencies/slf4j-api-2.0.20.jar",
++          "dependencies/error_prone_annotations-2.41.0.jar",
++          "dependencies/jackson-annotations-2.21.jar"
++        ],
++        "parent": [
++          "parent/spring-boot-4.0.10-SNAPSHOT.jar",
++          "dependencies/spring-context-7.0.10.jar",
++          "dependencies/spring-test-7.0.10.jar",
++          "dependencies/spring-web-7.0.10.jar",
++          "dependencies/spring-aop-7.0.10.jar",
++          "dependencies/spring-beans-7.0.10.jar",
++          "dependencies/spring-expression-7.0.10.jar",
++          "dependencies/spring-core-7.0.10.jar",
++          "dependencies/gson-2.13.2.jar",
++          "dependencies/reactor-core-3.8.8.jar",
++          "dependencies/jakarta.servlet-api-6.1.0.jar",
++          "dependencies/jakarta.validation-api-3.1.1.jar",
++          "dependencies/groovy-5.0.8.jar",
++          "dependencies/log4j-core-2.25.5.jar",
++          "dependencies/log4j-jul-2.25.5.jar",
++          "dependencies/log4j-api-2.25.5.jar",
++          "dependencies/crac-1.5.0.jar",
++          "dependencies/kotlin-reflect-2.2.21.jar",
++          "dependencies/kotlin-stdlib-2.2.21.jar",
++          "dependencies/snakeyaml-2.5.jar",
++          "dependencies/jackson-core-3.1.7.jar",
++          "dependencies/jackson-databind-3.1.7.jar",
++          "dependencies/annotations-13.0.jar",
++          "dependencies/commons-logging-1.3.6.jar",
++          "dependencies/micrometer-observation-1.16.8.jar",
++          "dependencies/micrometer-commons-1.16.8.jar",
++          "dependencies/jspecify-1.0.1.jar",
++          "dependencies/reactive-streams-1.0.4.jar",
++          "dependencies/slf4j-api-2.0.20.jar",
++          "dependencies/error_prone_annotations-2.41.0.jar",
++          "dependencies/jackson-annotations-2.21.jar"
++        ]
++      },
++      "providers": {
++        "org.springframework.boot.logging.log4j2.Log4J2LoggingSystem": 0,
++        "org.apache.logging.log4j.core.LoggerContext": 13
++      },
++      "compileAgainst": "fix"
++    }
++  }
++}

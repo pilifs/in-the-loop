@@ -1,0 +1,119 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "5fbe0959e284e436a74ce2c20023b6e518764f6a0fdeb15d392dfcaf4abbdbf2",
+  "runtimeSha256": "f3b905e76cfa6e68dee29ed1f535023de6ca148a25061301ecd6fffc1ebc07a4",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/Backends.java": "edd09cd0e7738c4a17fb0e177ac4faca519915390f74f88b5b3932b6beac3985",
+    "caller/JulState.java": "cf55990761075c60c129db0f33887741104727d693973b65267991144953318b",
+    "caller/PublicCaller.java": "10f356820f392005810740d1aa32a56c2ac59df606f2fd7ee1449e65499d3274"
+  },
+  "deployments": {
+    "log4j2": {
+      "callerClasses": {
+        "Backends.class": "19af66d1330b027a0899022a14eccfd60e8b86c7c6c7716f4d6962460686fac7",
+        "JulState.class": "1ddbc007a75523c7df83ce34e96b1022323b4cfef2a2aef7dc9c5a5aa3a681bc",
+        "PublicCaller.class": "ce1e058f95651643d6391ce58f0e320be34ebdc237909795a40cdd7ab85bc970",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U18.1",
+          "outcome": {
+            "return": "single=null / first=(ROOT, null, INFO)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U18.2",
+          "outcome": {
+            "return": "single=null / first=(ROOT, null, DEBUG)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U18.3",
+          "outcome": {
+            "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U18.4",
+          "outcome": {
+            "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U18.5",
+          "outcome": {
+            "return": "single=(ROOT, null, INFO)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U18.6",
+          "outcome": {
+            "return": "TRACE:null|(ROOT, null, TRACE) DEBUG:null|(ROOT, null, DEBUG) INFO:null|(ROOT, null, INFO) WARN:null|(ROOT, null, WARN) ERROR:null|(ROOT, null, ERROR) FATAL:null|(ROOT, null, FATAL) OFF:null|(ROOT, null, OFF)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U18.1",
+          "outcome": {
+            "return": "single=(ROOT, INFO, INFO) / first=(ROOT, INFO, INFO)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U18.2",
+          "outcome": {
+            "return": "single=(ROOT, DEBUG, DEBUG) / first=(ROOT, DEBUG, DEBUG)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U18.3",
+          "outcome": {
+            "return": "single=(brief.named, WARN, WARN) / listed=(brief.named, WARN, WARN)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U18.4",
+          "outcome": {
+            "return": "rootInfo=(brief.child, null, INFO) / rootDebug=(brief.child, null, DEBUG) / childLevel=DEBUG"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U18.5",
+          "outcome": {
+            "return": "single=(ROOT, INFO, INFO)"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U18.6",
+          "outcome": {
+            "return": "TRACE:(ROOT, TRACE, TRACE)|(ROOT, TRACE, TRACE) DEBUG:(ROOT, DEBUG, DEBUG)|(ROOT, DEBUG, DEBUG) INFO:(ROOT, INFO, INFO)|(ROOT, INFO, INFO) WARN:(ROOT, WARN, WARN)|(ROOT, WARN, WARN) ERROR:(ROOT, ERROR, ERROR)|(ROOT, ERROR, ERROR) FATAL:(ROOT, FATAL, FATAL)|(ROOT, FATAL, FATAL) OFF:(ROOT, OFF, OFF)|(ROOT, OFF, OFF)"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

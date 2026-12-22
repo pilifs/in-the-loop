@@ -1,0 +1,177 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "f4a2555b49e96b6dc1ea63714b7745b941f4ead09ca53583c37f82ce9017d88c",
+  "runtimeSha256": "25be23db13634b016d022315a3a3b0c68a37e10338bcd2daf25738220edb02ed",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/Backends.java": "edd09cd0e7738c4a17fb0e177ac4faca519915390f74f88b5b3932b6beac3985",
+    "caller/JulState.java": "cf55990761075c60c129db0f33887741104727d693973b65267991144953318b",
+    "caller/PublicCaller.java": "940d5e43dd26e1d39efa6f8fa05900affea3e70bd930847c2cf140c7ecbefbff"
+  },
+  "deployments": {
+    "logback": {
+      "callerClasses": {
+        "Backends.class": "19af66d1330b027a0899022a14eccfd60e8b86c7c6c7716f4d6962460686fac7",
+        "JulState.class": "1ddbc007a75523c7df83ce34e96b1022323b4cfef2a2aef7dc9c5a5aa3a681bc",
+        "PublicCaller.class": "8b1a185bcd2b67119f6aa496d6405b1f4bbb760d37f12d501610add520fbf606",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U16.1",
+          "outcome": {
+            "return": "empty=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize=1[app:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U16.2",
+          "outcome": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / install=2[boot:SLF4JBridgeHandler,app:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U16.3",
+          "outcome": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U16.5",
+          "outcome": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U16.7",
+          "outcome": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize2=1[app:SLF4JBridgeHandler] / cleanUp2=0[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U16.9",
+          "outcome": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUpByOther=0[] / cleanUp=0[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U16.1",
+          "outcome": {
+            "return": "empty=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize=1[app:SLF4JBridgeHandler] / cleanUp=1[app:SLF4JBridgeHandler]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U16.2",
+          "outcome": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / install=2[boot:SLF4JBridgeHandler,app:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U16.3",
+          "outcome": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U16.5",
+          "outcome": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U16.7",
+          "outcome": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUp=0[] / install=1[app:SLF4JBridgeHandler] / beforeInitialize2=1[app:SLF4JBridgeHandler] / cleanUp2=1[app:SLF4JBridgeHandler]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U16.9",
+          "outcome": {
+            "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / cleanUpByOther=1[boot:SLF4JBridgeHandler] / cleanUp=0[]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    },
+    "log4j2": {
+      "callerClasses": {
+        "Backends.class": "19af66d1330b027a0899022a14eccfd60e8b86c7c6c7716f4d6962460686fac7",
+        "JulState.class": "1ddbc007a75523c7df83ce34e96b1022323b4cfef2a2aef7dc9c5a5aa3a681bc",
+        "PublicCaller.class": "8b1a185bcd2b67119f6aa496d6405b1f4bbb760d37f12d501610add520fbf606",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U16.4",
+          "outcome": {
+            "return": "empty=0[] / install=1[app:Log4jBridgeHandler] / beforeInitialize=1[app:Log4jBridgeHandler] / cleanUp=0[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U16.6",
+          "outcome": {
+            "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / cleanUp=0[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U16.8",
+          "outcome": {
+            "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / replace=1[replacement:Log4jBridgeHandler] / cleanUp=0[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U16.4",
+          "outcome": {
+            "return": "empty=0[] / install=1[app:Log4jBridgeHandler] / beforeInitialize=1[app:Log4jBridgeHandler] / cleanUp=1[app:Log4jBridgeHandler]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U16.6",
+          "outcome": {
+            "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / cleanUp=0[]"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U16.8",
+          "outcome": {
+            "return": "empty=0[] / beforeInitialize=1[boot:Log4jBridgeHandler] / replace=1[replacement:Log4jBridgeHandler] / cleanUp=0[]"
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "schema": "public-observations/v1",
+  "comparisonSha256": "01c33d11de0471f4c747a3a36caa289204290eae9b3a8b7e4b8db87ab1216868",
+  "runtimeSha256": "e97c5fc149bf1938a64986bcd2fb73a65211aa9408703defcb31d3fb7fd78453",
+  "launcherSha256": "42c3694e8dd40d1b664cd73f5d4181525e686ffd35319ac78021bb60764c5946",
+  "inputs": {
+    "caller/JulState.java": "cf55990761075c60c129db0f33887741104727d693973b65267991144953318b",
+    "caller/PublicCaller.java": "268902f2114b88f6080bbf16762a20f60231be8c11c2e282f85be9afbc8c7c04",
+    "caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da"
+  },
+  "deployments": {
+    "jul": {
+      "callerClasses": {
+        "JulState.class": "1ddbc007a75523c7df83ce34e96b1022323b4cfef2a2aef7dc9c5a5aa3a681bc",
+        "PublicCaller$1.class": "57672dc9c9bdee2a6fa505cdb4023817bd728f75949e5929861ef7debc69d745",
+        "PublicCaller.class": "c7514ab28e8b9e38d658076d3a1aa1fb9448ad5f7180e806e08b122092306b0f",
+        "Recorder.class": "6490dc4381095863ea7154e2a7b4181e9ba284dee1818c1eeccb26cf1b02f469",
+        "UpgradeObservation.class": "b59f169ba7e18015ae1843c6430e52695cff77be08cf4b422c1eed838431bd37"
+      },
+      "observations": [
+        {
+          "side": "parent",
+          "id": "U19.1",
+          "outcome": {
+            "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U19.2",
+          "outcome": {
+            "return": "pattern=<root>/\\u00E6\\u0097\\u00A5\\u00E5\\u00BF\\u0097/spring.log / intended=false / latin1Misreading=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U19.3",
+          "outcome": {
+            "return": "pattern=<root>/cafe/spring.log / intended=true / latin1Misreading=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U19.4",
+          "outcome": {
+            "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true / open threw java.nio.file.NoSuchFileException cause=null file=<root>/caf\\u00C3\\u00A9/spring.log.lck / intendedFile=absent / misdecodedDirectory=absent",
+            "files": {
+              "u19/café/spring.log": null,
+              "u19/cafÃ©/spring.log": null
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U19.5",
+          "outcome": {
+            "return": "names=1086 codePoints=1111936 / asIntended=0 codePointsKept=0 / asLatin1Misreading=1086 / other=0 / firstLost=U+0080"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "parent",
+          "id": "U19.6",
+          "outcome": {
+            "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true / rootHandlers=[java.util.logging.ConsoleHandler] / filesInIntendedDirectory=[] probeLines=0 / misdecodedDirectory=absent",
+            "files": {
+              "u19/café/spring.log.0": null,
+              "u19/cafÃ©/spring.log.0": null
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U19.1",
+          "outcome": {
+            "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U19.2",
+          "outcome": {
+            "return": "pattern=<root>/\\u65E5\\u5FD7/spring.log / intended=true / latin1Misreading=false"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U19.3",
+          "outcome": {
+            "return": "pattern=<root>/cafe/spring.log / intended=true / latin1Misreading=true"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U19.4",
+          "outcome": {
+            "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false / opened, published 1 record, closed / intendedFile=present text=probe-31\\u000A / misdecodedDirectory=absent",
+            "files": {
+              "u19/café/spring.log": "5776d22db89b628de19a2be46b3b62c7180857f85a8b98d279d887f315d3ae5c",
+              "u19/cafÃ©/spring.log": null
+            }
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U19.5",
+          "outcome": {
+            "return": "names=1086 codePoints=1111936 / asIntended=1086 codePointsKept=1111936 / asLatin1Misreading=0 / other=0 / firstLost=none"
+          },
+          "prediction": "matched"
+        },
+        {
+          "side": "fix",
+          "id": "U19.6",
+          "outcome": {
+            "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false / rootHandlers=[java.util.logging.FileHandler, java.util.logging.ConsoleHandler] / filesInIntendedDirectory=[spring.log.0] probeLines=1 / misdecodedDirectory=absent",
+            "files": {
+              "u19/cafÃ©/spring.log.0": null
+            }
+          },
+          "prediction": "matched"
+        }
+      ]
+    }
+  }
+}
