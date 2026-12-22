@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-22T14:51:39.557Z",
-  "duration_seconds": 3187453,
+  "ended": "2026-12-22T14:55:29.786Z",
+  "duration_seconds": 3187683,
   "stats": {
-    "turns": 4700,
-    "api_calls": 21953,
-    "tool_calls": 19579,
+    "turns": 4701,
+    "api_calls": 21963,
+    "tool_calls": 19600,
     "tool_errors": 201,
-    "compactions": 56,
+    "compactions": 57,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 53806,
-      "output_tokens": 9562346,
-      "cache_read_input_tokens": 6825010133,
-      "cache_creation_input_tokens": 35157453
+      "input_tokens": 53830,
+      "output_tokens": 9575250,
+      "cache_read_input_tokens": 6828214256,
+      "cache_creation_input_tokens": 35329381
     }
   },
   "tools": {
-    "Bash": 18840,
+    "Bash": 18861,
     "SendMessage": 310,
     "Edit": 117,
     "Read": 63,
@@ -920,24 +920,38 @@
     {
       "index": 56,
       "started": "2026-12-22T03:09:37.235Z",
-      "ended": "2026-12-22T14:51:39.557Z",
-      "turns": 45,
-      "api_calls": 160,
+      "ended": "2026-12-22T14:54:02.429Z",
+      "turns": 46,
+      "api_calls": 166,
       "usage": {
-        "input_tokens": 408,
-        "output_tokens": 104259,
-        "cache_read_input_tokens": 47050121,
-        "cache_creation_input_tokens": 618143
+        "input_tokens": 424,
+        "output_tokens": 110989,
+        "cache_read_input_tokens": 49755611,
+        "cache_creation_input_tokens": 636521
       },
-      "peak_context_tokens": 445765
+      "peak_context_tokens": 464503
+    },
+    {
+      "index": 57,
+      "started": "2026-12-22T14:54:03.736Z",
+      "ended": "2026-12-22T14:55:29.786Z",
+      "turns": 0,
+      "api_calls": 4,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 6174,
+        "cache_read_input_tokens": 498633,
+        "cache_creation_input_tokens": 153550
+      },
+      "peak_context_tokens": 167602
     }
   ],
   "log": {
-    "sha256": "b3398b3bd78dcdcf8e881684cbb4dcfbc2ed2f224f430f45152fd76e6b0a5487",
-    "bytes": 86516924,
-    "lines": 111139,
+    "sha256": "c27f2d26888b763d8de3632d7722c886f1ec70d36fbf43368807e41a0ad36711",
+    "bytes": 86640420,
+    "lines": 111302,
     "gzip_bytes": null,
-    "cutId": "16a44ea7a4d402da644e7350681d83262853bdfaecaf2d8a2f721fb563389ddc",
+    "cutId": "233f7c3e15b3438ddadcc549c47ec90150226768121819b65255b12eb8ef9dec",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -56748,6 +56762,14 @@
       "summary": "Queue the resolution of 10 readiness request(s) (verification pending)",
       "body": "Jobs: 20261222-145135-resolve-0ef5c64a8d9a-v08-build-the-jars, 20261222-145135-resolve-3fc6454a32a2-v04-build-the-jars, 20261222-145135-resolve-4442145b60ac-v02-build-the-jars, 20261222-145135-resolve-624a81355565-v01-build-the-jars, 20261222-145135-resolve-70852c13b062-v10-build-the-jars, 20261222-145135-resolve-7c93186c04ac-v09-build-the-jars, 20261222-145135-resolve-cd58faa2feda-v07-build-the-jars, 20261222-145135-resolve-d5fd21a4541f-v06-build-the-jars, 20261222-145135-resolve-e274a021e3c4-v03-build-the-jars, 20261222-145135-resolve-fc00a6d281e6-v05-build-the-jars. Each resolves a waiting request. 0ef5c64a8d9a for 20261222-143843-boot-v01-v10-organic-v08-landed-tests-2716feea; 3fc6454a32a2 for 20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b; 4442145b60ac for 20261222-143843-boot-v01-v10-organic-v02-landed-tests-700d1251; 624a81355565 for 20261222-143843-boot-v01-v10-organic-v01-landed-tests-9edeca0d; 70852c13b062 for 20261222-143843-boot-v01-v10-organic-v10-landed-tests-241c9cd9; 7c93186c04ac for 20261222-143843-boot-v01-v10-organic-v09-landed-tests-1f141da0; cd58faa2feda for 20261222-143843-boot-v01-v10-organic-v07-landed-tests-a9987b71; d5fd21a4541f for 20261222-143843-boot-v01-v10-organic-v06-landed-tests-caa21d22; e274a021e3c4 for 20261222-143843-boot-v01-v10-organic-v03-landed-tests-77113046; fc00a6d281e6 for 20261222-143843-boot-v01-v10-organic-v05-landed-tests-d45663b5. Admitted by the watcher of the registered-schedule-checks run.",
       "log_sha256": "b3398b3bd78dcdcf8e881684cbb4dcfbc2ed2f224f430f45152fd76e6b0a5487"
+    },
+    {
+      "change_id": "lummtmwyyvuryxxuxvkkwsnxvwqrrvxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Update the advance setup policy",
+      "body": "Keep the foreground turn and apply the preparation decision at the next watcher poll.",
+      "log_sha256": "c27f2d26888b763d8de3632d7722c886f1ec70d36fbf43368807e41a0ad36711"
     }
   ],
   "logs": {
@@ -80160,6 +80182,15 @@
       "lines": 111139,
       "gzip_bytes": null,
       "cutId": "16a44ea7a4d402da644e7350681d83262853bdfaecaf2d8a2f721fb563389ddc",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "c27f2d26888b763d8de3632d7722c886f1ec70d36fbf43368807e41a0ad36711": {
+      "url": null,
+      "bytes": 86640420,
+      "lines": 111302,
+      "gzip_bytes": null,
+      "cutId": "233f7c3e15b3438ddadcc549c47ec90150226768121819b65255b12eb8ef9dec",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
