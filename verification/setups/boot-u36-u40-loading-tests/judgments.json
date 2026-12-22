@@ -1,0 +1,27 @@
+[
+  {
+    "by": "setup agent of boot-u36-u40-loading-tests (Claude Opus 5.6)",
+    "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels U36-U40",
+    "why": "The brief is a durable-brief/v1 entry of kind pull-requests (lineage legacy-import, generate disabled), not a Proof Workflow brief, and it has no .routing.json sibling. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares pins and tasks by case label, as the Boot U batches before this one did.",
+    "at": "2026-12-22T07:39:18+00:00"
+  },
+  {
+    "by": "setup agent of boot-u36-u40-loading-tests (Claude Opus 5.6)",
+    "what": "Every case uses the task template landed-tests at tests-run and keeps the runtime closure of its changed module. U37, U39 and U40 also keep that module's testRuntimeClasspath",
+    "why": "U37 needs Spring Web for the servlet row and an INFO-capable logging backend, which DevTools takes as optional or for its tests only. U39 loads every ContextCustomizerFactory that spring-boot-test registers and U40 needs AssertJ, which that module declares optional. The module's testRuntimeClasspath is one resolution by the build itself. The runtime closure is kept beside it, so U37 can also be observed without the optional web libraries. U36's caller needs only the loader and the JDK, and U38's only DevTools and Spring Context, so those two keep the runtime closure alone.",
+    "at": "2026-12-22T07:39:18+00:00"
+  },
+  {
+    "by": "setup agent of boot-u36-u40-loading-tests (Claude Opus 5.6)",
+    "what": "U40 builds and runs its tests on JDK 17 (17.0.21+9), not on the build profile's JDK 25",
+    "why": "Its pins are on the 3.5.x line, whose wrapper names Gradle 8.14.5, which does not run on Java 25. The .sdkmanrc at the fix names java=17.0.18-librca. U31 to U33 of boot-u31-u35-actuator, on the same line, were made ready this way. A caller for this case belongs on 17 as well, or its different runtime is to be stated.",
+    "case": "U40",
+    "at": "2026-12-22T07:39:18+00:00"
+  },
+  {
+    "by": "setup agent of boot-u36-u40-loading-tests (Claude Opus 5.6)",
+    "what": "The pin job asks the network (pinNetwork: fetch) for the publisher's checksum of gradle-8.14.5-bin.zip",
+    "why": "U40's wrapper names Gradle 8.14.5 with no distributionSha256Sum, and the task template found no kept checksum for it on this machine. Without the network the pin job could not pin it. Two earlier setups pinned the same distribution from the same address on services.gradle.org.",
+    "at": "2026-12-22T07:39:18+00:00"
+  }
+]

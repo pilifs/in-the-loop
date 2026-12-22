@@ -1,0 +1,87 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "b5a69108-3720-466b-85b1-fca6e5cfed8d",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the SETUP AGENT for `briefs/accepted/boot-u36-u40-loading-tests.md`. Your role is strictly limited to setup, and you do it through the `/run-setup` skill (`.claude/skills/run-setup/SKILL.md`, ",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.355"
+  },
+  "models": [
+    "claude-opus-5-6"
+  ],
+  "started": "2026-12-22T07:36:06.685Z",
+  "ended": "2026-12-22T07:44:56.185Z",
+  "duration_seconds": 530,
+  "stats": {
+    "turns": 1,
+    "api_calls": 14,
+    "tool_calls": 23,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 144199,
+    "usage": {
+      "input_tokens": 30,
+      "output_tokens": 11436,
+      "cache_read_input_tokens": 1472644,
+      "cache_creation_input_tokens": 132413
+    }
+  },
+  "tools": {
+    "Bash": 21,
+    "TaskStop": 1,
+    "ToolSearch": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-22T07:36:06.685Z",
+      "ended": "2026-12-22T07:44:56.185Z",
+      "turns": 1,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 11436,
+        "cache_read_input_tokens": 1472644,
+        "cache_creation_input_tokens": 132413
+      },
+      "peak_context_tokens": 144199
+    }
+  ],
+  "log": {
+    "sha256": "5d85431cf76d9f1785966fad52884cab48d93149ba541c10e15dd3852321af7d",
+    "bytes": 309046,
+    "lines": 148,
+    "gzip_bytes": null,
+    "cutId": "98cd36c3ef43f4a9f07828b5d8ee21665c9f856a0d58152eb04fc0c6e3231228",
+    "generation": 1,
+    "stream": "b5a69108-3720-466b-85b1-fca6e5cfed8d"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "wwkqxvtoyqputzxzrypnnsrnxknvuskz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask for the setup of five Spring Boot loading comparisons (verification pending)",
+      "body": "One request covers U36 to U40 of the boot-u36-u40-loading-tests brief: both pins of each pull request, built with the runtime closure of the changed module, and the landed tests run at the fix and at the parent. U40 is on the 3.5 line, whose Gradle 8.14.5 needs JDK 17. Its publisher checksum was not on this machine, so the pin job may ask the network for it.\n\nThe profile proposal repeats JDK 17 for the 3.5 line and names U40 beside the earlier cases. Accepting it is a product change. The 51 direct test files, the link check and setup.py check passed.\n\nJob: 20261222-073744-boot-u36-u40-loading-pin-4ac564db\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5d85431cf76d9f1785966fad52884cab48d93149ba541c10e15dd3852321af7d"
+    }
+  ],
+  "logs": {
+    "5d85431cf76d9f1785966fad52884cab48d93149ba541c10e15dd3852321af7d": {
+      "url": null,
+      "bytes": 309046,
+      "lines": 148,
+      "gzip_bytes": null,
+      "cutId": "98cd36c3ef43f4a9f07828b5d8ee21665c9f856a0d58152eb04fc0c6e3231228",
+      "stream": "b5a69108-3720-466b-85b1-fca6e5cfed8d",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-foundation-domain-streams"
+}
