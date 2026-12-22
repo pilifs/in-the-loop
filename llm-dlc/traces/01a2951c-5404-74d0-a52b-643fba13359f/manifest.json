@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-22T16:18:50.877Z",
-  "duration_seconds": 158328,
+  "ended": "2026-12-22T16:21:20.021Z",
+  "duration_seconds": 158478,
   "stats": {
     "turns": 63,
-    "api_calls": 3273,
-    "tool_calls": 5892,
+    "api_calls": 3291,
+    "tool_calls": 5929,
     "tool_errors": 84,
     "compactions": 11,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 6899167,
-      "output_tokens": 1293264,
-      "cache_read_input_tokens": 928864542,
+      "input_tokens": 6918926,
+      "output_tokens": 1297943,
+      "cache_read_input_tokens": 934919200,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2858,
-    "Bash": 2844,
+    "exec": 2876,
+    "Bash": 2863,
     "followup_task": 65,
     "send_message": 42,
     "spawn_agent": 41,
@@ -206,24 +206,24 @@
     {
       "index": 11,
       "started": "2026-12-22T15:16:53.141Z",
-      "ended": "2026-12-22T16:18:50.877Z",
+      "ended": "2026-12-22T16:21:20.021Z",
       "turns": 1,
-      "api_calls": 198,
+      "api_calls": 216,
       "usage": {
-        "input_tokens": 318668,
-        "output_tokens": 50005,
-        "cache_read_input_tokens": 40088800,
+        "input_tokens": 338427,
+        "output_tokens": 54684,
+        "cache_read_input_tokens": 46143458,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 326806
+      "peak_context_tokens": 346403
     }
   ],
   "log": {
-    "sha256": "7081ce1493efc1b91c9158c5f98f6b0b0ad03c8e4fa5a25beafc94f6b7bcd5ec",
-    "bytes": 48829541,
-    "lines": 26081,
+    "sha256": "72e424645c4d40c63c51e398a7b21592f4c0672625a3315ffd1b95df3c45279b",
+    "bytes": 49027173,
+    "lines": 26226,
     "gzip_bytes": null,
-    "cutId": "f9915134627bdfcdde505645f9a39aa0051634028c27c577630061ce8865389a",
+    "cutId": "c54fe33de078916ff51de411866d6243cbf9554b24465929f94ab25c48159df3",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1332,6 +1332,14 @@
       "summary": "Keep armed writer polls on the queue’s nonblocking entry point",
       "body": "The queue cleanup removes a wrapper still used by the default poll handler. Call cmd_next with wait=0 directly so an armed wake can advance the queue without waiting on the handover lock. Reproduced the lost wake on a disposable writer and passed all 25 tests across five direct suites without retries.",
       "log_sha256": "7081ce1493efc1b91c9158c5f98f6b0b0ad03c8e4fa5a25beafc94f6b7bcd5ec"
+    },
+    {
+      "change_id": "pmywtzuzvosttxynpmwywtzowoytuzxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retry a writer wake when a busy handover has no owner note",
+      "body": "A busy lock without a holder note returns an empty mapping. Check for the busy result itself so the writer leaves the wake eligible. Mark the wait as transient so contention cannot exhaust the failure allowance. The regression was marked done before this fix. All 25 tests across five direct suites passed with no retries.",
+      "log_sha256": "72e424645c4d40c63c51e398a7b21592f4c0672625a3315ffd1b95df3c45279b"
     }
   ],
   "logs": {
@@ -2493,6 +2501,15 @@
       "lines": 26081,
       "gzip_bytes": null,
       "cutId": "f9915134627bdfcdde505645f9a39aa0051634028c27c577630061ce8865389a",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "72e424645c4d40c63c51e398a7b21592f4c0672625a3315ffd1b95df3c45279b": {
+      "url": null,
+      "bytes": 49027173,
+      "lines": 26226,
+      "gzip_bytes": null,
+      "cutId": "c54fe33de078916ff51de411866d6243cbf9554b24465929f94ab25c48159df3",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

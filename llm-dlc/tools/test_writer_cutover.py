@@ -73,6 +73,16 @@ class Cutover(unittest.TestCase):
         queue.cmd_next.assert_called_once_with(host.root, False, wait=0)
         self.assertEqual(work[0]["result"]["started"], ["next-leg"])
 
+        # A contended handover can lack a holder note. Its empty mapping is still a busy result.
+        pending = writer_polls.trigger(host.authority, None, None, "busy")
+        queue.cmd_next.return_value = {"busy": {}}
+        with mock.patch.dict(sys.modules, brief_queue=queue):
+            work = writer_effects.work(host.authority, "poll", lambda e: writer_polls.deliver(host.authority, e))
+        self.assertEqual(work[0]["state"], "retry")
+        self.assertNotIn("consecutiveFailures", work[0]["result"])
+        with host.authority.ledger() as ledger:
+            self.assertNotEqual(ledger.command(pending["id"])["state"], "completed")
+
     @cost("tool")
     def test_watcher_wait_and_blocker_events_have_the_same_occurrence_keys_after_reopening(self):
         from test_run_operations import Operations
