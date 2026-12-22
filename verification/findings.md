@@ -18,7 +18,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-hold-after-running-brief: no single command says "hold the queue once this running brief is done", and each route to it has a trap
+### VF-139: no single command says "hold the queue once this running brief is done", and each route to it has a trap
 
 - **Status**: open. For the owner of the brief queue (`brief_queue.py`, `brief_intake.py`, `early_setup.py`). The user asked for it to be recorded. The queue is held as they wanted, by the second route below.
 - **Raised**: 2026-12-22 on `claude-vm` by the watcher (session `6c5c7798…`). The user asked to hold after `registered-schedule-checks` to update the `itl` version. Its domain was running, and the early setup of `boot-v01-v10-organic` ran beside it.
