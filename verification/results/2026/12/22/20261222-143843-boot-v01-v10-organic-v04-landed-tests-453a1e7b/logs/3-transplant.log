@@ -1,0 +1,94 @@
+transplanted configuration-metadata/spring-boot-configuration-processor/src/test/java/org/springframework/boot/configurationprocessor/LombokMetadataGenerationTests.java
+transplanted configuration-metadata/spring-boot-configuration-processor/src/test/java/org/springframework/boot/configurationsample/lombok/LombokSimpleDataProperties.java
+case=V04 step=transplant revision=9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2 tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-25.0.5-8-LTS=25.0.5+8-LTS; the build runs on jdk-25.0.5-8-LTS
+main modules: configuration-metadata/spring-boot-configuration-processor; landed test classes at this pin: org.springframework.boot.configurationprocessor.LombokMetadataGenerationTests
+profile setting skip-buildsrc-tests: applied
+build: /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b.001.6100b7/work/verification/setups/boot-v01-v10-organic/out/V04/landed-tests/.build-V04-transplant-4nt7r2zb/gradle-dist-9.9.2-bin/gradle-9.9.2/bin/gradle -I /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b.001.6100b7/readiness/3fc6454a32a270f5/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b.001.6100b7/work/verification/setups/boot-v01-v10-organic/out/V04/landed-tests/.build-V04-transplant-4nt7r2zb/preload.init.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b.001.6100b7/work/verification/setups/boot-v01-v10-organic/out/V04/landed-tests/.build-V04-transplant-4nt7r2zb/mavenlocal-empty -x :buildSrc:test --continue :configuration-metadata:spring-boot-configuration-processor:test --tests org.springframework.boot.configurationprocessor.LombokMetadataGenerationTests
+
+Welcome to Gradle 9.9.2!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :plugins:cycle-detection-plugin:compileJava
+> Task :plugins:cycle-detection-plugin:pluginDescriptors
+> Task :plugins:cycle-detection-plugin:processResources
+> Task :plugins:cycle-detection-plugin:classes
+> Task :plugins:cycle-detection-plugin:jar
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+
+> Task :buildSrc:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+
+> Task :buildSrc:compileTestJava
+Note: /srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b.001.6100b7/work/verification/setups/boot-v01-v10-organic/out/V04/landed-tests/.build-V04-transplant-4nt7r2zb/tree/buildSrc/src/test/java/org/springframework/boot/build/architecture/resources/noloads/ResourceUtilsWithoutLoading.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :configuration-metadata:spring-boot-configuration-processor:compileJava
+> Task :configuration-metadata:spring-boot-configuration-processor:processResources
+> Task :configuration-metadata:spring-boot-configuration-processor:classes
+> Task :configuration-metadata:spring-boot-configuration-processor:processTestResources
+> Task :test-support:spring-boot-test-support:compileJava
+> Task :test-support:spring-boot-test-support:processResources NO-SOURCE
+> Task :test-support:spring-boot-test-support:classes
+> Task :test-support:spring-boot-test-support:extractLegalResources
+> Task :test-support:spring-boot-test-support:jar
+> Task :configuration-metadata:spring-boot-configuration-processor:compileTestJava
+> Task :configuration-metadata:spring-boot-configuration-processor:testClasses
+
+> Task :configuration-metadata:spring-boot-configuration-processor:test
+
+LombokMetadataGenerationTests > lombokDataProperties() FAILED
+    java.lang.AssertionError at LombokMetadataGenerationTests.java:36
+
+10 tests completed, 1 failed
+
+> Task :configuration-metadata:spring-boot-configuration-processor:test FAILED
+
+Found test failures in 1 test task:
+
+:configuration-metadata:spring-boot-configuration-processor:test
+    org.springframework.boot.configurationprocessor.LombokMetadataGenerationTests > lombokDataProperties()
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b.001.6100b7/work/verification/setups/boot-v01-v10-organic/out/V04/landed-tests/.build-V04-transplant-4nt7r2zb/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':configuration-metadata:spring-boot-configuration-processor:test'.
+> There were failing tests. See the report at: file:///srv/in-the-loop/proof-data/work/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b/20261222-143843-boot-v01-v10-organic-v04-landed-tests-453a1e7b.001.6100b7/work/verification/setups/boot-v01-v10-organic/out/V04/landed-tests/.build-V04-transplant-4nt7r2zb/tree/configuration-metadata/spring-boot-configuration-processor/build/reports/tests/test/index.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1m 59s
+23 actionable tasks: 23 executed
+build-exit=1
+{"buildExit": 1, "case": "V04", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.8.jar", "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"}], "asked": true, "jvms": 1}, "buildOn": "jdk-25.0.5-8-LTS", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-25.0.5-8-LTS": {"feature": 25, "implementor": "Eclipse Adoptium", "version": "25.0.5+8-LTS"}}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}]}, "errors": 0, "failing": ["org.springframework.boot.configurationprocessor.LombokMetadataGenerationTests.lombokDataProperties()"], "failures": 1, "landedClasses": ["org.springframework.boot.configurationprocessor.LombokMetadataGenerationTests"], "reports": 1, "revision": "9c0ca3fc0a7264c729d6f305243b5b16dfd8eed2", "skipped": 0, "step": "transplant", "tests": 10, "verdict": "fails"}
