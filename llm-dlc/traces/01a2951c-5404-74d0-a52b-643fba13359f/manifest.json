@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-22T16:59:51.740Z",
-  "duration_seconds": 160789,
+  "ended": "2026-12-22T17:01:43.983Z",
+  "duration_seconds": 160902,
   "stats": {
     "turns": 63,
-    "api_calls": 3392,
-    "tool_calls": 6118,
+    "api_calls": 3465,
+    "tool_calls": 6257,
     "tool_errors": 84,
     "compactions": 11,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 7004171,
-      "output_tokens": 1322067,
-      "cache_read_input_tokens": 974487531,
+      "input_tokens": 7046665,
+      "output_tokens": 1336526,
+      "cache_read_input_tokens": 1007327928,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2971,
-    "Bash": 2951,
+    "exec": 3039,
+    "Bash": 3017,
     "followup_task": 65,
     "send_message": 42,
     "spawn_agent": 41,
-    "sleep": 26,
+    "sleep": 31,
     "request_user_input_async": 12,
     "list_agents": 6,
     "apply_patch": 2,
@@ -206,24 +206,24 @@
     {
       "index": 11,
       "started": "2026-12-22T15:16:53.141Z",
-      "ended": "2026-12-22T16:59:51.740Z",
+      "ended": "2026-12-22T17:01:43.983Z",
       "turns": 1,
-      "api_calls": 317,
+      "api_calls": 390,
       "usage": {
-        "input_tokens": 423672,
-        "output_tokens": 78808,
-        "cache_read_input_tokens": 85711789,
+        "input_tokens": 466166,
+        "output_tokens": 93267,
+        "cache_read_input_tokens": 118552186,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 430765
+      "peak_context_tokens": 472828
     }
   ],
   "log": {
-    "sha256": "5937698e616cedfaa7ad45df3c032249719ebbadd23df9d98ed47f9ee3e2fdc2",
-    "bytes": 49865056,
-    "lines": 26996,
+    "sha256": "659c5289f5161577b79d2e278978d915800ee0b890ba8e27e912bd457d062b06",
+    "bytes": 50300150,
+    "lines": 27526,
     "gzip_bytes": null,
-    "cutId": "0fe2dec12512c1a2e9b013d8b921b8d0a32a5cf093910078acd3c16aee343f9d",
+    "cutId": "debf2f2b7c9115fa8c5a4dc862556c81956930baa04a22467bef42d04dca8573",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1364,6 +1364,14 @@
       "summary": "Merge the queue cleanup with the reviewed handoff and replay fixes",
       "body": "Keep the new queue order and retired workflow readers together with complete job views, historical replay from verified bytes, and retryable ordinary polls. The repository regenerated the overlapping session manifest. Against 4209ad8839ef, all 304 tests in 17 direct suites passed without retries or skips. Cost inventory lint passed.",
       "log_sha256": "5937698e616cedfaa7ad45df3c032249719ebbadd23df9d98ed47f9ee3e2fdc2"
+    },
+    {
+      "change_id": "ypokpurqxyskrpqwlusmornwzsrotnnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Match interrupted runs and preserve stops across queue migration",
+      "body": "An old policy hold can be the last evidence of a stopped session even if no dispatcher controls remain. Preserve the flag. Verify a suspended run against the recorded domain, and require a genuine controller acknowledgment after early setup before recovering a new domain launch. All 578 tests in 36 direct suites passed without skips or retries. A read-only migration of the local queue copy preserved its hold and all ten flags.",
+      "log_sha256": "659c5289f5161577b79d2e278978d915800ee0b890ba8e27e912bd457d062b06"
     }
   ],
   "logs": {
@@ -2561,6 +2569,15 @@
       "lines": 26996,
       "gzip_bytes": null,
       "cutId": "0fe2dec12512c1a2e9b013d8b921b8d0a32a5cf093910078acd3c16aee343f9d",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "659c5289f5161577b79d2e278978d915800ee0b890ba8e27e912bd457d062b06": {
+      "url": null,
+      "bytes": 50300150,
+      "lines": 27526,
+      "gzip_bytes": null,
+      "cutId": "debf2f2b7c9115fa8c5a4dc862556c81956930baa04a22467bef42d04dca8573",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

@@ -47,12 +47,12 @@ class Turns(unittest.TestCase):
         self.assertIsNone(queue_order.waits(ahead, began), "it has the turn again")
 
     def test_an_interrupted_run_is_suspended_only_while_nothing_touched_it(self):
-        entry = brief("first", "domain", generation=2, parked={"run": "first", "receipt": "r"})
+        entry = brief("first", "domain", generation=2, runs={"domain": "first"}, parked={"run": "first", "receipt": "r"})
         run = {"endedLegReceipt": "r", "stopAsked": {"at": "then"}, "memberGeneration": 2}
         self.assertTrue(queue_order.suspended(entry, run))
-        for changed in ({"endedLegReceipt": "later"}, {"stopAsked": None}, {"memberGeneration": 3}):
+        for changed in ({"name": "other"}, {"endedLegReceipt": "later"}, {"stopAsked": None}, {"memberGeneration": 3}):
             self.assertFalse(queue_order.suspended(entry, {**run, **changed}), changed)
-        for changed in ({"parked": {"at": "then"}}, {"done": ["review-start"]}, {"runs": {"review": "r"}}, {"state": "review"}):
+        for changed in ({"parked": {"at": "then"}}, {"runs": {"domain": "other"}}, {"done": ["review-start"]}, {"runs": {"review": "r"}}, {"state": "review"}):
             self.assertFalse(queue_order.suspended({**entry, **changed}, run), changed)
 
 

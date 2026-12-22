@@ -1774,7 +1774,8 @@ def step(root: Path, data: dict, entry: dict, s: dict, name: str, finished: bool
         run = entry["runs"].get(kind) or (domain_run_name(entry) if kind == "domain" else f"{entry['name']}-{kind}")
         state = run_state(root, run)
         if state != "none":  # a previous launch may have outlived the watcher
-            if not entry.get("preparation") and (kind not in entry["runs"] or (kind == "domain" and entry["state"] == "domain")):
+            # take() has already handled an adopted setup. Its record cannot acknowledge an ordinary launch.
+            if kind not in entry["runs"] or (kind == "domain" and entry["state"] == "domain"):
                 return _recover_start(root, data, entry, s, run, kind)
             queue_state.bind_run(entry, kind, run)
             return None

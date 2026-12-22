@@ -167,6 +167,24 @@ class Advance(unittest.TestCase):
         self.assertEqual([s[:2] for s in self.starts if s[0] == "one"], [("one","setup"), ("one","domain")])
         self.assertEqual(next(s[2] for s in self.starts if s[1] == "domain"), q.DEFAULTS["workspace"])
 
+        # Lose the queue's acknowledgement after the setup was consumed. The domain still needs its own.
+        data = q.read(self.root)
+        entry = next(e for e in data["entries"] if e["name"] == "one")
+        domain = run_record.Run(self.root, entry["runs"].pop("domain"))
+        entry["done"].remove("domain-start")
+        entry["state"] = "setup"
+        entry["ranWith"].pop("domain")
+        settings = q.effective(data, entry)
+        result = q.step(self.root, data, entry, settings, "domain-start", False)
+        self.assertEqual(result["failedAt"], "domain-start")
+        self.assertNotIn("domain", entry["runs"])
+        domain.update(name=domain.name, client=settings["client"], model=settings["model"], effort=settings["effort"],
+                      legs=[{"started": "then"}], loop={"started": "then", "pid": 123})
+        result = q.step(self.root, data, entry, settings, "domain-start", False)
+        self.assertTrue(result["recovered"])
+        self.assertEqual(entry["runs"]["domain"], domain.name)
+        self.assertEqual(self.actions.count(("start", domain.name)), 1)
+
     def test_pause_resume_revoke_and_reorder(self):
         run = self.prepare()
         prep = self.entry("one")["preparation"]
