@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-22T07:36:06.685Z",
-  "ended": "2026-12-22T07:46:31.611Z",
-  "duration_seconds": 625,
+  "ended": "2026-12-22T08:22:47.651Z",
+  "duration_seconds": 2801,
   "stats": {
-    "turns": 1,
-    "api_calls": 16,
-    "tool_calls": 25,
+    "turns": 3,
+    "api_calls": 31,
+    "tool_calls": 41,
     "tool_errors": 0,
     "compactions": 0,
-    "peak_context_tokens": 148707,
+    "peak_context_tokens": 192830,
     "usage": {
-      "input_tokens": 34,
-      "output_tokens": 12522,
-      "cache_read_input_tokens": 1762310,
-      "cache_creation_input_tokens": 136921
+      "input_tokens": 68,
+      "output_tokens": 25990,
+      "cache_read_input_tokens": 4250691,
+      "cache_creation_input_tokens": 181044
     }
   },
   "tools": {
-    "Bash": 23,
+    "Bash": 39,
     "TaskStop": 1,
     "ToolSearch": 1
   },
@@ -38,24 +38,24 @@
     {
       "index": 0,
       "started": "2026-12-22T07:36:06.685Z",
-      "ended": "2026-12-22T07:46:31.611Z",
-      "turns": 1,
-      "api_calls": 16,
+      "ended": "2026-12-22T08:22:47.651Z",
+      "turns": 3,
+      "api_calls": 31,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 12522,
-        "cache_read_input_tokens": 1762310,
-        "cache_creation_input_tokens": 136921
+        "input_tokens": 68,
+        "output_tokens": 25990,
+        "cache_read_input_tokens": 4250691,
+        "cache_creation_input_tokens": 181044
       },
-      "peak_context_tokens": 148707
+      "peak_context_tokens": 192830
     }
   ],
   "log": {
-    "sha256": "0cc2072faf31b8c56909c61c7379a3cd2e80a089f9a73c1955db6582ac5ca0cd",
-    "bytes": 324687,
-    "lines": 161,
+    "sha256": "d415068b07913c32253012a36bb10997cf944882b83394a3fa6058e2a5d05af4",
+    "bytes": 459422,
+    "lines": 268,
     "gzip_bytes": null,
-    "cutId": "96b49d2818199982f5d8c305ff29eabf182d5d7ce0c4ae2728e9ce60f6794f6b",
+    "cutId": "dc239df8e10f837b1fe590badd64fa6d69dd016801b96b30e7fb79fc1a4a3374",
     "generation": 1,
     "stream": "b5a69108-3720-466b-85b1-fca6e5cfed8d"
   },
@@ -76,6 +76,14 @@
       "summary": "Pin five Spring Boot loading comparisons (verification pending)",
       "body": "The pin job passed and the input lock holds 16 entries with no problems. All ten revisions are unsigned, so each is pinned by its commit id alone. Gradle 8.14.5 is pinned by the checksum its publisher serves, the other two Gradle releases by checksums kept on this machine.\n\nFive task jobs are submitted, one a case. Each builds both pins and runs the landed tests offline. The direct tests passed.\n\nJobs: 20261222-073744-boot-u36-u40-loading-u36-landed-tests-d59c029a, 20261222-073744-boot-u36-u40-loading-u37-landed-tests-baf3b47e, 20261222-073744-boot-u36-u40-loading-u38-landed-tests-46b049cc, 20261222-073744-boot-u36-u40-loading-u39-landed-tests-77aa4cbd, 20261222-073744-boot-u36-u40-loading-u40-landed-tests-d9f464ba\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0cc2072faf31b8c56909c61c7379a3cd2e80a089f9a73c1955db6582ac5ca0cd"
+    },
+    {
+      "change_id": "vxlvoxvnmvmlvkusqnrputnoqqosttko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Setup record for boot-u36-u40-loading-tests: all five cases ready",
+      "body": "All five task jobs passed at their first attempt. Each built both pins and ran its tests offline: U36 11 tests, U37 4, U38 27, U39 17 and U40 36. The landed tests fail on the parent's code in every case. Nothing was withheld.\n\nOne earlier judgment call was wrong and is replaced: the runtime closure kept for U37 does hold the optional web libraries, so a caller without them needs a class path written with exceptions. U39 uses a Spring Framework 7.1.0 snapshot built 57 days after its fix, the same on both sides. Only the changed module's contents differ between the two sides of a case.\n\nThe direct tests passed (58 of 58 files), and so did the link check and setup.py check. The receipts are staged in the integration checkout and were read there.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d415068b07913c32253012a36bb10997cf944882b83394a3fa6058e2a5d05af4"
     }
   ],
   "logs": {
@@ -94,6 +102,15 @@
       "lines": 161,
       "gzip_bytes": null,
       "cutId": "96b49d2818199982f5d8c305ff29eabf182d5d7ce0c4ae2728e9ce60f6794f6b",
+      "stream": "b5a69108-3720-466b-85b1-fca6e5cfed8d",
+      "generation": 1
+    },
+    "d415068b07913c32253012a36bb10997cf944882b83394a3fa6058e2a5d05af4": {
+      "url": null,
+      "bytes": 459422,
+      "lines": 268,
+      "gzip_bytes": null,
+      "cutId": "dc239df8e10f837b1fe590badd64fa6d69dd016801b96b30e7fb79fc1a4a3374",
       "stream": "b5a69108-3720-466b-85b1-fca6e5cfed8d",
       "generation": 1
     }

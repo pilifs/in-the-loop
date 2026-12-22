@@ -23,5 +23,47 @@
     "what": "The pin job asks the network (pinNetwork: fetch) for the publisher's checksum of gradle-8.14.5-bin.zip",
     "why": "U40's wrapper names Gradle 8.14.5 with no distributionSha256Sum, and the task template found no kept checksum for it on this machine. Without the network the pin job could not pin it. Two earlier setups pinned the same distribution from the same address on services.gradle.org.",
     "at": "2026-12-22T07:39:18+00:00"
+  },
+  {
+    "by": "setup agent of boot-u36-u40-loading-tests (Claude Opus 5.6)",
+    "what": "Every case uses the task template landed-tests at tests-run and keeps the runtime closure of its changed module. U37, U39 and U40 also keep that module's testRuntimeClasspath, for Logback and the build's test libraries",
+    "why": "J2 said the runtime closure of U37 leaves the optional web libraries out. The receipt shows otherwise: Boot's build puts optional dependencies on the runtime class path, so spring-web 7.0.9 and jakarta.servlet-api are in it, and AssertJ is in the runtime closures of U39 and U40. No kept closure lacks spring-web except U36's, which is the loader jar alone. Only a testRuntimeClasspath has Logback: U37's holds logback-classic 1.5.38. U38's runtime closure has DevTools, Spring Context 7.1.0-M2 and commons-logging, which is what its caller needs.",
+    "supersedes": 2,
+    "at": "2026-12-22T08:19:08+00:00"
+  },
+  {
+    "by": "setup agent of boot-u36-u40-loading-tests (Claude Opus 5.6)",
+    "what": "U37's kept class paths do not by themselves give a reactive caller without the servlet stack: both hold spring-web and jakarta.servlet-api",
+    "why": "The brief asks that optional web libraries stay off the parent class path when their visibility is checked. ConfigurableWebEnvironment, the servlet name DevTools looks up, is in spring-web. StandardReactiveWebEnvironment is in core/spring-boot, which both closures hold. For a caller without the web libraries, jobs/classpath.py write takes --without with --why and records the exception. Which jars to leave out is the domain agent's choice, and setup has not run a caller on such a class path.",
+    "case": "U37",
+    "rely": "may-not",
+    "at": "2026-12-22T08:19:08+00:00"
+  },
+  {
+    "by": "setup agent of boot-u36-u40-loading-tests (Claude Opus 5.6)",
+    "what": "tests-run is enough for setup on all five cases, and no further task is needed: each side's original jars and class paths are kept, and only the changed module's contents differ between parent and fix",
+    "why": "Each task built both pins and ran its tests offline with none failing, at the first attempt: U36 11, U37 4, U38 27, U39 17, U40 36. The landed tests fail on the parent's code where the change is: five of LoadableNamesTests (U36), postProcessWhenReactiveWebEnvironmentLogsWebLoggingHint (U37), getResourceWhenManyFilesAreDeletedShouldCheckResourceOnlyOnce (U38), the superclass, enclosing class and deeply nested tests of TypeExcludeFiltersContextCustomizerFactoryTests (U39), and getWhenSupplierIsNullShouldThrowException (U40). jobs/classpath.py writes every kept class path with the same names in the same order on both sides. No source outside the machine's list was asked.",
+    "at": "2026-12-22T08:19:08+00:00"
+  },
+  {
+    "by": "setup agent of boot-u36-u40-loading-tests (Claude Opus 5.6)",
+    "what": "U39 stays on the Spring Framework 7.1.0-SNAPSHOT that repo.spring.io served, a build eight weeks newer than the pins",
+    "why": "Its pins name 7.1.0-SNAPSHOT, so there is no exact upstream to pin. The files are 7.1.0-20261113.124602-603, 57 days after the fix, and Reactor and Micrometer come as snapshots of November too. The same files are on both sides, so the difference between the sides is Boot's own. The observed route does use Spring's SpringFactoriesLoader, merged annotations and application context, so the domain agent should state this build with U39's results.",
+    "case": "U39",
+    "at": "2026-12-22T08:19:08+00:00"
+  },
+  {
+    "by": "setup agent of boot-u36-u40-loading-tests (Claude Opus 5.6)",
+    "what": "The snapshots U36 resolved touch its build and tests only: the loader's runtime closure is its own jar with no dependency",
+    "why": "The pins name Spring Framework 7.1.0-SNAPSHOT, and the build resolved 7.1.0-20261113.124602-603, 26 days after the fix. The loader takes spring-core as compileOnly. A caller with the loader jar and the JDK loads none of these files.",
+    "case": "U36",
+    "at": "2026-12-22T08:19:08+00:00"
+  },
+  {
+    "by": "setup agent of boot-u36-u40-loading-tests (Claude Opus 5.6)",
+    "what": "U40 stays on the Spring GraphQL 1.4.6-SNAPSHOT that repo.spring.io served, 16 days newer than the fix, and its unchanged sibling jars are to be compared by entries",
+    "why": "spring-boot-dependencies names that snapshot at the pins. The file is the same on both sides, and ApplicationContextAssertProvider does not use GraphQL. Spring Framework is the release 6.2.18. spring-boot and spring-boot-test-support differ in bytes between parent and fix but have the same digest over their entries, as in the 3.5.x cases of boot-u31-u35-actuator. Only spring-boot-test has different entries.",
+    "case": "U40",
+    "at": "2026-12-22T08:19:08+00:00"
   }
 ]
