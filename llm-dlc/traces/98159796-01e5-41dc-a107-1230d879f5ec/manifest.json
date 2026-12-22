@@ -568,6 +568,14 @@
       "summary": "Add an install page and itl version",
       "body": "Someone who wants itl in their own project had to find one line in a long guide and download the whole repository, 3.6 GB. engine/install.md is a single page to hand to an agent or follow by hand. It fetches only the engine folder from develop, builds it with cargo and ends with itl init. The guide that init adds links to it for teammates who don't have itl.\n\nitl version, also --version, names the commit and date of a release build and says when the source had local changes. A development build does not look the commit up, because it would have to be rebuilt after every commit.\n\nVerified by running the page's commands word for word on a clean Ubuntu 24.04 with Git 2.43.0 and no Python: about 10 seconds for Rust and 24 to 29 for the build on 8 cores. A fresh agent given only the page went from nothing to a linked check in 104 seconds and left unfinished work alone. The GitHub address was redirected to this commit for these runs, since the page is not on develop yet. The 1,144 direct tests pass. Two tests of the new init no longer let a child print into the runner's output, which once made it lose track of a passing test.\n\nFirst committed as 396c3ffde865.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
+    },
+    {
+      "change_id": "xppxnyqmtpzpkqlxmpzqulzymyzwlpuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check each project input before adding history questions",
+      "body": "Restore validation of default and named source settings in itl init --history. A fixture missing its checksum used to pass the new manifest-only check and leave shared questions behind. Include the project and input in diagnostics and keep ordinary setup independent of Python.\n\nThe regression test failed before the change. The changed selection passed all 371 tests on a clean repeat after a transient executable-busy error in the Git 2.43 fixture.\n\nFirst committed as bdcc50311f97 by the agent that reviewed this work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
     }
   ],
   "logs": {

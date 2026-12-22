@@ -2001,9 +2001,12 @@ class Catalog(unittest.TestCase):
         self.assertEqual(report["catalog"][0]["file"], ".itl/questions/count.json")
 
     def test_invalid_manifest_and_redirection_are_refused_before_writes(self):
-        for raw in ('[projects.global]', '[projects.Bad]', 'other = true', 'schema="again"'):
+        for raw in ('[projects.global]', '[projects.Bad]', 'other = true', 'schema="again"',
+                    '[projects.demo]\nfixture = "data.jsonl"',
+                    '[projects.demo.inputs.extra]\nsha256 = "short"',
+                    '[projects.demo.inputs.extra]\nunknown = true'):
             self.manifest.write_text('schema="itl-project/v1"\n' + raw)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(ValueError, msg=raw):
                 self.ask("init", "--history")
             self.assertFalse((self.root / "questions/outcomes.json").exists())
         self.root.rename(self.root.parent / "outside")

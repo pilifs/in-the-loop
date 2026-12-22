@@ -122,7 +122,13 @@ HISTORY_QUESTIONS = {
 
 def add_history_questions(ws):
     """Fill in the missing questions about recorded runs. Check every destination first."""
-    settings(ws)
+    projects, _ = settings(ws)
+    for name, project in projects.items():
+        for slot in ["default", *project.get("inputs", {})]:
+            try:
+                check_source(source_settings(name, project, slot))
+            except ValueError as exc:
+                raise ValueError(f".itl/project.toml · {name}/{slot} · {exc}") from None
     missing = {}
     for key, spec in HISTORY_QUESTIONS.items():
         name = f".itl/questions/{key}.json"
