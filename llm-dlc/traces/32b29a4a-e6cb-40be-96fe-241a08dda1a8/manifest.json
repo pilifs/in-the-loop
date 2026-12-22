@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T04:49:55.282Z",
-  "duration_seconds": 545193,
+  "ended": "2026-12-22T05:49:43.335Z",
+  "duration_seconds": 548781,
   "stats": {
-    "turns": 18,
-    "api_calls": 673,
-    "tool_calls": 715,
+    "turns": 19,
+    "api_calls": 682,
+    "tool_calls": 730,
     "tool_errors": 12,
     "compactions": 6,
     "peak_context_tokens": 561656,
     "usage": {
-      "input_tokens": 1350,
-      "output_tokens": 1092834,
-      "cache_read_input_tokens": 201887866,
-      "cache_creation_input_tokens": 3041736
+      "input_tokens": 1370,
+      "output_tokens": 1099404,
+      "cache_read_input_tokens": 203007425,
+      "cache_creation_input_tokens": 3109380
     }
   },
   "tools": {
-    "Bash": 672,
-    "Read": 24,
+    "Bash": 686,
+    "Read": 25,
     "Write": 13,
     "Edit": 6
   },
@@ -141,24 +141,24 @@
     {
       "index": 6,
       "started": "2026-12-22T04:47:42.752Z",
-      "ended": "2026-12-22T04:49:55.282Z",
-      "turns": 3,
-      "api_calls": 4,
+      "ended": "2026-12-22T05:49:43.335Z",
+      "turns": 4,
+      "api_calls": 13,
       "usage": {
-        "input_tokens": 8,
-        "output_tokens": 6145,
-        "cache_read_input_tokens": 229416,
-        "cache_creation_input_tokens": 66591
+        "input_tokens": 28,
+        "output_tokens": 12715,
+        "cache_read_input_tokens": 1348975,
+        "cache_creation_input_tokens": 134235
       },
-      "peak_context_tokens": 81967
+      "peak_context_tokens": 149611
     }
   ],
   "log": {
-    "sha256": "f1711b07adaeff5ffffeff260e5bdc8fc06cd858f2b1aca6d08b2433ac3bafa5",
-    "bytes": 6373393,
-    "lines": 4870,
+    "sha256": "5a03ad6c83d43f4999d00ae0b0b9f0d4843304e0519433f5d1d35391c5f883e5",
+    "bytes": 6535908,
+    "lines": 4958,
     "gzip_bytes": null,
-    "cutId": "dcc76f478446e0cc28a9add40aa4b37b661ae3112f218d8fd8bc64d2897a726b",
+    "cutId": "5fa4ab64f984d05467157335c20817d676f228c714b60d32d1656213d7d27584",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -331,6 +331,14 @@
       "summary": "Record pre-landing review notes for boot-u26-u30-transactions",
       "body": "Audited commits c84b5b62e270..5af79e2dd75b (yvqrszkt..puylmyty, 4 commits, 78 files) against briefs/accepted/boot-u26-u30-transactions.md and attached the pre-landing Review & Fixer Notes annotation via brief_records.py review-notes. No fixes were required. Verified: indirect and direct tests from c84b5b62e270 (12/12 suites, 240 tests, clean pass), test_costs.py lint, doc_links.py --from c84b5b62e270 (222 guides, 0 errors), full local Markdown link scan (0 broken links), all 5 project_plan.py checks, all 66 JVM observations, all 1,388 launch classpath entries, all 374 archive members (23 changed, 22 .class), all plan/routing/receipt/staged-review/confirmation-request SHA-256 digests, shared helper byte-identity across all 5 helpers, jobs/test_script_inventory.py, retired.py check, finding_numbers.py check, and sync.py check (0 errors, 0 warnings).",
       "log_sha256": "f1711b07adaeff5ffffeff260e5bdc8fc06cd858f2b1aca6d08b2433ac3bafa5"
+    },
+    {
+      "change_id": "zkwrtvvqvwumoosyymztvukrospovpyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin five Spring Boot actuator and health comparisons",
+      "body": "The brief boot-u31-u35-actuator names five merged Spring Boot pull requests: #50373 (parent links in the mappings report), #49942 (a malformed environment filter), #50273 (configuration properties behind a class-based proxy), #51441 (LDAP health without a protocol version) and #50799 (gRPC health with overall health disabled). This commit registers each as a pinned comparison of the revision before the merge with the merge itself, with the routing decision that says which changed files concern callers of the shipped runtime.\n\nRegistration ran with brief_queue.py project-register on the setup request of the brief. It exited 0, each routing digest equals the one in the brief's comparison index, each parent is the first parent of its landing in the local mirror, and the changed implementation blobs equal those the brief names. The direct tests passed (12 suites, 240 tests) and the link check found no unresolved link. No plan, job or measurement is part of this commit.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "5a03ad6c83d43f4999d00ae0b0b9f0d4843304e0519433f5d1d35391c5f883e5"
     }
   ],
   "logs": {
@@ -520,6 +528,15 @@
       "lines": 4870,
       "gzip_bytes": null,
       "cutId": "dcc76f478446e0cc28a9add40aa4b37b661ae3112f218d8fd8bc64d2897a726b",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "5a03ad6c83d43f4999d00ae0b0b9f0d4843304e0519433f5d1d35391c5f883e5": {
+      "url": null,
+      "bytes": 6535908,
+      "lines": 4958,
+      "gzip_bytes": null,
+      "cutId": "5fa4ab64f984d05467157335c20817d676f228c714b60d32d1656213d7d27584",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
