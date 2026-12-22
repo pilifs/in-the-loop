@@ -1441,6 +1441,9 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     };
     save(&[".itl/README.md", "CLAUDE.md"]);
     assert_eq!(init()[1], commit("Git, on branch main"));
+    // A passing run before the setup commit cannot be suggested for the new HEAD.
+    read(&repo, &["run", "--label", "old check", "--", "true"]);
+    assert_eq!(init()[2], format!("2. {record}"));
     save(&[".itl"]);
     assert_eq!(init()[1], format!("1. {record}"));
 
@@ -1453,8 +1456,23 @@ fn init_adds_two_files_then_lists_what_is_left_until_a_check_supports_a_commit()
     let assertion = read(&repo, &left[2].strip_prefix("itl ").unwrap().split(' ').collect::<Vec<_>>());
     let head = git(&repo, &["rev-parse", "--short=12", "HEAD"]);
     assert_eq!(init(), [format!("Ready. \"type check\" passed and is linked to commit {}.", head.trim())]);
+    let dir = PathBuf::from(read(&repo, &["path"]).trim());
+    let before = snapshot(&dir);
     read(&repo, &["withdraw", assertion.split_whitespace().nth(1).unwrap()]);
     assert_eq!(init(), left);
+    // A missing detail may hide the withdrawal. Linking this invocation would fail.
+    let marker = snapshot(&dir).into_keys().find(|p|
+        p.file_name().unwrap().as_encoded_bytes().starts_with(b"data-") && !before.contains_key(p)).unwrap();
+    fs::rename(&marker, tmp.path().join("missing")).unwrap();
+    let incomplete = init().join("\n");
+    assert!(incomplete.contains("Incomplete session details") && incomplete.contains(record)
+        && incomplete.contains("itl link --invocation INVOCATION HEAD"), "{incomplete}");
+    fs::rename(tmp.path().join("missing"), &marker).unwrap();
+    assert_eq!(init(), left);
+    // An explicit link keeps naming its original commit after the branch advances.
+    read(&repo, &left[2].strip_prefix("itl ").unwrap().split(' ').collect::<Vec<_>>());
+    save(&["README.md"]);
+    assert_eq!(init(), [format!("Ready. \"type check\" passed and is linked to commit {}.", head.trim())]);
 
     // Nothing is written through a link that leaves the project.
     fs::rename(repo.join(".itl"), tmp.path().join("outside")).unwrap();

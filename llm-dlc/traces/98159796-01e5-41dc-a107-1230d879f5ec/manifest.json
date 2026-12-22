@@ -600,6 +600,14 @@
       "summary": "Add a pre-alpha release test with fresh agents",
       "body": "Before friends try a new version of itl, one question matters: can an agent that has never seen it set it up on a clean machine? On 2026-12-22 that was answered with hand-made pieces. engine/release-test/release_test.py now does it with one command in about two minutes, for what GitHub's develop serves or for a local commit served as if it were published.\n\nIt runs the install page word for word on a clean Ubuntu 24.04. Then three fresh Sonnet sessions each get a friend's request: one starts from nothing, one in a monorepo with staged work, one in a project worked on with jj. The test does not take their word for it. It checks that itl calls the project ready, that only the setup was committed, and that the branch, the unfinished work and project.toml are as they were. The report also quotes what each agent found unclear.\n\nAnyone may run it, agents included, when their work affects installing or setting up itl. It is not a general smoke test. Only the project owner authorizes changes to it, because what it covers follows the release strategy. Its page says both first.\n\nVerified with one real run against 396c3ffde865: every check passed in 112 seconds for about 0.30 dollars. The small edits after it, a clearer message and a new file name, were checked with a free stand-in for the agent and with the logic test. That test covers one good setup and seven mistakes without Docker. The 1,205 tests selected for landing this series pass. The script has a distinctive name because the test selector took run.py for other modules of that name and chose 216 test files.\n\nFirst committed as 914a55650c6b.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
+    },
+    {
+      "change_id": "urlqxmvvuxowwqomzyuoqunysmkrqoks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Suggest only available checks started at the setup commit",
+      "body": "A passing invocation from before setup could be offered as evidence for a different HEAD, and a missing withdrawal could make the suggested link command fail. Choose a check started at the current HEAD with complete details only once setup is committed. Existing assertions still name the commit they originally supported. Skip the history search for active links if there are none.\n\nThe setup test reproduced both suggestions before the correction and now covers restoration, withdrawal and a branch advancing after a link. All 332 selected tests passed, with no guide errors.\n\nFirst committed as 8ead2aa0a193 by the agent that reviewed this work.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9b9e7e20ebab7d705b1878176bef0fad44be29a46572056bb931086c5ac93587"
     }
   ],
   "logs": {

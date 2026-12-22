@@ -3,7 +3,7 @@
 use crate::{capture, catalog, report, sessions::Details, Result};
 use itl_adapters::git;
 use itl_local::Store;
-use itl_standard::{Invocation, Outcome};
+use itl_standard::{Invocation, Oid, Outcome};
 use std::{collections::HashMap, env, ffi::OsString, fs, io::{ErrorKind, Write}, os::unix::fs::MetadataExt, path::Path};
 
 const GUIDE: &str = ".itl/README.md";
@@ -101,9 +101,9 @@ fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
     let jj = branch.is_none() && root.join(".jj").is_dir();
     let head = git::resolve(root, "HEAD").ok();
     let committed = |name: &str| head.as_ref().and_then(|head| git::file(root, &head.id, name, capture::LIMIT).ok());
-    if FILES.iter().any(|(name, _)| committed(name).is_none())
-        || !INSTRUCTIONS.into_iter().filter_map(committed).any(mentions)
-    {
+    let needs_commit = FILES.iter().any(|(name, _)| committed(name).is_none())
+        || !INSTRUCTIONS.into_iter().filter_map(committed).any(mentions);
+    if needs_commit {
         let line = pointer.map_or("that line".into(), |name| format!("the line in {name}"));
         let tool = match branch {
             Some(branch) => format!("Git, on branch {branch}"),
@@ -113,22 +113,25 @@ fn remaining(root: &Path, store: &Store, out: &mut Vec<u8>) -> Result<()> {
         steps.push(format!("Commit only .itl and {line}. This checkout uses {tool}."));
     }
 
-    // After the commit, so that the check starts from the commit it is linked to.
+    // Existing links still count after HEAD moves. For a new link to HEAD,
+    // suggest only a check started there, after the setup commit.
     let details = Details::display(store, out)?;
     let view = store.view();
     let name = |row: &Invocation| details.label(row.id).map_or_else(|| row.id.to_string(), |text| format!("{text:?}"));
     let passed = || view.invocations().rev().filter(|row| row.outcome == Some(Outcome::Exit(0)));
-    let latest = passed().next();
-    if latest.is_none() {
-        steps.push("Record a quick check, one that passes in seconds:\n     itl run --label \"NAME\" -- COMMAND".into());
-    }
-
     let sessions: HashMap<_, _> = view.claims().filter(|c| c.withdrawn_by.is_none())
         .map(|c| (c.session, &c.commit)).collect();
     let links: HashMap<_, _> = details.links.values().filter(|l| l.withdrawn_by.is_none())
         .map(|l| (l.invocation, &l.commit)).collect();
-    let linked = passed().find_map(|row| links.get(&row.id).or_else(|| sessions.get(&row.session)).map(|commit| (row, commit)));
+    let linked = if links.is_empty() && sessions.is_empty() { None } else {
+        passed().find_map(|row| links.get(&row.id).or_else(|| sessions.get(&row.session)).map(|commit| (row, commit)))
+    };
     if linked.is_none() {
+        let target = head.filter(|_| !needs_commit).map(|head| Oid::try_from(head.id)).transpose()?;
+        let latest = target.and_then(|id| passed().find(|row| row.base.as_ref() == Some(&id) && details.complete_for(row.id)));
+        if latest.is_none() {
+            steps.push("Record a quick check, one that passes in seconds:\n     itl run --label \"NAME\" -- COMMAND".into());
+        }
         let (check, id) = latest.map_or(("the check".into(), "INVOCATION".into()), |row| (name(row), row.id.to_string()));
         let note = if jj { ", where HEAD is jj's @-" } else { "" };
         steps.push(format!("Link {check} to the commit it supports{note}:\n     itl link --invocation {id} HEAD"));

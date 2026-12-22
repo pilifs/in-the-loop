@@ -37,7 +37,11 @@ You decide which steps to take and what the files say. Existing files are kept, 
 Both setup paths must be regular files if present. If either is a symlink, a shared hard link or a directory,
 setup stops before adding the other file. The guide pointer check looks in regular instruction files up to 1 MiB
 and skips symlinks.
+
 Run it again to see what is left. Python is not needed.
+For a new link to `HEAD`, setup suggests a passing check only if it started at that commit
+and its details are available. Otherwise it asks you to record a check after committing the setup.
+An existing active link to a passing check still counts when you move to another commit.
 
 A repository is one project by default, even a monorepo.
 [List projects in `.itl/project.toml`](#set-up-one-git-worktree) only if you want to split it.

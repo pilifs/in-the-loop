@@ -93,6 +93,8 @@ impl Details {
 
     pub fn complete(&self) -> bool { self.incomplete.is_empty() }
 
+    pub fn complete_for(&self, invocation: Id) -> bool { !self.incomplete.contains(&invocation) }
+
     pub fn label(&self, invocation: Id) -> Option<&str> { self.labels.get(&invocation).map(String::as_str) }
 
     pub fn active<'a>(&'a self, commit: &'a Oid) -> impl Iterator<Item = (Id, Id)> + 'a {
@@ -526,7 +528,7 @@ pub fn show(store: &Store, history: crate::report::History,
     if one.is_some() {
         writeln!(out, "  full session → itl show {session}{suffix}")?;
     }
-    if suffix.is_empty() && (details.complete() || one.is_some_and(|row| !details.incomplete.contains(&row.id))) {
+    if suffix.is_empty() && (details.complete() || one.is_some_and(|row| details.complete_for(row.id))) {
         let id = one.map_or_else(|| "ID".to_owned(), |row| row.id.to_string());
         writeln!(out, "To confirm one contribution use itl link --invocation {id} REV")?;
     }
