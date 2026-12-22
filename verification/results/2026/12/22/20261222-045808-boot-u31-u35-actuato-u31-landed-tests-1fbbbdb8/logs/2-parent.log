@@ -1,0 +1,103 @@
+case=U31 step=parent revision=f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a tool=gradle door=http://127.0.0.1:18480/ phase=offline
+jdks: jdk-17.0.21-9=17.0.21+9; the build runs on jdk-17.0.21-9
+main modules: spring-boot-project/spring-boot-actuator; landed test classes at this pin: org.springframework.boot.actuate.web.mappings.MappingsEndpointTests
+profile setting skip-buildsrc-tests: applied
+build: /srv/in-the-loop/proof-data/work/20261222-045808-boot-u31-u35-actuato-u31-landed-tests-1fbbbdb8/20261222-045808-boot-u31-u35-actuato-u31-landed-tests-1fbbbdb8.001.3276fd/work/verification/setups/boot-u31-u35-actuator/out/U31/landed-tests/.build-U31-parent-zdtpqvcb/gradle-dist-8.14.4-bin/gradle-8.14.4/bin/gradle -I /srv/in-the-loop/proof-data/work/20261222-045808-boot-u31-u35-actuato-u31-landed-tests-1fbbbdb8/20261222-045808-boot-u31-u35-actuato-u31-landed-tests-1fbbbdb8.001.3276fd/readiness/e7f65d53408c9cce/itl-readiness.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-045808-boot-u31-u35-actuato-u31-landed-tests-1fbbbdb8/20261222-045808-boot-u31-u35-actuato-u31-landed-tests-1fbbbdb8.001.3276fd/work/verification/setups/boot-u31-u35-actuator/out/U31/landed-tests/.build-U31-parent-zdtpqvcb/preload.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-045808-boot-u31-u35-actuato-u31-landed-tests-1fbbbdb8/20261222-045808-boot-u31-u35-actuato-u31-landed-tests-1fbbbdb8.001.3276fd/work/verification/setups/boot-u31-u35-actuator/out/U31/landed-tests/.build-U31-parent-zdtpqvcb/runtime.init.gradle -I /srv/in-the-loop/proof-data/work/20261222-045808-boot-u31-u35-actuato-u31-landed-tests-1fbbbdb8/20261222-045808-boot-u31-u35-actuato-u31-landed-tests-1fbbbdb8.001.3276fd/work/verification/setups/boot-u31-u35-actuator/out/U31/landed-tests/.build-U31-parent-zdtpqvcb/inspect.gradle --no-daemon --console=plain --max-workers=4 --no-build-cache -Dorg.gradle.caching=false --no-configuration-cache --no-scan -Pkotlin.compiler.execution.strategy=in-process -Porg.gradle.java.installations.auto-detect=false -Porg.gradle.java.installations.auto-download=false -Porg.gradle.java.installations.paths=/home/filip/.sdkman/candidates/java/17.0.21.0+9-tem -Dmaven.repo.local=/srv/in-the-loop/proof-data/work/20261222-045808-boot-u31-u35-actuato-u31-landed-tests-1fbbbdb8/20261222-045808-boot-u31-u35-actuato-u31-landed-tests-1fbbbdb8.001.3276fd/work/verification/setups/boot-u31-u35-actuator/out/U31/landed-tests/.build-U31-parent-zdtpqvcb/mavenlocal-empty -x :buildSrc:test --continue :spring-boot-project:spring-boot-actuator:test --tests org.springframework.boot.actuate.web.mappings.MappingsEndpointTests :spring-boot-project:spring-boot-actuator:itlInspect0 :spring-boot-project:spring-boot-actuator:jar :spring-boot-project:spring-boot-actuator:itlRuntimeClasspath
+
+Welcome to Gradle 8.14.4!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.4/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:checkFormatMain
+> Task :buildSrc:checkFormatTest
+> Task :buildSrc:checkFormat
+> Task :buildSrc:compileJava
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:compileTestJava
+> Task :buildSrc:compileTestGroovy NO-SOURCE
+> Task :buildSrc:processTestResources
+> Task :buildSrc:testClasses
+> Task :buildSrc:checkstyleMain
+> Task :buildSrc:validatePlugins
+> Task :buildSrc:checkstyleTest
+> Task :buildSrc:check
+> Task :buildSrc:jar
+> Task :spring-boot-project:spring-boot:checkKotlinGradlePluginConfigurationErrors
+> Task :spring-boot-project:spring-boot-actuator:processResources
+> Task :spring-boot-project:spring-boot-autoconfigure:processResources
+> Task :spring-boot-project:spring-boot-actuator:extractLegalResources
+> Task :spring-boot-project:spring-boot-test:checkKotlinGradlePluginConfigurationErrors
+> Task :spring-boot-project:spring-boot:syncJavaTemplates
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:compileJava
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:processResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:classes
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:extractLegalResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-autoconfigure-processor:jar
+> Task :spring-boot-project:spring-boot-actuator:processTestResources
+> Task :spring-boot-project:spring-boot-autoconfigure:extractLegalResources
+> Task :spring-boot-project:spring-boot-test:processResources
+> Task :spring-boot-project:spring-boot-test:extractLegalResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:compileJava
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:processResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:classes
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:extractLegalResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-configuration-processor:jar
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:compileJava
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:processResources NO-SOURCE
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:classes
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:extractLegalResources
+> Task :spring-boot-project:spring-boot-tools:spring-boot-test-support:jar
+> Task :spring-boot-project:spring-boot:processResources
+> Task :spring-boot-project:spring-boot:extractLegalResources
+> Task :spring-boot-project:spring-boot:compileKotlin
+
+> Task :spring-boot-project:spring-boot:compileJava
+Note: Processing Log4j annotations
+Note: Annotations processed
+Note: Processing Log4j annotations
+Note: No elements to process
+
+> Task :spring-boot-project:spring-boot:classes
+> Task :spring-boot-project:spring-boot:jar
+> Task :spring-boot-project:spring-boot-test:compileKotlin
+> Task :spring-boot-project:spring-boot-test:compileJava
+> Task :spring-boot-project:spring-boot-test:classes
+> Task :spring-boot-project:spring-boot-test:jar
+> Task :spring-boot-project:spring-boot-actuator:compileJava
+> Task :spring-boot-project:spring-boot-actuator:classes
+> Task :spring-boot-project:spring-boot-actuator:jar
+> Task :spring-boot-project:spring-boot-actuator:itlRuntimeClasspath
+> Task :spring-boot-project:spring-boot-autoconfigure:compileJava
+> Task :spring-boot-project:spring-boot-autoconfigure:classes
+> Task :spring-boot-project:spring-boot-autoconfigure:jar
+> Task :spring-boot-project:spring-boot-actuator:compileTestJava
+> Task :spring-boot-project:spring-boot-actuator:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :spring-boot-project:spring-boot-actuator:test
+> Task :spring-boot-project:spring-boot-actuator:itlInspect0
+
+[Incubating] Problems report is available at: file:///srv/in-the-loop/proof-data/work/20261222-045808-boot-u31-u35-actuato-u31-landed-tests-1fbbbdb8/20261222-045808-boot-u31-u35-actuato-u31-landed-tests-1fbbbdb8.001.3276fd/work/verification/setups/boot-u31-u35-actuator/out/U31/landed-tests/.build-U31-parent-zdtpqvcb/tree/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 49s
+48 actionable tasks: 48 executed
+build-exit=0
+{"buildExit": 0, "case": "U31", "decisions": {"agentPreload": {"agents": [{"jar": "byte-buddy-agent-1.17.8.jar", "sha256": "5b17113e66e77ca6f8af07ff367c216df964a980f0e9f11e3b1aa793253aa64f"}], "asked": true, "jvms": 1}, "buildOn": "jdk-17.0.21-9", "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out", "gradleHome": "the step's own, removed with the step", "jdks": {"jdk-17.0.21-9": {"feature": 17, "implementor": "Eclipse Adoptium", "version": "17.0.21+9"}}, "parentSide": {"mode": "tests", "ran": 4}, "profile": [{"applied": true, "id": "skip-buildsrc-tests"}], "runtime": {"spring-boot-project/spring-boot-actuator": {"entries": 205, "siblings": ["spring-boot-3.5.15-SNAPSHOT.jar"]}}}, "errors": 0, "failing": [], "failures": 0, "landedClasses": ["org.springframework.boot.actuate.web.mappings.MappingsEndpointTests"], "reports": 1, "revision": "f6ef0c1f69ae9ae0b4d6c7066c670f3cde5c1b6a", "skipped": 0, "step": "parent", "tests": 4}
+binding control on spring-boot-actuator-3.5.15-SNAPSHOT.jar: packed again it is bound at the level of its entries; with org/springframework/boot/actuate/web/mappings/MappingsEndpoint$ApplicationMappingsDescriptor.class changed it is not bound
+5 jar(s) kept; changed classes found: 3
