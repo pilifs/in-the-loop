@@ -1,0 +1,186 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/52509",
+  "revisions": {
+    "parent": "5ee8f7edb16522881c9b37ae06bdda3d7ddd173b",
+    "fix": "fc1dc39b342644ada72cc43f39ad7abde976ac67"
+  },
+  "entry": "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+  "questions": [
+    {
+      "id": "U25.1",
+      "role": "Intent",
+      "basis": "The worker explicitly entered a monitor wait. Compare with `Integer.toHexString(System.identityHashCode(monitor))` and the independent management snapshot.",
+      "deployment": "runtime",
+      "control": "U25.3",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+        "org.springframework.boot.actuate.management.PlainTextThreadDumpFormatter"
+      ],
+      "args": [
+        "wait"
+      ],
+      "history": "Read the lock line below the worker's `Object.wait0` frame.",
+      "prediction": "Parent says `parking to wait for` → merge says `waiting on`, followed by the monitor's hexadecimal identity and `java.lang.Object`.",
+      "refutation": "The merged block retains the park label, misses the line or names another object."
+    },
+    {
+      "id": "U25.2",
+      "role": "Variation",
+      "basis": "A timeout changes the thread state while the wait still releases the same monitor.",
+      "deployment": "runtime",
+      "control": "U25.3",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=TIMED_WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: TIMED_WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=TIMED_WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: TIMED_WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+        "org.springframework.boot.actuate.management.PlainTextThreadDumpFormatter"
+      ],
+      "args": [
+        "timed-wait"
+      ],
+      "history": "Change only the `wait` timeout from 0 to 60,000 milliseconds. Require `TIMED_WAITING` with the same top method before sampling.",
+      "prediction": "Parent still says `parking to wait for` → merge reports `waiting on` for this monitor immediately below the frame.",
+      "refutation": "The merge fixes only indefinite waits or prints the wrong state."
+    },
+    {
+      "id": "U25.3",
+      "role": "Control",
+      "basis": "A parked worker really is waiting via `LockSupport`. Its blocker is supplied by the caller.",
+      "deployment": "runtime",
+      "control": "U25.3",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=WAITING top=jdk.internal.misc.Unsafe.park lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=jdk.internal.misc.Unsafe.park line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=WAITING top=jdk.internal.misc.Unsafe.park lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=jdk.internal.misc.Unsafe.park line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+        "org.springframework.boot.actuate.management.PlainTextThreadDumpFormatter"
+      ],
+      "args": [
+        "park"
+      ],
+      "history": "Use `LockSupport.park(blocker)` with a plain object and verify the worker has no lock owner and the expected blocker. Unpark during cleanup.",
+      "prediction": "Both describe `parking to wait for` with the blocker's identity.",
+      "refutation": "Either calls this an object monitor wait or reports another blocker."
+    },
+    {
+      "id": "U25.4",
+      "role": "Challenge",
+      "basis": "The structured endpoint exposes JVM `ThreadInfo` independently of text formatting.",
+      "deployment": "runtime",
+      "control": "U25.3",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / structured: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- parking to wait for <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / structured: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=none / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+        "org.springframework.boot.actuate.management.PlainTextThreadDumpFormatter"
+      ],
+      "args": [
+        "structured"
+      ],
+      "history": "While the original wait is stable, match the text against `threadDump().getThreads()` by ID on the same endpoint.",
+      "prediction": "Both structured snapshots show `WAITING`, `Object.wait0` and the same `LockInfo` identity. Only the merged text should describe this as a monitor wait.",
+      "refutation": "The text uses a different identity, or structured data for the stable worker loses the monitor."
+    },
+    {
+      "id": "U25.5",
+      "role": "Control",
+      "basis": "A thread that has not entered the monitor is contending for it. Its top frame is no `Object` method, so the changed test does not apply.",
+      "deployment": "runtime",
+      "control": "U25.5",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=BLOCKED top=ThreadFixture.enterMonitor lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=ThreadFixture.enterMonitor line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=BLOCKED top=ThreadFixture.enterMonitor lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=ThreadFixture.enterMonitor line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+        "org.springframework.boot.actuate.management.PlainTextThreadDumpFormatter"
+      ],
+      "args": [
+        "enter"
+      ],
+      "history": "Hold a plain monitor in the calling thread and start a worker that tries to enter it. Verify the worker is `BLOCKED` on that monitor, owned by the caller, with its own method on top.",
+      "prediction": "Both describe `waiting to lock` with the monitor’s identity, `java.lang.Object` and the owning thread’s name and id.",
+      "refutation": "Either revision calls this a monitor wait or parking, or names another owner."
+    },
+    {
+      "id": "U25.6",
+      "role": "Remaining defect",
+      "basis": "A notified thread stays in `wait0` until it gets its monitor back, and the JDK reports it as blocked by the thread that holds the monitor. The merged test looks at the top frame alone.",
+      "deployment": "runtime",
+      "control": "U25.3",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=BLOCKED top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: BLOCKED\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+        "org.springframework.boot.actuate.management.PlainTextThreadDumpFormatter"
+      ],
+      "args": [
+        "notified"
+      ],
+      "history": "Let the worker reach `Object.wait()`. In the calling thread enter the monitor, call `notifyAll()` and keep the monitor. Verify the worker is `BLOCKED` with `Object.wait0` on top and the caller as owner, then read the dump before leaving the monitor.",
+      "prediction": "Parent says `waiting to lock`, with the monitor and the owning thread → merge says `waiting on` with the monitor and names no owner. The state line says `BLOCKED` on both.",
+      "refutation": "The merge still names the owner for the blocked worker, or the parent already says `waiting on`."
+    },
+    {
+      "id": "U25.7",
+      "role": "Variation",
+      "basis": "The JDK reports the owner of the monitor a waiting thread waits on whenever some thread holds it. The parent takes its `parking` branch only when there is no owner.",
+      "deployment": "runtime",
+      "control": "U25.3",
+      "expected": {
+        "parent": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting to lock <target> (a java.lang.Object) owned by <holder>\" / fixture unchanged after the dump=true"
+        },
+        "fix": {
+          "return": "fixture: state=WAITING top=java.lang.Object.wait0 lock=<target> (a java.lang.Object) owner=holder / text: blocks=1 state line=\"   java.lang.Thread.State: WAITING\" top frame=java.lang.Object.wait0 line below=\"\\u0009- waiting on <target> (a java.lang.Object)\" / fixture unchanged after the dump=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.management.ThreadDumpEndpoint",
+        "org.springframework.boot.actuate.management.PlainTextThreadDumpFormatter"
+      ],
+      "args": [
+        "held"
+      ],
+      "history": "Let the worker reach `Object.wait()` and enter its monitor in the calling thread without notifying. Verify the worker is still `WAITING` with the caller reported as the monitor’s owner, then read the dump.",
+      "prediction": "Parent says `waiting to lock`, with the monitor and the owning thread → merge says `waiting on` with the monitor.",
+      "refutation": "The parent says `parking to wait for` here, or the merge does not say `waiting on`."
+    }
+  ]
+}
