@@ -483,6 +483,7 @@ Not yet executed.
 |---|---|---|---|---|---|---|---|
 | setup | 1 | original | established | claude / claude-opus-5-6 (high) | `ac44509a-096` | $4.17 | `930634a4bf37` |
 | domain | 1 | original | running | claude / claude-fable-5-2 (xhigh) | `32b29a4a-e6c` | unknown | `nzzqnswqtwko` |
+| review | 1 | original | running | agy / gemini-4-neon (xhigh) | `029b5685-639` | unknown | `krmrvkopwpsk` |
 
 ### Runtime Bindings
 
@@ -492,6 +493,7 @@ Not yet executed.
 | setup | completed | new | phase-start | `ac44509a-0961-42ff-a8f1-ac0e534eff39` | — |
 | domain | running | previous | phase-start | `32b29a4a-e6cb-40be-96fe-241a08dda1a8` | — |
 | review | inactive | disabled | admission | `—` | — |
+| review | running | previous | phase-start | `029b5685-639c-4802-9f10-08b49720162b` | — |
 
 ### Durable Changelog
 
@@ -581,6 +583,15 @@ Not yet executed.
       ],
       "kind": "runtime-binding"
     },
+    "launch-bind-5c3654f35d9971": {
+      "at": "2026-12-22T07:00:42Z",
+      "causalOrder": [
+        "2026-12-22T07:00:42Z",
+        "0-launch",
+        "5c3654f35d9971"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-bind-cf87aebbed79fd": {
       "at": "2026-12-22T04:56:20Z",
       "causalOrder": [
@@ -596,6 +607,15 @@ Not yet executed.
         "2026-12-22T05:47:25Z",
         "0-launch",
         "2438ea3a47df95"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-run-5c3654f35d9971": {
+      "at": "2026-12-22T07:00:42Z",
+      "causalOrder": [
+        "2026-12-22T07:00:42Z",
+        "0-launch",
+        "5c3654f35d9971"
       ],
       "kind": "run-recorded"
     },
@@ -1103,6 +1123,29 @@ Not yet executed.
       "startedAt": "2026-12-22T05:47:25Z",
       "status": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-22T07:00:42Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "krmrvkopwpsknpqzvwnoxupwyuulqstn",
+      "briefRevision": 7,
+      "causalOrder": [
+        "2026-12-22T07:00:42Z",
+        "0-launch",
+        "5c3654f35d9971"
+      ],
+      "client": "agy",
+      "definitionSha256": "a34e4effaf0a7ef8854240ed3b3db48df6755675a64b8713daf91cfae2e5cf80",
+      "effort": "xhigh",
+      "eventId": "launch-run-5c3654f35d9971",
+      "model": "gemini-4-neon",
+      "phase": "review",
+      "runId": "boot-u31-u35-actuator-review",
+      "session": "029b5685-639c-4802-9f10-08b49720162b",
+      "startedAt": "2026-12-22T07:00:42Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "runtimeBindings": [
@@ -1206,6 +1249,60 @@ Not yet executed.
       "phase": "review",
       "selectionRule": "disabled",
       "state": "inactive"
+    },
+    {
+      "at": "2026-12-22T07:00:42Z",
+      "attempt": 1,
+      "baseRevision": "krmrvkopwpsknpqzvwnoxupwyuulqstn",
+      "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-22T07:00:42Z",
+        "0-launch",
+        "5c3654f35d9971"
+      ],
+      "client": "agy",
+      "definitionSha256": "a34e4effaf0a7ef8854240ed3b3db48df6755675a64b8713daf91cfae2e5cf80",
+      "effort": "xhigh",
+      "eventId": "launch-bind-5c3654f35d9971",
+      "handover": {
+        "basis": "the usage of its last model call",
+        "compactedSince": false,
+        "contextTokens": 57659,
+        "did": "nothing",
+        "session": "029b5685-639c-4802-9f10-08b49720162b",
+        "setting": "compact",
+        "threshold": 450000,
+        "why": "57,659 tokens of context, under the 450,000-token threshold at launch"
+      },
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 1,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "1",
+          "memory": "20G"
+        }
+      },
+      "model": "gemini-4-neon",
+      "phase": "review",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "bindingFile": "llm-dlc/loop-summaries/agent-sessions/029b5685-639c-4802-9f10-08b49720162b.json",
+        "client": "agy",
+        "parent": {
+          "client": "claude",
+          "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+        },
+        "session": "029b5685-639c-4802-9f10-08b49720162b",
+        "threadOrConversationId": "7eefbf4a-3afb-4e33-a741-004cf4e16f0a"
+      },
+      "revision": 7,
+      "run": "boot-u31-u35-actuator-review",
+      "selectionRule": "previous",
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "schema": "durable-brief-delivery/v1"
