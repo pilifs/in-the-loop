@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-22T23:00:34.152Z",
-  "duration_seconds": 94851,
+  "ended": "2026-12-22T23:29:08.198Z",
+  "duration_seconds": 96565,
   "stats": {
-    "turns": 29,
-    "api_calls": 430,
-    "tool_calls": 822,
+    "turns": 30,
+    "api_calls": 449,
+    "tool_calls": 852,
     "tool_errors": 17,
-    "compactions": 8,
+    "compactions": 9,
     "peak_context_tokens": 565225,
     "usage": {
-      "input_tokens": 898,
-      "output_tokens": 1397164,
-      "cache_read_input_tokens": 128865271,
-      "cache_creation_input_tokens": 3795258
+      "input_tokens": 938,
+      "output_tokens": 1461365,
+      "cache_read_input_tokens": 133782517,
+      "cache_creation_input_tokens": 4034576
     }
   },
   "tools": {
-    "Bash": 780,
+    "Bash": 810,
     "Write": 16,
     "Read": 13,
     "Agent": 4,
@@ -171,24 +171,38 @@
     {
       "index": 8,
       "started": "2026-12-22T21:43:00.264Z",
-      "ended": "2026-12-22T23:00:34.152Z",
-      "turns": 2,
-      "api_calls": 39,
+      "ended": "2026-12-22T23:19:30.108Z",
+      "turns": 3,
+      "api_calls": 45,
       "usage": {
-        "input_tokens": 78,
-        "output_tokens": 120479,
-        "cache_read_input_tokens": 10841054,
-        "cache_creation_input_tokens": 390323
+        "input_tokens": 92,
+        "output_tokens": 130618,
+        "cache_read_input_tokens": 13428754,
+        "cache_creation_input_tokens": 414042
       },
-      "peak_context_tokens": 422872
+      "peak_context_tokens": 446591
+    },
+    {
+      "index": 9,
+      "started": "2026-12-22T23:19:30.819Z",
+      "ended": "2026-12-22T23:29:08.198Z",
+      "turns": 0,
+      "api_calls": 13,
+      "usage": {
+        "input_tokens": 26,
+        "output_tokens": 54062,
+        "cache_read_input_tokens": 2329546,
+        "cache_creation_input_tokens": 215599
+      },
+      "peak_context_tokens": 237150
     }
   ],
   "log": {
-    "sha256": "ef731a54347f14e606a8b0d2223277446b12b4e8579c163c34d90f4025a80146",
-    "bytes": 7963048,
-    "lines": 5844,
+    "sha256": "1d27160568cdf80bf2ef83906a955a75192489cf782edb540e4c6938d994e87d",
+    "bytes": 8364890,
+    "lines": 6094,
     "gzip_bytes": null,
-    "cutId": "23e6470300a9d1db77ff5554a88e9d35a10613f9a46772c45bf9b4a765b431b0",
+    "cutId": "ede0a874d0ebe42e4d6023599af77c8ddd31e7d38b351ead766a7e5bf02e6295",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -710,6 +724,14 @@
       "summary": "Record the landing decision and tag the slower merge test",
       "body": "The change note for the previous commit, and the tool tag for the test that now also runs git.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ef731a54347f14e606a8b0d2223277446b12b4e8579c163c34d90f4025a80146"
+    },
+    {
+      "change_id": "mmylurrsnymksytnqyztnnyxwxntvwxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the source of a link that the user did not make",
+      "body": "The previous wording change removed the source of whole-session links from the text of itl why. The record format also allows links recorded by another program, and itl withdraw only takes back the user's own. The report now names the source of any other link, for example Harness. Links made with itl link look as before, and itl itself writes no other kind.\n\nFound by the external review of this series. Verified with a unit test that builds a history in memory with one link of each kind, and with the command tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1d27160568cdf80bf2ef83906a955a75192489cf782edb540e4c6938d994e87d"
     }
   ],
   "logs": {
@@ -962,6 +984,15 @@
       "lines": 5844,
       "gzip_bytes": null,
       "cutId": "23e6470300a9d1db77ff5554a88e9d35a10613f9a46772c45bf9b4a765b431b0",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "1d27160568cdf80bf2ef83906a955a75192489cf782edb540e4c6938d994e87d": {
+      "url": null,
+      "bytes": 8364890,
+      "lines": 6094,
+      "gzip_bytes": null,
+      "cutId": "ede0a874d0ebe42e4d6023599af77c8ddd31e7d38b351ead766a7e5bf02e6295",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
