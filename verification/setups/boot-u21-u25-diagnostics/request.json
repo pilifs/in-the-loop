@@ -1,0 +1,792 @@
+{
+  "schema": "itl-setup-request/v1",
+  "batch": "boot-u21-u25-diagnostics",
+  "created": "2026-12-22T01:17:15+00:00",
+  "title": "Setup for boot-u21-u25-diagnostics: both pins of five merged Spring Boot pull requests to console and diagnostic output (ANSI detection by OS name, the structured stack trace printer's Environment, empty ECS service objects, a null Logback message in GELF, monitor waits in the text thread dump), built with the runtime closure of the changed module, and their tests run at the fix and at the parent",
+  "askedBy": "the setup agent of llm-dlc/loops/boot-u21-u25-diagnostics.md (Claude Opus 5.6), following the /run-setup skill's steps",
+  "pinResources": {
+    "cpus": 1,
+    "memory": "2G",
+    "duration": "30m"
+  },
+  "sources": [
+    {
+      "name": "spring-boot",
+      "url": "https://github.com/spring-projects/spring-boot.git",
+      "mirror": "~/.cache/in-the-loop/git-mirrors/spring-boot.git"
+    }
+  ],
+  "keys": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/keys",
+  "resolveFrom": [
+    "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+    "https://repo.maven.apache.org/maven2/",
+    "https://plugins.gradle.org/m2/",
+    "https://repo.spring.io/milestone/",
+    "https://repo.spring.io/snapshot/"
+  ],
+  "operation": {
+    "base": {
+      "path": "/usr/share/base-files",
+      "why": "No cache of an earlier campaign, as in spring-03-boot and the Boot U batches before this one: each pin's tree comes from the bare mirror by its commit id, every dependency through the door (this machine's S-batch mirror first, then the allowed Maven Central, Gradle plugin portal and repo.spring.io), and the Gradle distribution as a pinned input in the view."
+    },
+    "view": {
+      "env": "BOOTU21_VIEW"
+    },
+    "describes": {
+      "platform": "linux-x86_64",
+      "start": "empty dependency caches, the S batch's mirror first"
+    }
+  },
+  "cases": [
+    {
+      "case": "U21",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/49571",
+      "revisions": {
+        "parent": "27b4a3fc343952530e099344d41baaf57484d1b2",
+        "fix": "194250375f4086c3b315ecacd7e843ee29091d78"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "core/spring-boot"
+        ],
+        "tests": [
+          "core/spring-boot:org.springframework.boot.ansi.AnsiOutputTests"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.4.1"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "U21: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U21.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U21.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-u21-u25-diagnostics/cases/U21.json",
+              "sha256": "363b93ca25309f0383901a0e11769a9ccd42b0b145ba94ddeb63caff09562840"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of core/spring-boot is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U21.json fix verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U21.json parent verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U21.json transplant verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/tests-fix.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/tests-parent.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "U22",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/50303",
+      "revisions": {
+        "parent": "9b00740823bf57ebd96c0c3b854625db39a89581",
+        "fix": "328c65daeaeaa3e821bf0264433fa078325d9922"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "spring-boot-project/spring-boot"
+        ],
+        "jdk": 17
+      },
+      "jdk": "jdk-17.0.21-9",
+      "tools": [
+        "jdk-17.0.21-9",
+        "gradle-8.14.4"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "U22: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U22.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U22.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-u21-u25-diagnostics/cases/U22.json",
+              "sha256": "aa9393aa887d5c9033d612f8630a3bafe09f4ff05ae50c79429f13be62e50308"
+            },
+            "build": "gradle on JDK 17",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of spring-boot-project/spring-boot is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U22.json fix verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U22.json parent verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U22.json transplant verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests/tests-fix.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests/tests-parent.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "U23",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52495",
+      "revisions": {
+        "parent": "85031779a747cdd95626cddf8375319835fc926b",
+        "fix": "b7f4c7d4e08cdd4a7b76b7e1f295f24afbebcb3c"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "core/spring-boot"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.8.1"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "U23: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U23.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U23.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-u21-u25-diagnostics/cases/U23.json",
+              "sha256": "50b74e060826e25fcf7d08593a5cc88eabee8cda6bf35a48f9424d19bbf8f297"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of core/spring-boot is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U23.json fix verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U23.json parent verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U23.json transplant verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests/tests-fix.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests/tests-parent.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "U24",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52507",
+      "revisions": {
+        "parent": "ada21161199a13bab8044c4898915f6f08af1ddc",
+        "fix": "0b8c2a7ef227e008fdc3dc397f8987bf4c90f5f7"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "core/spring-boot"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.8.1"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "U24: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U24.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U24.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-u21-u25-diagnostics/cases/U24.json",
+              "sha256": "109b9ee24e9c26ade691b9bc8455c78c761b52f0b12e0423c33898c821aa2c44"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of core/spring-boot is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U24.json fix verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U24.json parent verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U24.json transplant verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/tests-fix.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/tests-parent.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "U25",
+      "source": "spring-boot",
+      "pullRequest": "https://github.com/spring-projects/spring-boot/pull/52509",
+      "revisions": {
+        "parent": "5ee8f7edb16522881c9b37ae06bdda3d7ddd173b",
+        "fix": "fc1dc39b342644ada72cc43f39ad7abde976ac67"
+      },
+      "template": {
+        "task": "landed-tests",
+        "runtime": [
+          "module/spring-boot-actuator"
+        ]
+      },
+      "jdk": "jdk-25.0.5-8-LTS",
+      "tools": [
+        "jdk-25.0.5-8-LTS",
+        "gradle-9.8.1"
+      ],
+      "operation": {
+        "door": {
+          "tools": [
+            "gradle"
+          ]
+        },
+        "repositories": [
+          "file:///home/filip/.cache/in-the-loop/readiness-gates/s-full-mirror/",
+          "https://repo.maven.apache.org/maven2/",
+          "https://plugins.gradle.org/m2/",
+          "https://repo.spring.io/milestone/",
+          "https://repo.spring.io/snapshot/"
+        ]
+      },
+      "tasks": [
+        {
+          "name": "landed-tests",
+          "level": "tests-run",
+          "independent": true,
+          "timeout": 5400,
+          "title": "U25: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+          "steps": [
+            {
+              "name": "fix",
+              "run": "python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U25.json fix \"$ITL_READINESS_OUT\""
+            },
+            {
+              "name": "parent",
+              "run": "python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U25.json parent \"$ITL_READINESS_OUT\""
+            }
+          ],
+          "tests": {
+            "reports": [
+              "reports/**/TEST-*.xml"
+            ],
+            "min": 1
+          },
+          "outputs": [
+            {
+              "path": "tests-fix.json"
+            },
+            {
+              "path": "artifacts-fix.json",
+              "archives": true
+            },
+            {
+              "path": "tests-parent.json"
+            },
+            {
+              "path": "artifacts-parent.json",
+              "archives": true
+            },
+            {
+              "path": "artifacts",
+              "tree": true,
+              "optional": true
+            }
+          ],
+          "resources": {
+            "cpus": 4,
+            "memory": "6G",
+            "duration": "20m"
+          },
+          "describes": {
+            "template": "jobs/case_task.py",
+            "templateSha256": "6242816f22dd96400ceec9bd15b36529634b0382b30100ffdd56775fc6cccdb2",
+            "spec": {
+              "path": "verification/setups/boot-u21-u25-diagnostics/cases/U25.json",
+              "sha256": "b394b284dee3e5d03086df27997a92f175232b810c1b26844af50e917aa67875"
+            },
+            "build": "gradle on JDK 25",
+            "checkout": "each pin fetched by its id from the bare mirror into a repository of the step's own (depth 1), then checked out",
+            "parentSide": "decided by the step: build-only where the parent holds none of the landed test classes, or its copies run no test",
+            "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
+            "gradleHome": "the step's own, kept between a resolution's rounds",
+            "runtime": "the runtime closure of module/spring-boot-actuator is kept: its sibling modules' jars at the same pin, and the resolved runtime scope by coordinates and digest",
+            "profile": {
+              "repository": "spring-projects/spring-boot",
+              "settings": [
+                "skip-buildsrc-tests"
+              ]
+            }
+          },
+          "consumer": {
+            "stopOnFailure": false,
+            "steps": [
+              {
+                "name": "fix",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U25.json fix verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests",
+                "phase": "test",
+                "promises": {
+                  "tests": {
+                    "min": 1,
+                    "reports": [
+                      "verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests/reports/fix/**/TEST-*.xml"
+                    ]
+                  }
+                }
+              },
+              {
+                "name": "parent",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U25.json parent verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests",
+                "phase": "test"
+              },
+              {
+                "name": "transplant",
+                "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U25.json transplant verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests",
+                "phase": "test"
+              }
+            ],
+            "outputs": [
+              "verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests/tests-fix.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests/artifacts-fix.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests/tests-parent.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests/artifacts-parent.json",
+              "verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests/tests-transplant.json"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "jdk-25.0.5-8-LTS",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem"
+    },
+    {
+      "id": "gradle-9.4.1",
+      "kind": "gradle-distribution",
+      "version": "9.4.1",
+      "wrapperOf": {
+        "source": "spring-boot",
+        "revision": "27b4a3fc343952530e099344d41baaf57484d1b2"
+      },
+      "as": "downloads/gradle-9.4.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-pr-links-p01-p30/dl/gradle/gradle-9.4.1-bin.zip.sha256"
+    },
+    {
+      "id": "jdk-17.0.21-9",
+      "kind": "jdk",
+      "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem"
+    },
+    {
+      "id": "gradle-8.14.4",
+      "kind": "gradle-distribution",
+      "version": "8.14.4",
+      "wrapperOf": {
+        "source": "spring-boot",
+        "revision": "9b00740823bf57ebd96c0c3b854625db39a89581"
+      },
+      "as": "downloads/gradle-8.14.4-bin.zip",
+      "path": "~/.cache/in-the-loop/merged-pr-links-r01-r50/dl/gradle/gradle-8.14.4-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/merged-pr-links-r01-r50/dl/gradle/gradle-8.14.4-bin.zip.sha256"
+    },
+    {
+      "id": "gradle-9.8.1",
+      "kind": "gradle-distribution",
+      "version": "9.8.1",
+      "wrapperOf": {
+        "source": "spring-boot",
+        "revision": "85031779a747cdd95626cddf8375319835fc926b"
+      },
+      "as": "downloads/gradle-9.8.1-bin.zip",
+      "checksumFile": "~/.cache/in-the-loop/spring-boot-pr-links-s01-s50/dl/gradle/gradle-9.8.1-bin.zip.sha256"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "by": "setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6)",
+    "what": "No routingIndex and no registered comparisons: the cases carry no comparison or plan, and are set up by the brief's case labels U21-U25",
+    "why": "The brief is a durable-brief/v1 entry of kind pull-requests (lineage legacy-import, generate disabled), not a Proof Workflow brief. It has no .routing.json sibling, and none of its five decision digests appears in a JSON record under verification, briefs or llm-dlc/loops. Registering a comparison freezes a plan with the brief's claims, which is the domain agent's work, so setup prepares pins and tasks by case label, as the Boot U batches before this one did.",
+    "rely": "may",
+    "at": "2026-12-22T01:17:35+00:00"
+  },
+  {
+    "by": "setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6)",
+    "what": "Every case uses the task template landed-tests at tests-run and keeps the runtime closure of the changed module: core/spring-boot (U21, U23, U24), spring-boot-project/spring-boot (U22), module/spring-boot-actuator (U25)",
+    "why": "The brief's rows are caller observations on the original module, so the caller needs each side's jar and its resolved runtime scope. The build files at the fixes declare as optional what the callers need beside it: logback-classic, gson and jackson-databind (an independent JSON reader) and spring-test (MockEnvironment) for core/spring-boot and the 3.5 spring-boot module, and api(core:spring-boot) for the actuator. The OptionalDependenciesPlugin puts optional on the runtime class path. None of the landed test classes uses @ClassPathOverrides or @ConfigureClasspathToPreferLog4j2 (read at the fixes), which is what withheld U16 and U18.",
+    "rely": "may",
+    "at": "2026-12-22T01:17:35+00:00"
+  },
+  {
+    "by": "setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6)",
+    "what": "U21 names the existing class AnsiOutputTests as its test, because the landing changed AnsiOutput.java alone",
+    "why": "Without a named class the template would set U21 up at builds only. The brief cites AnsiOutputTests as the existing check of the rendering, so running it at both pins shows that Boot's ANSI classes build and run there. It forces ALWAYS, so it passes on both sides by design and says nothing about detection by os.name: no landed test tells the fix from the parent, and U21.1 and U21.2 rest on the domain agent's own observation.",
+    "case": "U21",
+    "rely": "may",
+    "at": "2026-12-22T01:17:35+00:00"
+  },
+  {
+    "by": "setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6)",
+    "what": "U22 builds and runs its tests on JDK 17 (17.0.21+9), not on the build profile's JDK 25",
+    "why": "U22 is on the 3.5.x line, whose wrapper names Gradle 8.14.4. Gradle 8.14 does not run on Java 25 (support came in 9.1). The pins' own .sdkmanrc names java=17.0.18-librca, buildSrc compiles at 17, and JavaConventions applies the project's compiler checks only when building with 17. The other four pins' .sdkmanrc name Java 25, which the profile gives. The brief fixes no runtime for U22, so its caller belongs on 17 as well, or its different runtime is to be stated.",
+    "case": "U22",
+    "rely": "may",
+    "at": "2026-12-22T01:17:35+00:00"
+  },
+  {
+    "by": "setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6)",
+    "what": "tests-run is enough for setup on all five cases, and no further task is needed: each side's original jar and its runtime class path are kept, and both sides of a case have the same class path entries",
+    "why": "Each task built both pins and ran its landed tests offline with none failing: U21 2, U22 38, U23 16, U24 96, U25 4. The kept closure of core/spring-boot (U21, U23, U24) and of the 3.5 spring-boot module (U22) holds logback-classic, spring-test (MockEnvironment), gson and jackson-databind, so U24's encoder, U22's and U23's environments and an independent JSON reader need nothing more. The actuator's closure (U25) holds core spring-boot. The entries beside the changed module are equal by digest at parent and fix in every case. No dependency was resolved at a SNAPSHOT version, only Boot's own jars carry one, and no source outside the machine's list was asked. On the parent the transplanted tests fail for U23 (2 of 9), U24 (2 of 50) and U25 (1 of 2).",
+    "rely": "may",
+    "at": "2026-12-22T01:58:13+00:00"
+  },
+  {
+    "by": "setup agent of boot-u21-u25-diagnostics (Claude Opus 5.6)",
+    "what": "U22 stays at tests-run although its landed test does not compile on the parent: that says the internal factory's signature changed, not how the public factory behaves before the fix",
+    "why": "The transplant stops in the test compiler: the landed StructuredLoggingJsonPropertiesTests passes a MockEnvironment to a method that takes no arguments on the parent. The parent's own copy of the class ran there and passed. The brief already calls the public path and its pre-merge failure predictions, so U22.1, U22.2 and U22.4 rest on the domain agent's caller through StructuredLogFormatterFactory, compiled against both sides. No retry would change this.",
+    "case": "U22",
+    "rely": "may",
+    "at": "2026-12-22T01:58:13+00:00"
+  }
+]

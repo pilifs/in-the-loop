@@ -1,0 +1,303 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "boot-u21-u25-diagnostics",
+  "title": "Setup for boot-u21-u25-diagnostics: both pins of five merged Spring Boot pull requests to console and diagnostic output (ANSI detection by OS name, the structured stack trace printer's Environment, empty ECS service objects, a null Logback message in GELF, monitor waits in the text thread dump), built with the runtime closure of the changed module, and their tests run at the fix and at the parent",
+  "created": "2026-12-22T01:17:15+00:00",
+  "submitted": {
+    "by": "the setup agent of llm-dlc/loops/boot-u21-u25-diagnostics.md (Claude Opus 5.6), following the /run-setup skill's steps"
+  },
+  "template": {
+    "labels": {
+      "setup": [
+        "boot-u21-u25-diagnostics"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "row": "U21-landed-tests",
+      "override": {
+        "title": "U21: landed-tests on the prepared inputs",
+        "case": "U21",
+        "description": "A task of the setup boot-u21-u25-diagnostics (request verification/setups/boot-u21-u25-diagnostics/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/70a19e60f96a8f6d6e979c8288bc055c8a8133b3f017e7aa414e8e86dc959b4c.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "70a19e60f96a8f6d6e979c8288bc055c8a8133b3f017e7aa414e8e86dc959b4c"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U21.json fix verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U21.json parent verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U21.json transplant verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/tests-fix.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/tests-parent.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U21/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U22-landed-tests",
+      "override": {
+        "title": "U22: landed-tests on the prepared inputs",
+        "case": "U22",
+        "description": "A task of the setup boot-u21-u25-diagnostics (request verification/setups/boot-u21-u25-diagnostics/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/b0616788cb0dec64adcba7e6ead959ce6c6f22d1bb8241b60e792bb3b5250c20.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "b0616788cb0dec64adcba7e6ead959ce6c6f22d1bb8241b60e792bb3b5250c20"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U22.json fix verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U22.json parent verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U22.json transplant verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests/tests-fix.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests/tests-parent.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U22/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U23-landed-tests",
+      "override": {
+        "title": "U23: landed-tests on the prepared inputs",
+        "case": "U23",
+        "description": "A task of the setup boot-u21-u25-diagnostics (request verification/setups/boot-u21-u25-diagnostics/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/bfa986cab764100cf1e00d5a911eb038c8c9bbe3bb3d4c41021b66758bb78989.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "bfa986cab764100cf1e00d5a911eb038c8c9bbe3bb3d4c41021b66758bb78989"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U23.json fix verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U23.json parent verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U23.json transplant verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests/tests-fix.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests/tests-parent.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U23/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U24-landed-tests",
+      "override": {
+        "title": "U24: landed-tests on the prepared inputs",
+        "case": "U24",
+        "description": "A task of the setup boot-u21-u25-diagnostics (request verification/setups/boot-u21-u25-diagnostics/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/5254627f6ebae191036bceffc6113306199b4a392baaa2d300a2d79c26ac1b51.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "5254627f6ebae191036bceffc6113306199b4a392baaa2d300a2d79c26ac1b51"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U24.json fix verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U24.json parent verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U24.json transplant verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/tests-fix.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/tests-parent.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U24/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    },
+    {
+      "row": "U25-landed-tests",
+      "override": {
+        "title": "U25: landed-tests on the prepared inputs",
+        "case": "U25",
+        "description": "A task of the setup boot-u21-u25-diagnostics (request verification/setups/boot-u21-u25-diagnostics/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/6533b53bc0456ca0809eed310d5bd6f669f24c49be71feafe103ba353f410cb0.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+        "purpose": "test",
+        "needs": [
+          {
+            "readiness": "6533b53bc0456ca0809eed310d5bd6f669f24c49be71feafe103ba353f410cb0"
+          }
+        ],
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "fix",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U25.json fix verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests",
+            "phase": "test",
+            "promises": {
+              "tests": {
+                "min": 1,
+                "reports": [
+                  "verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests/reports/fix/**/TEST-*.xml"
+                ]
+              }
+            }
+          },
+          {
+            "name": "parent",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U25.json parent verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests",
+            "phase": "test"
+          },
+          {
+            "name": "transplant",
+            "run": "CASE_JARS_TO=/tmp/jars python3 jobs/case_task.py verification/setups/boot-u21-u25-diagnostics/cases/U25.json transplant verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests",
+            "phase": "test"
+          }
+        ],
+        "outputs": [
+          "verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests/tests-fix.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests/artifacts-fix.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests/tests-parent.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests/artifacts-parent.json",
+          "verification/setups/boot-u21-u25-diagnostics/out/U25/landed-tests/tests-transplant.json"
+        ],
+        "resources": {
+          "cpus": 4,
+          "memory": "6G",
+          "duration": "20m"
+        },
+        "requires": [],
+        "stopOnFailure": false,
+        "expected": "the task runs through with no network on the prepared inputs, at the level tests-run"
+      }
+    }
+  ]
+}
