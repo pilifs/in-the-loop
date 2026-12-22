@@ -1,0 +1,158 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/49942",
+  "revisions": {
+    "parent": "b36edad27d3139cbb0971de1224454311cf20bd4",
+    "fix": "a35de55979193dc307e136d457a53e8fdc4f8aae"
+  },
+  "entry": "org.springframework.boot.actuate.env.EnvironmentEndpoint",
+  "questions": [
+    {
+      "id": "U32.1",
+      "role": "Intent",
+      "basis": "Java rejects an unclosed character class. The endpoint’s request exception distinguishes bad input for the web adapter.",
+      "deployment": "runtime",
+      "control": "U32.3",
+      "expected": {
+        "parent": {
+          "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none"
+        },
+        "fix": {
+          "return": "pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.env.EnvironmentEndpoint"
+      ],
+      "args": [
+        "bracket"
+      ],
+      "history": "Pass the unmatched bracket `[` as the pattern.",
+      "prediction": "A direct `PatternSyntaxException` → `InvalidEndpointRequestException` whose message contains `Failed to parse regular expression: [` and whose direct cause is a `PatternSyntaxException`.",
+      "refutation": "A normal report, an unwrapped parser exception or a missing cause on the merge."
+    },
+    {
+      "id": "U32.2",
+      "role": "Variation",
+      "basis": "An unclosed group is a separate grammar error in Java regular expressions.",
+      "deployment": "runtime",
+      "control": "U32.3",
+      "expected": {
+        "parent": {
+          "return": "pattern (: throws java.util.regex.PatternSyntaxException with getPattern() (, description Unclosed group and index 1; cause none"
+        },
+        "fix": {
+          "return": "pattern (: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: ( and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() (, description Unclosed group and index 1; cause none"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.env.EnvironmentEndpoint"
+      ],
+      "args": [
+        "group"
+      ],
+      "history": "Change only the pattern to `(`.",
+      "prediction": "The parser exception escapes → a request exception wraps it and names `(`.",
+      "refutation": "Only the bracket case is classified correctly or the diagnostic names the wrong pattern."
+    },
+    {
+      "id": "U32.3",
+      "role": "Control",
+      "basis": "Only the first fixture key matches the anchored expression.",
+      "deployment": "runtime",
+      "control": "U32.3",
+      "expected": {
+        "parent": {
+          "return": "pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        },
+        "fix": {
+          "return": "pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.env.EnvironmentEndpoint"
+      ],
+      "args": [
+        "anchored"
+      ],
+      "history": "Pass `^demo[.]a$`.",
+      "prediction": "On both revisions `sample` contributes only `demo.a`, with value `red`.",
+      "refutation": "Missing `demo.a`, an incorrect value or leakage of `demo.b`."
+    },
+    {
+      "id": "U32.4",
+      "role": "Challenge",
+      "basis": "Each request supplies its own pattern. The failure must describe its own input without changing the fixture.",
+      "deployment": "runtime",
+      "control": "U32.3",
+      "expected": {
+        "parent": {
+          "return": "pattern ^demo[.]b$: returns sample {demo.b=String(4)=blue} | pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        },
+        "fix": {
+          "return": "pattern ^demo[.]b$: returns sample {demo.b=String(4)=blue} | pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.env.EnvironmentEndpoint"
+      ],
+      "args": [
+        "reuse"
+      ],
+      "history": "Reuse one endpoint for `^demo[.]b$`, `[`, then `^demo[.]a$`. Read `getPattern()` from the direct or wrapped parse failure.",
+      "prediction": "Both return only `demo.b=blue` then only `demo.a=red` on the successful calls. The intervening `[` is available directly → through the cause.",
+      "refutation": "A stale filter on the last call or a parser diagnostic that cannot recover `[`."
+    },
+    {
+      "id": "U32.5",
+      "role": "Variation",
+      "basis": "A web application reads the environment through this extension, which hands the pattern to the same parsing code of the endpoint.",
+      "deployment": "runtime",
+      "control": "U32.3",
+      "expected": {
+        "parent": {
+          "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        },
+        "fix": {
+          "return": "pattern [: throws org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.env.EnvironmentEndpoint",
+        "org.springframework.boot.actuate.env.EnvironmentEndpointWebExtension"
+      ],
+      "args": [
+        "web extension"
+      ],
+      "history": "Call `new EnvironmentEndpointWebExtension(endpoint, Show.ALWAYS, Set.of()).environment(SecurityContext.NONE, pattern)` with `[` and then with `^demo[.]a$`.",
+      "prediction": "`[` gives a direct `PatternSyntaxException` → an `InvalidEndpointRequestException` caused by it. `^demo[.]a$` returns only `demo.a=red` on both.",
+      "refutation": "The extension still lets the parser’s exception escape on the merge, or returns another report than the endpoint."
+    },
+    {
+      "id": "U32.6",
+      "role": "Challenge",
+      "basis": "Spring MVC’s actuator adapter turns an `InvalidEndpointRequestException` into a bad-request response and passes any other exception on. This is the classification the pull request describes as 400 in place of 500.",
+      "deployment": "runtime",
+      "control": "U32.3",
+      "expected": {
+        "parent": {
+          "return": "pattern [: throws java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        },
+        "fix": {
+          "return": "pattern [: throws org.springframework.boot.actuate.endpoint.web.servlet.AbstractWebMvcEndpointHandlerMapping$InvalidEndpointBadRequestException (a ResponseStatusException) with status 400 BAD_REQUEST and reason Invalid regular expression; cause org.springframework.boot.actuate.endpoint.InvalidEndpointRequestException with message Failed to parse regular expression: [ and reason Invalid regular expression; cause java.util.regex.PatternSyntaxException with getPattern() [, description Unclosed character class and index 0; cause none | pattern ^demo[.]a$: returns sample {demo.a=String(3)=red}"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.env.EnvironmentEndpoint",
+        "org.springframework.boot.actuate.env.EnvironmentEndpointWebExtension",
+        "org.springframework.boot.actuate.endpoint.web.servlet.WebMvcEndpointHandlerMapping"
+      ],
+      "args": [
+        "mvc adapter"
+      ],
+      "history": "Discover the endpoint and its web extension with `WebEndpointDiscoverer`, register them in a `WebMvcEndpointHandlerMapping` under `/actuator`, and call the handler registered for `GET /actuator/env` with a request double whose only parameter is `pattern`. Use `[` and then `^demo[.]a$`.",
+      "prediction": "For `[` the handler lets a `PatternSyntaxException` through → it throws a `ResponseStatusException` with status `400 BAD_REQUEST` and reason `Invalid regular expression`, caused by the request exception. `^demo[.]a$` returns only `demo.a=red` on both.",
+      "refutation": "The merged handler throws anything but a bad-request status exception for `[`, or the parent’s handler already classifies it."
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/50799",
+  "revisions": {
+    "parent": "d107f342f06ba4cc6b95cacc0e1bf91d646406d1",
+    "fix": "ace30667b88cb92237105522fc48e8d9fbe1ca5c"
+  },
+  "entry": "org.springframework.boot.grpc.server.autoconfigure.health.AutoConfiguredHealthCheckedGrpcComponents",
+  "questions": [
+    {
+      "id": "U35.1",
+      "role": "Intent",
+      "basis": "`getServer()` documents null for no overall health. With no named consumers there is no work requiring a contributor result.",
+      "deployment": "runtime",
+      "control": "U35.3",
+      "expected": {
+        "parent": {
+          "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names []; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING)]; indicator calls during the update: orders 1, mail 1"
+        },
+        "fix": {
+          "return": "getServer() null; service names []; indicator calls before the update: orders 0, mail 0; updates []; indicator calls during the update: orders 0, mail 0"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.health.AutoConfiguredHealthCheckedGrpcComponents",
+        "org.springframework.boot.grpc.server.health.GrpcServerHealth",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner"
+      ],
+      "args": [
+        "disabled"
+      ],
+      "history": "Disable overall health with no named service entries.",
+      "prediction": "A server component, one `(\"\", SERVING)` callback and one call to each indicator → null server, no callback and zero calls to either indicator.",
+      "refutation": "The merge suppresses the callback but still invokes an indicator, or publishes the empty service name."
+    },
+    {
+      "id": "U35.2",
+      "role": "Variation",
+      "basis": "The overall component includes every contributor. Both report `UP`.",
+      "deployment": "runtime",
+      "control": "U35.3",
+      "expected": {
+        "parent": {
+          "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names []; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING)]; indicator calls during the update: orders 1, mail 1"
+        },
+        "fix": {
+          "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names []; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING)]; indicator calls during the update: orders 1, mail 1"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.health.AutoConfiguredHealthCheckedGrpcComponents",
+        "org.springframework.boot.grpc.server.health.GrpcServerHealth",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner"
+      ],
+      "args": [
+        "enabled"
+      ],
+      "history": "Change only `include-overall-health` to `true`.",
+      "prediction": "Both have a server component, emit just `(\"\", SERVING)` and invoke each indicator once.",
+      "refutation": "The merge suppresses all reporting or evaluates a contributor twice."
+    },
+    {
+      "id": "U35.3",
+      "role": "Control",
+      "basis": "Existing configuration defaults to overall health reporting.",
+      "deployment": "runtime",
+      "control": "U35.3",
+      "expected": {
+        "parent": {
+          "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names []; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING)]; indicator calls during the update: orders 1, mail 1"
+        },
+        "fix": {
+          "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names []; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING)]; indicator calls during the update: orders 1, mail 1"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.health.AutoConfiguredHealthCheckedGrpcComponents",
+        "org.springframework.boot.grpc.server.health.GrpcServerHealth",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner"
+      ],
+      "args": [
+        "unset"
+      ],
+      "history": "Leave the property unset with the same two indicators and no named services.",
+      "prediction": "Both accept `orders` and `mail` via `getServer().isMember` and produce one `(\"\", SERVING)` update.",
+      "refutation": "Omitting the property behaves like explicit opt-out."
+    },
+    {
+      "id": "U35.4",
+      "role": "Challenge",
+      "basis": "Named service membership is independent of overall reporting. The updater shares results for the same contributor within a single pass.",
+      "deployment": "runtime",
+      "control": "U35.3",
+      "expected": {
+        "parent": {
+          "return": "getServer() a component with isMember(orders) true and isMember(mail) true; service names [checkout]; getService(\"checkout\") a component with isMember(orders) true and isMember(mail) false; indicator calls before the update: orders 0, mail 0; updates [(\"\", SERVING), (\"checkout\", SERVING)]; indicator calls during the update: orders 1, mail 1"
+        },
+        "fix": {
+          "return": "getServer() null; service names [checkout]; getService(\"checkout\") a component with isMember(orders) true and isMember(mail) false; indicator calls before the update: orders 0, mail 0; updates [(\"checkout\", SERVING)]; indicator calls during the update: orders 1, mail 0"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.health.AutoConfiguredHealthCheckedGrpcComponents",
+        "org.springframework.boot.grpc.server.health.GrpcServerHealth",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner"
+      ],
+      "args": [
+        "disabled with checkout"
+      ],
+      "history": "Keep overall health disabled and set `spring.grpc.server.health.service.checkout.include=orders`. Read `getService(\"checkout\")` and update once.",
+      "prediction": "Both include `orders` and exclude `mail` for checkout. Parent emits `(\"\", SERVING)` then `(\"checkout\", SERVING)` and reads each indicator once. Merge emits only checkout, reads orders once and never reads mail.",
+      "refutation": "The merge drops checkout or still consults mail, or the parent repeats the orders lookup."
+    },
+    {
+      "id": "U35.5",
+      "role": "Remaining defect",
+      "basis": "gRPC’s `HealthStatusManager` starts with the overall name set to `SERVING`. The merge stops updating that name and does not clear it, so the initial value stays whatever the contributors report.",
+      "deployment": "runtime",
+      "control": "U35.3",
+      "expected": {
+        "parent": {
+          "return": "orders reports DOWN and mail UP; before any update: check(\"\") SERVING, check(\"checkout\") error NOT_FOUND (unknown service checkout); after one update: check(\"\") NOT_SERVING, check(\"checkout\") NOT_SERVING; indicator calls during the update: orders 1, mail 1"
+        },
+        "fix": {
+          "return": "orders reports DOWN and mail UP; before any update: check(\"\") SERVING, check(\"checkout\") error NOT_FOUND (unknown service checkout); after one update: check(\"\") SERVING, check(\"checkout\") NOT_SERVING; indicator calls during the update: orders 1, mail 0"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.grpc.server.autoconfigure.health.AutoConfiguredHealthCheckedGrpcComponents",
+        "org.springframework.boot.grpc.server.health.GrpcServerHealth",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "io.grpc.protobuf.services.HealthStatusManager"
+      ],
+      "args": [
+        "status manager"
+      ],
+      "history": "Let `orders` report `DOWN` and `mail` `UP`. Disable overall health and set the `checkout` service to include `orders`. Ask the health service of the context’s `HealthStatusManager` for the names `\"\"` and `checkout`, call `GrpcServerHealth.update(manager)` once and ask again.",
+      "prediction": "Before the update both answer `SERVING` for `\"\"` and `NOT_FOUND` for `checkout`. After it `checkout` is `NOT_SERVING` on both, and `\"\"` is `NOT_SERVING` → `SERVING`.",
+      "refutation": "The merged service answers `NOT_FOUND` or `NOT_SERVING` for the overall name, or drops `checkout`."
+    }
+  ]
+}

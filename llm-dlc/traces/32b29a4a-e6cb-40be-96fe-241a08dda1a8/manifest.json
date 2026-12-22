@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T04:49:55.282Z",
-  "duration_seconds": 545193,
+  "ended": "2026-12-22T06:54:02.318Z",
+  "duration_seconds": 552640,
   "stats": {
-    "turns": 18,
-    "api_calls": 673,
-    "tool_calls": 715,
+    "turns": 19,
+    "api_calls": 838,
+    "tool_calls": 893,
     "tool_errors": 12,
-    "compactions": 6,
-    "peak_context_tokens": 561656,
+    "compactions": 7,
+    "peak_context_tokens": 563357,
     "usage": {
-      "input_tokens": 1350,
-      "output_tokens": 1092834,
-      "cache_read_input_tokens": 201887866,
-      "cache_creation_input_tokens": 3041736
+      "input_tokens": 1682,
+      "output_tokens": 1414635,
+      "cache_read_input_tokens": 247677004,
+      "cache_creation_input_tokens": 3801030
     }
   },
   "tools": {
-    "Bash": 672,
-    "Read": 24,
-    "Write": 13,
+    "Bash": 840,
+    "Read": 26,
+    "Write": 21,
     "Edit": 6
   },
   "files_touched": [
@@ -46,6 +46,14 @@
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/shared/EncodedEvent.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u21-u25-diagnostics/eace0f10ab7c2836a3f352a5a8efcd30/shared/JsonPaths.java",
     "/srv/in-the-loop/proof-data/scratch/boot-u26-u30-transactions/73bbf4a59ca14315ae8e7b4ad18f0442/page.template.md",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/U31/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/U32/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/U33/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/U34/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/U35/PublicCaller.java",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/answers.py",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/page.template.md",
+    "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/plans.py",
     "llm-dlc/loops/boot-u06-u10-json-conversion-results.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/project_register.py",
@@ -141,24 +149,38 @@
     {
       "index": 6,
       "started": "2026-12-22T04:47:42.752Z",
-      "ended": "2026-12-22T04:49:55.282Z",
-      "turns": 3,
-      "api_calls": 4,
+      "ended": "2026-12-22T06:31:51.777Z",
+      "turns": 4,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 8,
-        "output_tokens": 6145,
-        "cache_read_input_tokens": 229416,
-        "cache_creation_input_tokens": 66591
+        "input_tokens": 194,
+        "output_tokens": 235757,
+        "cache_read_input_tokens": 33272183,
+        "cache_creation_input_tokens": 547981
       },
-      "peak_context_tokens": 81967
+      "peak_context_tokens": 563357
+    },
+    {
+      "index": 7,
+      "started": "2026-12-22T06:34:35.916Z",
+      "ended": "2026-12-22T06:54:02.318Z",
+      "turns": 0,
+      "api_calls": 73,
+      "usage": {
+        "input_tokens": 146,
+        "output_tokens": 92189,
+        "cache_read_input_tokens": 12746371,
+        "cache_creation_input_tokens": 277904
+      },
+      "peak_context_tokens": 293280
     }
   ],
   "log": {
-    "sha256": "f1711b07adaeff5ffffeff260e5bdc8fc06cd858f2b1aca6d08b2433ac3bafa5",
-    "bytes": 6373393,
-    "lines": 4870,
+    "sha256": "1b8687585369ebf3c39e489b4383afe248188e5782f80deb54bf8a71d604504c",
+    "bytes": 8108098,
+    "lines": 6121,
     "gzip_bytes": null,
-    "cutId": "dcc76f478446e0cc28a9add40aa4b37b661ae3112f218d8fd8bc64d2897a726b",
+    "cutId": "7bd32a2099c873392d0b55b075f4cc153e1155724e1e0cb6a040cd4cfd1388bc",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -331,6 +353,54 @@
       "summary": "Record pre-landing review notes for boot-u26-u30-transactions",
       "body": "Audited commits c84b5b62e270..5af79e2dd75b (yvqrszkt..puylmyty, 4 commits, 78 files) against briefs/accepted/boot-u26-u30-transactions.md and attached the pre-landing Review & Fixer Notes annotation via brief_records.py review-notes. No fixes were required. Verified: indirect and direct tests from c84b5b62e270 (12/12 suites, 240 tests, clean pass), test_costs.py lint, doc_links.py --from c84b5b62e270 (222 guides, 0 errors), full local Markdown link scan (0 broken links), all 5 project_plan.py checks, all 66 JVM observations, all 1,388 launch classpath entries, all 374 archive members (23 changed, 22 .class), all plan/routing/receipt/staged-review/confirmation-request SHA-256 digests, shared helper byte-identity across all 5 helpers, jobs/test_script_inventory.py, retired.py check, finding_numbers.py check, and sync.py check (0 errors, 0 warnings).",
       "log_sha256": "f1711b07adaeff5ffffeff260e5bdc8fc06cd858f2b1aca6d08b2433ac3bafa5"
+    },
+    {
+      "change_id": "zkwrtvvqvwumoosyymztvukrospovpyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin five Spring Boot actuator and health comparisons",
+      "body": "The brief boot-u31-u35-actuator names five merged Spring Boot pull requests: #50373 (parent links in the mappings report), #49942 (a malformed environment filter), #50273 (configuration properties behind a class-based proxy), #51441 (LDAP health without a protocol version) and #50799 (gRPC health with overall health disabled). This commit registers each as a pinned comparison of the revision before the merge with the merge itself, with the routing decision that says which changed files concern callers of the shipped runtime.\n\nRegistration ran with brief_queue.py project-register on the setup request of the brief. It exited 0, each routing digest equals the one in the brief's comparison index, each parent is the first parent of its landing in the local mirror, and the changed implementation blobs equal those the brief names. The direct tests passed (12 suites, 240 tests) and the link check found no unresolved link. No plan, job or measurement is part of this commit.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "5a03ad6c83d43f4999d00ae0b0b9f0d4843304e0519433f5d1d35391c5f883e5"
+    },
+    {
+      "change_id": "prnrvzqvokuqnplxtultsxmkvkvqpkzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a caller's deployment name a kept class path scope",
+      "body": "A deployment in a caller's runtime.json takes its class path from the readiness receipt of its setup task. Until now it could take the runtime scope only. Setup of boot-u31-u35-actuator kept each Spring Boot module's testRuntimeClasspath beside its runtime scope, because those modules have the context runner in their test scope alone and that scope is one resolution by the build, where the runtime scope joined with a test module's (as in boot-u26-u30) is none. The proof stage could not use what setup had kept.\n\nproject_evidence.scoped_runtime now passes a deployment's \"scope\" to jobs/classpath.py (default: the runtime scope, as before) and records the scope in classpathFrom. Nothing else changes: the worker's trimmed receipt lists bundle files of the runtime scope only, and a dependency of another scope is found there by its coordinates and digest, which classpath.dependency already did.\n\nA new unit test covers the host and the isolated worker reading the same class path for a named scope, the refusal of a scope the task did not keep, and finding a test-only dependency without a bundle path. The seven tests of test_project_classpath.py pass in 0.02 s, the direct tests pass (36 suites, 807 tests), the test lint agrees with the inventory and the link check finds no unresolved link. jobs/README.md names the option where it describes a deployment's receipt class path.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "0796624ec6c72fb27a1267b322f7b948553093c3196b2dc53cfe36df1b1070fa"
+    },
+    {
+      "change_id": "wpnpooxmrlvnwopqqomvmmoxustzownw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register 30 Spring Boot actuator histories (verification pending)",
+      "body": "The brief boot-u31-u35-actuator asks what a caller observes before and after five merged Spring Boot pull requests: #50373 (parent links in the mappings report), #49942 (an invalid regular expression given to the env endpoint), #50273 (a configuration properties bean behind a class-based proxy), #51441 (LDAP health without a protocol version) and #50799 (gRPC health with overall health disabled). This commit registers the plan of each comparison before anything is measured: the caller sources, the class path each side runs on, and the predicted return of every history on both revisions.\n\nThere are 30 histories: the brief's 20 rows and 10 this run adds. The added rows run the landed regression test of #50373, which no setup task could run; call the env endpoint through its web extension and through Spring MVC's actuator handler; cover a proxy whose target cannot be obtained, one whose target is replaced, and the order of beans in the configprops report; use a real LdapTemplate; and ask the gRPC health service what a client is told once overall health is disabled. The last is registered as a remaining defect: the overall name keeps answering SERVING.\n\nThree cases (#50373, #50273, #50799) take their class path from the module's testRuntimeClasspath, which the preceding commit lets a deployment name; the other two use the runtime scope. The three 3.5.x cases compile and run on Temurin 17.0.21+9, as setup built them.\n\nChecked before registration: every caller compiles against both sides' class paths (compile only, no caller was run); project_plan.py check exits 0 with no first blocker for all five; the worker's reading of each class path equals the host's; the direct tests pass (36 suites, 807 tests).\n\nJobs of batch boot-u31-u35-actuator-observations: 20261222-054808-boot-u31-u35-actuato-u31-3b82642d, 20261222-054808-boot-u31-u35-actuato-u32-1644282a, 20261222-054808-boot-u31-u35-actuato-u33-eecc924e, 20261222-054808-boot-u31-u35-actuato-u34-28948c97 and 20261222-054808-boot-u31-u35-actuato-u35-96f6585d.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "6a62639c3d16dc61c888c1a20827a1d7ac5ae3550ff606b7485af699626ef40a"
+    },
+    {
+      "change_id": "pwwruplulunvuozrkpnwmsmymzpmqrpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the evidence on gRPC overall health when it is disabled",
+      "body": "Row U35.5 of boot-u31-u35-actuator was registered before measurement as a remaining defect of Spring Boot #50799, and both sides matched: with spring.grpc.server.health.include-overall-health=false and an indicator DOWN, a client that asks the context's own gRPC health service for the overall name is told NOT_SERVING on the parent d107f342f06b, where the property is ignored, and SERVING on the landing ace30667b88c, where nothing is sent for that name and gRPC Java's first value stays. The staged review raised RC-d45a747ada for it.\n\nThe notes in the U35 case folder give the reproduction, the bounding rows U35.1, U35.3 and U35.4, the pinned source lines of Spring Boot and gRPC Java 1.81.0 that explain the difference, the reading for and against a defect (the reference documentation and the gRPC health checking protocol against the pull request's stated purpose and gRPC Java's default), who can reach it, the limits, and the upstream state on 22 December 2026: no report found, nothing prepared for upstream.\n\nVerified: the five observation jobs of batch boot-u31-u35-actuator-observations passed and were collected in 2511e612b16d; an audit compared all 60 observations of the staged reviews with the registered plans, all equal. Every cited link answered 200. doc_links.py --changed found 0 unresolved links, and the direct tests passed (12 suites, 240 tests).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "8577bf5300ab70d1433d00cdaa80662ef75c4ad383707238138b5c3b2c9b02d7"
+    },
+    {
+      "change_id": "pzrknrppzrzzkxmsumllvzpyqqltyqvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report the results of five Spring Boot actuator comparisons",
+      "body": "The results page of boot-u31-u35-actuator accounts for all five merged pull requests (#50373, #49942, #50273, #51441, #50799) and for 30 histories: the brief's 20 rows and 10 this run added and registered before measurement. All 60 observations on the two original revisions of each pair matched the registered predictions. Twenty-one histories changed and nine stayed the same, seven of them independent controls, and nothing differed unexpectedly. There is no bounded proof and no checker counterexample; every result is a finite JVM observation.\n\nOne added row, U35.5, matched the prediction of a problem that remains after #50799: with overall gRPC health disabled, a client that asks the context's own health service for the overall name is always told SERVING, also while an indicator is DOWN. It is investigated once and held as RC-d45a747ada (ambiguous, impact plausible, no upstream report found). The frozen assessment request is in the private cache for the watcher to record after landing. Nothing is prepared for upstream.\n\nThe page gives each case's table, discussion, scope and reused fixtures with their paths and revisions, the setup and job tables with the receipts' three times, the checks on the evidence, why no symbolic attempt was made, the state of publication with the staged digests, and what waits for the watcher or the user.\n\nVerified: the five observation jobs passed and were collected in 2511e612b16d. An audit compared three readings of every outcome with the plans, and the 1,890 launch entries with setup's record: 1,866 by bytes, and 24 archives of the 3.5.x cases entry by entry. The reviews were staged again after the notes commit: four kept their digests and U35's gained its link to the notes. doc_links.py --changed found 0 unresolved links, doc_links.py --result resolves the brief to this page, and sync.py scan reports no error and no warning.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "60f97b6e04fecccad28c00bd73846304ae9bcc723001ee8b1df20e77b8eb33ad"
+    },
+    {
+      "change_id": "krmrvkopwpsknpqzvwnoxupwyuulqstn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Sharpen four sentences of the actuator results page",
+      "body": "The results page of boot-u31-u35-actuator answered the brief's objective in three bullets and filed the configuration properties report under the health summary. It now has a bullet of its own. Three sentences are more exact: the order of a JSON object's members carries no meaning, the state of Spring Boot's main branch is a reading and not a run, and the reviews were staged again after each commit of the page.\n\nNo result, table or digest changes. doc_links.py --changed found 0 unresolved links, and no test names the page.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "1b8687585369ebf3c39e489b4383afe248188e5782f80deb54bf8a71d604504c"
     }
   ],
   "logs": {
@@ -520,6 +590,60 @@
       "lines": 4870,
       "gzip_bytes": null,
       "cutId": "dcc76f478446e0cc28a9add40aa4b37b661ae3112f218d8fd8bc64d2897a726b",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "5a03ad6c83d43f4999d00ae0b0b9f0d4843304e0519433f5d1d35391c5f883e5": {
+      "url": null,
+      "bytes": 6535908,
+      "lines": 4958,
+      "gzip_bytes": null,
+      "cutId": "5fa4ab64f984d05467157335c20817d676f228c714b60d32d1656213d7d27584",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "0796624ec6c72fb27a1267b322f7b948553093c3196b2dc53cfe36df1b1070fa": {
+      "url": null,
+      "bytes": 7389131,
+      "lines": 5537,
+      "gzip_bytes": null,
+      "cutId": "88a86e73bc04bdd8954ef07efb40325faff44c590fac8268fb74df4dfadde1c8",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "6a62639c3d16dc61c888c1a20827a1d7ac5ae3550ff606b7485af699626ef40a": {
+      "url": null,
+      "bytes": 7397098,
+      "lines": 5545,
+      "gzip_bytes": null,
+      "cutId": "6214127d3b6868ce26bafeb66a388f6d1c71508eb83c30390b0dfe6a118a3372",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "8577bf5300ab70d1433d00cdaa80662ef75c4ad383707238138b5c3b2c9b02d7": {
+      "url": null,
+      "bytes": 7789925,
+      "lines": 5887,
+      "gzip_bytes": null,
+      "cutId": "9d23df59650f52243955cd03b0cf1ab7d829775dde78604ec8451b323da6c0e7",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "60f97b6e04fecccad28c00bd73846304ae9bcc723001ee8b1df20e77b8eb33ad": {
+      "url": null,
+      "bytes": 8064242,
+      "lines": 6070,
+      "gzip_bytes": null,
+      "cutId": "6d1d97ef3596e13d0e21933ab742efbb79d644e93f55e0b5a373f8760ca7ff76",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "1b8687585369ebf3c39e489b4383afe248188e5782f80deb54bf8a71d604504c": {
+      "url": null,
+      "bytes": 8108098,
+      "lines": 6121,
+      "gzip_bytes": null,
+      "cutId": "7bd32a2099c873392d0b55b075f4cc153e1155724e1e0cb6a040cd4cfd1388bc",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }

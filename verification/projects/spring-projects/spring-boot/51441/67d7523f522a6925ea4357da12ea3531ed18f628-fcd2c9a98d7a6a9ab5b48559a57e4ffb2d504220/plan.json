@@ -1,0 +1,242 @@
+{
+  "schema": "project-review-plan/v1",
+  "url": "https://github.com/spring-projects/spring-boot/pull/51441",
+  "revisions": {
+    "parent": "67d7523f522a6925ea4357da12ea3531ed18f628",
+    "fix": "fcd2c9a98d7a6a9ab5b48559a57e4ffb2d504220"
+  },
+  "routingSha256": "f40ee1e5cc75bc2347f5c27b71b00f84262c7c313e4bfd5bf923ebd982c2f479",
+  "brief": "briefs/accepted/boot-u31-u35-actuator.md",
+  "summary": "Spring Boot #51441 · LDAP health when the protocol version is absent",
+  "entry": "Pass a recording `LdapOperations` double to `new LdapHealthIndicator(operations)`. Complete `executeReadOnly` normally with null and call `health()`. Read `getStatus()` and `getDetails()` together and count read operations. Use a fresh result for each call.",
+  "route": {
+    "kind": "public-comparison",
+    "asset": "verification/projects/spring-projects/spring-boot/51441/67d7523f522a6925ea4357da12ea3531ed18f628-fcd2c9a98d7a6a9ab5b48559a57e4ffb2d504220/public",
+    "module": "module/spring-boot-ldap",
+    "provider": "org.springframework.boot.ldap.health.LdapHealthIndicator",
+    "setupTask": "landed-tests",
+    "runtimeSha256": "5110abbc56b8103bcfa02d5e2f89e8db148e5dbc4f9f8689675a713bd083fac6",
+    "attestFreshBuild": false
+  },
+  "environments": {
+    "compile": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    },
+    "observation": {
+      "task": "landed-tests",
+      "match": "exact",
+      "version": "25.0.5+8-LTS",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+      "vendor": "Eclipse Adoptium"
+    }
+  },
+  "verificationBatch": {
+    "name": "boot-u31-u35-actuator-observations",
+    "row": "u34"
+  },
+  "claims": [
+    {
+      "id": "U34.1",
+      "role": "Intent",
+      "basis": "Success establishes that the operation completed. There is no version value to publish.",
+      "deployment": "runtime",
+      "control": "U34.3",
+      "expected": {
+        "parent": {
+          "return": "status UNKNOWN; details {}; version key absent; provider calls [operations.executeReadOnly]"
+        },
+        "fix": {
+          "return": "status UP; details {}; version key absent; provider calls [operations.executeReadOnly]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.ldap.health.LdapHealthIndicator"
+      ],
+      "domain": "Return null from one successful read.",
+      "statement": "`UNKNOWN` → `UP`, with one read and no `version` key on either side.",
+      "falsifier": "The merge remains unknown, fabricates a version or never performs the read.",
+      "observerChallenge": {
+        "alternative": "The merge remains unknown, fabricates a version or never performs the read.",
+        "observation": "Return null from one successful read. `UNKNOWN` → `UP`, with one read and no `version` key on either side.",
+        "independentControl": "U34.3 — The indicator’s exception path must distinguish failure from an absent optional result."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U34.2",
+      "role": "Variation",
+      "basis": "A reported protocol version is valid detail and must retain its value and type.",
+      "deployment": "runtime",
+      "control": "U34.3",
+      "expected": {
+        "parent": {
+          "return": "status UP; details {version=String(1)=3}; version key present; provider calls [operations.executeReadOnly]"
+        },
+        "fix": {
+          "return": "status UP; details {version=String(1)=3}; version key present; provider calls [operations.executeReadOnly]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.ldap.health.LdapHealthIndicator"
+      ],
+      "domain": "Change only the read result to the string `\"3\"`.",
+      "statement": "Both make one read and return `UP` with `version` equal to the string `\"3\"`.",
+      "falsifier": "The merge omits the field or converts it to a number.",
+      "observerChallenge": {
+        "alternative": "The merge omits the field or converts it to a number.",
+        "observation": "Change only the read result to the string `\"3\"`. Both make one read and return `UP` with `version` equal to the string `\"3\"`.",
+        "independentControl": "U34.3 — The indicator’s exception path must distinguish failure from an absent optional result."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U34.3",
+      "role": "Control",
+      "basis": "The indicator’s exception path must distinguish failure from an absent optional result.",
+      "deployment": "runtime",
+      "control": "U34.3",
+      "expected": {
+        "parent": {
+          "return": "status DOWN; details {error=String(66)=org.springframework.ldap.CommunicationException: Connection failed}; version key absent; provider calls [operations.executeReadOnly]"
+        },
+        "fix": {
+          "return": "status DOWN; details {error=String(66)=org.springframework.ldap.CommunicationException: Connection failed}; version key absent; provider calls [operations.executeReadOnly]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.ldap.health.LdapHealthIndicator"
+      ],
+      "domain": "Have the read throw Spring LDAP’s `CommunicationException` wrapping a JNDI communication error with message `Connection failed`.",
+      "statement": "Both report `DOWN` with `error` containing `Connection failed` and no version.",
+      "falsifier": "An exception escapes, or a failed connection reports success.",
+      "observerChallenge": {
+        "alternative": "An exception escapes, or a failed connection reports success.",
+        "observation": "Have the read throw Spring LDAP’s `CommunicationException` wrapping a JNDI communication error with message `Connection failed`. Both report `DOWN` with `error` containing `Connection failed` and no version.",
+        "independentControl": "The indicator’s exception path must distinguish failure from an absent optional result."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U34.4",
+      "role": "Challenge",
+      "basis": "The JNDI attribute is per lookup. The first response cannot supply a value for the next one.",
+      "deployment": "runtime",
+      "control": "U34.3",
+      "expected": {
+        "parent": {
+          "return": "first call: status UP; details {version=String(1)=3}; version key present; provider calls [operations.executeReadOnly, context.getEnvironment] | second call: status UNKNOWN; details {}; version key absent; provider calls [operations.executeReadOnly, context.getEnvironment]"
+        },
+        "fix": {
+          "return": "first call: status UP; details {version=String(1)=3}; version key present; provider calls [operations.executeReadOnly, context.getEnvironment] | second call: status UP; details {}; version key absent; provider calls [operations.executeReadOnly, context.getEnvironment]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.ldap.health.LdapHealthIndicator"
+      ],
+      "domain": "On one indicator make the double actually run the supplied `ContextExecutor` against a `DirContext` whose environment first contains `java.naming.ldap.version=3` and then lacks that key. Call `health()` twice.",
+      "statement": "`UP` with version then `UNKNOWN` without it → `UP` twice, with the detail only on the first call. Each call reads the environment.",
+      "falsifier": "The second result retains `3`, skips the executor or still reports `UNKNOWN` on the merge.",
+      "observerChallenge": {
+        "alternative": "The indicator could remember the first version, or decide the status from whether a version was ever seen. One call cannot show either.",
+        "observation": "On one indicator, let the double run the supplied executor against a directory context whose environment holds `java.naming.ldap.version=3` at the first call and lacks the key at the second. Read the status, the details and the provider calls of each `health()` call.",
+        "independentControl": "U34.3 — The indicator’s exception path must distinguish failure from an absent optional result."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U34.5",
+      "role": "Challenge",
+      "basis": "The indicator’s own executor reads the context’s environment. Spring LDAP’s default context source sets no protocol version, so this is the configuration the pull request describes, through the template an application uses.",
+      "deployment": "runtime",
+      "control": "U34.3",
+      "expected": {
+        "parent": {
+          "return": "status UNKNOWN; details {}; version key absent; provider calls [source.getReadOnlyContext, context.getEnvironment, context.close]"
+        },
+        "fix": {
+          "return": "status UP; details {}; version key absent; provider calls [source.getReadOnlyContext, context.getEnvironment, context.close]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.ldap.health.LdapHealthIndicator",
+        "org.springframework.ldap.core.LdapTemplate"
+      ],
+      "domain": "Use a real `LdapTemplate` on a context source double that hands out one directory context whose environment has no version key. Record the calls on the source and on the context.",
+      "statement": "`UNKNOWN` → `UP`, with no `version` key. On both revisions the template opens one read-only context, reads its environment once and closes it.",
+      "falsifier": "The merge remains `UNKNOWN` through the template, or the context is left open.",
+      "observerChallenge": {
+        "alternative": "The fix could hold only for a double that returns null from `executeReadOnly`. The indicator’s own executor, run by the real template against a context without the key, is the path an application takes.",
+        "observation": "Use a real `LdapTemplate` on a context source double that hands out one directory context whose environment has no version key. Record the calls on the source and on the context. `UNKNOWN` → `UP`, with no `version` key. On both revisions the template opens one read-only context, reads its environment once and closes it.",
+        "independentControl": "U34.3 — The indicator’s exception path must distinguish failure from an absent optional result."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    },
+    {
+      "id": "U34.6",
+      "role": "Control",
+      "basis": "The template translates JNDI failures and closes the context. The indicator reports any exception as `DOWN`; that the merge sets `UP` before the read does not survive a failed read.",
+      "deployment": "runtime",
+      "control": "U34.6",
+      "expected": {
+        "parent": {
+          "return": "status DOWN; details {error=String(66)=org.springframework.ldap.CommunicationException: Connection failed}; version key absent; provider calls [source.getReadOnlyContext, context.getEnvironment, context.close]"
+        },
+        "fix": {
+          "return": "status DOWN; details {error=String(66)=org.springframework.ldap.CommunicationException: Connection failed}; version key absent; provider calls [source.getReadOnlyContext, context.getEnvironment, context.close]"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.ldap.health.LdapHealthIndicator",
+        "org.springframework.ldap.core.LdapTemplate"
+      ],
+      "domain": "Use the real `LdapTemplate` on a context whose `getEnvironment()` throws JNDI’s `CommunicationException` with the message `Connection failed`.",
+      "statement": "Both report `DOWN` with `error` naming Spring LDAP’s `CommunicationException` and `Connection failed`, no version, and the context closed.",
+      "falsifier": "The merge reports `UP` for a failed read because the status is set first, or either revision lets the exception escape.",
+      "observerChallenge": {
+        "alternative": "The merge reports `UP` for a failed read because the status is set first, or either revision lets the exception escape.",
+        "observation": "Use the real `LdapTemplate` on a context whose `getEnvironment()` throws JNDI’s `CommunicationException` with the message `Connection failed`. Both report `DOWN` with `error` naming Spring LDAP’s `CommunicationException` and `Connection failed`, no version, and the context closed.",
+        "independentControl": "The template translates JNDI failures and closes the context. The indicator reports any exception as `DOWN`; that the merge sets `UP` before the read does not survive a failed read."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ]
+    }
+  ],
+  "questions": [],
+  "priorWork": "examples/622-boot-mongo-health-commands/caller/PublicCaller.java (as of 6b3d80f838e6), the fixture the brief names, hands a health indicator a recording provider and reads the status, the details and the provider’s calls. That design is kept and adapted to LDAP: the provider is an `LdapOperations` double, and in U34.5 and U34.6 a real `LdapTemplate` on a context source double. Its Mockito mocks, MongoDB client and commands are not used, and no observation or verdict of it is reused. Doubles.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52524/4f67ceb843a890b56bf37cdcd0144729c1f553de-ada21161199a13bab8044c4898915f6f08af1ddc/public/caller/Doubles.java (registered at 47c473de4db4, SHA-256 21e5ab0b9b70): JDK dynamic proxies that answer false, zero, an empty container or null unless the caller says otherwise, so no mocking library and no agent runs in the observation JVM. Recorder.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52179/686fa06c0e1d285a87dc13c8669f04b1fb7716f3-a6332d94a1f07bbe302db96c7e03022f95f238c9/public/caller/Recorder.java (registered at 94c1a335194c, SHA-256 b68e670b1c15): it writes a text with every character outside printable ASCII as its code unit, and a value with its class. The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the conditional buildSrc rule at setup.",
+  "limitations": [
+    "Rows U34.1 to U34.4 are the brief’s. Rows U34.5 to U34.6 were added by this run and registered with them, before any measurement. The observations are of `LdapHealthIndicator` in the two pinned module/spring-boot-ldap archives (4.1.2-SNAPSHOT) with Spring LDAP 4.1.1 and Spring Framework 7.0.9 on Temurin 25.0.5+8. No directory server, connection or JNDI provider takes part: the operations, the context source and the directory context are doubles, and the environment is an in-memory `Hashtable`. The rows show what the indicator reports for a read that succeeds or fails, and nothing about whether a real server answers. A version that is no `String`, a null environment and the health endpoint’s aggregation are outside the rows. The class path is the module’s runtime scope as setup recorded it. Only the changed module’s jar differs between the sides, and no library is there at two versions. It has no logging backend, so the warning the indicator logs for a failed check is not captured."
+  ]
+}

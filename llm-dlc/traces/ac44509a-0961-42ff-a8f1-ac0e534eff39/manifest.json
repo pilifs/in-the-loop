@@ -12,48 +12,62 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-22T04:56:22.010Z",
-  "ended": "2026-12-22T05:43:41.297Z",
-  "duration_seconds": 2839,
+  "ended": "2026-12-22T05:46:30.086Z",
+  "duration_seconds": 3008,
   "stats": {
-    "turns": 2,
-    "api_calls": 29,
-    "tool_calls": 52,
+    "turns": 5,
+    "api_calls": 34,
+    "tool_calls": 60,
     "tool_errors": 3,
-    "compactions": 0,
-    "peak_context_tokens": 226064,
+    "compactions": 1,
+    "peak_context_tokens": 227310,
     "usage": {
-      "input_tokens": 60,
-      "output_tokens": 35035,
-      "cache_read_input_tokens": 4511258,
-      "cache_creation_input_tokens": 211947
+      "input_tokens": 70,
+      "output_tokens": 39881,
+      "cache_read_input_tokens": 4928380,
+      "cache_creation_input_tokens": 269485
     }
   },
   "tools": {
-    "Bash": 52
+    "Bash": 60
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-22T04:56:22.010Z",
-      "ended": "2026-12-22T05:43:41.297Z",
+      "ended": "2026-12-22T05:44:27.737Z",
       "turns": 2,
-      "api_calls": 29,
+      "api_calls": 30,
       "usage": {
-        "input_tokens": 60,
-        "output_tokens": 35035,
-        "cache_read_input_tokens": 4511258,
-        "cache_creation_input_tokens": 211947
+        "input_tokens": 62,
+        "output_tokens": 35876,
+        "cache_read_input_tokens": 4737320,
+        "cache_creation_input_tokens": 213193
       },
-      "peak_context_tokens": 226064
+      "peak_context_tokens": 227310
+    },
+    {
+      "index": 1,
+      "started": "2026-12-22T05:45:02.445Z",
+      "ended": "2026-12-22T05:46:30.086Z",
+      "turns": 3,
+      "api_calls": 4,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 4005,
+        "cache_read_input_tokens": 191060,
+        "cache_creation_input_tokens": 56292
+      },
+      "peak_context_tokens": 70409
     }
   ],
   "log": {
-    "sha256": "ee884478661973270808610e21ac08c9514afbf8b8e7db698e0e3d832be6c076",
-    "bytes": 550294,
-    "lines": 313,
+    "sha256": "4dd324539fdade552f192ccaab7114e18d90583a0c3d1444b9106857e8fea600",
+    "bytes": 632191,
+    "lines": 398,
     "gzip_bytes": null,
-    "cutId": "1d9e7dc4adb94835f752b08ac33c1af8bf0a1e71f985aa405472aae42d329593",
+    "cutId": "3b028b2efc03537c8c64ac395b1dcd0e6bd3de2232e744f9fa619ebcfdb9c184",
     "generation": 1,
     "stream": "ac44509a-0961-42ff-a8f1-ac0e534eff39"
   },
@@ -90,6 +104,14 @@
       "summary": "Setup record for boot-u31-u35-actuator: all five cases ready",
       "body": "All five task jobs passed at their first attempt. Each built both pins and ran its tests offline: U31 8 tests, U32 33, U33 27, U34 5 and U35 96. On the parent's code the landed tests fail where the change is in U32 to U35. Nothing was withheld.\n\nU31's landed test has not been run: it lies in a folder its branch does not build, so the task ran the module's existing class, which passes on both sides. Three more judgment calls are new. tests-run is enough, and only the changed module's contents differ between the two sides. U31 and U33 use a Spring GraphQL snapshot 28 days newer than their pins. The unchanged 3.5.x sibling jars differ in bytes but not in entries.\n\nThe direct tests passed (58 of 58 files), and so did the link check and setup.py check. The receipts are staged in the integration checkout and were read there.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ee884478661973270808610e21ac08c9514afbf8b8e7db698e0e3d832be6c076"
+    },
+    {
+      "change_id": "zkwrtvvqvwumoosyymztvukrospovpyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin five Spring Boot actuator and health comparisons",
+      "body": "The brief boot-u31-u35-actuator names five merged Spring Boot pull requests: #50373 (parent links in the mappings report), #49942 (a malformed environment filter), #50273 (configuration properties behind a class-based proxy), #51441 (LDAP health without a protocol version) and #50799 (gRPC health with overall health disabled). This commit registers each as a pinned comparison of the revision before the merge with the merge itself, with the routing decision that says which changed files concern callers of the shipped runtime.\n\nRegistration ran with brief_queue.py project-register on the setup request of the brief. It exited 0, each routing digest equals the one in the brief's comparison index, each parent is the first parent of its landing in the local mirror, and the changed implementation blobs equal those the brief names. The direct tests passed (12 suites, 240 tests) and the link check found no unresolved link. No plan, job or measurement is part of this commit.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "4dd324539fdade552f192ccaab7114e18d90583a0c3d1444b9106857e8fea600"
     }
   ],
   "logs": {
@@ -126,6 +148,15 @@
       "lines": 313,
       "gzip_bytes": null,
       "cutId": "1d9e7dc4adb94835f752b08ac33c1af8bf0a1e71f985aa405472aae42d329593",
+      "stream": "ac44509a-0961-42ff-a8f1-ac0e534eff39",
+      "generation": 1
+    },
+    "4dd324539fdade552f192ccaab7114e18d90583a0c3d1444b9106857e8fea600": {
+      "url": null,
+      "bytes": 632191,
+      "lines": 398,
+      "gzip_bytes": null,
+      "cutId": "3b028b2efc03537c8c64ac395b1dcd0e6bd3de2232e744f9fa619ebcfdb9c184",
       "stream": "ac44509a-0961-42ff-a8f1-ac0e534eff39",
       "generation": 1
     }

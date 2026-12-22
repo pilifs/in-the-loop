@@ -1,0 +1,191 @@
+{
+  "schema": "public-comparison/v1",
+  "source": "https://github.com/spring-projects/spring-boot/pull/50273",
+  "revisions": {
+    "parent": "328c65daeaeaa3e821bf0264433fa078325d9922",
+    "fix": "c66ea4136776e91022faf8f0e9e1ac3b1b71f474"
+  },
+  "entry": "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+  "questions": [
+    {
+      "id": "U33.1",
+      "role": "Intent",
+      "basis": "The fixture declares two writable application properties. The proxy implements the management interface independently of that schema.",
+      "deployment": "runtime",
+      "control": "U33.3",
+      "expected": {
+        "parent": {
+          "return": "foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"fern\"}}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+        },
+        "fix": {
+          "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.aop.framework.ProxyFactory"
+      ],
+      "args": [
+        "proxy fern"
+      ],
+      "history": "Bind `foo.name=fern` through one class-based proxy.",
+      "prediction": "Expect extra AOP keys before → exactly `name=fern` and a `bar` map containing only `name=123456`. Check for `targetSource`, `exposeProxy` and `preFiltered` explicitly.",
+      "refutation": "A management key survives on the merge, or the endpoint replaces a real setting with an error."
+    },
+    {
+      "id": "U33.2",
+      "role": "Variation",
+      "basis": "Only one binding value changed. The nested default comes from the independent `Bar` instance.",
+      "deployment": "runtime",
+      "control": "U33.3",
+      "expected": {
+        "parent": {
+          "return": "foo {bar={name=\"123456\"}, exposeProxy=false, name=\"elm\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"elm\"}}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+        },
+        "fix": {
+          "return": "foo {bar={name=\"123456\"}, name=\"elm\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.aop.framework.ProxyFactory"
+      ],
+      "args": [
+        "proxy elm"
+      ],
+      "history": "Change only `foo.name` to `elm`.",
+      "prediction": "Expect proxy metadata alongside `elm` → the same two clean fields with `name=elm` and unchanged `bar.name`.",
+      "refutation": "The merged response shows `fern`, loses the nested default or includes proxy metadata."
+    },
+    {
+      "id": "U33.3",
+      "role": "Control",
+      "basis": "This direct instance supplies the reference schema and values without AOP.",
+      "deployment": "runtime",
+      "control": "U33.3",
+      "expected": {
+        "parent": {
+          "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        },
+        "fix": {
+          "return": "foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner"
+      ],
+      "args": [
+        "plain"
+      ],
+      "history": "Return the plain `Foo` for `foo.name=fern`.",
+      "prediction": "Both return just `name=fern` and `bar` with `name=123456`.",
+      "refutation": "The unproxied report differs in keys or bound values."
+    },
+    {
+      "id": "U33.4",
+      "role": "Challenge",
+      "basis": "A second delegate layer adds no writable user setting. Equality against the plain result also catches missing nested data.",
+      "deployment": "runtime",
+      "control": "U33.3",
+      "expected": {
+        "parent": {
+          "return": "two proxies: foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={target={bar={name=\"123456\"}, name=\"fern\"}}}}}; AOP keys: targetSource present exposeProxy present preFiltered present | plain: foo {bar={name=\"123456\"}, name=\"fern\"} | the two maps are equal: false"
+        },
+        "fix": {
+          "return": "two proxies: foo {bar={name=\"123456\"}, name=\"fern\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent | plain: foo {bar={name=\"123456\"}, name=\"fern\"} | the two maps are equal: true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.aop.framework.ProxyFactory"
+      ],
+      "args": [
+        "two proxies"
+      ],
+      "history": "Wrap the original proxy in a second class-based proxy and compare the map with the plain control.",
+      "prediction": "Expect extra AOP properties before → full map equality with the plain control on the merge.",
+      "refutation": "The single wrapper passes but the double wrapper leaves an extra key, omits a value or produces an error descriptor."
+    },
+    {
+      "id": "U33.5",
+      "role": "Challenge",
+      "basis": "The merge serializes the target that the proxy’s target source hands out. When none can be obtained there is no settings object to report, and the endpoint’s existing answer for a bean it cannot serialize is an error entry.",
+      "deployment": "runtime",
+      "control": "U33.3",
+      "expected": {
+        "parent": {
+          "return": "foo {exposeProxy=false, preFiltered=false, targetSource={}}; AOP keys: targetSource present exposeProxy present preFiltered present"
+        },
+        "fix": {
+          "return": "foo {error=\"Cannot serialize 'foo'\"}; AOP keys: targetSource absent exposeProxy absent preFiltered absent"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.aop.framework.ProxyFactory"
+      ],
+      "args": [
+        "unresolvable"
+      ],
+      "history": "Return a class-based proxy whose target source knows the class `Foo` and throws `IllegalStateException` from `getTarget()`. Set no `foo` property.",
+      "prediction": "Only `targetSource`, `exposeProxy` and `preFiltered`, with no setting → only `error`, with the text `Cannot serialize 'foo'`.",
+      "refutation": "The merge still reports the proxy’s management properties, omits the bean, or the endpoint call fails."
+    },
+    {
+      "id": "U33.6",
+      "role": "Variation",
+      "basis": "A proxy with a replaceable target is what a refresh scope uses. The parent reads each setting through the proxy, twice per property, and every such call obtains and releases the target. The merge asks the target source once and hands the target back.",
+      "deployment": "runtime",
+      "control": "U33.3",
+      "expected": {
+        "parent": {
+          "return": "first read: foo {bar={name=\"123456\"}, exposeProxy=false, name=\"fern\", preFiltered=false, targetSource={}} (obtained 4, released 4) | after the swap: foo {bar={name=\"654321\"}, exposeProxy=false, name=\"elm\", preFiltered=false, targetSource={}} (obtained 4, released 4)"
+        },
+        "fix": {
+          "return": "first read: foo {bar={name=\"123456\"}, name=\"fern\"} (obtained 1, released 1) | after the swap: foo {bar={name=\"654321\"}, name=\"elm\"} (obtained 1, released 1)"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.aop.framework.ProxyFactory"
+      ],
+      "args": [
+        "swap"
+      ],
+      "history": "Return a class-based proxy on a target source of the application’s own that counts `getTarget()` and `releaseTarget()` and whose target can be replaced. Bind `foo.name=fern` and read the report. Replace the target by a `Foo` with `name=elm` and `bar.name=654321` and read again. Count per read.",
+      "prediction": "Both reads follow the current target on both revisions. Each read shows the three AOP keys and obtains and releases a target four times → each read shows the two settings alone and obtains and releases a target once.",
+      "refutation": "The merged report shows the first target after the swap, or obtains a target without releasing it."
+    },
+    {
+      "id": "U33.7",
+      "role": "Variation",
+      "basis": "The same commit replaces the hash map the descriptors were collected into by an insertion-ordered one. The three names fall into buckets 14, 15 and 4 of a 16-bucket hash table, so the old order is third, first, second.",
+      "deployment": "runtime",
+      "control": "U33.3",
+      "expected": {
+        "parent": {
+          "return": "registered first, second, third; report keys in the report's order: [third, first, second]; first {name=\"first\"}"
+        },
+        "fix": {
+          "return": "registered first, second, third; report keys in the report's order: [first, second, third]; first {name=\"first\"}"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner"
+      ],
+      "args": [
+        "bean order"
+      ],
+      "history": "Register three settings beans named `first`, `second` and `third` in that order, without a proxy, and read the keys of the report’s bean map in the order the map gives them.",
+      "prediction": "`[third, first, second]` → `[first, second, third]`.",
+      "refutation": "The key order is the same on both revisions."
+    }
+  ]
+}

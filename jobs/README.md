@@ -1127,7 +1127,9 @@ and says so), `--extra BUNDLE-PATH --why TEXT`. An exception is a file of the re
 elsewhere cannot be named. `lay` copies each entry under its name and holds it to the document: a dependency by
 its bytes, a jar the job built again by its bytes or by its entries. The Proof Workflow's worker reads the same
 thing: a deployment of a caller's `runtime.json` may say `"classpath": {"receipt": {"module": MODULE}}` (with
-`without`, `replace` or `extra`, each a list with its reason) in place of the two lists of jars, and a route
+`without`, `replace` or `extra`, each a list with its reason, and `"scope": NAME` for another scope the task kept,
+such as `testRuntimeClasspath`, where the runtime scope lacks what the caller needs) in place of the two lists of
+jars, and a route
 that names a `module` needs no `runtime.json` for its class path at all
 ([`project_worker.py`](../llm-dlc/tools/project_worker.py), `scoped`). A receipt whose task kept no closure says
 what to ask for.
