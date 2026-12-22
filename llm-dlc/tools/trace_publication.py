@@ -93,12 +93,15 @@ def _shared_cut(entries, prior):
 
 
 def _current_log(left, right, bound):
-    """Resolve only a difference of cut identity, with the line breaking the tie."""
+    """One log that both sides name. If only its cut differs, the line's binding stands, as in the inventory.
+
+    Neither side has to name that cut. A pointer keeps its stream's latest one, see writer_commit.bind_log.
+    """
     if left == right:
         return left
     prior = bound.get(left["sha256"]) or {}
-    if not prior.get("cutId") or prior["cutId"] not in (left.get("cutId"), right.get("cutId")):
-        raise ValueError("no admitted cut among the two current logs")
+    if not prior.get("cutId"):
+        raise ValueError("the line binds no cut for this log")
     cut = _shared_cut((left, right), prior)
     if {**left, **cut} != {**right, **cut}:
         raise ValueError("different current logs")

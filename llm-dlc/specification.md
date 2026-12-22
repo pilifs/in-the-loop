@@ -589,16 +589,13 @@ against the observed tip and submit a new attempt under the same logical key.
 From integration, `sync.py writer land-candidate WORKSPACE|REV [--message TEXT] [--dry-run | --prepare-on-conflict]` selects the committed producer revision.
 A workspace needs one committed head, which can itself be a merge.
 `--dry-run` merges and runs the admission checks like a landing, then drops the merge and submits nothing.
-For a legacy gzip log it verifies the bytes, any sealed encoding and available space without creating an archive
-occurrence or queuing a transfer. A real landing checks again and takes custody of the log.
-It exits 1 with the reason if the landing would be refused. A preview checks that intake is active
-and rechecks ownership, the selected head and the writer generation after the scan.
-If the canonical line moves, the preview retries against the new tip up to the same three attempts as a landing.
+It checks a legacy gzip log where it is. Only a real landing archives the log and queues its transfer.
+It exits 1 with the reason if the landing would be refused. Paused intake counts, and so does an owner, a selected head or a writer generation that changed during the checks.
+If the canonical line moves meanwhile, it tries again on the new tip, three times at most like a landing.
 The writer prepares a private merge against the canonical line, joining cut-only bindings even when text merged cleanly.
 If both sides sealed the same public bytes under two cut IDs, as happens to finished logs when the scanner changes, the line's binding stands.
-When two current snapshots tie, the writer can settle a main or subagent log reference only if one of those
-references matches the admitted cut and the rest of the descriptions agree. A digest from a legacy log
-does not by itself admit the first segmented capture. The writer must still verify its custody.
+The same goes for the main and subagent logs that both manifests name as current, if nothing else about them differs.
+If the line knows only a legacy log's digest, its first cut is new and the writer verifies its custody.
 Contradictory metadata and competing edits under one finding heading stop the request.
 The admission fence rechecks the selected head, writer generation and ownership.
 Review, early setup and proof owners require the queue, including when a candidate carries their work as an ancestor.

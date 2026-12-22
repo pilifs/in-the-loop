@@ -74,7 +74,10 @@ class Merges(unittest.TestCase):
                 {"agent": "worker", "log": {"sha256": digest, **side["logs"][digest]}, "turns": 1}]}
 
         first, second = subagent(one), subagent(again)
-        for sides in ((first, second), (second, first)):
+        # On the line, a pointer can already name a later cut than the inventory.
+        later = json.loads(json.dumps(first))
+        later["subagents"][0]["log"]["cutId"] = "later"
+        for sides in ((first, second), (second, first), (later, second), (second, later)):
             self.assertIsNone(trace_publication.union(*sides))
             result = trace_publication.union(*sides, bound=one["logs"])
             self.assertEqual(result["subagents"], first["subagents"])

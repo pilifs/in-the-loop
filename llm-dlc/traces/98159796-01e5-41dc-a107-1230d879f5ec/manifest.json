@@ -732,6 +732,14 @@
       "summary": "Name the source of a link that the user did not make",
       "body": "The previous wording change removed the source of whole-session links from the text of itl why. The record format also allows links recorded by another program, and itl withdraw only takes back the user's own. The report now names the source of any other link, for example Harness. Links made with itl link look as before, and itl itself writes no other kind.\n\nFound by the external review of this series. Verified with a unit test that builds a history in memory with one link of each kind, and with the command tests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1d27160568cdf80bf2ef83906a955a75192489cf782edb540e4c6938d994e87d"
+    },
+    {
+      "change_id": "lrvsykztqnylrxrotzztnuzvlyqxqysw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the line settle every tied log pointer",
+      "body": "Two manifests can name the same current log and differ only in its cut ID. The writer settled that only if one of the two pointers named the cut that the line binds. A pointer keeps its stream's latest cut, so on the line it can already name a later one than the inventory. That is the case in five of the nine sessions on the line with sealed subagents, and their landing would still have been refused after a scanner change. The line's binding now stands for these pointers as it does in the inventory. Stream, size and every other field must still agree, and one cut cannot have two generations.\n\nVerified on real records, in both parent orders. Each of the 64 sessions with cuts on the line was joined with a copy sealed again under a new scanner, and all are accepted instead of 59. The 233 merges landed since 8 December give the same manifests as before. All 269 unlanded manifests that differ from the line's are accepted. The specification states the simpler rule, and its paragraph about the preview is shorter.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1d27160568cdf80bf2ef83906a955a75192489cf782edb540e4c6938d994e87d"
     }
   ],
   "logs": {
