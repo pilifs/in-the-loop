@@ -1,0 +1,897 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/53029",
+  "kind": "landed",
+  "summary": "Spring Boot #53029 · Retain a Unicode log path when JUL reads Boot configuration",
+  "revisions": {
+    "parent": "2de84614e20717e8c007826f880d2f9763c6c67c",
+    "fix": "5c7849c175e2c5e6db1329099887422e566c5e3e"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/2de84614e20717e8c007826f880d2f9763c6c67c...5c7849c175e2c5e6db1329099887422e566c5e3e",
+  "submittedHead": "9fe4c7e6f7bbd53bea8369cbf66549cec469b71f",
+  "targetTip": null,
+  "previousReport": null,
+  "state": "reported",
+  "claims": [
+    {
+      "id": "U19.1",
+      "role": "Intent",
+      "basis": "Compare with the selected directory joined to `spring.log`. Reading UTF-8 as Latin-1 accounts for the parent's two characters in place of `é`.",
+      "deployment": "jul",
+      "control": "U19.3",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true"
+        },
+        "fix": {
+          "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem",
+        "org.springframework.boot.logging.LogFile",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "domain": "Read the substituted pattern for directory `café`.",
+      "statement": "Parent uses `cafÃ©` → merge uses `café`. Both end in `/spring.log` with normalized separators.",
+      "falsifier": "The merged pattern is missing, retains a placeholder or differs from the intended path.",
+      "observerChallenge": {
+        "alternative": "The merged pattern is missing, retains a placeholder or differs from the intended path.",
+        "observation": "Read the substituted pattern for directory `café`. Parent uses `cafÃ©` → merge uses `café`. Both end in `/spring.log` with normalized separators.",
+        "independentControl": "U19.3 — ASCII path characters survive the properties byte encoding on both sides."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U19.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "deployment": "jul"
+        },
+        "fix": {
+          "claim": "U19.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "deployment": "jul"
+        }
+      }
+    },
+    {
+      "id": "U19.2",
+      "role": "Variation",
+      "basis": "Neither character belongs to Latin-1. Compare the directory component to the original Java string.",
+      "deployment": "jul",
+      "control": "U19.3",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/\\u00E6\\u0097\\u00A5\\u00E5\\u00BF\\u0097/spring.log / intended=false / latin1Misreading=true"
+        },
+        "fix": {
+          "return": "pattern=<root>/\\u65E5\\u5FD7/spring.log / intended=true / latin1Misreading=false"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem",
+        "org.springframework.boot.logging.LogFile",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "domain": "Change only the directory component to `日志`, creating it under the same root.",
+      "statement": "Parent returns the path decoded as Latin-1 from its UTF-8 bytes → merge preserves both characters and `/spring.log`.",
+      "falsifier": "The merged pattern contains replacement characters, escaped text or a different directory.",
+      "observerChallenge": {
+        "alternative": "The merged pattern contains replacement characters, escaped text or a different directory.",
+        "observation": "Change only the directory component to `日志`, creating it under the same root. Parent returns the path decoded as Latin-1 from its UTF-8 bytes → merge preserves both characters and `/spring.log`.",
+        "independentControl": "U19.3 — ASCII path characters survive the properties byte encoding on both sides."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U19.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern=<root>/\\u00E6\\u0097\\u00A5\\u00E5\\u00BF\\u0097/spring.log / intended=false / latin1Misreading=true"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "deployment": "jul"
+        },
+        "fix": {
+          "claim": "U19.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern=<root>/\\u65E5\\u5FD7/spring.log / intended=true / latin1Misreading=false"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "deployment": "jul"
+        }
+      }
+    },
+    {
+      "id": "U19.3",
+      "role": "Control",
+      "basis": "ASCII path characters survive the properties byte encoding on both sides.",
+      "deployment": "jul",
+      "control": "U19.3",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/cafe/spring.log / intended=true / latin1Misreading=true"
+        },
+        "fix": {
+          "return": "pattern=<root>/cafe/spring.log / intended=true / latin1Misreading=true"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem",
+        "org.springframework.boot.logging.LogFile",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "domain": "Use directory `cafe` with the same configuration.",
+      "statement": "Both produce the normalized path ending `/cafe/spring.log`.",
+      "falsifier": "Either revision changes the path or fails to substitute.",
+      "observerChallenge": {
+        "alternative": "Either revision changes the path or fails to substitute.",
+        "observation": "Use directory `cafe` with the same configuration. Both produce the normalized path ending `/cafe/spring.log`.",
+        "independentControl": "ASCII path characters survive the properties byte encoding on both sides."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U19.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern=<root>/cafe/spring.log / intended=true / latin1Misreading=true"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "deployment": "jul"
+        },
+        "fix": {
+          "claim": "U19.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern=<root>/cafe/spring.log / intended=true / latin1Misreading=true"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "deployment": "jul"
+        }
+      }
+    },
+    {
+      "id": "U19.4",
+      "role": "Challenge",
+      "basis": "A handler consumes the installed pattern. A direct read at the originally chosen path checks the actual destination.",
+      "deployment": "jul",
+      "control": "U19.3",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true / open threw java.nio.file.NoSuchFileException cause=null file=<root>/caf\\u00C3\\u00A9/spring.log.lck / intendedFile=absent / misdecodedDirectory=absent",
+          "files": {
+            "u19/café/spring.log": null,
+            "u19/cafÃ©/spring.log": null
+          }
+        },
+        "fix": {
+          "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false / opened, published 1 record, closed / intendedFile=present text=probe-31\\u000A / misdecodedDirectory=absent",
+          "files": {
+            "u19/café/spring.log": "5776d22db89b628de19a2be46b3b62c7180857f85a8b98d279d887f315d3ae5c",
+            "u19/cafÃ©/spring.log": null
+          }
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem",
+        "org.springframework.boot.logging.LogFile",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "domain": "After reading the `café` pattern, create a default JUL `FileHandler`, publish an INFO `LogRecord` containing `probe-31`, close it and inspect the intended file. Leave the misdecoded directory absent.",
+      "statement": "Parent should fail to open the misdirected path and leave the intended file absent → merge should write `probe-31` in the requested `spring.log`.",
+      "falsifier": "The merged configuration looks correct yet no record reaches that file.",
+      "observerChallenge": {
+        "alternative": "The property could read back correctly from the manager while a handler still opens another path, or none. Only a record written through a handler and read at the chosen path shows where logging goes.",
+        "observation": "Read the installed pattern from the JDK’s LogManager and compare it, as an exact string, with the chosen directory joined to spring.log and with the JDK’s own ISO-8859-1 reading of that path’s UTF-8 bytes. For the handler rows read the file at the path originally chosen.",
+        "independentControl": "U19.3 — ASCII path characters survive the properties byte encoding on both sides."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U19.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true / open threw java.nio.file.NoSuchFileException cause=null file=<root>/caf\\u00C3\\u00A9/spring.log.lck / intendedFile=absent / misdecodedDirectory=absent",
+            "files": {
+              "u19/café/spring.log": null,
+              "u19/cafÃ©/spring.log": null
+            }
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "deployment": "jul"
+        },
+        "fix": {
+          "claim": "U19.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false / opened, published 1 record, closed / intendedFile=present text=probe-31\\u000A / misdecodedDirectory=absent",
+            "files": {
+              "u19/café/spring.log": "5776d22db89b628de19a2be46b3b62c7180857f85a8b98d279d887f315d3ae5c",
+              "u19/cafÃ©/spring.log": null
+            }
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "deployment": "jul"
+        }
+      }
+    },
+    {
+      "id": "U19.5",
+      "role": "Challenge",
+      "basis": "Every code point above U+007F takes two to four bytes in UTF-8, and a reader of single bytes sees each byte as a character of its own. An escaped properties value carries any UTF-16 unit.",
+      "deployment": "jul",
+      "control": "U19.3",
+      "expected": {
+        "parent": {
+          "return": "names=1086 codePoints=1111936 / asIntended=0 codePointsKept=0 / asLatin1Misreading=1086 / other=0 / firstLost=U+0080"
+        },
+        "fix": {
+          "return": "names=1086 codePoints=1111936 / asIntended=1086 codePointsKept=1111936 / asLatin1Misreading=0 / other=0 / firstLost=none"
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem",
+        "org.springframework.boot.logging.LogFile",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "domain": "For every Unicode scalar value from U+0080 to U+10FFFF, 1,024 to a directory name (1,086 names, 1,111,936 code points), set `logging.file.path` to that name under the root, start a new `JavaLoggingSystem` on the same template and read the pattern. No directory is created.",
+      "statement": "Parent: none of the 1,086 patterns is the intended path and every one is its ISO-8859-1 misreading → merge: all 1,086 are the intended path, so all 1,111,936 code points are kept.",
+      "falsifier": "A count differs: a name the merge alters, or one the parent keeps.",
+      "observerChallenge": {
+        "alternative": "The repair could hold for the two examples and fail elsewhere: for the characters ISO-8859-1 itself contains, which could be written without an escape, or for supplementary characters, which take two.",
+        "observation": "For every Unicode scalar value from U+0080 to U+10FFFF, 1,024 to a directory name (1,086 names, 1,111,936 code points), set `logging.file.path` to that name under the root, start a new `JavaLoggingSystem` on the same template and read the pattern. No directory is created. Parent: none of the 1,086 patterns is the intended path and every one is its ISO-8859-1 misreading → merge: all 1,086 are the intended path, so all 1,111,936 code points are kept.",
+        "independentControl": "U19.3 — ASCII path characters survive the properties byte encoding on both sides."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U19.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "names=1086 codePoints=1111936 / asIntended=0 codePointsKept=0 / asLatin1Misreading=1086 / other=0 / firstLost=U+0080"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "deployment": "jul"
+        },
+        "fix": {
+          "claim": "U19.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "names=1086 codePoints=1111936 / asIntended=1086 codePointsKept=1111936 / asLatin1Misreading=0 / other=0 / firstLost=none"
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "deployment": "jul"
+        }
+      }
+    },
+    {
+      "id": "U19.6",
+      "role": "Variation",
+      "basis": "This is the configuration an application gets by setting `logging.file.path` and nothing else. The packaged template keeps ten files, so the JDK appends a generation number to the name.",
+      "deployment": "jul",
+      "control": "U19.3",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true / rootHandlers=[java.util.logging.ConsoleHandler] / filesInIntendedDirectory=[] probeLines=0 / misdecodedDirectory=absent",
+          "files": {
+            "u19/café/spring.log.0": null,
+            "u19/cafÃ©/spring.log.0": null
+          }
+        },
+        "fix": {
+          "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false / rootHandlers=[java.util.logging.FileHandler, java.util.logging.ConsoleHandler] / filesInIntendedDirectory=[spring.log.0] probeLines=1 / misdecodedDirectory=absent",
+          "files": {
+            "u19/cafÃ©/spring.log.0": null
+          }
+        }
+      },
+      "callProviders": [
+        "org.springframework.boot.logging.java.JavaLoggingSystem",
+        "org.springframework.boot.logging.LogFile",
+        "org.springframework.mock.env.MockEnvironment"
+      ],
+      "domain": "Give no configuration location, so that Boot’s packaged `logging-file.properties` is used with directory `café`. Log `probe-32` at INFO through `Logger.getLogger(\"brief.u19\")`, run the shutdown handler and list the directory.",
+      "statement": "Parent: the root has a console handler alone and the directory stays empty → merge: the root has a file handler and a console handler, and `spring.log.0` holds one line with `probe-32`.",
+      "falsifier": "The merge writes no file there, or the parent does.",
+      "observerChallenge": {
+        "alternative": "The two-line template of the scenario is the caller’s own. The packaged template has more keys, comments and a handler list, and the repair rewrites all of it: it could install the path and lose the handlers.",
+        "observation": "Give no configuration location, so that Boot’s packaged `logging-file.properties` is used with directory `café`. Log `probe-32` at INFO through `Logger.getLogger(\"brief.u19\")`, run the shutdown handler and list the directory. Parent: the root has a console handler alone and the directory stays empty → merge: the root has a file handler and a console handler, and `spring.log.0` holds one line with `probe-32`.",
+        "independentControl": "U19.3 — ASCII path characters survive the properties byte encoding on both sides."
+      },
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "sides": {
+        "parent": {
+          "claim": "U19.6",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true / rootHandlers=[java.util.logging.ConsoleHandler] / filesInIntendedDirectory=[] probeLines=0 / misdecodedDirectory=absent",
+            "files": {
+              "u19/café/spring.log.0": null,
+              "u19/cafÃ©/spring.log.0": null
+            }
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "deployment": "jul"
+        },
+        "fix": {
+          "claim": "U19.6",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false / rootHandlers=[java.util.logging.FileHandler, java.util.logging.ConsoleHandler] / filesInIntendedDirectory=[spring.log.0] probeLines=1 / misdecodedDirectory=absent",
+            "files": {
+              "u19/cafÃ©/spring.log.0": null
+            }
+          },
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "deployment": "jul"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "54702dd83f4c7870c58deb9adcee210af36fa40a",
+      "finishedAt": "2026-12-22T00:14:05+00:00",
+      "receiptSha256": "5edd6e54679c5eb6a16311d931a842e2c60fda291713e4d55749e1ecbec37309",
+      "specification": "../../../../../jobs/2026/12/21/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa.json",
+      "wallSeconds": 4.6,
+      "evidence": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/boot-u16-u20-logging/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/6bdf15d08c8dcc35cfd808b36b005120db04fdff013beac4064c00b1e1088a43.json",
+        "job": "20261215-173156-boot-u16-u20-logging-u19-landed-tests-d7946866",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "U19.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 12
+    },
+    "timeToFirstUsefulSeconds": 2239.0,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "examples/624-boot-jul-paused-context/caller/PublicCaller.java (as of c679a48e3aac), the JUL fixture the brief names, checks a Logback appender. Here that check is a read of the configured path, compared as an exact string (EW-2). No observation or verdict of that example is reused. Recorder.java is reused byte for byte from verification/projects/spring-projects/spring-boot/52179/686fa06c0e1d285a87dc13c8669f04b1fb7716f3-a6332d94a1f07bbe302db96c7e03022f95f238c9/public/caller/Recorder.java (registered at 94c1a33519, SHA-256 b68e670b1c15): it writes every character outside printable ASCII as its code unit. JulState.java is new in this registration and byte-identical in U16, U17, U18 and U19: it reads the JUL root and the system properties before a history and puts them back after its last observation (EW-2 of the brief). The Spring Boot build profile (jobs/profiles/spring-projects/spring-boot.json) supplied the build JDK and the conditional buildSrc rule at setup.",
+  "planSha256": "868dbc5f2bf59589da1c585e2b95f1ee817c83e3e7c54ce79810d265fa248839",
+  "assessment": null,
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/53029",
+    "revisions": {
+      "parent": "2de84614e20717e8c007826f880d2f9763c6c67c",
+      "fix": "5c7849c175e2c5e6db1329099887422e566c5e3e"
+    },
+    "trees": {
+      "parent": "14268c083f09e4d35195b01fdc6e8752f2f04491",
+      "fix": "e23ab919ce70343c2f4e090310bf8c37552ef91c"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/java/JavaLoggingSystem.java",
+            "blob": "808d492c0ade908feed92768fc5bf2d1912bb388",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/logging/java/JavaLoggingSystem.java",
+            "blob": "743f0b06e01375f7b000e971642eeff7e9eb2a5e",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/java/JavaLoggingSystemTests.java",
+            "blob": "a121eb209d2fb8833c08c7790170e1e22ed267ae",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/logging/java/JavaLoggingSystemTests.java",
+            "blob": "09372a33b74b3aff9d8c6a62e15c2cfc384fba15",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "U19.1",
+      "domain": "Read the substituted pattern for directory `café`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent uses `cafÃ©` → merge uses `café`. Both end in `/spring.log` with normalized separators.",
+      "basis": "Compare with the selected directory joined to `spring.log`. Reading UTF-8 as Latin-1 accounts for the parent's two characters in place of `é`.",
+      "falsifier": "The merged pattern is missing, retains a placeholder or differs from the intended path.",
+      "control": "U19.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true"
+        },
+        "fix": {
+          "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "observed": {
+            "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "observed": {
+            "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U19.2",
+      "domain": "Change only the directory component to `日志`, creating it under the same root.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent returns the path decoded as Latin-1 from its UTF-8 bytes → merge preserves both characters and `/spring.log`.",
+      "basis": "Neither character belongs to Latin-1. Compare the directory component to the original Java string.",
+      "falsifier": "The merged pattern contains replacement characters, escaped text or a different directory.",
+      "control": "U19.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/\\u00E6\\u0097\\u00A5\\u00E5\\u00BF\\u0097/spring.log / intended=false / latin1Misreading=true"
+        },
+        "fix": {
+          "return": "pattern=<root>/\\u65E5\\u5FD7/spring.log / intended=true / latin1Misreading=false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "observed": {
+            "return": "pattern=<root>/\\u00E6\\u0097\\u00A5\\u00E5\\u00BF\\u0097/spring.log / intended=false / latin1Misreading=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "observed": {
+            "return": "pattern=<root>/\\u65E5\\u5FD7/spring.log / intended=true / latin1Misreading=false"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U19.3",
+      "domain": "Use directory `cafe` with the same configuration.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both produce the normalized path ending `/cafe/spring.log`.",
+      "basis": "ASCII path characters survive the properties byte encoding on both sides.",
+      "falsifier": "Either revision changes the path or fails to substitute.",
+      "control": "U19.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/cafe/spring.log / intended=true / latin1Misreading=true"
+        },
+        "fix": {
+          "return": "pattern=<root>/cafe/spring.log / intended=true / latin1Misreading=true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "observed": {
+            "return": "pattern=<root>/cafe/spring.log / intended=true / latin1Misreading=true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "observed": {
+            "return": "pattern=<root>/cafe/spring.log / intended=true / latin1Misreading=true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U19.4",
+      "domain": "After reading the `café` pattern, create a default JUL `FileHandler`, publish an INFO `LogRecord` containing `probe-31`, close it and inspect the intended file. Leave the misdecoded directory absent.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent should fail to open the misdirected path and leave the intended file absent → merge should write `probe-31` in the requested `spring.log`.",
+      "basis": "A handler consumes the installed pattern. A direct read at the originally chosen path checks the actual destination.",
+      "falsifier": "The merged configuration looks correct yet no record reaches that file.",
+      "control": "U19.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true / open threw java.nio.file.NoSuchFileException cause=null file=<root>/caf\\u00C3\\u00A9/spring.log.lck / intendedFile=absent / misdecodedDirectory=absent",
+          "files": {
+            "u19/café/spring.log": null,
+            "u19/cafÃ©/spring.log": null
+          }
+        },
+        "fix": {
+          "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false / opened, published 1 record, closed / intendedFile=present text=probe-31\\u000A / misdecodedDirectory=absent",
+          "files": {
+            "u19/café/spring.log": "5776d22db89b628de19a2be46b3b62c7180857f85a8b98d279d887f315d3ae5c",
+            "u19/cafÃ©/spring.log": null
+          }
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "observed": {
+            "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true / open threw java.nio.file.NoSuchFileException cause=null file=<root>/caf\\u00C3\\u00A9/spring.log.lck / intendedFile=absent / misdecodedDirectory=absent",
+            "files": {
+              "u19/café/spring.log": null,
+              "u19/cafÃ©/spring.log": null
+            }
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "observed": {
+            "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false / opened, published 1 record, closed / intendedFile=present text=probe-31\\u000A / misdecodedDirectory=absent",
+            "files": {
+              "u19/café/spring.log": "5776d22db89b628de19a2be46b3b62c7180857f85a8b98d279d887f315d3ae5c",
+              "u19/cafÃ©/spring.log": null
+            }
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U19.5",
+      "domain": "For every Unicode scalar value from U+0080 to U+10FFFF, 1,024 to a directory name (1,086 names, 1,111,936 code points), set `logging.file.path` to that name under the root, start a new `JavaLoggingSystem` on the same template and read the pattern. No directory is created.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent: none of the 1,086 patterns is the intended path and every one is its ISO-8859-1 misreading → merge: all 1,086 are the intended path, so all 1,111,936 code points are kept.",
+      "basis": "Every code point above U+007F takes two to four bytes in UTF-8, and a reader of single bytes sees each byte as a character of its own. An escaped properties value carries any UTF-16 unit.",
+      "falsifier": "A count differs: a name the merge alters, or one the parent keeps.",
+      "control": "U19.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "names=1086 codePoints=1111936 / asIntended=0 codePointsKept=0 / asLatin1Misreading=1086 / other=0 / firstLost=U+0080"
+        },
+        "fix": {
+          "return": "names=1086 codePoints=1111936 / asIntended=1086 codePointsKept=1111936 / asLatin1Misreading=0 / other=0 / firstLost=none"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "observed": {
+            "return": "names=1086 codePoints=1111936 / asIntended=0 codePointsKept=0 / asLatin1Misreading=1086 / other=0 / firstLost=U+0080"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "observed": {
+            "return": "names=1086 codePoints=1111936 / asIntended=1086 codePointsKept=1111936 / asLatin1Misreading=0 / other=0 / firstLost=none"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "U19.6",
+      "domain": "Give no configuration location, so that Boot’s packaged `logging-file.properties` is used with directory `café`. Log `probe-32` at INFO through `Logger.getLogger(\"brief.u19\")`, run the shutdown handler and list the directory.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent: the root has a console handler alone and the directory stays empty → merge: the root has a file handler and a console handler, and `spring.log.0` holds one line with `probe-32`.",
+      "basis": "This is the configuration an application gets by setting `logging.file.path` and nothing else. The packaged template keeps ten files, so the JDK appends a generation number to the name.",
+      "falsifier": "The merge writes no file there, or the parent does.",
+      "control": "U19.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true / rootHandlers=[java.util.logging.ConsoleHandler] / filesInIntendedDirectory=[] probeLines=0 / misdecodedDirectory=absent",
+          "files": {
+            "u19/café/spring.log.0": null,
+            "u19/cafÃ©/spring.log.0": null
+          }
+        },
+        "fix": {
+          "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false / rootHandlers=[java.util.logging.FileHandler, java.util.logging.ConsoleHandler] / filesInIntendedDirectory=[spring.log.0] probeLines=1 / misdecodedDirectory=absent",
+          "files": {
+            "u19/cafÃ©/spring.log.0": null
+          }
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "observed": {
+            "return": "pattern=<root>/caf\\u00C3\\u00A9/spring.log / intended=false / latin1Misreading=true / rootHandlers=[java.util.logging.ConsoleHandler] / filesInIntendedDirectory=[] probeLines=0 / misdecodedDirectory=absent",
+            "files": {
+              "u19/café/spring.log.0": null,
+              "u19/cafÃ©/spring.log.0": null
+            }
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261221-233646-boot-u16-u20-logging-u19-ed8fd3aa/observations.json",
+          "observed": {
+            "return": "pattern=<root>/caf\\u00E9/spring.log / intended=true / latin1Misreading=false / rootHandlers=[java.util.logging.FileHandler, java.util.logging.ConsoleHandler] / filesInIntendedDirectory=[spring.log.0] probeLines=1 / misdecodedDirectory=absent",
+            "files": {
+              "u19/cafÃ©/spring.log.0": null
+            }
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 6
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "U19.1",
+      "U19.2",
+      "U19.3",
+      "U19.4",
+      "U19.5",
+      "U19.6"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "6bdf15d08c8dcc35cfd808b36b005120db04fdff013beac4064c00b1e1088a43",
+        "jobReceiptSha256": "b919f5f7f141b9dc13f2bb198b8744fd137ac5bde533dc5044761da39cb1bcfc",
+        "revisions": {
+          "parent": "2de84614e20717e8c007826f880d2f9763c6c67c",
+          "fix": "5c7849c175e2c5e6db1329099887422e566c5e3e"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "vendor": "Eclipse Adoptium"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "6bdf15d08c8dcc35cfd808b36b005120db04fdff013beac4064c00b1e1088a43",
+        "jobReceiptSha256": "b919f5f7f141b9dc13f2bb198b8744fd137ac5bde533dc5044761da39cb1bcfc",
+        "revisions": {
+          "parent": "2de84614e20717e8c007826f880d2f9763c6c67c",
+          "fix": "5c7849c175e2c5e6db1329099887422e566c5e3e"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "Rows U19.1 to U19.4 are the brief’s. Rows U19.5 to U19.6 were added by this run and registered with them, before any measurement. The observations are of JavaLoggingSystem called directly on the two pinned core/spring-boot archives and Temurin 25.0.5+8 on Linux, in a JVM whose default and file-name encodings are UTF-8 (checked in the process), on a class path with no other logging backend. Windows, JDK 21, a non-UTF-8 JVM, a template that is not ASCII, and logging.file.name are outside them. U19.5 covers every scalar value from U+0080 in one position of the path, 1,024 to a name; it creates no directory and opens no file. Both builds resolved timestamped Spring Framework 7.0.12 snapshot modules, as setup recorded.",
+  "findings": []
+}
