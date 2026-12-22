@@ -361,6 +361,7 @@ Not yet executed.
 | Phase | Attempt | Kind | Status | Model / Effort | Session | Usage | Revision |
 |---|---|---|---|---|---|---|---|
 | domain | 1 | original | running | agy / gemini-4-carbon (xhigh) | `9a057f35-c19` | unknown | `woluvkvpwyks` |
+| review | 1 | original | running | codex / gpt-6.3-astra (xhigh) | `c88146a7-11c` | unknown | `wpmzwlvoyxmv` |
 
 ### Runtime Bindings
 
@@ -369,7 +370,7 @@ Not yet executed.
 | generate | inactive | disabled | admission | `—` | — |
 | setup | inactive | disabled | admission | `—` | — |
 | domain | running | previous | phase-start | `9a057f35-c194-4906-bc67-6470f826665b` | — |
-| review | deferred | previous | phase-start | `previous` | — |
+| review | running | previous | phase-start | `c88146a7-11cb-481d-bd5b-2c9ac27d2cd5` | — |
 
 ### Durable Changelog
 
@@ -408,6 +409,15 @@ Not yet executed.
       "at": "2026-12-20T22:22:52Z",
       "kind": "settings-change"
     },
+    "launch-bind-43f1b1fa9084b4": {
+      "at": "2026-12-22T17:20:59Z",
+      "causalOrder": [
+        "2026-12-22T17:20:59Z",
+        "0-launch",
+        "43f1b1fa9084b4"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-bind-8c1f8dc87ca5f1": {
       "at": "2026-12-22T13:29:57Z",
       "causalOrder": [
@@ -416,6 +426,15 @@ Not yet executed.
         "8c1f8dc87ca5f1"
       ],
       "kind": "runtime-binding"
+    },
+    "launch-run-43f1b1fa9084b4": {
+      "at": "2026-12-22T17:20:59Z",
+      "causalOrder": [
+        "2026-12-22T17:20:59Z",
+        "0-launch",
+        "43f1b1fa9084b4"
+      ],
+      "kind": "run-recorded"
     },
     "launch-run-8c1f8dc87ca5f1": {
       "at": "2026-12-22T13:29:57Z",
@@ -902,6 +921,29 @@ Not yet executed.
       "startedAt": "2026-12-22T13:29:57Z",
       "status": "running",
       "workspace": "foundation-domain-streams"
+    },
+    {
+      "at": "2026-12-22T17:20:59Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "wpmzwlvoyxmvspzuvpnspltstwtyzpmk",
+      "briefRevision": 5,
+      "causalOrder": [
+        "2026-12-22T17:20:59Z",
+        "0-launch",
+        "43f1b1fa9084b4"
+      ],
+      "client": "codex",
+      "definitionSha256": "4f1873c4ed62abbf0221119335f003b8d71edd1d9bf81d96412e91095187ef28",
+      "effort": "xhigh",
+      "eventId": "launch-run-43f1b1fa9084b4",
+      "model": "gpt-6.3-astra",
+      "phase": "review",
+      "runId": "registered-schedule-checks-review",
+      "session": "c88146a7-11cb-481d-bd5b-2c9ac27d2cd5",
+      "startedAt": "2026-12-22T17:20:59Z",
+      "status": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "runtimeBindings": [
@@ -973,14 +1015,59 @@ Not yet executed.
       "workspace": "foundation-domain-streams"
     },
     {
+      "at": "2026-12-22T17:20:59Z",
+      "attempt": 1,
+      "baseRevision": "wpmzwlvoyxmvspzuvpnspltstwtyzpmk",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-22T17:20:59Z",
+        "0-launch",
+        "43f1b1fa9084b4"
+      ],
       "client": "codex",
+      "definitionSha256": "4f1873c4ed62abbf0221119335f003b8d71edd1d9bf81d96412e91095187ef28",
       "effort": "xhigh",
+      "eventId": "launch-bind-43f1b1fa9084b4",
+      "handover": {
+        "basis": "the usage of its last model call",
+        "compactedSince": false,
+        "contextTokens": 55629,
+        "did": "nothing",
+        "session": "c88146a7-11cb-481d-bd5b-2c9ac27d2cd5",
+        "setting": "compact",
+        "threshold": 450000,
+        "why": "55,629 tokens of context, under the 450,000-token threshold at launch"
+      },
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 2,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "2",
+          "memory": "20G"
+        }
+      },
       "model": "gpt-6.3-astra",
       "phase": "review",
       "requestedSession": "previous",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "bindingFile": "llm-dlc/loop-summaries/agent-sessions/c88146a7-11cb-481d-bd5b-2c9ac27d2cd5.json",
+        "client": "codex",
+        "parent": {
+          "client": "claude",
+          "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+        },
+        "session": "c88146a7-11cb-481d-bd5b-2c9ac27d2cd5",
+        "threadOrConversationId": "01a26d76-d8fc-7552-9a77-685c63367850"
+      },
+      "revision": 5,
+      "run": "registered-schedule-checks-review",
       "selectionRule": "previous",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "foundation-domain-streams"
     }
   ],
   "schema": "durable-brief-delivery/v1"
