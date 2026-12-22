@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-15T21:23:22.552Z",
-  "ended": "2026-12-22T08:33:48.625Z",
-  "duration_seconds": 558626,
+  "ended": "2026-12-22T09:00:17.301Z",
+  "duration_seconds": 560215,
   "stats": {
     "turns": 27,
-    "api_calls": 916,
-    "tool_calls": 985,
+    "api_calls": 971,
+    "tool_calls": 1040,
     "tool_errors": 12,
     "compactions": 9,
     "peak_context_tokens": 563357,
     "usage": {
-      "input_tokens": 1838,
-      "output_tokens": 1502778,
-      "cache_read_input_tokens": 259127787,
-      "cache_creation_input_tokens": 4289727
+      "input_tokens": 1948,
+      "output_tokens": 1661459,
+      "cache_read_input_tokens": 278632845,
+      "cache_creation_input_tokens": 4556081
     }
   },
   "tools": {
-    "Bash": 920,
+    "Bash": 972,
     "Read": 31,
-    "Write": 22,
+    "Write": 25,
     "Edit": 12
   },
   "files_touched": [
@@ -54,7 +54,10 @@
     "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/answers.py",
     "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/page.template.md",
     "/srv/in-the-loop/proof-data/scratch/boot-u31-u35-actuator/6e1bccc5ab5721c236ea909451ee27fe/plans.py",
+    "/srv/in-the-loop/proof-data/scratch/boot-u36-u40-loading-tests/979e7b276c8c0e25de7a022992879f13/answers.py",
+    "/srv/in-the-loop/proof-data/scratch/boot-u36-u40-loading-tests/979e7b276c8c0e25de7a022992879f13/plans.py",
     "llm-dlc/loops/boot-u06-u10-json-conversion-results.md",
+    "llm-dlc/loops/boot-u36-u40-loading-tests-results.md",
     "llm-dlc/project-proof.md",
     "llm-dlc/tools/project_register.py",
     "llm-dlc/tools/test_project_routing.py",
@@ -193,24 +196,24 @@
     {
       "index": 9,
       "started": "2026-12-22T07:33:20.106Z",
-      "ended": "2026-12-22T08:33:48.625Z",
+      "ended": "2026-12-22T09:00:17.301Z",
       "turns": 4,
-      "api_calls": 39,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 78,
-        "output_tokens": 40443,
-        "cache_read_input_tokens": 5992315,
-        "cache_creation_input_tokens": 257875
+        "input_tokens": 188,
+        "output_tokens": 199124,
+        "cache_read_input_tokens": 25497373,
+        "cache_creation_input_tokens": 524229
       },
-      "peak_context_tokens": 215920
+      "peak_context_tokens": 482274
     }
   ],
   "log": {
-    "sha256": "467d8fe65975bd2ef2787111a3e4e914e30662b17320b020de5904396fb42b07",
-    "bytes": 8931155,
-    "lines": 6801,
+    "sha256": "9ad82c2ba8ed3330886fd5bcd60fe10325c70fd649da0f6044fae437361f67a9",
+    "bytes": 9494449,
+    "lines": 7196,
     "gzip_bytes": null,
-    "cutId": "15b70b8f4375358bc2589af10694bba7d08959f29fb9084630f0de63a8f8a8a4",
+    "cutId": "27c11c6207faffdaf173c1301e8b771a7e5d8fd8d4048b1da3a663098e07ea50",
     "generation": 1,
     "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8"
   },
@@ -439,6 +442,14 @@
       "summary": "Say which registration check failed and name both decisions",
       "body": "brief_queue.py project-register refused the batch of boot-u36-u40-loading-tests at its second case, Spring Boot #51708, with one sentence for four different causes: the pinned revisions, trees or executable routing differ from the comparison index. Finding the cause took a reproduction by hand. The refusal now says which check failed: the source inventory is incomplete, the route is not an executable one, the input lock pins other trees, or the decision differs. For a decision it names the digest the pinned trees give beside the one in the index.\n\nNothing about what is registered changes. A mismatch still refuses the whole batch and the admitted index stays the authority, which its owner corrects. The cause here: the index digest of #51708 is the digest of the same decision with Git mode 100644 on DevToolsPropertyDefaultsPostProcessor.java, and both pinned trees hold that file with mode 100755 (every Git object from each commit down to the blob was hashed). The pinned trees give fb28e2e877f10872811a9a212b4f6328673b2aeee2d922e310b6b3059d83dabc. Of the 60 index entries of the eleven Boot briefs, 58 reproduce. The other one that does not is V05 of boot-v01-v10-organic, for the same reason; the pinned trees give 7c6ffab86f0f95f2f6018bd6e81ca600316839c3550fa1d0683c9e9907b02a5b there. No comparison of this brief is registered yet.\n\nVerified: the existing refusal test now also changes one index digest and reads both digests in the message, with no case registered. The direct tests pass (5 suites, 115 tests, run 17d4bed083824eaea07bb85c57fad859), the test lint agrees with the inventory, doc_links.py --changed finds no unresolved link, and the command on the real batch prints the two digests above. llm-dlc/project-proof.md says what the refusal names and that the decision covers a file's Git mode.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
       "log_sha256": "467d8fe65975bd2ef2787111a3e4e914e30662b17320b020de5904396fb42b07"
+    },
+    {
+      "change_id": "srkwyrurwsvoqzvzkqkwovykyysxlnlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report where the five Spring Boot loading comparisons stop",
+      "body": "The results page of boot-u36-u40-loading-tests says that nothing is measured yet and why. Registration of the five comparisons (Spring Boot #52284, #51708, #51841, #51489 and #50456) is refused for the whole batch, because the brief's index digest for #51708 does not describe the pinned trees: it is the digest of the routing decision with Git mode 100644 on DevToolsPropertyDefaultsPostProcessor.java, and both pinned trees hold that file with mode 100755. The pinned trees give fb28e2e877f10872811a9a212b4f6328673b2aeee2d922e310b6b3059d83dabc. The other four decisions equal the index. No comparison has a plan, a job or an observation, and none of the brief's 21 rows has a result.\n\nThe page names what makes a retry useful: a revision of the brief whose index carries that digest for U37, which only the brief's owner can make. It also names the one other entry of the Boot queue that needs the same correction, V05 (#52994) of boot-v01-v10-organic, whose pinned trees give 7c6ffab86f0f95f2f6018bd6e81ca600316839c3550fa1d0683c9e9907b02a5b. It lists each comparison with its setup receipt and first unmet prerequisite, how the difference was established, and what is prepared in the run's scratch allocation and is no evidence: five callers that compile against both sides and 32 histories with their predictions.\n\nVerified: all 60 index entries of the eleven Boot briefs were reproduced from the local mirror with the classifier as it is, and 58 equal. Every Git object from each of the two commits down to the file was hashed, and GitHub's record of both directory trees gives mode 100755 as well. All 10 local links of the page resolve to files, every digest and revision on it was found in a record, doc_links.py --result resolves the brief to the page, and doc_links.py --changed finds no unresolved link. No test names the page.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
+      "log_sha256": "9ad82c2ba8ed3330886fd5bcd60fe10325c70fd649da0f6044fae437361f67a9"
     }
   ],
   "logs": {
@@ -691,6 +702,15 @@
       "lines": 6801,
       "gzip_bytes": null,
       "cutId": "15b70b8f4375358bc2589af10694bba7d08959f29fb9084630f0de63a8f8a8a4",
+      "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+      "generation": 1
+    },
+    "9ad82c2ba8ed3330886fd5bcd60fe10325c70fd649da0f6044fae437361f67a9": {
+      "url": null,
+      "bytes": 9494449,
+      "lines": 7196,
+      "gzip_bytes": null,
+      "cutId": "27c11c6207faffdaf173c1301e8b771a7e5d8fd8d4048b1da3a663098e07ea50",
       "stream": "32b29a4a-e6cb-40be-96fe-241a08dda1a8",
       "generation": 1
     }
