@@ -813,7 +813,7 @@ Leave the producer checkout and the integration working copy alone.
 
 1. From integration, run `python3 llm-dlc/tools/sync.py writer land-candidate WORKSPACE_OR_REV --prepare-on-conflict`.
    Use the handed-off commit ID if the producer has moved on.
-   This lands clean work immediately. Use `--dry-run` alone to preview the selection.
+   This lands clean work immediately. Use `--dry-run` alone to learn first whether it would land. It submits nothing.
 2. On `needs-resolution` (exit 1), open the reported `folder`.
    The writer has pinned the integration commit first and the incoming commit second.
    Read `conflicts` for the paths and both sides' changes, and `settledByRule` for the work already done.

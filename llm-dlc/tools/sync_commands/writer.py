@@ -178,7 +178,7 @@ def run(services: Services, argv: list[str]) -> int:
     land.add_argument("target", metavar="WORKSPACE|REV")
     land.add_argument("--message", "-m", action="append")
     action = land.add_mutually_exclusive_group()
-    action.add_argument("--dry-run", action="store_true", help="preview the selection only, without trying the merge")
+    action.add_argument("--dry-run", action="store_true", help="merge and check like a landing, but submit nothing")
     action.add_argument("--prepare-on-conflict", action="store_true",
                         help="land clean merges, keeping source conflicts in a separate watcher workspace for resolution")
     send = commands.add_parser("submit", help="pin and evaluate a committed candidate")

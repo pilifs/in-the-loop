@@ -169,6 +169,12 @@ class Private(unittest.TestCase):
             self.assertEqual(cuts(), first)
             rebased = writer_workspace.jj(folder, "log", "--no-graph", "-r", "@-", "-T", "commit_id")
             self.assertNotEqual(original, rebased)
+            # A log that the line binds is admitted, even if this workspace sealed it again.
+            manifest, (sid,) = writer_checks.Evidence.manifest, first
+            def admitted(check, revision, session):
+                return {"logs": first[sid]} if revision == host.base else manifest(check, revision, session)
+            with mock.patch.object(writer_checks.Evidence, "manifest", admitted):
+                self.assertEqual(cuts(), {})
             # A squash can list a different change in the same evolution log.
             history = f"{rebased} change-one\n{original} change-two"
             with mock.patch.object(writer_workspace, "jj", return_value=history):

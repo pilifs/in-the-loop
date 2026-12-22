@@ -290,7 +290,11 @@ def prepared_cuts(services):
                 for sha in current.keys() - prior.keys():
                     if current[sha].get("cutId"):
                         found.setdefault(session, {})[sha] = current[sha]
-    return found
+    # A log that the line binds is admitted. A merge keeps that binding, whatever cut this workspace sealed.
+    for session in found:
+        for sha in found[session].keys() & evidence.manifest(tip, session).get("logs", {}).keys():
+            del found[session][sha]
+    return {session: cuts for session, cuts in found.items() if cuts}
 
 
 def verified_cut(session, digest, row):
