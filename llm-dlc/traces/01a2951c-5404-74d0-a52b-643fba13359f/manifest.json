@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-22T17:01:43.983Z",
-  "duration_seconds": 160902,
+  "ended": "2026-12-22T17:21:30.919Z",
+  "duration_seconds": 162088,
   "stats": {
     "turns": 63,
-    "api_calls": 3465,
-    "tool_calls": 6257,
+    "api_calls": 3469,
+    "tool_calls": 6265,
     "tool_errors": 84,
     "compactions": 11,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 7046665,
-      "output_tokens": 1336526,
-      "cache_read_input_tokens": 1007327928,
+      "input_tokens": 7049465,
+      "output_tokens": 1337050,
+      "cache_read_input_tokens": 1009222692,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3039,
-    "Bash": 3017,
+    "exec": 3043,
+    "Bash": 3021,
     "followup_task": 65,
     "send_message": 42,
     "spawn_agent": 41,
@@ -206,24 +206,24 @@
     {
       "index": 11,
       "started": "2026-12-22T15:16:53.141Z",
-      "ended": "2026-12-22T17:01:43.983Z",
+      "ended": "2026-12-22T17:21:30.919Z",
       "turns": 1,
-      "api_calls": 390,
+      "api_calls": 394,
       "usage": {
-        "input_tokens": 466166,
-        "output_tokens": 93267,
-        "cache_read_input_tokens": 118552186,
+        "input_tokens": 468966,
+        "output_tokens": 93791,
+        "cache_read_input_tokens": 120446950,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 472828
+      "peak_context_tokens": 475579
     }
   ],
   "log": {
-    "sha256": "659c5289f5161577b79d2e278978d915800ee0b890ba8e27e912bd457d062b06",
-    "bytes": 50300150,
-    "lines": 27526,
+    "sha256": "a14cf6cd2bccc1bb9b22ae16902d19ceb2b7304ab9d41dc90c2e9ebdafd8f473",
+    "bytes": 50329442,
+    "lines": 27561,
     "gzip_bytes": null,
-    "cutId": "debf2f2b7c9115fa8c5a4dc862556c81956930baa04a22467bef42d04dca8573",
+    "cutId": "ba4fdef8957374bfa8e7ad50d410e2adb099f2986df6a75e339433108cc0b96b",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1372,6 +1372,14 @@
       "summary": "Match interrupted runs and preserve stops across queue migration",
       "body": "An old policy hold can be the last evidence of a stopped session even if no dispatcher controls remain. Preserve the flag. Verify a suspended run against the recorded domain, and require a genuine controller acknowledgment after early setup before recovering a new domain launch. All 578 tests in 36 direct suites passed without skips or retries. A read-only migration of the local queue copy preserved its hold and all ten flags.",
       "log_sha256": "659c5289f5161577b79d2e278978d915800ee0b890ba8e27e912bd457d062b06"
+    },
+    {
+      "change_id": "kkqltuquprmktrkzrsmxrzurzyosssxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Guard early setup slots and legacy job identities",
+      "body": "Recheck the setup session count when reserving under the budget lock, leaving ordinary starts unaffected. Reject malformed legacy family labels before they can supply ambiguous work identities. All 139 direct tests passed. Fifteen six-way reservation trials respected the early limit and all 282 retained job identities were unchanged.",
+      "log_sha256": "a14cf6cd2bccc1bb9b22ae16902d19ceb2b7304ab9d41dc90c2e9ebdafd8f473"
     }
   ],
   "logs": {
@@ -2578,6 +2586,15 @@
       "lines": 27526,
       "gzip_bytes": null,
       "cutId": "debf2f2b7c9115fa8c5a4dc862556c81956930baa04a22467bef42d04dca8573",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "a14cf6cd2bccc1bb9b22ae16902d19ceb2b7304ab9d41dc90c2e9ebdafd8f473": {
+      "url": null,
+      "bytes": 50329442,
+      "lines": 27561,
+      "gzip_bytes": null,
+      "cutId": "ba4fdef8957374bfa8e7ad50d410e2adb099f2986df6a75e339433108cc0b96b",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

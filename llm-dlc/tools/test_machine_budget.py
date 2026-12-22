@@ -39,6 +39,21 @@ class Limits(unittest.TestCase):
         self.assertIsNone(host.reserve("b", "domain"))
         self.assertIn("larger", host.capacity.reserve(host.state, "oversize", host.capacity.demand(90, 2)))
 
+        # Another launch can take the last setup slot after the dispatcher counts the running agents.
+        host.release("b")
+        host.configure(budget.configured(None, {"sessions": 2, "sessionGiB": 1, "memoryFloorGiB": 0, "sessionSpoolGiB": 0}))
+        with mock.patch.object(host.capacity, "reason", return_value=None):
+            for _ in range(2):
+                self.assertIsNone(host.reserve("early", "setup", early=True, leave_for_domain=True))
+            self.assertIn("session", host.reserve("later", "setup", early=True, leave_for_domain=True))
+            self.assertIsNone(host.reserve("foreground", "domain"))
+            self.assertIn("session", host.reserve("later", "setup", early=True))
+            # A lower setup limit cannot block foreground work or cancel an existing reservation.
+            host.configure(budget.configured(host.limits(), {"sessions": 1}))
+            self.assertIsNone(host.reserve("early", "setup", early=True))
+            host.release("foreground")
+            self.assertIsNone(host.reserve("other", "domain"))
+
     def test_the_command_shows_the_limits_and_changes_them_with_a_line_in_the_log(self):
         host, commits = self.host(), []
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))

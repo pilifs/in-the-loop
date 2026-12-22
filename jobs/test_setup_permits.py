@@ -83,6 +83,13 @@ class AnEarlySetup(unittest.TestCase):
         old = {**job, "labels": {**job["labels"], "proof-family": ["later"]}}
         self.assertEqual(setup_permits.owner(old), self.owner)
         self.assertNotEqual(self.p.batch.work_identity(old), self.p.batch.work_identity(job))
+        for family in (["later", "other"], [], "later", ["bad name"], [None], True):
+            with self.subTest(family=family):
+                old["labels"]["proof-family"] = family
+                self.assertIsNone(setup_permits.owner(old))
+                self.assertEqual(setup_permits.lane(self.permits, old), "held")
+                with self.assertRaises(self.p.batch.Problem):
+                    self.p.batch.work_identity(old)
 
     def test_pin_tasks_overrides_and_replay_retain_generation(self):
         import setup

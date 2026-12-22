@@ -265,7 +265,7 @@ def _reserve(api, root, data, e, budget):
         preserve(root, previous["run"])
     if api.run_state(root, run) != "none":
         raise Problem("setup run name already in use")
-    if why := budget.reserve(run, "setup", leave_for_domain=spare):
+    if why := budget.reserve(run, "setup", early=True, leave_for_domain=spare):
         return why
     store.update_entry(e, preparation=p)
     return None
