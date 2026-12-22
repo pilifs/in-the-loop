@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261222-012612-resolve-bfa986cab764-u23-build-the-jars",
+  "title": "Resolve readiness bfa986cab764: U23: build the jars and run the landed test classes, at the fix and at the parent (the task template)",
+  "description": "Makes the operation in verification/readiness/bfa986cab764100cf1e00d5a911eb038c8c9bbe3bb3d4c41021b66758bb78989.json ready on this runner (jobs/readiness.py): it runs the operation's own task offline, fetches what that run asks for from the sources the runner authorises, and publishes a bundle and a receipt once the task has run through with no network. Asked for by: 20261222-011715-boot-u21-u25-diagnos-u23-landed-tests-3766fa37.",
+  "purpose": "resolve",
+  "workload": "resolution",
+  "labels": {
+    "readiness": [
+      "bfa986cab764100cf1e00d5a911eb038c8c9bbe3bb3d4c41021b66758bb78989"
+    ],
+    "download-admission": [
+      "on-miss"
+    ]
+  },
+  "links": {
+    "jobs": [
+      "20261222-011715-boot-u21-u25-diagnos-u23-landed-tests-3766fa37"
+    ],
+    "paths": [
+      "verification/readiness/bfa986cab764100cf1e00d5a911eb038c8c9bbe3bb3d4c41021b66758bb78989.json"
+    ]
+  },
+  "expected": "readiness is established: the task ran through offline and its outputs are as the operation declares",
+  "case": "U23",
+  "submitted": {
+    "at": "2026-12-22T01:26:12+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+    "by": "the watcher of the boot-u21-u25-diagnostics-setup run",
+    "phase": "watcher"
+  },
+  "source": {
+    "revision": "0fbf3fa671d609e6e0aae2e07a787728ed023a3b"
+  },
+  "priority": 10,
+  "requires": [],
+  "resources": {
+    "cpus": 4,
+    "memory": "6G",
+    "duration": "20m"
+  },
+  "environment": {
+    "network": "fetch"
+  },
+  "steps": [
+    {
+      "name": "resolve",
+      "phase": "resolve",
+      "run": "python3 jobs/readiness.py resolve verification/readiness/bfa986cab764100cf1e00d5a911eb038c8c9bbe3bb3d4c41021b66758bb78989.json --receipt verification/readiness/receipts/bfa986cab764100cf1e00d5a911eb038c8c9bbe3bb3d4c41021b66758bb78989.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/readiness/receipts/bfa986cab764100cf1e00d5a911eb038c8c9bbe3bb3d4c41021b66758bb78989.json",
+      "required": false,
+      "consumer": "the record of the resolution"
+    }
+  ]
+}
