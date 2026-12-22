@@ -808,6 +808,163 @@
     }
    ]
   },
+  "RC-6c3e89a91f": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+     "at": "2026-12-22T10:55:14.433125+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "draft-issue",
+      "assessor": "Claude Fable 5.2, domain session of boot-u41-u45-resources, review of recorded evidence",
+      "basis": "The reading for a defect: every Java object answers toString, hashCode and equals, and a JDK proxy sends them to its handler. The handler has a branch for exactly the methods Object declares, so they were meant to be answered, and the branch invokes the same method on the proxy again, which can only come back to itself. The strongest reading against calling it one concerns reach and not the code: Spring Boot's own buildpack classes read their projections through accessors and were not seen to call one of the three methods, and no documentation presents MappedObject as an extension point, although it is a public class with a protected interface for subclasses.",
+      "checks": [
+       {
+        "detail": "On a new projection toString, hashCode and equals with the projection itself each return no value and end in NoClassDefFoundError with StackOverflowError as root cause. The valid accessor then returns Ada.",
+        "evidence": "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+        "result": "reproduced",
+        "target": "Parent d93dbb17cbff"
+       },
+       {
+        "detail": "The same three calls return no value and end in the same error. The valid accessor then returns Ada.",
+        "evidence": "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+        "result": "reproduced",
+        "target": "Merge e27cc0d10a1d"
+       },
+       {
+        "detail": "getName returns Ada on both builds.",
+        "evidence": "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+        "result": "absent",
+        "target": "A valid accessor on an unused projection, U44.3"
+       },
+       {
+        "detail": "isActive returns true on both builds.",
+        "evidence": "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+        "result": "absent",
+        "target": "A valid accessor with the second prefix, U44.6"
+       },
+       {
+        "detail": "A method that Object declares is answered by invoking it on the proxy, which is the projection itself, and the result is not returned.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/e27cc0d10a1d2ae929429e8c0b690a74c4229078/buildpack/spring-boot-buildpack-platform/src/main/java/org/springframework/boot/buildpack/platform/json/MappedObject.java#L234-L236",
+        "result": "source-only",
+        "target": "The handler's branch for methods of Object at the merge"
+       },
+       {
+        "detail": "The three lines are the same as at the merge.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd/buildpack/spring-boot-buildpack-platform/src/main/java/org/springframework/boot/buildpack/platform/json/MappedObject.java#L234-L236",
+        "result": "source-only",
+        "target": "The same branch at the parent"
+       }
+      ],
+      "control": "U44.3 reads a valid accessor on an unused projection and gets the name on both builds. U44.6 reads a boolean through the second prefix and gets true on both. In U44.5 itself the valid accessor is read after the three failing calls and returns the name, so the projection and its JSON are intact. U44.1 and U44.4 show the statement this change does alter: the bare prefix throws an index exception on the parent and a state exception on the merge.",
+      "date": "2026-12-22",
+      "fixes": [],
+      "id": "RC-6c3e89a91f",
+      "impact": "demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/plan.json",
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/original-deployment.json",
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/public/comparison.json",
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/public/caller/Recorder.java",
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/evidence-notes.md"
+      ],
+      "interpretation": "breach",
+      "issues": [],
+      "lastTested": "2026-12-22",
+      "limits": "One history on each of the two reconstructed 4.0.11-SNAPSHOT archives, with each call on a thread of 256 KB stack. No released artifact was run. The error type depends on which classes the JVM had loaded when the stack ran out and is not part of the claim. That the statement dates from the commit that added the module in 2019 and is unchanged on the default branch was read from source and not run. Projections that Spring Boot's own classes create were not called.",
+      "obligation": "Does a projection answer the methods every Java object has, so that it can be logged, compared or hashed?",
+      "origin": "pre-existing",
+      "prediction": "Registered before any run as a defect on both revisions that this change does not touch: none of the three calls returns a value, and getName then returns Ada. Both observations matched. Which error type the JVM reports was recorded and not predicted.",
+      "public": true,
+      "rationale": "The failure is certain and was reached through the class's own protected interface by a legal subclass, on both builds. It is old, it is outside what this change set out to do, and nothing in Spring Boot itself was seen to depend on the three methods, so its practical weight is small. The repair is local to one branch of the handler. A report is worth preparing for the user to decide on; an agent files nothing.",
+      "reach": "A caller needs a subclass of MappedObject of its own, which the class permits from any package, and then a log statement, a string concatenation, a debugger view or a hashing collection that touches a projection. The registered caller is such a subclass in another package and reaches the failure with three ordinary calls. Spring Boot's own projections belong to a package-private class and were read through accessors alone in the sources of the merge. No application that extends the class was looked for.",
+      "review": "reviewed",
+      "revisit": "Reopen if a Spring Boot class is found that logs, compares or hashes a projection, or when a later revision changes the branch.",
+      "scope": "An interface projection that MappedObject.valueAt creates in the buildpack platform module, on the two #53002 builds with Jackson 3.1.9 on Temurin 25.0.5+8, when a caller invokes a method that Object declares on it: toString, hashCode or equals.",
+      "search": "Searched open and closed issues and pull requests of spring-projects/spring-boot on 2026-12-22 for MappedObject with StackOverflowError, with toString and with hashCode, and for MappedInvocationHandler. The only match is #53002, which is this change and concerns the name check. No report of this and no fix was found. The default branch on that day has the same three lines, read and not run.",
+      "subject": "spring-projects/spring-boot #53002 · U44.5 · RC-6c3e89a91f · original · d93dbb17cbff → e27cc0d10a1d",
+      "summary": "On both builds none of the three calls returns a value. Each recursed until the stack of its thread was exhausted and ended in NoClassDefFoundError with StackOverflowError as its root cause. A valid accessor on the same projection returned its value afterwards. The pull request changes another statement of the same handler and leaves this one as it was.",
+      "surface": "extension",
+      "title": "A buildpack JSON projection never returns from toString, hashCode or equals",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-6c3e89a91f",
+      "revisions": {
+       "parent": "d93dbb17cbffa7d5e76f27efcb7cd79a009250cd",
+       "fix": "e27cc0d10a1d2ae929429e8c0b690a74c4229078"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/53002",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/review.json",
+      "claim": "U44.5",
+      "kind": "remaining-defect",
+      "statement": "On both revisions none of the three calls returns a value: each ends in an error of the JVM. `getName()` then returns `Ada`.",
+      "question": null,
+      "domain": "On a new projection call `toString()`, `hashCode()` and `equals` with the projection itself, each on a thread of its own with a small stack, and then call `getName()`.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "contains": [
+         "projection created as a proxy: true",
+         "toString() does not return",
+         "hashCode() does not return",
+         "equals(itself) does not return",
+         "then getName() returns String(3)=Ada"
+        ]
+       },
+       "fix": {
+        "contains": [
+         "projection created as a proxy: true",
+         "toString() does not return",
+         "hashCode() does not return",
+         "equals(itself) does not return",
+         "then getName() returns String(3)=Ada"
+        ]
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "6dc1b2b07127c5c222b34a4d363a9bc40acff9895919f37aec39faa384753aaf",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "333b8d484175279cc561df4a05bdfa64d322dfcccd6517dce6a5af82a09f4401",
+      "controlHeld": true,
+      "controls": "4e00834bb4b28b749ee8853b1adc8c0fb872cb24b05cb5cbd03eac5e97c1b69f",
+      "deployment": "705dc494b2a13190f5f141843ed77c4baeb4f9fbc4eef87f23bead9fe5003835",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/evidence-notes.md": "73e837cf109cea523db66c0e6409dc137941ca4d9bf70093707e0879625cb829",
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/original-deployment.json": "034d8101be8538aa4f118d7f4aab7c3f6b8f26f3fab91fb3e54b193368ad3a4b",
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/plan.json": "ff2eda61877c28f8dd686efedf2073b7b0dfeedd21b568714790014766ac7875",
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/public/caller/PublicCaller.java": "f453d692352c00b80c8376ee2538a358bf28229bdbc554d6954a198312bd58f6",
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/public/caller/Recorder.java": "b68e670b1c1563240fccf7fde9e5402230259c2cc694ba4f34523ef4fb4b50da",
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/public/comparison.json": "cf4bb8a6fe47dacb7f3fc3672fe139ab33bc48b4d41f0d2224864bca1e66e069",
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/public/runtime.json": "8c6c99820af4a9e199468e3f39689fd07a8b98e1eb3c2e054121d0f8ce3b2f54",
+       "verification/projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json": "e5941255ff94b839bbcec7b58eff204357ac465f40e5f520e2719511d487b7ba"
+      }
+     },
+     "evidenceSha256": "482df59f8c2890bc222a0355ad460e65d4f4c241c33351d48cfe8a8a60f08364",
+     "revision": "2d2cf720034a8d671e58ef2472584343a19a4b24ef1f50412f63f565703b6d7e"
+    }
+   ]
+  },
   "RC-7573bff741": {
    "assessments": [
     {

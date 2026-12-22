@@ -6,9 +6,9 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**163 candidates** from 96 reviews of 88 pull requests: 38 regression candidate(s) on a merged revision, 88 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
+**163 candidates** from 96 reviews of 88 pull requests: 38 regression candidate(s) on a merged revision, 87 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
 
-**Confirmation coverage** · 9 of 134 eligible candidates reviewed · 2 confirmed external findings from 2 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
+**Confirmation coverage** · 10 of 134 eligible candidates reviewed · 3 confirmed external findings from 3 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
 
 ## Assessed candidates
 
@@ -60,6 +60,11 @@ Each decision names its scope. A review may leave impact open.
   Parent `bab1d6ef5906` returned `encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(7)=missing codePoints=U+006D U+0069 U+0073 U+0073 U+00…`. Merge `00eb79cfdf1e` returned `encoding=UTF-8 / resource(5)=6B 3D 6F 6C 64 / first: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064 / commonMessages=null, same source configured again / second: k[en_GB]=String(3)=old codePoints=U+006F U+006C U+0064`.
   [Review](projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/review.md#remaining-defect--u135) · [Evidence](projects/spring-projects/spring-boot/52829/bab1d6ef59066459ced0ed18b5620d5d13374fc8-00eb79cfdf1e23790a25f63ecfd64ff4123bd8de/runs/20261221-135850-boot-u11-u15-message-u13-bfd1e090/observations.json)
   **question** · 2026-12-21 · On the parent the second configure call clears the common messages and the key falls back. On the landing the call is skipped for a null property and the key still returns its old text. An empty list clears it on both. No document says which the method owes, so this is a question of intent. (The public message source configurer of Spring Boot on the two #52829 builds, called directly on one resource bundle message source: configured with one common messages resource, read, then configured again after the common messages property was set to null.)
+- <a id="rc-6c3e89a91f"></a>**`RC-6c3e89a91f`** · [spring-projects/spring-boot #53002](https://github.com/spring-projects/spring-boot/pull/53002) · `U44.5` (Remaining defect) · registered as a defect; the same on both revisions
+  On both revisions none of the three calls returns a value: each ends in an error of the JVM. `getName()` then returns `Ada`.
+  Parent `d93dbb17cbff` returned `projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOv…`. Merge `e27cc0d10a1d` returned `projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOv…`.
+  [Review](projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/review.md#remaining-defect--u445) · [Evidence](projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json)
+  **external** · 2026-12-22 · On both builds none of the three calls returns a value. Each recursed until the stack of its thread was exhausted and ended in NoClassDefFoundError with StackOverflowError as its root cause. A valid accessor on the same projection returned its value afterwards. The pull request changes another statement of the same handler and leaves this one as it was. (An interface projection that MappedObject.valueAt creates in the buildpack platform module, on the two #53002 builds with Jackson 3.1.9 on Temurin 25.0.5+8, when a caller invokes a method that Object declares on it: toString, hashCode or equals.)
 
 ## Regression candidates on a merged revision
 
@@ -224,7 +229,7 @@ The merge changed each of these. One classified a regression is ready to be conf
 
 Nobody has decided what these are.
 
-### The same on both revisions (55)
+### The same on both revisions (54)
 
 - <a id="rc-c7fd1b8a57"></a>**`RC-c7fd1b8a57`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · `B16.10` (Remaining defect) · registered as a defect; the same on both revisions
   Distinct one-byte values lack a lossless String representation through this codec on both revisions for the binary symbols in T.
@@ -402,10 +407,6 @@ Nobody has decided what these are.
   Predict that both revisions close m1 a second time after the failed reopen. No second manager is acquired. The second open must report e as its cause.
   Parent `c15bfcea7356` returned `[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]`. Merge `2c02bb783ae8` returned `[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]`.
   [Review](projects/spring-projects/spring-batch/5540/c15bfcea73563f46fa030e1e978c50666b422019-2c02bb783ae8461c697ce47c1966a8da01ef2278/review.md#remaining-defect--j075) · [Evidence](projects/spring-projects/spring-batch/5540/c15bfcea73563f46fa030e1e978c50666b422019-2c02bb783ae8461c697ce47c1966a8da01ef2278/runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json)
-- <a id="rc-6c3e89a91f"></a>**`RC-6c3e89a91f`** · [spring-projects/spring-boot #53002](https://github.com/spring-projects/spring-boot/pull/53002) · `U44.5` (Remaining defect) · registered as a defect; the same on both revisions
-  On both revisions none of the three calls returns a value: each ends in an error of the JVM. `getName()` then returns `Ada`.
-  Parent `d93dbb17cbff` returned `projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOv…`. Merge `e27cc0d10a1d` returned `projection created as a proxy: true; toString() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOverflowError; hashCode() does not return: throws java.lang.NoClassDefFoundError, root cause java.lang.StackOv…`.
-  [Review](projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/review.md#remaining-defect--u445) · [Evidence](projects/spring-projects/spring-boot/53002/d93dbb17cbffa7d5e76f27efcb7cd79a009250cd-e27cc0d10a1d2ae929429e8c0b690a74c4229078/runs/20261222-101238-boot-u41-u45-resourc-u44-466b6a9e/observations.json)
 - <a id="rc-26a122a30d"></a>**`RC-26a122a30d`** · [spring-projects/spring-framework #37192](https://github.com/spring-projects/spring-framework/pull/37192) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both are predicted to emit text/plain;q=0.1234 unchanged. RFC 9110 permits a sender at most three digits after the decimal point.
   Parent `ee19b96ee9a6` returned `text/plain;q=0.1234`. Merge `2028eb3694ba` returned `text/plain;q=0.1234`.
