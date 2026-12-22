@@ -544,6 +544,7 @@ def apply(root, recipe, model, side):
                 ),
             )
         else:
+            import checksum_view
             binder = {
                 "threeten-floor-mod/v1": floor_binding,
                 "codec-transitions/v1": codec_binding,
@@ -551,6 +552,7 @@ def apply(root, recipe, model, side):
                 "lucene-wire-frame/v1": wire_frame_binding,
                 "codec-seed-128/v1": codec_seed_binding,
                 "stripe-stream-transitions/v1": stripe_stream_binding,
+                "xxh32-checksum-view/v1": checksum_view.checksum_view_binding,
             }.get(recipe.get("application"))
             require(binder is not None, "a registered Java correspondence procedure is required")
             fact["evidence"] = binder(root, side, recipe)

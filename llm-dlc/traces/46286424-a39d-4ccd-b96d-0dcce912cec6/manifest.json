@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-15T03:43:49Z",
-  "ended": "2026-12-22T15:04:25Z",
-  "duration_seconds": 645636,
+  "ended": "2026-12-22T15:15:51Z",
+  "duration_seconds": 646322,
   "stats": {
     "turns": 13,
-    "api_calls": 1594,
-    "tool_calls": 2342,
+    "api_calls": 1609,
+    "tool_calls": 2361,
     "tool_errors": 96,
     "compactions": 13,
     "peak_context_tokens": 512182,
     "usage": {
-      "input_tokens": 10498310,
-      "output_tokens": 1437182,
-      "cache_read_input_tokens": 458055034,
+      "input_tokens": 10560768,
+      "output_tokens": 1476936,
+      "cache_read_input_tokens": 465183139,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 1093,
-    "Bash": 717,
-    "manage_task": 298,
-    "Edit": 192,
-    "Write": 42
+    "Bash": 724,
+    "manage_task": 299,
+    "Edit": 200,
+    "Write": 45
   },
   "files_touched": [
     "ARCHITECTURE.md",
@@ -49,9 +49,12 @@
     "jobs/project_inputs.py",
     "jobs/schema/job-format.json",
     "lib/README.md",
+    "lib/benchmark/stripe-stream/ChecksumView.lean",
+    "lib/python/checksum_view.py",
     "lib/python/jvmcontract_io.py",
     "lib/python/lean_application.py",
     "lib/python/schedule_cover.py",
+    "lib/python/test_checksum_view.py",
     "lib/python/test_jvmcontract_io.py",
     "lib/src/batch.rs",
     "lib/src/bmc/bits.rs",
@@ -315,24 +318,24 @@
     {
       "index": 13,
       "started": "2026-12-22T14:21:42Z",
-      "ended": "2026-12-22T15:04:25Z",
+      "ended": "2026-12-22T15:15:51Z",
       "turns": 0,
-      "api_calls": 129,
+      "api_calls": 144,
       "usage": {
-        "input_tokens": 570268,
-        "output_tokens": 102761,
-        "cache_read_input_tokens": 32867994,
+        "input_tokens": 632726,
+        "output_tokens": 142515,
+        "cache_read_input_tokens": 39996099,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 450205
+      "peak_context_tokens": 500693
     }
   ],
   "log": {
-    "sha256": "0765ed2d0af7e3e64d939b17cc249056a6680638827bcbad360f798587e5c7fd",
-    "bytes": 19997701,
-    "lines": 4116,
+    "sha256": "60889a72d1febf2af81a30626e14216b906d5fe6e9a33c5c053fc85c971b159c",
+    "bytes": 20128941,
+    "lines": 4157,
     "gzip_bytes": null,
-    "cutId": "09de4c524ee5b95e78a55e4105c0a5fbf454ec09562f3fc25d8346dcffdd5f89",
+    "cutId": "13991780d30f0f8c9b30b95494dffde12ffe2c43dca28ff0347ec500892a05d0",
     "generation": 1,
     "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6"
   },
@@ -537,6 +540,14 @@
       "summary": "Resolve cold application-loader lookups and static reads (verification pending)",
       "body": "Model ClassLoader.loadClass(String) on the exact application loader literal without initializing the target class, Class.getField(String) across application superinterfaces and superclasses with sibling field-type checks, and Field.get(Object) on accessible public static reference fields with declaring-class initialization, failure propagation (ExceptionInInitializerError / NoClassDefFoundError), and cross-package IllegalAccessException checks. Extend closure::Walk::bind_lookup so dynamic class and field lookups bind ordered classpath providers and target bytes, invalidating cached proof reuse on JAR reordering or dynamic target changes. Also declare throws IOException on Output.suppliedWriterPreserved in cli_443.py.\n\nVerified with python3 lib/tools/test_costs.py run --changed (run d5af281436e34ea882ddb88d5b324d2e, 91 targets / 1,370 tests clean-pass including cold_factory_lookup and closure unit tests). Queued batch registered-schedule-checks-5b: 20261222-145200-registered-schedule-cli-443-79eba79d and 20261222-145200-registered-schedule-cold-factory-after-56f5a03c.",
       "log_sha256": "0765ed2d0af7e3e64d939b17cc249056a6680638827bcbad360f798587e5c7fd"
+    },
+    {
+      "change_id": "ostyozwunurmslrnrtzwvvysnuqnkkrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add live XXH32 Checksum view checker and Lean recipe frozen on releases",
+      "body": "Add lib/python/checksum_view.py and connect xxh32-checksum-view/v1 to lib/python/lean_application.py, reusing stream_machine, stripe_relation, and warm_premise without modifying sealed experiment files. Bind StreamingXXHash32.asChecksum() (StreamingXXHash32.thisbash), requalify XXHashFactory.safeInstance() per archive, check exact 28-bit (0x0fffffffL) versus 32-bit (0xffffffffL) getValue() masking, non-mutating reads, single-byte update(int) and slice update(byte[], int, int), live stream/view interleaving, bidirectional resets, seed-zero vectors (0f65b03e vs cf65b03e on byte 00; 002e0d32 on byte 07), four negative bytecode controls (stale wrapper bytes, signed widening, detached copy, wrong reset receiver), and the five-archive compatibility-matrix join (140 stream snapshots matching scalar, 42 view high-nibble losses).\n\nAdd lib/benchmark/stripe-stream/ChecksumView.lean and xxh32-checksum-view.lean-recipe.json proving view32_widening, low_sext32, mask28_widening, view32_digest, view28_digest, high_nibble_preserved_iff, update_int_low_byte, view_reset_digest, vector_seed0_byte00, and vector_seed0_byte07 under foundational-v1 (71/71 checked on Lean 4.36.0, false control rejected). Frozen on lz4-java 1.7.1 and 1.8.0 before unchanged transfer to PR #181 base, mask-only, and head. Verified with python3 lib/tools/test_costs.py run --changed (run 63b8c27e879f4a05ba359694b93eceb6, 5/5 passed).",
+      "log_sha256": "60889a72d1febf2af81a30626e14216b906d5fe6e9a33c5c053fc85c971b159c"
     }
   ],
   "logs": {
@@ -744,6 +755,15 @@
       "lines": 4116,
       "gzip_bytes": null,
       "cutId": "09de4c524ee5b95e78a55e4105c0a5fbf454ec09562f3fc25d8346dcffdd5f89",
+      "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
+      "generation": 1
+    },
+    "60889a72d1febf2af81a30626e14216b906d5fe6e9a33c5c053fc85c971b159c": {
+      "url": null,
+      "bytes": 20128941,
+      "lines": 4157,
+      "gzip_bytes": null,
+      "cutId": "13991780d30f0f8c9b30b95494dffde12ffe2c43dca28ff0347ec500892a05d0",
       "stream": "46286424-a39d-4ccd-b96d-0dcce912cec6",
       "generation": 1
     }
