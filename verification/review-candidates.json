@@ -341,6 +341,153 @@
    "observedSha256": "c7a80e8d2af4301c4561a3db646cf62e473db2cd0ca87be505f36d2f5c9ce16d",
    "evidence": "verification/projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/review.md"
   },
+  "RC-6c3b5df6bd": {
+   "assessments": [
+    {
+     "actor": "Claude Code session 32b29a4a-e6cb-40be-96fe-241a08dda1a8",
+     "at": "2026-12-22T00:37:39.529870+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "action": "hold",
+      "assessor": "Claude Fable 5.2, domain session of boot-u16-u20-logging, review of recorded evidence",
+      "basis": "The pull request says Boot was tearing down a handler it never installed, which reads against removing the replacement. It also says the change tracks whether Boot installed a bridge and removes one at cleanup only then, which makes this history the designed removal. That second reading is the strongest one against a defect. The two new tests install the application's bridge before Boot looks. No documentation says which handler a cleanup may remove.",
+      "checks": [
+       {
+        "detail": "After the replacement the root holds one bridge that is not Boot's object. After cleanup it holds none.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+        "result": "reproduced",
+        "target": "Parent 2eedeabe9ac1"
+       },
+       {
+        "detail": "After the replacement the root holds one bridge that is not Boot's object. After cleanup it holds none.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+        "result": "reproduced",
+        "target": "Merge b75932f259cc"
+       },
+       {
+        "detail": "The same history with the Log4j bridge on a class path without Logback: the replacement is removed on the parent and on the merge.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+        "result": "reproduced",
+        "target": "Log4j2 on both builds, U16.8"
+       },
+       {
+        "detail": "A boolean records that the system installed a bridge. When it is set, cleanup uninstalls by class.",
+        "evidence": "https://github.com/spring-projects/spring-boot/blob/b75932f259ccabfa8d2c628e82c8f0ce854fb225/core/spring-boot/src/main/java/org/springframework/boot/logging/logback/LogbackLoggingSystem.java#L336-L347",
+        "result": "source-only",
+        "target": "Cleanup at the merge"
+       },
+       {
+        "detail": "The description limits the change to the asymmetry between installing and removing and tracks whether Boot installed a bridge.",
+        "evidence": "https://github.com/spring-projects/spring-boot/pull/50779",
+        "result": "source-only",
+        "target": "Scope stated by the pull request"
+       },
+       {
+        "detail": "None was found, and no application context was started.",
+        "evidence": "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/plan.json",
+        "result": "not-run",
+        "target": "A supported caller that replaces Boot's bridge"
+       }
+      ],
+      "control": "U16.3 and U16.6 omit the application's part: each system installs one bridge and removes it, on both pins. U16.1 and U16.4 keep a bridge the application installed first on the landing and not on the parent. The caller reads the root's handlers by count, class and identity after every step.",
+      "date": "2026-12-22",
+      "fixes": [],
+      "id": "RC-6c3b5df6bd",
+      "impact": "not-demonstrated",
+      "inputs": [
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/plan.json",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/original-deployment.json",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/comparison.json",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/runtime.json",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/caller/PublicCaller.java",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/caller/JulState.java",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/caller/Backends.java",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/evidence-notes.md"
+      ],
+      "interpretation": "ambiguous",
+      "issues": [],
+      "lastTested": "2026-12-22",
+      "limits": "Two witnesses, one on each backend, with an emptied JUL root on Temurin 25.0.5+8 and the two reconstructed 4.0.8-SNAPSHOT archives. No application context and no released artifact was run. Which handler a cleanup owns is not settled by any document read here.",
+      "obligation": "Does a logging system's cleanup remove only the bridge handler that system installed?",
+      "origin": "pre-existing",
+      "prediction": "Registered before any run as a remaining defect on both pins: the replacement is removed by the parent and by the landing. Both observations matched, on Logback in U16.5 and on Log4j2 in U16.8.",
+      "public": true,
+      "rationale": "The removal is real on both pins and unchanged by the pull request. Whether it is a defect depends on which handler a cleanup owns, and no supported caller produces the history. Hold without a report.",
+      "reach": "The bridge installers, the JUL root's handler list and both logging systems are public, and the receipt is of these direct calls. No shipped caller was found that replaces Boot's bridge between beforeInitialize and cleanUp. No application context was started.",
+      "review": "reviewed",
+      "revisit": "Reopen on a supported caller that replaces Boot's bridge during a lifecycle, or on a maintainer statement of which handler a cleanup owns.",
+      "scope": "The cleanup of Spring Boot's Logback and Log4j2 logging systems on the two #50779 builds, called directly after the application has taken Boot's bridge off the JUL root and installed one of its own.",
+      "search": "Searched open and closed issues and pull requests of spring-projects/spring-boot on 2026-12-22 for SLF4JBridgeHandler and Log4jBridgeHandler since July 2026. No exact match. Related and distinct: #33697 (open, the bridge is uninstalled too early during context close), #50969 (open pull request, restoring the default JUL root handler on Logback cleanup) and #52233 (open pull request, cleaning up the logging system after beans are destroyed). Release notes were not searched.",
+      "subject": "spring-projects/spring-boot #50779 · U16.5 · RC-6c3b5df6bd · original · 2eedeabe9ac1 → b75932f259cc",
+      "summary": "Both builds remove the replacement, so the root is left without a bridge. The landing records that it installed a bridge, not which one, and removes by class as the parent did. The behaviour is older than the pull request, which repaired the case of a bridge installed before Boot looked.",
+      "surface": "public-api",
+      "title": "Logging cleanup removes a JUL bridge the application installed in place of Spring Boot's",
+      "upstream": "no-match"
+     },
+     "binding": {
+      "id": "RC-6c3b5df6bd",
+      "revisions": {
+       "parent": "2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d",
+       "fix": "b75932f259ccabfa8d2c628e82c8f0ce854fb225"
+      },
+      "url": "https://github.com/spring-projects/spring-boot/pull/50779",
+      "pullRequest": "landed",
+      "assessment": null,
+      "review": "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/review.json",
+      "claim": "U16.5",
+      "kind": "remaining-defect",
+      "statement": "Both revisions are predicted to remove the replacement, losing the application’s sole bridge.",
+      "question": null,
+      "domain": "After Boot installs its sole SLF4J bridge, remove that object from the root and install a fresh application bridge before cleanup. Verify there is only the replacement.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+       },
+       "fix": {
+        "return": "empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "9e8b5d5ccb1b5e54fe3464279587010a5a6096027057ce473e2dbcd2f8a01daf",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "c469f753109836b382162755906dafad1df4140d15a50a4735507bef6e06cbaa",
+      "controlHeld": true,
+      "controls": "e2bb1a79d55394a2fcabffcee9650ecd26becb03bddf0d9616fd05f274f1a5df",
+      "deployment": "b448f6e6e820cc818585c79946406d21421d96f404ac068425c467e36677f97f",
+      "receipts": {
+       "parent": "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json",
+       "fix": "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json"
+      },
+      "original": "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/review.json",
+      "files": {
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/evidence-notes.md": "3325179d0de4200438713ce81531e29b252970e711381125ab080a1a9b914a71",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/original-deployment.json": "83f02d679188376539acb7e82efd81340b807094969915ab33228c3b5eaa007c",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/plan.json": "19e19560297a514adba00596a6a614def1f09bf2e02ed7eb741413dba7c925f4",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/caller/Backends.java": "edd09cd0e7738c4a17fb0e177ac4faca519915390f74f88b5b3932b6beac3985",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/caller/JulState.java": "cf55990761075c60c129db0f33887741104727d693973b65267991144953318b",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/caller/PublicCaller.java": "940d5e43dd26e1d39efa6f8fa05900affea3e70bd930847c2cf140c7ecbefbff",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/comparison.json": "f4a2555b49e96b6dc1ea63714b7745b941f4ead09ca53583c37f82ce9017d88c",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/public/runtime.json": "ce5c62d1cf5b32f8309b831df2f06439e8293c8f86cbecbe92f5562753c59e65",
+       "verification/projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json": "645b485d45889c0df7e3c33305d1799cc692b2318eb9402035d9305d032e909d"
+      }
+     },
+     "evidenceSha256": "8720d8f2d473a1e91d022f1affb49212baa963dee69f266724cbc1447b778fc3",
+     "revision": "6e2d310ce835cfe62824ca0c5ec24ffc5bef4e9681e389ddf2cc3c3e36c0a701"
+    }
+   ]
+  },
   "RC-7b7aa07c58": {
    "classification": "regression",
    "why": "Entry 31 of VF-065 lists it with the regression on the merge 05ad83b681e6: when the recycler's release throws a distinct R, the merge exposes R and W is not among its suppressed exceptions. The entry asks to check first whether a throwing release is a supported configuration.",

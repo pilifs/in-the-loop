@@ -6,14 +6,19 @@ A candidate is something a review found beyond the pull request's own question: 
 
 To record what a candidate is: `python3 llm-dlc/tools/review_candidates.py classify ID --as KIND --why TEXT [--evidence LINK] [--entry N]`, where KIND is one of `regression` (a regression introduced by the change), `left-in-place` (a defect the pull request left in place), `artefact` (a harness or fixture artefact), `intended` (intended behaviour), `question` (a question for the maintainers), and `--entry N` names the entry of VF-065 that holds it. An entry of VF-065 that cites a candidate's id is recognised without the command.
 
-**158 candidates** from 91 reviews of 83 pull requests: 39 regression candidate(s) on a merged revision, 88 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
+**158 candidates** from 91 reviews of 83 pull requests: 39 regression candidate(s) on a merged revision, 87 more to classify, 8 classified, 16 in the register, 4 registered prediction(s) that nothing observed.
 
-**Confirmation coverage** · 3 of 129 eligible candidates reviewed · 2 confirmed external findings from 2 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
+**Confirmation coverage** · 4 of 129 eligible candidates reviewed · 2 confirmed external findings from 2 witnesses · 3 legacy classifications awaiting review · 29 outside the default scope.
 
 ## Assessed candidates
 
 Each decision names its scope. A review may leave impact open.
 
+- <a id="rc-6c3b5df6bd"></a>**`RC-6c3b5df6bd`** · [spring-projects/spring-boot #50779](https://github.com/spring-projects/spring-boot/pull/50779) · `U16.5` (Remaining defect) · registered as a defect; the same on both revisions
+  Both revisions are predicted to remove the replacement, losing the application’s sole bridge.
+  Parent `2eedeabe9ac1` returned `empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]`. Merge `b75932f259cc` returned `empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]`.
+  [Review](projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/review.md#remaining-defect--u165) · [Evidence](projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json)
+  **unresolved** · 2026-12-22 · Both builds remove the replacement, so the root is left without a bridge. The landing records that it installed a bridge, not which one, and removes by class as the parent did. The behaviour is older than the pull request, which repaired the case of a bridge installed before Boot looked. (The cleanup of Spring Boot's Logback and Log4j2 logging systems on the two #50779 builds, called directly after the application has taken Boot's bridge off the JUL root and installed one of its own.)
 - <a id="rc-ce6290b337"></a>**`RC-ce6290b337`** · [spring-projects/spring-boot #52182](https://github.com/spring-projects/spring-boot/pull/52182) · `U07.5` (Remaining defect) · registered as a defect; the same on both revisions
   Both are predicted to give `u007b` then `baz`, losing equivalence to the literal-brace spelling.
   Parent `14793c32c8e1` returned `inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false`. Merge `ff4b7a2f6004` returned `inputLength=16 slashIndex=2 / size=2 / [0]=String(5)=u007b / [1]=String(3)=baz / firstIsBrace=false`.
@@ -198,7 +203,7 @@ The merge changed each of these. One classified a regression is ready to be conf
 
 Nobody has decided what these are.
 
-### The same on both revisions (55)
+### The same on both revisions (54)
 
 - <a id="rc-c7fd1b8a57"></a>**`RC-c7fd1b8a57`** · [apache/commons-codec #434](https://github.com/apache/commons-codec/pull/434) · `B16.10` (Remaining defect) · registered as a defect; the same on both revisions
   Distinct one-byte values lack a lossless String representation through this codec on both revisions for the binary symbols in T.
@@ -376,10 +381,6 @@ Nobody has decided what these are.
   Predict that both revisions close m1 a second time after the failed reopen. No second manager is acquired. The second open must report e as its cause.
   Parent `c15bfcea7356` returned `[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]`. Merge `2c02bb783ae8` returned `[create(m1), open=ok, close(m1), close=ok, create#2 threw e, open2=org.springframework.batch.infrastructure.item.ItemStreamException>e, close(m1), close2=ok]`.
   [Review](projects/spring-projects/spring-batch/5540/c15bfcea73563f46fa030e1e978c50666b422019-2c02bb783ae8461c697ce47c1966a8da01ef2278/review.md#remaining-defect--j075) · [Evidence](projects/spring-projects/spring-batch/5540/c15bfcea73563f46fa030e1e978c50666b422019-2c02bb783ae8461c697ce47c1966a8da01ef2278/runs/20261215-000136-spring-04-batch-obse-j07-cf38313d/observations.json)
-- <a id="rc-6c3b5df6bd"></a>**`RC-6c3b5df6bd`** · [spring-projects/spring-boot #50779](https://github.com/spring-projects/spring-boot/pull/50779) · `U16.5` (Remaining defect) · registered as a defect; the same on both revisions
-  Both revisions are predicted to remove the replacement, losing the application’s sole bridge.
-  Parent `2eedeabe9ac1` returned `empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]`. Merge `b75932f259cc` returned `empty=0[] / beforeInitialize=1[boot:SLF4JBridgeHandler] / replace=1[replacement:SLF4JBridgeHandler] / cleanUp=0[]`.
-  [Review](projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/review.md#remaining-defect--u165) · [Evidence](projects/spring-projects/spring-boot/50779/2eedeabe9ac1b70e7cbe7db012fbc1332ac9ef1d-b75932f259ccabfa8d2c628e82c8f0ce854fb225/runs/20261221-233646-boot-u16-u20-logging-u16-525504a6/observations.json)
 - <a id="rc-26a122a30d"></a>**`RC-26a122a30d`** · [spring-projects/spring-framework #37192](https://github.com/spring-projects/spring-framework/pull/37192) · `q5` (Remaining defect) · registered as a defect; the same on both revisions
   Both are predicted to emit text/plain;q=0.1234 unchanged. RFC 9110 permits a sender at most three digits after the decimal point.
   Parent `ee19b96ee9a6` returned `text/plain;q=0.1234`. Merge `2028eb3694ba` returned `text/plain;q=0.1234`.
