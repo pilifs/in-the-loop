@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: boot-v01-v10-organic
-revision: 8
-definitionSha256: f30d07c62d1ff63be6aab8ccabb97bcca60ffa3f0b334e53c11280b632dca0f2
-predecessor: 220118eaf3e6e2667aa051975f1a2682be0581095087552728ef01087be36ae1
+revision: 9
+definitionSha256: 7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec
+predecessor: f30d07c62d1ff63be6aab8ccabb97bcca60ffa3f0b334e53c11280b632dca0f2
 recordKind: runnable
 ---
 
@@ -422,7 +422,7 @@ The subject ID belongs to its own comparison. Nine cases target callers of the s
 | V02 | `subject-af0190bfc1b8` | `build-proof` | 3 | `96ae6f529322b399469a02ed25098a462ef6ee7820dd71249f411cf38c2a9191` |
 | V03 | `subject-af0190bfc1b8` | `build-proof` | 2 | `69c7d87fa5d1171acda10ccd2b56c5e4dd73861c6eba78ad71cbb78338c0e63d` |
 | V04 | `subject-af0190bfc1b8` | `build-proof` | 3 | `1c044211597d1a0051b592bc80899474dc5f71484657d3d70359f81f155d1453` |
-| V05 | `subject-af0190bfc1b8` | `build-proof` | 46 | `c54797a4cf16a46ad674824a9ddee3f24dd3d2e39e58b0883c7010a3ebb37133` |
+| V05 | `subject-af0190bfc1b8` | `build-proof` | 46 | `7c6ffab86f0f95f2f6018bd6e81ca600316839c3550fa1d0683c9e9907b02a5b` |
 | V06 | `subject-af0190bfc1b8` | `build-proof` | 1 | `d7cb69f608824828f22cf7a324902c620717a6e270b76d0d5bb6463c5fe5b87e` |
 | V07 | `subject-af0190bfc1b8` | `build-proof` | 1 | `a2b64f075c76957d11bf6f276f2ce14c4f11936082baa705ae4ad6699e38dafb` |
 | V08 | `subject-af0190bfc1b8` | `build-proof` | 2 | `7d458e926fb176680d98be32efe10a73451f0144631839c6f663af3d38e3c135` |
@@ -448,9 +448,9 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
       "copyPath": "llm-dlc/loops/boot-v01-v10-organic.md",
       "kind": "legacy-import"
     },
-    "predecessor": "220118eaf3e6e2667aa051975f1a2682be0581095087552728ef01087be36ae1",
+    "predecessor": "f30d07c62d1ff63be6aab8ccabb97bcca60ffa3f0b334e53c11280b632dca0f2",
     "queueName": "boot-v01-v10-organic",
-    "revision": 8
+    "revision": 9
   },
   "members": {},
   "prompts": {
@@ -699,8 +699,8 @@ Account for all ten positions and 45 rows. For each, state what was expected to 
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `boot-v01-v10-organic` · **Revision:** `8` · **Record kind:** `runnable`
-- **Definition SHA-256:** `f30d07c62d1ff63be6aab8ccabb97bcca60ffa3f0b334e53c11280b632dca0f2` · **Predecessor:** `220118eaf3e6e2667aa051975f1a2682be0581095087552728ef01087be36ae1`
+- **Brief ID:** `boot-v01-v10-organic` · **Revision:** `9` · **Record kind:** `runnable`
+- **Definition SHA-256:** `7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec` · **Predecessor:** `f30d07c62d1ff63be6aab8ccabb97bcca60ffa3f0b334e53c11280b632dca0f2`
 
 ### Runs and Results
 
@@ -729,6 +729,7 @@ Not yet executed.
 | 2026-12-21T13:30:24Z | 5 → 6 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.review.session.scope.reviewClient, settings.phases.review.client, settings.phases.review.effort, settings.phases.review.… | The user chose a Codex Astra 6.3 max review (one cycle) for Boot v01-v10, from the opposing family to its Gemini domain. |
 | 2026-12-21T22:21:49Z | 6 → 7 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | settings.execution.ending, settings.origins.setup, settings.phases.setup.model | Use Opus 5.6 for setup (the user, 2026-12-21) |
 | 2026-12-21T23:18:49Z | 7 → 8 | settings-change | Claude Code session 7d663278-cddd-41c6-8982-a4bd1f388931 | prompts.review.continue, prompts.review.continueInline, prompts.review.first, prompts.review.firstInline, prompts.review.inlineContinue, pro… | Use the current reviewer instructions, which run the indirect tests once before a landing. |
+| 2026-12-22T14:14:57Z | 8 → 9 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | body | Correct V05's comparison digest: the changed file is mode 100755 in both pinned trees |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -763,6 +764,10 @@ Not yet executed.
     },
     "ev-9d22a7393941ecea": {
       "at": "2026-12-21T22:21:49Z",
+      "kind": "settings-change"
+    },
+    "ev-b69dbc444c8c847d": {
+      "at": "2026-12-22T14:14:57Z",
       "kind": "settings-change"
     },
     "ev-fc964c87e6ecdb73": {
@@ -1225,9 +1230,38 @@ Not yet executed.
       "priorDefinitionSha256": "220118eaf3e6e2667aa051975f1a2682be0581095087552728ef01087be36ae1",
       "priorRevision": 7,
       "reason": "Use the current reviewer instructions, which run the indirect tests once before a landing."
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "body"
+      ],
+      "at": "2026-12-22T14:14:57Z",
+      "bodyDiff": [
+        "--- rev-8",
+        "+++ rev-9",
+        "@@ -413,7 +413,7 @@",
+        " | V02 | `subject-af0190bfc1b8` | `build-proof` | 3 | `96ae6f529322b399469a02ed25098a462ef6ee7820dd71249f411cf38c2a9191` |",
+        " | V03 | `subject-af0190bfc1b8` | `build-proof` | 2 | `69c7d87fa5d1171acda10ccd2b56c5e4dd73861c6eba78ad71cbb78338c0e63d` |",
+        " | V04 | `subject-af0190bfc1b8` | `build-proof` | 3 | `1c044211597d1a0051b592bc80899474dc5f71484657d3d70359f81f155d1453` |",
+        "-| V05 | `subject-af0190bfc1b8` | `build-proof` | 46 | `c54797a4cf16a46ad674824a9ddee3f24dd3d2e39e58b0883c7010a3ebb37133` |",
+        "+| V05 | `subject-af0190bfc1b8` | `build-proof` | 46 | `7c6ffab86f0f95f2f6018bd6e81ca600316839c3550fa1d0683c9e9907b02a5b` |",
+        " | V06 | `subject-af0190bfc1b8` | `build-proof` | 1 | `d7cb69f608824828f22cf7a324902c620717a6e270b76d0d5bb6463c5fe5b87e` |",
+        " | V07 | `subject-af0190bfc1b8` | `build-proof` | 1 | `a2b64f075c76957d11bf6f276f2ce14c4f11936082baa705ae4ad6699e38dafb` |",
+        " | V08 | `subject-af0190bfc1b8` | `build-proof` | 2 | `7d458e926fb176680d98be32efe10a73451f0144631839c6f663af3d38e3c135` |"
+      ],
+      "changes": [],
+      "eventId": "ev-b69dbc444c8c847d",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec",
+      "newRevision": 9,
+      "priorDefinitionSha256": "f30d07c62d1ff63be6aab8ccabb97bcca60ffa3f0b334e53c11280b632dca0f2",
+      "priorRevision": 8,
+      "reason": "Correct V05's comparison digest: the changed file is mode 100755 in both pinned trees"
     }
   ],
-  "definitionSha256": "f30d07c62d1ff63be6aab8ccabb97bcca60ffa3f0b334e53c11280b632dca0f2",
+  "definitionSha256": "7f6eecf539a3aefa4275f5c3e78152ac6b2be01695f9c919912afc332a5786ec",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
